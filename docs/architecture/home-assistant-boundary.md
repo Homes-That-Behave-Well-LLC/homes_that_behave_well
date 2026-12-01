@@ -2109,6 +2109,84 @@ Do not resolve them inside a contract, model, or scenario document.
 
 ---
 
+## Home Assistant 2026.11 re-verification (retrospective)
+
+> **This section is additive and retrospective.** It does not replace, amend, or invalidate the reviews
+> above or below, and it changes no recorded documentation version.
+>
+> - **When:** performed **2026-12-01** under the monthly process
+>   ([../governance/home-assistant-release-review-standard.md](../governance/home-assistant-release-review-standard.md);
+>   review issue **#218**, standing process **#178**). The review was **not performed in November**, a
+>   process gap already recorded on #218.
+> - **What was reviewed:** Home Assistant Core **2026.11.0** (released 2026-11-04) and patches
+>   **2026.11.1–2026.11.3**, read from the release notes, the 2026-11-03 naming blog post, the
+>   developer blog, and tagged Core and Frontend source.
+> - **Chronology:** later HTBW decisions (**DL-155 – DL-161**, accepted 2026-12-01) are cited only as
+>   *later resolution*. **Nothing here implies they existed in November.**
+> - **Status:** everything here is a finding. **Nothing here is an accepted decision.**
+
+### Verification pins
+
+| Review | Version | Status |
+|---|---|---|
+| Release notes and naming post | `home-assistant.io` `source/_posts/2026-11-04-release-202611.markdown`, `2026-11-03-naming-things-in-home-assistant.markdown` | Read |
+| Core source | Tags `2026.11.0`, `2026.11.3` (compared with `2026.10.0`, `2026.12.0b3`, and earlier tags for chronology) | Read via the GitHub API |
+| Frontend | `20261028.4` (pinned by Core `2026.11.0`; patches bump to `20261028.5`/`.6`) | Translations read |
+| Developer blog | Posts dated 2026-10-06 to 2026-10-12; **no developer-blog post exists after 2026-10-12** (repository tree read 2026-12-01) | Read |
+| Marketplace documentation | `source/_integrations/marketplace.markdown` (`current`) | Read |
+| Runtime | HA-DEV **2026.11.2** (read-only `.HA_VERSION`, `.storage`); HTBW test harness pinned to `homeassistant==2026.11.0` | Read-only; this is **December** evidence on a 2026.11.x build, not November runtime |
+
+### Re-verification rows, in the DL-30 five-part form
+
+| # | Capability evaluated | Source documentation | HTBW requirement tested | Remaining gap | Why a lower layer cannot satisfy it |
+|---|---|---|---|---|---|
+| **R16** | **Entity naming rework and name migration** — names are composed from entity name plus context (device, area); registry minor **1.24** strips the device prefix from stored names; where a full name changes, the old name is kept in `compat_name`, and for entities with `conversation.should_expose` it becomes the **first alias** right away; `async_preserve_compat_name_as_alias` lets other integrations do the same; `friendly_name` is announced for deprecation | Release notes *Name it once…* and backward-incompatible *Entity names*; naming blog 2026-11-03; `helpers/entity_registry.py` L305, L640, L716-731, L1053-1092 at `2026.11.0` | Contextual Vocabulary (**DL-69**, **DL-143**); native names as household vocabulary | Native naming now carries device/area context and preserves voice continuity; it still cannot carry Merged Room, group, capability, exclusion, or Person-scoped terms | **Then-current impact:** strengthened native single-Entity naming as household vocabulary. **Later resolution:** **DL-156** (precursor). HTBW reads no entity or friendly name today; no compatibility impact |
+| **R17** | **Conditional fields in config and options flows** — `data_entry_flow.Required/Optional(..., visible={"field": …, "value": …})`; conditions `eq`, `not_eq`, `in`, `not_in`, `exists`, `not_exists`; a hidden field is not required and its value is not saved; also on section markers and blueprint inputs | Release notes *Forms that ask only what they need*; core PR #187515 (merged 2026-10-21); `data_entry_flow.py` at `2026.11.0` (absent at `2026.10.0`) | Guided Commissioning and governed settings (**DL-148**, **DL-149**, later **DL-160**) | Conditional visibility is single-form; it does not provide cross-step guidance, contextual help, explicit *Unset*, or governed acceptance records. Subentry-flow support is **unverified** | **Native capability to adopt** in HTBW flows before any custom-panel logic (later **DL-155** Core-native test). Not yet used by HTBW |
+| **R18** | **Integration manifest `categories` and `connectivity`** — new optional manifest keys validated by hassfest against Core's taxonomy; custom integrations receive warnings, not errors; categories are required only for Core integrations | `script/hassfest/manifest.py` at `2026.11.0` (absent at `2026.10.0`) | Distribution standard; `home-assistant-quality.md` | None | **Then-current impact:** a new hassfest notice. **Later resolution:** Owner decision 2026-12-01 set `categories: ["ai_voice.voice_assistants"]` (not reopened). `connectivity` is optional and unused |
+| **R19** | **Marketplace replaces HACS in Core** — custom repositories must be public, carry `hacs.json`, and hold an integration; the HACS installer stops at 2026.11; HACS data and `hacs/` WebSocket commands are removed | Release notes *Welcome to the Marketplace*; Marketplace documentation *Custom repositories*, *Coming from HACS* | Distribution (**#210**), distribution standard | None for the Integration | **Adopted during November** — commit `2152276` (2026-11-08) aligned README, user guide, distribution standard, and `home-assistant-quality.md`, including the source-verified mixed Integration+App repository rule. HTBW reads no HACS data |
+| **R20** | **Execution-causality presentation** — Activity **Triggered by** filter (person, automation/script, integration, *Other*); **Action history** tab (action, targets, cause, user, Context ID, data); trace links between runs | Release notes *Why did that happen?* | **DL-111**, **DL-73**, later **DL-140** | Presentation of native Context data only; no new integration-facing retrieval API; Action-history retention **unverified** | Restates the #146 2026.11 prerelease sweep (items 6 and 13: **no change**). Reuse native presentation; HTBW Explainability remains governed (**DL-140**) |
+| **R21** | **Statistics time-range deletion** — a user can delete a time range of long-term statistics | Release notes *Remove bad readings from your history* | Historical truth and reference-not-copy (**DL-25**, **DL-46**, **DL-111**) | Native history may be edited by the household after an HTBW record referenced it | Already governed by *Purged native records* above; no new rule |
+| **R22** | **Local-disk storage location** for backups, media, or shared files, remembered by file-system identifier, with a Repair when disconnected | Release notes *Store backups and media on local drives* | External Storage (**DL-151**, **DL-152**) | None | Restates the #146 sweep item G (**no change** to Media/Share visibility). A disconnected disk is a **DL-41** dependency outcome |
+| **R23** | **Entity lifecycle and restore state** — from 2026.11 an `entity_id` change no longer removes and re-adds the entity; restore state is indexed by registry ID (`RestoreStateData.last_states` removed); climate and water-heater state gain a `temperature_unit` attribute with `native_` properties | Developer blog 2026-10-06, 2026-10-08 (×2), 2026-10-12 | Room interaction assignment references (**DL-90**); Truth unit provenance (**DL-60**, **DL-62**) | None for current code | HTBW stores the native `entity_id` and deliberately does not remap; its registry listener already handles `old_entity_id`. HTBW uses no restore state. `temperature_unit` is native unit evidence for later **DL-157** environmental sources |
+| **R24** | **LLM API and MCP** — an assistant can search and call actions; the MCP server can expose **read-only tools only**; an AI conversation can be continued **only by the user who started it**; System Log access requires an administrator; bulk **Expose to voice assistant** in the entities table | Release notes *Your AI assistant can help troubleshoot*; *Other noteworthy changes* | **DL-93**, **DL-114**, **DL-66**; Operational Trust | Native admin and user gates are platform authority, not household authority | No HTBW policy is inferred. Evidence for **#185**; bulk exposure is a native convenience inside the **DL-66** ceiling |
+
+**Checked, and found not material to HTBW:**
+
+- Exclude-from-target, which applies to automation and script targets only and is not an Assist vocabulary mechanism.
+- Dashboard, card, and energy changes.
+- Matter cameras and two-way audio (Labs).
+- LoRaWAN and Zigbee Green Power.
+- Calendar group and upcoming events, which are compatible with **DL-139**.
+- Thread and Matter maps.
+- The TLS profile Repair.
+- Patch releases 2026.11.1–2026.11.3, which contain frontend bumps, Marketplace fixes, and integration fixes only.
+- **No Assist pipeline, intent, or wake-word change shipped in 2026.11.**
+- **The Integration Quality Scale rule set is unchanged:** 54 rules with identical tiers at `2026.10.0`, `2026.11.0`, and `2026.12.0b3`.
+
+### Backward-incompatible changes with possible household effect
+
+These are flagged, not decided:
+
+- **Frontend browser floor (Chrome 67, Safari 15.4, Firefox 98).** iPad Air 1, iPad mini 2/3, and older Fire OS tablets, including Fully Kiosk on WebView 59, can no longer open Home Assistant. This bears on **interface/kiosk** surfaces (**DL-88**, **DL-90**), including V1 kiosk behaviours.
+- **Auth client-ID check for non-local addresses, including Tailscale `100.64.0.0/10`.** Access through such an address without a trusted proxy fails with *"Invalid client id"*.
+- **Network-scanning device trackers.** These now always have a device, and new ones are added disabled. This bears on device-tracker evidence sources used by Truth and Identity.
+
+### Chronology of capabilities cited by the 2026.12 rows
+
+Recorded 2026-12-01 as a factual correction of attribution only. **R12, R13, and R15** cite source read at `2026.12.0b3`; that remains accurate as the evidence location. The capabilities themselves shipped earlier:
+
+| Capability | First shipped | Evidence |
+|---|---|---|
+| Ordered Entity aliases (`aliases_v2`, `COMPUTED_NAME`; registry minor 1.22) | **2026.4.0** | `entity_registry.py`: absent at `2026.3.0`, present at `2026.4.0` |
+| *Default name … used as the first alias* UI; Alexa first-alias and Google main-name semantics | **2026.8.0** | Frontend `20260729.5` (absent at `20260624.3`); `alexa/entities.py` alias handling from `2026.8.0` |
+| Name migration preserving old names as aliases (`compat_name`; registry minor 1.24) | **2026.11.0** | **R16** |
+| Area temperature/humidity source slots; `exposed_entities` should-expose and update-listener APIs | Before **2025.12.0** | Present at `2025.12.0` |
+| Device belongs to a single config entry | Announced 2026-07-21; config-entry property deprecation enforced from **2026.10** | Developer blog 2026-07-21, 2026-09-15 |
+
+**No accepted decision is amended, and no open decision is closed, by this section.** **DL-156** and **DL-157** rest on capabilities that existed before they were accepted, which is consistent with the decisions.
+
+---
+
 ## Home Assistant 2026.12 re-verification
 
 > **This section is additive.** It does not replace, amend, or invalidate the reviews above. It records

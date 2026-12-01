@@ -137,6 +137,11 @@ voice handling use the platform rather than a parallel mechanism.
 > - **Verified behaviour (Core `2026.12.0b3`; Home Assistant UI text):** Assist uses all aliases equally
 >   for matching — **first-alias position is not an Assist matching-precedence mechanism**; Amazon Alexa
 >   uses only the first alias; Google uses the first alias as its main name and the rest as alternatives.
+>   *(Chronology, recorded 2026-12-01 under **#218**: this behaviour was read at `2026.12.0b3` but
+>   shipped earlier. Ordered aliases date from **2026.4**, the first-alias UI and per-assistant semantics
+>   from **2026.8**, and the name migration that preserves old names as aliases from **2026.11**. See
+>   [../architecture/home-assistant-boundary.md](../architecture/home-assistant-boundary.md) §*Home
+>   Assistant 2026.11 re-verification (retrospective)*.)*
 >   The statement below that Home Assistant "does not document a precedence among an object's aliases"
 >   is therefore **stale**: the per-assistant semantics are documented in the UI, and Assist still applies
 >   no precedence.

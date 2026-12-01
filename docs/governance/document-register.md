@@ -1038,6 +1038,19 @@ No architecture is introduced and no decision is reopened. No classification or 
     The historical seven-row table is unchanged.
 
   Repository ownership and meaning are unchanged. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #218 (Home Assistant 2026.11 architecture-impact review, performed
+  retrospectively; findings, not decisions)**:
+
+  - `../architecture/home-assistant-boundary.md` gains an additive section, *Home Assistant 2026.11
+    re-verification (retrospective)*, with rows R16–R24, the checked-immaterial scope, flagged
+    backward-incompatible changes, and a chronology table. The table records that capabilities the
+    2026.12 rows cite shipped earlier: ordered aliases in 2026.4, the first-alias UI in 2026.8, and the
+    name migration in 2026.11.
+  - `../models/contextual-vocabulary.md` gains a one-sentence chronology note on its *Verified behaviour*
+    bullet.
+
+  No accepted decision is amended. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
