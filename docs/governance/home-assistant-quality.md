@@ -78,7 +78,7 @@ retest on HA-DEV (add both repository links, install, start setup).
 | `custom_components/<domain>/`, domain characters | `custom_components/htbw`, `domain: htbw` | PASS |
 | Manifest: `version`, `documentation`, `issue_tracker`, `codeowners`, `name` | `manifest.json` | PASS |
 | `config_flow`, `integration_type: hub`, `iot_class` | `manifest.json`. `iot_class` is `local_push`; configuration and Repairs are event-driven, but the optional App status and the optional External Storage health (#211) are each polled every 5 minutes, so `local_polling` is also defensible. Display-only; left unchanged. | PASS (note) |
-| `categories` | Absent. Optional for custom integrations; the HACS action only warns. | **Owner decision** (public positioning) |
+| `categories` | `["ai_voice.voice_assistants"]` — Owner decision 2026-12-01. The value is verified current in Core's category source (`homeassistant/components/homeassistant/strings.json`, which hassfest validates against) and on the categories page. **Why it fits:** HTBW's implemented household capability is voice-assistant interaction — Room `voice_input` / `spoken_response_output` assignments (#201) and BehavesWell Voice Evidence speaker evidence for those assistants. The category describes what a household would browse for. HTBW's wider household-governance scope has no matching category, so **no further categories were added for discoverability**. *(Previously: absent; optional for custom integrations; the HACS action only warned.)* | PASS |
 | Translations shipped in `translations/en.json` | Identical to `strings.json` (test-enforced) | PASS |
 | Brand images in `custom_components/htbw/brand/` | `icon.png` 256², `icon@2x.png` 512², `dark_icon.png`, `dark_icon@2x.png`: trimmed, resized crops of the approved `brand/icon_light.png` and `brand/icon_dark.png`. No new artwork. | PASS (Owner may review the crop) |
 | HACS action and hassfest in CI | `.github/workflows/validate.yaml` | PASS (see CI run) |
@@ -204,7 +204,7 @@ must be re-assessed in that change.
 
 | Item | State |
 |---|---|
-| LICENSE | **Absent — Owner decision.** No license was chosen on the Owner's behalf. |
+| LICENSE | **Apache License 2.0**, copyright **Homes That Behave Well LLC** (`LICENSE`, `NOTICE`). Explicit Owner decision, 2026-12-01. *(Previously "Absent — Owner decision. No license was chosen on the Owner's behalf." The absence failed the HACS action's `license` check on every run; that check stays enabled.)* |
 | SECURITY.md, CONTRIBUTING.md, CODEOWNERS, issue forms | Present |
 | Dependabot | GitHub Actions, weekly |
 | Actions permissions | Workflows default to `permissions: {}` or `contents: read`; checkouts do not persist credentials |
@@ -217,6 +217,6 @@ must be re-assessed in that change.
 1. Publish the first GitHub release of the Integration (prerequisite for catalog and version display).
 2. Submit to the Marketplace catalog.
 3. Publish prebuilt multi-architecture App images to GHCR and add `image:` to `config.yaml`.
-4. Choose a license.
-5. Choose manifest `categories`.
+4. ~~Choose a license.~~ **Decided 2026-12-01: Apache-2.0**, Homes That Behave Well LLC.
+5. ~~Choose manifest `categories`.~~ **Decided 2026-12-01: `ai_voice.voice_assistants`** (section 4).
 6. Enable branch protection, private vulnerability reporting, and secret scanning.

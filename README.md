@@ -530,3 +530,6 @@ not legal notices, and no trademark or other legal status is asserted by them. T
 (`htbw`, `htbw_voice_evidence`, and the others listed in DL-153) never carry them.
 
 © 2026 Homes That Behave Well LLC
+
+Licensed under the [Apache License, Version 2.0](LICENSE) (Owner decision, 2026-12-01). See
+[NOTICE](NOTICE).

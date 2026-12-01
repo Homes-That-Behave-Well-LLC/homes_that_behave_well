@@ -1,0 +1,8 @@
+BehavesWell Core (Homes That Behave Well)
+Copyright 2026 Homes That Behave Well LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The BehavesWell Voice Evidence App downloads, at runtime, a third-party speaker-embedding
+model licensed separately under CC BY 4.0; it is not distributed in this repository. See
+apps/htbw_voice_evidence/MODEL_LICENSE.md for its attribution.

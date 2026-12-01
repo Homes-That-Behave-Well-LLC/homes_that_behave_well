@@ -2,6 +2,7 @@
   "domain": "htbw",
   "name": "BehavesWell Core",
   "after_dependencies": ["hassio"],
+  "categories": ["ai_voice.voice_assistants"],
   "codeowners": ["@tom-tagmdl"],
   "config_flow": true,
   "dependencies": [],

@@ -37,5 +37,11 @@ build checks. CI does not replace the local gates.
 
 ## Licensing
 
-This repository has no license file yet. Do not assume that a contribution grants or implies
-license terms; ask the repository Owner first.
+This repository is licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)); the
+copyright holder is **Homes That Behave Well LLC** ([NOTICE](NOTICE)). This was an explicit Owner
+decision on 2026-12-01. Apache-2.0 is the license Home Assistant Core and Frontend use, which keeps
+broadly useful capabilities suitable for potential upstream contribution. Until then the repository
+had no license file.
+
+By submitting a contribution, you agree that it is licensed under Apache-2.0, as section 5 of the
+License provides.

@@ -947,6 +947,20 @@ acceptance)**: a repository-wide sweep of every non-Historical document for nume
 
 No classification or count changes.
 
+**Updated 2026-12-01, Owner decision (repository license and manifest category)**: the repository is
+licensed under **Apache-2.0**, copyright **Homes That Behave Well LLC**, as an explicit Owner decision.
+`LICENSE` (canonical text) and `NOTICE` are added at the root; they are not Markdown and are not
+classified here. The Integration manifest gains `categories: ["ai_voice.voice_assistants"]`, verified
+current in Home Assistant's category taxonomy. Revised in place:
+
+- `../../CONTRIBUTING.md` (Licensing)
+- `../../README.md` (Names and notices)
+- `home-assistant-quality.md` (section 4 `categories` row, section 7 LICENSE row, section 8 decisions 4
+  and 5 marked decided; prior wording kept)
+
+The HACS action's `license` check remains enabled; no validation is suppressed. No classification or
+count changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 86 |
