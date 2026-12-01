@@ -1991,7 +1991,10 @@ resolved here either.
 
 Whether, and how, HTBW orchestrates a resident's hand-off to Home Assistant's own Area, Floor, and
 Person creation surfaces — as distinct from the now-verified creation-mechanism restriction recorded
-above — is **OD-91**. It is not resolved here either.
+above — is **OD-91**. It is not resolved here either. *(Since resolved elsewhere: **OD-91** closed as
+**DL-149**, amended 2026-11-06 — Tier 1 supported native creation through Home Assistant's documented,
+admin-gated WebSocket commands from a custom panel, otherwise Tier 2 hand-off and resume. See the
+Issue #192/OD-91 sections above. Note added 2026-12-01, #194 remediation.)*
 
 Do not resolve them inside a contract, model, or scenario document.
 

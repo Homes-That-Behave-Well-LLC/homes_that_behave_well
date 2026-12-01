@@ -919,6 +919,13 @@ wording as a note. The stale "pending owner acceptance" references to #200 in
 `foundation-room-interaction-roles-specification.md` and `open-decision-issue-index.md` are corrected
 the same way. Classifications (**Active — subordinate**) and every count are unchanged.
 
+**Updated 2026-12-01, Issue #194 (remediation of the Owner's 2026-10-17 REMEDIATION REQUIRED; not an
+acceptance)**: `open-decision-issue-index.md`'s #194 row now records the Owner's verdict, the later closure
+of **OD-91** (DL-149) and **OD-92** (DL-109), and where the `e1a3e9e` execution-procedure exception is
+recorded (on #194; non-precedential). `../architecture/home-assistant-boundary.md`'s *Deliberately
+undecided* pointer to OD-91 is annotated with its DL-149 resolution. Original wording is kept in both
+places. No document is added or reclassified; counts are unchanged.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 86 |
