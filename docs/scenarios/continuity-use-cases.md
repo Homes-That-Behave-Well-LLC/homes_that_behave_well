@@ -344,6 +344,7 @@ to the kitchen for you."*
 | An **explicit** trigger — *"Have the music follow me"* | **Supported** | The canonical trigger in every accepted document |
 | A **standing** Follow-Me preference producing an autonomous move | **Supported** | The Autonomous mode, *because policy permits it* |
 | **Inferring a media-transfer intent from *"I need to make dinner"*** | **Not yet governed** | No accepted document maps an indirect utterance to a room-to-room media transfer. Intent interpretation is Concierge's, but **no rule authorises this inference**, and **DL-30** is not discharged by assertion |
+| *Clarified 2026-12-01 (Issue #151):* **the inference toward an offer** | **Supported (Assisted)** | Concierge owns *interpretation of intent*, including inferred intent, and may *propose, then act on confirmation* ([../contracts/concierge-contract.md](../contracts/concierge-contract.md) §3, §7). The utterance plus the current listening experience may yield the **offer** *"Would you like me to play the music in the Kitchen?"* **It never authorises an automatic transfer.** The *"Not yet governed"* row above applies to **authorised automatic transfer from the utterance** only |
 | Movement inside the **Living Space** Merged Room | **Neither transfer nor resume** | No Room Context changed |
 
 **Narration remedy:** either Tom asks for the music to follow him, or the household has already
@@ -379,7 +380,9 @@ reframed; no time-based resume window exists or is needed)**. **Not governed (`N
 session-state handoff, grouped/joined playback spanning separate non-merged Rooms (within one Merged
 Room this requires no new architecture — **DL-13**), indirect-intent inference, and a Room
 post-occupancy manual-override grace period (a genuine gap identified but not decided by **DL-127**,
-tracked via Epic #147).
+tracked via Epic #147). *(Clarified 2026-12-01, Issue #151: "indirect-intent inference" here means
+**automatic action** on an inferred intent. Inference used only to formulate an Assisted-mode offer is
+Concierge's accepted interpretation of intent — see "The utterance problem".)*
 
 ---
 
@@ -630,6 +633,11 @@ but only because Tom said it could.
 
 Saying *the home learned* without the acceptance step describes a system this architecture explicitly
 prohibits. The full ladder is in
+
+> **Clarified 2026-12-01 (Issue #151, Owner clarification):** *"the home learned"* is acceptable
+> household-facing language **because, in HTBW, it always denotes the governed lifecycle**: Observation
+> → Pattern → Suggestion → Household Acceptance → Governed Behavior (**DL-123**). There are no shortcuts.
+> An observation never silently becomes learned behaviour or authority. The full ladder is in
 [../architecture/behavioral-governance.md](../architecture/behavioral-governance.md), and
 [why-did-this-happen.md](why-did-this-happen.md) Scenarios 16 and 18 are the canonical worked pair:
 Scenario 16 — *nothing changes automatically*; Scenario 18 — *a person with authority accepted it*.

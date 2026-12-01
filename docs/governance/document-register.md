@@ -1000,6 +1000,22 @@ re-validated against current decisions. Every open decision it cited is now clos
 - Every changed value keeps its Episode 8 wording beside it.
 
 No architecture is introduced and no decision is reopened. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #151 (Episode 7 Continuity Narrative Validation; Owner clarification
+  during formal acceptance review; annotation, not an acceptance)**: the Episode 7 qualifications are
+  read against current accepted authority. The original verdicts are kept, and no narration is rewritten.
+
+  - `decision-ledger.md`: a clarification block after the *Notes on the Episode 7 narrative-validation
+    clarifications* verdict table, covering:
+    - the "make dinner" inference: an Assisted offer is governed, an automatic transfer is not
+      (concierge-contract §3, §7);
+    - "the home learned": the DL-123 lifecycle;
+    - Person-to-calendar: resolved as DL-139.
+  - `../scenarios/continuity-use-cases.md`:
+    - UC3: inference-to-offer row and implementation-status note;
+    - UC7: "the home learned" clarification.
+
+  No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

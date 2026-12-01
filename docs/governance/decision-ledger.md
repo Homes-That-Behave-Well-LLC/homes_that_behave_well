@@ -2245,6 +2245,21 @@ behind it:
 | *The home learned the routine* | **Accepted only with qualification** | *The home noticed the pattern, asked whether you wanted it, and does it because you said yes.* Silent promotion is prohibited (**P26**, **DL-21**) |
 | *Continuity reconnects the person to the governed personal context* | **Not yet governed** | The Person-to-external-resource association has **no named owner** — **OD-77** |
 
+> **Clarified 2026-12-01 (Issue #151, Owner clarification during formal acceptance review). This
+> annotation creates no decision and does not rewrite the published narration.** It reads three
+> verdicts above against current accepted authority. The original wording is kept.
+>
+> | Row | Current reading |
+> |---|---|
+> | *"I need to make dinner"* | **Inference toward a proposal is governed; automatic transfer from the utterance is not.** Concierge already owns *interpretation of intent*, including inferred user intent, and may *propose, then act on confirmation* at the Assisted level ([../contracts/concierge-contract.md](../contracts/concierge-contract.md) §3 and §7; Operational Trust determines the mode). The utterance may therefore be contextual evidence combined with the Person's current experience. From it, Concierge may **offer**: *"Would you like me to play the music in the Kitchen?"* **The utterance is never authorization to transfer the experience automatically.** An automatic transfer still requires an explicit instruction or an already-enabled Follow-Me preference at a permitted autonomy level. The original *"Not yet governed"* verdict holds for **authorised automatic transfer** only. |
+> | *The home learned the routine* | **Valid household-facing language when it denotes the governed lifecycle — never a shortcut.** **DL-123** (resolving OD-28) fixes the lifecycle: **Observation → Pattern → Suggestion → Household Acceptance → Governed Behavior** (an approved, versioned, revocable Continuity preference under an Operational Trust autonomy permission). No stage is skipped, and an observation never directly becomes learned behaviour or authority (**P26**, **DL-21**). |
+> | *Continuity reconnects the person to the governed personal context* | **Resolved — DL-139** (OD-77). Person-to-calendar relationships **are part of the HTBW model**: Foundation owns the Person-scoped External-Resource Association, authored through Person Setup (never inferred). A Person may hold **several** calendars. *"My calendar"* resolves from the requester. **Association is not authorization**: use and disclosure remain Operational Trust's, and **Continuity still owns no association**. This is accepted architecture, not implemented behaviour. |
+>
+> **Unchanged:** Continuity owns no observations, care history, watering outcomes, Truth history,
+> Stewardship history, or other domains' authoritative information. **Household traditions and
+> travel-time computation remain ungoverned** and are evaluated separately from the calendar
+> association.
+
 **Seven points were found where accepted architecture was correct but under-stated** — true by
 implication from **DL-21**, **DL-26**, **DL-27**, **DL-30**, **DL-33**, **DL-41**, **DL-46**,
 **DL-47**, **P21**, **P22**, **P26**, **P28**, **P30**, and **P32**, yet not written plainly enough to
