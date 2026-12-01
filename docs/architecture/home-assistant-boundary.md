@@ -2053,6 +2053,21 @@ Do not resolve them inside a contract, model, or scenario document.
   configurable per automation/script via `stored_traces:`, persisted through the `Store` helper so
   traces **survive a restart**. R2's **retrievability-by-integration** gap is unchanged and remains
   unverified. See *Issue #146 verification pass (2026-10-06)*, above.
+- **Update (2026-12-01, Issue #179 acceptance review — status synchronisation only; the 2026.9
+  findings above are unchanged):**
+  - **R3** is now discharged by later evidence. *Context and actor-attribution propagation (item 13,
+    continued)*, above, classifies the core question **VERIFIED_NEGATIVE**: `Context.__slots__` is
+        exactly `(id, parent_id, user_id, origin_event)`, and no hidden resolved-actor field exists. #146 is closed.
+    The four candidate actor-projection routings this section left open were disposed of by **DL-74**
+    (OD-72) and **DL-114** (OD-81). R3's *"NOT VERIFIED"* wording above is retained as the 2026.9
+    evidence state.
+  - **The simplification recommended above was decided by its owning decisions:**
+    - **DL-73** (OD-63): Behaviour Source Attribution builds on native Context evidence.
+    - **DL-111** (OD-64): native history and Context are supporting evidence, never reconstructed.
+    - **DL-129** (OD-29): Decision Trace persistence.
+  - **DL-140** (OD-30) makes Assist the canonical household-facing Explainability path. Passive
+    dashboard cards and raw Decision Trace browsing are not authorised, so **no HTBW history or
+    Explainability browser** duplicates the native History/Activity surfaces.
 
 ---
 

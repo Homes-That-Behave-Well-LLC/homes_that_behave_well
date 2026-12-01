@@ -1016,6 +1016,16 @@ No architecture is introduced and no decision is reopened. No classification or 
     - UC7: "the home learned" clarification.
 
   No classification or count changes.
+
+  **Updated 2026-12-01, Issue #179 (Home Assistant 2026.9 architecture-impact review; acceptance
+  review, status synchronisation only)**: `../architecture/home-assistant-boundary.md` gains a dated
+  update bullet in its *Home Assistant 2026.9 re-verification* section. The bullet records that:
+
+  - R3 (actor projection) has since been classified **VERIFIED_NEGATIVE** by #146 item 13;
+  - the recommended causality simplification was decided by **DL-73**, **DL-111**, and **DL-129**;
+  - **DL-140** resolves the Explainability surface.
+
+  The 2026.9 findings and their evidence state are unchanged. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
