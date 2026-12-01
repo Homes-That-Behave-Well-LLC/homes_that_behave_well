@@ -30,8 +30,18 @@
 | 2 | [Identity](../contracts/identity-contract.md) | Who do we believe this is? |
 | 3 | [Operational Trust](../contracts/operational-trust-contract.md) | What is allowed? |
 | 4 | [Stewardship](../contracts/stewardship-contract.md) | What matters, and what must be cared for? |
-| 5 | [Continuity](../contracts/continuity-contract.md) | What should be remembered, resumed, or transferred? |
+| 5 | [Continuity](../contracts/continuity-contract.md) | What should be remembered, restored, resumed, or transferred? |
 | 6 | [Concierge](../contracts/concierge-contract.md) | What should happen now? |
+
+> **Harmonized 2026-12-01 (Issue #215, Owner decision).** The Continuity question above reads *"What
+> should be remembered, restored, resumed, or transferred?"*, matching [glossary.md](../models/glossary.md)
+> and the accepted Continuity architecture. It previously read *"What should be remembered, resumed, or
+> transferred?"*. *Restore* and *resume* are deliberately distinct:
+>
+> - **restore** reconstructs an intended state;
+> - **resume** continues an interrupted experience.
+>
+> The historical seven-row table below keeps its original wording.
 
 The complete **BehavesWell Core architectural stack** has seven layers:
 

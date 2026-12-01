@@ -327,6 +327,84 @@ boundary the repository has not yet drawn.** Tracked on **#180**.
 
 ---
 
+## 12. BehavesWell Framework Specification — stage-definition refinement (Owner decision, #215)
+
+**Decided 2026-12-01 by the Owner on Issue #215: Option A for Identity, Operational Trust, and
+Continuity.** Truth, Stewardship, and Concierge are **aligned — no change**.
+
+**Publication boundary:**
+
+- #215 owns this wording decision record only.
+- **Publication is #180's**, through the specification's own changelog and versioning process, as a
+  **refinement** of Framework v1.0 (for example, a *Refined* v1.1 entry with evidence reference,
+  reasoning, decision, and date).
+- It is **not a silent rewrite of v1.0**. The v1.0 wording below is kept for provenance.
+- The six stages, their order, and Foundation as Layer 0 (**DL-153**) are unchanged.
+- No new Framework stage is created; **Explainability remains cross-cutting**.
+
+Source of the v1.0 wording: `behaveswellframework.com/specification`, v1.0 (September 2026), read
+2026-12-01.
+
+### 12.1 Identity — *Who do we believe this is?*
+
+| | Wording |
+|---|---|
+| **v1.0 (historical)** | *"An intelligent environment knows who is present and acts in accordance with that knowledge — distinguishing between occupants, caretakers, and visitors."* |
+| **Refined definition** | *"An intelligent environment forms an honest, evidence-based belief about who it is engaging with, and is clear about how confident it is. It can tell occupants, caretakers, and visitors apart, and it can say "I'm not sure" or "I don't know who this is." Recognizing someone is never the same as giving them permission."* |
+| **02.01** | *"The environment maintains a defined model of the people it may recognize and the roles they hold, such as occupant, caretaker, or visitor. What each person may do is decided under Operational Trust."* (v1.0: *"…a defined model of who is authorized to be present and in what capacity."*) |
+| **02.02** | Unchanged |
+| **02.03** | *"The environment discloses its identity model to authorized caretakers, including how confident it is when it recognizes someone."* (v1.0: *"…discloses its identity model to authorized caretakers."*) |
+
+Must preserve uncertainty and must not conflate Identity with presence (Truth) or authorization
+(Operational Trust).
+
+### 12.2 Operational Trust — *What is allowed?*
+
+| | Wording |
+|---|---|
+| **v1.0 (historical)** | *"An intelligent environment behaves consistently and predictably — its actions are explainable, its failures are disclosed, and its behavior does not surprise those who depend on it."* |
+| **Refined definition** | *"An intelligent environment does only what it is allowed to do — for this person, in this situation, at this level of risk — and says only what it is allowed to say to the people who can hear it. Recognizing someone is not enough on its own: the environment checks whether it is confident enough for what is being asked. When it isn't, it asks, waits, or does nothing, and can say why."* |
+| **03.01** | *"The environment acts only within the permissions and the degree of independence its caretakers have granted, in proportion to the consequences of the action."* |
+| **03.02** | *"The environment requires confidence and confirmation in proportion to risk before it acts on, or discloses, anything that matters."* |
+| **03.03** | *"The environment does not adopt new or changed behavior — including anything it has learned — without the required acceptance, and discloses such changes before they take effect."* |
+| **Relocated** | v1.0 03.02 — *"The environment can account for its actions — it can describe what it did, why it did it, and what it will do next"* — becomes a **Framework-wide Explainability requirement** applying across every stage. **No new stage is created.** |
+
+The definition must communicate permission, authorization, identity sufficiency for the particular
+capability, consequence and risk, autonomy, and disclosure.
+
+### 12.3 Continuity — *What should be remembered, restored, resumed, or transferred?*
+
+| | Wording |
+|---|---|
+| **v1.0 (historical)** | *"An intelligent environment preserves context and history across time — it does not forget, does not lose state without disclosure, and supports the transfer of knowledge between caretakers."* |
+| **Refined definition** | *"An intelligent environment remembers what should carry forward — the preferences people have chosen and the experiences they were in the middle of — so life can continue across rooms, devices, and time without starting over. It remembers on purpose, not by default: it keeps only what it has a reason and permission to keep, lets people change or remove what it remembers, and never claims to have learned something the household has not accepted."* |
+| **05.01** | *"The environment preserves chosen preferences and in-progress experiences so they can be resumed, restored, or moved, within the retention its household has chosen."* (v1.0: *"…a durable record of its operational history…"*) |
+| **05.02** | Unchanged: *"The environment does not lose state without disclosing the loss to the appropriate parties."* |
+| **05.03** | *"The environment does not treat an observed pattern as a preference until the household has accepted it. When it says it has learned something, that means it noticed a pattern, suggested it, and was told yes."* (v1.0: caretaker knowledge transfer) |
+| **Framework-wide note** | Records of the environment's state and actions remain under **Truth** (01.03). Caretaker knowledge transfer remains under **Stewardship** (04.03). |
+
+**The refined wording must preserve:**
+
+- purposeful, not unlimited, memory;
+- household-selected retention and consent withdrawal;
+- each responsibility owning its own authoritative history;
+- governed learning: Observation → Pattern → Suggestion → Household Acceptance → Governed Behavior.
+
+*"The home learned"* is valid BehavesWell language **only** with that meaning (accepted on #151).
+
+### 12.4 Acceptance check for #180
+
+- The published Identity definition does not say the environment *knows* who is present, and it
+  states that recognition is not permission.
+- The published Operational Trust definition names permission, risk-proportionate confidence,
+  autonomy, and disclosure. Accountability appears as Framework-wide Explainability.
+- The published Continuity definition does not say the environment *does not forget*, and it uses the
+  four-verb question.
+- The changelog records the refinement with its version and date, and **v1.0 remains readable as
+  history**.
+
+---
+
 ## Related documents
 
 - [public-claim-register.md](public-claim-register.md)

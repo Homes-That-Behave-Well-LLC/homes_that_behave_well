@@ -1026,6 +1026,18 @@ No architecture is introduced and no decision is reopened. No classification or 
   - **DL-140** resolves the Explainability surface.
 
   The 2026.9 findings and their evidence state are unchanged. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #215 (public Framework stage-definition wording; Owner decision)**: Option
+  A is chosen for Identity, Operational Trust, and Continuity. Truth, Stewardship, and Concierge are
+  aligned with no change. Revised in place:
+
+  - `external-publication-remediation-package.md`: new §12 records the refined public wording, with the
+    v1.0 wording kept for provenance. Publication is routed to **#180** as a refinement of v1.0.
+  - `../architecture/north-star.md`: the current stage table's Continuity question is harmonized to
+    *"What should be remembered, restored, resumed, or transferred?"* (glossary form), with a dated note.
+    The historical seven-row table is unchanged.
+
+  Repository ownership and meaning are unchanged. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
