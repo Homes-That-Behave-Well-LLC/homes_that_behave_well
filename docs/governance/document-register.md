@@ -1051,6 +1051,26 @@ No architecture is introduced and no decision is reopened. No classification or 
     bullet.
 
   No accepted decision is amended. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #150 (visual-artifact governance boundary; Owner refined hybrid decision)**:
+
+  - **Governed:** the Visual Canon and its normative reference visuals. The canon is owned by **#202**,
+    and its normative visuals have one authoritative governed source named by #202.
+  - **Governed with their documents:** diagrams inside canonical documents.
+  - **Not architecture authority, regardless of where the binary lives:** publication visuals, brand
+    assets, distribution assets, and acceptance evidence.
+
+  Revised in place:
+
+  - `document-lifecycle.md`: new §*Visual artifacts*, with the classification, authority, and storage
+    rules and the #150/#202 boundary.
+  - `../architecture/north-star.md`: banner correction note; the original subordination clause is kept
+    as history.
+  - `authority-order.md`: rank 1 corrected to the North Star canon as recorded in this repository
+    (original label kept), plus a correction note.
+
+  **Visual binaries are not Markdown and are not classified in this register.** The root `image.png`
+  is recorded as unclassified in `document-lifecycle.md`. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

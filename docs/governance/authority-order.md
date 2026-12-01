@@ -17,7 +17,7 @@ Applied top-down. A lower level never overrides a higher one.
 
 | Rank | Source |
 |---|---|
-| **1** | The North-Star video-series framework |
+| **1** | The North-Star framework, as recorded in [../architecture/north-star.md](../architecture/north-star.md) *(originally "The North-Star video-series framework"; corrected 2026-12-01, Issue #150)* |
 | **2** | The constitutional decisions recorded in the refoundation execution prompt |
 | **3** | Accepted ADRs, contracts, models, and governance documents that are not in conflict with 1 or 2 |
 | **4** | Existing HTBW Markdown documentation |
@@ -42,6 +42,17 @@ contradict it.
 > Public BehavesWell material remains public evidence and does not outrank this repository; DL-153
 > records the reconciliation. See
 > [../architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md](../architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md).
+>
+> **Corrected 2026-12-01 (Issue #150, Owner decision).** Rank 1 is the governed North-Star canon
+> recorded in this repository, **not** an unversioned or unregistered video-series visual.
+>
+> - Visuals sit **beneath** canon: canon informs normative Visual Canon reference visuals (#202), which
+>   inform publication visuals.
+> - Publication visuals must conform to canon and **never outrank it**. Where they conflict, canon
+>   governs.
+> - Acceptance and implementation screenshots are evidence, not architecture.
+>
+> See [document-lifecycle.md](document-lifecycle.md) §*Visual artifacts*.
 
 ### 2. Constitutional decisions
 

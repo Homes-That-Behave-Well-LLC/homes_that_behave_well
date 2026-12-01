@@ -5,6 +5,19 @@
 > North-Star framework as represented in the HTBW video-series artifacts.
 > Terminology is defined in [docs/models/glossary.md](../models/glossary.md).
 >
+> **Corrected 2026-12-01 (Issue #150, Owner decision).** The subordination clause above is retained as
+> historical wording. **It no longer places any artifact above this document.**
+>
+> - This document is the highest architecture authority in this repository, and **no unversioned or
+>   unregistered visual outranks it**.
+> - Video-series and other publication visuals, including historical references such as
+>   *HTBW-CORE-08*, are **publication evidence**. They must conform to canon, and where they conflict
+>   with it, **canon governs**.
+> - The governed **Visual Canon** (meaning and normative reference visuals) is owned by **#202** and
+>   is subordinate to this canon.
+>
+> See [../governance/document-lifecycle.md](../governance/document-lifecycle.md) §*Visual artifacts*.
+>
 > **Annotated 2026-11-10 by DL-153 (Issue #214).** The framework this document constitutes is the
 > **BehavesWell Framework** of **six stages** — Truth, Identity, Operational Trust, Stewardship,
 > Continuity, Concierge — applied by **BehavesWell Core** over **Layer 0 Foundation**. The section
