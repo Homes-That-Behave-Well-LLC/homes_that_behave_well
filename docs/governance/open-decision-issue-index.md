@@ -94,7 +94,7 @@ is not an open decision.
 
 | Item | Kind | Status | Issue |
 |---|---|---|---|
-| Consolidate the Pet model | Documentation Remediation | Remediation Required | **#144** |
+| Consolidate the Pet model | Documentation Remediation | **Closed — Owner Acceptance PASS (2026-12-01).** Remediated in `bfe06fb`: consolidated `docs/models/pet.md`, promoted to Canonical model on acceptance; no architecture introduced, no ownership moved. Runtime Pet realization is a full-release delivery backlog gap. *(Originally recorded here as "Remediation Required".)* | **#144 (closed)** |
 | HTBW constitutional documentation set is not under version control | Documentation Remediation | Closed — Accepted 2026-10-27 (reconciliation merge `1a7073a`, verified current on `origin/main`) | **#145 (closed)** |
 | Home Assistant native capability verification backlog (**DL-30**) | Implementation Mapping | Open — Research Required | **#146** |
 | Monthly Home Assistant release architecture-governance review | Governance Process | Open — **standing obligation, non-terminating**; process defined in `home-assistant-release-review-standard.md`; **durable home of the process since Epic #147 closed** (Owner decision 2026-12-01) | **#178** |

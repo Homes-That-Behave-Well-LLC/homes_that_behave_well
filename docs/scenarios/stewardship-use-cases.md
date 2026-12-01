@@ -367,7 +367,7 @@ escalation to another adult; **Concierge performs the escalation**.
 | Gap | Classification |
 |---|---|
 | **What constitutes accepted evidence that care occurred** (medication given, fed, walked) | **Resolved — DL-48** (Care Evidence Record) |
-| No dedicated pet model document exists; the Pet is defined in the glossary, the asset model's object table, and [where-is-maisey.md](where-is-maisey.md) | **Remediated — Issue #144**: consolidated in [../models/pet.md](../models/pet.md), pending Owner acceptance review (originally classified **E** — sufficient today, and worth consolidating) |
+| No dedicated pet model document exists; the Pet is defined in the glossary, the asset model's object table, and [where-is-maisey.md](where-is-maisey.md) | **Remediated — Issue #144**: consolidated in [../models/pet.md](../models/pet.md), accepted 2026-12-01 (Owner Acceptance PASS) (originally classified **E** — sufficient today, and worth consolidating) |
 | Notification recipient specification | **Resolved — DL-71** |
 | Escalation ladder semantics and defaults | **Resolved — DL-97** |
 

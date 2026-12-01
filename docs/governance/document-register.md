@@ -150,7 +150,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `decision-trace.md` | Canonical | New — §"Source-class provenance..." (**DL-82**) added 2026-10-13, **accepted 2026-11-05** (Issue #188, formal acceptance review PASS); remainder of document unaffected and remains canonical |
 | `temporal-record.md` | Canonical | New |
 | `communication.md` | Canonical | New |
-| `pet.md` | Active — subordinate | **New** 2026-12-01 (Issue #144, Documentation Remediation). Consolidated Pet model. Creates no architecture; every statement defers to its cited owning source. Pending Owner acceptance review at #144 |
+| `pet.md` | Canonical | **New** 2026-12-01 (Issue #144, Documentation Remediation). Consolidated Pet model. Creates no architecture; every statement defers to its cited owning source. Registered Active — subordinate pending Owner acceptance; **accepted 2026-12-01 (Owner Acceptance PASS on `bfe06fb`)** and reclassified Canonical |
 
 ---
 
@@ -983,12 +983,17 @@ Cross-references added in:
 `../scenarios/README.md` indexes scenarios only and needs no change. Counts: **+1 to Marked Active —
 subordinate** and **+1 to Total classified**.
 
+**Updated 2026-12-01 (continued), Issue #144 Owner Acceptance PASS**: `../models/pet.md` is
+reclassified **Canonical model**, accepting commit `bfe06fb`; issue #144 is closed. The counts below
+reflect one reclassification (Active — subordinate → Canonical, net zero to Total classified; −1 to
+Active — subordinate, +1 to new canonical documents and Canonical total).
+
 | Category | Count |
 |---|---|
-| New canonical documents | 86 |
+| New canonical documents | 87 |
 | Revised in place | 3 (`README.md`, `concierge-contract.md`, `../contracts/identity-contract.md`) |
-| **Canonical total** (86 new + 3 revised) | **89** |
-| Marked Active — subordinate | 23 |
+| **Canonical total** (87 new + 3 revised) | **90** |
+| Marked Active — subordinate | 22 |
 | Marked Historical — superseded | 83 |
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |

@@ -1,8 +1,8 @@
 # Pet Model
 
-> **Document status: Active — subordinate.** Consolidated Pet model, created 2026-12-01 under
-> **Issue #144** (Documentation Remediation — not an architecture decision), **pending Owner acceptance
-> review at #144**.
+> **Document status: Canonical model.** Consolidated Pet model, created 2026-12-01 under **Issue #144**
+> (Documentation Remediation — not an architecture decision) as Active — subordinate pending Owner
+> acceptance; **accepted 2026-12-01 (Issue #144, Owner Acceptance PASS on commit `bfe06fb`)**.
 > Terminology: [glossary.md](glossary.md). Owning responsibility: **Foundation** (the Pet object and its
 > relationships). Care belongs to **Stewardship**, location and activity Facts to **Truth**, disclosure to
 > **Operational Trust**. **Identity owns nothing about a Pet.**
