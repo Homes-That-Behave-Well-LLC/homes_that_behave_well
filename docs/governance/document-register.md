@@ -150,6 +150,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `decision-trace.md` | Canonical | New — §"Source-class provenance..." (**DL-82**) added 2026-10-13, **accepted 2026-11-05** (Issue #188, formal acceptance review PASS); remainder of document unaffected and remains canonical |
 | `temporal-record.md` | Canonical | New |
 | `communication.md` | Canonical | New |
+| `pet.md` | Active — subordinate | **New** 2026-12-01 (Issue #144, Documentation Remediation). Consolidated Pet model. Creates no architecture; every statement defers to its cited owning source. Pending Owner acceptance review at #144 |
 
 ---
 
@@ -961,18 +962,39 @@ current in Home Assistant's category taxonomy. Revised in place:
 The HACS action's `license` check remains enabled; no validation is suppressed. No classification or
 count changes.
 
+**Updated 2026-12-01, Issue #144 (Pet model consolidation; Documentation Remediation, not an
+architecture decision)**: `../models/pet.md` is added as **Active — subordinate**, pending Owner
+acceptance review at #144. It consolidates the accepted Pet model in one place; each statement cites
+its owning source, and that source governs. No architecture is introduced and no ownership moves.
+Cross-references added in:
+
+- `../models/glossary.md` (**Pet**)
+- `../models/asset.md`
+- `../models/stewardship.md`
+- `../contracts/foundation-contract.md` (Models banner)
+- `../scenarios/where-is-maisey.md` (Related documents)
+
+`../scenarios/stewardship-use-cases.md` Use Case 2 changes:
+
+- The pet-model gap row is marked remediated.
+- Row 13's stale *"unresolved"* is corrected to the already-accepted **DL-48**, with the original
+  wording kept.
+
+`../scenarios/README.md` indexes scenarios only and needs no change. Counts: **+1 to Marked Active —
+subordinate** and **+1 to Total classified**.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 86 |
 | Revised in place | 3 (`README.md`, `concierge-contract.md`, `../contracts/identity-contract.md`) |
 | **Canonical total** (86 new + 3 revised) | **89** |
-| Marked Active — subordinate | 22 |
+| Marked Active — subordinate | 23 |
 | Marked Historical — superseded | 83 |
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
 | Operational | 13 |
-| **Total classified** | **224** |
+| **Total classified** | **225** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 

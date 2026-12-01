@@ -70,7 +70,7 @@ autonomous policy (**P26**, **DL-21**).
 A Person may carry a Stewardship care obligation **without being modelled as property**, and a Pet is
 a non-human household member rather than an equipment record. The distinction is held in
 [asset.md](asset.md) and [glossary.md](glossary.md), and **no document in this repository models a
-person or an animal as an Asset**.
+person or an animal as an Asset**. The Pet model is consolidated in [pet.md](pet.md) (Issue #144).
 
 **Stewardship assigns no human worth, ranks no household member, and produces no assessment of a
 person beyond the care obligations that person or the household explicitly configured.**

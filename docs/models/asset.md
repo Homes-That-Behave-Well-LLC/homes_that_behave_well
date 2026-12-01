@@ -61,6 +61,9 @@ An Asset is **not** a Home Assistant Device. One Asset may map to zero, one, or 
 > Stewardship care obligations **without being modelled as property**. No record in this repository
 > represents a household member — human or animal — as an Asset, an inventory item, or an equipment
 > record, and none may.
+>
+> The Pet model is consolidated in [pet.md](pet.md) (Issue #144). This document keeps only the
+> distinction.
 
 **That an Asset exists does not establish that it matters.** Registration is descriptive knowledge
 owned here; **significance is a separate, household-declared judgement owned by Stewardship**. An

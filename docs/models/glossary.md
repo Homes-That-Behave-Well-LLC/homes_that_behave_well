@@ -161,7 +161,7 @@ obligation without being modelled as property, inventory, or a tracked object.
 A non-human household member that may carry Stewardship obligations (medication, food, walks,
 veterinary appointments) and may be relevant to Truth and safety. **A Pet is not a Person and is not
 an Asset**, and must never be reduced to an equipment record. A Pet is a Truth Fact **Subject** and is
-never routed through Identity.
+never routed through Identity. Consolidated model: [pet.md](pet.md) (Issue #144).
 
 **Service**
 An external provider relationship, such as a service company, technician, or subscription. Not a

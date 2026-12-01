@@ -306,7 +306,7 @@ The household considers Maisey part of the family and wants ongoing support for 
 | 10 | Explainability | Decision Trace | Which schedule, which declaration, who was accountable, why it escalated |
 | 11 | Continuity interaction | **None** | Care history is **Stewardship history**, not Continuity. Continuity is not a child of Stewardship |
 | 12 | Retention | **DL-47** | Care and obligation history follow the governed-record model; wearable Facts follow Truth's Historical Fact retention |
-| 13 | Closure criteria | **Stewardship** | Recorded administration, recorded feeding, a completed appointment. **The evidence accepted as completion is unresolved** — see gaps |
+| 13 | Closure criteria | **Stewardship** | Recorded administration, recorded feeding, a completed appointment. The evidence accepted as completion is the **Care Evidence Record** — **resolved, DL-48** (see gaps; originally recorded here as *"unresolved"*, corrected 2026-12-01 under Issue #144) |
 | 14 | Failure / uncertainty | **Truth**, then **Stewardship** | An absent tag signal is `unknown` location, never *"Maisey is gone"* and never *"Maisey is home"* |
 | 15 | HA native capabilities | Home Assistant | Device Tracker, Calendar, `todo`, Recorder, Person state for the caretaker |
 | 16 | What must never happen | — | **No medical diagnosis, and no health inference.** A wearable observation is evaluated **only** against explicitly configured care requirements |
@@ -367,7 +367,7 @@ escalation to another adult; **Concierge performs the escalation**.
 | Gap | Classification |
 |---|---|
 | **What constitutes accepted evidence that care occurred** (medication given, fed, walked) | **Resolved — DL-48** (Care Evidence Record) |
-| No dedicated pet model document exists; the Pet is defined in the glossary, the asset model's object table, and [where-is-maisey.md](where-is-maisey.md) | **E** — sufficient today, and worth consolidating |
+| No dedicated pet model document exists; the Pet is defined in the glossary, the asset model's object table, and [where-is-maisey.md](where-is-maisey.md) | **Remediated — Issue #144**: consolidated in [../models/pet.md](../models/pet.md), pending Owner acceptance review (originally classified **E** — sufficient today, and worth consolidating) |
 | Notification recipient specification | **Resolved — DL-71** |
 | Escalation ladder semantics and defaults | **Resolved — DL-97** |
 

@@ -219,6 +219,7 @@ action_taken: respond("Maisey's tag is in the Living Room, but I cannot confirm 
 
 ## Related documents
 
+- [../models/pet.md](../models/pet.md) — the consolidated Pet model (Issue #144)
 - [../models/truth.md](../models/truth.md)
 - [../models/person-and-identity.md](../models/person-and-identity.md)
 - [../architecture/home-assistant-boundary.md](../architecture/home-assistant-boundary.md)

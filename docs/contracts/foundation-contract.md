@@ -3,7 +3,8 @@
 > **Document status: Canonical contract.**
 > Responsibility: **Foundation**. Models: [../models/home.md](../models/home.md),
 > [../models/room.md](../models/room.md), [../models/asset.md](../models/asset.md),
-> [../models/person-and-identity.md](../models/person-and-identity.md).
+> [../models/person-and-identity.md](../models/person-and-identity.md),
+> [../models/pet.md](../models/pet.md) (consolidated Pet model, Issue #144).
 
 ---
 
