@@ -250,7 +250,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `stewardship-obligations.md` | Canonical | New |
 | `stewardship-use-cases.md` | Canonical | New — the eight canonical Stewardship use cases, added by the Episode 6 narrative-validation review |
 | `continuity-use-cases.md` | Canonical | New — the fifteen canonical Continuity use cases, added by the Episode 7 narrative-validation review |
-| `concierge-use-cases.md` | Canonical | New — the twenty canonical Concierge human-outcome use cases, added by the Episode 8 narrative-validation review. **Carries a maturity classification per use case and is explicitly not proof of implementation** |
+| `concierge-use-cases.md` | Canonical | New — the twenty-one canonical Concierge human-outcome use cases (twenty at the Episode 8 review; C21 added later), added by the Episode 8 narrative-validation review. **Carries a maturity classification per use case and is explicitly not proof of implementation**. Re-validated 2026-12-01 (Issue #170) |
 | `why-did-this-happen.md` | Canonical | New |
 | `where-is-tom.md` | Canonical | New |
 | `where-is-maisey.md` | Canonical | New |
@@ -988,6 +988,18 @@ reclassified **Canonical model**, accepting commit `bfe06fb`; issue #144 is clos
 reflect one reclassification (Active — subordinate → Canonical, net zero to Total classified; −1 to
 Active — subordinate, +1 to new canonical documents and Canonical total).
 
+**Updated 2026-12-01, Issue #170 (Episode 8 Concierge Narrative Validation; re-validation, not an
+acceptance)**: `../scenarios/concierge-use-cases.md` (Canonical scenario, unchanged classification) is
+re-validated against current decisions. Every open decision it cited is now closed.
+
+- Ten use cases move **E → B** (C2, C8, C10, C13–C18). C7 remains **E** (no travel-demand governance),
+  and C5 remains **F** (#146 closed without verifying remote access).
+- The facet, cross-cutting, and traceability tables are updated.
+- A stale *"HTBW Core contains no implementation code"* statement is corrected: no use case is
+  implemented.
+- Every changed value keeps its Episode 8 wording beside it.
+
+No architecture is introduced and no decision is reopened. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

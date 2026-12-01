@@ -5,6 +5,14 @@
 > Owning responsibility: **Concierge**. Contract:
 > [../contracts/concierge-contract.md](../contracts/concierge-contract.md).
 > **This document is architecture and outcome guidance. It is not proof of implementation.**
+>
+> **Re-validated 2026-12-01 (Issue #170, Episode 8 Concierge Narrative Validation).** Every open
+> decision this catalogue cited is now closed. The maturity classifications, blocker cells, facet
+> coverage, and cross-cutting answers below are updated to current decisions. **No architecture is
+> introduced and no decision is reopened.** Where a value changed, the Episode 8 value is kept beside it
+> as *"Episode 8: …"*. Ten use cases move from **E — Blocked** to **B — Architecturally supported**
+> because their only blockers were open decisions that are now accepted. **C7** stays **E**, and **C5**
+> stays **F**. **No use case is implemented.**
 
 ---
 
@@ -23,13 +31,16 @@ architecture can be tested against what a household actually experiences.
 
 ## How to read the maturity classification
 
-**HTBW Core contains no implementation code.** This repository is architecture. Where a standalone
+**HTBW Core implements no Concierge behaviour.** *(Episode 8: "HTBW Core contains no implementation code."
+Corrected 2026-12-01, Issue #170. HTBW Core now contains a Foundation Room-interaction slice (#201),
+External Storage (#211), and the Voice Evidence enrollment lifecycle (#162), but none of these
+implements a use case below.)* Where a standalone
 released product implements something resembling a use case, that is recorded as **product evidence**
 and never as HTBW implementation — **DL-19** creates no compatibility requirement in either direction.
 
 | Class | Meaning |
 |---|---|
-| **A — Implemented** | Repository code and accepted evidence demonstrate the behaviour exists. **No use case below carries this classification, because HTBW Core has no code.** |
+| **A — Implemented** | Repository code and accepted evidence demonstrate the behaviour exists. **No use case below carries this classification, because HTBW Core implements no Concierge behaviour.** |
 | **B — Architecturally supported** | Accepted architecture and contracts support the behaviour; the complete experience is not implemented |
 | **C — Planned** | An approved roadmap item or implementation issue represents it |
 | **D — North Star** | An intended future outcome; implementation is not authorised |
@@ -59,8 +70,12 @@ no central delivery owner; no central inbox owner; and no second escalation ladd
 **Concierge's**, and a Delivery Surface is a platform concern, not a responsibility.
 
 **There is no Intelligence responsibility.** Where a use case below says a calculation or comparison is
-performed, the question of whether a reasoning provider may be consulted at all is **OD-67**, and a
-provider's output *never silently becomes a Fact*.
+performed, the question of whether a reasoning provider may be consulted at all is **OD-67**, now
+**resolved as DL-93**, and a provider's output *never silently becomes a Fact*. *(Re-validated
+2026-12-01, Issue #170: **DL-153** confirms that the six BehavesWell Framework stages are Truth, Identity,
+Operational Trust, Stewardship, Continuity, and Concierge, and that Home Intelligence (**DL-86**) and
+BehavesWell Extended Intelligence (**DL-131**/**DL-153**) are products or boundaries, not
+responsibilities. The correction stands unchanged.)*
 
 ---
 
@@ -82,6 +97,11 @@ would create two authorities for one rule.
 | 8 | Concierge should not create more notifications; it should recognise when assistance becomes useful | **Split.** The first half is **already accepted** — **DL-28** makes *Notification* not an HTBW term. The second half is **Concierge guidance recorded here**, and is the doctrinal seed of UC6 and UC7 |
 | 9 | Providers produce evidence. HTBW produces decisions | **Already accepted for voice as DL-50.** **Not generalised here.** Generalising it to every provider class touches **OD-66** and **OD-67** and is not this document's to decide |
 | 10 | The right response, channel, audience, and moment matter as much as the information | **Already accepted.** **DL-28** communication is separate from delivery; **DL-29** permission to act is not permission to announce; concierge-contract §3 |
+
+*Re-validated 2026-12-01 (Issue #170):* the open decisions cited above as reasons not to elevate are now
+closed: **OD-07** as **DL-120**, **OD-66** as **DL-118**, and **OD-67** as **DL-93**. **The dispositions
+are unchanged.** None is elevated. Rows 3, 4, and the second half of 8 remain Concierge guidance,
+subordinate to canon. Principle 9 remains accepted for voice as **DL-50** and is not generalised here.
 
 ### The three statements recorded as Concierge guidance
 
@@ -109,30 +129,39 @@ accepted decision prevails.
 
 | # | Title | Maturity | Principal blocker |
 |---|---|---|---|
-| **C1** | Conversation-aware interruption management | **D — North Star** | Passive monitoring unauthorised |
-| **C2** | Known and unidentified conversation participants | **E — Blocked** | **OD-71** (#104) |
-| **C3** | Transient knowledge and purpose-limited forgetting | **B — Architecturally supported** | Values are household configuration under **DL-59** |
-| **C4** | Local-first decision making with connected cloud sources | **B — Architecturally supported** | **OD-07**, **OD-67** for the edges |
-| **C5** | Home Assistant remote access education | **F — Research required** | Platform verification (**#146**) |
+| **C1** | Conversation-aware interruption management | **D — North Star** | Passive monitoring unauthorised (**OD-74 resolved — DL-58**, **OD-71 resolved — DL-72**, **OD-84 resolved — DL-147** do not authorise it) |
+| **C2** | Known and unidentified conversation participants | **B — Architecturally supported** *(Episode 8: E)* | None architectural — **OD-71 resolved — DL-72**; plurality **DL-147** |
+| **C3** | Transient knowledge and purpose-limited forgetting | **B — Architecturally supported** | Values are household configuration under **DL-59**; **OD-05 resolved — DL-137** |
+| **C4** | Local-first decision making with connected cloud sources | **B — Architecturally supported** | **OD-07 resolved — DL-120**, **OD-67 resolved — DL-93** |
+| **C5** | Home Assistant remote access education | **F — Research required** | Remote-access platform verification — **#146 closed without covering it**; no current vehicle |
 | **C6** | Shopping-list opportunity recognition | **B — Architecturally supported** | **OD-77 resolved — DL-139** |
-| **C7** | EV readiness and preventive guidance | **E — Blocked** | **OD-77 resolved — DL-139**; no travel-demand governance |
-| **C8** | Home battery backup and resource optimisation | **E — Blocked** | **OD-51**, **OD-67** |
-| **C9** | Guest capability discovery and vocabulary education | **B — Architecturally supported** | **OD-59**, **OD-13** |
-| **C10** | Guest-asset interpretation and household storytelling | **E — Blocked** | **OD-52** (#100) |
+| **C7** | EV readiness and preventive guidance | **E — Blocked** | No travel-demand governance (not an open decision); **OD-77 resolved — DL-139** |
+| **C8** | Home battery backup and resource optimisation | **B — Architecturally supported** *(Episode 8: E)* | **OD-51 resolved — DL-76**, **OD-67 resolved — DL-93** |
+| **C9** | Guest capability discovery and vocabulary education | **B — Architecturally supported** | **OD-59 resolved — DL-66**, **OD-13 resolved — DL-70** |
+| **C10** | Guest-asset interpretation and household storytelling | **B — Architecturally supported** *(Episode 8: E)* | **OD-52 resolved — DL-71** |
 | **C11** | Asset knowledge becomes household action | **B — Architecturally supported** | **OD-77 resolved — DL-139**, **OD-23 resolved — DL-117** |
 | **C12** | Outcome-based room comfort | **B — Architecturally supported** | **OD-04 resolved — DL-126**, **OD-78 resolved — DL-124** |
-| **C13** | First-visit guest consent and introduction | **E — Blocked** | **OD-06** (#94) |
-| **C14** | Returning-guest hospitality | **E — Blocked** | **OD-06**, **OD-15** |
-| **C15** | Guest relationship learning | **E — Blocked** | **OD-06** (still open); **OD-28 resolved — DL-123**, **OD-65 resolved — DL-112** |
-| **C16** | Multi-party relationship-aware disclosure | **E — Blocked** | **OD-71** |
-| **C17** | Channel selection across the household experience | **E — Blocked** | **OD-43** (#113) |
-| **C18** | Importance, urgency, escalation, and follow-up | **E — Blocked** | **OD-53**, **OD-22** |
+| **C13** | First-visit guest consent and introduction | **B — Architecturally supported** *(Episode 8: E)* | **OD-06 resolved — DL-56** |
+| **C14** | Returning-guest hospitality | **B — Architecturally supported** *(Episode 8: E)* | **OD-06 resolved — DL-56**, **OD-15 resolved — DL-64** |
+| **C15** | Guest relationship learning | **B — Architecturally supported** *(Episode 8: E)* | **OD-06 resolved — DL-56**; **OD-28 resolved — DL-123**, **OD-65 resolved — DL-112**, **OD-26 resolved — DL-122** |
+| **C16** | Multi-party relationship-aware disclosure | **B — Architecturally supported** *(Episode 8: E)* | **OD-71 resolved — DL-72**, **OD-52 resolved — DL-71**; plurality **DL-147** |
+| **C17** | Channel selection across the household experience | **B — Architecturally supported** *(Episode 8: E)* | **OD-43 resolved — DL-53**; lifecycle **DL-95**, **DL-96**, **DL-98**, **DL-54**, **DL-94** |
+| **C18** | Importance, urgency, escalation, and follow-up | **B — Architecturally supported** *(Episode 8: E)* | **OD-53 resolved — DL-78**, **OD-22 resolved — DL-97**, **OD-49 resolved — DL-138** |
 | **C19** | Explainability | **B — Architecturally supported** | **OD-30 resolved — DL-140** |
 | **C20** | Do nothing as a valid Concierge response | **B — Architecturally supported** | None |
-| **C21** | Context-aware message delivery and response location | **B — Architecturally supported** | **OD-57**, **OD-73** |
+| **C21** | Context-aware message delivery and response location | **B — Architecturally supported** | **OD-57 resolved — DL-94**, **OD-73 resolved — DL-113** |
 
-**Seven of twenty-one are architecturally supported today. One is North Star. One requires research.
-Twelve are blocked, and every blocker is an existing open decision.** No use case is implemented.
+**Current classification (re-validated 2026-12-01, Issue #170):**
+
+- **Eighteen of twenty-one are architecturally supported.**
+- **One is North Star** (C1).
+- **One requires research** (C5).
+- **One is blocked** (C7), on the absence of travel-demand governance rather than on an open decision.
+- **No use case is implemented.**
+
+*(Episode 8: "Seven of twenty-one are architecturally supported today. One is North Star. One requires
+research. Twelve are blocked, and every blocker is an existing open decision." Every one of those open
+decisions has since closed.)*
 
 ---
 
@@ -167,7 +196,7 @@ phone."* **It never knows what they were talking about, and never keeps a record
 | **Implementation evidence** | None |
 | **Related decisions** | **DL-28**, **DL-29**, **DL-34**, **DL-50** §25, **DL-47**, **DL-147**; concierge-contract §7, §11, §12 |
 | **Related issues** | **#167** (Phase 7) |
-| **Open decisions** | **OD-74** (Truth Fact confidence — **DL-39 bands may not be borrowed**), **OD-71** |
+| **Open decisions** | None open — **OD-74 resolved — DL-58** (Truth Fact confidence — **DL-39 bands may not be borrowed**), **OD-71 resolved — DL-72**. North Star status is unchanged: the speech-activity Fact class remains unauthorised *(Episode 8: OD-74, OD-71 open)* |
 
 ### Required distinctions
 
@@ -209,8 +238,8 @@ room* is exactly the information that makes speaking the wrong choice.
 | **Retention and expiry** | Transient; expires with the decision |
 | **Failure and degradation** | Fewer evidence families lower the ceiling; **absence is neutral** (**DL-38 F7**) and never a penalty |
 | **Privacy** | An unidentified person is never named, profiled, or accumulated across visits (**DL-33**) |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-71** (#104) |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-71 resolved — DL-72** (#104) |
 
 ### The distinction that must not collapse
 
@@ -218,8 +247,10 @@ room* is exactly the information that makes speaking the wrong choice.
 produce the same observable shape — several candidates scoring closely — **from opposite causes**.
 `ambiguous` means the first. **OD-84 is resolved as DL-147**: a capture may yield zero, one, or
 multiple Voice Identity evidence records, one per supportably distinguished speech region, and an
-implementation **must not report plurality as `ambiguous`**. This use case's remaining blocker is
-**OD-71** (audience-uncertainty disclosure policy) — the routing decision itself.
+implementation **must not report plurality as `ambiguous`**. The routing decision itself —
+**OD-71** (audience-uncertainty disclosure policy) — is **resolved as DL-72** (ordered default path for a
+System-Initiated Communication under audience uncertainty). *(Episode 8: "This use case's remaining
+blocker is OD-71.")*
 
 ### Acceptance scenarios
 
@@ -249,7 +280,7 @@ deliver something. Then it stopped knowing, because there was no longer any reas
 | **Failure and degradation** | If the trace cannot be written, that is a defect and is reported (concierge-contract §11) |
 | **Privacy** | Presence history derived from identity evidence is among the most sensitive household data |
 | **Maturity** | **B — Architecturally supported** |
-| **Open decisions** | **DL-59** (freshness values are household configuration), **OD-05** (trace retention values) |
+| **Open decisions** | **DL-59** (freshness values are household configuration), **OD-05 resolved — DL-137** (trace retention values) |
 
 ### Doctrine confirmed, not created
 
@@ -278,7 +309,7 @@ home uses what they say. **What the home concludes, and what it does about it, s
 | **Failure and degradation** | Source unavailable → the dependent capability is **unavailable and says so** (**DL-41**), never approximated |
 | **Privacy** | Person-scoped external content is access-gated and audience-evaluated before it reaches any surface |
 | **Maturity** | **B — Architecturally supported** |
-| **Open decisions** | **OD-07** (locality), **OD-67** (reasoning provider strategy), **OD-77 resolved — DL-139** (who owns the person-to-service association) |
+| **Open decisions** | **OD-07 resolved — DL-120** (locality), **OD-67 resolved — DL-93** (reasoning provider strategy), **OD-77 resolved — DL-139** (who owns the person-to-service association) |
 
 ### Required distinctions
 
@@ -309,7 +340,9 @@ Remote **connectivity** · cloud-**originated** authoritative data · local Home
 · local HTBW **decision making** · explicitly configured cloud **processing**, if any.
 
 **No claim beyond repository evidence and official Home Assistant documentation may be made about any
-of them.** Until #146 supplies verified sources, this use case is documented and **not** adopted.
+of them.** Until verified sources exist, this use case is documented and **not** adopted. *(Re-validated
+2026-12-01, Issue #170: **#146 is closed** and did not verify remote-access behaviour, so this research
+remains outstanding and has no current vehicle. Episode 8: "Until #146 supplies verified sources".)*
 
 ---
 
@@ -344,7 +377,7 @@ usefully, and he can turn it off.
 | Is *grocery store* a geofence, place category, or named zone? | **Undecided.** Home Assistant Zones are verified; place categories are not. **#146** |
 | Who owns the shopping list? | **OD-77 resolved — DL-139.** Foundation owns the person-to-resource association; which task/shopping *service* a household uses remains its own external provider configuration, never copied |
 | How is repeated prompting prevented? | **OD-54 resolved — DL-98.** *Repeating delivery to the same audience is retry, not escalation* |
-| What if several household members are at the store? | **OD-52** audience specification; the list is one subject with several eligible recipients |
+| What if several household members are at the store? | **OD-52 resolved — DL-71** audience specification; the list is one subject with several eligible recipients |
 
 ---
 
@@ -400,8 +433,8 @@ keep the important things running longer — **and asks first**.
 | **Explainability** | Which measurement, which threshold, **whose declaration**, and what was compared |
 | **Failure and degradation** | No circuit-level visibility → give **truthful degraded** advice. *"I can see total consumption but not which circuits"* is a complete answer |
 | **Privacy** | Medical-equipment dependency is among the most sensitive facts a household holds and is never disclosed to a shared surface |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **DL-75** significance representation (resolved), **OD-51** risk classes, **OD-67** whether a provider may compute options |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **DL-75** significance representation, **OD-51 resolved — DL-76** risk classes, **OD-67 resolved — DL-93** whether a provider may compute options |
 
 ### Guardrails
 
@@ -435,7 +468,7 @@ mentioned.**
 | **Privacy** | An unavailable or unpermitted capability is **not mentioned**. Absence of mention is not a lie; enumerating what a guest may not do is a disclosure |
 | **Maturity** | **B — Architecturally supported** |
 | **Related decisions** | **DL-09**, **DL-10**, **DL-11**, **DL-41**; room-configuration-contract; [room-vocabulary.md](room-vocabulary.md) |
-| **Open decisions** | **OD-59** exposure precedence (#103), **OD-13** vocabulary inheritance (#138) |
+| **Open decisions** | None open — **OD-59 resolved — DL-66** exposure precedence (#103), **OD-13 resolved — DL-70** vocabulary inheritance (#138) |
 
 ### The five questions
 
@@ -466,8 +499,8 @@ catalogue, not an appraisal, and nothing the household would not say aloud to a 
 | **Retention and expiry** | Nothing about the guest is retained absent consent (**C13**) |
 | **Failure and degradation** | No approved description → the item is **omitted silently**, never improvised |
 | **Privacy** | **Never** disclose valuations, security details, private provenance, ownership records, or maintenance sensitivities |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-52** (#100) audience specification |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-52 resolved — DL-71** (#100) audience specification |
 
 ### Guardrails
 
@@ -477,7 +510,7 @@ mentioned.
 
 > **Product evidence, not HTBW implementation.** The standalone Asset Intelligence product holds two
 > household-authored description variants labelled *Guest* and *Owner* — an explicit audience
-> classification rather than a sensitivity inference. It is recorded as evidence toward **OD-52** and
+> classification rather than a sensitivity inference. It was recorded as evidence toward **OD-52** (since **resolved — DL-71**) and
 > creates no HTBW requirement (**DL-19**).
 
 ---
@@ -562,8 +595,8 @@ separately, asks whether they would like to be remembered. **Saying no costs the
 | **Retention and expiry** | Nothing durable before consent. Consent is scoped, recorded, attributable, and revocable |
 | **Failure and degradation** | Declining must **not degrade basic guest hospitality**. *Declining is not exclusion* |
 | **Privacy** | **A provided name is not consent to biometric enrollment.** Device association, voiceprint enrollment, preference storage, and future recognition are **distinct consent scopes** |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-06** (#94) consent capture and revocation experience |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-06 resolved — DL-56** (#94) consent capture and revocation experience (Person Setup) |
 
 ### Guardrails
 
@@ -590,8 +623,8 @@ the way you had it last time?"* — **offered, not assumed.**
 | **Retention and expiry** | Consent scope and expiry are authoritative. **Revoked or expired consent is honoured immediately** |
 | **Failure and degradation** | Consent expired → treat as a first visit, **without implying the home forgot something it should have kept** |
 | **Privacy** | **Do not announce a guest's identity to an inappropriate audience** — greeting by name is itself a disclosure |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-06** (#94), **OD-15** (#96) assertion lifetime |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-06 resolved — DL-56** (#94), **OD-15 resolved — DL-64** (#96) assertion lifetime |
 
 ### Guardrails
 
@@ -614,10 +647,10 @@ mind.
 | **Operational Trust** | Owns whether an observation may become a learned preference |
 | **Continuity** | Person-scoped guest preferences. **Continuity scopes are person-scoped and room-scoped only** — there is no household or relationship scope to put this in |
 | **Concierge** | Improves hospitality within governed boundaries |
-| **Retention and expiry** | **Unresolved.** When relationship memory expires is not decided |
+| **Retention and expiry** | Person-scoped history follows the configured Person retention policy (**DL-122**, resolving OD-26); consent withdrawal follows **DL-56** *(Episode 8: "Unresolved")* |
 | **Privacy** | The guest inspects, corrects, revokes, and deletes |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-06** (#94, still open), **OD-28** (#127, **resolved — DL-123**) learned-policy promotion lifecycle, **OD-65** (#130, **resolved — DL-112**) learning evidence eligibility, **OD-26** (#125, **resolved — DL-122**) history retention |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-06** (#94, **resolved — DL-56**), **OD-28** (#127, **resolved — DL-123**) learned-policy promotion lifecycle, **OD-65** (#130, **resolved — DL-112**) learning evidence eligibility, **OD-26** (#125, **resolved — DL-122**) history retention |
 
 ### The architectural questions, and where they land
 
@@ -627,7 +660,7 @@ mind.
 | Does Stewardship establish that the relationship matters? | **No.** Stewardship owns care and obligation, not social significance |
 | What may Continuity preserve? | Consented person-scoped preferences only |
 | Inferred versus explicit preference? | **DL-21** — *a learned suggestion is not an autonomous policy*, and **DL-123 (resolving OD-28)** owns the lifecycle |
-| When does relationship memory expire? | **Undecided.** **OD-26** |
+| When does relationship memory expire? | **Resolved — DL-122** (OD-26): Person-attributed history follows the configured Person retention policy *(Episode 8: "Undecided. OD-26")* |
 
 **The home does not infer personal importance from visit frequency.** *Frequency is not significance.*
 
@@ -650,12 +683,12 @@ behaves according to the person it is least sure about.**
 | **Explainability** | *"I could not account for everyone present"* |
 | **Failure and degradation** | *Audience unknown* and *audience detection unavailable* are **distinct composition states** and must not collapse |
 | **Privacy** | **Absence of evidence is never proof of solitude** (**DL-34**) |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-71** (#104) audience-uncertainty disclosure policy, **OD-52** (#100) |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-71 resolved — DL-72** (#104) audience-uncertainty disclosure policy, **OD-52 resolved — DL-71** (#100) |
 
 **Multi-speaker evidence architecture is resolved as DL-147 and is not reopened by this document.**
-Whether and how resolved speaker evidence is consumed for audience disclosure remains **OD-71**'s own
-open question, not decided here.
+How audience uncertainty is consumed for disclosure is **resolved as DL-72** (OD-71), which consumes
+DL-34's composition states without redefining them. *(Episode 8: "remains OD-71's own open question".)*
 
 ---
 
@@ -676,14 +709,15 @@ screen, later, or not at all.
 | **Retention and expiry** | Delivery history is **Change Records referencing the Communication**, never embedded in it |
 | **Failure and degradation** | No permitted surface → **Undeliverable**, recorded and reported, **never silent**. `Presented` is never inferred from `Delivered` |
 | **Privacy** | Visibility is re-evaluated at **each** attempt; a stored resolved visibility is never reused |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **OD-43** (#113) delivery surface capability model — **the blocking decision**; **OD-44** (#114), **OD-45** (#115), **OD-54** (#120), **OD-55** (#121), **OD-57** (#102) |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **OD-43 resolved — DL-53** (#113) delivery surface capability model; **OD-44 resolved — DL-95**, **OD-45 resolved — DL-96**, **OD-54 resolved — DL-98**, **OD-55 resolved — DL-54**, **OD-57 resolved — DL-94** |
 
 ### Channel status
 
 **No channel is implemented in HTBW.** Which surfaces exist, which can attest presentation, which are
-private, and which support acknowledgement is **exactly what OD-43 owns**, and it is open. This
-document does not pre-answer it.
+private, and which support acknowledgement is **exactly what OD-43 owned**; it is **resolved as DL-53**
+(capability dimensions and Potential Perceptibility; no surface declares itself private). *(Episode 8:
+"and it is open".)*
 
 ---
 
@@ -701,10 +735,10 @@ noise.
 | **Who determines risk** | **Operational Trust** — action-risk class |
 | **What Concierge coordinates** | Timing, surface, sequencing, retry, deferral, re-presentation, and the record of every attempt |
 | **Confirmation required** | Per the Required Confirmation Strength of the protected operation (**DL-40**) |
-| **Retention and expiry** | Communication lifecycle states are accepted; **retention values are not** |
+| **Retention and expiry** | Communication lifecycle states are accepted; retention is **resolved — DL-138** (OD-49) *(Episode 8: "retention values are not")* |
 | **Failure and degradation** | An acknowledgement that never arrives stays **unknown** and **never decays into *not acknowledged*** |
-| **Maturity** | **E — Blocked** |
-| **Open decisions** | **DL-77** urgency entitlement (resolved), **DL-76** action-risk classes (resolved), **OD-53** (#119), **OD-22** (#108), **OD-45** (#115), **DL-99** re-presentation (resolved, #117), **OD-49** (#118), **OD-54** (#120) |
+| **Maturity** | **B — Architecturally supported** *(Episode 8: E — Blocked; re-validated 2026-12-01, Issue #170)* |
+| **Open decisions** | None open — **DL-77** urgency entitlement, **DL-76** action-risk classes, **OD-53 resolved — DL-78** (#119), **OD-22 resolved — DL-97** (#108), **OD-45 resolved — DL-96** (#115), **DL-99** re-presentation (#117), **OD-49 resolved — DL-138** (#118), **OD-54 resolved — DL-98** (#120) |
 
 **Repeating delivery to the same audience is retry and belongs to Concierge. Changing the audience is
 escalation and belongs to Stewardship's ladder and Operational Trust's authority.** These are already
@@ -794,7 +828,7 @@ comes from the Den, not the Kitchen.
 | **Implementation evidence** | None |
 | **Related decisions** | **DL-34**, **DL-53**, **DL-71**, **DL-72**, **DL-77**, **DL-78**; concierge-contract §3, §6 (*Interaction Space, Execution Target, and Response Delivery Space*), §11; room-configuration.md (*participating kiosk*; room-bound versus person-bound surfaces) |
 | **Related issues** | None beyond the existing open decisions below |
-| **Open decisions** | **OD-57** (indication-versus-content mandatory threshold, #102); **OD-73** (interaction-surface Room Context resolution, for a surface not bound to a Room, #134) |
+| **Open decisions** | None open — **OD-57 resolved — DL-94** (indication-versus-content mandatory threshold, #102); **OD-73 resolved — DL-113** (interaction-surface Room Context resolution, for a surface not bound to a Room, #134) |
 
 ### Required distinctions
 
@@ -808,20 +842,20 @@ degradation of a private channel is never promotion to a public one.
 
 | # | Story | Primary Concierge facet | Supporting responsibilities | Maturity | Blocker | Narrative value |
 |---|---|---|---|---|---|---|
-| 1 | Conversation active, send privately, acknowledge later | Timing and channel selection | Truth, Identity, Operational Trust | **D** | Passive monitoring; **OD-84** | The home is considerate without being nosy |
-| 2 | An unidentified participant changes disclosure | Audience-aware delivery | Identity, Operational Trust | **E** | **OD-84** | Not knowing someone is itself useful information |
+| 1 | Conversation active, send privately, acknowledge later | Timing and channel selection | Truth, Identity, Operational Trust | **D** | Passive monitoring (**OD-84 resolved — DL-147**) | The home is considerate without being nosy |
+| 2 | An unidentified participant changes disclosure | Audience-aware delivery | Identity, Operational Trust | **B** *(Episode 8: E)* | None open — **OD-84 resolved — DL-147**, **OD-71 resolved — DL-72** | Not knowing someone is itself useful information |
 | 3 | Transient conversation state expires | Context assembly | Truth, Continuity | **B** | **DL-59** values (household configuration) | Forgetting on purpose is a feature |
 | 4 | The shopping list becomes useful at the store | Opportunity recognition | Identity, Truth, Continuity | **B** | **OD-77 resolved — DL-139** | Help arrives at the moment it is useful |
 | 5 | EV readiness considers charging and future need | Preventive guidance | Truth, Stewardship | **E** | **OD-77 resolved — DL-139**; no travel governance | The home looks one day ahead |
 | 6 | Battery backup prompts resource preservation | Recommendation and confirmation | Truth, Stewardship | **B** | **OD-51 resolved — DL-76**, **OD-67 resolved — DL-93** | The home advises; the household decides |
-| 7 | A guest asks what can be done in the Den | Capability discovery | Foundation, Operational Trust | **B** | **OD-59** | Hospitality is orientation, not a manual |
-| 8 | A guest asks about the artwork | Experience storytelling | Stewardship, Foundation | **E** | **OD-52** | The house tells its own story, in the household's words |
+| 7 | A guest asks what can be done in the Den | Capability discovery | Foundation, Operational Trust | **B** | **OD-59 resolved — DL-66** | Hospitality is orientation, not a manual |
+| 8 | A guest asks about the artwork | Experience storytelling | Stewardship, Foundation | **B** *(Episode 8: E)* | None open — **OD-52 resolved — DL-71** | The house tells its own story, in the household's words |
 | 9 | Piano maintenance becomes a follow-up task | Knowledge-to-action continuation | Stewardship, Continuity | **B** | **OD-77 resolved — DL-139**, **OD-23 resolved — DL-117** | A question turns into a commitment without repeating yourself |
 | 10 | *Make the room comfortable* | Outcome interpretation | Truth, Identity, Continuity | **B** | **OD-04 resolved — DL-126** | You ask for an outcome, not a device list |
-| 11 | A guest chooses whether to introduce themselves | Consent capture | Identity, Operational Trust | **E** | **OD-06** | The guest is asked, not enrolled |
-| 12 | A returning guest receives consented hospitality | Existing relationship use | Identity, Continuity | **E** | **OD-06** | Being remembered is a choice that can be unmade |
-| 13 | Connected cloud information, local judgment | Context assembly | Truth, Operational Trust | **B** | **OD-07**, **OD-67** | Where facts come from is not where decisions are made |
-| 14 | Remote access without relocating reasoning | Channel selection | — | **F** | **#146** | Reaching your home is not exposing it |
+| 11 | A guest chooses whether to introduce themselves | Consent capture | Identity, Operational Trust | **B** *(Episode 8: E)* | None open — **OD-06 resolved — DL-56** | The guest is asked, not enrolled |
+| 12 | A returning guest receives consented hospitality | Existing relationship use | Identity, Continuity | **B** *(Episode 8: E)* | None open — **OD-06 resolved — DL-56** | Being remembered is a choice that can be unmade |
+| 13 | Connected cloud information, local judgment | Context assembly | Truth, Operational Trust | **B** | **OD-07 resolved — DL-120**, **OD-67 resolved — DL-93** | Where facts come from is not where decisions are made |
+| 14 | Remote access without relocating reasoning | Channel selection | — | **F** | Remote-access verification (**#146** closed without covering it) | Reaching your home is not exposing it |
 | 15 | Silence or waiting as a valid decision | No-action outcome | All | **B** | None | The best help is sometimes none |
 
 ---
@@ -833,30 +867,32 @@ degradation of a private channel is never promotion to a public one.
 | 1 | Context assembly | **Already accepted** — runtime-sequence, context-before-intent |
 | 2 | Response selection | **Already accepted** — concierge-contract §7 |
 | 3 | Timing | **Already accepted** — §3 |
-| 4 | Channel selection | **Partially represented** — owned by §3; the surface model is **OD-43** |
+| 4 | Channel selection | **Already accepted** — owned by §3; the surface model is **OD-43 resolved — DL-53** *(Episode 8: Partially represented)* |
 | 5 | Audience-aware delivery | **Already accepted** — **DL-29**, **DL-34** |
 | 6 | Recommendation | **Already accepted** — §7 *convey without acting*; **DL-21** |
 | 7 | Confirmation | **Already accepted** — **DL-37**, **DL-40** |
 | 8 | Escalation | **Already accepted** — Stewardship's ladder; §5 prohibition 15 |
 | 9 | Deferral | **Already accepted** — §7 |
 | 10 | Re-presentation | **Resolved — DL-99** |
-| 11 | Delivery acknowledgement | **Blocked** — **OD-45** |
+| 11 | Delivery acknowledgement | **Resolved — DL-96** (OD-45) *(Episode 8: Blocked)* |
 | 12 | Recovery | **Already accepted** — §11 |
 | 13 | Explainability | **Already accepted** — §13, **DL-15** |
 | 14 | No-action outcome | **Already accepted** — §7, and traced |
-| 15 | Guest onboarding | **Blocked** — **OD-06** |
-| 16 | Consent capture | **Blocked** — **OD-06** |
-| 17 | Existing relationship use | **Blocked** — **OD-06**, **OD-15** |
+| 15 | Guest onboarding | **Resolved — DL-56** (OD-06) *(Episode 8: Blocked)* |
+| 16 | Consent capture | **Resolved — DL-56** (OD-06) *(Episode 8: Blocked)* |
+| 17 | Existing relationship use | **Resolved — DL-56** (OD-06), **DL-64** (OD-15) *(Episode 8: Blocked)* |
 | 18 | Outcome interpretation | **Already accepted** — §3 *interpretation of intent*, *selection among permitted actions*, *conflict resolution* |
 | 19 | Knowledge-to-action continuation | **Already accepted** — **OD-77 resolved — DL-139**, **OD-23 resolved — DL-117** |
 | 20 | Resource optimisation | **Already accepted** — **OD-51 resolved — DL-76**, **OD-67 resolved — DL-93** |
 | 21 | Preventive guidance | **Partially represented** — Stewardship obligations exist; the forward-looking estimate has no governance |
 | 22 | Opportunity recognition | **Partially represented** — *any responsibility may originate a Communication*; the opportunity trigger is per-originator |
 | 23 | Capability discovery | **Already accepted** — room-configuration-contract, **DL-41** |
-| 24 | Experience storytelling | **Blocked** — **OD-52** |
+| 24 | Experience storytelling | **Resolved — DL-71** (OD-52) *(Episode 8: Blocked)* |
 
-**Fourteen of twenty-four facets are already accepted. No facet is missing. No facet requires a new
-architectural construct.**
+**Twenty-two of twenty-four facets are accepted or resolved; two (21 preventive guidance, 22 opportunity
+recognition) remain partially represented. No facet is blocked, none is missing, and none requires a new
+architectural construct.** *(Episode 8: "Fourteen of twenty-four facets are already accepted."
+Re-validated 2026-12-01, Issue #170.)*
 
 ---
 
@@ -864,31 +900,31 @@ architectural construct.**
 
 | # | Question | Answered by |
 |---|---|---|
-| 1 | How does Concierge know which channels are available? | **Open — OD-43** |
-| 2 | Which channels are private? | **Open — OD-43**, **OD-71** |
+| 1 | How does Concierge know which channels are available? | **Answered — DL-53** (OD-43) *(Episode 8: Open)* |
+| 2 | Which channels are private? | **Answered — DL-53** (no surface declares itself private), **DL-72** (OD-71) *(Episode 8: Open)* |
 | 3 | Room-specific vocabulary? | **Answered** — Contextual Vocabulary, **DL-10** |
 | 4 | Guest-appropriate capability descriptions? | **Answered** — Operational Trust filtering; **DL-11** Exposure |
 | 5 | Unfinished offers remembered and re-presented? | **Answered — DL-99** |
-| 6 | Repeated notifications suppressed? | **Open — OD-54** |
-| 7 | Deadlines and expiry? | **Partially — OD-49**; lifecycle states accepted, values open |
-| 8 | Urgency and importance? | **Answered** — Stewardship significance (**DL-75**), Operational Trust Urgency (**DL-77**), both with accepted representations. **Values open — OD-53**'s Category enumeration |
+| 6 | Repeated notifications suppressed? | **Answered — DL-98** (OD-54) *(Episode 8: Open)* |
+| 7 | Deadlines and expiry? | **Answered — DL-95** lifecycle, **DL-138** (OD-49) retention *(Episode 8: Partially)* |
+| 8 | Urgency and importance? | **Answered** — Stewardship significance (**DL-75**), Operational Trust Urgency (**DL-77**), both with accepted representations. Category enumeration **resolved — DL-78** (OD-53) *(Episode 8: values open)* |
 | 9 | Recommendations distinguished from commands? | **Answered** — **DL-21**, §7 |
 | 10 | Recommended actions authorised? | **Answered** — Operational Trust; §5 prohibition 4 |
 | 11 | Outcome-based requests decomposed? | **Answered** — §3, and conflicts by **DL-126** (resolved OD-04) |
 | 12 | Conflicts among occupants? | **Answered** — [multi-person-conflict.md](multi-person-conflict.md); precedence **DL-126** (resolved OD-04) |
-| 13 | Guest consent scopes? | **Open — OD-06** |
-| 14 | Consent revoked? | **Answered in principle** — revocation removes the derived profile, not merely its use. **Experience open — OD-06** |
+| 13 | Guest consent scopes? | **Answered — DL-56** (OD-06) *(Episode 8: Open)* |
+| 14 | Consent revoked? | **Answered in principle** — revocation removes the derived profile, not merely its use. Experience **resolved — DL-56** (OD-06; Person Setup) *(Episode 8: experience open)* |
 | 15 | Known and unknown audience members? | **Answered** — composition states in [../models/communication.md](../models/communication.md) |
-| 16 | Multi-speaker plurality? | **Open — OD-84** |
+| 16 | Multi-speaker plurality? | **Answered — DL-147** (OD-84) *(Episode 8: Open)* |
 | 17 | Transient facts consumed without becoming durable? | **Answered** — **DL-25**, **DL-46**, **DL-47** |
-| 18 | Local decision making with connected services? | **Answered in principle** — **DL-31**, **DL-42**, **DL-46**. Edges in **OD-07**, **OD-67** |
+| 18 | Local decision making with connected services? | **Answered in principle** — **DL-31**, **DL-42**, **DL-46**. Edges **resolved — DL-120** (OD-07), **DL-93** (OD-67) |
 | 19 | Decision Traces exposed safely? | **Resolved — OD-30 closed as DL-140** |
 | 20 | Deliberate no-action represented? | **Answered** — **DL-15**; §7; [nighttime-suppression.md](nighttime-suppression.md) |
 
-**This table predates several later OD closures (OD-30 among them, now resolved as DL-140); it is not
-re-audited in full here — row 19 is corrected because it is this closure's own direct subject.** A
-complete re-validation of every row remains Issue #170's own scope (Episode 8 Concierge Narrative
-Validation).
+**Re-validated in full 2026-12-01 (Issue #170).** Every row is now answered by an accepted decision. *(Earlier
+note, kept for provenance: "This table predates several later OD closures (OD-30 among them, now
+resolved as DL-140); it is not re-audited in full here — row 19 is corrected because it is this
+closure's own direct subject. A complete re-validation of every row remains Issue #170's own scope.")*
 
 ---
 
