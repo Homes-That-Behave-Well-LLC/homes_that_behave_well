@@ -494,7 +494,7 @@ framework, test file, or code is introduced by this specification.
 
 **Deferred to the Performance-Aware Voice Processing workstream** (now specified, not implemented, in
 [performance-aware-voice-processing-specification.md](performance-aware-voice-processing-specification.md),
-Issue #200, pending owner acceptance): STT-provider selection and routing, automatic pipeline fallback,
+Issue #200, Owner Acceptance Review PASS 2026-10-26, closed as accepted): STT-provider selection and routing, automatic pipeline fallback,
 Home Intelligence/Ollama escalation routing, latency-based processing-path selection, latency
 instrumentation, and the fast-deterministic-path mechanism.
 
@@ -652,5 +652,5 @@ create a new diagnostics framework or HTBW-owned health model.
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/glossary.md](../models/glossary.md)
 - [../governance/decision-ledger.md](../governance/decision-ledger.md)
-- [performance-aware-voice-processing-specification.md](performance-aware-voice-processing-specification.md) — the sibling Performance-Aware Voice Processing workstream (Issue #200, pending owner acceptance)
+- [performance-aware-voice-processing-specification.md](performance-aware-voice-processing-specification.md) — the sibling Performance-Aware Voice Processing workstream (Issue #200, Owner Acceptance Review PASS 2026-10-26, closed as accepted)
 - [home-assistant-boundary.md](home-assistant-boundary.md) — verified native Area/Device/Entity/Repairs registry behavior grounding §18 (Issue #196 addition)

@@ -6,7 +6,8 @@
 > (accepted), [framework.md](framework.md), and [../models/glossary.md](../models/glossary.md).
 > Where this document conflicts with canonical authority, canonical authority prevails.
 > **Specification only. Authorizes no executable implementation.** Tracked at Issue #200. **Status:
-> AWAITING OWNER ACCEPTANCE REVIEW — not yet accepted.**
+> Owner Acceptance Review PASS (2026-10-26, Issue #200).** *(Originally: "AWAITING OWNER ACCEPTANCE
+> REVIEW — not yet accepted"; status reconciled 2026-12-01 when #200 was closed as accepted.)*
 
 ---
 
@@ -27,7 +28,8 @@ runtime code, STT/TTS installation, routing logic, or Concierge change is introd
 
 **This issue is not closed by the implementing agent.** Per governing process, this specification
 proposes a result and leaves Issue #200 open, status **AWAITING OWNER ACCEPTANCE REVIEW**, for the
-repository owner's separate, formal acceptance review.
+repository owner's separate, formal acceptance review. *(The Owner recorded that review on
+2026-10-26: **PASS**, "Issue #200 may now be closed as accepted.")*
 
 ---
 
@@ -41,7 +43,7 @@ repository owner's separate, formal acceptance review.
 | **DL-05**, **DL-06** | Accepted | Identity is the responsibility; voice is one evidence source; Identity Evidence/Identity Assertion/Contextual Person-Presence Fact separation. |
 | **DL-50** | Accepted | Wyoming-compatible voice evidence runtime; Wyoming as the preferred, non-mandatory voice-pipeline boundary; STT/TTS engine selection explicitly out of scope there and here. |
 | **DL-67**, **DL-68** | Accepted | Merged Room reconciliation — restated, not reopened. |
-| **DL-86** | **Pending** (Issue #191, not yet accepted) | Home Intelligence's own product/deployment boundary. Cited only as forward-compatible, non-binding context; this specification does not depend on DL-86's acceptance and does not reopen it. |
+| **DL-86** | Accepted 2026-10-14 (Issue #191) | Home Intelligence's own product/deployment boundary. Cited only as forward-compatible, non-binding context; this specification does not depend on DL-86 and does not reopen it. *(Corrected 2026-12-01: this row originally read "Pending (Issue #191, not yet accepted)", which predated propagation of DL-86's acceptance into the ledger; §19 already recorded the acceptance.)* |
 | No-wake-word finding | Accepted (`decision-ledger.md`) | Wake-word detection remains a native satellite capability outside HTBW responsibility; restated, not reopened. |
 
 ---
@@ -557,8 +559,10 @@ otherwise explicitly deferred, not guessed:
 - **Instrumentation points** — the exact Decision Trace field additions (if any) needed for §18's
   observability goals. Not resolved here; existing Decision Trace structure is reused, not extended, by
   this specification itself.
-- **The future Home Intelligence boundary/interface** — mechanics remain with the separately pending
-  **DL-86**/Issue #191, not this specification.
+- **The future Home Intelligence boundary/interface** — the boundary is **DL-86** (accepted
+  2026-10-14, Issue #191); its open discovery, trust, and deployment mechanics remain with Issue #190,
+  not this specification. *(Corrected 2026-12-01; originally "the separately pending DL-86/Issue
+  #191".)*
 
 ---
 
@@ -574,8 +578,8 @@ otherwise explicitly deferred, not guessed:
 - Does not change Concierge audio runtime code or Sonos scripts.
 - Does not create arbitrary latency SLAs.
 - Does not redesign Voice Identity or the Foundation Room Interaction Roles specification.
-- Does not reopen DL-90, DL-91, DL-05, DL-06, DL-50, DL-67, DL-68, or DL-86 (the last remaining
-  separately pending, unaffected).
+- Does not reopen DL-90, DL-91, DL-05, DL-06, DL-50, DL-67, DL-68, or DL-86 (accepted 2026-10-14;
+  unaffected). *(Corrected 2026-12-01; originally "the last remaining separately pending".)*
 - Does not make any vendor, engine, or Reference Home configuration choice constitutional.
 
 ---
