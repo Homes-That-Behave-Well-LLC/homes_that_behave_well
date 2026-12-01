@@ -119,10 +119,18 @@ diagnostics; and privacy treatment of identity evidence.
 **Identity produces assertions**, for example:
 
 ```
-candidate_person: Tom
-confidence:       0.94
-evidence:         voice + BLE + assigned phone
+candidate_person:         Tom
+state:                    known
+identity_confidence_band: High
+evidence:                 voice + BLE + assigned phone
 ```
+
+The band is one of the four ordered **DL-39** Identity confidence bands — Low < Moderate < High < Very
+High — and it is authoritative. It is **never a probability and never presented as accuracy**. Any
+numeric used inside fusion is a deterministic ordering value only (**DL-38**). Identity does not decide
+whether the band is sufficient: **there is no universal threshold**, and each capability's requirement
+is set by Operational Trust (**DL-36**). *(Corrected 2026-12-01, #154: this example previously showed
+`confidence: 0.94`, the numeric pattern DL-39 prohibits for Identity.)*
 
 **Identity does not determine:** authoritative room occupancy, authoritative presence in a
 contextual space, what activity is occurring, what should happen, what a person prefers, or what a

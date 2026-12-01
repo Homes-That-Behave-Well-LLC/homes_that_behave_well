@@ -48,13 +48,14 @@ The home says: "I'm not sure whether that's Tom or David — whose playlist woul
 
 | Step | Responsibility | Action |
 |---|---|---|
-| 1 | Identity | Reports `ambiguous`: Tom 0.61, David 0.58, from voice only |
+| 1 | Identity | Reports `ambiguous` — **no band** (**DL-39**): voice evidence supports both Tom and David without the governed separation (**DL-38** F8), from voice only. *(Corrected 2026-12-01, #154; previously showed Identity output as "Tom 0.61, David 0.58".)* |
 | 2 | Truth | Both Tom and David are believed present in the Living Space |
 | 3 | Operational Trust | "My playlist" is a **personal** action requiring a resolved identity |
 | 4 | Concierge | Asks for disambiguation rather than guessing |
 
 **Identity must not silently select the highest-confidence candidate for a personal or authority-bearing
-action.** Tom at 0.61 is not "probably Tom" — it is ambiguous, and ambiguity is a first-class output.
+action.** A slightly stronger voice result for Tom is not "probably Tom" — it is ambiguous, and ambiguity
+is a first-class output.
 
 ### The failure this prevents
 

@@ -926,6 +926,27 @@ recorded (on #194; non-precedential). `../architecture/home-assistant-boundary.m
 undecided* pointer to OD-91 is annotated with its DL-149 resolution. Original wording is kept in both
 places. No document is added or reclassified; counts are unchanged.
 
+**Updated 2026-12-01, Issue #154 (Identity-confidence numeric sweep against DL-39; remediation, not an
+acceptance)**: a repository-wide sweep of every non-Historical document for numeric Identity confidence.
+
+- **Two remaining conflicts corrected in place**, original wording kept as a note:
+  - `../architecture/framework.md` — the constitutional Identity example (`confidence: 0.94` →
+    `identity_confidence_band: High`). Adds the DL-39 ordinal/not-a-probability statement, the DL-38
+    ordering-value rule, and the DL-36 no-universal-threshold rule.
+  - `../scenarios/multi-person-conflict.md` — the `ambiguous` example now carries no band and no
+    per-candidate float.
+- **Already corrected by `373244b`** (2026-09-15): the other eight canonical files #154 named.
+- **Deliberately retained:**
+  - voice **provider match values** (DL-32 permits retaining them as reported) in
+    `adr-identity-replaces-voice-identity-boundary.md`, `person-and-identity.md`, and
+    `multi-person-conflict.md`;
+  - Truth Confidence Band examples (DL-58);
+  - humidity percentages and stewardship thresholds;
+  - every **Historical** document (`occupancy-presence-model.md`, `provenance-model.md`,
+    `person-profile-model.md`, `voice-profile-model.md`, `experience-restoration-context-model.md`).
+
+No classification or count changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 86 |
