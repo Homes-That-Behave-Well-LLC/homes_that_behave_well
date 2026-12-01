@@ -103,6 +103,52 @@ Traced through the framework:
    prioritisation and risk classification.
 6. **Maturity is reassessed.** A home changes; obligations lapse; sensors fail; residents change.
 
+### Guided Commissioning questions and governed settings (DL-160)
+
+> Added 2026-12-01 (Owner decision; #217).
+
+**Household Doctrine is operationalized through the governed settings it controls.** Each Guided
+Commissioning question maps to one or more authoritative settings, owned by the applicable responsibility
+(the table under *Relationship to the framework* below).
+
+**Setting states.** Where applicable, a setting distinguishes four states:
+
+- **allowed** (yes)
+- **denied** (no)
+- **unset** (not yet configured)
+- **not applicable**
+
+**Unset is never no.** A control that can only represent two states must not be used for a setting that
+requires unset.
+
+**"We don't know yet."** That answer leaves the setting **unconfigured**. Rule 4 above already treats this
+as a legitimate finding. **No separate Doctrine store exists** to preserve the answer.
+
+**Contextual help.** Each setting carries a `?` or equivalent that explains:
+
+- the household question
+- why HTBW asks it
+- what behaviour the setting controls
+- the consequence of each choice
+- what remains unavailable while the setting is unset
+
+This help is explanatory metadata of the setting, not a second doctrine store. In native configuration
+flows it is the field's description.
+
+**Traceability chain:** BehavesWell Framework consideration → Guided Commissioning question → governed
+setting(s) → runtime behaviour → acceptance criteria.
+
+**Where rationale and provenance live:**
+
+- the setting itself;
+- its Change Record (**DL-104**);
+- AI-assisted provenance where it applies (**DL-82**);
+- Decision Trace (**DL-129**).
+
+A **declined recommendation** keeps its reason under *Unactioned findings and declined recommendations*
+(**DL-107**). That is the existing assessment mechanism, not a Doctrine store. The Assessment Record
+remains a projection (**DL-105**).
+
 ---
 
 ## Relationship to the framework

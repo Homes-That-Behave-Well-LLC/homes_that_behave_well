@@ -286,7 +286,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `issue-execution-review-checklist.md` | Operational | Keep |
 | `cross-repo-ownership-drift-checklist.md` | Active — subordinate | Revise |
 | `hacs-and-platinum-governance-gate.md` | Operational | Keep |
-| `home-assistant-distribution-and-quality-standard.md` | Operational | **New** (2026-11-08) — organization-wide Home Assistant Marketplace, App, Quality Scale (Gold target, Platinum not an objective), CI, documentation, and release standard. **Creates no architecture authority**; referenced by other repositories rather than copied |
+| `home-assistant-distribution-and-quality-standard.md` | Operational | **New** (2026-11-08) — organization-wide Home Assistant Marketplace, App, Quality Scale (Gold mandatory gate, Platinum engineering north star — **DL-155**, 2026-12-01; originally recorded as "Gold target, Platinum not an objective"), CI, documentation, and release standard. **Creates no architecture authority**; referenced by other repositories rather than copied |
 | `home-assistant-quality.md` | Operational | **New** (2026-11-08) — this repository's Marketplace, app-store, dual-distribution, and rule-by-rule Quality Scale evidence. **Creates no authority**; "Gold" there is HTBW self-assessment, not an official Home Assistant rating |
 | `concierge-v2-roadmap-coverage-review.md` | Historical | Archive — roadmap record |
 | `final-roadmap-closure-review.md` | Historical | Archive — closure record |
@@ -881,6 +881,36 @@ and `../contracts/identity-contract.md`. Revised in place: `../models/glossary.m
 `../../README.md`, `../../CONTRIBUTING.md`, `../../SECURITY.md`, and `../user-guide/htbw-in-home-assistant.md`.
 The App's packaged Markdown (`README.md`, `DOCS.md`, `CHANGELOG.md`, `MODEL_LICENSE.md`) is updated but
 remains outside this register, as already recorded. None is reclassified.
+
+**Updated 2026-12-01, Issue #217 (Home Assistant 2026.12 Architecture-Impact Review; Owner decisions
+DL-155 – DL-161)**: no document is added, removed, or reclassified; counts are unchanged.
+
+- **Annotated in place, without rewriting historical text:**
+  - `../architecture/principles.md` (P21 Core-native representation test)
+  - `../architecture/adr-vocabulary-change-and-withdrawal-consequences.md` (§13 narrowed by DL-156)
+  - `../architecture/adr-managed-label-projection-mechanism.md` (label target clarified by DL-158)
+  - `../contracts/contextual-vocabulary-contract.md`
+  - `../contracts/room-configuration-contract.md`
+  - `../scenarios/room-vocabulary.md` (rows 8a and 12a)
+  - `../models/truth.md` (DL-157)
+- **Reconciled in place:**
+  - `../models/contextual-vocabulary.md`
+  - `../models/room-configuration.md` (new *Room Capability Model* section, DL-161; Merged Room overlay
+    and spatial precedence, DL-159; Area temperature/humidity authority, DL-157)
+  - `../models/asset.md` (Model B, DL-158)
+  - `../models/glossary.md`
+  - `../assessment/assessment-to-platform.md` (governed settings, DL-160)
+  - `../architecture/home-assistant-boundary.md` (new additive *Home Assistant 2026.12
+    re-verification* section)
+  - `decision-ledger.md`
+  - `open-decision-issue-index.md` (#217, #218; Epic #147 marked closed)
+  - `home-assistant-release-review-standard.md` (#178 replaces closed Epic #147)
+  - `home-assistant-distribution-and-quality-standard.md` and `home-assistant-quality.md` (DL-155;
+    Model B rule re-assessment addendum)
+  - this register's own row for the distribution and quality standard
+
+New issues **#217** (2026.12 review) and **#218** (2026.11 review gap) are created under the release-review
+standard. No runtime, frontend, or Home Assistant configuration file changes.
 
 | Category | Count |
 |---|---|

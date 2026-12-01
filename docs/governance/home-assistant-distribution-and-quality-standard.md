@@ -109,10 +109,17 @@ Pin by commit SHA wherever a repository handles secrets or publishes artifacts.
 - When a change adds entities, devices, actions, or platforms, re-assess every rule previously EXEMPT
   because they were absent.
 
-**Platinum is not an objective.** Classify each Platinum rule as already satisfied, low-cost/high-value,
-valuable later, not appropriate, or requiring architecture expansion. Adopt a Platinum practice only when
-it materially improves household experience, reliability, security, privacy, performance, or
-maintainability; never add scope or architectural complexity solely for Platinum.
+**Platinum is not the mandatory delivery gate; Platinum is the engineering north star** (Owner decision
+2026-12-01, **DL-155**; this sentence previously read "Platinum is not an objective"). Gold is the
+mandatory delivery and acceptance gate (§6.1). **A feature whose applicable Gold gate has passed is not
+incomplete merely because a Platinum rule is unmet.** Architecture and implementation must nevertheless
+avoid decisions that unnecessarily foreclose future Platinum maturity, Home Assistant Core-native
+implementation, maintainability compatible with Home Assistant development practices, or potential
+upstream contribution. Platinum maturity does not imply Home Assistant Core acceptance. Classify each
+Platinum rule as already satisfied, low-cost/high-value, valuable later, not appropriate, or requiring
+architecture expansion. Adopt a Platinum practice only when it materially improves household experience,
+reliability, security, privacy, performance, or maintainability; never add scope or architectural
+complexity solely to chase a quality-level designation.
 
 ### 6.1 Gold quality gate — mandatory for every Home Assistant change
 

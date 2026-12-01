@@ -153,6 +153,20 @@ native intent matching bypass HTBW's own curated participation, exclusions, and 
 > grouping ("Downstairs") is met by Home Assistant's own native Floor and Area targeting, never by an
 > overlapping Merged Room.
 
+> **Clarified 2026-12-01 by DL-159 (Owner decision; #217).** A Merged Room is a **named contextual overlay
+> over explicitly configured member Rooms**; the member Rooms continue to exist. Example: *Upstairs Public
+> Space* over Kitchen, Living Room, and Dining Room.
+>
+> - **Membership is explicit.** DL-67's at-most-one rule stands, so no precedence among Merged Rooms
+>   exists or is invented.
+> - **Member-Room commissioned capabilities are inherited automatically** into the overlay. Inheritance is
+>   subject to capability-specific merge rules, explicit exclusions, authorization, and current
+>   availability.
+> - A capability newly commissioned in Kitchen becomes available to Upstairs Public Space unless an
+>   explicit rule excludes it.
+> - Inheritance carries **commissioned** capabilities, never raw device discovery.
+> - **Inheritance never broadens authorization.**
+
 ### Floor is native targeting only, not an HTBW scope (DL-125, resolved OD-10)
 
 A native Home Assistant **Floor** is referenced for targeting; it is never a first-class HTBW scope, a
@@ -222,6 +236,12 @@ attributed to Home Assistant, never synchronised afterwards, and **never written
 household-defined term survives a later native rename. The full rule is
 [contextual-vocabulary.md](contextual-vocabulary.md).
 
+> *Amended 2026-12-01 by **DL-156**:* for an ordinary **single-Entity** capability, the native Entity name
+> (Default name = first alias) and Entity aliases are **authoritative**. *"What do you call this?"* and
+> *"What else do people call it?"* map to them, and Guided Commissioning writes them only after explicit
+> household acceptance that discloses the effect on Alexa and Google. Assist exposure is Entity-level and
+> remains the ceiling (**DL-66**). The seed rule above continues for contextual terms.
+
 ### Four states that must not be collapsed
 
 | State | Owner | Question it answers |
@@ -270,6 +290,83 @@ into a generic room-grouping model:
 
 ---
 
+## Room Capability Model (DL-161)
+
+> Added 2026-12-01 (Owner decision; #217). This section introduces a concept; it moves no ownership.
+
+**The Room Capability Model is the commissioned, Room-scoped execution context consumed by Concierge.**
+*Guided Commissioning builds the Room Capability Model from governed information owned by the applicable
+HTBW responsibilities.*
+
+It is **not** a list of Devices. It is **not** an authority store either: every part stays owned where it
+already is. The prepared model is a **projection** (**DL-31**), refreshed when its sources change. Those
+changes are registry structure events and governed configuration changes — never mere unavailability.
+
+| Part | Includes, as applicable | Owned by |
+|---|---|---|
+| Room identity | Native Area; HTBW Room; Merged Room relationships (**DL-159**); Room/contextual vocabulary | Home Assistant (Area); Room Configuration |
+| Interaction surfaces | Voice input, voice output, text, wall interfaces, remotes, other configured surfaces (**DL-90**) | Room Configuration |
+| Participating Entities | Assist exposure ceiling (**DL-66**); HTBW participation/narrowing; Entity purpose; native names/aliases (**DL-156**); contextual vocabulary; stable capability relationships (**DL-55**) | Home Assistant; Room Configuration |
+| Preferred/authoritative sources | Native Area temperature and humidity (**DL-157**); other configured environmental sources (**DL-60**/**DL-62**); shared thermostat and other systems serving the Room | Home Assistant; Room Configuration |
+| Room capabilities | Lighting, covers, climate, temperature, media, announcements, security, Asset questions, Asset Health/Stewardship views, General Reasoning, Home Intelligence, BehavesWell Extended Intelligence, household calendar, others | The responsibility owning each capability |
+| Assets | Room-associated Assets; Asset Device, Attached Device, Attached Tracker (**DL-158**); environmental requirements; Stewardship/At Risk capability; conversational visibility | Asset model; Stewardship; Truth |
+| Intelligence | Applicable reasoning capability and provider (**DL-93**); Home Intelligence (**DL-84**–**DL-86**); Extended Intelligence when available (**DL-131**/**DL-153**); authorized sources | As cited |
+
+**The Room model describes what the Room can support. The resolved Person/Guest context determines what
+that individual may actually do or know.**
+
+```text
+Commissioned Room Capability Model
+  + Resolved Person/Guest Context
+  + Current State / Availability
+  + Authorization
+  = Capabilities Available for This Interaction
+```
+
+Person authorization and **Operational Trust** keep their authority. The model grants nothing.
+
+### Concierge lineage
+
+> These labels are distinct from the pre-refoundation "Concierge V1/V2" labels in Historical documents
+> (for example ADR-013), which are not rewritten.
+
+| Generation | What it is | Status |
+|---|---|---|
+| **V1** — Reference Home scripts | Runtime discovery, Area/Entity scanning, hard-coded relationships where necessary; demonstrated household behaviour (`../reference-home/production-behavior-preservation/`) | **Predecessor evidence. Not target architecture** |
+| **V2** — standalone Concierge integration | Began moving stable relationships into configuration; still assembles parts of capability context at runtime | Predecessor product |
+| **V3** — HTBW-integrated Concierge capability | Guided Commissioning establishes stable relationships. The Room Capability Model is prepared ahead of interaction. Runtime emphasises physical/current context, Person, authorization, live state, availability, execution, and response | **Target** |
+
+### "What can I do here?"
+
+V3 answers primarily from the **commissioned Room Capability Model**, filtered by Merged Room context,
+resolved Person/Guest, authorization, and current availability/state. **It does not repeat broad
+V1-style capability discovery on every request.** This is an **explicit performance and determinism
+requirement**, consistent with the prohibitions under *Voice assistant context* and with Room Help.
+
+### Foundation responsibility boundary
+
+- Guided Commissioning may begin with, or traverse, **Foundation**.
+- Foundation establishes Home structure and the references among Rooms, People, Assets, providers,
+  interaction surfaces, and other configured household relationships.
+- **Foundation does not become the authoritative owner of every semantic merely because the household
+  configures it through one Guided Commissioning experience.** As stated under *The canonical
+  distinction*, UI placement does not change architectural ownership.
+
+| Semantics | Owner |
+|---|---|
+| Asset semantics | The asset model — a Foundation Layer 0 model absorbing Asset Intelligence functionality (**DL-51**, **DL-153**); care in Stewardship |
+| Person resolution | Identity |
+| Voiceprint evidence | Voice Evidence (**DL-154**) |
+| General Reasoning behaviour and providers | **DL-93** |
+| Home Intelligence | **DL-84**–**DL-86** |
+| Interaction orchestration | Concierge |
+| Person settings | Person Setup/Configuration |
+| Room settings | Room Configuration |
+| Care obligations and evaluations | Stewardship |
+| Reasoning provenance | Decision Trace (**DL-129**) |
+
+---
+
 ## Voice assistant context
 
 Participating voice assistants are explicitly assigned to a Room configuration.
@@ -299,6 +396,44 @@ Resolution order for a spoken request:
    exists and only where safe (**DL-69**)
 
 Two voice assistants participating in the same Room produce the **same** target resolution.
+
+> **Spatial precedence, stated 2026-12-01 by DL-159** — this confirms the order above; it does not
+> change it.
+>
+> 1. An explicitly named Room or Merged Room.
+> 2. Otherwise, the physical originating Room.
+> 3. If that Room belongs to a Merged Room, the effective conversational context for **unqualified
+>    room-relative requests** is promoted to the Merged Room.
+> 4. Otherwise, the physical Room.
+>
+> **The physical originating Room remains known and is never discarded** (for explanations, response
+> routing, and Truth). For example, with Kitchen, Living Room, and Dining Room in *Upstairs Public Space*:
+>
+> | Utterance | Heard in | Target |
+> |---|---|---|
+> | "Turn on the lights" | Kitchen or Living Room | Upstairs Public Space's eligible lights |
+> | "Turn on the Kitchen lights" | Any member Room | Kitchen only |
+> | "Turn on the Public Space lights" | Any member Room | The Merged Room |
+>
+> Native Home Assistant 2026.12 room-aware Assist (satellite Area preference) supplies **physical-origin
+> evidence only**. HTBW's Merged Room promotion applies afterwards; Assist never receives a Merged Room
+> (**DL-68**).
+>
+> **Capability-specific merge behaviour is an explicit architectural requirement.** Controls, for example
+> lighting, may aggregate across members. Observational capabilities do not aggregate merely because
+> members have sources: *"What's the temperature in here?"* uses the Merged Room's own Primary Authority
+> (*Merged Room environmental candidates*, below) and never returns three readings. All other merge-rule
+> families are **unresolved** and tracked for issue work:
+>
+> - Response and voice-output routing
+> - Media and announcement scope
+> - Climate with several thermostats
+> - Safety-relevant aggregates (covers, locks, security)
+> - Asset visibility under Person/Guest permissions
+> - "What can I do here?" composition
+> - Vocabulary conflicts across members
+> - Capabilities commissioned after the merge
+> - Guest capability discovery
 
 Prohibited:
 
@@ -739,6 +874,21 @@ then an HTBW Formula-Derived Fact — HTBW does not recreate a provider's Dew Po
 Health Index, Performance Index, or Virus Index merely to obtain an HTBW-owned value.
 
 #### Native Area environmental slots seed a proposal, never automatic participation
+
+> **Amended 2026-12-01 by DL-157 (Owner decision; #217) for `temperature_entity_id` and
+> `humidity_entity_id` only; the text below is retained.**
+>
+> - Where the native Area setting's semantics satisfy the Temperature or Humidity purpose for the Physical
+>   Room, **that native setting is the Primary Authority (DL-62)**. HTBW keeps no competing
+>   preferred-source configuration for it.
+> - Guided Commissioning may **propose** a source and, **after explicit household acceptance, update the
+>   native Area setting**. Core validates the entity and follows entity-ID renames.
+> - An unset native slot leaves the purpose unconfigured (unavailable, never an implicit fallback).
+> - A later native change is the household changing the authority, not a divergence proposal.
+> - Secondary/Corroborating and Explicit Exclusion for these purposes, every other Environmental Purpose,
+>   and every Merged Room remain HTBW configuration.
+> - **The rules below ("seeds a default proposal", "never writes the selection back") continue for every
+>   other native slot.**
 
 A native Home Assistant Area environmental slot (`temperature_entity_id`, `humidity_entity_id`, and any
 future documented slot whose semantics correspond to an accepted Environmental Purpose, each verified

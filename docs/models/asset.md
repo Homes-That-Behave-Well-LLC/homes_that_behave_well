@@ -120,7 +120,7 @@ The Asset is the household-meaningful object.
 
 | Content | Notes |
 |---|---|
-| Authoritative asset identity | The formal name, for example *1918 A.B. Chase 6' Grand Piano* |
+| Authoritative asset identity | The formal name, for example *1918 A.B. Chase 6' Grand Piano*. *Clarified 2026-12-01 (**DL-158**): the Asset's **identity** is its stable HTBW Asset identifier (**DL-104** Subject Type + Subject ID); the formal name is descriptive and may change. Native Device identifiers and Asset-derived Entity `unique_id`s derive from the identifier, never the name* |
 | Documentation | Manuals, photos, receipts, appraisals, certificates |
 | Service plan | Owned as an obligation by Stewardship; referenced here |
 | Environmental limits | Operating and preservation limits the asset requires. **The same pattern — a declared requirement, a current Truth Fact, and a Stewardship evaluation — extends to Person Environmental Requirements without converting a Person into an Asset** (**DL-61**) |
@@ -189,6 +189,60 @@ Existence/Participation/Exposure/Authority state. See
 Governed by **DL-31** and
 [../architecture/home-assistant-boundary.md](../architecture/home-assistant-boundary.md).
 
+> **Amended 2026-12-01 by DL-158 (Owner decision; #217): Model B is the accepted target. Read the table and
+> paragraphs below through this note; they are retained as historical and are not rewritten.**
+>
+> **Verified predecessor evidence.** The Asset Intelligence integration creates a native Device for
+> **every** governed Asset. It is integration-owned, carries an `asset` label, is assigned to an Area,
+> owns an **At Risk** diagnostic Entity with ordinary Recorder history, and supports diagnostics and other
+> Device/Entity surfaces. That Device is the native projection point through which the Asset becomes a
+> first-class Home Assistant participant.
+>
+> **Target structure:**
+>
+> | Relationship | Meaning |
+> |---|---|
+> | Asset Record → **HTBW-owned Asset Device** (managed Asset label) → **Asset-derived Entities** | The Asset's governed native projection. Asset-derived Entities include At Risk, governed asset/Stewardship projections (**DL-61**), and future accepted ones |
+> | Asset Record → **Attached Device** | A native Device whose integration provides operational/technical representation related to the Asset, **held by reference** (`device_id`). It is never made HTBW's Device |
+> | Asset Record → **Attached Tracker** | A tracking source providing evidence about the Asset's **location** — a Truth Location Fact source. **The tracker is not the Asset** |
+>
+> **Why.** Since Core 2026.8 a Device belongs to a single config entry, and identifiers are unique per
+> config entry. HTBW therefore does not try to make a product integration's Device its own (registering
+> its identifiers would fork a separate Device), does not link Asset projections onto another
+> integration's Device, and does not use `via_device_id` to express attachment. The Asset Device and the
+> product Device have different responsibilities.
+>
+> **Identity.** Asset Device identifiers and Asset-derived Entity `unique_id`s derive from the stable HTBW
+> Asset identifier, never the display name. Migration from the predecessor's name-derived identifiers is
+> **DL-52** adoption with lineage: the source identifier is kept as provenance, and predecessor history
+> is not relabelled as HTBW history.
+>
+> **Durable Asset information versus changing Device information.** Ask: *does this describe the durable
+> physical Asset, or the Device's current technical condition?*
+>
+> | Durable — the Asset record | Changing — stays Device-owned, never copied |
+> |---|---|
+> | Manufacturer/make, model, serial number, acquisition, warranty, documentation, installer, custody, stewardship, maintenance history, environmental limits, expected life, disposition history | Firmware, BIOS, operating-system and software versions, IP address, connectivity, update status, live technical state, integration diagnostics |
+>
+> **Seeding from an Attached Device.** Guided Commissioning populates durable identity fields Home
+> Assistant already knows (manufacturer, model, serial number when available) and shows missing fields
+> as unset/unknown. The household may supply missing values or leave them unknown, and **nothing is
+> invented**. A seeded value enters the Asset record only on household acceptance (**DL-52**). Once
+> accepted, durable identity is **never silently overwritten** by a later Attached Device report. A
+> mismatch is **reconciliation evidence**: the wrong Device was attached, the equipment was replaced,
+> integration metadata changed, or the physical Asset changed.
+>
+> **Attached Device lifecycle.** Removing or replacing the Attached Device is a reported broken anchor
+> (Repairs only where actionable, **DL-65**). The Asset and its Asset Device are unaffected. Re-attachment
+> is a household action, never automatic matching by name, model, or vendor (**DL-55**).
+>
+> **Area.** The Asset Device's Area projects the Asset's location. An Attached Device's Area may be offered
+> as a proposal; it is never copied as authority.
+>
+> **Superseded in the table below, for the target architecture only:** "Do not create an additional Device,
+> and do not copy manufacturer, model, serial number, versions, or Area assignment", and "may create a
+> native Device" only for Assets with no native backing. Versions and Area are still never copied.
+
 An Asset is **not** a Home Assistant Device. It may nonetheless **be represented by** one, and where a
 native representation exists the household gains dashboards, automations, targeting, Area
 relationships, and Assist without HTBW building a parallel hierarchy.
@@ -211,6 +265,11 @@ identity, documentation references, provenance, appraisal and warranty reference
 operating limits, relationships, and rooms served. **These need not all live in one record or one
 responsibility** — significance and care remain **Stewardship's**, current conditions remain
 **Truth's**, and documents remain anchored in connected storage rather than copied.
+
+> *Clarified 2026-12-01 (**DL-158**):* Home Assistant stays authoritative for **its Device's** registry
+> fields. The Asset record is authoritative for the **physical Asset's durable identity** — manufacturer,
+> model, and serial number included — even where an Attached Device also reports them. A divergence is
+> reconciliation evidence, not a second authority. Changing technical state is never copied.
 
 ### Asset Type
 
@@ -255,6 +314,12 @@ value stays explainable back to its inputs. Which values are projected, on which
 with which state vocabulary is **resolved by OD-69 (closed — DL-61)** — HTBW defines no "asset health"
 state model, and none is invented here.
 
+> **Terminology clarified 2026-12-01 by DL-158.** *Asset Health* is a **household-facing view or
+> capability** derived from governed asset-model and Stewardship evaluations — At Risk, environmental-limit
+> evaluation, maintenance and stewardship conditions, and other accepted Asset-derived evaluations. It is
+> **not** a state model, score, or state machine, and the rule above stands. Asset-derived Entities live on
+> the **HTBW-owned Asset Device** (Native representation, above).
+
 ---
 
 ## Consumes
@@ -281,6 +346,8 @@ authority, or orchestrate.
 | Condition | Behavior |
 |---|---|
 | Backing Device removed | Report a broken anchor; retain the asset and its knowledge |
+| Attached Device removed or replaced *(DL-158)* | Report a broken anchor; the Asset and its HTBW-owned Asset Device are unaffected; re-attachment is a household action, never automatic matching |
+| Attached Device reports durable metadata differing from the accepted Asset record *(DL-158)* | Surface as reconciliation evidence; never overwrite durable Asset identity |
 | Documentation unreachable in connected storage | Report unavailable; do not claim absence |
 | Asset location unknown | Represent as unknown; do not default to a Room |
 | Duplicate assets suspected | Surface for household resolution; do not auto-merge |

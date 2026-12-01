@@ -165,6 +165,18 @@ The durable record of these evaluations is the **Platform Capability Review** in
 [home-assistant-boundary.md](home-assistant-boundary.md). The accepted statement of the burden of
 proof is **DL-30** in [../governance/decision-ledger.md](../governance/decision-ledger.md).
 
+> **Annotated 2026-12-01 by DL-155 (Owner decision; #217) — the Core-native representation test.**
+> Before the ordered burden of proof above is applied, every HTBW capability first asks: **"How would
+> this functionality be represented if it were a native extension of Home Assistant Core?"** The answer
+> is sought in this order: (1) existing Home Assistant functionality; (2) supported Home Assistant
+> extension mechanisms; (3) established Home Assistant patterns; (4) HTBW-specific functionality only
+> where Home Assistant cannot represent the accepted household requirement. **HTBW creates no competing
+> source of truth where native Home Assistant configuration satisfies the requirement.** This restates
+> and sharpens P21 and **DL-30**; it reopens neither, and it does not convert a native *seed* into native
+> *authority* by itself — where an accepted decision makes a native construct authoritative (for example
+> **DL-156** Entity names and aliases, **DL-157** Area temperature and humidity sources), that decision
+> says so explicitly.
+
 **P22. Connected Storage.**
 
 When information cannot be practically represented in Home Assistant-native storage models, HTBW

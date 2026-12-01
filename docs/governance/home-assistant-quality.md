@@ -179,7 +179,20 @@ entity, device, and action rules not applicable.
 When HTBW later adds entities, devices, or actions, every rule marked EXEMPT because of their absence
 must be re-assessed in that change.
 
-### Platinum (not an HTBW objective)
+> **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
+> (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
+> Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,
+> `stale-devices`, `entity-unique-id`, `has-entity-name`, `entity-translations`, `entity-category`,
+> `entity-device-class`, `entity-disabled-by-default`, `icon-translations`, `entity-event-setup`,
+> `entity-unavailable`, `parallel-updates`, `diagnostics`, `repair-issues`, and the documentation rules
+> stop being EXEMPT and must be assessed in that change. Asset Device identifiers and Asset-derived
+> Entity `unique_id`s derive from the stable HTBW Asset identifier, never a display name. The rows above
+> are unchanged: they remain correct for the current `PLATFORMS = []` implementation.
+
+### Platinum (engineering north star — not the mandatory delivery gate)
+
+> Heading previously read "Platinum (not an HTBW objective)". Reconciled 2026-12-01 under **DL-155**:
+> Gold is the mandatory gate; Platinum is the north star. The classifications below are unchanged.
 
 | Rule | Status | Classification |
 |---|---|---|

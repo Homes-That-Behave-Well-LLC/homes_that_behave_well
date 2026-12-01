@@ -35,6 +35,11 @@ curated conversational interaction context, not a general grouping mechanism, an
 Floor/Area targeting meets the household's need for a broader or different grouping.
 **A Merged Room has no native Home Assistant representation (DL-68)**: no proven consumer requires
 one, and Assist/Conversation must never receive one.
+**Clarified by DL-159 (2026-12-01):** a Merged Room is a named contextual **overlay** over explicitly
+configured member Rooms, which continue to exist; member-Room commissioned capabilities are inherited
+subject to capability-specific merge rules, exclusions, authorization, and availability; an unqualified
+room-relative request from a member Room is promoted to the Merged Room, while an explicitly named Room
+is targeted alone.
 This is the canonical public term. Do not rename it.
 
 **Floor**
@@ -115,6 +120,29 @@ Model: [asset.md](asset.md)
 **Home Assistant Device**
 A Home Assistant registry object representing a physical or logical device. **Not** the same object
 as an HTBW Asset. One Asset may map to zero, one, or several Devices.
+
+**Asset Device**
+The **HTBW-owned** Home Assistant Device that is the native projection point of one governed Asset
+(**DL-158**, Model B). It carries the managed Asset label and the Asset-derived Entities (for example
+**At Risk**). Its identifiers derive from the stable HTBW Asset identifier, never a name. It is a
+projection, not the Asset.
+Model: [asset.md](asset.md)
+
+**Attached Device**
+A native Home Assistant Device, owned by another integration, whose integration provides operational or
+technical representation related to an Asset. Held **by reference**; never made HTBW's Device. It may seed
+durable Asset identity (manufacturer, model, serial number) with household acceptance; its changing
+technical state stays Device-owned (**DL-158**).
+
+**Attached Tracker**
+A tracking source providing evidence about an Asset's **location** — a Truth Location Fact source. **The
+tracker is not the Asset** (**DL-158**).
+
+**Asset Health**
+A **household-facing view or capability** derived from governed asset-model and Stewardship evaluations —
+At Risk, environmental-limit evaluation, maintenance and stewardship conditions, and other accepted
+Asset-derived evaluations. **Not a state model, score, or state machine**; no asset-health scale exists
+(**DL-61**, **DL-158**).
 
 **Home Assistant Entity**
 A Home Assistant state-bearing object belonging to a Device or standing alone. **Not** the same
@@ -1055,6 +1083,27 @@ Architecture: [../architecture/explainability.md](../architecture/explainability
 ---
 
 ## Configuration and interaction
+
+**Room Capability Model**
+The commissioned, Room-scoped execution context consumed by Concierge, prepared by Guided Commissioning
+from governed information owned by the applicable HTBW responsibilities: Room identity, interaction
+surfaces, participating Entities, preferred/authoritative sources, Room capabilities, Assets, and
+intelligence. A **projection, never an authority store**, and not a list of Devices. Combined at runtime
+with the resolved Person/Guest context, current state and availability, and authorization to give the
+capabilities available for an interaction (**DL-161**).
+Model: [room-configuration.md](room-configuration.md)
+
+**Household Doctrine**
+The household's governing choices, **operationalized through the governed settings they control**. Each
+Guided Commissioning question maps to one or more authoritative settings, each distinguishing **allowed,
+denied, unset, and not applicable** where applicable; **unset is never no**, and "we don't know yet"
+leaves a setting unset. No separate Doctrine store exists (**DL-160**).
+
+**Entity name and aliases (native)**
+For an ordinary single-Entity capability, the Home Assistant Entity name — the **first alias** when the
+native *Default name* option is enabled — and the Entity's additional aliases are **authoritative**
+household vocabulary (**DL-156**). Assist uses all aliases equally; Alexa uses only the first; Google uses
+the first as the main name. Contextual terms remain HTBW **Vocabulary Terms**.
 
 **Vocabulary Term**
 A human word used in a Room, such as "Lights", "Lamps", "Shades", "Speakers", "TV", "Media Player",

@@ -774,7 +774,7 @@ These object kinds are **not** interchangeable. Treating them as the same object
 
 | HTBW concept | Possible Home Assistant backing | Why they differ |
 |---|---|---|
-| Physical Room | Area, including its `aliases`, `floor_id`, `labels`, and its assigned `temperature_entity_id` and `humidity_entity_id` | An Area is a registry grouping. A Physical Room is a household place with environmental and maintenance meaning. The Area registry now carries **native environmental entity assignments**, which HTBW consumes rather than duplicates. **Each such slot seeds a default Room Environment Purpose proposal, never automatic participation, and is never written back** (**DL-60**, resolved **OD-61**). |
+| Physical Room | Area, including its `aliases`, `floor_id`, `labels`, and its assigned `temperature_entity_id` and `humidity_entity_id` | An Area is a registry grouping. A Physical Room is a household place with environmental and maintenance meaning. The Area registry now carries **native environmental entity assignments**, which HTBW consumes rather than duplicates. **Each such slot seeds a default Room Environment Purpose proposal, never automatic participation, and is never written back** (**DL-60**, resolved **OD-61**). *Amended 2026-12-01 by **DL-157**: where the native `temperature_entity_id` / `humidity_entity_id` semantics fit, that native setting **is** the Physical Room's Primary Authority for the purpose, and Guided Commissioning may update it after explicit household acceptance; other slots keep DL-60's seed-only rule.* |
 | Room / Merged Room | One or more Areas | A Room is an interaction context. Home Assistant has no equivalent construct. |
 | Asset | Zero, one, or many Devices | Many Assets have no device at all. One Asset may span several Devices. |
 | Capability | One or many Entities | A capability is expressed in household terms; entities are platform terms. |
@@ -1249,7 +1249,7 @@ thing**; this one says **how each is referenced, extended, and projected**.
 | Existing Device | Device | Identifiers, manufacturer, model, `model_id`, serial number, versions, `via_device`, `area_id`, config entries | Reference by device ID | The responsibility using it | Participation and governed references only | Not applicable | A competing device registry; native device metadata | — |
 | Existing Entity | Entity | `unique_id`, entity ID, state, attributes, device and area assignment | Reference by entity ID; read state as evidence | The responsibility using it | Participation, evidence role, governed references | Not applicable | A competing entity registry; native state as a second current-state authority | — |
 | Asset | Zero, one, or many Devices | Whatever native objects exist | Semantic definition is HTBW's | Foundation (asset model) | Identity, descriptive knowledge, documentation references, limits, relationships | See Asset Device | Native device metadata | — |
-| Asset Device | Device | The registry entry, once created | **Created and managed by the integration** where the Asset has no native backing | Foundation (asset model) | The device ID, plus Asset extension data | The Asset made visible to dashboards, automations, targeting, and Assist | Re-creating a Device for an Asset that already has one | — |
+| Asset Device | Device | The registry entry, once created | **Created and managed by the integration** where the Asset has no native backing. *Amended 2026-12-01 by **DL-158** (Model B): **every** governed Asset has one HTBW-owned Asset Device; identifiers derive from the stable HTBW Asset identifier, never a name; a product integration's Device is an **Attached Device** held by reference* | Foundation (asset model) | The device ID, plus Asset extension data | The Asset made visible to dashboards, automations, targeting, and Assist | Re-creating a Device for an Asset that already has one; *(DL-158)* treating another integration's Device as HTBW's, or forking it by registering its identifiers | — |
 | Asset-derived Entity | Entity | The registry entry and the published state | Created by the integration where the state is useful natively | The responsibility that determines the value | The entity ID and the determination inputs | Attention or obligation state made consumable natively | A second authority for the value it publishes | **OD-69** |
 | Label | Label | The label object | Reference; and create and manage a **reserved subset** | Foundation | Which managed labels are HTBW-maintained | The projection mechanism itself | A competing general-purpose label system; deleting or overwriting resident labels | **OD-68** |
 | Asset Type | Label (projection only) | The label object, not the classification | Authoritative in HTBW | **Foundation (asset model)** | The authoritative type value and its change history | Managed reserved Labels, derived | Requiring residents to maintain type and labels separately | **OD-68** |
@@ -1265,7 +1265,7 @@ thing**; this one says **how each is referenced, extended, and projected**.
 | Stewardship Obligation | Calendar or `todo` (partially) | The projected item | Governed HTBW record | Stewardship | Significance, accountability, state, escalation intent | Calendar or `todo` item | Treating list completion as fulfilment | **OD-23** |
 | Continuity Preference | None | Not applicable | Governed HTBW record | Continuity | Person-scoped and room-scoped preferences | Not applicable | Treating media-player state as the preference | — |
 | Native name | Device name, Entity name | The name itself, including a registry name the resident set | **Read through the native reference** | Not applicable | Nothing | Not applicable | An independently maintained HTBW name for the same object | — |
-| Native Assist alias | Alias on an **entity, Area, or Floor** | The alias | **Read.** May seed a contextual term | Not applicable | Nothing; the seed becomes an HTBW term, not a stored alias | Not applicable | An HTBW alias store; automatic write-back; automatic import over a household term | — |
+| Native Assist alias | Alias on an **entity, Area, or Floor** | The alias | **Read.** May seed a contextual term. *Amended 2026-12-01 by **DL-156**: an **Entity**'s name (Default name = first alias) and aliases are **authoritative** for ordinary single-Entity vocabulary, and may be written after explicit household acceptance that discloses the effect on other assistants* | Not applicable | Nothing; the seed becomes an HTBW term, not a stored alias | Not applicable | An HTBW alias store; automatic write-back; automatic import over a household term; *(DL-156)* writing a contextual, group, or Merged Room term into native aliases | — |
 | Contextual Vocabulary term | None | Not applicable | HTBW extension held **by reference** to the native target | Foundation (Room Configuration) | Term, target set, scope, exclusions, mapping source | **None — never projected as a native alias** | Duplicating native names as HTBW vocabulary merely to reproduce them | **OD-13** |
 | Assist exposure | Per-entity, per-assistant exposure | Whether an assistant may target the entity | **Read and narrowed, never bypassed** | Operational Trust narrows use; Room Configuration narrows participation | Nothing | Not applicable | Treating a contextual term as exposure, or exposure as authority | **OD-59** |
 
@@ -1325,6 +1325,15 @@ thing**; this one says **how each is referenced, extended, and projected**.
 > claimed here. **Do not describe native aliases as globally unique, globally conflicting,
 > Area-scoped, Device-scoped, or assistant-scoped**; the documentation supports none of those
 > characterisations, and explicitly describes reusing one alias across Areas.
+>
+> *Annotated 2026-12-01 (**DL-156**, #217).* Re-verified at Core `2026.12.0b3`: Devices still have no
+> aliases; Entity aliases are an **ordered** list whose first slot may be the Entity's Default name. The
+> Home Assistant UI now documents per-assistant semantics: "Assist uses all aliases equally", "Amazon
+> Alexa uses only the first alias", "Google Home uses the first alias as the main name and the rest as
+> alternatives". So alias **order is assistant-scoped in effect** for Alexa and Google, though not for
+> Assist. Core exposes `entity_registry.async_update_entity(name=…, aliases=…)`; **an integration-facing
+> developer-documentation contract for it is still not found** and remains a DL-30 residual before any
+> HTBW write path ships.
 
 > **Not verified:** any native Room-level or Area-level BLE proximity capability, and any native
 > *kiosk* concept. **Device tracker granularity is documented as the zone**, and a connection tracker's
@@ -1338,6 +1347,9 @@ thing**; this one says **how each is referenced, extended, and projected**.
 
 The same reference-and-extension rule governs household language. **Native naming information may
 seed an HTBW contextual term. A seed is not synchronisation, and nothing is ever written back.**
+*(Amended 2026-12-01 by **DL-156**: for ordinary single-Entity vocabulary the native Entity name and
+aliases are authoritative, and a household-accepted edit of them is written as native configuration.
+The rule above continues for contextual terms.)*
 
 | Rule | Statement |
 |---|---|
@@ -1345,7 +1357,7 @@ seed an HTBW contextual term. A seed is not synchronisation, and nothing is ever
 | Extension by reference | A contextual term attaches Room-scoped household meaning **to** the native target |
 | No duplicate maintenance | A resident who named an object in Home Assistant is **never asked to name it again** to make it usable |
 | Native projection only where appropriate | A contextual term is **not** projected as a native alias, because it may name a group, a capability, or a Room-dependent target that no alias can carry — and because configured aliases reach assistants beyond Assist |
-| No reverse synchronisation | A native rename never overwrites a household-defined term, and an HTBW term never rewrites a native alias |
+| No reverse synchronisation | A native rename never overwrites a household-defined term, and an HTBW term never rewrites a native alias. *(DL-156: a household-accepted single-Entity name or alias is written **as** native configuration, not synchronised from an HTBW term; contextual terms are never written)* |
 
 > **Where a native target concept already expresses the required set safely — an Area, a Floor, a
 > label, a domain, a device class, or a documented intent slot — prefer the native target and record
@@ -2076,6 +2088,46 @@ Do not resolve them inside a contract, model, or scenario document.
 - **MCP strengthens, and does not narrow or close, OD-67.** It is new evidence to classify when
   OD-67 is eventually decided, not a reason to decide it now.
 - **No accepted decision is amended, and no open decision is closed, by this section.**
+
+---
+
+## Home Assistant 2026.12 re-verification
+
+> **This section is additive.** It does not replace, amend, or invalidate the reviews above. It records
+> the re-verification performed 2026-12-01 under the monthly process (**#217**, standing process
+> **#178**) against Home Assistant Core **`2026.12.0b3`** (release candidate; final release notes not yet
+> published) and Frontend `dev`. **The rows are findings.** The Owner decisions taken on them are
+> recorded separately as **DL-155 – DL-161**; this section only records the evidence they rest on.
+
+### Verification pins
+
+| Review | Version | Status |
+|---|---|---|
+| Core source | Tag `2026.12.0b3` (2026-11-30) | Read via the GitHub API |
+| Frontend source | `dev` branch | Alignment with the 2026.12 tag **unverified** |
+| Developer blog | 2026-07-21, 2026-08-24, 2026-09-15 (device registry); 2025-07-18 (helper device linking) | Read |
+| Production / development registries | PROD 2026.11.3, DEV 2026.11.2 | Read-only |
+
+### Re-verification rows, in the DL-30 five-part form
+
+| # | Capability evaluated | Source documentation | HTBW requirement tested | Remaining gap | Why a lower layer cannot satisfy it |
+|---|---|---|---|---|---|
+| **R11** | **A Device belongs to a single config entry**; identifiers and connections are unique per config entry; registering another integration's identifiers forks a separate Device; `add_config_entry_id`/`remove_config_entry_id` deprecated (error, 2027.8); helpers link entities to another integration's Device by setting `entity.device_entry`; device diagnostics are served only to the owning config entry; when a Device is removed, entities of other config entries are detached, not removed | Developer blog 2026-07-21 and 2025-07-18; `helpers/device_registry.py`, `entity_platform.py`, `entity_registry.py`, `components/diagnostics/__init__.py` at `2026.12.0b3` | Asset native projection (`../models/asset.md`, **DL-31**, **DL-150**) | HTBW needs a stable, owned projection point for every Asset, including Assets with no product Device | Re-using a product Device is impossible as ownership and only possible as a helper-style link that is lost when the product Device is removed or replaced → **DL-158** (Model B) |
+| **R12** | **Ordered Entity aliases with a Default-name slot**; per-assistant semantics: Assist uses all aliases equally; Alexa uses only the first alias; Google uses the first alias as the main name; the alias editor is sortable | `helpers/entity_registry.py` L686-712, `conversation/default_agent.py` L1141-1156, `alexa/entities.py` L329-337, `google_assistant/helpers.py` L609-620 at `2026.12.0b3`; Frontend `entity-voice-settings.ts`, `en.json` | Contextual Vocabulary (**OD-14**, **DL-31**, **DL-69**, **DL-143**) | Native Entity naming satisfies ordinary single-Entity vocabulary; it cannot represent Merged Room, group, capability, exclusion, or Person-scoped terms | Those terms are not one Entity's property → **DL-156** |
+| **R13** | **Area temperature/humidity source**: `area_registry.async_update(temperature_entity_id=…, humidity_entity_id=…)` validates the entity and follows entity-ID renames | `helpers/area_registry.py` L283-424, L573-581 at `2026.12.0b3` | **DL-60**, **DL-62** | None for Temperature and Humidity of a Physical Room; everything else and Merged Rooms remain HTBW | Native has only these two slots and no Merged Room → **DL-157** |
+| **R14** | **Assist satellite Area preference** for unqualified commands | 2026.12 RC notes (core#194033) | Merged Room context (**DL-67**, **DL-68**) | Native uses the satellite's own Area; it has no Merged Room overlay | A Merged Room has no native representation (DL-68) → physical-origin evidence only; **DL-159** |
+| **R15** | **Exposure APIs**: `exposed_entities.async_should_expose`, `async_listen_entity_updates`; option `conversation.should_expose` per Entity | `components/homeassistant/exposed_entities.py` at `2026.12.0b3` | **DL-66** (verification was left per-implementation) | `async_listen_entity_updates` is a component API, not a `helpers` contract — stability unverified | → **DL-156** restates Entity-level exposure; DL-66 unchanged |
+
+### What follows from this re-verification
+
+- R11 and R12 make earlier statements in this document **stale but preserved**. *"No integration-facing
+  alias-writing capability is documented"* remains literally true for developer documentation; Core
+  provides the function (annotated above). The Asset Device row is amended by **DL-158**.
+- **Predecessor findings for implementation, not architecture:** the standalone Asset Intelligence
+  integration resolves an attached Home Assistant `device_id` as one of its own identifiers, so that lookup
+  cannot match, and it calls `async_get_device`, deprecated in 2026.8 and removed in 2027.8. Recorded on
+  **#155** and **#158**.
+- **No other accepted decision is amended by this section.**
 
 ---
 

@@ -171,6 +171,7 @@ objects it documents — **entity, Area, and Floor** — and for native Assist e
 | A seed is not synchronisation | Accepting or editing a seed produces the governed HTBW term. Nothing is kept in step afterwards |
 | A household-defined term is stable | **A later native rename or alias change never overwrites it automatically.** HTBW may report that the native value changed |
 | Nothing is written back | **HTBW never automatically writes a term into a native Assist alias**, and never writes a group term onto its members |
+| Single-Entity native names and aliases *(DL-156, 2026-12-01)* | For ordinary single-Entity vocabulary, the native **Entity name** (Default name = first alias) and **Entity aliases** are authoritative. A household-accepted edit of them is native configuration, written only after disclosing the effect on other assistants. It is never an HTBW term synchronised outward, and contextual terms are never written |
 | Exposure is not granted by vocabulary | Configuring a term exposes nothing to Assist and grants no authority |
 
 Mapping source distinguishes `native_seed`, `accepted_native_seed`, and `household_defined`. This is
@@ -202,7 +203,7 @@ Explanation records the form heard and the authoritative term it resolved to. Ro
 |---|---|
 | OD-02 | **Closed — DL-43, DL-44, DL-45.** Vocabulary definitions are located through a governed artifact reference; encoding remains capability-specific |
 | OD-13 | **Closed — DL-70.** Home-scope inheritance and Room/Merged-Room shadowing are accepted; Vocabulary and Fulfillment are distinguished; Person Vocabulary stays restricted to Person-owned capabilities; collision behaviour is stated; Floor participation stays deferred to **OD-10** |
-| OD-14 | **Resolved.** Native aliases are an input — a seed — and never an authority |
+| OD-14 | **Resolved.** Native aliases are an input — a seed — and never an authority. *Narrowed 2026-12-01 by **DL-156** for single-Entity names and aliases* |
 | OD-62 | **Closed — DL-69.** Vocabulary is first-class; command resolution, cardinality, and safe native fallback are accepted; historical reconstruction remains excluded from generic conversational retrieval, now fully resolved by **OD-35** as **DL-130** |
 | OD-86 | **Closed — DL-143.** Current vocabulary becomes authoritative immediately; no implicit alias, deprecation window, or grace period exists absent explicit household configuration of both terms. Historical vocabulary evidence is recognized for Explainability/provenance only, never executable for current resolution. See [../architecture/adr-vocabulary-change-and-withdrawal-consequences.md](../architecture/adr-vocabulary-change-and-withdrawal-consequences.md) |
 

@@ -219,7 +219,7 @@ The household has already named things in Home Assistant. **They are not asked t
 
 | # | Situation | What happens |
 |---|---|---|
-| 8a | An Entity becomes eligible, has a native name, and has no HTBW term | The native value is offered as the **seed**. Home Assistant stays authoritative for its own name. **HTBW creates no independently maintained duplicate merely to reproduce the same value**, and nothing is written back |
+| 8a | An Entity becomes eligible, has a native name, and has no HTBW term | The native value is offered as the **seed**. Home Assistant stays authoritative for its own name. **HTBW creates no independently maintained duplicate merely to reproduce the same value**, and nothing is written back. *(DL-156, 2026-12-01: for an ordinary single-Entity term, the native Entity name and aliases are themselves the authoritative vocabulary; a household-accepted change is written natively after disclosing the effect on other assistants)* |
 | 8b | The Entity also has an applicable native Assist alias | The alias may be presented as a selectable seed, attributed to Home Assistant. **Accepting or editing the term does not modify the native alias.** Where several aliases apply, none is chosen silently |
 | 8c | Tom customizes *Desk Lamp* to **"Lamp"** in the Office | "Lamp" becomes Office contextual vocabulary. The native name and aliases are **unchanged**. Office Room Context resolves the target |
 | 8d | The native Entity is later renamed | The new native name is read from Home Assistant. **The customized term stays "Lamp".** HTBW may say the native source changed and offer re-import. **Nothing is overwritten in either direction** |
@@ -277,7 +277,7 @@ about. Four distinct states — **never one checkbox.**
 
 | # | Situation | What happens |
 |---|---|---|
-| 12a | The Kitchen and Living Rooms are combined | Native names and aliases are **unchanged**. Merged vocabulary is **declared**, not inherited automatically. Where constituents used one term for different targets and the merged configuration is silent, the result is `ambiguous` and is surfaced. **No alias synchronisation occurs.** **OD-70 remains open** |
+| 12a | The Kitchen and Living Rooms are combined | Native names and aliases are **unchanged**. Merged vocabulary is **declared**, not inherited automatically. Where constituents used one term for different targets and the merged configuration is silent, the result is `ambiguous` and is surfaced. **No alias synchronisation occurs.** **OD-70 remains open**. *(DL-159, 2026-12-01: membership is explicit, and member-Room commissioned capabilities and vocabulary are **inherited** into the overlay subject to merge rules and exclusions; the `ambiguous` rule still applies. "Not inherited automatically" is read as membership only)* |
 | 12b | The Merged Room is later unmerged | Constituent membership was retained, so constituent Room behaviour is restored. Native objects were never touched |
 | 12c | A native target is deleted outside HTBW | The reference becomes **unresolved** and follows the Repairs and broken-reference boundary. **The customized term is never automatically reassigned to another object**, and historical references are not rewritten |
 

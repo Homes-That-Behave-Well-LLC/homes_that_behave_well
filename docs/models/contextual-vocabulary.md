@@ -124,6 +124,35 @@ voice handling use the platform rather than a parallel mechanism.
 
 ## Native names and aliases
 
+> **Amended 2026-12-01 by DL-156 (Owner decision; #217) — read this section through it; the text below is
+> retained as historical and is not rewritten.**
+>
+> - **Native Assist exposure is Entity-level** and remains the ceiling HTBW may narrow and never widen
+>   (**DL-66**, unchanged).
+> - **For ordinary single-Entity conversational vocabulary, native Entity naming and aliases are
+>   authoritative where their semantics satisfy the requirement.** *"What do you call this?"* maps to the
+>   Entity name, which, with the native **Default name** option enabled, is the Entity's **first alias**;
+>   *"What else do people call it?"* maps to additional Entity aliases. **HTBW creates no parallel alias
+>   store for single-Entity names**; it reads them through the native reference.
+> - **Verified behaviour (Core `2026.12.0b3`; Home Assistant UI text):** Assist uses all aliases equally
+>   for matching — **first-alias position is not an Assist matching-precedence mechanism**; Amazon Alexa
+>   uses only the first alias; Google uses the first alias as its main name and the rest as alternatives.
+>   The statement below that Home Assistant "does not document a precedence among an object's aliases"
+>   is therefore **stale**: the per-assistant semantics are documented in the UI, and Assist still applies
+>   no precedence.
+> - **Changing a native Entity name, alias, or alias order alters other assistants**, so Guided
+>   Commissioning writes native Entity naming/alias configuration **only after explicit household
+>   acceptance that discloses that effect** — never automatically.
+> - **Everything else in this section continues for Contextual Vocabulary** — Merged Room names,
+>   contextual groups, capability vocabulary, contextual exclusion terms, Person-specific terminology,
+>   and concepts spanning more than one Entity. Such terms are seeded, governed by the seed-once
+>   lifecycle, and **never written into native aliases**. The "input, never authority" and "no
+>   write-back" rules below now apply to those terms and to automatic writes, not to household-accepted
+>   single-Entity names and aliases.
+> - **Residual (DL-30):** Core provides `entity_registry.async_update_entity(name=…, aliases=…)`, but no
+>   integration-facing developer-documentation contract for writing them has been found. The
+>   implementation must discharge that burden before shipping the write path.
+
 **OD-14 is resolved: native naming information is an *input*, and never an *authority*.** Governed by
 **DL-31** and
 [../architecture/home-assistant-boundary.md](../architecture/home-assistant-boundary.md).
@@ -227,6 +256,15 @@ exclusions, grouping, or household meaning is additionally required. **Do not co
 group for convenience.**
 
 ### Merged Rooms
+
+> **Clarified 2026-12-01 by DL-159 (Owner decision; #217).** A Merged Room is a **named contextual overlay**
+> over explicitly configured member Rooms, which continue to exist. **Membership is explicit; member-Room
+> commissioned capabilities are inherited** into the overlay, subject to capability-specific merge rules,
+> explicit exclusions, authorization, and current availability. In the paragraph below, "participation in
+> a Merged Room is explicit and never inherited automatically" means **membership** is explicit; it does
+> not prevent capability inheritance. Member-Room vocabulary is inherited the same way, and the
+> `ambiguous` rule below still applies where members use one term for different targets and the overlay
+> declares no outcome.
 
 A Merged Room is a Room, and vocabulary behaves identically in one. Because **participation in a
 Merged Room is explicit and never inherited automatically**, merged vocabulary is **declared** in the
@@ -474,7 +512,8 @@ existing broken-reference semantics apply; no new Continuity scope is created. *
 sub-question is closed conservatively**: #146's conclusion (HTBW builds nothing) is preserved unchanged,
 and no wake-word ownership, alias, or compatibility mechanism is created. **No write-back to native Home
 Assistant aliases is reopened, and the seed-once lifecycle is unchanged** — HTBW never re-seeds a
-withdrawn term from a surviving native alias.
+withdrawn term from a surviving native alias. *(DL-156, 2026-12-01, narrows "no write-back" for
+household-accepted single-Entity names and aliases only; see* Native names and aliases*.)*
 
 **This question existed because it was once owned and was not carried forward.** The superseded
 `adr-room-vocabulary-governance.md`, `room-vocabulary-registry-contract.md`, and
@@ -635,7 +674,7 @@ linguistic mechanics to receive a usable explanation.**
 |---|---|
 | OD-02 | **Closed — DL-43, DL-44, DL-45.** Vocabulary definitions are located through a governed artifact reference; encoding remains capability-specific |
 | OD-13 | **Closed — DL-70.** Home-scope inheritance and Room/Merged-Room shadowing are accepted; see *Context precedence* above |
-| OD-14 | **Resolved.** Native aliases are an **input** — a seed — and never an authority. See *Native names and aliases* above |
+| OD-14 | **Resolved.** Native aliases are an **input** — a seed — and never an authority. See *Native names and aliases* above. *Narrowed 2026-12-01 by **DL-156** for single-Entity names and aliases* |
 | OD-86 | **Closed — DL-143.** Current vocabulary becomes authoritative immediately on change, retargeting, or withdrawal; no implicit alias, deprecation window, or grace period; historical vocabulary evidence recognized for Explainability only, never executable; household-authored automations never rewritten; Continuity values not automatically migrated; wake-word sub-question closed conservatively, preserving #146's no-build conclusion. See *Changing, retargeting, or withdrawing a term* above |
 
 ## Related documents

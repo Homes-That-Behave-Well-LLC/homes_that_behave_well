@@ -3,6 +3,8 @@
 > **Document status: Canonical ADR.**
 > Status: **Accepted 2026-11-06.** Records **DL-150** (issue **#141**, formal acceptance review PASS).
 > Resolves **OD-68** in full.
+> **Status note 2026-12-01: DL-158 clarifies the label target** — the HTBW-owned Asset Device (Model B),
+> never an Attached Device owned by another integration; mechanism unchanged.
 > Canonical authority: [framework.md](framework.md) and [../models/glossary.md](../models/glossary.md).
 > Where this document conflicts with canonical authority, canonical authority prevails.
 > Terminology: [../models/asset.md](../models/asset.md), [home-assistant-boundary.md](home-assistant-boundary.md),
@@ -43,6 +45,15 @@ Asset's native backing is a **Device** (or a reference to one or more existing D
 Entity and never an Area — so **Device-registry label assignment is the only assignable-target capability
 this decision requires, and it is verified**. Entity-registry `labels` remains a reasoned, non-blocking
 residual that this decision does not need and does not claim.
+
+> **Clarified 2026-12-01 by DL-158 (Owner decision; #217); the paragraph above is retained.** Under the
+> accepted Model B, every governed Asset has an **HTBW-owned Asset Device**, and **that Device is the target
+> of the managed labels decided here**. HTBW writes no managed label onto an **Attached Device** owned by
+> another integration. Since Core 2026.8 a Device belongs to a single config entry, so an existing product
+> Device is no longer read as the Asset's own native backing for labelling. DL-150's mechanism (taxonomy
+> key ↔ `label_id`, collision and retirement rules) is unchanged. Residual: the display name of the generic
+> managed "Asset" label within this namespace, and the treatment of the predecessor's resident `asset`
+> label. A label-name match never proves ownership, so the predecessor's label cannot simply be adopted.
 
 **#155 (Legacy Capability Harvest)** recorded that the standalone Asset Intelligence product resolves
 debounce policy by matching labels such as `asset_type:painting` and `sensitivity:high` against a
@@ -364,6 +375,9 @@ need. No private or unsupported Home Assistant API is invoked anywhere in this m
 operation uses the documented `LabelRegistry` helper surface. No custom "Asset" or "managed label"
 device class is claimed (`asset.md`, already decided). Native state (the Label object) remains
 authoritative for itself throughout; HTBW never becomes a second store for it.
+
+> *Annotated 2026-12-01 (**DL-158**):* "an Asset's native backing is a Device" now means the **HTBW-owned
+> Asset Device**. See the §2 clarification.
 
 ---
 

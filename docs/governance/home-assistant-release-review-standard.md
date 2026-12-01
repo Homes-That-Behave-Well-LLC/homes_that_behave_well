@@ -37,7 +37,7 @@ It never accepts architecture, never closes an open decision, and never closes a
 | **Also in scope** | Patch releases published for that version, and developer-blog posts linked from that release |
 | **Owner** | HTBW repository execution agent, under Tom Grounds' review |
 | **Terminating?** | **No.** This is a standing obligation, unlike the one-time verification backlog in **#146** |
-| **Output location** | One GitHub issue per release, linked to Epic **#147**, plus any bounded documentation synchronisation it justifies |
+| **Output location** | One GitHub issue per release, linked to the standing process issue **#178**, plus any bounded documentation synchronisation it justifies. *(Originally "linked to Epic **#147**"; Epic #147 closed 2026-11-06 as a bounded decision harvest, and the Owner designated #178 as the durable home on 2026-12-01 — see #217. #147 is not reopened for monthly reviews.)* |
 
 **A month with no material change is a valid and complete outcome.** It is recorded as such, with the
 sources reviewed, and it is not a failure.
@@ -102,8 +102,10 @@ missing capability is prohibited.
 
 ## 3. Required Open-Issue Impact Review
 
-Every monthly review performs an impact review against Epic **#147** and all materially related
-issues, and identifies:
+Every monthly review performs an impact review against all open issues materially related to the
+release, the standing process issue **#178**, and the closed-decision index in
+[open-decision-issue-index.md](open-decision-issue-index.md) (originally "against Epic **#147**", which
+is closed), and identifies:
 
 - Newly discovered architectural evidence
 - Existing issues changed by the Home Assistant developments
@@ -137,7 +139,7 @@ issues, and identifies:
 ## 5. Required output
 
 One GitHub issue per release, titled `Home Assistant <version> Architecture-Impact Review`, linked to
-Epic **#147**, containing:
+the standing process issue **#178** (originally Epic **#147**, now closed), containing:
 
 1. Release identifier, publication date, and the exact release-notes URL
 2. Every source reviewed, with links, and the review classification of each

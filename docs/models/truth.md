@@ -706,6 +706,10 @@ contradiction. Every exclusion and qualification decision is explainable in the 
   silently switches, and the divergence remains visible and explainable — escalating to Repairs only
   where **DL-65**'s own administrator-correctable-defect criteria are independently met (for example
   two configuration records both claiming exclusive Primary Authority for one purpose).
+  *(Amended 2026-12-01 by **DL-157**: for Area `temperature_entity_id` / `humidity_entity_id` where the
+  semantics fit, the native slot **is** the Primary Authority, so no such divergence arises for those
+  purposes. A native change is the household changing the authority, and explanations name the source
+  in effect.)*
 - **A Provider-Derived Environmental Indicator does not conflict with a direct measurement or a
   Stewardship evaluation merely because the values differ in shape, scale, or outcome** — the
   statements have different predicates and owners (post-**DL-62** clarification). *"air-Q Health Index:

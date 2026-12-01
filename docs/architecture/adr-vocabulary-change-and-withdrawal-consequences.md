@@ -3,6 +3,8 @@
 > **Document status: Canonical ADR.**
 > Status: **Accepted** 2026-11-06. Records **DL-143** (issue **#174**, formal acceptance review PASS).
 > Resolves **OD-86** in full.
+> **Status note 2026-12-01: DL-156 narrows §13** (no write-back) for household-accepted single-Entity
+> names and aliases; see §13.
 > Canonical authority: [framework.md](framework.md) and [../models/glossary.md](../models/glossary.md).
 > Where this document conflicts with canonical authority, canonical authority prevails.
 > Terminology: [../models/glossary.md](../models/glossary.md),
@@ -231,6 +233,14 @@ audio-source provenance discriminator.
   attributed or observed.
 
 ### 13. No write-back to native Home Assistant aliases; seed-once remains unchanged
+
+> **Amended 2026-12-01 by DL-156 (Owner decision; #217); the text below is retained and not rewritten.**
+> This section continues to govern **contextual vocabulary**: an HTBW vocabulary change, retargeting, or
+> withdrawal still never writes, removes, or synchronises native aliases, and seed-once is unchanged for
+> those terms. **It no longer bars an explicit, household-accepted edit of a single Entity's native name or
+> aliases.** Under DL-156 those are authoritative for ordinary single-Entity vocabulary, and Guided
+> Commissioning may write them after disclosing the effect on other assistants. Such an edit is native
+> configuration made by the household, not a consequence of an HTBW vocabulary change.
 
 Restating `contextual-vocabulary.md`'s existing "No automatic write-back" section unchanged: an HTBW
 vocabulary change — term change, retargeting, or withdrawal — never writes aliases into Home Assistant,
