@@ -73,7 +73,7 @@ Eleven episodes. Titles and responsibility labels verbatim from `/education`.
 >
 > | # | Accepted governed artefact |
 > |---|---|
-> | 9 | [why-did-this-happen.md](../scenarios/why-did-this-happen.md) (dated Episode 9 traceability banner) plus the Episode 9 category mapping in [../architecture/explainability.md](../architecture/explainability.md). The three Episode 9 gaps closed later: reconstruction confidence (**DL-73**, **DL-74**, **DL-137**), *commanded is not occurred* (**DL-129** field 18), and next-evidence routing (**DL-134**, **DL-135**). The confidently-wrong-attribution gap is routed as **OD-97** (**#219**) |
+> | 9 | [why-did-this-happen.md](../scenarios/why-did-this-happen.md) (dated Episode 9 traceability banner) plus the Episode 9 category mapping in [../architecture/explainability.md](../architecture/explainability.md). The three Episode 9 gaps closed later: reconstruction confidence (**DL-73**, **DL-74**, **DL-137**), *commanded is not occurred* (**DL-129** field 18), and next-evidence routing (**DL-134**, **DL-135**). The confidently-wrong-attribution gap is routed as **OD-97** (**#219**), *Identity Attribution Error Correction, Causal Review, and Feedback* |
 > | 10 | [decision-ledger.md](decision-ledger.md) *Notes on the Episode 10 governance narrative validation* (with its 2026-12-02 status update) plus **DL-143** (OD-86) and **DL-146** (OD-87, consuming **DL-145**), following the Episode 4/5 Notes precedent. All seven Episode 10 validations pass |
 >
 > Narration for Episodes 9 and 10 remains **NOT VERIFIED**.

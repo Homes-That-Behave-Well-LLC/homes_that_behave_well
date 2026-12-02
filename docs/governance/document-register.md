@@ -1099,8 +1099,10 @@ No architecture is introduced and no decision is reopened. No classification or 
   Episode 9 traceability banner: it and the `../architecture/explainability.md` category mapping are
   the governed Episode 9 artefacts, and a scenario's existence does not claim runtime implementation.
   `decision-ledger.md` gains:
-  - the **OD-97** open-decision row (Wrong-Person Identity-Attribution Correction and Consequences,
-    **#219**), committed before the issue was created;
+  - the **OD-97** open-decision row, committed before the issue was created. Its title is *Identity
+    Attribution Error Correction, Causal Review, and Feedback* (**#219**); the scope was expanded by
+    Owner clarification in `aa5c678`, and the original title, *Wrong-Person Identity-Attribution
+    Correction and Consequences*, is kept as provenance;
   - a dated status update under the Episode 10 Notes (OD-86 → DL-143; OD-87 → DL-146, consuming
     DL-145).
 
