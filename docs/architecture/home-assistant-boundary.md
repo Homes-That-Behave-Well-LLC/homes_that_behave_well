@@ -2225,6 +2225,57 @@ Recorded 2026-12-01 as a factual correction of attribution only. **R12, R13, and
   **#155** and **#158**.
 - **No other accepted decision is amended by this section.**
 
+### Final-stable delta (2026-12-02, Owner Acceptance PASS on #217)
+
+Re-checked against the final release. Earlier wording above is kept as written.
+
+- **Release:** Core tag `2026.12.0` (GitHub release 2026-12-02 18:57Z); PyPI and `stable.json` list
+  2026.12.0; Frontend pinned at `20261125.4`. Final release notes are identical to the `rc` notes.
+- **Source delta:** `b7 → 2026.12.0` is a version bump only. `b3 → 2026.12.0` changes only
+  `helpers/intent.py` among the files reviewed above: a feature-mask bug fix with no HTBW impact.
+  R11–R15 stand. The Frontend alignment left unverified above is resolved: the Integration Health
+  dialog is present at `20261125.4`.
+- **Administrator AI tools (VERIFIED).** The admin-only "Home Assistant" tool set can do the following:
+  - run configuration, options, reconfigure and repair flows, and reload config entries;
+  - create, update and delete areas, floors and labels;
+  - update device and entity settings, and remove entities;
+  - change core configuration and Energy preferences;
+  - call any registered action.
+
+  No tool enforces a confirmation step. **No native tool creates, edits or deletes automations, scripts or
+  scenes** in the final source; automation, script, scene, blueprint and trace tools only read. On the
+  Production MCP main URL, Read-only off (a temporary Owner test) raised the live catalog from 64 to 103
+  tools. The unfiltered catalog still has no Home Assistant automation-write tool. ESPHome Device
+  Builder's `upsert_automation`/`delete_automation` edit ESPHome device YAML, not Home Assistant
+  automations. `homeassistant__call_action` can run, enable, disable, trigger or reload an automation;
+  it cannot edit one.
+- **Official release demonstration.** The Owner observed what appeared to be a persistent automation
+  change made after conversational approval. **Mechanism: UNKNOWN / UNVERIFIED.** This does not change the
+  shipped-capability finding, which rests on the final source, release documentation and the live
+  catalog. The monthly review (**#178**) will detect native automation-write tools if they ship.
+- **Authority boundary.** A change made through the administrator tool set is an external, unmediated
+  action relative to HTBW (**DL-118**). It receives no Operational Trust evaluation and no HTBW Decision
+  Trace (**DL-46**). AI tool availability is not household authority, and an administrator role is not
+  household permission. The administrator tool set is never attached to Concierge, General Reasoning,
+  Home Intelligence, BehavesWell Extended Intelligence, or any resident-facing assistant.
+- **Generated Behavior.** Home Assistant supplies native object and configuration persistence. It does
+  not supply the **DL-83** lifecycle. That lifecycle stays an HTBW concern, and the #187 dispositions
+  are unaffected.
+- **Integration Health (VERIFIED).** The Health dialog is computed in the frontend from native signals:
+  - config-entry state;
+  - availability of enabled entities;
+  - non-ignored Repairs;
+  - system-log errors and warnings for the domain;
+  - pending reauth/reconfigure flows;
+  - setup time.
+
+  Integrations have no hook for custom checks. HTBW uses it as the presentation surface for
+  **integration functional health**, feeds it only through those native mechanisms, and builds no
+  bespoke health panel. Integration functional health is not household-outcome or behavioral
+  acceptance, and it is distinct from the household-facing "Asset Health" view (**DL-158**).
+- **MCP.** Final-stable MCP delta: none. Per **#185**, HTBW builds no MCP server or client; MCP is
+  transport, not authority.
+
 ---
 
 ## Related documents

@@ -1161,6 +1161,11 @@ authority and contains no network addresses, hostnames or entity identifiers (DL
 is held outside the repository, and its durable custody destination is an Owner decision. Consistent with
 the 2026-10-13 `docs/reference-home/` precedent, this addition is not reflected in the counts below.
 
+**Updated 2026-12-02 (#185, #217)**: `../architecture/home-assistant-boundary.md` gains a dated
+*Final-stable delta* subsection under *Home Assistant 2026.12 re-verification*. `open-decision-issue-index.md`
+closes the #185 and #217 rows on Owner Acceptance PASS. No new document and no classification or count
+changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
