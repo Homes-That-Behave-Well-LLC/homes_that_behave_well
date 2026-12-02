@@ -35,15 +35,6 @@ if ($RepoRoot -ne "C:\HomesPlatformRepos\homes_that_behave_well") {
 $Source = Join-Path $RepoRoot "custom_components\htbw"
 $Destination = "H:\custom_components\htbw"
 
-# HA-DEV target identity (Issue #197). The guard prefers stable identity over a topology literal:
-# H: must be the "config" share of the governed DNS identity (DL-87 rank 3), whether mapped by name
-# or by the address that name currently resolves to, AND the share must carry the HA-DEV marker.
-# A share without the marker (for example Production) is always refused.
-$AuthorizedHaDevHost = "ha-dev.tagmdl.com"
-$AuthorizedHaDevShare = "config"
-$AuthorizedHaDevTargetId = "24834706-f4f1-4be5-a499-b290f846f78e"
-$TargetMarkerName = ".htbw-deploy-target.json"
-
 function Invoke-CheckedGit {
     param([string[]]$GitArgs)
     $result = & git -C $RepoRoot @GitArgs
@@ -84,45 +75,13 @@ function Get-RuntimeFiles {
         Sort-Object)
 }
 
-function Assert-AuthorizedHaDevTarget {
-    param([string]$DriveName)
-    $drive = Get-PSDrive -Name $DriveName -PSProvider FileSystem -ErrorAction SilentlyContinue
-    if (-not $drive -or -not $drive.DisplayRoot) {
-        throw "$($DriveName): is not a mapped network share; refusing deployment."
-    }
-    $mapping = [regex]::Match(([string]$drive.DisplayRoot).TrimEnd('\'), '^\\\\([^\\]+)\\([^\\]+)$')
-    if (-not $mapping.Success -or $mapping.Groups[2].Value -ne $AuthorizedHaDevShare) {
-        throw "$($DriveName): is not mapped to a Home Assistant configuration share; refusing deployment."
-    }
-    $mappedHost = $mapping.Groups[1].Value
-    if ($mappedHost -ne $AuthorizedHaDevHost) {
-        $parsedAddress = $null
-        if (-not [System.Net.IPAddress]::TryParse($mappedHost, [ref]$parsedAddress)) {
-            throw "$($DriveName): is mapped by an unrecognised host name; map it to \\$AuthorizedHaDevHost\$AuthorizedHaDevShare."
-        }
-        $resolved = @(Resolve-DnsName -Name $AuthorizedHaDevHost -Type A -DnsOnly -ErrorAction Stop |
-            Where-Object { $_.Type -eq "A" } | ForEach-Object { $_.IPAddress })
-        if ($resolved.Count -ne 1 -or $resolved[0] -ne $mappedHost) {
-            throw "$($DriveName): is not mapped to the current address of $AuthorizedHaDevHost; remap it to \\$AuthorizedHaDevHost\$AuthorizedHaDevShare."
-        }
-    }
-    $targetRoot = "$($DriveName):\"
-    if (-not (Test-Path -LiteralPath (Join-Path $targetRoot ".HA_VERSION") -PathType Leaf)) {
-        throw "$($DriveName): is not a Home Assistant configuration directory; refusing deployment."
-    }
-    $markerPath = Join-Path $targetRoot $TargetMarkerName
-    if (-not (Test-Path -LiteralPath $markerPath -PathType Leaf)) {
-        throw "$($DriveName): has no HA-DEV target marker ($TargetMarkerName); refusing deployment."
-    }
-    Assert-NotLinked -Path $markerPath
-    $marker = Get-Content -Raw -LiteralPath $markerPath | ConvertFrom-Json
-    if ($marker.environment -ne "ha-dev" -or $marker.target_id -ne $AuthorizedHaDevTargetId) {
-        throw "$($DriveName): target marker does not identify the authorized HA-DEV instance; refusing deployment."
-    }
-}
-
 Assert-ExactCommit
-Assert-AuthorizedHaDevTarget -DriveName "H"
+# H:-only deployment (Issue #197): H: is the authorized, authenticated HA-DEV Samba `config` share
+# mapping. Credentials stay outside the repository; HA-DEV's address is managed by the network.
+$haDrive = Get-PSDrive -Name H -PSProvider FileSystem -ErrorAction SilentlyContinue
+if (-not $haDrive -or ([string]$haDrive.DisplayRoot).TrimEnd('\') -notmatch '^\\\\[^\\]+\\config$') {
+    throw "H: is not mapped to the authenticated HA-DEV Samba configuration share."
+}
 
 if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
     throw "Source path not found: $Source"

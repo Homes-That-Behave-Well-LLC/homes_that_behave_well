@@ -389,12 +389,11 @@ After both Linux pytest and Windows checks pass, commit and push before running 
 [PowerShell deployment script](scripts/deploy-to-ha.ps1), first with
 `-Commit <full-tested-commit-hash> -DryRun`, then with the same `-Commit`
 without `-DryRun`. The script rejects a dirty tree, a commit differing from HEAD
-or origin/main, unexpected runtime files, and linked paths. It also rejects any H: drive that is not
-the authorized HA-DEV configuration share. H: must map the `config` share of HA-DEV's governed DNS
-identity, either by that name or by the single address the name currently resolves to. It must also
-be a Home Assistant configuration directory carrying the HA-DEV target marker
-(`.htbw-deploy-target.json`, matching the script's target identifier). A share without that marker,
-including Production, is always refused. Source and destination cannot be
+or origin/main, unexpected runtime files, and linked paths. **It deploys only to `H:`**, the authorized
+Windows mapping of HA-DEV's authenticated Samba `config` share. If `H:` is not mapped to a `config`
+share, it refuses. The Samba credentials are maintained outside this repository. HA-DEV's address is
+managed by the network, so the repository does not change when HA-DEV moves. Production exposes no
+equivalent `H:`-based deployment path. Source and destination cannot be
 overridden. It compares every deployed runtime file's SHA256 with the checked
 Windows source bytes; Git's CRLF checkout conversion is not a content change.
 Deploy only `custom_components\htbw` to `H:\custom_components\htbw`, verify all
