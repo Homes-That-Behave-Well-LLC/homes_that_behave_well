@@ -1132,6 +1132,12 @@ No architecture is introduced and no decision is reopened. No classification or 
   `../models/glossary.md` uses the current product name, *BehavesWell Extended Intelligence (formerly
   Home Steward)*, in the *Household Knowledge Provider* and *Home Intelligence* entries. No
   classification or count changes.
+
+  **Updated 2026-12-02, Issue #155 closed (Owner Acceptance PASS)**: `open-decision-issue-index.md`
+  closes the #155 row as *capability harvest and parity routing complete*. The rule recorded is that
+  every household capability Asset Intelligence actually delivers survives in HTBW, while predecessor
+  mechanisms need not. Implementation stays with **#222**, **OD-98** and **OD-99**. No classification
+  or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
