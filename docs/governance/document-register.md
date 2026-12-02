@@ -1120,6 +1120,18 @@ No architecture is introduced and no decision is reopened. No classification or 
 
   No open decision, model, setting, store, or runtime construct is created.
   `open-decision-issue-index.md` closes the #177 row. No classification or count changes.
+
+  **Updated 2026-12-02, Issue #155 (Asset Intelligence harvest; readiness for Owner Acceptance)**:
+  `decision-ledger.md` gains two open-decision rows, each committed before its issue was created:
+  - **OD-98**, *Asset Environmental Risk Evaluation: Stability Before Commitment and Limit
+    Severity* (**#220**);
+  - **OD-99**, *Physical-Only Asset Document Representation* (**#221**).
+
+  `open-decision-issue-index.md` adds both rows, updates the #155 row (implementation vehicle **#222**,
+  Asset Absorption Implementation), and annotates the Home Steward row with its DL-153 rename.
+  `../models/glossary.md` uses the current product name, *BehavesWell Extended Intelligence (formerly
+  Home Steward)*, in the *Household Knowledge Provider* and *Home Intelligence* entries. No
+  classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

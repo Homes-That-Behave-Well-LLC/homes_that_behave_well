@@ -647,8 +647,9 @@ extraction and classification → asset/document association, consumed by refere
 Intelligence → structured indexes and embeddings → retrieval → a replaceable Reasoning Provider →
 a provenance-aware answer (**DL-82**) → Identity- and Operational-Trust-governed disclosure. **It is
 not a responsibility, not a second asset catalog, and not a competing document repository.** Household
-knowledge is durable; the Reasoning Provider it consults is replaceable. **Home Steward** (**DL-131**,
-below) is accepted as this pipeline's household-facing product consumer — the pipeline itself remains
+knowledge is durable; the Reasoning Provider it consults is replaceable. **BehavesWell Extended
+Intelligence** (formerly **Home Steward**; **DL-131**, renamed by **DL-153**, below) is accepted as this
+pipeline's household-facing product consumer — the pipeline itself remains
 a provider-agnostic architectural boundary/role, never itself a product name.
 ADR: [../architecture/adr-household-knowledge-provider-governance.md](../architecture/adr-household-knowledge-provider-governance.md)
 
@@ -780,12 +781,13 @@ declared-dependency **unavailable** outcome (**DL-41**), never a Home Core failu
 trust-establishment mechanics are explicitly not decided (**#190**). **Home Core** is the paired term
 for Home Assistant, HTBW, and Concierge operating independently of Home Intelligence. **Home
 Intelligence is the deployment/hosting boundary — it is not, by itself, the household-facing
-commercial product name for a specific capability it may host.** Contrast **Home Steward**, below,
-now an accepted product (**DL-131**): Home Steward **may optionally** be deployed within the Home
-Intelligence hosting boundary but is never required to be, and Home Intelligence is never renamed or
-redefined by Home Steward's acceptance. Ordinary questions about governed operational Home state
-(*"why are the Den shades closed"*) are answered by Truth/Stewardship/Explainability/Concierge
-directly and are not routed to Home Steward merely because Home Steward exists.
+commercial product name for a specific capability it may host.** Contrast **BehavesWell Extended
+Intelligence** (formerly **Home Steward**; accepted by **DL-131**, renamed by **DL-153**), below: it
+**may optionally** be deployed within the Home Intelligence hosting boundary but is never required to
+be, and Home Intelligence is never renamed or redefined by its acceptance. Ordinary questions about
+governed operational Home state (*"why are the Den shades closed"*) are answered by
+Truth/Stewardship/Explainability/Concierge directly and are not routed to BehavesWell Extended
+Intelligence merely because it exists.
 ADR: [../architecture/adr-home-identity-and-home-intelligence-governance.md](../architecture/adr-home-identity-and-home-intelligence-governance.md)
 
 **BehavesWell Extended Intelligence** (formerly **Home Steward**)
