@@ -1138,6 +1138,12 @@ No architecture is introduced and no decision is reopened. No classification or 
   every household capability Asset Intelligence actually delivers survives in HTBW, while predecessor
   mechanisms need not. Implementation stays with **#222**, **OD-98** and **OD-99**. No classification
   or count changes.
+
+  **Updated 2026-12-02, #185 follow-up**: `decision-ledger.md` gains the **OD-100** row, *General
+  Reasoning Room-Scoped Authorization and Provider Fallback* (**#223**), committed before the issue was
+  created. DL-93 and DL-131 are not reopened. `open-decision-issue-index.md` adds the OD-100 row and a
+  non-decision row for **#224**, *Engineering-Agent Access to Production Home Assistant* (governance
+  and security; Owner-enabled Production MCP Read-only, verified). No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
