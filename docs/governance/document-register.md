@@ -357,6 +357,7 @@ or any canonical model/contract.
 | `production-behavior-preservation/production-experience-regression-catalog.md` | Operational | New — same pass |
 | `production-behavior-preservation/production-gaps-and-owner-review.md` | Operational | New — same pass |
 | `production-behavior-preservation/production-evidence-register.md` | Operational | New — same pass |
+| `incidents/2026-12-02-ha-prod-partial-host-service-stall.md` | Operational | New (2026-12-02) — sanitized Reference Home incident evidence record `RH-INC-2026-12-02-HA-PROD`; root cause UNKNOWN. **Creates no authority** |
 
 **Scope note:** the 2026-10-13 pass is narrower than the 2026-10-07 pass in automation/script coverage
 (26 of 84 automations; 44 of 50 scripts — scoped to the production "Concierge" and "Concierge Automation
@@ -1151,6 +1152,15 @@ No architecture is introduced and no decision is reopened. No classification or 
   rollback as a governed Revise, native disable versus rollback, fail-closed stale edits, structural
   conflict detection, contextual Review, and retention. `open-decision-issue-index.md` closes the #187
   row. No new architecture and no classification or count changes.
+
+**Updated 2026-12-02**: one new document, `../reference-home/incidents/2026-12-02-ha-prod-partial-host-service-stall.md`,
+is registered under section 14. It is the sanitized record of a Reference Home HA-PROD partial host/service
+stall: failure domain "host partially responsive; higher-level services impaired", root cause UNKNOWN, and a
+cross-reference to a prior partially matching occurrence. Banner-marked **Operational**. It creates no
+authority and contains no network addresses, hostnames or entity identifiers (DL-89, #197). The raw evidence
+is held outside the repository, and its durable custody destination is an Owner decision. Consistent with
+the 2026-10-13 `docs/reference-home/` precedent, this addition is not reflected in the counts below.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
