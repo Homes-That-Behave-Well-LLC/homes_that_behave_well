@@ -193,6 +193,43 @@ time**, owned by the responsibility that already owns Facts. See
 **projection** over outstanding Communications, filtered by the viewer's authority at read time. See
 [../models/communication.md](../models/communication.md).
 
+**Technology-environment and lifecycle concepts discussed in Episode 11 sit outside the Framework
+rather than constituting Framework stages, responsibilities, layers, or cross-cutting architecture.**
+Season 1 Episode 11 deliberately stepped outside the BehavesWell Framework and used real
+technology-lifecycle pressures surrounding a Home That Behaves Well as an **external architectural
+stress test** of the Framework's definitions, models, contracts, and boundaries (Owner decision, Issue
+**#181**). Each pressure asks whether the existing architecture survives it. Where one exposes a
+genuine missing requirement, the remedy is a governed change to the responsibility, model, contract, or
+boundary it tests — **never a new construct created to give the external concept an owner**.
+
+- **Home Operating System** names the architectural **role** served by **Home Assistant** as the
+  platform that operates and orchestrates the home's technology. It is a role — not a Framework stage,
+  not a Framework responsibility, not a BehavesWell Core product, and distinct from the specific
+  *Home Assistant OS* (HAOS) product. *It tests* whether BehavesWell Core extends rather than replaces
+  the underlying platform (**P21**, **DL-30**, **DL-153**).
+- **Technical Debt** is the future cost or constraint incurred when a prior technology choice later
+  needs to change, be replaced, or be retired because requirements, technology, vendors, architecture,
+  or household needs have changed. It may be paid in money, replacement equipment, reconfiguration,
+  automation and script rework, household retraining, learning a new approach, migration effort,
+  temporary disruption, or lost flexibility. The original decision may have been entirely appropriate
+  when made. Technical Debt is not a Framework stage, responsibility, layer, or cross-cutting
+  architecture element; the Framework may help the household reason about it. *It tests* whether the
+  architecture can evolve without unnecessary replacement cost, rework, retraining, or loss of
+  flexibility (**P17**, **P25**, **DL-41**, **DL-55**, **DL-89**, **DL-143**).
+- **Technology Stewardship** is the lifecycle discipline of responsibly operating and evolving the
+  home's technology estate — as applicable, patches, firmware, software and security updates,
+  compatibility, vendor lifecycle, obsolescence, end-of-life, replacement, and migration. At
+  end-of-life, return to the requirement being served and evaluate the best current solution rather
+  than automatically buying a newer version of the same technology. Technology Stewardship may
+  intersect Framework **Stewardship**, particularly where technology Assets and obligations require
+  care, but neither concept is owned by or collapses into the other. *It tests* whether the
+  architecture survives patching, firmware change, obsolescence, end-of-life, migration, and
+  replacement (**DL-52**, **DL-145**, **DL-158**).
+
+The 2026-12-01 trace of Episode 11's published examples, recorded on #181, found each one either
+supported by a current model or contract, or remaining household lifecycle context; it found **no
+current architectural gap**.
+
 ---
 
 ## The Standalone Products Are Not Framework Layers

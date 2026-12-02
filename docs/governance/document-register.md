@@ -1078,6 +1078,21 @@ No architecture is introduced and no decision is reopened. No classification or 
   annotation records the kiosk-script disposition (*replace with Home Assistant identity*: the native
   Fully Kiosk integration, as separate work), and confirms that no kiosk address or credential is in this
   repository. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #181 (Episode 11 boundary; Owner Acceptance PASS)**: Season 1 Episode
+  11 intentionally stepped outside the BehavesWell Framework as an external architectural stress test
+  of it; an example-by-example trace on #181 found no current architectural gap.
+  `../architecture/north-star.md`
+  §Cross-Cutting Architecture gains one clarification: *Home Operating System* (Home Assistant's
+  platform role, distinct from HAOS), *Technical Debt*, and *Technology Stewardship* are
+  technology-environment and lifecycle concepts, not Framework stages, responsibilities, layers, or
+  cross-cutting architecture, and none is owned by a Framework responsibility. Earlier unaccepted
+  proposals are annotated *Superseded 2026-12-01 by #181 Owner clarification*, with their wording kept:
+  `public-claim-register.md` (F3, F4 and the three vocabulary rows) and
+  `external-publication-remediation-package.md` (§3, §4, §5, §9, W3/W4 and the §10 category rows). The
+  package gains §13, which routes public alignment to #180. `season-1-traceability-matrix.md` records
+  the accepted per-episode coverage for Episodes 1, 2, 3, 9 and 11. No glossary entry, ADR, ledger
+  decision, or open-decision identifier is created. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

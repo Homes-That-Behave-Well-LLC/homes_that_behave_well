@@ -54,6 +54,20 @@ Eleven episodes. Titles and responsibility labels verbatim from `/education`.
 
 **Coverage: 5 of 11 episodes have a repository artefact. 6 of 11 have none.**
 
+> **Update 2026-12-01 — per-episode coverage decision (Owner Acceptance PASS, #181).** The rows above
+> are kept as the 2026-09-08 snapshot. **No Episode-numbered scenario document is created solely for
+> structural symmetry.**
+>
+> | # | Accepted coverage |
+> |---|---|
+> | 1 | No dedicated scenario required |
+> | 2 | No dedicated scenario required. *Home Operating System* now has repository meaning: the architectural role served by Home Assistant ([../architecture/north-star.md](../architecture/north-star.md) §Cross-Cutting Architecture) |
+> | 3 | Governed behavioral coverage by the existing Truth/location/history scenarios: [where-is-tom](../scenarios/where-is-tom.md), [where-is-maisey](../scenarios/where-is-maisey.md), [where-is-my-phone](../scenarios/where-is-my-phone.md), [nighttime-suppression](../scenarios/nighttime-suppression.md), [historical-retrieval-and-access](../scenarios/historical-retrieval-and-access.md) |
+> | 9 | Existing Explainability coverage by [why-did-this-happen.md](../scenarios/why-did-this-happen.md); **#173** retains its own acceptance criterion |
+> | 11 | No dedicated runtime scenario required: Episode 11 is an external architectural **stress test** of the Framework using technology-environment and lifecycle pressures **outside** it. Its artefacts are the north-star clarification above and the example-by-example trace recorded on #181 (no current gap). Episode 11 drew on real Reference Home technology transitions (for example Reolink → UniFi cameras, Alexa → Home Assistant Voice) as stress-test **implementation evidence**; the durable household requirement remains the architectural concern |
+>
+> Episode narration remains **not accessible**; Episode 11's intent is OWNER PROVIDED on #181.
+
 ---
 
 ## Traceability chain — what is supported and what is not

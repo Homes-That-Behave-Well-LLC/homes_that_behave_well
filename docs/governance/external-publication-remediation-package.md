@@ -18,6 +18,10 @@
 > stages. Replacement copy for that is public-copy work on **#180**, with stage wording on **#215**. The
 > remaining sections are unaffected unless they repeat the same claim. See
 > [../architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md](../architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md).
+>
+> **Superseded in part, 2026-12-01, by the #181 Owner clarification.** §3, §4, §5, §9, the W3/W4
+> required content, and the §10 category rows are kept for provenance only. Episode 11's concepts sit
+> outside the Framework; see **§13**.
 
 ---
 
@@ -123,6 +127,12 @@ Load `/framework` on desktop and mobile. **PASS:** the page says *seven*, seven 
 **Governing source:** `decision-ledger.md` — *"No debt construct is created… the word appears normatively in this repository exactly once — **P24**"*; `stewardship.md`
 **Related issue:** **#181**
 
+> **SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION.** Retained below for provenance only; **do not
+> publish as written.** Technical Debt sits **outside** the Framework as a technology-lifecycle concept.
+> It is not assigned to Stewardship, Foundation, or Operational Trust, and the Framework does not
+> "address it through" its responsibilities. Current replacement direction is in **§13**; public copy is
+> **#180**'s.
+
 **Disposition: retain the topic, change its status.** Technical debt is a real and useful thing to teach households about. What it must stop doing is standing beside Explainability as though it were a framework capability with an owner.
 
 ### 3.1 Cross-cutting group label
@@ -155,6 +165,12 @@ Add as the first paragraph:
 **Governing source:** zero repository occurrences; **P21**; **P25**
 **Related issue:** **#181**
 
+> **SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION.** Retained below for provenance only; **do not
+> publish as written.** The appended sentence defines *Home Operating System* as *"the architecture and
+> governance you put around whatever platform you have chosen"* — the inverse of the Owner meaning.
+> *Home Operating System* names the **role served by Home Assistant** as the platform that operates and
+> orchestrates the home's technology. See **§13**; public copy is **#180**'s.
+
 **Disposition: retain as an educational term, with one constraining sentence added.**
 
 The existing homepage definition is already careful — *"A Home Operating System is not a product you buy"* — and needs only one addition. Append to that paragraph:
@@ -170,6 +186,11 @@ The existing homepage definition is already careful — *"A Home Operating Syste
 **URL:** blog category label on `/ideas/blog/the-hidden-inventory` and the `/ideas` taxonomy
 **Governing source:** `stewardship.md` — *"the responsibility for significance, care, obligations, **lifecycle accountability**, and ongoing responsibility"*
 **Related issue:** **#181**
+
+> **SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION.** Retained below for provenance only; **do not
+> publish as written.** Technology Stewardship is a technology-lifecycle discipline **outside** the
+> Framework. It may intersect Framework Stewardship but does not *"belong to"* it, and it does not sit
+> *"inside the accepted Stewardship definition"*. See **§13**; public copy is **#180**'s.
 
 **Disposition: retain the category. No copy change is required.** The category sits inside the accepted Stewardship definition, and no reasonable reader would take a blog category as a framework element.
 
@@ -267,8 +288,8 @@ If the content is not ready to be rescoped, **unpublish the listing** rather tha
 |---|---|---|---|---|---|
 | **W1** | Does it present six or seven responsibilities? | **Seven**, including Foundation | **DL-01** | **Critical** | A paid instrument assessing homes against a framework the repository does not accept |
 | **W2** | Is Foundation present and correctly defined? | Present; *"what exists, and how do we describe it"*; describes, never decides | `foundation-contract.md` | **Critical** | Assessment cannot cover rooms, vocabulary, or descriptive substrate |
-| **W3** | How is Technical Debt framed? | As a **condition and assessment lens**, addressed through Stewardship, Foundation, and Operational Trust | `decision-ledger.md`; **P24** | **High** | A sellable artefact operationalising a construct the repository declined to create |
-| **W4** | Are *Home Operating System* or *Technology Stewardship* presented as governed architecture? | **No** — educational terms only | zero repository occurrences | **Medium** | Public terminology promoted to architecture through a paid artefact |
+| **W3** | How is Technical Debt framed? | As a **condition and assessment lens**, addressed through Stewardship, Foundation, and Operational Trust. ***SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION:*** *as a technology-lifecycle concept outside the Framework, not assigned to any responsibility — see §13* | `decision-ledger.md`; **P24** | **High** | A sellable artefact operationalising a construct the repository declined to create |
+| **W4** | Are *Home Operating System* or *Technology Stewardship* presented as governed architecture? | **No** — educational terms only. ***SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION:*** *still **No**, but because both sit outside the Framework: Home Operating System is Home Assistant's platform role; Technology Stewardship is a technology-lifecycle discipline — see §13* | zero repository occurrences | **Medium** | Public terminology promoted to architecture through a paid artefact |
 | **W5** | Does it promise voice identity, explainability, Home Assistant behaviour, privacy, security, or local-first behaviour beyond repository authority? | No present-tense capability claims. **HTBW Core has no code; zero Season 1 behaviours are implemented** | `season-1-architectural-baseline.md` §5 | **Critical** | Paid product implying capability that does not exist |
 | **W6** | Does it reflect later accepted decisions — historical explainability, historical truth, temporal records, communication vs delivery, permission vs announcement, identity confidence bands, occupancy vs identity, reference over copy? | Aligned, or explicitly marked as a v1.1 limitation | `adr-historical-explainability-and-historical-truth.md`; **DL-34**, **DL-39**, **DL-46** | **High** | Workbook predates accepted decisions and teaches superseded distinctions |
 | **W7** | Do workbook instructions match the store description? | Consistent | `/store` | **Low** | Purchaser expectation mismatch |
@@ -284,6 +305,12 @@ If the content is not ready to be rescoped, **unpublish the listing** rather tha
 **Artifact:** Season 1 Episode 11, *Can a Home Accumulate Technical Debt?*
 **Access:** **NOT AVAILABLE** — HTTP 401.
 **Related issue:** **#181**
+
+> **SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION.** Retained below for provenance only; **do not
+> publish the note as written.** Episode 11's intent is now OWNER PROVIDED: it **intentionally stepped
+> outside the Framework** to discuss the technology environment and lifecycle around it. It did not
+> introduce a Technical Debt construct, and it did not explain technical debt through Framework
+> responsibilities. Any description clarification is **#180**'s, per **§13**.
 
 **Do not re-edit or re-record the episode.** Add to the **video description**, as a final paragraph:
 
@@ -303,8 +330,8 @@ If the content is not ready to be rescoped, **unpublish the listing** rather tha
 
 | Item | Current | Required |
 |---|---|---|
-| Blog category `HOME OPERATING SYSTEM` | Used on two posts | **Retain.** Educational term, now constrained by §4 |
-| Blog category `TECHNOLOGY STEWARDSHIP` | Used on one post | **Retain.** Add the description in §5 |
+| Blog category `HOME OPERATING SYSTEM` | Used on two posts | **Retain.** Educational term, now constrained by §4. ***SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION:*** *retain; constrained by §13, not §4* |
+| Blog category `TECHNOLOGY STEWARDSHIP` | Used on one post | **Retain.** Add the description in §5. ***SUPERSEDED 2026-12-01 BY #181 OWNER CLARIFICATION:*** *retain; any description follows §13, not §5* |
 | Tag `#technical-debt` | In use | **Retain.** A tag is not an architectural claim |
 | Tag `#observability` | In use | **Retain.** Consider also tagging `#explainability`, which is already in use on the same post |
 | Framework navigation | Six responsibilities | **Add Foundation**, first |
@@ -402,6 +429,46 @@ capability, consequence and risk, autonomy, and disclosure.
   four-verb question.
 - The changelog records the refinement with its version and date, and **v1.0 remains readable as
   history**.
+
+---
+
+## 13. Episode 11 boundary — technology environment and lifecycle (Owner decision, #181)
+
+**Decided 2026-12-01 by the Owner on Issue #181.** Season 1 Episode 11 **intentionally stepped
+outside the BehavesWell Framework** and used the technology environment and lifecycle surrounding a
+Home That Behaves Well as an **external architectural stress test** of the Framework. It is not a
+source of additional Framework responsibilities. **Supersedes §3, §4, §5, §9, the W3/W4 required content, and the §10 category
+rows**, which are retained above for provenance.
+
+The canonical statement is in
+[../architecture/north-star.md](../architecture/north-star.md) §Cross-Cutting Architecture. In summary:
+
+- **Home Operating System** — the architectural **role** served by **Home Assistant** as the platform
+  that operates and orchestrates the home's technology. Not a Framework stage or responsibility, not a
+  BehavesWell Core product, and distinct from the *Home Assistant OS* (HAOS) product.
+- **Technical Debt** — the future cost or constraint incurred when a prior technology choice later
+  needs to change, be replaced, or be retired. The original decision may have been entirely
+  appropriate when made. Not a Framework stage, responsibility, layer, or cross-cutting element; the
+  Framework may help the household reason about it.
+- **Technology Stewardship** — the lifecycle discipline of responsibly operating and evolving the
+  home's technology estate. At end-of-life, return to the requirement being served rather than
+  automatically buying a newer version of the same technology. It may intersect Framework
+  Stewardship; neither owns or collapses into the other.
+
+**Publication boundary.** #181 owns this decision record only. **Public alignment is #180's:**
+
+- the `/framework` presentation of Technical Debt, which currently lists it among *Cross-Cutting
+  Capabilities* beside Explainability;
+- the homepage treatment of *Home Operating System*;
+- the Episode 11 description, **only where clarification is necessary** — the episode is not
+  rewritten to read like today's repository;
+- the Technology Stewardship category wording.
+
+**Acceptance check for #180.** **PASS:** no public page presents Technical Debt, Home Operating
+System, or Technology Stewardship as a Framework stage, responsibility, layer, or cross-cutting
+capability; *Home Operating System* reads as Home Assistant's platform role, not HAOS and not an HTBW
+product; Episode 11 history remains intact. **FAIL:** any of the three still reads as part of the
+Framework or as owned by a Framework responsibility.
 
 ---
 
