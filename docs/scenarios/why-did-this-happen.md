@@ -3,6 +3,14 @@
 > **Document status: Canonical scenario.**
 > Terminology: [../models/glossary.md](../models/glossary.md).
 > Index: [README.md](README.md).
+>
+> **Episode 9 traceability (2026-12-02, Issue #173, Owner Acceptance PASS).** This document, together
+> with the Episode 9 category mapping in
+> [../architecture/explainability.md](../architecture/explainability.md), is the **governed Episode 9
+> (*Why Did That Happen?*) behavioral coverage**. No separate Episode 9 use-case catalogue exists, by
+> Owner decision. These scenarios are architecture and outcome guidance and acceptance scenarios. **A
+> scenario's existence does not claim runtime implementation**; maturity and implementation status
+> are established separately. Episode narration is NOT VERIFIED.
 
 ---
 

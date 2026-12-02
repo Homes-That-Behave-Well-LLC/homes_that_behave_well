@@ -67,6 +67,16 @@ Eleven episodes. Titles and responsibility labels verbatim from `/education`.
 > | 11 | No dedicated runtime scenario required: Episode 11 is an external architectural **stress test** of the Framework using technology-environment and lifecycle pressures **outside** it. Its artefacts are the north-star clarification above and the example-by-example trace recorded on #181 (no current gap). Episode 11 drew on real Reference Home technology transitions (for example Reolink → UniFi cameras, Alexa → Home Assistant Voice) as stress-test **implementation evidence**; the durable household requirement remains the architectural concern |
 >
 > Episode narration remains **not accessible**; Episode 11's intent is OWNER PROVIDED on #181.
+>
+> **Update 2026-12-02 — Episodes 9 and 10 (Owner Acceptance PASS, #173).** The 2026-12-01 Episode 9 row
+> is kept; #173's criterion is now discharged.
+>
+> | # | Accepted governed artefact |
+> |---|---|
+> | 9 | [why-did-this-happen.md](../scenarios/why-did-this-happen.md) (dated Episode 9 traceability banner) plus the Episode 9 category mapping in [../architecture/explainability.md](../architecture/explainability.md). The three Episode 9 gaps closed later: reconstruction confidence (**DL-73**, **DL-74**, **DL-137**), *commanded is not occurred* (**DL-129** field 18), and next-evidence routing (**DL-134**, **DL-135**). The confidently-wrong-attribution gap is routed as **OD-97** (**#219**) |
+> | 10 | [decision-ledger.md](decision-ledger.md) *Notes on the Episode 10 governance narrative validation* (with its 2026-12-02 status update) plus **DL-143** (OD-86) and **DL-146** (OD-87, consuming **DL-145**), following the Episode 4/5 Notes precedent. All seven Episode 10 validations pass |
+>
+> Narration for Episodes 9 and 10 remains **NOT VERIFIED**.
 
 ---
 

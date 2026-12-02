@@ -1093,6 +1093,20 @@ No architecture is introduced and no decision is reopened. No classification or 
   package gains §13, which routes public alignment to #180. `season-1-traceability-matrix.md` records
   the accepted per-episode coverage for Episodes 1, 2, 3, 9 and 11. No glossary entry, ADR, ledger
   decision, or open-decision identifier is created. No classification or count changes.
+
+  **Updated 2026-12-02, Issue #173 (Episode 9/10 narrative validation; Owner Acceptance PASS)**: No
+  Episode-numbered scenario document is created. `../scenarios/why-did-this-happen.md` gains a dated
+  Episode 9 traceability banner: it and the `../architecture/explainability.md` category mapping are
+  the governed Episode 9 artefacts, and a scenario's existence does not claim runtime implementation.
+  `decision-ledger.md` gains:
+  - the **OD-97** open-decision row (Wrong-Person Identity-Attribution Correction and Consequences,
+    **#219**), committed before the issue was created;
+  - a dated status update under the Episode 10 Notes (OD-86 → DL-143; OD-87 → DL-146, consuming
+    DL-145).
+
+  `open-decision-issue-index.md` adds the OD-97 row and closes the #173 row.
+  `season-1-traceability-matrix.md` records the Episode 9 and 10 artefacts. No classification or count
+  changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

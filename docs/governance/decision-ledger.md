@@ -1383,6 +1383,23 @@ dependency class**, **no record class**, **no Continuity scope**, **no confidenc
 **no person attribute or ranking**, **no debt construct**, and **no wake-word governance**. It changes
 the meaning of no accepted decision, and **the narrative remains a stress test and never authority**.
 
+**Status update, 2026-12-02 (Issue #173, Owner Acceptance PASS).** The text above is kept as recorded
+on 2026-08-27. These Notes, with the decisions below, are accepted as Episode 10's
+precedent-correct artefact; no Episode 10 scenario document is created.
+
+- **OD-86** closed as **DL-143**.
+- **OD-87** closed as **DL-146**, consuming **DL-145**.
+- **#146** item 11 is complete ("HTBW builds nothing"), and DL-143 closed the wake-word sub-question.
+- *Household impact evaluation* and the *Workbook* remain routed to open issues **#177** and **#176**.
+- **The confidently wrong identity attribution** above is now **OD-97** (**#219**). The Episode 9
+  review confirmed that its representation is governed but the household-facing correction act and
+  its consequences are not.
+- The statement that *debt* appears normatively "exactly once" predates **DL-89**'s narrow
+  technical-debt recording convention, which creates no construct. The no-construct holding stands,
+  and **#181** classifies Technical Debt as an external lifecycle pressure.
+
+All seven #173 Episode 10 validations pass. Narration is NOT VERIFIED.
+
 ---
 
 ### Notes on the product disposition and legacy adoption decisions
