@@ -153,6 +153,16 @@ DL-89 technical-debt recording convention drafted by
 >   The change is **separate production or implementation work**, not performed by #197.
 > - **Question 1** (moving the credential to `secrets.yaml`) remains an Owner production-hygiene
 >   choice. It is unchanged here.
+>
+> **#197 closed — Owner Acceptance PASS (2026-12-01).** One narrow exception is recorded:
+>
+> - **Reference Home and production topology** is sensitive deployment information and is not embedded
+>   unnecessarily.
+> - **The governed HA-DEV target identifier used as a deployment guard** is permitted in
+>   `scripts/deploy-to-ha.ps1`. There, the specific literal enforces the safety invariant that the
+>   script refuses to deploy unless `H:` maps to the authorized HA-DEV configuration share.
+> - **This exception does not extend to any other private address**, and it does not permit
+>   Reference Home topology in issue comments.
 
 ---
 
