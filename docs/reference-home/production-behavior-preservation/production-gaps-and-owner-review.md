@@ -163,6 +163,21 @@ DL-89 technical-debt recording convention drafted by
 >   script refuses to deploy unless `H:` maps to the authorized HA-DEV configuration share.
 > - **This exception does not extend to any other private address**, and it does not permit
 >   Reference Home topology in issue comments.
+>
+> **Revised 2026-12-01 (Owner clarification on #197).** HA-DEV now has a governed DNS identity, a UniFi
+> Local DNS Record with a fixed address. The IP literal is therefore **removed** from
+> `scripts/deploy-to-ha.ps1`, and the deployment guard is **strengthened, not weakened**. `H:` is
+> accepted only when all of the following hold:
+>
+> - it is the `config` share of HA-DEV's governed DNS name, mapped either by that name or by the single
+>   address the name currently resolves to (DNS only);
+> - it is a Home Assistant configuration directory;
+> - it carries the HA-DEV target marker `.htbw-deploy-target.json`, with `environment: ha-dev` and the
+>   script's target identifier.
+>
+> Production carries no marker and is always refused. A future IP or VLAN change is handled safely:
+> a by-name mapping keeps working, and a stale by-address mapping is refused. The narrow IP-literal
+> exception above is **superseded**; no topology literal remains in the script.
 
 ---
 
