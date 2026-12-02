@@ -139,6 +139,21 @@ DL-89 technical-debt recording convention drafted by
 [adr-stable-endpoint-identity-and-network-boundary-independence.md](../../architecture/adr-stable-endpoint-identity-and-network-boundary-independence.md)
 (**DL-89**, accepted at **#195**) to this and other hard-coded endpoint references.
 
+> **Question 2 answered 2026-12-01 (Owner direction on #197).** Hard-coded addresses that identify
+> actual Reference Home devices, hosts, services, rooms, VLAN relationships, or deployment topology are
+> **sensitive deployment-specific information**.
+>
+> - Not every IP literal is prohibited: loopback, bind, protocol-defined, synthetic, and documentation
+>   values remain allowed.
+> - **This repository contains no kiosk address and no kiosk credential.** Both exist only in the
+>   production Home Assistant configuration, and both remain unreproduced here.
+> - **#197 disposition for the four kiosk scripts:** *replace with Home Assistant identity*. The native
+>   Fully Kiosk Browser integration (services `load_url`, `set_config`, `start_application`, verified at
+>   Core 2026.11.0, plus the switch and number entities already used) is the DL-87 rank-1 replacement.
+>   The change is **separate production or implementation work**, not performed by #197.
+> - **Question 1** (moving the credential to `secrets.yaml`) remains an Owner production-hygiene
+>   choice. It is unchanged here.
+
 ---
 
 ## 5. Unknown-purpose items — DO NOT REMOVE

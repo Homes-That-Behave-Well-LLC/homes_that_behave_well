@@ -1071,6 +1071,13 @@ No architecture is introduced and no decision is reopened. No classification or 
 
   **Visual binaries are not Markdown and are not classified in this register.** The root `image.png`
   is recorded as unclassified in `document-lifecycle.md`. No classification or count changes.
+
+  **Updated 2026-12-01, Issue #197 (hard-coded topology audit; acceptance pending)**:
+  `../reference-home/production-behavior-preservation/production-gaps-and-owner-review.md` §4 is
+  annotated. Question 2 is answered by Owner direction: real Reference Home topology is sensitive. The
+  annotation records the kiosk-script disposition (*replace with Home Assistant identity*: the native
+  Fully Kiosk integration, as separate work), and confirms that no kiosk address or credential is in this
+  repository. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
