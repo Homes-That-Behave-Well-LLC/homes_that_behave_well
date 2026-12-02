@@ -1109,6 +1109,17 @@ No architecture is introduced and no decision is reopened. No classification or 
   `open-decision-issue-index.md` adds the OD-97 row and closes the #173 row.
   `season-1-traceability-matrix.md` records the Episode 9 and 10 artefacts. No classification or count
   changes.
+
+  **Updated 2026-12-02, Issue #177 (household-impact element routing; Owner Acceptance PASS)**:
+  `../assessment/assessment-to-platform.md` gains a dated §*Household-impact elements (#177 routing)*.
+  It records:
+  - the eight-element routing — none is added to the 12-element record, which remains a DL-105
+    projection;
+  - the precedence of safety, privacy, consent, and Operational Trust over adoption preference;
+  - that the elements are tests of decisions and experiences, never Person attributes.
+
+  No open decision, model, setting, store, or runtime construct is created.
+  `open-decision-issue-index.md` closes the #177 row. No classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

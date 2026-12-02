@@ -1391,6 +1391,8 @@ precedent-correct artefact; no Episode 10 scenario document is created.
 - **OD-87** closed as **DL-146**, consuming **DL-145**.
 - **#146** item 11 is complete ("HTBW builds nothing"), and DL-143 closed the wake-word sub-question.
 - *Household impact evaluation* and the *Workbook* remain routed to open issues **#177** and **#176**.
+  *(#177 closed later the same day: none of its eight elements is added to the Assessment Record —
+  see `assessment-to-platform.md` §Household-impact elements.)*
 - **The confidently wrong identity attribution** above is now **OD-97** (**#219**), *Identity
   Attribution Error Correction, Causal Review, and Feedback* (scope expanded by Owner clarification
   the same day). The Episode 9 review confirmed that the representation of a correction is governed.

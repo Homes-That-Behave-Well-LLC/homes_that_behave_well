@@ -357,6 +357,69 @@ the interval or the review-due fact.
 
 ---
 
+## Household-impact elements (#177 routing)
+
+> Added 2026-12-02 (Owner Acceptance PASS, Issue #177).
+
+**Why these eight were evaluated.** The Episode 10 Governance Harvest (2026-08-27) noted that the 12
+traceability elements measure the home and its durability, but not the household's lived experience.
+It proposed eight household-impact elements and routed them to #177 for a governed determination.
+This section was held back until that routing was accepted.
+
+**None of the eight is added to the 12-element traceability record.** Each requirement is already met
+by an existing owner. The Assessment Record remains a projection (**DL-105**): assessment may discover,
+ask, explain, recommend, cite, and project, but it is never a competing authority for a value another
+responsibility owns.
+
+| # | Element | Disposition | Where it is governed |
+|---|---|---|---|
+| 1 | Affected household participants | Already governed | The *Object or relationship* element, referencing the applicable Person by reference; Identity, plus Operational Trust for audience (**DL-34**). No assessment Person attribute |
+| 2 | Intended lived outcome | Already governed | The *Recommendation*, its acceptance criteria, the applicable scenarios, and the **DL-160** chain |
+| 3 | Transition impact | Assessment / Guided Commissioning input | **DL-160** contextual help: the consequence of each choice, and what remains unavailable while unset. Specific transitions: **DL-52**, **DL-110**, **DL-143**, **DL-146**, **DL-148**. No transition runtime state |
+| 4 | Household adoption evidence | Already governed | Technical setup is not household acceptance (**DL-109**); acceptance records at the authoritative surface (**DL-148**); *Ongoing maturity assessment*; **DL-107**. Adoption is never inferred from individual usage telemetry |
+| 5 | Vocabulary or habit impact | Superseded / reframed by later decisions | **DL-143** and Room Configuration; learned behaviour under **DL-123**. No new Continuity scope |
+| 6 | Identity sufficiency where outcomes vary by Person | Already governed | Identity supplies the band; Operational Trust decides sufficiency for the capability or consequence (**DL-36**, **DL-39**). It is a precondition, never a **DL-41** dependency class. No assessment threshold |
+| 7 | Fallback experience | Already governed | **P15**, [../architecture/failure-and-degradation.md](../architecture/failure-and-degradation.md), **DL-41**, **DL-160** help, and **DL-161** *"What can I do here?"* availability |
+| 8 | Lived-outcome acceptance | Assessment / Guided Commissioning input | A **P18** test of the decision and the experience it produces. A failure is recorded as a declined recommendation with its reason (**DL-107**) or as failed validation (*Failure behavior*) |
+
+**These are tests of decisions and experiences, never attributes of people.** No household member is
+scored, ranked, or classified by technical interest, and no usage surveillance is introduced to measure
+adoption. A facilitator's observation or an AI-assisted recommendation never becomes an authoritative
+Person attribute. Household-stated requirements, facilitator observations, AI-assisted
+recommendations, household decisions, and governed settings remain distinct
+(`../contracts/stewardship-contract.md`).
+
+**Safety, privacy, consent, and Operational Trust take precedence over household adoption
+preference.** A household finding an outcome inconvenient, unfamiliar, undesirable, or difficult to
+adopt does **not**:
+
+- weaken an authorization requirement;
+- lower a Required Identity Band;
+- bypass consent;
+- weaken audience or disclosure evaluation;
+- bypass a safety constraint;
+- create a permission that does not otherwise exist.
+
+Where the household declines a recommendation or finds an outcome unacceptable, the decline or failure
+and its reason are recorded through the governed mechanisms above. The governing control is never
+weakened to manufacture adoption.
+
+**No additional rationale repository is required.** Rationale and provenance remain with:
+
+- Change Records (**DL-104**);
+- AI-assisted provenance (**DL-82**);
+- Decision Trace (**DL-129**);
+- acceptance records (**DL-109**);
+- the declined recommendation and its reason (**DL-107**), which remains the one explicit
+  retained-rationale requirement.
+
+**No Open Decision, model, setting, store, Doctrine object, Person attribute, or runtime construct is
+created** (**DL-160**: no second Doctrine or Assessment store; unset remains distinct from denied).
+Because no person-referencing content is added, **DL-105**'s consent and access re-examination
+boundary is not triggered.
+
+---
+
 ## Open decisions
 
 | ID | Question |
