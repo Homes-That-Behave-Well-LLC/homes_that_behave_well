@@ -1144,6 +1144,13 @@ No architecture is introduced and no decision is reopened. No classification or 
   created. DL-93 and DL-131 are not reopened. `open-decision-issue-index.md` adds the OD-100 row and a
   non-decision row for **#224**, *Engineering-Agent Access to Production Home Assistant* (governance
   and security; Owner-enabled Production MCP Read-only, verified). No classification or count changes.
+
+  **Updated 2026-12-02, Issue #187 closed (Owner Acceptance PASS)**:
+  `../architecture/adr-generated-behavior-authoring-governance.md` gains a dated disposition note under
+  its *Open decisions* list, with the original list kept. The note covers versioning (DL-104),
+  rollback as a governed Revise, native disable versus rollback, fail-closed stale edits, structural
+  conflict detection, contextual Review, and retention. `open-decision-issue-index.md` closes the #187
+  row. No new architecture and no classification or count changes.
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

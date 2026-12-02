@@ -105,6 +105,36 @@ Not decided by this ADR, and routed to a new non-decision research item rather t
 - The Review stage's cadence and surface (periodic prompt, dashboard list, or otherwise).
 - Whether a declined or superseded proposal is retained, and for how long.
 
+> **Dispositioned 2026-12-02 by #187 (Owner Acceptance PASS); the list above is kept as originally
+> recorded.** All four questions are reconciled against existing canon. No new decision is created and
+> nothing is implemented.
+>
+> - **Versioning** uses **DL-104**: a stable Subject identity; a version identity; prior/new version
+>   references; Effective and Recorded Time; actor, reason, and provenance. There is no second version
+>   store.
+> - **Rollback is a new governed Revise.** Prior accepted content goes through Validate, Explain,
+>   Authorize, and Persist again. The intervening history is preserved, never rewritten.
+> - **Immediate disable is not formal rollback.** Home Assistant's native enable/disable stops a native
+>   behavior at once; formal rollback remains a Revise.
+> - **Stale edits:** a proposal based on version N never overwrites N+1. If the base changes, it fails
+>   closed and is revalidated, re-explained, and re-authorized. There is no automatic overwrite or
+>   semantic merge; the mechanism is implementation detail.
+> - **Conflict detection:** Validate detects reliably identifiable structural overlaps — shared targets
+>   or triggers, or contradictory actions on the same governed capability — and Explain discloses them.
+>   General semantic conflict detection is not promised. Household automations are never silently
+>   rewritten (**DL-143**). HTBW runtime decision conflicts keep their existing precedence rules
+>   (**DL-126**).
+> - **Review:** the household may review at any time, in the behavior's own context (**DL-148**). Any
+>   periodic re-confirmation follows household-configured policy, with no HTBW-wide interval. A review
+>   falling due never silently alters or disables a behavior.
+> - **Retention:** declined-proposal evidence follows existing Explainability retention (**DL-15**,
+>   **DL-137**). Superseded and retired accepted versions stay as Change Records under declared class
+>   retention (**DL-104**, **DL-47**). There is no unlimited-retention requirement, and history is
+>   never erased because a later version exists.
+>
+> **DL-123** (learned Suggestions) is used only by analogy, where its pattern legitimately applies. It
+> stays a separate concern from authored-artifact mechanics.
+
 ---
 
 ## Consequences
