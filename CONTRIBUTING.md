@@ -21,6 +21,8 @@ architecture; [docs/governance/authority-order.md](docs/governance/authority-ord
 3. Use synthetic data only. Never submit recordings, Voiceprints, secrets, or household identifiers.
 4. Update [docs/governance/document-register.md](docs/governance/document-register.md) when you add,
    move, or reclassify a Markdown document, and give every Markdown file a status banner.
+5. AI engineering agents also follow [AGENTS.md](AGENTS.md) (Claude Code loads it through
+   [CLAUDE.md](CLAUDE.md)).
 
 ## Validation
 

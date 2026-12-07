@@ -22,6 +22,8 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `README.md` | Canonical | **Revise** — rewritten on the seven-responsibility framework | — |
 | `SECURITY.md` | Operational | **New** (2026-11-08) — vulnerability reporting and sensitive-data rules for the shipped Integration and App. **Creates no authority** | — |
 | `CONTRIBUTING.md` | Operational | **New** (2026-11-08) — contribution and validation process. **Creates no authority** | — |
+| `AGENTS.md` | Operational | **New** (2026-12-07) — shared instructions for AI engineering agents; references the governance documents rather than restating them. **Creates no authority** | — |
+| `CLAUDE.md` | Operational | **New** (2026-12-07) — Claude Code entry point; imports `AGENTS.md` and adds nothing of its own. **Creates no authority** | — |
 
 ---
 
@@ -1166,6 +1168,16 @@ the 2026-10-13 `docs/reference-home/` precedent, this addition is not reflected 
 closes the #185 and #217 rows on Owner Acceptance PASS. No new document and no classification or count
 changes.
 
+**Updated 2026-12-07** (AI engineering-agent onboarding; Owner direction): two new **Operational** root
+documents, `../../AGENTS.md` (shared agent instructions) and `../../CLAUDE.md` (the Claude Code entry
+point, which imports `AGENTS.md`), are registered under section 1 (+2 to both Operational and Total
+classified). Neither creates authority. `../../README.md` and `../../CONTRIBUTING.md` are revised in
+place, with no reclassification: README records WSL2 as the standing Linux test host (Owner
+confirmation 2026-12-07; previously worded as Issue #201 only), corrects the principle count to the
+thirty-two defined in `../architecture/principles.md` (P1–P32), and lists the agent instruction files;
+CONTRIBUTING points agents to `AGENTS.md`. `../architecture/adr-htbw-core-refoundation.md` still
+records "P1–P26" as the principle set at refoundation; as an accepted ADR it is not edited.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
@@ -1176,8 +1188,8 @@ changes.
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
-| Operational | 13 |
-| **Total classified** | **225** |
+| Operational | 15 |
+| **Total classified** | **227** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 

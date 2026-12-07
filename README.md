@@ -183,7 +183,7 @@ Dependencies flow **downward only**. Nothing depends on Concierge. See
 
 ## Principles
 
-Twenty-six principles govern the framework. The ones most often needed:
+Thirty-two principles govern the framework. The ones most often needed:
 
 - **P8** — Evidence is not Truth
 - **P9** — An identity assertion is not a contextual truth
@@ -227,7 +227,7 @@ See [docs/architecture/home-assistant-boundary.md](docs/architecture/home-assist
 1. [docs/architecture/north-star.md](docs/architecture/north-star.md) — the constitution
 2. [docs/architecture/framework.md](docs/architecture/framework.md) — Layer 0 Foundation and the six Framework stages in full
 3. [docs/models/glossary.md](docs/models/glossary.md) — canonical terminology
-4. [docs/architecture/principles.md](docs/architecture/principles.md) — P1–P26
+4. [docs/architecture/principles.md](docs/architecture/principles.md) — P1–P32
 
 **Then:**
 
@@ -276,6 +276,7 @@ See [docs/architecture/home-assistant-boundary.md](docs/architecture/home-assist
 | `repository.yaml` | Home Assistant App repository manifest for installing the App through Supervisor |
 | `hacs.json` | Home Assistant Marketplace metadata for installing the Integration |
 | `.github/` | CI (Marketplace, hassfest, Ruff, mypy, pytest, App lint and build), issue forms, Dependabot |
+| `AGENTS.md`, `CLAUDE.md` | Shared instructions for AI engineering agents; `CLAUDE.md` is the Claude Code entry point and imports `AGENTS.md` (Operational, no authority) |
 | `docs/user-guide/` | Household administrator documentation for the Integration and the App |
 | `docs/architecture/` | The framework, principles, cross-cutting concerns, and ADRs |
 | `docs/models/` | Canonical models for each responsibility, plus the glossary |
@@ -312,7 +313,9 @@ to HTBW through governed local interfaces.
 
 The Windows-local `.venv` is for imports, helper checks, linting, and type checking.
 The official integration tests run in an external Linux virtual environment in
-the existing WSL2 installation, authorized for Issue #201 test execution only.
+the existing WSL2 installation. WSL2 is the standing authorized environment for the
+HTBW Linux pytest verification gate (Owner confirmation, 2026-12-07; first authorized
+for Issue #201).
 Neither environment is a Home Assistant installation to run. Do not launch Home
 Assistant, create runtime configuration or storage, use Docker, or restart HA from
 this repository. `H:` remains the only runtime/deployment environment for this work.
