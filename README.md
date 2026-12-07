@@ -276,7 +276,7 @@ See [docs/architecture/home-assistant-boundary.md](docs/architecture/home-assist
 | `repository.yaml` | Home Assistant App repository manifest for installing the App through Supervisor |
 | `hacs.json` | Home Assistant Marketplace metadata for installing the Integration |
 | `.github/` | CI (Marketplace, hassfest, Ruff, mypy, pytest, App lint and build), issue forms, Dependabot |
-| `AGENTS.md`, `CLAUDE.md` | Shared instructions for AI engineering agents; `CLAUDE.md` is the Claude Code entry point and imports `AGENTS.md` (Operational, no authority) |
+| `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Shared instructions for AI engineering agents in `AGENTS.md`; `CLAUDE.md` (Claude Code, imports it) and `.github/copilot-instructions.md` (GitHub Copilot) are pointer-only entry points (Operational, no authority) |
 | `docs/user-guide/` | Household administrator documentation for the Integration and the App |
 | `docs/architecture/` | The framework, principles, cross-cutting concerns, and ADRs |
 | `docs/models/` | Canonical models for each responsibility, plus the glossary |

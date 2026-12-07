@@ -24,6 +24,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `CONTRIBUTING.md` | Operational | **New** (2026-11-08) — contribution and validation process. **Creates no authority** | — |
 | `AGENTS.md` | Operational | **New** (2026-12-07) — shared instructions for AI engineering agents; references the governance documents rather than restating them. **Creates no authority** | — |
 | `CLAUDE.md` | Operational | **New** (2026-12-07) — Claude Code entry point; imports `AGENTS.md` and adds nothing of its own. **Creates no authority** | — |
+| `.github/copilot-instructions.md` | Operational | **New** (2026-12-07) — GitHub Copilot entry point for surfaces that do not read `AGENTS.md`; points to `AGENTS.md` and adds nothing of its own. **Creates no authority** | — |
 
 ---
 
@@ -1178,6 +1179,12 @@ thirty-two defined in `../architecture/principles.md` (P1–P32), and lists the 
 CONTRIBUTING points agents to `AGENTS.md`. `../architecture/adr-htbw-core-refoundation.md` still
 records "P1–P26" as the principle set at refoundation; as an accepted ADR it is not edited.
 
+**Updated 2026-12-07 (continued; Owner direction)**: one new **Operational** document,
+`../../.github/copilot-instructions.md`, is registered under section 1 (+1 to both Operational and Total
+classified). It is a pointer to `../../AGENTS.md` for GitHub Copilot surfaces that read only
+repository-wide instructions (GitHub.com Chat, Visual Studio and JetBrains Chat, VS Code code review),
+and creates no authority. `../../README.md` lists it with the other agent instruction files.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
@@ -1188,8 +1195,8 @@ records "P1–P26" as the principle set at refoundation; as an accepted ADR it i
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
-| Operational | 15 |
-| **Total classified** | **227** |
+| Operational | 16 |
+| **Total classified** | **228** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 
