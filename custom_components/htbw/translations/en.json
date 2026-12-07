@@ -45,9 +45,9 @@
       },
       "voice_identity_disable": {
         "title": "Turn off Voice Identity",
-        "description": "Turning off Voice Identity removes HTBW's Voice Identity folder from External Storage. Household members will need to enroll again if you turn it back on later.\n\nHTBW never deletes Voiceprints or enrollment recordings itself: only the BehavesWell Voice Evidence App deletes them. HTBW removes the folder only when it holds none. If any exist, Voice Identity stays on and HTBW tells you.\n\nCopies already in your own backups of that storage are not removed by this; your backup rotation removes them.",
+        "description": "Turning off Voice Identity permanently deletes every household member's Voiceprint and all kept enrollment recordings. The BehavesWell Voice Evidence App deletes them and HTBW checks that none remain; only then does HTBW remove its Voice Identity folder from External Storage. Household members must give consent and enroll again if you turn it back on later. Nothing is restored from earlier backups.\n\nIf anything cannot be deleted, Voice Identity stays on, nothing is reported as deleted that was not, and Settings > System > Repairs explains what happened.\n\nCopies already in your own backups of that storage are not removed by this; your backup rotation removes them.",
         "data": {
-          "confirm": "I understand. Turn off Voice Identity"
+          "confirm": "I understand. Delete all Voiceprints and turn off Voice Identity"
         }
       }
     },
@@ -57,8 +57,10 @@
       "voice_identity_storage_changed": "Save the new External Storage Path first, then turn on Voice Identity, so HTBW can check the new storage before it creates the Voice Identity folder.",
       "voice_identity_storage_failed": "HTBW could not create its Voice Identity folder in External Storage. Check that the storage is connected and writable, then try again.",
       "voice_identity_disable_not_confirmed": "Confirm to turn off Voice Identity, or close this dialog to keep it on.",
-      "voice_identity_evidence_present": "Voice Identity stays on: Voiceprints or enrollment recordings still exist. Only the BehavesWell Voice Evidence App can delete them, and HTBW cannot ask it to yet. Nothing was deleted.",
-      "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted."
+      "voice_identity_evidence_present": "Voice Identity stays on: the App deleted everything it reports, but files it could not attribute to anyone remain in the Voice Identity folder, so HTBW did not remove it. Check the App's log, then try again. Nothing else was deleted.",
+      "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted.",
+      "voice_identity_delete_failed": "Voice Identity stays on: the BehavesWell Voice Evidence App could not confirm that every Voiceprint and recording was deleted. Nothing was reported as deleted that was not. See Settings > System > Repairs for the reason, then try again.",
+      "voice_identity_app_unavailable": "Voice Identity stays on: Voiceprints or recordings may still exist, and only the BehavesWell Voice Evidence App can delete them. Make sure the App is installed, running, and ready, then try again."
     }
   },
   "config_subentries": {
@@ -165,8 +167,8 @@
       "description": "The BehavesWell Voice Evidence App is running but reports that it cannot work yet ({reason_code}), for example because its voice model is missing or failed verification. Open the App's log under Settings > Apps for details. Voice identification stays unavailable until then; nothing else is affected."
     },
     "voice_evidence_retention_sync_failed": {
-      "title": "The Retain Enrollment Recordings setting has not reached the Voice Evidence App",
-      "description": "HTBW could not apply your Retain Enrollment Recordings setting to the BehavesWell Voice Evidence App. HTBW keeps retrying. If this persists, check that the App is installed and running under Settings > Apps."
+      "title": "The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App",
+      "description": "The BehavesWell Voice Evidence App has not applied your Retain Enrollment Recordings setting. Either the setting could not reach it, or, when you changed it to Delete, the App could not confirm that every kept recording was deleted. HTBW keeps retrying, and no deletion is shown as done until the App confirms it. Check that the App is installed and running under Settings > Apps, and check its log."
     },
     "external_storage_path_not_allowed": {
       "title": "One more step: allow HTBW to use your selected storage",
@@ -211,6 +213,10 @@
     "voice_evidence_external_storage_unavailable": {
       "title": "Voice evidence is unavailable: the App cannot use Voice Identity storage",
       "description": "The BehavesWell Voice Evidence App cannot use the Voice Identity folder in your HTBW External Storage ({reason_code}). Voiceprints are stored only there, never in the App itself. Check that External Storage is healthy in HTBW (Settings > Devices & services > HTBW > Configure) and connected under Settings > System > Storage, then restart the App. If the reason is external_storage_ambiguous, more than one HTBW folder with Voice Identity storage exists under your shared storage, and the App uses none of them. Voice enrollment stays unavailable until then; nothing else is affected."
+    },
+    "voice_identity_disable_failed": {
+      "title": "Turning off Voice Identity did not complete",
+      "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Voiceprints are only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that was not confirmed. Make sure the App is installed and ready and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
     }
   }
 }

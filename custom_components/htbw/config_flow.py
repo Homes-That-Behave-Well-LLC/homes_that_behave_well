@@ -71,6 +71,7 @@ from .external_storage import (
     is_media_path_sync,
 )
 from .models import RoomInteractionFunctionAssignment
+from .repairs_support import async_project_voice_identity_disable_issue
 from .storage import load_assignments, room_subentries, room_subentry_data
 from .voice_evidence import voice_identity_enabled
 
@@ -477,19 +478,27 @@ class HTBWOptionsFlow(OptionsFlow):
     async def async_step_voice_identity_disable(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Disable: disclose, require explicit confirmation, then remove (DL-151 SS2.4).
+        """Disable: explicitly destructive (DL-151 SS2.4, #209, Owner clarification).
 
-        The Integration never deletes biometric evidence: Voiceprints and recordings
-        are deleted only by the Voice Evidence App through Contract D (#209). This
-        step therefore removes the Voice Identity storage structure only when it
-        holds no files at all, and otherwise refuses with an explanation.
+        1. Explain the consequences; 2. the household confirms; 3. HTBW asks the App
+        to delete every Voiceprint and retained recording (Contract D per reported
+        Person); 4-5. the App deletes and HTBW confirms through Contract A that no
+        enrollment state remains; 6. only then HTBW removes the now-empty Voice
+        Identity folder (never a file); 7. Voice Identity is recorded as disabled.
+
+        The Integration never deletes biometric files itself. On any failure nothing
+        is claimed: Voice Identity stays enabled, the folder stays, and the failure is
+        reported here and through Repairs.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
             if user_input.get(CONF_CONFIRM) is not True:
                 errors["base"] = "voice_identity_disable_not_confirmed"
             else:
-                error = await self._async_remove_voice_identity_storage()
+                error, reason = await self._async_remove_voice_identity_storage()
+                async_project_voice_identity_disable_issue(
+                    self.hass, self.config_entry, reason if error else None
+                )
                 if error is None:
                     return self.async_create_entry(title="", data=self._pending_options)
                 errors["base"] = error
@@ -501,28 +510,33 @@ class HTBWOptionsFlow(OptionsFlow):
             errors=errors,
         )
 
-    async def _async_remove_voice_identity_storage(self) -> str | None:
+    async def _async_remove_voice_identity_storage(self) -> tuple[str | None, str | None]:
+        """Run steps 3-6. Returns ``(form_error, reason)``; ``(None, None)`` on success."""
         runtime = self.config_entry.runtime_data
-        evidence = getattr(runtime, "voice_evidence", None)
-        if (
-            evidence is not None
-            and evidence.outcome is VoiceEvidenceOutcome.AVAILABLE
-            and evidence.status is not None
-            and evidence.status.voiceprints
-        ):
-            return "voice_identity_evidence_present"
         manager = getattr(runtime, "external_storage", None)
         if manager is None or manager.outcome is ExternalStorageOutcome.NOT_CONFIGURED:
-            return None  # no storage, so no Voice Identity structure exists
+            return None, None  # no storage, so no Voice Identity folder or evidence exists
         if not manager.is_available():
-            return "voice_identity_storage_unavailable"
+            return "voice_identity_storage_unavailable", manager.outcome.value
+        evidence = getattr(runtime, "voice_evidence", None)
+        app_ok = False
+        if evidence is not None:
+            app_ok = await evidence.async_refresh() is VoiceEvidenceOutcome.AVAILABLE
+            if app_ok:
+                deleted, reason = await evidence.async_delete_all_enrollments()
+                if not deleted:
+                    return "voice_identity_delete_failed", reason
         try:
             await manager.async_remove_empty_capability(VOICE_IDENTITY_CAPABILITY_ID)
         except CapabilityNotEmptyError:
-            return "voice_identity_evidence_present"
+            if not app_ok:
+                # Files exist and only the App may delete them: it must be available.
+                outcome = evidence.outcome.value if evidence is not None else "not_configured"
+                return "voice_identity_app_unavailable", f"app_{outcome}"
+            return "voice_identity_evidence_present", "unattributed_files_remain"
         except ExternalStorageUnavailableError, OSError:
-            return "voice_identity_storage_unavailable"
-        return None
+            return "voice_identity_storage_unavailable", "folder_removal_failed"
+        return None, None
 
 
 class RoomSubentryFlow(ConfigSubentryFlow):

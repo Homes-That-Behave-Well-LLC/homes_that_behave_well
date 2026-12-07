@@ -443,46 +443,6 @@ async def test_disabling_removes_a_branch_that_holds_no_files(
     assert not _branch(tmp_path).exists()
 
 
-async def test_disabling_never_deletes_biometric_files(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
-) -> None:
-    hass.config.allowlist_external_dirs = {str(tmp_path)}
-    aioclient_mock.get(URL, json=_status(status="unavailable", reason_code="starting"))
-    entry = await _setup(hass, _entry(tmp_path, enabled=True))
-    artifact = _branch(tmp_path) / "voiceprints" / "synthetic-key" / "record.json"
-    artifact.parent.mkdir(parents=True)
-    artifact.write_text("{}")
-    result = await _start_disable(hass, entry)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
-    assert result["errors"] == {"base": "voice_identity_evidence_present"}
-    assert artifact.read_text() == "{}"
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
-
-
-async def test_disabling_is_refused_while_the_app_reports_voiceprints(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
-) -> None:
-    hass.config.allowlist_external_dirs = {str(tmp_path)}
-    aioclient_mock.get(
-        URL,
-        json=_status(
-            voiceprints=[
-                {
-                    "person_id": PERSON,
-                    "voiceprint_exists": True,
-                    "voiceprint_state": "current",
-                    "retained_recordings": False,
-                }
-            ]
-        ),
-    )
-    entry = await _setup(hass, _entry(tmp_path, enabled=True))
-    result = await _start_disable(hass, entry)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
-    assert result["errors"] == {"base": "voice_identity_evidence_present"}
-    assert _branch(tmp_path).is_dir()
-
-
 async def test_disabling_is_refused_while_storage_is_unavailable(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:

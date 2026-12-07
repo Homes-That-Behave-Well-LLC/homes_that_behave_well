@@ -163,6 +163,33 @@ def async_project_voice_evidence_issue(
     )
 
 
+ISSUE_VOICE_IDENTITY_DISABLE_FAILED = "voice_identity_disable_failed"
+
+
+def async_project_voice_identity_disable_issue(
+    hass: HomeAssistant, entry: HTBWConfigEntry, reason_code: str | None
+) -> None:
+    """Report (or, with ``None``, clear) a failed household Voice Identity disable.
+
+    A failed disable is never shown as completed: Voice Identity stays enabled and
+    this issue preserves the reason until a later disable succeeds.
+    """
+    if reason_code is None:
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_VOICE_IDENTITY_DISABLE_FAILED)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_VOICE_IDENTITY_DISABLE_FAILED,
+        config_entry_id=entry.entry_id,
+        is_fixable=False,
+        is_persistent=True,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key=ISSUE_VOICE_IDENTITY_DISABLE_FAILED,
+        translation_placeholders={"reason_code": reason_code},
+    )
+
+
 def async_create_retention_sync_issue(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
     """Report that the household retention setting could not reach the App."""
     ir.async_create_issue(

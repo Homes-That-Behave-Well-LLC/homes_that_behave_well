@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3
+
+- **Contract D (delete and enrollment cleanup)**, issue #212:
+  `POST /v1/enrollments/delete` with `{"person_id": ...}` in the body (never in the URL).
+  - The App deletes that Person's Voiceprint, retained recordings and any handed-off recordings,
+    then checks that none remain. It answers `deleted` only when nothing remains, otherwise
+    `delete_failed` with a reason (`external_storage_unavailable`, `storage_error`,
+    `delete_incomplete`).
+  - Deleting an absent enrollment succeeds. Deletion does not need the model or encoder.
+- Retention **Yes → No** is now verified: the App reports the new setting as applied only once
+  no retained or handed-off recording remains. A failed deletion keeps reporting the previous
+  value and is retried, instead of being shown as done.
+
 ## 0.1.2
 
 - Voiceprints and retained enrollment recordings now live in the **Voice Identity** folder of the

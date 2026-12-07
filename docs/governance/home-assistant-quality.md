@@ -16,7 +16,10 @@
 > acceptance):** App `htbw_voice_evidence` **0.1.2** places Voiceprints in HTBW Connected Storage
 > through `map: share` with `backup_exclude: models/*`. The Integration adds the household Voice
 > Identity option, the Enroll Voice readiness gate, and distinct App DL-41 outcomes with Repairs. The
-> rows marked "#212" below are added evidence; other rows keep their earlier baseline.
+> rows marked "#212" below are added evidence; other rows keep their earlier baseline. App **0.1.3**
+> adds Contract D deletion (Owner authorization 2026-12-07). The Integration uses it for the
+> destructive household Voice Identity disable and confirms each deletion through Contract A. Retention
+> **Yes → No** is reported as applied only after the App has verified disposal.
 
 ## 1. Result
 
@@ -177,7 +180,7 @@ entity, device, and action rules not applicable.
 | exception-translations | PASS | `ConfigEntryError(translation_domain=..., translation_key="invalid_room_data")`; flow errors and aborts are translated. |
 | icon-translations | EXEMPT | No entities or actions. |
 | reconfiguration-flow | PASS | Room subentry `async_step_reconfigure`. The household entry has no user-entered setup data to reconfigure. |
-| repair-issues | PASS | Missing reference, migration conflict, App outcomes, retention sync, External Storage outcomes (#211: `path_not_allowed` — the primary first-run guided-authorization state, reported immediately with the exact selected path and a `learn_more_url`, not after a 3-miss threshold — plus `media_path_not_supported`, `unavailable`, `read_only`, `write_failed`, `invalid_root`, each of the latter raised only after it persists) — all actionable, none for transient states. #212 adds distinct App outcomes `not_configured`, `not_ready`, `model_unavailable`, `encoder_unavailable`, and `external_storage_unavailable`. `not_configured` gives install guidance through the official My Home Assistant `supervisor_add_addon_repository` redirect and, like `external_storage_unavailable`, is raised only while Voice Identity is on. `not_ready` and `model_unavailable` are raised only after they persist. |
+| repair-issues | PASS | Missing reference, migration conflict, App outcomes, retention sync, External Storage outcomes (#211: `path_not_allowed` — the primary first-run guided-authorization state, reported immediately with the exact selected path and a `learn_more_url`, not after a 3-miss threshold — plus `media_path_not_supported`, `unavailable`, `read_only`, `write_failed`, `invalid_root`, each of the latter raised only after it persists) — all actionable, none for transient states. #212 adds distinct App outcomes `not_configured`, `not_ready`, `model_unavailable`, `encoder_unavailable`, and `external_storage_unavailable`. `not_configured` gives install guidance through the official My Home Assistant `supervisor_add_addon_repository` redirect and, like `external_storage_unavailable`, is raised only while Voice Identity is on. `not_ready` and `model_unavailable` are raised only after they persist. `voice_identity_disable_failed` (persistent; it keeps the reason until a later disable succeeds) and a persistence-based `retention_sync_failed` for unverified recording disposal. |
 | stale-devices | EXEMPT | No devices. Stale *references* are surfaced as Repairs instead. |
 
 When HTBW later adds entities, devices, or actions, every rule marked EXEMPT because of their absence

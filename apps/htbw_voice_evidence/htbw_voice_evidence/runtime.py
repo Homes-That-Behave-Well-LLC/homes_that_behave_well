@@ -221,7 +221,10 @@ class EvidenceRuntime:
             log_event(_LOGGER, logging.INFO, "external_storage_attached")
             if self.lifecycle is not None and self.lifecycle.applied_retention is False:
                 # Household policy is NO: dispose of any recordings in the attached branch.
-                await asyncio.to_thread(self.lifecycle.apply_retention, False)
+                try:
+                    await asyncio.to_thread(self.lifecycle.apply_retention, False)
+                except (StorageError, OSError):
+                    log_event(_LOGGER, logging.ERROR, "retention_apply_failed")
         await self._revalidate_voiceprints()
 
     async def _revalidate_voiceprints(self) -> None:
@@ -410,7 +413,13 @@ class EvidenceRuntime:
             return False
         if not force and value == self.lifecycle.applied_retention:
             return False
-        await asyncio.to_thread(self.lifecycle.apply_retention, value)
+        try:
+            await asyncio.to_thread(self.lifecycle.apply_retention, value)
+        except (StorageError, OSError):
+            # Not applied: Contract A keeps reporting the previous value, so HTBW sees
+            # the divergence; the next poll retries.
+            log_event(_LOGGER, logging.ERROR, "retention_apply_failed")
+            return False
         return True
 
     async def poll_options_once(self) -> bool:
@@ -508,6 +517,29 @@ class EvidenceRuntime:
             },
             "voiceprints": self._voiceprints_payload(),
         }
+
+    def delete_enrollment(self, person_id: str) -> dict[str, Any]:
+        """Contract D for one ``person_id`` (blocking; the API runs it off the loop).
+
+        Works whenever the Voice Identity branch is attached: deletion needs no model
+        or encoder. Never reports ``deleted`` while biometric evidence remains.
+        """
+        if self.lifecycle is None or not self.storage_ok:
+            return {
+                "person_id": person_id,
+                "outcome": "delete_failed",
+                "reason_code": const.REASON_STORAGE_UNAVAILABLE,
+            }
+        if self.store.biometric_root is None:
+            return {
+                "person_id": person_id,
+                "outcome": "delete_failed",
+                "reason_code": self.external_storage_reason
+                or const.REASON_EXTERNAL_STORAGE_UNAVAILABLE,
+            }
+        outcome, reason = self.lifecycle.delete_enrollment_verified(person_id)
+        log_event(_LOGGER, logging.INFO, "contract_d_delete", outcome=outcome, reason=reason)
+        return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
 
     def health_payload(self) -> dict[str, Any]:
         status, reason = self.availability()

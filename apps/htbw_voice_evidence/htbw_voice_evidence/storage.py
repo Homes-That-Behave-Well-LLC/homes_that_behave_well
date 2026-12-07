@@ -505,6 +505,27 @@ class EvidenceStore:
             recordings.append(data)
         return recordings
 
+    def holds_enrollment_state(self, person_id: str) -> bool:
+        """Whether any enrollment state remains for ``person_id`` (deletion verification)."""
+        prefix = person_key(person_id) + "."
+        incoming = self.incoming_dir.is_dir() and any(
+            entry.name.startswith(prefix) for entry in self.incoming_dir.iterdir()
+        )
+        return (
+            self._voiceprint_dir(person_id).exists()
+            or self._retained_path(person_id).exists()
+            or incoming
+        )
+
+    def holds_any_recordings(self) -> bool:
+        """Whether any retained or handed-off recording remains in the attached branch."""
+        if self._biometric_root is None:
+            return False
+        return any(
+            directory.is_dir() and any(directory.iterdir())
+            for directory in (self.retained_dir, self.incoming_dir)
+        )
+
     def remove_retained(self, person_id: str) -> bool:
         return remove_path(self._retained_path(person_id))
 

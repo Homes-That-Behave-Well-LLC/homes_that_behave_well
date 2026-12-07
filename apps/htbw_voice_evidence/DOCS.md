@@ -20,8 +20,9 @@ The App has two biometric responsibilities:
 1. creating and managing **Voiceprints** (one per household person), and
 2. comparing voice against every enrolled Voiceprint, producing ordinal Match Levels.
 
-Versions 0.1.0 to 0.1.2 are the **runtime foundation** only (0.1.1 changes the displayed
-name; 0.1.2 moves biometric storage to HTBW Connected Storage). It installs, secures itself,
+Versions 0.1.0 to 0.1.3 are the **runtime foundation** only (0.1.1 changes the displayed
+name; 0.1.2 moves biometric storage to HTBW Connected Storage; 0.1.3 adds governed
+deletion). It installs, secures itself,
 connects to HTBW, acquires and verifies its speaker-embedding model, and manages its storage.
 Enrollment, comparison and Match Levels are **not** available to the household yet; the
 App reports its health to HTBW and nothing more.
@@ -69,9 +70,17 @@ made directly on the App's Configuration tab is overwritten.
 - **Yes**: the ten recordings are kept with the Voiceprint, so the Voiceprint can be
   rebuilt when the speaker model is upgraded and the household has authorized the
   migration.
-- Changing **Yes** to **No** deletes all kept recordings. Voiceprints are kept.
+- Changing **Yes** to **No** deletes all kept recordings. Voiceprints are kept. The App
+  reports the change as applied only after it has checked that no recording remains.
 
 The setting never deletes a Voiceprint.
+
+## Deleting Voiceprints
+
+Only the App deletes Voiceprints and recordings, when HTBW asks it to for one person (for
+example when the household turns off Voice Identity). It deletes that person's Voiceprint and
+every kept recording, then checks that nothing remains. If anything remains, it reports the
+deletion as failed rather than done. Deleting someone who has no Voiceprint succeeds.
 
 ## Speaker model changes
 

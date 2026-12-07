@@ -32,9 +32,11 @@ Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](M
 | `requirements.txt` | Pinned runtime dependencies (Debian trixie, Python 3.13) |
 | `requirements-test.txt` | Test and lint tooling |
 
-## Contract A (v1.0)
+## API (Contract A v1.0, Contract D)
 
-`GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Every route
+`GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Contract D:
+`POST /v1/enrollments/delete` with body `{"person_id": "..."}`, answering
+`{"person_id", "outcome": "deleted" | "delete_failed", "reason_code"}`. Every route
 requires `Authorization: Bearer <api_secret>`; anything else is `401`.
 
 ## Development

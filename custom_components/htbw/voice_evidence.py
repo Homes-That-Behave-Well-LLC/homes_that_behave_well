@@ -245,6 +245,51 @@ async def async_fetch_status(
     return VoiceEvidenceOutcome.AVAILABLE, status, None
 
 
+DELETE_OUTCOMES = {"deleted", "delete_failed"}
+
+
+async def async_request_delete(
+    hass: HomeAssistant, connection: VoiceEvidenceConnection, person_id: str
+) -> tuple[str, str | None]:
+    """Contract D for one ``person_id``: ask the App to delete; never assume success.
+
+    Returns ``("deleted", None)`` only on the App's explicit, matching ``deleted``
+    acknowledgement. Every other result (transport failure, rejection, malformed or
+    mismatched answer) is ``delete_failed`` with a reason (DL-41; Contract D).
+    """
+    session = async_get_clientsession(hass)
+    url = f"http://{connection.host}:{connection.port}/v1/enrollments/delete"
+    try:
+        async with asyncio.timeout(VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS):
+            async with session.post(
+                url,
+                json={"person_id": person_id},
+                headers={"Authorization": f"Bearer {connection.api_secret}"},
+                allow_redirects=False,
+            ) as response:
+                if response.status in (401, 403):
+                    return "delete_failed", "credential_rejected"
+                if response.status != 200:
+                    return "delete_failed", f"http_{response.status}"
+                payload = await response.json(content_type=None)
+    except TimeoutError:
+        return "delete_failed", "timeout"
+    except aiohttp.ClientError, OSError:
+        return "delete_failed", "connection_failed"
+    except ValueError:
+        return "delete_failed", "malformed_response"
+    if (
+        not isinstance(payload, dict)
+        or payload.get("person_id") != person_id
+        or payload.get("outcome") not in DELETE_OUTCOMES
+    ):
+        return "delete_failed", "malformed_response"
+    if payload["outcome"] == "deleted":
+        return "deleted", None
+    reason = payload.get("reason_code")
+    return "delete_failed", reason if isinstance(reason, str) else "unknown"
+
+
 def voice_identity_enabled(entry: HTBWConfigEntry) -> bool:
     """Return the household Voice Identity capability setting (#212; default disabled).
 
@@ -294,6 +339,8 @@ class VoiceEvidenceManager:
     status: VoiceEvidenceStatus | None = None
     consecutive_unreachable: int = 0
     retention_synchronized: bool | None = None
+    # Consecutive reports in which the App has not applied the household setting.
+    retention_divergent_reports: int = 0
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def voiceprint_exists(self, person_id: str) -> bool | None:
@@ -303,6 +350,54 @@ class VoiceEvidenceManager:
         return any(
             v.person_id == person_id and v.voiceprint_exists for v in self.status.voiceprints
         )
+
+    def reported_person_ids(self) -> tuple[str, ...] | None:
+        """Person ids the App reports any enrollment state for; None while unknown."""
+        if self.outcome is not VoiceEvidenceOutcome.AVAILABLE or self.status is None:
+            return None
+        return tuple(v.person_id for v in self.status.voiceprints)
+
+    async def async_delete_enrollment(self, person_id: str) -> tuple[str, str | None]:
+        """Coordinate Contract D for one Person, then confirm absence (Contract A).
+
+        ``deleted`` requires the App's acknowledgement and, when the App is available
+        afterwards, its synchronized report that the Person has no enrollment state.
+        """
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return "delete_failed", "app_not_configured"
+        outcome, reason = await async_request_delete(self.hass, connection, person_id)
+        await self.async_refresh()
+        if outcome != "deleted":
+            _LOGGER.warning("Voice Evidence deletion failed (%s)", reason)
+            return outcome, reason
+        remaining = self.reported_person_ids()
+        if remaining is not None and person_id in remaining:
+            _LOGGER.warning("Voice Evidence still reports a deleted enrollment")
+            return "delete_failed", "still_reported"
+        return "deleted", None
+
+    async def async_delete_all_enrollments(self) -> tuple[bool, str | None]:
+        """Household-wide deletion: Contract D for every Person the App reports.
+
+        Contract D is Person-scoped, so household deletion is Contract D applied to
+        every ``person_id`` Contract A reports. It needs an available App (otherwise
+        what exists is unknown) and ends with a synchronized report of no state at all.
+        """
+        await self.async_refresh()
+        people = self.reported_person_ids()
+        if people is None:
+            return False, f"app_{self.outcome.value}"
+        for person_id in people:
+            outcome, reason = await self.async_delete_enrollment(person_id)
+            if outcome != "deleted":
+                return False, reason
+        remaining = self.reported_person_ids()
+        if remaining is None:
+            return False, f"app_{self.outcome.value}"
+        if remaining:
+            return False, "still_reported"
+        return True, None
 
     async def async_refresh(self) -> VoiceEvidenceOutcome:
         """Synchronize Contract A state once and reconcile the household retention mirror."""
@@ -369,11 +464,18 @@ class VoiceEvidenceManager:
             return
         if status.applied_retain_enrollment_recordings is retain:
             self.retention_synchronized = True
+            self.retention_divergent_reports = 0
             async_delete_retention_sync_issue(self.hass)
             return
+        self.retention_divergent_reports += 1
         if await async_mirror_retention_to_app(self.hass, connection, retain):
             self.retention_synchronized = False  # written; confirmed on a later report
-            async_delete_retention_sync_issue(self.hass)
+            # The App reports the setting as applied only after verified disposal; if
+            # it keeps not applying it (e.g. recordings it cannot delete), say so.
+            if self.retention_divergent_reports >= VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD:
+                async_create_retention_sync_issue(self.hass, self.entry)
+            else:
+                async_delete_retention_sync_issue(self.hass)
         else:
             self.retention_synchronized = False
             async_create_retention_sync_issue(self.hass, self.entry)

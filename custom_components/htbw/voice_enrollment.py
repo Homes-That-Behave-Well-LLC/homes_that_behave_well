@@ -16,7 +16,7 @@ The first unmet prerequisite is the single, named reason enrollment is unavailab
 reasons are never collapsed into one generic failure (DL-41).
 
 **Consent fails closed.** The canonical DL-56 consent record and Person Setup are not
-implemented in this integration yet (gap reported on #212). Until they are, consent
+implemented in this integration yet (Issue #225). Until they are, consent
 is always :attr:`ConsentState.NOT_GIVEN`: an absent record is never authorization,
 so enrollment can never be available. That matches the first-real-enrollment gate.
 
@@ -137,7 +137,7 @@ def voice_identity_consent(entry: HTBWConfigEntry, person_id: str) -> ConsentSta
     """Return the Person's DL-56 Voice Identity consent state. Fails closed.
 
     No canonical consent record exists in this integration yet (DL-56 / Person
-    Setup is unimplemented; reported on #212), so there is no evidence of consent
+    Setup is unimplemented; Issue #225), so there is no evidence of consent
     and the answer is always NOT_GIVEN. Nothing here may be read as authorization.
     """
     del entry, person_id

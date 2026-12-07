@@ -27,6 +27,7 @@ from .logs import get_logger, log_event
 from .storage import (
     EvidenceStore,
     StorageError,
+    StorageUnavailableError,
     VoiceprintAlreadyExistsError,
     VoiceprintRecord,
     VoiceprintState,
@@ -206,6 +207,11 @@ class VoiceprintLifecycle:
             if not retain:
                 removed = self._store.remove_all_retained()
                 self._store.remove_all_incoming()
+                # Verified disposal: the setting is reported as applied only once no
+                # recording remains, so a failed deletion is never shown as done.
+                if self._store.holds_any_recordings():
+                    log_event(_LOGGER, logging.ERROR, "retention_delete_incomplete")
+                    raise StorageError("retained recordings remain after deletion")
             self._store.update_app_state(applied_retain_enrollment_recordings=retain)
             self._retain = retain
             if previous != retain or removed:
@@ -229,6 +235,28 @@ class VoiceprintLifecycle:
             removed = removed_recordings or removed_incoming or removed_voiceprint
             log_event(_LOGGER, logging.INFO, "enrollment_deleted", removed=removed)
             return removed
+
+    def delete_enrollment_verified(self, person_id: str) -> tuple[str, str | None]:
+        """Contract D: delete, then verify. Returns ``(outcome, reason_code)``.
+
+        ``deleted`` only when no Voiceprint, retained recording, or handed-off recording
+        remains for ``person_id``; otherwise ``delete_failed`` with the reason. Deleting
+        an absent enrollment succeeds (idempotent, identity-contract.md Contract D).
+        """
+        validate_person_id(person_id)
+        with self._lock:
+            try:
+                self.delete_enrollment(person_id)
+                remains = self._store.holds_enrollment_state(person_id)
+            except StorageUnavailableError:
+                return "delete_failed", "external_storage_unavailable"
+            except (OSError, StorageError):
+                log_event(_LOGGER, logging.ERROR, "enrollment_delete_failed")
+                return "delete_failed", "storage_error"
+        if remains:
+            log_event(_LOGGER, logging.ERROR, "enrollment_delete_incomplete")
+            return "delete_failed", "delete_incomplete"
+        return "deleted", None
 
     def voiceprint_exists(self, person_id: str) -> bool:
         return self._store.get_voiceprint(person_id) is not None

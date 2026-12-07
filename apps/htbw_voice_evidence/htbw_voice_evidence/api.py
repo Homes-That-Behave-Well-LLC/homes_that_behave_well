@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 from aiohttp import web
 
+from .storage import InvalidPersonIdError, validate_person_id
+
 if TYPE_CHECKING:
     from .runtime import EvidenceRuntime
 
@@ -43,6 +45,26 @@ async def handle_status(request: web.Request) -> web.Response:
     return web.json_response(payload)
 
 
+async def handle_delete_enrollment(request: web.Request) -> web.Response:
+    """Contract D: ``{"person_id"}`` -> ``{"person_id", "outcome", "reason_code"}``.
+
+    The person_id travels in the body, never in the URL, so it never reaches access
+    logs. ``outcome`` is ``deleted`` or ``delete_failed``.
+    """
+    try:
+        body = await request.json()
+    except ValueError:
+        return web.json_response({"error": "invalid_request"}, status=400)
+    person_id = body.get("person_id") if isinstance(body, dict) else None
+    try:
+        validate_person_id(person_id)
+    except InvalidPersonIdError:
+        return web.json_response({"error": "invalid_person_id"}, status=400)
+    runtime = request.app[RUNTIME_KEY]
+    result = await asyncio.to_thread(runtime.delete_enrollment, person_id)
+    return web.json_response(result)
+
+
 async def handle_health(request: web.Request) -> web.Response:
     return web.json_response(request.app[RUNTIME_KEY].health_payload())
 
@@ -52,4 +74,5 @@ def create_app(runtime: EvidenceRuntime) -> web.Application:
     app[RUNTIME_KEY] = runtime
     app.router.add_get("/v1/status", handle_status)
     app.router.add_get("/v1/health", handle_health)
+    app.router.add_post("/v1/enrollments/delete", handle_delete_enrollment)
     return app
