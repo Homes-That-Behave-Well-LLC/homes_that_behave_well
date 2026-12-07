@@ -12,8 +12,9 @@ Assistant Edition (integration domain `htbw`). Technical identifiers are unchang
 package `htbw_voice_evidence`, distribution `htbw-voice-evidence`, `HTBW_VE_*`, and the key-derivation
 domain.
 
-Version 0.1.0 is the Phase 2 runtime foundation (issue #162), and 0.1.1 changes only the displayed
-name. The foundation covers: packaging, bearer authentication, Supervisor discovery provisioning,
+Version 0.1.0 is the Phase 2 runtime foundation (issue #162), 0.1.1 changes only the displayed
+name, and 0.1.2 moves Voiceprints and retained recordings to the Voice Identity branch of HTBW
+Connected Storage, with restore re-validation (issue #212). The foundation covers: packaging, bearer authentication, Supervisor discovery provisioning,
 Contract A status/health, pinned model acquisition and verification, the ONNX speaker encoder,
 App-owned storage, and the Voiceprint lifecycle mechanics (retention, deletion, and encoder migration
 gated on an HTBW-issued household migration authorization). There is no public enrollment or
@@ -62,6 +63,8 @@ Running the App locally outside the Supervisor:
 HTBW_VE_DATA_DIR=~/.cache/htbw-voice-evidence/data python -m htbw_voice_evidence
 ```
 
-Environment variables: `HTBW_VE_DATA_DIR` (default `/data`), `HTBW_VE_PORT` (8099),
+Environment variables: `HTBW_VE_DATA_DIR` (default `/data`), `HTBW_VE_SHARE_DIR` (default `/share`;
+the App looks for `<share>/<connection>/HTBW/voice_identity` beneath a valid `.htbw-root.json`),
+`HTBW_VE_EXTERNAL_STORAGE_REFRESH_INTERVAL_S` (30), `HTBW_VE_PORT` (8099),
 `HTBW_VE_ADVERTISED_HOST` (container host name), `HTBW_VE_OPTIONS_POLL_INTERVAL_S` (30),
 `HTBW_VE_MODEL_RETRY_INTERVAL_S` (600), and `SUPERVISOR_TOKEN` (set by the Supervisor).

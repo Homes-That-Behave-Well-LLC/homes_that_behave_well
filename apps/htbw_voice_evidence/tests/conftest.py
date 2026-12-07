@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import uuid as uuid_mod
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
@@ -96,9 +97,20 @@ class FakeDownloader:
         dest.write(self.payload)
 
 
+def provision_branch(share_dir: Path, connection: str = "household_nas") -> Path:
+    """Synthetic stand-in for what HTBW provisions (#211 root marker + DL-151 branch)."""
+    root = share_dir / connection / "HTBW"
+    branch = root / "voice_identity"
+    branch.mkdir(parents=True, exist_ok=True)
+    (root / ".htbw-root.json").write_text(json.dumps({"version": 1}), encoding="utf-8")
+    return branch
+
+
 def make_settings(data_dir: Path, **overrides: Any) -> Settings:
     base: dict[str, Any] = {
         "data_dir": data_dir,
+        "share_dir": data_dir.parent / "share",
+        "external_storage_refresh_interval_s": None,
         "listen_host": "127.0.0.1",
         "port": 0,
         "advertised_host": "test-htbw-voice-evidence",
@@ -121,9 +133,22 @@ def data_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def store(data_dir: Path) -> EvidenceStore:
-    evidence_store = EvidenceStore(data_dir)
+def share_dir(data_dir: Path) -> Path:
+    path = data_dir.parent / "share"
+    path.mkdir()
+    return path
+
+
+@pytest.fixture
+def branch(share_dir: Path) -> Path:
+    return provision_branch(share_dir)
+
+
+@pytest.fixture
+def store(data_dir: Path, branch: Path) -> EvidenceStore:
+    evidence_store = EvidenceStore(data_dir, biometric_root=branch)
     evidence_store.initialize()
+    evidence_store.initialize_biometric()
     return evidence_store
 
 
@@ -190,7 +215,7 @@ RuntimeFactory = Callable[..., EvidenceRuntime]
 
 
 @pytest.fixture
-async def runtime_factory(data_dir: Path) -> AsyncIterator[Callable[..., Any]]:
+async def runtime_factory(data_dir: Path, branch: Path) -> AsyncIterator[Callable[..., Any]]:
     """Builds runtimes in test mode (fake encoder/downloader, ephemeral port)."""
     started: list[EvidenceRuntime] = []
 

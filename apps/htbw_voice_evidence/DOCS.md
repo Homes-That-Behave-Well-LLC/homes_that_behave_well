@@ -20,9 +20,9 @@ The App has two biometric responsibilities:
 1. creating and managing **Voiceprints** (one per household person), and
 2. comparing voice against every enrolled Voiceprint, producing ordinal Match Levels.
 
-Versions 0.1.0 and 0.1.1 are the **runtime foundation** only (0.1.1 changes the displayed
-name only). It installs, secures itself, connects to
-HTBW, acquires and verifies its speaker-embedding model, and manages its own storage.
+Versions 0.1.0 to 0.1.2 are the **runtime foundation** only (0.1.1 changes the displayed
+name; 0.1.2 moves biometric storage to HTBW Connected Storage). It installs, secures itself,
+connects to HTBW, acquires and verifies its speaker-embedding model, and manages its storage.
 Enrollment, comparison and Match Levels are **not** available to the household yet; the
 App reports its health to HTBW and nothing more.
 
@@ -39,6 +39,24 @@ not make trust decisions. Those stay in HTBW.
 
 On first start the App downloads its model (about 25 MB) once. Until the download has
 been verified, HTBW shows the App as unavailable.
+
+## Where Voiceprints are stored
+
+Voiceprints, and kept enrollment recordings, are stored in the **Voice Identity** folder of the
+household's HTBW Connected Storage. That is the external storage you connect once in Home
+Assistant (**Settings** > **System** > **Storage**, with the **Share** usage) and select in HTBW.
+They are never stored in the App's own private storage.
+
+- HTBW creates the Voice Identity folder when you enable Voice Identity, and the App finds it
+  by itself. Until then the App shows `external_storage_not_provisioned` and stores nothing.
+- The App needs Home Assistant's **share** folder, which it maps with write access. It maps
+  nothing else.
+- If the storage is disconnected, the App becomes unavailable. It never falls back to its
+  private storage. When the storage returns, the App checks every Voiceprint again before using
+  it.
+- After a restore or reinstall, a Voiceprint is used only if its Person binding, its speaker-model
+  compatibility and its file integrity all still check out. Otherwise it is kept, reported as
+  incompatible, and never used.
 
 ## Settings are managed by HTBW
 
@@ -64,7 +82,7 @@ household administrator acknowledges the change in HTBW, and HTBW authorizes the
 for the new model, does the App rebuild Voiceprints from kept recordings. A person without
 kept recordings then has their old Voiceprint removed and needs to enroll again. If a
 rebuild fails, the old Voiceprint stays (marked incompatible) and the failure is reported.
-Version 0.1.0 has no way to receive that authorization yet, so incompatible Voiceprints
+This version has no way to receive that authorization yet, so incompatible Voiceprints
 simply stay incompatible.
 
 ## Security
@@ -77,8 +95,9 @@ simply stay incompatible.
   for this App. The old secret stops working immediately and HTBW receives the new one
   through discovery.
 - The App asks for no Home Assistant or Supervisor API permissions beyond its own
-  information and discovery, no host network, no privileged access, and does not map the
-  Home Assistant configuration folder.
+  information and discovery, no host network, and no privileged access. It maps only the
+  **share** folder (for the Voice Identity folder) and does not map the Home Assistant
+  configuration folder.
 
 Outside the Supervisor (for development) discovery is skipped; HTBW must then be given the
 host, port and secret manually.
@@ -86,13 +105,17 @@ host, port and secret manually.
 ## Privacy (local only, DL-120)
 
 All voice processing happens on this Home Assistant host. Recordings, Voiceprints and
-embeddings are stored only in the App's private data folder and never leave the App. The
+embeddings are stored only in the Voice Identity folder of your HTBW Connected Storage, are
+handled only by the App, and are never sent to HTBW or anywhere else. The
 App contacts the internet only to download its pinned model file from Hugging Face; it
 never uploads anything. Logs never contain the API secret, audio, embeddings, or person
 identifiers in file paths.
 
-Home Assistant backups include the App's private data folder, so they contain Voiceprints
-(and kept recordings, if retention is on). Treat backups accordingly.
+Home Assistant App backups contain the App's private data folder (its secret and state, not
+the model, and not Voiceprints). Voiceprints and kept recordings are backed up only by your
+own backup of the connected storage. Deleting a Voiceprint removes it from active storage
+immediately; copies already in your storage backups are removed only by your own backup
+rotation.
 
 ## Model licence and attribution
 
@@ -116,4 +139,7 @@ When HTBW shows the App as unavailable, the reason is one of:
 | `encoder_load_failed` | The verified model could not be loaded. |
 | `encoder_contract_mismatch` | The model does not fit the governed feature contract (reported as incompatible). |
 | `storage_unavailable` | The App's private storage cannot be used. |
+| `external_storage_not_provisioned` | No Voice Identity folder exists yet: enable Voice Identity in HTBW with healthy Connected Storage. |
+| `external_storage_ambiguous` | More than one Voice Identity folder was found under the share folder; the App uses none of them. |
+| `external_storage_unavailable` | The Voice Identity folder exists but cannot be used (disconnected or not writable). |
 | `starting` | The App is still starting. |

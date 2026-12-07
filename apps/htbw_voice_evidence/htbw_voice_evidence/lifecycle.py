@@ -85,7 +85,7 @@ class RetentionResult:
 @dataclass(frozen=True)
 class MigrationOutcome:
     person_id: str
-    outcome: str  # "regenerated" | "removed" | "failed" | "deferred"
+    outcome: str  # "regenerated" | "removed" | "failed" | "deferred" | "invalid"
     reason_code: str | None = None
 
 
@@ -275,6 +275,27 @@ class VoiceprintLifecycle:
             for record in self._store.list_voiceprints():
                 pid = record.person_id
                 if record.compatibility_id == active:
+                    # Restore governance (#209, #212): a Voiceprint becomes or stays
+                    # current only after full re-validation against the active encoder.
+                    # Anything that fails is marked incompatible, never silently current.
+                    identity = encoder.identity
+                    invalid = self._store.validate_voiceprint(
+                        record,
+                        compatibility_id=active,
+                        encoder_family=identity.encoder_family,
+                        encoder_version=identity.encoder_version,
+                        audio_contract_version=identity.audio_contract_version,
+                    )
+                    if invalid is not None:
+                        if record.state is not VoiceprintState.INCOMPATIBLE or (
+                            record.state_reason != invalid
+                        ):
+                            self._store.set_voiceprint_state(
+                                pid, VoiceprintState.INCOMPATIBLE, invalid
+                            )
+                        outcomes.append(MigrationOutcome(pid, "invalid", invalid))
+                        log_event(_LOGGER, logging.WARNING, "voiceprint_invalid", reason=invalid)
+                        continue
                     if record.state is not VoiceprintState.CURRENT:
                         self._store.set_voiceprint_state(pid, VoiceprintState.CURRENT)
                     continue

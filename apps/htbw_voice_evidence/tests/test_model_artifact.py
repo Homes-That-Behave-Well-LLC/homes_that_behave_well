@@ -74,7 +74,13 @@ async def test_invalid_digest_is_unavailable_without_fallback(runtime_factory) -
     assert body["model_artifact"]["state"] == "invalid"
     assert body["compatibility_id"] is None
     _, health, _ = await api_get(runtime, "/v1/health", runtime.secrets.current())
-    assert health["checks"] == {"process": True, "model": False, "encoder": False, "storage": True}
+    assert health["checks"] == {
+        "process": True,
+        "model": False,
+        "encoder": False,
+        "storage": True,
+        "external_storage": True,
+    }
 
 
 async def test_download_failure_is_distinct_and_safe(runtime_factory) -> None:

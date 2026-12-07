@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
 
@@ -37,7 +38,9 @@ async def auth_middleware(request: web.Request, handler: Handler) -> web.StreamR
 
 
 async def handle_status(request: web.Request) -> web.Response:
-    return web.json_response(request.app[RUNTIME_KEY].status_payload())
+    # Reads Voiceprint metadata from Connected Storage: off the event loop.
+    payload = await asyncio.to_thread(request.app[RUNTIME_KEY].status_payload)
+    return web.json_response(payload)
 
 
 async def handle_health(request: web.Request) -> web.Response:

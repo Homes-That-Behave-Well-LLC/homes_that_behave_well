@@ -42,7 +42,13 @@ def lifecycle(store: EvidenceStore, holder: Holder) -> VoiceprintLifecycle:
 
 
 def all_files(store: EvidenceStore) -> list[str]:
-    return sorted(str(p.relative_to(store.root)) for p in store.root.rglob("*") if p.is_file())
+    roots = [store.root] + ([store.biometric_root] if store.biometric_root else [])
+    return sorted(
+        f"{index}:{p.relative_to(root)}"
+        for index, root in enumerate(roots)
+        for p in root.rglob("*")
+        if p.is_file()
+    )
 
 
 # Storage -------------------------------------------------------------------------------
@@ -62,7 +68,8 @@ def test_storage_initializes_distinct_areas(store: EvidenceStore) -> None:
 def test_person_id_is_never_a_path_component(lifecycle, store) -> None:
     lifecycle.apply_retention(True)
     lifecycle.create_voiceprint(PERSON, synthetic_recordings())
-    names = [p.name for p in store.root.rglob("*")]
+    assert store.biometric_root is not None
+    names = [p.name for root in (store.root, store.biometric_root) for p in root.rglob("*")]
     assert all(PERSON not in name for name in names)
     assert (store.voiceprints_dir / person_key(PERSON)).is_dir()
     assert (store.retained_dir / person_key(PERSON)).is_dir()
@@ -97,7 +104,12 @@ def test_sweep_removes_crash_leftovers(store, lifecycle) -> None:
     (store.incoming_dir / "abandoned").mkdir()
     (store.retained_dir / "orphan").mkdir()
     removed = store.sweep()
-    assert removed == {"incoming": 1, "orphan_artifacts": 1, "orphan_recordings": 1}
+    assert removed == {
+        "incoming": 1,
+        "orphan_artifacts": 1,
+        "orphan_recordings": 1,
+        "misplaced": 0,
+    }
     assert store.get_voiceprint(PERSON) is not None
 
 

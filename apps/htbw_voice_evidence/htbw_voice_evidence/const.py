@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.1.1"
+APP_VERSION: Final = "0.1.2"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099
 DEFAULT_DATA_DIR: Final = "/data"
+# Mounted by `map: share`; Share-usage network storage appears below it (DL-151).
+DEFAULT_SHARE_DIR: Final = "/share"
 SUPERVISOR_URL: Final = "http://supervisor"
 
 # Discovery domain of the HTBW Home Assistant integration.
@@ -44,6 +46,8 @@ MODEL_DOWNLOAD_TIMEOUT_S: Final = 300.0
 MODEL_DOWNLOAD_CONNECT_TIMEOUT_S: Final = 15.0
 MODEL_DOWNLOAD_READ_TIMEOUT_S: Final = 60.0
 OPTIONS_POLL_INTERVAL_S: Final = 30.0
+# Re-discovery of the Voice Identity branch (provisioned/removed by HTBW at any time).
+EXTERNAL_STORAGE_REFRESH_INTERVAL_S: Final = 30.0
 
 # Contract A reason codes.
 REASON_STORAGE_UNAVAILABLE: Final = "storage_unavailable"
@@ -54,3 +58,7 @@ REASON_MODEL_DIGEST_MISMATCH: Final = "model_digest_mismatch"
 REASON_ENCODER_LOAD_FAILED: Final = "encoder_load_failed"
 REASON_ENCODER_CONTRACT_MISMATCH: Final = "encoder_contract_mismatch"
 REASON_STARTING: Final = "starting"
+# Voice Identity branch in HTBW Connected Storage (DL-151 Decision 7, #212).
+REASON_EXTERNAL_STORAGE_NOT_PROVISIONED: Final = "external_storage_not_provisioned"
+REASON_EXTERNAL_STORAGE_AMBIGUOUS: Final = "external_storage_ambiguous"
+REASON_EXTERNAL_STORAGE_UNAVAILABLE: Final = "external_storage_unavailable"

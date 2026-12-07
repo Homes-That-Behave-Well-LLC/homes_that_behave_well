@@ -1,14 +1,24 @@
-"""App-owned private storage for Voice Evidence artifacts.
+"""App-owned storage for Voice Evidence artifacts, split by placement (DL-151, #212).
 
-Layout below the storage root (the App's private ``/data`` in production):
+Biometric artifacts live below the **biometric root**: the Voice Identity branch of the
+canonical HTBW Connected Storage root, discovered by :mod:`external_storage` (DL-151
+Decision 7). There is no fallback: while no branch is attached, biometric storage is
+unavailable and nothing biometric is written anywhere.
 
 * ``voiceprints/<person-key>/`` - (A) Voiceprint artifacts: ``record.json`` (metadata and
   commit point) and the per-recording embedding matrix it references.
 * ``recordings/incoming/`` - (B) handed-off enrollment recordings awaiting processing.
 * ``recordings/retained/<person-key>/`` - (B) retained enrollment recordings.
+
+App operational state stays below the **operational root** (the App's private ``/data``):
+
 * ``models/`` - (C) model artifacts (managed by :mod:`model_artifact`).
 * ``state/app_state.json`` - (D) minimal App lifecycle metadata.
 * ``auth/`` - the API secret (managed by :mod:`secret_store`).
+
+Phase 2 placed biometric artifacts below ``/data`` (test/runtime foundation only). Those
+legacy artifacts are never read, promoted, migrated or deleted by this store; they are
+only counted (:meth:`EvidenceStore.legacy_artifact_counts`).
 
 Person identifiers are never used as path components; they are hashed.
 """
@@ -49,6 +59,10 @@ class StorageError(Exception):
 
 class StorageUnavailableError(StorageError):
     """The storage root cannot be used."""
+
+
+class BiometricStorageUnavailableError(StorageUnavailableError):
+    """No usable Voice Identity branch is attached (never falls back to ``/data``)."""
 
 
 class VoiceprintAlreadyExistsError(StorageError):
@@ -146,8 +160,9 @@ def _sha256(data: bytes) -> str:
 class EvidenceStore:
     """Private, atomic storage for Voiceprints, recordings and App metadata."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, biometric_root: Path | None = None) -> None:
         self._root = root
+        self._biometric_root = biometric_root
 
     # Layout -------------------------------------------------------------------------
     @property
@@ -155,16 +170,29 @@ class EvidenceStore:
         return self._root
 
     @property
+    def biometric_root(self) -> Path | None:
+        return self._biometric_root
+
+    def set_biometric_root(self, path: Path | None) -> None:
+        """Attach (or, with ``None``, detach) the Voice Identity branch."""
+        self._biometric_root = path
+
+    def _bio(self) -> Path:
+        if self._biometric_root is None:
+            raise BiometricStorageUnavailableError("no Voice Identity storage is attached")
+        return self._biometric_root
+
+    @property
     def voiceprints_dir(self) -> Path:
-        return self._root / "voiceprints"
+        return self._bio() / "voiceprints"
 
     @property
     def incoming_dir(self) -> Path:
-        return self._root / "recordings" / "incoming"
+        return self._bio() / "recordings" / "incoming"
 
     @property
     def retained_dir(self) -> Path:
-        return self._root / "recordings" / "retained"
+        return self._bio() / "recordings" / "retained"
 
     @property
     def models_dir(self) -> Path:
@@ -185,24 +213,40 @@ class EvidenceStore:
         return self.retained_dir / person_key(person_id)
 
     # Lifecycle ----------------------------------------------------------------------
+    @staticmethod
+    def _prove_writable(directory: Path) -> None:
+        probe = directory / f".probe-{secrets.token_hex(4)}"
+        atomic_write_bytes(probe, b"ok")
+        probe.unlink()
+
     def initialize(self) -> None:
-        """Create the layout and prove the root is writable."""
+        """Create the operational layout and prove the operational root is writable."""
         try:
             for directory in (
                 self._root,
-                self.voiceprints_dir,
-                self.incoming_dir,
-                self.retained_dir,
                 self.models_dir,
                 self.state_file.parent,
                 self.secret_file.parent,
             ):
                 ensure_private_dir(directory)
-            probe = self.state_file.parent / f".probe-{secrets.token_hex(4)}"
-            atomic_write_bytes(probe, b"ok")
-            probe.unlink()
+            self._prove_writable(self.state_file.parent)
         except OSError as err:
             raise StorageUnavailableError("storage root is not usable") from err
+
+    def initialize_biometric(self) -> None:
+        """Create the biometric layout inside the attached branch and prove it writable.
+
+        Never creates the branch itself: HTBW provisions it just-in-time (DL-151 SS2.3).
+        """
+        branch = self._bio()
+        try:
+            if not branch.is_dir():
+                raise BiometricStorageUnavailableError("Voice Identity branch is missing")
+            for directory in (self.voiceprints_dir, self.incoming_dir, self.retained_dir):
+                ensure_private_dir(directory)
+            self._prove_writable(self.incoming_dir)
+        except OSError as err:
+            raise BiometricStorageUnavailableError("Voice Identity branch is not usable") from err
 
     def is_available(self) -> bool:
         try:
@@ -210,9 +254,33 @@ class EvidenceStore:
         except OSError:
             return False
 
+    def is_biometric_available(self) -> bool:
+        branch = self._biometric_root
+        if branch is None:
+            return False
+        try:
+            return self.voiceprints_dir.is_dir() and os.access(branch, os.W_OK)
+        except OSError:
+            return False
+
+    def legacy_artifact_counts(self) -> dict[str, int]:
+        """Count (never touch) Phase 2 biometric artifacts left below ``/data``."""
+        counts = {"voiceprints": 0, "retained_recordings": 0}
+        for key, directory in (
+            ("voiceprints", self._root / "voiceprints"),
+            ("retained_recordings", self._root / "recordings" / "retained"),
+        ):
+            try:
+                counts[key] = sum(1 for entry in directory.iterdir() if entry.is_dir())
+            except OSError:
+                counts[key] = 0
+        return counts
+
     def sweep(self) -> dict[str, int]:
-        """Remove crash leftovers: handed-off recordings, orphans and temp files."""
-        removed = {"incoming": 0, "orphan_artifacts": 0, "orphan_recordings": 0}
+        """Remove crash leftovers in the attached branch: handed-off recordings, orphans."""
+        removed = {"incoming": 0, "orphan_artifacts": 0, "orphan_recordings": 0, "misplaced": 0}
+        if self._biometric_root is None:
+            return removed
         for entry in list(self.incoming_dir.iterdir()):
             remove_path(entry)
             removed["incoming"] += 1
@@ -222,6 +290,12 @@ class EvidenceStore:
             if record is None:
                 remove_path(vp_dir)
                 removed["orphan_artifacts"] += 1
+                continue
+            if vp_dir.name != person_key(record.person_id):
+                # Not addressable as that Person (e.g. a damaged restore): never current,
+                # never reported, and never "cleaned up" - its bytes are left untouched.
+                removed["misplaced"] += 1
+                live_keys.add(vp_dir.name)
                 continue
             live_keys.add(vp_dir.name)
             for child in list(vp_dir.iterdir()):
@@ -243,15 +317,17 @@ class EvidenceStore:
             return None
 
     def get_voiceprint(self, person_id: str) -> VoiceprintRecord | None:
-        return self._read_record_file(self._voiceprint_dir(person_id) / RECORD_FILE)
+        record = self._read_record_file(self._voiceprint_dir(person_id) / RECORD_FILE)
+        return record if record is not None and record.person_id == person_id else None
 
     def list_voiceprints(self) -> list[VoiceprintRecord]:
         records: list[VoiceprintRecord] = []
-        if not self.voiceprints_dir.is_dir():
+        if self._biometric_root is None or not self.voiceprints_dir.is_dir():
             return records
         for vp_dir in sorted(self.voiceprints_dir.iterdir()):
             record = self._read_record_file(vp_dir / RECORD_FILE)
-            if record is not None:
+            # A record stored under another Person's key is not that Person's Voiceprint.
+            if record is not None and vp_dir.name == person_key(record.person_id):
                 records.append(record)
         return sorted(records, key=lambda rec: rec.person_id)
 
@@ -310,6 +386,47 @@ class EvidenceStore:
     def load_embeddings(self, record: VoiceprintRecord) -> np.ndarray:
         path = self._voiceprint_dir(record.person_id) / record.artifact_file
         return self._load_matrix(path, record.artifact_sha256)
+
+    def validate_voiceprint(
+        self,
+        record: VoiceprintRecord,
+        *,
+        compatibility_id: str,
+        encoder_family: str,
+        encoder_version: str,
+        audio_contract_version: str,
+    ) -> str | None:
+        """Re-validate a stored Voiceprint before it may be current (#209, #212).
+
+        Returns ``None`` when the Voiceprint may be current, otherwise the reason it must
+        not be. Checks the Person relationship (the record is stored under its own
+        person key), the Voiceprint Compatibility Contract identity, and the artifact's
+        integrity and shape. Never modifies anything.
+        """
+        if self.get_voiceprint(record.person_id) != record:
+            return "person_relationship_invalid"
+        if record.compatibility_id != compatibility_id:
+            return "compatibility_mismatch"
+        if (
+            record.encoder_family != encoder_family
+            or record.encoder_version != encoder_version
+            or record.audio_contract_version != audio_contract_version
+        ):
+            return "encoder_identity_mismatch"
+        try:
+            matrix = self.load_embeddings(record)
+        except ArtifactIntegrityError:
+            return "artifact_integrity_failed"
+        except (OSError, ValueError):
+            return "artifact_unreadable"
+        if (
+            matrix.ndim != 2
+            or matrix.shape != (record.embedding_count, record.embedding_dim)
+            or record.embedding_count == 0
+            or not np.all(np.isfinite(matrix))
+        ):
+            return "artifact_shape_invalid"
+        return None
 
     def set_voiceprint_state(
         self, person_id: str, state: VoiceprintState, reason: str | None = None
@@ -393,7 +510,7 @@ class EvidenceStore:
 
     def remove_all_retained(self) -> int:
         count = 0
-        if not self.retained_dir.is_dir():
+        if self._biometric_root is None or not self.retained_dir.is_dir():
             return count
         for entry in list(self.retained_dir.iterdir()):
             if remove_path(entry):
@@ -403,7 +520,7 @@ class EvidenceStore:
     def remove_incoming_for(self, person_id: str) -> int:
         prefix = person_key(person_id) + "."
         count = 0
-        if not self.incoming_dir.is_dir():
+        if self._biometric_root is None or not self.incoming_dir.is_dir():
             return count
         for entry in list(self.incoming_dir.iterdir()):
             if entry.name.startswith(prefix) and remove_path(entry):
@@ -412,7 +529,7 @@ class EvidenceStore:
 
     def remove_all_incoming(self) -> int:
         count = 0
-        if not self.incoming_dir.is_dir():
+        if self._biometric_root is None or not self.incoming_dir.is_dir():
             return count
         for entry in list(self.incoming_dir.iterdir()):
             if remove_path(entry):

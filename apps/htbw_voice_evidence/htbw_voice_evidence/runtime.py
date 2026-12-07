@@ -1,4 +1,9 @@
-"""App runtime orchestration: storage, auth, discovery, model, encoder, retention."""
+"""App runtime orchestration: storage, auth, discovery, model, encoder, retention.
+
+Biometric artifacts live only in the Voice Identity branch of HTBW Connected Storage,
+which the runtime discovers and re-discovers (DL-151 Decision 7, #212); operational
+state stays in ``/data``.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ from .encoder import (
     OnnxSpeakerEncoder,
     governed_identity,
 )
+from .external_storage import discover_branch
 from .fsutil import read_json
 from .lifecycle import VoiceprintLifecycle
 from .logs import get_logger, log_event
@@ -36,7 +42,12 @@ from .model_artifact import (
 )
 from .secret_store import SecretStore
 from .settings import Settings
-from .storage import EvidenceStore, StorageUnavailableError, VoiceprintState
+from .storage import (
+    EvidenceStore,
+    StorageError,
+    StorageUnavailableError,
+    VoiceprintState,
+)
 from .supervisor import SupervisorClient, SupervisorError
 
 _LOGGER = get_logger("runtime")
@@ -93,6 +104,11 @@ class EvidenceRuntime:
             )
         self.supervisor = supervisor
         self.storage_ok = False
+        # Voice Identity branch: why it is not attached, and whether the attached
+        # branch's Voiceprints have been re-validated against the active encoder.
+        self.external_storage_reason: str | None = const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+        self.voiceprints_validated = False
+        self._storage_lock = asyncio.Lock()
         self.discovery_uuid: str | None = None
         self.bound_port: int | None = None
         self._runner: web.AppRunner | None = None
@@ -111,12 +127,17 @@ class EvidenceRuntime:
     async def start(self) -> None:
         self._loop = asyncio.get_running_loop()
         await self._init_storage()
+        await self.refresh_external_storage()
         await self._start_http()
         await self._reconcile_from_options_file()
         self._spawn(self._provision_discovery())
         self._spawn(self.bring_up_model())
         if self.supervisor is not None and self.settings.options_poll_interval_s:
             self._spawn(self._poll_options_loop(self.settings.options_poll_interval_s))
+        if self.storage_ok and self.settings.external_storage_refresh_interval_s:
+            self._spawn(
+                self._external_storage_loop(self.settings.external_storage_refresh_interval_s)
+            )
         if self.settings.read_stdin:
             self._start_stdin_reader()
         log_event(_LOGGER, logging.INFO, "app_started", version=const.APP_VERSION)
@@ -155,6 +176,74 @@ class EvidenceRuntime:
         state = self.store.read_app_state()
         stored_uuid = state.get("discovery_uuid")
         self.discovery_uuid = stored_uuid if isinstance(stored_uuid, str) else None
+        legacy = await asyncio.to_thread(self.store.legacy_artifact_counts)
+        if any(legacy.values()):
+            # Phase 2 test-foundation artifacts: never read, promoted, migrated or deleted.
+            log_event(_LOGGER, logging.WARNING, "legacy_data_artifacts_present", **legacy)
+
+    # Voice Identity branch (HTBW Connected Storage) ---------------------------------
+    def _detach_external_storage(self, reason: str) -> None:
+        if self.store.biometric_root is not None or self.external_storage_reason != reason:
+            log_event(_LOGGER, logging.WARNING, "external_storage_detached", reason=reason)
+        self.store.set_biometric_root(None)
+        self.external_storage_reason = reason
+        self.voiceprints_validated = False
+
+    async def refresh_external_storage(self) -> None:
+        """Discover, attach, re-validate or detach the Voice Identity branch.
+
+        Runs at startup and periodically: the branch appears when the household enables
+        Voice Identity and disappears on disable or when the connection fails. Attaching
+        a branch (first time, after reconnect, reinstall or restore) always re-validates
+        its Voiceprints before any can be reported current.
+        """
+        if not self.storage_ok:
+            return
+        async with self._storage_lock:
+            found = await asyncio.to_thread(discover_branch, self.settings.share_dir)
+            if found.branch is None:
+                reason = found.reason_code or const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+                self._detach_external_storage(reason)
+                return
+            if self.store.biometric_root == found.branch:
+                if not await asyncio.to_thread(self.store.is_biometric_available):
+                    self._detach_external_storage(const.REASON_EXTERNAL_STORAGE_UNAVAILABLE)
+                return
+            self.store.set_biometric_root(found.branch)
+            self.voiceprints_validated = False
+            try:
+                await asyncio.to_thread(self.store.initialize_biometric)
+                await asyncio.to_thread(self.store.sweep)
+            except (StorageError, OSError):
+                self._detach_external_storage(const.REASON_EXTERNAL_STORAGE_UNAVAILABLE)
+                return
+            self.external_storage_reason = None
+            log_event(_LOGGER, logging.INFO, "external_storage_attached")
+            if self.lifecycle is not None and self.lifecycle.applied_retention is False:
+                # Household policy is NO: dispose of any recordings in the attached branch.
+                await asyncio.to_thread(self.lifecycle.apply_retention, False)
+        await self._revalidate_voiceprints()
+
+    async def _revalidate_voiceprints(self) -> None:
+        if self._encoder is None or self.lifecycle is None or self.store.biometric_root is None:
+            return
+        try:
+            outcomes = await asyncio.to_thread(self.lifecycle.migrate, None)
+        except (StorageError, OSError):
+            self._detach_external_storage(const.REASON_EXTERNAL_STORAGE_UNAVAILABLE)
+            return
+        self.last_migration = outcomes
+        self.voiceprints_validated = True
+        if outcomes:
+            counts: dict[str, int] = {}
+            for item in outcomes:
+                counts[item.outcome] = counts.get(item.outcome, 0) + 1
+            log_event(_LOGGER, logging.INFO, "voiceprints_revalidated", **counts)
+
+    async def _external_storage_loop(self, interval: float) -> None:
+        while True:
+            await asyncio.sleep(interval)
+            await self.refresh_external_storage()
 
     async def _start_http(self) -> None:
         self._runner = web.AppRunner(create_app(self), access_log=None)
@@ -181,14 +270,7 @@ class EvidenceRuntime:
             state = await self.model.ensure(allow_download=True)
         if state is ModelState.VALID:
             await asyncio.to_thread(self.load_encoder)
-            if self._encoder is not None and self.lifecycle is not None:
-                outcomes = await asyncio.to_thread(self.lifecycle.migrate, None)
-                self.last_migration = outcomes
-                if outcomes:
-                    counts: dict[str, int] = {}
-                    for item in outcomes:
-                        counts[item.outcome] = counts.get(item.outcome, 0) + 1
-                    log_event(_LOGGER, logging.INFO, "migration_completed", **counts)
+            await self._revalidate_voiceprints()
         self.model_ready.set()
 
     def load_encoder(self) -> Encoder | None:
@@ -350,19 +432,31 @@ class EvidenceRuntime:
     def _storage_available(self) -> bool:
         return self.storage_ok and self.store.is_available()
 
+    def _external_storage_available(self) -> bool:
+        # Cached from the last refresh pass: never stats a network share on the loop.
+        return self.store.biometric_root is not None and self.external_storage_reason is None
+
     def availability(self) -> tuple[str, str | None]:
         if not self._storage_available():
             return "unavailable", const.REASON_STORAGE_UNAVAILABLE
+        if not self._external_storage_available():
+            return "unavailable", (
+                self.external_storage_reason or const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
+            )
         if self.model.state is not ModelState.VALID:
             return "unavailable", self.model.reason_code
         if self._encoder is None:
             if self._encoder_reason == const.REASON_ENCODER_CONTRACT_MISMATCH:
                 return "incompatible", self._encoder_reason
             return "unavailable", self._encoder_reason or const.REASON_STARTING
+        if not self.voiceprints_validated:
+            return "unavailable", const.REASON_STARTING
         return "available", None
 
     def _voiceprints_payload(self) -> list[dict[str, Any]]:
-        if not self._storage_available():
+        # Only re-validated state is reported: while the App is unavailable, Voiceprint
+        # existence is unknown (Contract A), never inferred from unvalidated files.
+        if self.availability()[0] != "available":
             return []
         active = self._encoder.identity.compatibility_id if self._encoder else None
         entries = []
@@ -399,7 +493,13 @@ class EvidenceRuntime:
                 "revision": pin.revision,
                 "sha256": pin.sha256,
             },
-            "storage": {"state": "available" if self._storage_available() else "unavailable"},
+            "storage": {
+                "state": (
+                    "available"
+                    if self._storage_available() and self._external_storage_available()
+                    else "unavailable"
+                )
+            },
             "optional_capabilities": [],
             "retention": {
                 "applied_retain_enrollment_recordings": (
@@ -419,5 +519,6 @@ class EvidenceRuntime:
                 "model": self.model.state is ModelState.VALID,
                 "encoder": self._encoder is not None,
                 "storage": self._storage_available(),
+                "external_storage": self._external_storage_available(),
             },
         }

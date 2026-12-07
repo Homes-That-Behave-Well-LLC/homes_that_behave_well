@@ -20,7 +20,7 @@ def test_config_yaml_follows_owner_decisions() -> None:
     config = load(APP_DIR / "config.yaml")
     assert config["slug"] == "htbw_voice_evidence"
     assert config["name"] == "BehavesWell Voice Evidence"
-    assert config["version"] == APP_VERSION == "0.1.1"
+    assert config["version"] == APP_VERSION == "0.1.2"
     assert set(config["arch"]) == {"amd64", "aarch64"}
     assert config["discovery"] == [DISCOVERY_SERVICE]
     assert config["stdin"] is True
@@ -28,6 +28,12 @@ def test_config_yaml_follows_owner_decisions() -> None:
     assert config["options"] == {"retain_enrollment_recordings": False}
     assert config["schema"] == {"retain_enrollment_recordings": "bool"}
     assert config["watchdog"] == f"tcp://[HOST]:[PORT:{DEFAULT_PORT}]"
+    # #212: the Voice Identity branch is reached through the documented `share` folder
+    # mapping (read-only by default, so writable explicitly); nothing else is mapped.
+    assert config["map"] == [{"type": "share", "read_only": False}]
+    # #209/#212: the public, re-downloadable model cache is excluded from App backups.
+    # The bearer secret's existing treatment is deliberately unchanged.
+    assert config["backup_exclude"] == ["models/*"]
     for forbidden in (
         "ports",
         "homeassistant_api",
@@ -38,8 +44,10 @@ def test_config_yaml_follows_owner_decisions() -> None:
         "privileged",
         "full_access",
         "docker_api",
-        "map",
         "ingress",
+        "backup",
+        "backup_pre",
+        "backup_post",
     ):
         assert forbidden not in config
 
