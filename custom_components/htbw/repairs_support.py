@@ -32,6 +32,7 @@ from .const import (
     ISSUE_EXTERNAL_STORAGE_PREFIX,
     ISSUE_ID_PREFIX,
     ISSUE_VOICE_EVIDENCE_PREFIX,
+    VOICE_EVIDENCE_INSTALL_URL,
     ExternalStorageOutcome,
     ParticipationState,
     VoiceEvidenceOutcome,
@@ -109,14 +110,21 @@ async def async_check_assignment_health(hass: HomeAssistant, entry: HTBWConfigEn
             ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
-# Outcomes that are standing, administrator-correctable conditions. NOT_CONFIGURED
-# is a legitimate optional state (no nagging, DL-148) and AVAILABLE is healthy;
-# UNREACHABLE is raised only after it persists (see VoiceEvidenceManager).
+# Outcomes that are standing, administrator-correctable conditions; each has its own
+# issue and wording (#162, #212 item 7). AVAILABLE is healthy. NOT_CONFIGURED (App not
+# installed/discovered) and EXTERNAL_STORAGE_UNAVAILABLE are raised only while household
+# Voice Identity is enabled (otherwise optional, no nagging, DL-148), and self-clearing
+# outcomes only after they persist (see VoiceEvidenceManager.async_project_issue).
 _VOICE_EVIDENCE_ISSUE_OUTCOMES = {
+    VoiceEvidenceOutcome.NOT_CONFIGURED,
     VoiceEvidenceOutcome.UNREACHABLE,
     VoiceEvidenceOutcome.AUTHENTICATION_FAILED,
     VoiceEvidenceOutcome.INCOMPATIBLE,
     VoiceEvidenceOutcome.APP_UNAVAILABLE,
+    VoiceEvidenceOutcome.NOT_READY,
+    VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    VoiceEvidenceOutcome.ENCODER_UNAVAILABLE,
+    VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE,
 }
 
 
@@ -149,6 +157,9 @@ def async_project_voice_evidence_issue(
         severity=ir.IssueSeverity.WARNING,
         translation_key=wanted,
         translation_placeholders={"reason_code": reason_code or "none"},
+        learn_more_url=(
+            VOICE_EVIDENCE_INSTALL_URL if outcome is VoiceEvidenceOutcome.NOT_CONFIGURED else None
+        ),
     )
 
 

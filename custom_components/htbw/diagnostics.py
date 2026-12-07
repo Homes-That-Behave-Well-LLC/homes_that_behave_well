@@ -26,7 +26,12 @@ from .external_storage import ExternalStorageManager
 from .foundation import reference_exists
 from .models import HTBWConfigEntry
 from .storage import load_assignments, room_subentries
-from .voice_evidence import VoiceEvidenceConnection, VoiceEvidenceManager
+from .voice_enrollment import household_enrollment_blocker
+from .voice_evidence import (
+    VoiceEvidenceConnection,
+    VoiceEvidenceManager,
+    voice_identity_enabled,
+)
 
 TO_REDACT = {"config_entry_id", "room_id", "reference_id", "subentry_id", "person_id"}
 
@@ -59,6 +64,13 @@ def _voice_evidence_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
     result["outcome"] = manager.outcome.value
     result["reason_code"] = manager.reason_code
     result["retention_synchronized"] = manager.retention_synchronized
+    # Household-wide Enroll Voice prerequisites only (#212). Per-Person consent and
+    # Voiceprint existence are not summarized; no path or biometric data is included.
+    blocker = household_enrollment_blocker(entry)
+    result["voice_identity"] = {
+        "enabled": voice_identity_enabled(entry),
+        "household_enrollment_blocker": blocker.value if blocker is not None else None,
+    }
     status = manager.status
     if status is not None:
         result["contract"] = {

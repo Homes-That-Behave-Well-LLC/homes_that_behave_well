@@ -26,7 +26,7 @@ from datetime import timedelta
 from typing import Any
 
 import aiohttp
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 
@@ -37,10 +37,13 @@ from .const import (
     CONF_PORT,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_VOICE_EVIDENCE,
+    CONF_VOICE_IDENTITY_ENABLED,
     RETENTION_RETAIN,
     VOICE_EVIDENCE_CONTRACT_MAJOR,
+    VOICE_EVIDENCE_REASON_OUTCOMES,
     VOICE_EVIDENCE_REFRESH_INTERVAL_SECONDS,
     VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS,
+    VOICE_EVIDENCE_TRANSIENT_OUTCOMES,
     VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD,
     VoiceEvidenceOutcome,
 )
@@ -235,8 +238,19 @@ async def async_fetch_status(
     if status.status == "incompatible":
         return VoiceEvidenceOutcome.INCOMPATIBLE, status, status.reason_code
     if status.status == "unavailable":
-        return VoiceEvidenceOutcome.APP_UNAVAILABLE, status, status.reason_code
+        outcome = VOICE_EVIDENCE_REASON_OUTCOMES.get(
+            status.reason_code or "", VoiceEvidenceOutcome.APP_UNAVAILABLE
+        )
+        return outcome, status, status.reason_code
     return VoiceEvidenceOutcome.AVAILABLE, status, None
+
+
+def voice_identity_enabled(entry: HTBWConfigEntry) -> bool:
+    """Return the household Voice Identity capability setting (#212; default disabled).
+
+    Capability enablement only: never Person consent (DL-56).
+    """
+    return entry.options.get(CONF_VOICE_IDENTITY_ENABLED) is True
 
 
 def configured_retention(entry: HTBWConfigEntry) -> bool | None:
@@ -311,23 +325,41 @@ class VoiceEvidenceManager:
     ) -> None:
         previous = self.outcome
         self.outcome, self.status, self.reason_code = outcome, status, reason
-        if outcome is VoiceEvidenceOutcome.UNREACHABLE:
+        # Counts consecutive observations of the same self-clearing outcome.
+        if outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES and outcome is previous:
             self.consecutive_unreachable += 1
+        elif outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES:
+            self.consecutive_unreachable = 1
         else:
             self.consecutive_unreachable = 0
-        projected: VoiceEvidenceOutcome | None = outcome
-        if (
-            outcome is VoiceEvidenceOutcome.UNREACHABLE
-            and self.consecutive_unreachable < VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD
-        ):
-            projected = None
-        async_project_voice_evidence_issue(self.hass, self.entry, projected, reason)
+        self.async_project_issue()
         if outcome is not previous:
             _LOGGER.info(
                 "BehavesWell Voice Evidence capability is %s%s",
                 outcome.value,
                 f" ({reason})" if reason else "",
             )
+
+    @callback
+    def async_project_issue(self) -> None:
+        """Project the current outcome through Repairs (at most one issue).
+
+        Without household Voice Identity, an App that is not installed, or that has
+        no Voice Identity storage to use, is the expected state: nothing to repair.
+        """
+        outcome, reason = self.outcome, self.reason_code
+        projected: VoiceEvidenceOutcome | None = outcome
+        if (
+            outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES
+            and self.consecutive_unreachable < VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD
+        ):
+            projected = None
+        if not voice_identity_enabled(self.entry) and outcome in (
+            VoiceEvidenceOutcome.NOT_CONFIGURED,
+            VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE,
+        ):
+            projected = None
+        async_project_voice_evidence_issue(self.hass, self.entry, projected, reason)
 
     async def _async_reconcile_retention(
         self, connection: VoiceEvidenceConnection, status: VoiceEvidenceStatus

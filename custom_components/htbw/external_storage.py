@@ -120,6 +120,16 @@ class CapabilityDeprovisionNotConfirmedError(RuntimeError):
     """
 
 
+class CapabilityNotEmptyError(RuntimeError):
+    """A capability branch still holds files, so it is not removed (#212).
+
+    Raised by :meth:`ExternalStorageManager.async_remove_empty_capability`, the removal
+    used where the Integration must never delete another component's artifacts: the
+    Voice Evidence App owns Voiceprints and recordings and deletes them itself through
+    Contract D (identity-contract.md: the Integration "does not delete App files").
+    """
+
+
 class ExternalStorageUnavailableError(RuntimeError):
     """Raised when a capability requests provisioning while storage is unavailable."""
 
@@ -348,6 +358,38 @@ def deprovision_capability_sync(root: Path, capability_id: str) -> None:
         _fsync_dir(resolved_root)
 
 
+def remove_empty_capability_sync(root: Path, capability_id: str) -> bool:
+    """Remove a capability branch only if it contains no files. Never deletes a file.
+
+    Walks bottom-up without following links. Any file, link, or other non-directory
+    entry anywhere in the branch raises :class:`CapabilityNotEmptyError` before anything
+    is removed. Returns whether a branch existed. Idempotent.
+    """
+    branch = root / capability_id
+    resolved_root = root.resolve()
+    resolved_branch = branch.resolve()
+    if resolved_branch.parent != resolved_root:
+        raise CapabilityOwnershipError(f"{branch} is not a direct child of {root}")
+    if not resolved_branch.exists():
+        return False
+    if resolved_branch.is_symlink() or not resolved_branch.is_dir():
+        raise CapabilityNotEmptyError(capability_id)
+
+    def _raise(err: OSError) -> None:
+        raise err  # an unreadable directory might hold files: never assume empty
+
+    directories: list[Path] = []
+    for current, dirnames, filenames in os.walk(resolved_branch, topdown=False, onerror=_raise):
+        here = Path(current)
+        if filenames or any((here / name).is_symlink() for name in dirnames):
+            raise CapabilityNotEmptyError(capability_id)
+        directories.append(here)
+    for directory in directories:  # bottom-up: children before parents
+        directory.rmdir()
+    _fsync_dir(resolved_root)
+    return True
+
+
 # --- Async manager -----------------------------------------------------------
 
 
@@ -366,6 +408,9 @@ class ExternalStorageManager:
     reason_code: str | None = None
     root: Path | None = None
     consecutive_unavailable: int = 0
+    # Capabilities the household has enabled: their branches are (re)created just in
+    # time whenever storage is healthy, e.g. after a new storage is connected (SS2.3).
+    enabled_capabilities: tuple[str, ...] = ()
 
     def is_available(self) -> bool:
         return self.outcome is ExternalStorageOutcome.AVAILABLE and self.root is not None
@@ -408,6 +453,16 @@ class ExternalStorageManager:
 
         self.root = root if outcome is ExternalStorageOutcome.AVAILABLE else None
         self._set(outcome, reason)
+        if self.root is not None:
+            for capability_id in self.enabled_capabilities:
+                try:
+                    await self.async_provision_capability(capability_id)
+                except (ExternalStorageUnavailableError, OSError) as err:
+                    _LOGGER.warning(
+                        "HTBW could not create the %s storage structure: %s",
+                        capability_id,
+                        type(err).__name__,
+                    )
         return self.outcome
 
     def _set(self, outcome: ExternalStorageOutcome, reason: str | None) -> None:
@@ -450,6 +505,15 @@ class ExternalStorageManager:
         )
         return ExternalStorageCapabilityHandle(capability_id, branch)
 
+    async def async_remove_empty_capability(self, capability_id: str) -> bool:
+        """Remove a capability branch only when it holds no files (see the sync helper)."""
+        _validate_capability_id(capability_id)
+        if self.root is None:
+            raise ExternalStorageUnavailableError(self.outcome, self.reason_code)
+        return await self.hass.async_add_executor_job(
+            remove_empty_capability_sync, self.root, capability_id
+        )
+
     async def async_deprovision_capability(self, capability_id: str, *, confirmed: bool) -> None:
         """Remove a capability's own branch in full. Idempotent.
 
@@ -478,7 +542,10 @@ class ExternalStorageManager:
 
 
 async def async_setup_external_storage(
-    hass: HomeAssistant, entry: HTBWConfigEntry
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    *,
+    enabled_capabilities: tuple[str, ...] = (),
 ) -> ExternalStorageManager:
     """Create the manager and schedule non-blocking, periodic reconciliation.
 
@@ -486,7 +553,7 @@ async def async_setup_external_storage(
     NOT_CONFIGURED, and no Repairs issue is ever raised for that state alone
     (DL-148: an optional capability's absence is never nagged about).
     """
-    manager = ExternalStorageManager(hass, entry)
+    manager = ExternalStorageManager(hass, entry, enabled_capabilities=enabled_capabilities)
     await manager.async_refresh()
 
     async def _refresh(_now: Any = None) -> None:

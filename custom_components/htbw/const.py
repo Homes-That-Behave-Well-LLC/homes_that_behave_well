@@ -32,6 +32,23 @@ CONF_RETAIN_ENROLLMENT_RECORDINGS = "retain_enrollment_recordings"
 RETENTION_RETAIN = "retain"
 RETENTION_DELETE = "delete"
 
+# Household Voice Identity capability enablement (#212; DL-151 SS2.3/SS2.4, placed by
+# DL-148 SS8 with the other household/Integration-scoped Voice Identity settings). It
+# provisions or removes capability storage only: it is never Person consent (DL-56),
+# authorizes nothing for any Person, and does not make enrollment available by itself.
+CONF_VOICE_IDENTITY_ENABLED = "voice_identity_enabled"
+# The Voice Identity branch beneath the HTBW root (DL-151 Decision 7). The App finds the
+# same branch name itself; no storage path crosses the boundary (identity-contract I5).
+VOICE_IDENTITY_CAPABILITY_ID = "voice_identity"
+# App-not-installed guidance (#212 item 6). During Development/Preview the App is installed
+# from this repository, added through the official My Home Assistant redirect. Kept in
+# one place so #210's eventual distribution topology can replace it.
+VOICE_EVIDENCE_INSTALL_URL = (
+    "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/"
+    "?repository_url=https%3A%2F%2Fgithub.com%2FHomes-That-Behave-Well-LLC"
+    "%2Fhomes_that_behave_well"
+)
+
 # Voice Evidence App connection, provisioned by Supervisor Discovery (#162 Choice A).
 CONF_VOICE_EVIDENCE = "voice_evidence"
 CONF_HOST = "host"
@@ -54,11 +71,43 @@ class VoiceEvidenceOutcome(StrEnum):
     """
 
     AVAILABLE = "available"
+    # Not discovered: the App is not installed, or has not provisioned HTBW yet.
     NOT_CONFIGURED = "not_configured"
     UNREACHABLE = "unreachable"
     AUTHENTICATION_FAILED = "authentication_failed"
     INCOMPATIBLE = "incompatible"
+    # Unavailable for a cause no narrower outcome names (e.g. its private storage).
     APP_UNAVAILABLE = "app_unavailable"
+    # Narrower "unavailable" causes, from the App's Contract A reason_code (#209, #212).
+    NOT_READY = "not_ready"
+    MODEL_UNAVAILABLE = "model_unavailable"
+    ENCODER_UNAVAILABLE = "encoder_unavailable"
+    EXTERNAL_STORAGE_UNAVAILABLE = "external_storage_unavailable"
+
+
+# The Voice Evidence App's Contract A reason codes -> DL-41 outcome.
+# An unknown reason stays APP_UNAVAILABLE: never guessed into a narrower cause.
+VOICE_EVIDENCE_REASON_OUTCOMES: dict[str, VoiceEvidenceOutcome] = {
+    "starting": VoiceEvidenceOutcome.NOT_READY,
+    "model_missing": VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    "model_downloading": VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    "model_download_failed": VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    "model_digest_mismatch": VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    "encoder_load_failed": VoiceEvidenceOutcome.ENCODER_UNAVAILABLE,
+    "external_storage_not_provisioned": VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE,
+    "external_storage_ambiguous": VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE,
+    "external_storage_unavailable": VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE,
+}
+
+# Outcomes that can clear on their own (a restart, a first model download): raised
+# through Repairs only after they persist, never on one observation (DL-41).
+VOICE_EVIDENCE_TRANSIENT_OUTCOMES = frozenset(
+    {
+        VoiceEvidenceOutcome.UNREACHABLE,
+        VoiceEvidenceOutcome.NOT_READY,
+        VoiceEvidenceOutcome.MODEL_UNAVAILABLE,
+    }
+)
 
 
 class InteractionFunction(StrEnum):

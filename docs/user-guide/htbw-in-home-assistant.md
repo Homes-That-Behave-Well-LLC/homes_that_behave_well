@@ -98,9 +98,9 @@ copies the value into the App; changes made on the App's own Configuration tab a
 
 ### External Storage (optional)
 
-HTBW capabilities that need to keep durable, non-biometric content of their own — none exist yet —
-use a single, optional **External Storage** connection rather than each asking you to connect storage
-separately.
+HTBW capabilities that need durable storage of their own use a single, optional **External Storage**
+connection, rather than each asking you to connect storage separately. Today that is Voice Identity
+(below).
 
 1. Connect your network storage through Home Assistant itself first, as a **Share-usage** storage
    connection (**Settings** > **System** > **Storage**, or your current Home Assistant version's
@@ -121,6 +121,27 @@ inside it, only once that capability actually needs it. **Media-usage** storage 
 folder behind Asset Intelligence's own Asset Documents) is a different Home Assistant storage
 relationship and is never an acceptable substitute — HTBW refuses a Media-usage path rather than
 silently mixing its content with Media.
+
+### Voice Identity (optional)
+
+Voice Identity lets household members enroll their voice. Turn it on with **Configure** on the household
+entry, using the **Voice Identity** switch.
+
+- **External Storage must be set up and healthy first.** Turning Voice Identity on creates HTBW's Voice
+  Identity folder inside its External Storage folder; nothing is created before that. If you are
+  changing the External Storage path, save that first, then turn on Voice Identity.
+- **Voiceprints are stored only in that folder**, by the BehavesWell Voice Evidence App, never in the
+  App's own storage and never by the Integration. The App finds the folder by itself.
+- **Turning it on does not enroll anyone.** Enrollment also needs the App to be installed and ready,
+  each person's own consent, and no existing Voiceprint for that person. If the App is missing,
+  **Settings** > **System** > **Repairs** offers a link to install it.
+- **Turning it off** asks you to confirm, then removes the Voice Identity folder. HTBW never deletes
+  Voiceprints or enrollment recordings itself; only the App does. HTBW therefore removes the folder
+  only when it holds none, and otherwise keeps Voice Identity on and tells you. Copies in your own
+  backups of that storage are removed only by your backup rotation.
+
+**Voice enrollment is not available yet.** The per-person consent record that enrollment requires
+is not built yet, so HTBW treats consent as not given and keeps Enroll Voice unavailable for everyone.
 
 ### Authorizing External Storage for HTBW
 
@@ -266,9 +287,12 @@ The App supports **amd64** and **aarch64** systems only.
 
 - HTBW creates no entities, actions, or automations yet; it is a configuration and governance
   foundation that later HTBW capabilities build on.
-- **External Storage is a foundation only.** No HTBW capability stores anything there yet; configuring
-  it today only proves the connection and lets HTBW create its own root folder.
-- The App cannot enroll anyone or identify voices yet (version 0.1.0).
+- **External Storage** is used only by Voice Identity today, which creates an empty folder there until
+  enrollment exists.
+- Nobody can enroll yet: the per-person consent record enrollment requires is not built, so consent
+  is treated as not given. The App cannot identify voices yet (version 0.1.2).
+- Turning off Voice Identity cannot yet ask the App to delete existing Voiceprints. HTBW then keeps
+  Voice Identity on rather than deleting them itself; with enrollment unavailable, none can exist.
 - The App is built on your device; prebuilt images are not published yet.
 - A stored assignment with a reference type the form cannot edit blocks that Room's reconfigure
   form with an explanation instead of silently dropping it.
@@ -287,7 +311,12 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **Voice evidence is unavailable: the App cannot be reached** | Raised only after three failed checks in a row. Check that the App is installed and running under **Settings** > **Apps**. |
 | **… the App rejected HTBW's credential** | Restart the App; it provisions HTBW again through discovery. |
 | **… the App version is incompatible** | Update the Integration and the App to versions that match. |
-| **… the App is not ready** | Open the App's **Log** tab. The reason (for example `model_downloading` or `model_digest_mismatch`) is explained on the App's **Documentation** tab. |
+| **Voice Identity needs the BehavesWell Voice Evidence App** | Shown only while Voice Identity is on. Use **Learn more** to add the App's repository, then install and start the App. |
+| **… the App is still starting** | Raised only if it persists. Restart the App and check its **Log** tab. |
+| **… the voice model is not ready** | Raised only if it persists. The App downloads its pinned model once and never uses one that fails verification; check the host's internet access and the App's **Log** tab. |
+| **… the voice encoder could not start** | Restart, update, or reinstall the App. |
+| **… the App cannot use Voice Identity storage** | Shown only while Voice Identity is on. Check External Storage in HTBW and under **Settings** > **System** > **Storage**, then restart the App. `external_storage_ambiguous` means more than one HTBW folder with Voice Identity storage exists in your shared storage. |
+| **… the App is not ready** | Open the App's **Log** tab. The reason is explained on the App's **Documentation** tab. |
 | **The Retain Enrollment Recordings setting has not reached the App** | Check that the App is installed and running. HTBW keeps retrying. |
 | **One more step: allow HTBW to use your selected storage** | Expected, not an error. Shows the exact path you selected and the one-time permission step; see [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw). Clears automatically after you restart with the permission added. |
 | **External Storage is unavailable: this path is Media-usage, not Share-usage** | Open **Configure** on the HTBW entry and set **External Storage path** to your Share-usage connection instead; Media storage is never an acceptable substitute. |
@@ -309,8 +338,10 @@ secrets, or unredacted household identifiers.
   SHA-256-verified model file and uploads nothing.
 - The App's API is reachable only on Home Assistant's internal network and requires a secret that the
   App generates and hands to HTBW through discovery.
-- The Integration stores no Voiceprints, embeddings, or recordings. The App stores them only in its
-  private data folder, which **Home Assistant backups include**. Treat backups accordingly.
+- The Integration stores no Voiceprints, embeddings, or recordings. The App stores them only in the
+  Voice Identity folder of your External Storage, never in its own data folder, so Home Assistant App
+  backups do not contain them; your own backups of that storage do. The App's backups also leave out
+  its re-downloadable model.
 
 ## Remove HTBW
 
@@ -326,5 +357,7 @@ secrets, or unredacted household identifiers.
 1. Under **Settings** > **Apps**, open **BehavesWell Voice Evidence** and select **Uninstall**.
 2. Optionally remove the repository under **Settings** > **Apps** > **Install app** > menu >
    **Repositories**.
-3. Home Assistant backups made while the App was installed still contain its private data, including
-   Voiceprints and any kept recordings. Delete those backups if you need that data gone.
+3. Uninstalling the App does not touch HTBW's Voice Identity folder in External Storage. Turn off
+   Voice Identity on the household entry first to remove it.
+4. Home Assistant backups made by App version 0.1.1 or earlier contain its private data. That
+   includes any test Voiceprints from that time. Delete those backups if you need that data gone.

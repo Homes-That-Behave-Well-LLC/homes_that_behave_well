@@ -22,6 +22,7 @@ from custom_components.htbw.const import (
     CONF_EXTERNAL_STORAGE_PATH,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
+    CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
     SUBENTRY_TYPE_ROOM,
@@ -190,6 +191,7 @@ async def test_household_settings_exist_only_on_the_parent(hass: HomeAssistant) 
     assert entry.options == {
         CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain",
         CONF_EXTERNAL_STORAGE_PATH: "",
+        CONF_VOICE_IDENTITY_ENABLED: False,
     }
     for room in _rooms(entry).values():
         assert set(room.data) == {CONF_ROOM_ID, CONF_ASSIGNMENTS}

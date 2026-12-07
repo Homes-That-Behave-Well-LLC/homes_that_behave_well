@@ -26,6 +26,7 @@ from custom_components.htbw.const import (
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
     CONF_VOICE_EVIDENCE,
+    CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
     SUBENTRY_TYPE_ROOM,
@@ -153,6 +154,7 @@ async def test_household_options_change_retention_only(
     assert [k.schema for k in result["data_schema"].schema] == [
         CONF_RETAIN_ENROLLMENT_RECORDINGS,
         CONF_EXTERNAL_STORAGE_PATH,
+        CONF_VOICE_IDENTITY_ENABLED,
     ]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
@@ -162,6 +164,7 @@ async def test_household_options_change_retention_only(
     assert setup_integration.options == {
         CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain",
         CONF_EXTERNAL_STORAGE_PATH: "",
+        CONF_VOICE_IDENTITY_ENABLED: False,
     }
     assert den(setup_integration).data == before
     assert CONF_RETAIN_ENROLLMENT_RECORDINGS not in den(setup_integration).data

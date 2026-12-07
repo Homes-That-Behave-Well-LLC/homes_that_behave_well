@@ -180,15 +180,20 @@ async def test_incompatible_app_is_distinct_and_rejected_whole(
     _rooms_still_work(hass)
 
 
-async def test_app_not_ready_is_app_unavailable(
+async def test_app_without_a_verified_model_is_model_unavailable(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
+    """#212 item 7: a model failure is its own outcome, not a generic "app unavailable".
+
+    It can clear on its own (retried download), so Repairs waits for it to persist
+    (covered in test_voice_identity.py).
+    """
     aioclient_mock.get(URL, json=_status(status="unavailable", reason_code="model_digest_mismatch"))
     manager = await _setup(hass, _provisioned())
-    assert manager.outcome is VoiceEvidenceOutcome.APP_UNAVAILABLE
+    assert manager.outcome is VoiceEvidenceOutcome.MODEL_UNAVAILABLE
     assert manager.reason_code == "model_digest_mismatch"
     assert manager.voiceprint_exists("person.tom") is None
-    assert _voice_issues(hass) == ["voice_evidence_app_unavailable"]
+    assert _voice_issues(hass) == []
 
 
 async def test_available_app_synchronizes_existence_without_storing_biometrics(

@@ -39,13 +39,14 @@ from .const import (
     HOUSEHOLD_UNIQUE_ID,
     ISSUE_MIGRATION_CONFLICT,
     SUBENTRY_TYPE_ROOM,
+    VOICE_IDENTITY_CAPABILITY_ID,
     ReferenceType,
 )
 from .external_storage import async_setup_external_storage
 from .models import HTBWConfigEntry, HTBWRuntimeData, RoomInteractionFunctionAssignment
 from .repairs_support import async_check_assignment_health
 from .storage import legacy_room_payload, load_assignments, room_subentries
-from .voice_evidence import async_setup_voice_evidence
+from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -183,7 +184,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     )
     entry.runtime_data = runtime_data
     runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
-    runtime_data.external_storage = await async_setup_external_storage(hass, entry)
+    runtime_data.external_storage = await async_setup_external_storage(
+        hass,
+        entry,
+        enabled_capabilities=(VOICE_IDENTITY_CAPABILITY_ID,)
+        if voice_identity_enabled(entry)
+        else (),
+    )
 
     await async_check_assignment_health(hass, entry)
 

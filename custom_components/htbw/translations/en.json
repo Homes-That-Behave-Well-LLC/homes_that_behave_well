@@ -31,19 +31,34 @@
     "step": {
       "init": {
         "title": "Household settings",
-        "description": "Retain Enrollment Recordings controls only the ten source recordings captured during Voice Identity enrollment. Changing from Retain to Delete removes recordings already kept; every working Voiceprint is kept and no one needs to enroll again.\n\nExternal Storage Path is optional. Set it only after you have connected a Share-usage external storage location to Home Assistant under Settings > System > Storage (or its current equivalent). HTBW manages its own folder beneath that path; it never asks for NAS credentials, and nothing is created there until a capability that needs it is enabled. Your selection is always saved -- if Home Assistant needs one more security step before HTBW can use it, you'll see clear instructions under Settings > System > Repairs.",
+        "description": "Retain Enrollment Recordings controls only the ten source recordings captured during Voice Identity enrollment. Changing from Retain to Delete removes recordings already kept; every working Voiceprint is kept and no one needs to enroll again.\n\nExternal Storage Path is optional. Set it only after you have connected a Share-usage external storage location to Home Assistant under Settings > System > Storage (or its current equivalent). HTBW manages its own folder beneath that path; it never asks for NAS credentials, and nothing is created there until a capability that needs it is enabled. Your selection is always saved -- if Home Assistant needs one more security step before HTBW can use it, you'll see clear instructions under Settings > System > Repairs.\n\nVoice Identity lets household members enroll their voice. Turning it on creates HTBW's Voice Identity folder in External Storage, so External Storage must be set up and healthy first. It does not enroll anyone: each person still needs to give consent and enroll, and enrollment also needs the BehavesWell Voice Evidence App. Voiceprints are stored only in that folder.",
         "data": {
           "retain_enrollment_recordings": "Retain Enrollment Recordings",
-          "external_storage_path": "External Storage Path"
+          "external_storage_path": "External Storage Path",
+          "voice_identity_enabled": "Voice Identity"
         },
         "data_description": {
           "retain_enrollment_recordings": "Retain keeps the enrollment recordings for a possible future automatic rebuild. Delete removes them; working Voiceprints are never deleted.",
-          "external_storage_path": "Pick your Home Assistant-managed Share-usage external storage from the list, or type a path, for example /share/htbw-storage. Leave blank if you have not connected external storage yet. Your choice is kept even if Home Assistant needs one more one-time security step before HTBW can use it."
+          "external_storage_path": "Pick your Home Assistant-managed Share-usage external storage from the list, or type a path, for example /share/htbw-storage. Leave blank if you have not connected external storage yet. Your choice is kept even if Home Assistant needs one more one-time security step before HTBW can use it.",
+          "voice_identity_enabled": "Turn on to let household members enroll their voice. Requires healthy External Storage."
+        }
+      },
+      "voice_identity_disable": {
+        "title": "Turn off Voice Identity",
+        "description": "Turning off Voice Identity removes HTBW's Voice Identity folder from External Storage. Household members will need to enroll again if you turn it back on later.\n\nHTBW never deletes Voiceprints or enrollment recordings itself: only the BehavesWell Voice Evidence App deletes them. HTBW removes the folder only when it holds none. If any exist, Voice Identity stays on and HTBW tells you.\n\nCopies already in your own backups of that storage are not removed by this; your backup rotation removes them.",
+        "data": {
+          "confirm": "I understand. Turn off Voice Identity"
         }
       }
     },
     "error": {
-      "media_path_not_supported": "This path is a Home Assistant Media-usage folder. HTBW uses Share-usage external storage only, never Media, so your existing Media content stays separate. Use the path to your Share-usage connection instead (Settings > System > Storage)."
+      "media_path_not_supported": "This path is a Home Assistant Media-usage folder. HTBW uses Share-usage external storage only, never Media, so your existing Media content stays separate. Use the path to your Share-usage connection instead (Settings > System > Storage).",
+      "voice_identity_requires_storage": "Voice Identity needs healthy External Storage. Set the External Storage Path, save, make sure HTBW reports no External Storage problem under Settings > System > Repairs, then turn on Voice Identity.",
+      "voice_identity_storage_changed": "Save the new External Storage Path first, then turn on Voice Identity, so HTBW can check the new storage before it creates the Voice Identity folder.",
+      "voice_identity_storage_failed": "HTBW could not create its Voice Identity folder in External Storage. Check that the storage is connected and writable, then try again.",
+      "voice_identity_disable_not_confirmed": "Confirm to turn off Voice Identity, or close this dialog to keep it on.",
+      "voice_identity_evidence_present": "Voice Identity stays on: Voiceprints or enrollment recordings still exist. Only the BehavesWell Voice Evidence App can delete them, and HTBW cannot ask it to yet. Nothing was deleted.",
+      "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted."
     }
   },
   "config_subentries": {
@@ -176,6 +191,26 @@
     "external_storage_invalid_root": {
       "title": "External Storage's HTBW folder could not be verified",
       "description": "HTBW's own folder on the configured External Storage path exists but could not be verified ({reason_code}). This can happen after restoring an old backup onto newer storage. Capabilities that need External Storage stay unavailable until this is resolved; nothing else is affected."
+    },
+    "voice_evidence_not_configured": {
+      "title": "Voice Identity needs the BehavesWell Voice Evidence App",
+      "description": "Voice Identity is enabled, but HTBW cannot find the BehavesWell Voice Evidence App. Voice enrollment requires it: install BehavesWell Voice Evidence to continue. Use Learn more to add its repository, then install and start the App under Settings > Apps. Home Assistant then offers it to HTBW under Settings > Devices & services. Nothing else is affected."
+    },
+    "voice_evidence_not_ready": {
+      "title": "Voice evidence is unavailable: the App is still starting",
+      "description": "The BehavesWell Voice Evidence App has not finished starting ({reason_code}). If this does not clear, restart the App under Settings > Apps and check its log. Voice enrollment stays unavailable until then; nothing else is affected."
+    },
+    "voice_evidence_model_unavailable": {
+      "title": "Voice evidence is unavailable: the voice model is not ready",
+      "description": "The BehavesWell Voice Evidence App has no verified voice model ({reason_code}). It downloads its pinned model once on first start and retries if the download fails; it never uses a model that fails verification. Check that the Home Assistant host can reach the internet, then check the App's log under Settings > Apps. Voice enrollment stays unavailable until then; nothing else is affected."
+    },
+    "voice_evidence_encoder_unavailable": {
+      "title": "Voice evidence is unavailable: the voice encoder could not start",
+      "description": "The BehavesWell Voice Evidence App verified its voice model but could not start its encoder ({reason_code}). Restart the App under Settings > Apps; if this continues, reinstall or update the App. Voice enrollment stays unavailable until then; nothing else is affected."
+    },
+    "voice_evidence_external_storage_unavailable": {
+      "title": "Voice evidence is unavailable: the App cannot use Voice Identity storage",
+      "description": "The BehavesWell Voice Evidence App cannot use the Voice Identity folder in your HTBW External Storage ({reason_code}). Voiceprints are stored only there, never in the App itself. Check that External Storage is healthy in HTBW (Settings > Devices & services > HTBW > Configure) and connected under Settings > System > Storage, then restart the App. If the reason is external_storage_ambiguous, more than one HTBW folder with Voice Identity storage exists under your shared storage, and the App uses none of them. Voice enrollment stays unavailable until then; nothing else is affected."
     }
   }
 }

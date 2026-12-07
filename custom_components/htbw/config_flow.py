@@ -50,19 +50,31 @@ from .const import (
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
     CONF_VOICE_EVIDENCE,
+    CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
     HOUSEHOLD_TITLE,
     HOUSEHOLD_UNIQUE_ID,
     RETENTION_DELETE,
     RETENTION_RETAIN,
     SUBENTRY_TYPE_ROOM,
+    VOICE_IDENTITY_CAPABILITY_ID,
+    ExternalStorageOutcome,
     InteractionFunction,
     ParticipationState,
     ReferenceType,
+    VoiceEvidenceOutcome,
 )
-from .external_storage import discover_share_candidates_sync, is_media_path_sync
+from .external_storage import (
+    CapabilityNotEmptyError,
+    ExternalStorageUnavailableError,
+    discover_share_candidates_sync,
+    is_media_path_sync,
+)
 from .models import RoomInteractionFunctionAssignment
 from .storage import load_assignments, room_subentries, room_subentry_data
+from .voice_evidence import voice_identity_enabled
+
+CONF_CONFIRM = "confirm"
 
 CONF_VOICE_INPUT = InteractionFunction.VOICE_INPUT.value
 CONF_SPOKEN_RESPONSE_OUTPUT = InteractionFunction.SPOKEN_RESPONSE_OUTPUT.value
@@ -228,6 +240,7 @@ def _options_schema(
     retention_default: str | None,
     external_storage_path_default: str | None,
     share_candidates: Sequence[str],
+    voice_identity_default: bool = False,
 ) -> probatio.Schema:
     """Household options: DL-145 retention plus the optional #211 External Storage path.
 
@@ -269,6 +282,9 @@ def _options_schema(
                 )
             ),
             storage_key: storage_selector,
+            probatio.Optional(
+                CONF_VOICE_IDENTITY_ENABLED, default=voice_identity_default
+            ): selector.BooleanSelector(),
         }
     )
 
@@ -380,6 +396,8 @@ class HTBWConfigFlow(ConfigFlow, domain=DOMAIN):
 class HTBWOptionsFlow(OptionsFlow):
     """Household/Integration-scoped options only. Room settings never appear here."""
 
+    _pending_options: dict[str, Any]
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change "Retain Enrollment Recordings" (DL-145) and External Storage (#211, DL-151).
 
@@ -410,17 +428,23 @@ class HTBWOptionsFlow(OptionsFlow):
                 )
                 if is_media:
                     errors[CONF_EXTERNAL_STORAGE_PATH] = "media_path_not_supported"
+            enable = user_input.get(CONF_VOICE_IDENTITY_ENABLED) is True
+            was_enabled = voice_identity_enabled(self.config_entry)
+            options = {
+                **self.config_entry.options,
+                CONF_RETAIN_ENROLLMENT_RECORDINGS: user_input[CONF_RETAIN_ENROLLMENT_RECORDINGS],
+                CONF_EXTERNAL_STORAGE_PATH: path,
+                CONF_VOICE_IDENTITY_ENABLED: enable,
+            }
+            if not errors and enable and not was_enabled:
+                error = await self._async_provision_voice_identity(path != (current_path or ""))
+                if error is not None:
+                    errors[CONF_VOICE_IDENTITY_ENABLED] = error
+            if not errors and was_enabled and not enable:
+                self._pending_options = options
+                return await self.async_step_voice_identity_disable()
             if not errors:
-                return self.async_create_entry(
-                    title="",
-                    data={
-                        **self.config_entry.options,
-                        CONF_RETAIN_ENROLLMENT_RECORDINGS: user_input[
-                            CONF_RETAIN_ENROLLMENT_RECORDINGS
-                        ],
-                        CONF_EXTERNAL_STORAGE_PATH: path,
-                    },
-                )
+                return self.async_create_entry(title="", data=options)
         share_candidates = await self.hass.async_add_executor_job(discover_share_candidates_sync)
         return self.async_show_form(
             step_id="init",
@@ -428,9 +452,77 @@ class HTBWOptionsFlow(OptionsFlow):
                 self.config_entry.options.get(CONF_RETAIN_ENROLLMENT_RECORDINGS),
                 current_path,
                 share_candidates,
+                voice_identity_enabled(self.config_entry),
             ),
             errors=errors,
         )
+
+    async def _async_provision_voice_identity(self, storage_changed: bool) -> str | None:
+        """Enable: create the Voice Identity branch just in time (DL-151 SS2.3, #209).
+
+        Requires healthy External Storage now; never pre-creates anything otherwise.
+        Readiness of the App, consent, and enrollment are evaluated separately.
+        """
+        if storage_changed:
+            return "voice_identity_storage_changed"
+        manager = getattr(self.config_entry.runtime_data, "external_storage", None)
+        if manager is None or not manager.is_available():
+            return "voice_identity_requires_storage"
+        try:
+            await manager.async_provision_capability(VOICE_IDENTITY_CAPABILITY_ID)
+        except ExternalStorageUnavailableError, OSError:
+            return "voice_identity_storage_failed"
+        return None
+
+    async def async_step_voice_identity_disable(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Disable: disclose, require explicit confirmation, then remove (DL-151 SS2.4).
+
+        The Integration never deletes biometric evidence: Voiceprints and recordings
+        are deleted only by the Voice Evidence App through Contract D (#209). This
+        step therefore removes the Voice Identity storage structure only when it
+        holds no files at all, and otherwise refuses with an explanation.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get(CONF_CONFIRM) is not True:
+                errors["base"] = "voice_identity_disable_not_confirmed"
+            else:
+                error = await self._async_remove_voice_identity_storage()
+                if error is None:
+                    return self.async_create_entry(title="", data=self._pending_options)
+                errors["base"] = error
+        return self.async_show_form(
+            step_id="voice_identity_disable",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_CONFIRM, default=False): selector.BooleanSelector()}
+            ),
+            errors=errors,
+        )
+
+    async def _async_remove_voice_identity_storage(self) -> str | None:
+        runtime = self.config_entry.runtime_data
+        evidence = getattr(runtime, "voice_evidence", None)
+        if (
+            evidence is not None
+            and evidence.outcome is VoiceEvidenceOutcome.AVAILABLE
+            and evidence.status is not None
+            and evidence.status.voiceprints
+        ):
+            return "voice_identity_evidence_present"
+        manager = getattr(runtime, "external_storage", None)
+        if manager is None or manager.outcome is ExternalStorageOutcome.NOT_CONFIGURED:
+            return None  # no storage, so no Voice Identity structure exists
+        if not manager.is_available():
+            return "voice_identity_storage_unavailable"
+        try:
+            await manager.async_remove_empty_capability(VOICE_IDENTITY_CAPABILITY_ID)
+        except CapabilityNotEmptyError:
+            return "voice_identity_evidence_present"
+        except ExternalStorageUnavailableError, OSError:
+            return "voice_identity_storage_unavailable"
+        return None
 
 
 class RoomSubentryFlow(ConfigSubentryFlow):
