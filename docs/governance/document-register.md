@@ -1185,6 +1185,12 @@ classified). It is a pointer to `../../AGENTS.md` for GitHub Copilot surfaces th
 repository-wide instructions (GitHub.com Chat, Visual Studio and JetBrains Chat, VS Code code review),
 and creates no authority. `../../README.md` lists it with the other agent instruction files.
 
+**Updated 2026-12-07 (continued; Owner direction)**: `../../AGENTS.md` is revised in place with an
+*Agent continuity* section: GitHub issue checkpoint comments (intake, progress, handoff, recovered) in
+one shared format, the authorization boundary, verification of inherited work, and recovery without a
+handoff, so that GitHub Copilot and Claude Code can continue each other's issues. It remains
+**Operational** and creates no authority. No new document and no classification or count changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

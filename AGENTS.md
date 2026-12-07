@@ -63,3 +63,55 @@ Begin every agent-authored GitHub comment with **`Engineering Agent: Claude Code
 **`Engineering Agent: GitHub Copilot`**, as appropriate. An agent may recommend **PASS**,
 **REMEDIATION**, or **BLOCKED**. An agent never writes as the Owner and never records an Owner Decision;
 formal Owner acceptance is separate.
+
+## Agent continuity (Owner direction, 2026-12-07)
+
+GitHub Copilot and Claude Code are interchangeable: the Owner may switch agents at any point in an
+issue, and the incoming agent continues the work rather than restarting it. Neither agent has authority
+over the other. Work only in the authoritative working copy, `C:\HomesPlatformRepos\homes_that_behave_well`;
+never continue an issue in another checkout.
+
+**Authorization boundary.** Repository state establishes what code exists. GitHub issues and recorded
+Owner decisions establish what work is authorized. Never infer authorization from the presence of code
+or from a previous agent's actions, and never invent or reconstruct Owner approval. If inherited changes
+exceed the recorded scope, or the scope cannot be established, stop and ask the Owner.
+
+**Checkpoints** are GitHub comments on the issue, in the format below. Agent-private memory and chat
+history are never the record.
+
+- `intake` — after the Owner approves the plan; quote the Owner's authorization verbatim with its source.
+- `progress` — after each push (this is the issue's engineering evidence).
+- `handoff` — when the Owner asks for a switch, or an agent expects to reach its limit.
+- `recovered` — posted by an incoming agent that had no handoff (see below).
+
+**Uncommitted work stays in the working tree.** Do not commit unverified work to hand it off. Never
+discard, revert, stash, reset, or overwrite another agent's changes without Owner direction.
+
+**Continuing an issue.** Read the latest checkpoint and the `intake` authorization. Verify them against
+`git status`, `git diff`, `git log`, `origin/main`, and the GitHub Actions results for pushed commits;
+repository state prevails, and differences are reported. Re-check the working tree immediately before
+the first edit; if it changed, the other agent may still be active, so stop and ask. Resume from "Next
+action" without repeating verified work. The verification gates still run before every commit.
+
+**Recovery without a handoff.** Inspect the issue and its comments, the recorded Owner authorization,
+`git status`, `git diff` (including untracked files), `git log` since the last checkpoint, `origin/main`,
+and the GitHub Actions results. Reconstruct the latest defensible state in the checkpoint format, marking
+each field VERIFIED, UNVERIFIED, or UNKNOWN. Inherited changes are neither discarded nor assumed correct:
+review them against the recorded scope and rerun the gates. Post the result as `recovered`.
+
+A commit that continues another agent's work names both agents in its trailer.
+
+```markdown
+Engineering Agent: <Claude Code | GitHub Copilot> — Checkpoint (<intake | progress | handoff | recovered>)
+
+**Issue:** #<n> <title> · **Repository:** homes_that_behave_well · **Branch:** main
+**Authorization:** "<Owner scope, verbatim>" (<source and date, or link>) · **Not authorized:** <...>
+**Governing requirements:** <ADRs, contracts, models, DL / OD entries read>
+**State:** HEAD `<sha>` · origin/main `<sha>` · pushed: <yes/no> · CI: <result for pushed sha>
+**Completed:** <bullets, each with its commit sha>
+**Uncommitted work:** <`git status --short` lines, or "none"> — <purpose>
+**Tests:** <gate> on <sha | working tree> → <result>; not run: <...>
+**Remaining:** <bullets>
+**Blockers / open questions:** <... or "none">
+**Next action:** <one concrete step>
+```
