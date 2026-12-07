@@ -436,6 +436,11 @@ class HTBWOptionsFlow(OptionsFlow):
                 CONF_EXTERNAL_STORAGE_PATH: path,
                 CONF_VOICE_IDENTITY_ENABLED: enable,
             }
+            if not errors and was_enabled and path != (current_path or "").strip():
+                # No silent relocation (connected-storage.md; DL-151 SS2.4; #212): while
+                # Voice Identity is on, its storage location cannot change or be removed.
+                # Disable it first (the App deletes its evidence), then change storage.
+                errors[CONF_EXTERNAL_STORAGE_PATH] = "voice_identity_storage_locked"
             if not errors and enable and not was_enabled:
                 error = await self._async_provision_voice_identity(path != (current_path or ""))
                 if error is not None:

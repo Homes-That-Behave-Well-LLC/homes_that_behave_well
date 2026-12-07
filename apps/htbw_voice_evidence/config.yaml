@@ -1,5 +1,5 @@
 name: "BehavesWell Voice Evidence"
-version: "0.1.4"
+version: "0.1.5"
 slug: "htbw_voice_evidence"
 description: "Local voice-evidence runtime for BehavesWell: governed Voiceprint comparison evidence for BehavesWell Core Identity."
 url: "https://github.com/Homes-That-Behave-Well-LLC/homes_that_behave_well/tree/main/apps/htbw_voice_evidence"
@@ -30,3 +30,6 @@ options:
   retain_enrollment_recordings: false
 schema:
   retain_enrollment_recordings: bool
+  # Managed by HTBW: the opaque identifier of the household-selected HTBW storage root
+  # (Contract A amendment, #212). Never a path; never a credential.
+  voice_identity_root_id: "match(^[0-9a-f]{32}$)?"

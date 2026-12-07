@@ -48,8 +48,14 @@ household's HTBW Connected Storage. That is the external storage you connect onc
 Assistant (**Settings** > **System** > **Storage**, with the **Share** usage) and select in HTBW.
 They are never stored in the App's own private storage.
 
-- HTBW creates the Voice Identity folder when you enable Voice Identity, and the App finds it
-  by itself. Until then the App shows `external_storage_not_provisioned` and stores nothing.
+- HTBW creates the Voice Identity folder when you enable Voice Identity. HTBW also tells the App
+  which storage you selected, using an identifier rather than a folder path. The App uses only the
+  Voice Identity folder on that storage. Other HTBW folders on other storage, such as one from an
+  earlier selection, are ignored and left untouched. Until then the App shows
+  `external_storage_not_provisioned` and stores nothing.
+- If the same storage is reachable under two names, the App first checks that they really are the
+  same storage. If two different storage locations carry the same identifier, it uses neither
+  (`external_storage_ambiguous`).
 - The App needs Home Assistant's **share** folder, which it maps with write access. It maps
   nothing else.
 - If the storage is disconnected, the App becomes unavailable. It never falls back to its
@@ -61,9 +67,14 @@ They are never stored in the App's own private storage.
 
 ## Settings are managed by HTBW
 
-The App has one option, **Retain enrollment recordings**. It is **managed by HTBW**: set it
-in the HTBW Household configuration. HTBW copies the value into the App, and any change
-made directly on the App's Configuration tab is overwritten.
+The App has two options, both **managed by HTBW**: set them in the HTBW Household configuration.
+HTBW copies them into the App, and any change made directly on the App's Configuration tab is
+overwritten.
+
+**Voice Identity storage** identifies the External Storage selected in HTBW. It is an identifier,
+not a folder path, and it is not a password. It is empty while Voice Identity is off.
+
+**Retain enrollment recordings**:
 
 - **No** (default): after a Voiceprint is created, the ten enrollment recordings are
   deleted. The Voiceprint is kept.
@@ -156,9 +167,9 @@ When HTBW shows the App as unavailable, the reason is one of:
 | `encoder_load_failed` | The verified model could not be loaded. |
 | `encoder_contract_mismatch` | The model does not fit the governed feature contract (reported as incompatible). |
 | `storage_unavailable` | The App's private storage cannot be used. |
-| `external_storage_not_provisioned` | No Voice Identity folder exists yet: enable Voice Identity in HTBW with healthy Connected Storage. |
-| `external_storage_ambiguous` | More than one Voice Identity folder was found under the share folder; the App uses none of them. |
-| `external_storage_unavailable` | The Voice Identity folder exists but cannot be used (disconnected or not writable). |
+| `external_storage_not_provisioned` | Voice Identity is not set up: it is off in HTBW, or its folder does not exist yet on the selected storage. |
+| `external_storage_ambiguous` | Two different storage locations both claim to be the selected storage (for example, a copied HTBW folder); the App uses neither. |
+| `external_storage_unavailable` | The selected storage cannot be found or used (disconnected, not writable, or not mounted). The App never uses other storage instead. |
 | `starting` | The App is still starting. |
 
 A deletion that fails reports one of: `storage_unavailable`, `external_storage_*` (the Voice

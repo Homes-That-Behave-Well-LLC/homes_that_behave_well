@@ -45,6 +45,7 @@ from .const import (
     VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS,
     VOICE_EVIDENCE_TRANSIENT_OUTCOMES,
     VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD,
+    ExternalStorageOutcome,
     VoiceEvidenceOutcome,
 )
 from .models import HTBWConfigEntry
@@ -57,6 +58,8 @@ from .repairs_support import (
 _LOGGER = logging.getLogger(__name__)
 
 APP_OPTION_RETAIN = "retain_enrollment_recordings"
+# The opaque identifier of the household-selected storage root (Contract A amendment, #212).
+APP_OPTION_STORAGE_ROOT = "voice_identity_root_id"
 _STATUS_VALUES = {"available", "unavailable", "incompatible"}
 _VOICEPRINT_STATES = {"current", "incompatible"}
 
@@ -121,6 +124,9 @@ class VoiceEvidenceStatus:
     optional_capabilities: tuple[str, ...]
     applied_retain_enrollment_recordings: bool | None
     voiceprints: tuple[VoiceprintState, ...]
+    # The storage root identifier the App applies; supported only by Apps reporting it.
+    storage_selection_supported: bool = False
+    applied_storage_root_id: str | None = None
 
 
 class MalformedStatusError(ValueError):
@@ -154,6 +160,12 @@ def parse_status(payload: Any) -> VoiceEvidenceStatus:
     )
     if applied is not None and not isinstance(applied, bool):
         raise MalformedStatusError("applied retention is not a boolean")
+
+    selection = payload.get("storage_selection")
+    selection_supported = isinstance(selection, dict)
+    applied_root = selection.get("root_id") if isinstance(selection, dict) else None
+    if applied_root is not None and not isinstance(applied_root, str):
+        raise MalformedStatusError("storage_selection root_id is not a string")
 
     model = payload.get("model_artifact")
     model_state = model.get("state") if isinstance(model, dict) else None
@@ -195,6 +207,8 @@ def parse_status(payload: Any) -> VoiceEvidenceStatus:
         optional_capabilities=tuple(capabilities),
         applied_retain_enrollment_recordings=applied,
         voiceprints=tuple(voiceprints),
+        storage_selection_supported=selection_supported,
+        applied_storage_root_id=applied_root,
     )
 
 
@@ -328,14 +342,16 @@ def configured_retention(entry: HTBWConfigEntry) -> bool | None:
     return value == RETENTION_RETAIN
 
 
-async def async_mirror_retention_to_app(
-    hass: HomeAssistant, connection: VoiceEvidenceConnection, retain: bool
+async def async_mirror_app_options(
+    hass: HomeAssistant, connection: VoiceEvidenceConnection, changes: dict[str, Any]
 ) -> bool:
-    """Mirror the household setting into the App's own options (official hassio helper).
+    """Mirror household settings into the App's own options (official hassio helper).
 
-    This is configuration synchronization only: it writes the App's single
-    operational option and nothing else. It never names a recording, person, or
-    Voiceprint, and it is never part of Contracts A-D.
+    Configuration synchronization only, never part of Contracts A-D: the household
+    retention choice and the opaque identifier of the household-selected storage root
+    (never a path, I5). Setting options replaces them all, so the App's current options
+    are read and only ``changes`` are merged in (as Core's Z-Wave JS integration does).
+    An empty root identifier removes the option (no selected root).
     """
     if connection.app_slug is None or "hassio" not in hass.config.components:
         return False
@@ -344,10 +360,21 @@ async def async_mirror_retention_to_app(
     manager = AddonManager(hass, _LOGGER, "BehavesWell Voice Evidence", connection.app_slug)
     try:
         async with asyncio.timeout(VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS):
-            await manager.async_set_addon_options({APP_OPTION_RETAIN: retain})
+            info = await manager.async_get_addon_info()
+            options = {**info.options, **changes}
+            if options.get(APP_OPTION_STORAGE_ROOT) == "":
+                options.pop(APP_OPTION_STORAGE_ROOT)
+            await manager.async_set_addon_options(options)
     except AddonError, TimeoutError:
         return False
     return True
+
+
+async def async_mirror_retention_to_app(
+    hass: HomeAssistant, connection: VoiceEvidenceConnection, retain: bool
+) -> bool:
+    """Mirror the household retention choice (kept for the existing call sites)."""
+    return await async_mirror_app_options(hass, connection, {APP_OPTION_RETAIN: retain})
 
 
 @dataclass
@@ -435,6 +462,7 @@ class VoiceEvidenceManager:
             self._set(outcome, status, reason)
             if outcome is not VoiceEvidenceOutcome.UNREACHABLE and status is not None:
                 await self._async_reconcile_retention(connection, status)
+                await self._async_reconcile_storage_root(connection, status)
             return self.outcome
 
     def _set(
@@ -480,6 +508,45 @@ class VoiceEvidenceManager:
         ):
             projected = None
         async_project_voice_evidence_issue(self.hass, self.entry, projected, reason)
+
+    async def async_reconcile_storage_selection(self) -> None:
+        """Mirror the selected root now (after a storage check), from the last report."""
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None or self.status is None:
+            return
+        async with self._lock:
+            await self._async_reconcile_storage_root(connection, self.status)
+
+    def desired_storage_root_id(self) -> str | None:
+        """The root identifier the App should apply: ``""`` for none, None if unknown.
+
+        While Voice Identity is on, it is the household-selected root's identifier,
+        known only while that root is healthy; unknown means the App's option is left
+        as it is (never cleared merely because storage is temporarily unavailable).
+        """
+        if not voice_identity_enabled(self.entry):
+            return ""
+        storage = getattr(getattr(self.entry, "runtime_data", None), "external_storage", None)
+        if storage is None:
+            return None
+        if storage.outcome is ExternalStorageOutcome.NOT_CONFIGURED:
+            return ""
+        root_id: str | None = storage.root_id
+        return root_id
+
+    async def _async_reconcile_storage_root(
+        self, connection: VoiceEvidenceConnection, status: VoiceEvidenceStatus
+    ) -> None:
+        """Mirror the selected root's identifier when the App applies another one."""
+        if not status.storage_selection_supported:
+            return  # an App version without root selection: send it nothing new
+        desired = self.desired_storage_root_id()
+        if desired is None or (status.applied_storage_root_id or "") == desired:
+            return
+        if not await async_mirror_app_options(
+            self.hass, connection, {APP_OPTION_STORAGE_ROOT: desired}
+        ):
+            _LOGGER.warning("Could not mirror the Voice Identity storage selection to the App")
 
     async def _async_reconcile_retention(
         self, connection: VoiceEvidenceConnection, status: VoiceEvidenceStatus

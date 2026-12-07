@@ -174,6 +174,10 @@ ISSUE_MIGRATION_CONFLICT = "room_migration_conflict_{room_id}"
 CONF_EXTERNAL_STORAGE_PATH = "external_storage_path"
 EXTERNAL_STORAGE_ROOT_NAME = "HTBW"
 EXTERNAL_STORAGE_ROOT_MARKER = ".htbw-root.json"
+# The opaque storage root identifier in the marker (Contract A amendment, #212): unique to
+# the root, generated once when the root is established (or first migrated), never a path
+# and never a credential. 32 lowercase hexadecimal characters.
+EXTERNAL_STORAGE_ROOT_ID_KEY = "root_id"
 EXTERNAL_STORAGE_ROOT_MARKER_VERSION = 1
 EXTERNAL_STORAGE_HEALTH_PROBE_PREFIX = ".htbw-health-"
 EXTERNAL_STORAGE_REFRESH_INTERVAL_SECONDS = 300

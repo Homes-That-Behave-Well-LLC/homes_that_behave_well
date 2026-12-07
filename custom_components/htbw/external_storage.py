@@ -78,6 +78,7 @@ from .const import (
     EXTERNAL_STORAGE_FAILURE_OUTCOMES,
     EXTERNAL_STORAGE_HEALTH_PROBE_PREFIX,
     EXTERNAL_STORAGE_REFRESH_INTERVAL_SECONDS,
+    EXTERNAL_STORAGE_ROOT_ID_KEY,
     EXTERNAL_STORAGE_ROOT_MARKER,
     EXTERNAL_STORAGE_ROOT_MARKER_VERSION,
     EXTERNAL_STORAGE_ROOT_NAME,
@@ -252,53 +253,82 @@ def resolve_root_sync(path_str: str) -> tuple[Path, Path]:
     return base, base / EXTERNAL_STORAGE_ROOT_NAME
 
 
-def check_root_sync(base: Path, root: Path) -> tuple[ExternalStorageOutcome, str | None]:
-    """Validate (or create) the governed root and its marker.
+_ROOT_ID_PATTERN = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _new_root_id() -> str:
+    return secrets.token_hex(16)
+
+
+def check_root_sync(
+    base: Path, root: Path
+) -> tuple[ExternalStorageOutcome, str | None, str | None]:
+    """Validate (or create) the governed root and its marker; return its root identifier.
 
     Only ever creates the single ``HTBW`` child of an already-existing
     configured base path -- never the base path itself (``parents=True``
     would silently paper over an unmounted/missing share by creating an
     unrelated local directory tree with the same name).
+
+    Root identifier (Contract A amendment, #212): a new root's marker gets one at
+    creation. An existing version-1 marker without one is migrated in place: the
+    identifier is added and every existing field (``created_at`` included) is kept,
+    without replacing the root. Only this, the household-selected root, is ever
+    touched. A present but malformed identifier is never overwritten.
     """
     if not base.is_dir():
-        return ExternalStorageOutcome.UNAVAILABLE, "base_path_missing"
+        return ExternalStorageOutcome.UNAVAILABLE, "base_path_missing", None
 
     marker = root / EXTERNAL_STORAGE_ROOT_MARKER
     try:
         root.mkdir(exist_ok=True)
     except PermissionError:
-        return ExternalStorageOutcome.READ_ONLY, "root_not_writable"
+        return ExternalStorageOutcome.READ_ONLY, "root_not_writable", None
     except OSError as err:
-        return ExternalStorageOutcome.UNAVAILABLE, f"root_mkdir_failed:{err.errno}"
+        return ExternalStorageOutcome.UNAVAILABLE, f"root_mkdir_failed:{err.errno}", None
 
     if marker.exists():
         try:
             payload = json.loads(marker.read_bytes())
         except OSError, ValueError:
-            return ExternalStorageOutcome.INVALID_ROOT, "root_marker_unreadable"
+            return ExternalStorageOutcome.INVALID_ROOT, "root_marker_unreadable", None
         if (
             not isinstance(payload, dict)
             or payload.get("version") != EXTERNAL_STORAGE_ROOT_MARKER_VERSION
         ):
-            return ExternalStorageOutcome.INVALID_ROOT, "root_marker_unsupported_version"
-        return ExternalStorageOutcome.AVAILABLE, None
-
-    # First acceptance of a healthy connection: create only the base marker.
-    # Never a capability structure here (DL-151 SS2.2: just-in-time only).
-    payload = {
-        "version": EXTERNAL_STORAGE_ROOT_MARKER_VERSION,
-        "created_at": datetime.now(UTC).isoformat(),
-    }
+            return ExternalStorageOutcome.INVALID_ROOT, "root_marker_unsupported_version", None
+        root_id = payload.get(EXTERNAL_STORAGE_ROOT_ID_KEY)
+        if root_id is None:
+            # Migration of a pre-identifier version-1 marker: add, keep everything else.
+            root_id = _new_root_id()
+            payload[EXTERNAL_STORAGE_ROOT_ID_KEY] = root_id
+        elif not isinstance(root_id, str) or not _ROOT_ID_PATTERN.fullmatch(root_id):
+            return ExternalStorageOutcome.INVALID_ROOT, "root_marker_root_id_invalid", None
+        else:
+            return ExternalStorageOutcome.AVAILABLE, None, root_id
+    else:
+        # First acceptance of a healthy connection: create only the base marker.
+        # Never a capability structure here (DL-151 SS2.2: just-in-time only).
+        root_id = _new_root_id()
+        payload = {
+            "version": EXTERNAL_STORAGE_ROOT_MARKER_VERSION,
+            "created_at": datetime.now(UTC).isoformat(),
+            EXTERNAL_STORAGE_ROOT_ID_KEY: root_id,
+        }
     try:
         _atomic_write_bytes(marker, json.dumps(payload, sort_keys=True).encode("utf-8"))
     except PermissionError:
         # The root directory itself already existed (mkdir above was a no-op)
         # but denies writes -- the same distinct outcome as a root that could
         # not be created at all, not the transient WRITE_FAILED outcome.
-        return ExternalStorageOutcome.READ_ONLY, "root_not_writable"
+        return ExternalStorageOutcome.READ_ONLY, "root_not_writable", None
     except OSError as err:
-        return ExternalStorageOutcome.WRITE_FAILED, f"root_marker_write_failed:{err.errno}"
-    return ExternalStorageOutcome.AVAILABLE, None
+        return (
+            ExternalStorageOutcome.WRITE_FAILED,
+            f"root_marker_write_failed:{err.errno}",
+            None,
+        )
+    return ExternalStorageOutcome.AVAILABLE, None, root_id
 
 
 def probe_write_read_delete_sync(root: Path) -> tuple[bool, str | None]:
@@ -407,6 +437,8 @@ class ExternalStorageManager:
     outcome: ExternalStorageOutcome = ExternalStorageOutcome.NOT_CONFIGURED
     reason_code: str | None = None
     root: Path | None = None
+    # The selected root's opaque identifier, known while the root is healthy.
+    root_id: str | None = None
     consecutive_unavailable: int = 0
     # Capabilities the household has enabled: their branches are (re)created just in
     # time whenever storage is healthy, e.g. after a new storage is connected (SS2.3).
@@ -420,12 +452,14 @@ class ExternalStorageManager:
         path_str = _configured_path(self.entry)
         if path_str is None:
             self.root = None
+            self.root_id = None
             self._set(ExternalStorageOutcome.NOT_CONFIGURED, None)
             return self.outcome
 
         allowed = await self.hass.async_add_executor_job(self.hass.config.is_allowed_path, path_str)
         if not allowed:
             self.root = None
+            self.root_id = None
             self._set(ExternalStorageOutcome.PATH_NOT_ALLOWED, "path_not_allowed")
             return self.outcome
 
@@ -434,11 +468,14 @@ class ExternalStorageManager:
         )
         if is_media:
             self.root = None
+            self.root_id = None
             self._set(ExternalStorageOutcome.MEDIA_PATH_NOT_SUPPORTED, "configured_path_is_media")
             return self.outcome
 
         base, root = await self.hass.async_add_executor_job(resolve_root_sync, path_str)
-        outcome, reason = await self.hass.async_add_executor_job(check_root_sync, base, root)
+        outcome, reason, root_id = await self.hass.async_add_executor_job(
+            check_root_sync, base, root
+        )
         if outcome is ExternalStorageOutcome.AVAILABLE:
             ok, probe_reason = await self.hass.async_add_executor_job(
                 probe_write_read_delete_sync, root
@@ -452,6 +489,7 @@ class ExternalStorageManager:
                 reason = probe_reason
 
         self.root = root if outcome is ExternalStorageOutcome.AVAILABLE else None
+        self.root_id = root_id if self.root is not None else None
         self._set(outcome, reason)
         if self.root is not None:
             for capability_id in self.enabled_capabilities:

@@ -131,7 +131,16 @@ entry, using the **Voice Identity** switch.
   Identity folder inside its External Storage folder; nothing is created before that. If you are
   changing the External Storage path, save that first, then turn on Voice Identity.
 - **Voiceprints are stored only in that folder**, by the BehavesWell Voice Evidence App, never in the
-  App's own storage and never by the Integration. The App finds the folder by itself.
+  App's own storage and never by the Integration. HTBW tells the App which storage you selected,
+  using an identifier rather than a folder path, and the App uses no other storage. HTBW folders
+  left on other storage, for example from an earlier selection, are ignored and never deleted
+  automatically.
+- **While Voice Identity is on, External Storage cannot be changed or cleared**, so Voiceprints are
+  never silently moved. To change storage:
+  1. Turn off Voice Identity. The App deletes all its biometric evidence.
+  2. Wait for that to complete.
+  3. Change External Storage.
+  4. Turn Voice Identity back on.
 - **Turning it on does not enroll anyone.** Enrollment also needs the App to be installed and ready,
   each person's own consent, and no existing Voiceprint for that person. If the App is missing,
   **Settings** > **System** > **Repairs** offers a link to install it.
@@ -300,7 +309,7 @@ The App supports **amd64** and **aarch64** systems only.
 - **External Storage** is used only by Voice Identity today, which creates an empty folder there until
   enrollment exists.
 - Nobody can enroll yet: the per-person consent record enrollment requires is not built, so consent
-  is treated as not given. The App cannot identify voices yet (version 0.1.4).
+  is treated as not given. The App cannot identify voices yet (version 0.1.5).
 - There is no per-person **Remove my Voiceprint** or consent-withdrawal control yet. They arrive with
   Person Setup (Issue #225), which uses the App's per-person deletion. That deletion only ever removes
   that person's Voiceprint and recordings.
@@ -326,7 +335,7 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **… the App is still starting** | Raised only if it persists. Restart the App and check its **Log** tab. |
 | **… the voice model is not ready** | Raised only if it persists. The App downloads its pinned model once and never uses one that fails verification; check the host's internet access and the App's **Log** tab. |
 | **… the voice encoder could not start** | Restart, update, or reinstall the App. |
-| **… the App cannot use Voice Identity storage** | Shown only while Voice Identity is on. Check External Storage in HTBW and under **Settings** > **System** > **Storage**, then restart the App. `external_storage_ambiguous` means more than one HTBW folder with Voice Identity storage exists in your shared storage. |
+| **… the App cannot use Voice Identity storage** | Shown only while Voice Identity is on. Check External Storage in HTBW and under **Settings** > **System** > **Storage**, then restart the App. `external_storage_unavailable` means the App cannot find or use the storage selected in HTBW; it never uses other storage instead. `external_storage_ambiguous` means two different storage locations both claim to be the selected storage, for example a copied HTBW folder. Remove the copy, then wait about a minute. |
 | **… the App is not ready** | Open the App's **Log** tab. The reason is explained on the App's **Documentation** tab. |
 | **The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App** | The setting did not reach the App, or, after a change to **Delete**, the App could not confirm that every kept recording was deleted. Check that the App is running and read its **Log** tab. HTBW keeps retrying. |
 | **Turning off Voice Identity did not complete** | Voice Identity is still on and its folder was kept. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again. The reason code tells you which step failed: `connection_failed` or `timeout` (App not reachable), `storage_error` or `delete_incomplete` (the App could not delete everything), `external_storage_*` (the App cannot reach the folder), `unexpected_files_remain` (files that are not the App's are in the folder; HTBW never deletes them), `app_not_configured` (files remain but the App is not installed). |

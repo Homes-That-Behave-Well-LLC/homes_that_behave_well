@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import json
-
-from conftest import FakeEncoder, api_get, fake_identity, synthetic_recordings
+from conftest import ROOT_ID, FakeEncoder, api_get, fake_identity, synthetic_recordings
+from conftest import write_options as _write_options
 
 PERSON = "person-0001"
 
 
 def write_options(data_dir, retain: bool) -> None:
-    (data_dir / "options.json").write_text(json.dumps({"retain_enrollment_recordings": retain}))
+    _write_options(data_dir, retain_enrollment_recordings=retain)
 
 
 async def test_options_file_applied_at_start(runtime_factory, data_dir) -> None:
@@ -26,13 +25,13 @@ async def test_options_polling_reconciles_yes_to_no(
 ) -> None:
     mock, client = mock_supervisor
     write_options(data_dir, True)
-    mock.options = {"retain_enrollment_recordings": True}
+    mock.options = {"retain_enrollment_recordings": True, "voice_identity_root_id": ROOT_ID}
     runtime = await runtime_factory(supervisor=client)
     runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
     assert runtime.store.has_retained(PERSON)
 
     assert await runtime.poll_options_once() is False  # unchanged
-    mock.options = {"retain_enrollment_recordings": False}
+    mock.options = {"retain_enrollment_recordings": False, "voice_identity_root_id": ROOT_ID}
     assert await runtime.poll_options_once() is True
     assert runtime.lifecycle.applied_retention is False
     assert not runtime.store.has_retained(PERSON)
@@ -56,7 +55,7 @@ async def test_options_poll_loop_runs_periodically(
 
     mock, client = mock_supervisor
     write_options(data_dir, False)
-    mock.options = {"retain_enrollment_recordings": True}
+    mock.options = {"retain_enrollment_recordings": True, "voice_identity_root_id": ROOT_ID}
     runtime = await runtime_factory(supervisor=client, options_poll_interval_s=0.05)
     for _ in range(200):
         if runtime.lifecycle.applied_retention is True:

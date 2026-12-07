@@ -39,7 +39,7 @@
         },
         "data_description": {
           "retain_enrollment_recordings": "Retain keeps the enrollment recordings for a possible future automatic rebuild. Delete removes them; working Voiceprints are never deleted.",
-          "external_storage_path": "Pick your Home Assistant-managed Share-usage external storage from the list, or type a path, for example /share/htbw-storage. Leave blank if you have not connected external storage yet. Your choice is kept even if Home Assistant needs one more one-time security step before HTBW can use it.",
+          "external_storage_path": "Pick your Home Assistant-managed Share-usage external storage from the list, or type a path, for example /share/htbw-storage. Leave blank if you have not connected external storage yet. Your choice is kept even if Home Assistant needs one more one-time security step before HTBW can use it. While Voice Identity is on, this cannot be changed or cleared.",
           "voice_identity_enabled": "Turn on to let household members enroll their voice. Requires healthy External Storage."
         }
       },
@@ -60,7 +60,8 @@
       "voice_identity_evidence_present": "Voice Identity stays on: the App deleted all biometric evidence it holds, but other files remain in the Voice Identity folder, so HTBW did not remove it. HTBW never deletes those files itself. Check the folder and the App's log, then try again.",
       "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted.",
       "voice_identity_delete_failed": "Voice Identity stays on: the BehavesWell Voice Evidence App could not delete and verify all biometric evidence, or could not be reached. Nothing was reported as deleted that was not. Make sure the App is running and External Storage is connected, then try again; Settings > System > Repairs shows the reason.",
-      "voice_identity_app_unavailable": "Voice Identity stays on: files remain in the Voice Identity folder, and only the BehavesWell Voice Evidence App may delete them, but it is not installed. Install the App, then try again."
+      "voice_identity_app_unavailable": "Voice Identity stays on: files remain in the Voice Identity folder, and only the BehavesWell Voice Evidence App may delete them, but it is not installed. Install the App, then try again.",
+      "voice_identity_storage_locked": "External Storage cannot be changed or removed while Voice Identity is on, because Voiceprints are kept there. To change it: 1. turn off Voice Identity (the BehavesWell Voice Evidence App deletes all its biometric evidence); 2. wait for that to complete; 3. change External Storage; 4. turn Voice Identity back on. Earlier storage locations are never deleted automatically."
     }
   },
   "config_subentries": {

@@ -164,6 +164,9 @@ async def test_retention_mirror_uses_official_app_options_helper(hass: HomeAssis
 
     manager = MagicMock()
     manager.async_set_addon_options = AsyncMock()
+    # Setting options replaces them all: the App's current options are merged, never lost.
+    current = {"retain_enrollment_recordings": False, "voice_identity_root_id": "a" * 32}
+    manager.async_get_addon_info = AsyncMock(return_value=MagicMock(options=current))
     hassio = MagicMock(AddonError=AddonError, AddonManager=MagicMock(return_value=manager))
     with (
         patch.object(hass.config, "components", {*hass.config.components, "hassio"}),
@@ -171,7 +174,7 @@ async def test_retention_mirror_uses_official_app_options_helper(hass: HomeAssis
     ):
         assert await async_mirror_retention_to_app(hass, _connection(), True) is True
         manager.async_set_addon_options.assert_awaited_once_with(
-            {"retain_enrollment_recordings": True}
+            {"retain_enrollment_recordings": True, "voice_identity_root_id": "a" * 32}
         )
         manager.async_set_addon_options.side_effect = AddonError("supervisor refused")
         assert await async_mirror_retention_to_app(hass, _connection(), False) is False

@@ -37,7 +37,9 @@ Household documentation: [DOCS.md](DOCS.md). Model licence: [MODEL_LICENSE.md](M
 `GET /v1/status` and `GET /v1/health` on port 8099, internal network only. Contract D:
 `POST /v1/enrollments/delete` with body `{"person_id": "..."}`, answering
 `{"person_id", "outcome": "deleted" | "delete_failed", "reason_code"}`; or, household scope,
-with body `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`. Every route
+with body `{"scope": "household"}`, answering `{"scope", "outcome", "reason_code"}`. Status
+reports `storage_selection.root_id`, the HTBW-mirrored storage root identifier being applied (option
+`voice_identity_root_id`; never a path). Every route
 requires `Authorization: Bearer <api_secret>`; anything else is `401`.
 
 ## Development

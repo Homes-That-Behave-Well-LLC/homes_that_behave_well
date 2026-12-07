@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.5
+
+- **Storage root selection** (issue #212 HA-DEV remediation; Owner-approved Contract A amendment):
+  - A new option, `voice_identity_root_id`, is managed by HTBW. It carries the opaque identifier of
+    the household-selected HTBW storage root, never a path.
+  - The App attaches only the Voice Identity folder of the root whose marker carries that
+    identifier. Other HTBW roots, such as one from an earlier storage selection, are never used or
+    touched. This fixes `external_storage_ambiguous` when an old Voice Identity folder remains on
+    another share.
+  - With no matching root the App reports `external_storage_unavailable` and never substitutes
+    another. Several paths carrying the identifier count as one root only when a transient probe
+    file proves they are the same storage; otherwise the result is `external_storage_ambiguous`.
+  - Contract A status reports the identifier being applied (`storage_selection`).
+  - Household-scope deletion acts only on the selected root (plus legacy private storage).
+
 ## 0.1.4
 
 - **Contract D, household scope** (issue #212, Owner-approved amendment): `POST

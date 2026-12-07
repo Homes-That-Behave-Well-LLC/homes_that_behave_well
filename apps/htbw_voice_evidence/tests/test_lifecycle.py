@@ -47,7 +47,7 @@ def all_files(store: EvidenceStore) -> list[str]:
         f"{index}:{p.relative_to(root)}"
         for index, root in enumerate(roots)
         for p in root.rglob("*")
-        if p.is_file()
+        if p.is_file() and p.name != "options.json"  # the Supervisor's options file
     )
 
 

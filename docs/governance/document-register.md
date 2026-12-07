@@ -1199,6 +1199,13 @@ scope (`scope = household`), which implements the already-accepted DL-151 §2.4 
 an Owner-approved reconciliation note beneath it, pointing to the canonical contract. No new document
 and no classification or count changes.
 
+**Updated 2026-12-07 (continued; Issue #212 HA-DEV remediation, Owner-approved Contract A
+amendment)**: `../contracts/identity-contract.md` (Canonical) is revised in place. Contract A's
+App-options mirror may also carry the opaque identifier of the household-selected storage root,
+never a path, so invariant I5 is preserved. HTBW refuses External Storage relocation while Voice
+Identity is on. No other Contract A semantics change. No new document and no classification or count
+changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

@@ -191,6 +191,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         if voice_identity_enabled(entry)
         else (),
     )
+    # The storage check above has established the selected root's identifier: mirror
+    # it to the App now rather than at the next poll (Contract A amendment, #212).
+    await runtime_data.voice_evidence.async_reconcile_storage_selection()
 
     await async_check_assignment_health(hass, entry)
 

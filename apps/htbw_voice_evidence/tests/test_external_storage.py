@@ -10,7 +10,15 @@ import shutil
 from pathlib import Path
 
 import pytest
-from conftest import FakeEncoder, api_get, fake_identity, provision_branch, synthetic_recordings
+from conftest import (
+    OTHER_ROOT_ID,
+    ROOT_ID,
+    FakeEncoder,
+    api_get,
+    fake_identity,
+    provision_branch,
+    synthetic_recordings,
+)
 
 from htbw_voice_evidence import const
 from htbw_voice_evidence.external_storage import discover_branch
@@ -31,54 +39,126 @@ def _files(root: Path) -> list[str]:
     return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
 
 
-# Discovery -----------------------------------------------------------------------------
-def test_discovery_finds_exactly_one_branch(share_dir: Path) -> None:
+# Discovery by the household-selected root identifier (Contract A amendment) ------------
+def test_discovery_finds_the_selected_root(share_dir: Path) -> None:
     branch = provision_branch(share_dir)
-    result = discover_branch(share_dir)
+    result = discover_branch(share_dir, ROOT_ID)
     assert result.branch == branch
     assert result.reason_code is None
 
 
-def test_discovery_without_share_mount_is_not_provisioned(tmp_path: Path) -> None:
-    result = discover_branch(tmp_path / "no-share-mapped")
+@pytest.mark.parametrize(
+    "root_id", [None, "", "not-an-id", "/share/household_nas", ROOT_ID.upper()]
+)
+def test_discovery_without_a_valid_selection_is_not_provisioned(share_dir: Path, root_id) -> None:
+    provision_branch(share_dir)
+    result = discover_branch(share_dir, root_id)
     assert result.branch is None
     assert result.reason_code == const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
 
 
-def test_discovery_without_branch_is_not_provisioned(share_dir: Path) -> None:
-    # A healthy HTBW root exists, but Voice Identity was never enabled: no branch.
+def test_discovery_without_share_mount_is_unavailable(tmp_path: Path) -> None:
+    result = discover_branch(tmp_path / "no-share-mapped", ROOT_ID)
+    assert result.branch is None
+    assert result.reason_code == const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
+
+
+def test_selected_root_without_branch_is_not_provisioned(share_dir: Path) -> None:
+    # The selected root exists, but Voice Identity has no branch (yet, or any more).
     root = share_dir / "household_nas" / "HTBW"
     root.mkdir(parents=True)
-    (root / ".htbw-root.json").write_text(json.dumps({"version": 1}))
-    assert discover_branch(share_dir).reason_code == const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+    (root / ".htbw-root.json").write_text(json.dumps({"version": 1, "root_id": ROOT_ID}))
+    assert discover_branch(share_dir, ROOT_ID).reason_code == (
+        const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+    )
 
 
-@pytest.mark.parametrize("marker", [None, "not json", json.dumps({"version": 2}), "[]"])
-def test_discovery_requires_a_valid_root_marker(share_dir: Path, marker: str | None) -> None:
+@pytest.mark.parametrize(
+    "marker",
+    [
+        None,
+        "not json",
+        json.dumps({"version": 2, "root_id": ROOT_ID}),
+        "[]",
+        json.dumps({"version": 1}),  # a version-1 marker HTBW has not migrated
+    ],
+)
+def test_selected_root_needs_a_valid_marker_with_its_identifier(share_dir: Path, marker) -> None:
     branch = provision_branch(share_dir)
     marker_path = branch.parent / ".htbw-root.json"
     if marker is None:
         marker_path.unlink()
     else:
         marker_path.write_text(marker)
-    result = discover_branch(share_dir)
+    result = discover_branch(share_dir, ROOT_ID)
     assert result.branch is None
-    assert result.reason_code == const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+    assert result.reason_code == const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
 
 
-def test_discovery_with_several_branches_fails_closed(share_dir: Path) -> None:
+def test_selected_root_is_used_among_several_distinct_roots(share_dir: Path) -> None:
+    stale = provision_branch(share_dir, "files", root_id=None)  # pre-identifier, stale
+    other = provision_branch(share_dir, "other_nas", root_id=OTHER_ROOT_ID)
+    (other / "voiceprints").mkdir()
+    selected = provision_branch(share_dir, "has_share")
+    before = sorted(str(p) for p in share_dir.rglob("*"))
+    assert discover_branch(share_dir, ROOT_ID).branch == selected
+    assert discover_branch(share_dir, OTHER_ROOT_ID).branch == other
+    # Discovery never touched the stale or unrelated roots.
+    assert sorted(str(p) for p in share_dir.rglob("*")) == before
+    assert stale.is_dir()
+
+
+def test_selected_root_unavailable_never_substitutes_another(share_dir: Path) -> None:
+    provision_branch(share_dir, "files", root_id=None)
+    provision_branch(share_dir, "other_nas", root_id=OTHER_ROOT_ID)
+    result = discover_branch(share_dir, ROOT_ID)
+    assert result.branch is None
+    assert result.reason_code == const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
+
+
+def test_distinct_roots_sharing_an_identifier_fail_closed(share_dir: Path) -> None:
+    # e.g. a copied marker: the same identifier on two different storage roots.
     provision_branch(share_dir, "nas_one")
     provision_branch(share_dir, "nas_two")
-    result = discover_branch(share_dir)
+    result = discover_branch(share_dir, ROOT_ID)
     assert result.branch is None
     assert result.reason_code == const.REASON_EXTERNAL_STORAGE_AMBIGUOUS
     assert result.candidates == 2
+    # The equivalence probe leaves nothing behind.
+    assert not list(share_dir.rglob(".htbw-ve-equivalence-*"))
+
+
+def test_two_mounts_of_one_root_are_proven_equivalent(share_dir: Path) -> None:
+    branch = provision_branch(share_dir, "nas_a")
+    try:
+        (share_dir / "nas_b").symlink_to(share_dir / "nas_a", target_is_directory=True)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    result = discover_branch(share_dir, ROOT_ID)
+    assert result.branch == branch
+    assert result.candidates == 2
+    assert not list((share_dir / "nas_a").rglob(".htbw-ve-equivalence-*"))
+
+
+def test_unwritable_duplicates_fail_closed(share_dir: Path, monkeypatch) -> None:
+    import os as os_module
+
+    provision_branch(share_dir, "nas_one")
+    provision_branch(share_dir, "nas_two")
+
+    def refuse(*_args, **_kwargs):
+        raise PermissionError("read-only")
+
+    monkeypatch.setattr(os_module, "open", refuse)
+    result = discover_branch(share_dir, ROOT_ID)
+    assert result.branch is None
+    assert result.reason_code == const.REASON_EXTERNAL_STORAGE_UNAVAILABLE
 
 
 def test_discovery_skips_hidden_entries(share_dir: Path) -> None:
     provision_branch(share_dir, ".snapshot")
     branch = provision_branch(share_dir)
-    assert discover_branch(share_dir).branch == branch
+    assert discover_branch(share_dir, ROOT_ID).branch == branch
 
 
 # Placement and no /data fallback ------------------------------------------------------
@@ -293,3 +373,86 @@ def test_validate_voiceprint_reports_shape_and_compatibility(store) -> None:
     vp_dir = store.voiceprints_dir / person_key(PERSON)
     (vp_dir / record.artifact_file).unlink()
     assert store.validate_voiceprint(record, **kwargs) == "artifact_unreadable"
+
+
+# Root selection at runtime (Contract A amendment, #212 HA-DEV remediation) -------------
+def _tree(root: Path) -> list[tuple[str, bytes]]:
+    return sorted(
+        (str(p.relative_to(root)), p.read_bytes()) for p in root.rglob("*") if p.is_file()
+    )
+
+
+async def test_stale_root_beside_the_selected_one_is_ignored(runtime_factory, share_dir, branch):
+    """The HA-DEV case: an earlier selection's root, with App layout, stays untouched."""
+    stale = provision_branch(share_dir, "files", root_id=None)
+    for sub in ("voiceprints", "recordings/incoming", "recordings/retained"):
+        (stale / sub).mkdir(parents=True)
+    stale_before = _tree(stale.parents[1])
+    runtime = await runtime_factory()
+    assert runtime.store.biometric_root == branch
+    assert runtime.availability() == ("available", None)
+    runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
+    assert _tree(stale.parents[1]) == stale_before
+
+
+async def test_selection_survives_an_app_restart(runtime_factory, share_dir, branch):
+    provision_branch(share_dir, "other_nas", root_id=OTHER_ROOT_ID)
+    runtime = await runtime_factory()
+    runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
+    await runtime.stop()
+    restarted = await runtime_factory()  # options file persists, as the Supervisor's does
+    assert restarted.storage_root_id == ROOT_ID
+    assert restarted.store.biometric_root == branch
+    assert restarted.store.get_voiceprint(PERSON) is not None
+
+
+async def test_without_a_mirrored_selection_nothing_is_attached(runtime_factory, data_dir, branch):
+    (data_dir / "options.json").unlink()
+    runtime = await runtime_factory()
+    assert runtime.store.biometric_root is None
+    assert runtime.availability() == (
+        "unavailable",
+        const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED,
+    )
+
+
+async def test_changed_selection_moves_nothing_and_merges_nothing(
+    runtime_factory, share_dir, branch, mock_supervisor
+):
+    mock, client = mock_supervisor
+    other = provision_branch(share_dir, "other_nas", root_id=OTHER_ROOT_ID)
+    runtime = await runtime_factory(supervisor=client)
+    runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
+    first_before = _tree(branch.parents[1])
+
+    mock.options = {"retain_enrollment_recordings": False, "voice_identity_root_id": OTHER_ROOT_ID}
+    await runtime.poll_options_once()
+    assert runtime.storage_root_id == OTHER_ROOT_ID
+    assert runtime.store.biometric_root == other
+    _, body, _ = await api_get(runtime, "/v1/status", runtime.secrets.current())
+    assert body["storage_selection"] == {"root_id": OTHER_ROOT_ID}
+    # The other root's evidence is neither moved nor merged nor touched.
+    assert body["voiceprints"] == []
+    assert _tree(branch.parents[1]) == first_before
+
+
+async def test_household_delete_is_restricted_to_the_selected_root(
+    runtime_factory, share_dir, branch
+):
+    other = provision_branch(share_dir, "other_nas", root_id=OTHER_ROOT_ID)
+    (other / "voiceprints" / "someone").mkdir(parents=True)
+    (other / "voiceprints" / "someone" / "record.json").write_text("{}")
+    other_before = _tree(other.parents[1])
+    runtime = await runtime_factory()
+    runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
+    assert runtime.delete_household()["outcome"] == "deleted"
+    assert _tree(branch) == []
+    assert _tree(other.parents[1]) == other_before
+
+
+async def test_status_reports_the_applied_selection_never_a_path(runtime_factory, branch):
+    runtime = await runtime_factory()
+    _, body, _ = await api_get(runtime, "/v1/status", runtime.secrets.current())
+    assert body["storage_selection"] == {"root_id": ROOT_ID}
+    assert str(branch) not in json.dumps(body)
+    assert "share" not in json.dumps(body["storage_selection"])

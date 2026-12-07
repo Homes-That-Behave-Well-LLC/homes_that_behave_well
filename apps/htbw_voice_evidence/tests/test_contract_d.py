@@ -104,13 +104,13 @@ async def test_delete_rejects_an_invalid_request(runtime_factory, body):
 async def test_delete_without_storage_fails_and_says_why(runtime_factory, branch):
     runtime = await runtime_factory()
     runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
-    shutil.rmtree(branch.parents[1])
+    shutil.rmtree(branch.parents[1])  # the selected root is gone
     await runtime.refresh_external_storage()
     _, body = await _delete(runtime)
     assert body == {
         "person_id": PERSON,
         "outcome": "delete_failed",
-        "reason_code": const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED,
+        "reason_code": const.REASON_EXTERNAL_STORAGE_UNAVAILABLE,
     }
 
 
@@ -341,13 +341,13 @@ async def test_household_delete_refuses_a_symlinked_location(runtime_factory, br
 async def test_household_delete_without_storage_fails(runtime_factory, branch):
     runtime = await runtime_factory()
     runtime.lifecycle.create_voiceprint(PERSON, synthetic_recordings())
-    shutil.rmtree(branch.parents[1])
+    shutil.rmtree(branch.parents[1])  # the selected root is gone
     await runtime.refresh_external_storage()
     _, body = await _delete_household(runtime)
     assert body == {
         "scope": "household",
         "outcome": "delete_failed",
-        "reason_code": const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED,
+        "reason_code": const.REASON_EXTERNAL_STORAGE_UNAVAILABLE,
     }
 
 

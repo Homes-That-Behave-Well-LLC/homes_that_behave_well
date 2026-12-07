@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import stat
 from pathlib import Path
 
@@ -127,26 +128,33 @@ def test_discover_share_candidates_sync_is_empty_when_share_root_is_absent(
 
 def test_check_root_sync_reports_unavailable_when_base_missing(tmp_path: Path) -> None:
     missing = tmp_path / "not-mounted"
-    outcome, reason = check_root_sync(missing, missing / "HTBW")
+    outcome, reason, root_id = check_root_sync(missing, missing / "HTBW")
     assert outcome is ExternalStorageOutcome.UNAVAILABLE
     assert reason == "base_path_missing"
+    assert root_id is None
     # Never silently creates a stray local directory for an unmounted share.
     assert not missing.exists()
 
 
 def test_check_root_sync_creates_root_and_marker_idempotently(tmp_path: Path) -> None:
     base, root = resolve_root_sync(str(tmp_path))
-    outcome, reason = check_root_sync(base, root)
+    outcome, reason, root_id = check_root_sync(base, root)
     assert outcome is ExternalStorageOutcome.AVAILABLE
     assert reason is None
     marker = root / EXTERNAL_STORAGE_ROOT_MARKER
     assert marker.exists()
     first_payload = json.loads(marker.read_bytes())
+    # A new root gets its opaque identifier at creation, stored in the marker.
+    assert re.fullmatch(r"[0-9a-f]{32}", root_id)
+    assert first_payload["root_id"] == root_id
+    assert str(tmp_path) not in root_id
 
-    # Second call (and a restart/reload) reuses the existing marker verbatim.
-    outcome_again, reason_again = check_root_sync(base, root)
+    # Second call (a health check, restart or reload) reuses the marker verbatim:
+    # the identifier is stable.
+    outcome_again, reason_again, root_id_again = check_root_sync(base, root)
     assert outcome_again is ExternalStorageOutcome.AVAILABLE
     assert reason_again is None
+    assert root_id_again == root_id
     assert json.loads(marker.read_bytes()) == first_payload
 
 
@@ -154,7 +162,7 @@ def test_check_root_sync_rejects_corrupt_marker(tmp_path: Path) -> None:
     base, root = resolve_root_sync(str(tmp_path))
     root.mkdir()
     (root / EXTERNAL_STORAGE_ROOT_MARKER).write_bytes(b"not json")
-    outcome, reason = check_root_sync(base, root)
+    outcome, reason, _ = check_root_sync(base, root)
     assert outcome is ExternalStorageOutcome.INVALID_ROOT
     assert reason == "root_marker_unreadable"
 
@@ -163,9 +171,46 @@ def test_check_root_sync_rejects_unsupported_marker_version(tmp_path: Path) -> N
     base, root = resolve_root_sync(str(tmp_path))
     root.mkdir()
     (root / EXTERNAL_STORAGE_ROOT_MARKER).write_bytes(json.dumps({"version": 999}).encode())
-    outcome, reason = check_root_sync(base, root)
+    outcome, reason, _ = check_root_sync(base, root)
     assert outcome is ExternalStorageOutcome.INVALID_ROOT
     assert reason == "root_marker_unsupported_version"
+
+
+def test_existing_version1_marker_is_migrated_in_place(tmp_path: Path) -> None:
+    """A pre-identifier marker gets one; its creation metadata and root are kept."""
+    base, root = resolve_root_sync(str(tmp_path))
+    root.mkdir()
+    (root / "voice_identity").mkdir()
+    original = {"version": 1, "created_at": "2026-11-09T23:06:01.898198+00:00"}
+    (root / EXTERNAL_STORAGE_ROOT_MARKER).write_text(json.dumps(original))
+    outcome, reason, root_id = check_root_sync(base, root)
+    assert (outcome, reason) == (ExternalStorageOutcome.AVAILABLE, None)
+    migrated = json.loads((root / EXTERNAL_STORAGE_ROOT_MARKER).read_bytes())
+    assert migrated == {**original, "root_id": root_id}
+    assert (root / "voice_identity").is_dir()  # the root was not replaced
+    # Migrated once: later checks keep the same identifier.
+    assert check_root_sync(base, root)[2] == root_id
+
+
+def test_malformed_root_identifier_is_never_overwritten(tmp_path: Path) -> None:
+    base, root = resolve_root_sync(str(tmp_path))
+    root.mkdir()
+    payload = {"version": 1, "created_at": "2026-11-09T00:00:00+00:00", "root_id": "/share/x"}
+    (root / EXTERNAL_STORAGE_ROOT_MARKER).write_text(json.dumps(payload))
+    outcome, reason, root_id = check_root_sync(base, root)
+    assert outcome is ExternalStorageOutcome.INVALID_ROOT
+    assert reason == "root_marker_root_id_invalid"
+    assert root_id is None
+    assert json.loads((root / EXTERNAL_STORAGE_ROOT_MARKER).read_bytes()) == payload
+
+
+def test_distinct_roots_get_distinct_identifiers(tmp_path: Path) -> None:
+    ids = set()
+    for name in ("one", "two"):
+        (tmp_path / name).mkdir()
+        base, root = resolve_root_sync(str(tmp_path / name))
+        ids.add(check_root_sync(base, root)[2])
+    assert len(ids) == 2
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits; validated under WSL2")
@@ -174,7 +219,7 @@ def test_check_root_sync_reports_read_only(tmp_path: Path) -> None:
     root.mkdir()
     root.chmod(stat.S_IRUSR | stat.S_IXUSR)
     try:
-        outcome, reason = check_root_sync(base, root)
+        outcome, reason, _ = check_root_sync(base, root)
         assert outcome is ExternalStorageOutcome.READ_ONLY
         assert reason == "root_not_writable"
     finally:

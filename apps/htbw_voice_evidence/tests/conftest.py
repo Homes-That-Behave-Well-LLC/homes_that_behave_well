@@ -24,6 +24,9 @@ from htbw_voice_evidence.settings import Settings
 from htbw_voice_evidence.storage import EvidenceStore
 from htbw_voice_evidence.supervisor import SupervisorClient
 
+# Synthetic opaque storage root identifiers (what HTBW writes into its root marker).
+ROOT_ID = "0123456789abcdef0123456789abcdef"
+OTHER_ROOT_ID = "fedcba9876543210fedcba9876543210"
 FAKE_MODEL_BYTES = b"fake-onnx-model-for-tests-only" * 64
 FAKE_MODEL_PIN = ModelPin(
     model_id="test/fake-model",
@@ -97,13 +100,25 @@ class FakeDownloader:
         dest.write(self.payload)
 
 
-def provision_branch(share_dir: Path, connection: str = "household_nas") -> Path:
+def provision_branch(
+    share_dir: Path, connection: str = "household_nas", root_id: str | None = ROOT_ID
+) -> Path:
     """Synthetic stand-in for what HTBW provisions (#211 root marker + DL-151 branch)."""
     root = share_dir / connection / "HTBW"
     branch = root / "voice_identity"
     branch.mkdir(parents=True, exist_ok=True)
-    (root / ".htbw-root.json").write_text(json.dumps({"version": 1}), encoding="utf-8")
+    marker: dict[str, Any] = {"version": 1, "created_at": "2026-12-07T00:00:00+00:00"}
+    if root_id is not None:
+        marker["root_id"] = root_id
+    (root / ".htbw-root.json").write_text(json.dumps(marker), encoding="utf-8")
     return branch
+
+
+def write_options(data_dir: Path, **options: Any) -> None:
+    """The App's options file as the Supervisor writes it (root selection by default)."""
+    payload: dict[str, Any] = {"voice_identity_root_id": ROOT_ID}
+    payload.update(options)
+    (data_dir / "options.json").write_text(json.dumps(payload), encoding="utf-8")
 
 
 def make_settings(data_dir: Path, **overrides: Any) -> Settings:
@@ -129,6 +144,7 @@ def make_settings(data_dir: Path, **overrides: Any) -> Settings:
 def data_dir(tmp_path: Path) -> Path:
     path = tmp_path / "data"
     path.mkdir()
+    write_options(path)  # HTBW has mirrored the household-selected root
     return path
 
 
@@ -156,7 +172,12 @@ def store(data_dir: Path, branch: Path) -> EvidenceStore:
 class MockSupervisor:
     """In-process stand-in for the Supervisor API."""
 
-    options: dict[str, Any] = field(default_factory=lambda: {"retain_enrollment_recordings": False})
+    options: dict[str, Any] = field(
+        default_factory=lambda: {
+            "retain_enrollment_recordings": False,
+            "voice_identity_root_id": ROOT_ID,
+        }
+    )
     discovery: dict[str, dict[str, Any]] = field(default_factory=dict)
     posts: list[dict[str, Any]] = field(default_factory=list)
     deletes: list[str] = field(default_factory=list)

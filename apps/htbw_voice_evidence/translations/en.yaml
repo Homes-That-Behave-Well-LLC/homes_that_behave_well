@@ -5,3 +5,9 @@ configuration:
       Managed by HTBW — set in HTBW Household configuration; changes here are
       overwritten. Governs only the ten source enrollment recordings, never the
       Voiceprint.
+  voice_identity_root_id:
+    name: "Voice Identity storage"
+    description: >-
+      Managed by HTBW — identifies the External Storage the household selected in
+      HTBW Household configuration (an identifier, not a folder path); changes here
+      are overwritten. The App uses Voice Identity storage only where it matches.

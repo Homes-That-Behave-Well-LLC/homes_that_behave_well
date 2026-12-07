@@ -20,13 +20,16 @@ def test_config_yaml_follows_owner_decisions() -> None:
     config = load(APP_DIR / "config.yaml")
     assert config["slug"] == "htbw_voice_evidence"
     assert config["name"] == "BehavesWell Voice Evidence"
-    assert config["version"] == APP_VERSION == "0.1.4"
+    assert config["version"] == APP_VERSION == "0.1.5"
     assert set(config["arch"]) == {"amd64", "aarch64"}
     assert config["discovery"] == [DISCOVERY_SERVICE]
     assert config["stdin"] is True
     assert config["init"] is False
     assert config["options"] == {"retain_enrollment_recordings": False}
-    assert config["schema"] == {"retain_enrollment_recordings": "bool"}
+    assert config["schema"] == {
+        "retain_enrollment_recordings": "bool",
+        "voice_identity_root_id": "match(^[0-9a-f]{32}$)?",
+    }
     assert config["watchdog"] == f"tcp://[HOST]:[PORT:{DEFAULT_PORT}]"
     # #212: the Voice Identity branch is reached through the documented `share` folder
     # mapping (read-only by default, so writable explicitly); nothing else is mapped.

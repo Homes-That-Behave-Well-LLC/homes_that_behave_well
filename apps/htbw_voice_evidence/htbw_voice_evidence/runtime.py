@@ -27,7 +27,7 @@ from .encoder import (
     OnnxSpeakerEncoder,
     governed_identity,
 )
-from .external_storage import discover_branch
+from .external_storage import discover_branch, valid_root_id
 from .fsutil import read_json
 from .lifecycle import VoiceprintLifecycle
 from .logs import get_logger, log_event
@@ -53,6 +53,8 @@ from .supervisor import SupervisorClient, SupervisorError
 _LOGGER = get_logger("runtime")
 
 RETENTION_OPTION = "retain_enrollment_recordings"
+# The opaque storage root identifier HTBW mirrors (Contract A amendment; never a path).
+STORAGE_ROOT_OPTION = "voice_identity_root_id"
 ROTATE_SECRET_COMMAND = "rotate-secret"
 
 EncoderFactory = Callable[[bytes, EncoderIdentity], Encoder]
@@ -60,6 +62,11 @@ EncoderFactory = Callable[[bytes, EncoderIdentity], Encoder]
 
 def default_encoder_factory(model_bytes: bytes, identity: EncoderIdentity) -> Encoder:
     return OnnxSpeakerEncoder(model_bytes, identity)
+
+
+def _root_option(options: dict[str, Any]) -> str | None:
+    value = options.get(STORAGE_ROOT_OPTION)
+    return value if valid_root_id(value) else None
 
 
 def parse_stdin_command(line: str) -> str | None:
@@ -107,6 +114,8 @@ class EvidenceRuntime:
         # Voice Identity branch: why it is not attached, and whether the attached
         # branch's Voiceprints have been re-validated against the active encoder.
         self.external_storage_reason: str | None = const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
+        # The household-selected root, as HTBW mirrored it into this App's options.
+        self.storage_root_id: str | None = None
         self.voiceprints_validated = False
         self._storage_lock = asyncio.Lock()
         self.discovery_uuid: str | None = None
@@ -127,9 +136,14 @@ class EvidenceRuntime:
     async def start(self) -> None:
         self._loop = asyncio.get_running_loop()
         await self._init_storage()
+        options = await self._read_options_file()
+        if options is not None:
+            # The selected root must be known before the first discovery pass.
+            self.storage_root_id = _root_option(options)
         await self.refresh_external_storage()
         await self._start_http()
-        await self._reconcile_from_options_file()
+        if options is not None:
+            await self.reconcile_options(options, force=True)
         self._spawn(self._provision_discovery())
         self._spawn(self.bring_up_model())
         if self.supervisor is not None and self.settings.options_poll_interval_s:
@@ -207,7 +221,9 @@ class EvidenceRuntime:
         if not self.storage_ok:
             return
         async with self._storage_lock:
-            found = await asyncio.to_thread(discover_branch, self.settings.share_dir)
+            found = await asyncio.to_thread(
+                discover_branch, self.settings.share_dir, self.storage_root_id
+            )
             if found.branch is None:
                 reason = found.reason_code or const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED
                 self._detach_external_storage(reason)
@@ -411,14 +427,23 @@ class EvidenceRuntime:
         threading.Thread(target=reader, name="stdin-reader", daemon=True).start()
 
     # Retention options --------------------------------------------------------------
-    async def _reconcile_from_options_file(self) -> None:
+    async def _read_options_file(self) -> dict[str, Any] | None:
         try:
             options = await asyncio.to_thread(read_json, self.settings.options_file)
         except (OSError, ValueError):
             log_event(_LOGGER, logging.WARNING, "options_unavailable")
-            return
-        if isinstance(options, dict):
-            await self.reconcile_options(options, force=True)
+            return None
+        return options if isinstance(options, dict) else None
+
+    async def apply_storage_selection(self, options: dict[str, Any]) -> bool:
+        """Follow the household-selected root HTBW mirrored; re-discover when it changes."""
+        root_id = _root_option(options)
+        if root_id == self.storage_root_id:
+            return False
+        self.storage_root_id = root_id
+        log_event(_LOGGER, logging.INFO, "storage_selection_changed", selected=root_id is not None)
+        await self.refresh_external_storage()
+        return True
 
     async def reconcile_options(self, options: dict[str, Any], *, force: bool = False) -> bool:
         value = options.get(RETENTION_OPTION)
@@ -443,6 +468,7 @@ class EvidenceRuntime:
         except SupervisorError as err:
             log_event(_LOGGER, logging.WARNING, "options_poll_failed", error=str(err))
             return False
+        await self.apply_storage_selection(options)
         return await self.reconcile_options(options)
 
     async def _poll_options_loop(self, interval: float) -> None:
@@ -528,6 +554,9 @@ class EvidenceRuntime:
                     self.lifecycle.applied_retention if self.lifecycle else None
                 )
             },
+            # The storage root identifier being applied (never a path), so HTBW can detect
+            # divergence and re-mirror, as for retention (Contract A amendment).
+            "storage_selection": {"root_id": self.storage_root_id},
             "voiceprints": self._voiceprints_payload(),
         }
 

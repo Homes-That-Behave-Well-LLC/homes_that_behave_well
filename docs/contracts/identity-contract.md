@@ -238,7 +238,37 @@ administrator authority, and owns every resulting decision. The App's option is 
 never a second household authority. The App may *report* the value it is applying in Contract A
 status, so HTBW can detect divergence and re-mirror; it is never pushed through Contract A. The App
 never receives the retention value in any Contract A–D field, and never as an Integration-issued
-disposition instruction. **The App
+disposition instruction.
+
+**Storage root selection (Owner-approved amendment, #212, 2026-12-07).** By the same mechanism,
+and under the same rules, HTBW mirrors exactly one further value into the App's own options: the
+**opaque storage root identifier** of the household-selected HTBW Connected Storage root (DL-151
+Decision 7).
+- **What it is.** HTBW generates the identifier once, when it establishes a genuinely new storage
+  root, and stores it in that root's marker. It is unique to the root, and stable across restarts
+  and health checks. An existing version-1 marker without one gains it in place, keeping its other
+  fields. HTBW touches only the selected root's marker.
+- **What it is not.** It is not a filesystem path, so invariant I5 is preserved: no storage path
+  crosses the boundary. It is never an authorization credential.
+- **How the App uses it.** The App attaches only to the Voice Identity branch of the root whose
+  marker carries that identifier. Every other root, stale or unrelated, stays untouched.
+- **Failure behaviour.**
+  - No matching root: the App fails closed and reports storage unavailable, never substituting
+    another root.
+  - Several paths carrying the identifier: they count as one root only when a controlled probe
+    proves they are the same physical storage. Matching identifiers alone never prove it. Distinct
+    roots carrying it fail closed as ambiguous.
+  - No biometric evidence is ever merged or migrated.
+- **Clearing it.** HTBW clears the value when Voice Identity is off or no storage is configured.
+  While the selected root is only temporarily unhealthy, HTBW leaves it unchanged.
+- **Divergence.** The App may report the identifier it is applying in Contract A status
+  (`storage_selection`), so HTBW can detect divergence and re-mirror. As with retention, it is never
+  pushed through Contract A.
+- **No silent relocation.** While Voice Identity is enabled, HTBW refuses any change to, or removal
+  of, the configured External Storage location. The household disables Voice Identity first (Contract
+  D, household scope), then changes storage, then re-enables it.
+
+**The App
 never advertises or changes the enrollment count**, because enrollment cardinality is governed by HTBW
 (I8). The audio input format DL-145 §12 calls "enrollment-evidence requirements" is expressed by
 `audio_contract_version`.

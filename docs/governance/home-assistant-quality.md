@@ -23,7 +23,11 @@
 > Contract D in household scope (Owner-approved amendment 2026-12-07). Household disable now asks the
 > App once to delete all App-owned biometric evidence, including unattributable and legacy `/data`
 > evidence, verified by the App. No biometric write is possible during the deletion, and HTBW removes
-> the folder only after that verified answer.
+> the folder only after that verified answer. App **0.1.5** (HA-DEV remediation, Owner-approved
+> Contract A amendment 2026-12-07): HTBW mirrors the selected root's opaque identifier (never a path)
+> into the App's options through the official hassio app-options helper, merging the App's existing
+> options as Core's Z-Wave JS integration does. The App attaches only the matching root. While Voice
+> Identity is on, HTBW refuses any External Storage path change.
 
 ## 1. Result
 
