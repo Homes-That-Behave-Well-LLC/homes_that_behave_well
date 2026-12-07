@@ -20,7 +20,7 @@ def test_config_yaml_follows_owner_decisions() -> None:
     config = load(APP_DIR / "config.yaml")
     assert config["slug"] == "htbw_voice_evidence"
     assert config["name"] == "BehavesWell Voice Evidence"
-    assert config["version"] == APP_VERSION == "0.1.3"
+    assert config["version"] == APP_VERSION == "0.1.4"
     assert set(config["arch"]) == {"amd64", "aarch64"}
     assert config["discovery"] == [DISCOVERY_SERVICE]
     assert config["stdin"] is True

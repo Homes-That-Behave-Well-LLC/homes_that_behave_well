@@ -403,6 +403,42 @@ withdrawn (I3), reconciles at the next synchronization, and never reports deleti
 (**DL-41**). The consent-lifecycle facts that survive deletion are HTBW's **DL-47** structural floor,
 never App state.
 
+**Household scope (capability disable; DL-151 §2.4, #209; Owner-approved amendment, #212,
+2026-12-07).** When the household disables Voice Identity, HTBW sends one household-scope deletion
+request instead of a `person_id`. This implements the already-accepted DL-151 capability-disable
+behaviour and is no new architectural decision.
+
+| Direction | Conceptual content |
+|---|---|
+| HTBW → App | `scope = household` — delete all App-owned Voice Identity biometric evidence |
+| App → HTBW | `scope = household`; `outcome` (`deleted` or `delete_failed`); `reason_code` on failure |
+
+- **HTBW sends it only after explicit household confirmation** of the destructive disable (DL-151
+  §2.5). It is never used for a Person-level trigger (re-enrollment, consent withdrawal, voice-profile
+  removal, Person deletion, or an erasure request); those stay Person-scoped.
+- **The App owns execution.** It deletes **every** biometric artifact it owns, whether or not it can be
+  attributed to a valid `person_id`: every Voiceprint, current or incompatible; every retained and
+  staged enrollment recording; orphaned, misplaced, unreadable, or corrupt biometric records; derived
+  biometric artifacts; App-owned technical enrollment metadata; and biometric evidence in earlier
+  App-owned storage locations.
+- **The App preserves** non-biometric operational state: the encoder model cache, its own configuration,
+  its authentication secret, and unrelated application data. Deletion is restricted to verified,
+  App-owned biometric storage locations. It never follows a link out of them and never recursively
+  deletes an arbitrary directory.
+- **No biometric write races the deletion.** From the request onward the App accepts no enrollment and
+  writes no biometric artifact until a Voice Identity branch is provisioned again (re-enable).
+- **`deleted` means verified absence.** The App returns `deleted` only after verifying that no App-owned
+  biometric evidence remains within that scope. A partial deletion is `delete_failed`. The operation is
+  idempotent.
+- **HTBW verifies before it removes anything.** It requires the App's matching `deleted` answer and,
+  where Contract A is available, a synchronized report with no `person_id` entries. Only then does it
+  remove the capability's now-empty storage structures (DL-151 §2.4). On `delete_failed`, an
+  unreachable App, or any remaining file, HTBW keeps Voice Identity enabled, removes nothing, never
+  reports the disable as complete (**DL-41**), and raises a Repair.
+
+**The Person-scoped form above is unchanged** and never removes another Person's evidence or
+unattributable evidence.
+
 **A retention-only change is not Contract D.** When the household policy moves from A to B, the App
 reads the changed governed configuration itself and disposes of retained recordings (**DL-145** §8).
 No Integration instruction is involved, and Voiceprints are unaffected. A change from B to A is

@@ -488,6 +488,18 @@ rules:
 - must reject start requests when archive destination or archive enablement policy is not valid
 - enrollment state persistence may remain intact when capability is disabled; runtime actions are gated by capability
 
+> **Reconciliation (Owner-approved, Issue #212, 2026-12-07).** The rule above predates DL-151 and is
+> read as follows. The current authority is
+> [identity-contract.md](identity-contract.md), Contract D.
+>
+> - **Temporary capability unavailability does not itself authorize biometric deletion.** Examples: the
+>   Voice Evidence App, the model, or External Storage being unavailable, or enrollment being gated off.
+>   Enrollment state stays intact and runtime actions stay gated.
+> - **Explicit household Voice Identity disablement requires complete deletion of App-owned biometric
+>   evidence.** This is Contract D in household scope, after explicit confirmation (DL-151 §2.4–§2.5).
+> - **Person-specific deletion remains governed by Person consent (DL-56) and Person-scoped Contract
+>   D.**
+
 ---
 
 ## concierge.update_execution_preferences

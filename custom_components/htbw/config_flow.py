@@ -62,7 +62,6 @@ from .const import (
     InteractionFunction,
     ParticipationState,
     ReferenceType,
-    VoiceEvidenceOutcome,
 )
 from .external_storage import (
     CapabilityNotEmptyError,
@@ -480,11 +479,11 @@ class HTBWOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Disable: explicitly destructive (DL-151 SS2.4, #209, Owner clarification).
 
-        1. Explain the consequences; 2. the household confirms; 3. HTBW asks the App
-        to delete every Voiceprint and retained recording (Contract D per reported
-        Person); 4-5. the App deletes and HTBW confirms through Contract A that no
-        enrollment state remains; 6. only then HTBW removes the now-empty Voice
-        Identity folder (never a file); 7. Voice Identity is recorded as disabled.
+        1. Explain the consequences; 2. the household confirms; 3. HTBW sends
+        Contract D, household scope; 4-5. the App deletes all biometric evidence it
+        owns (attributable or not, legacy included) and verifies none remains, and
+        HTBW checks that answer and Contract A; 6. only then HTBW removes the now-empty
+        Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled.
 
         The Integration never deletes biometric files itself. On any failure nothing
         is claimed: Voice Identity stays enabled, the folder stays, and the failure is
@@ -511,29 +510,37 @@ class HTBWOptionsFlow(OptionsFlow):
         )
 
     async def _async_remove_voice_identity_storage(self) -> tuple[str | None, str | None]:
-        """Run steps 3-6. Returns ``(form_error, reason)``; ``(None, None)`` on success."""
+        """Run steps 3-6. Returns ``(form_error, reason)``; ``(None, None)`` on success.
+
+        Storage is checked first, so nothing is deleted when the folder could not be
+        removed afterwards. When the App was ever installed, its household-scope
+        deletion must succeed before anything else: unreachable, failing or
+        unverifiable means stop. Without an App connection no App-owned evidence can
+        exist, and the file-safe folder removal still refuses any leftover file.
+        """
         runtime = self.config_entry.runtime_data
         manager = getattr(runtime, "external_storage", None)
-        if manager is None or manager.outcome is ExternalStorageOutcome.NOT_CONFIGURED:
-            return None, None  # no storage, so no Voice Identity folder or evidence exists
-        if not manager.is_available():
+        storage_configured = (
+            manager is not None and manager.outcome is not ExternalStorageOutcome.NOT_CONFIGURED
+        )
+        if manager is not None and storage_configured and not manager.is_available():
             return "voice_identity_storage_unavailable", manager.outcome.value
         evidence = getattr(runtime, "voice_evidence", None)
-        app_ok = False
-        if evidence is not None:
-            app_ok = await evidence.async_refresh() is VoiceEvidenceOutcome.AVAILABLE
-            if app_ok:
-                deleted, reason = await evidence.async_delete_all_enrollments()
-                if not deleted:
-                    return "voice_identity_delete_failed", reason
+        app_configured = evidence is not None and evidence.app_configured()
+        if evidence is not None and app_configured:
+            deleted, reason = await evidence.async_delete_household()
+            if not deleted:
+                return "voice_identity_delete_failed", reason
+        if manager is None or not storage_configured:
+            return None, None  # no External Storage, so no Voice Identity folder exists
         try:
             await manager.async_remove_empty_capability(VOICE_IDENTITY_CAPABILITY_ID)
         except CapabilityNotEmptyError:
-            if not app_ok:
-                # Files exist and only the App may delete them: it must be available.
-                outcome = evidence.outcome.value if evidence is not None else "not_configured"
-                return "voice_identity_app_unavailable", f"app_{outcome}"
-            return "voice_identity_evidence_present", "unattributed_files_remain"
+            if not app_configured:
+                # Files exist and only the App may delete them: it must be installed.
+                return "voice_identity_app_unavailable", "app_not_configured"
+            # Outside every App-owned biometric location: never deleted by HTBW.
+            return "voice_identity_evidence_present", "unexpected_files_remain"
         except ExternalStorageUnavailableError, OSError:
             return "voice_identity_storage_unavailable", "folder_removal_failed"
         return None, None

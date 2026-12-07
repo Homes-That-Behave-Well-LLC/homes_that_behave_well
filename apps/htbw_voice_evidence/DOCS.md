@@ -77,10 +77,18 @@ The setting never deletes a Voiceprint.
 
 ## Deleting Voiceprints
 
-Only the App deletes Voiceprints and recordings, when HTBW asks it to for one person (for
-example when the household turns off Voice Identity). It deletes that person's Voiceprint and
-every kept recording, then checks that nothing remains. If anything remains, it reports the
-deletion as failed rather than done. Deleting someone who has no Voiceprint succeeds.
+Only the App deletes Voiceprints and recordings, and only when HTBW asks it to.
+
+- **For one person** (for example when they withdraw consent): the App deletes that person's
+  Voiceprint and every kept recording, then checks that nothing remains. If anything remains, it
+  reports the deletion as failed rather than done. Deleting someone who has no Voiceprint succeeds.
+  Nobody else's Voiceprint is touched.
+- **For the whole household** (only after the household confirms turning off Voice Identity): the
+  App deletes all biometric evidence it holds. That includes every Voiceprint and recording, any it
+  cannot read or match to a person, and leftovers from earlier App versions in its private
+  storage. It then checks that nothing biometric remains before reporting success. The speaker
+  model, the App's settings and its HTBW credential are kept. Until Voice Identity is turned on
+  again, the App accepts no new enrollment.
 
 ## Speaker model changes
 
@@ -152,3 +160,8 @@ When HTBW shows the App as unavailable, the reason is one of:
 | `external_storage_ambiguous` | More than one Voice Identity folder was found under the share folder; the App uses none of them. |
 | `external_storage_unavailable` | The Voice Identity folder exists but cannot be used (disconnected or not writable). |
 | `starting` | The App is still starting. |
+
+A deletion that fails reports one of: `storage_unavailable`, `external_storage_*` (the Voice
+Identity folder is missing or unusable), `storage_error`, `delete_incomplete` (something
+remained after deletion), or `biometric_location_unsafe` (a storage location was a link or
+pointed elsewhere, so the App refused to delete through it).

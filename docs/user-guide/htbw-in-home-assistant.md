@@ -135,12 +135,16 @@ entry, using the **Voice Identity** switch.
 - **Turning it on does not enroll anyone.** Enrollment also needs the App to be installed and ready,
   each person's own consent, and no existing Voiceprint for that person. If the App is missing,
   **Settings** > **System** > **Repairs** offers a link to install it.
-- **Turning it off permanently deletes every Voiceprint and kept enrollment recording.** After you
-  confirm, the App deletes them and HTBW checks that none remain. Only then does HTBW remove the Voice
-  Identity folder. HTBW never deletes those files itself.
-  - If anything cannot be deleted, or the App is not available while files exist, Voice Identity stays
-    on, the folder is kept, and **Settings** > **System** > **Repairs** explains why. Nothing is
-    reported as deleted that was not.
+- **Turning it off permanently deletes all biometric evidence the App holds.** That is every
+  Voiceprint and every kept or in-progress enrollment recording, including any the App cannot read or
+  match to a person, and leftovers from earlier App versions in its private storage. After you
+  confirm, the App deletes them and checks that none remain, and HTBW checks the App's answer. Only
+  then does HTBW remove the Voice Identity folder. HTBW never deletes those files itself. The App's
+  speaker model and settings are kept.
+  - The App must be running (it does not need to be fully ready). If it cannot be reached, cannot
+    delete everything, or other files remain in the folder, Voice Identity stays on, the folder is
+    kept, and **Settings** > **System** > **Repairs** explains why. Nothing is reported as deleted
+    that was not.
   - Turning it back on starts with an empty folder. Everyone must consent and enroll again, and nothing
     is restored from earlier backups. Copies already in your own backups of that storage are removed
     only by your backup rotation.
@@ -296,9 +300,10 @@ The App supports **amd64** and **aarch64** systems only.
 - **External Storage** is used only by Voice Identity today, which creates an empty folder there until
   enrollment exists.
 - Nobody can enroll yet: the per-person consent record enrollment requires is not built, so consent
-  is treated as not given. The App cannot identify voices yet (version 0.1.2).
+  is treated as not given. The App cannot identify voices yet (version 0.1.4).
 - There is no per-person **Remove my Voiceprint** or consent-withdrawal control yet. They arrive with
-  Person Setup, which uses the same App deletion HTBW already uses when Voice Identity is turned off.
+  Person Setup (Issue #225), which uses the App's per-person deletion. That deletion only ever removes
+  that person's Voiceprint and recordings.
 - The App is built on your device; prebuilt images are not published yet.
 - A stored assignment with a reference type the form cannot edit blocks that Room's reconfigure
   form with an explanation instead of silently dropping it.
@@ -324,7 +329,7 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **… the App cannot use Voice Identity storage** | Shown only while Voice Identity is on. Check External Storage in HTBW and under **Settings** > **System** > **Storage**, then restart the App. `external_storage_ambiguous` means more than one HTBW folder with Voice Identity storage exists in your shared storage. |
 | **… the App is not ready** | Open the App's **Log** tab. The reason is explained on the App's **Documentation** tab. |
 | **The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App** | The setting did not reach the App, or, after a change to **Delete**, the App could not confirm that every kept recording was deleted. Check that the App is running and read its **Log** tab. HTBW keeps retrying. |
-| **Turning off Voice Identity did not complete** | Voice Identity is still on and its folder was kept. Make sure the App is installed and ready and External Storage is connected, then turn off Voice Identity again. The reason code tells you which step failed. |
+| **Turning off Voice Identity did not complete** | Voice Identity is still on and its folder was kept. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again. The reason code tells you which step failed: `connection_failed` or `timeout` (App not reachable), `storage_error` or `delete_incomplete` (the App could not delete everything), `external_storage_*` (the App cannot reach the folder), `unexpected_files_remain` (files that are not the App's are in the folder; HTBW never deletes them), `app_not_configured` (files remain but the App is not installed). |
 | **One more step: allow HTBW to use your selected storage** | Expected, not an error. Shows the exact path you selected and the one-time permission step; see [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw). Clears automatically after you restart with the permission added. |
 | **External Storage is unavailable: this path is Media-usage, not Share-usage** | Open **Configure** on the HTBW entry and set **External Storage path** to your Share-usage connection instead; Media storage is never an acceptable substitute. |
 | **External Storage is unavailable** | Check that the storage is connected and powered on under **Settings** > **System** > **Storage**. |
@@ -365,6 +370,7 @@ secrets, or unredacted household identifiers.
 2. Optionally remove the repository under **Settings** > **Apps** > **Install app** > menu >
    **Repositories**.
 3. Uninstalling the App does not touch HTBW's Voice Identity folder in External Storage. Turn off
-   Voice Identity on the household entry first to remove it.
+   Voice Identity on the household entry first, while the App is still installed: the App then deletes
+   all biometric evidence and HTBW removes the folder.
 4. Home Assistant backups made by App version 0.1.1 or earlier contain its private data. That
    includes any test Voiceprints from that time. Delete those backups if you need that data gone.

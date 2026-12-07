@@ -427,6 +427,10 @@ async def test_disabling_removes_a_branch_that_holds_no_files(
 ) -> None:
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     aioclient_mock.get(URL, json=_status())
+    aioclient_mock.post(
+        "http://local-htbw-voice-evidence:8099/v1/enrollments/delete",
+        json={"scope": "household", "outcome": "deleted", "reason_code": None},
+    )
     entry = await _setup(hass, _entry(tmp_path, enabled=True))
     # The App's own (empty) layout inside the branch.
     for sub in ("voiceprints", "recordings/incoming", "recordings/retained"):
@@ -455,6 +459,8 @@ async def test_disabling_is_refused_while_storage_is_unavailable(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["errors"] == {"base": "voice_identity_storage_unavailable"}
     assert _branch(tmp_path).is_dir()
+    # Checked first: no deletion is requested when the folder could not be removed after.
+    assert not any(call[0] == "POST" for call in aioclient_mock.mock_calls)
 
 
 # File-safe removal -----------------------------------------------------------------------

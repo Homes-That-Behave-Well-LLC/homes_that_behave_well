@@ -1191,6 +1191,14 @@ one shared format, the authorization boundary, verification of inherited work, a
 handoff, so that GitHub Copilot and Claude Code can continue each other's issues. It remains
 **Operational** and creates no authority. No new document and no classification or count changes.
 
+**Updated 2026-12-07 (continued; Issue #212, Owner-approved Contract D amendment)**:
+`../contracts/identity-contract.md` (Canonical) is revised in place. Contract D gains its household
+scope (`scope = household`), which implements the already-accepted DL-151 §2.4 capability disable
+(#209) and is no new architectural decision. The Person-scoped form is unchanged.
+`../contracts/service-contracts.md` (Historical — superseded) keeps its original rule text and gains
+an Owner-approved reconciliation note beneath it, pointing to the canonical contract. No new document
+and no classification or count changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

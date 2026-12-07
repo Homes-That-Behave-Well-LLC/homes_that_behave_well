@@ -46,21 +46,33 @@ async def handle_status(request: web.Request) -> web.Response:
 
 
 async def handle_delete_enrollment(request: web.Request) -> web.Response:
-    """Contract D: ``{"person_id"}`` -> ``{"person_id", "outcome", "reason_code"}``.
+    """Contract D, in one of two exclusive forms (identity-contract.md):
 
-    The person_id travels in the body, never in the URL, so it never reaches access
-    logs. ``outcome`` is ``deleted`` or ``delete_failed``.
+    - Person scope: ``{"person_id"}`` -> ``{"person_id", "outcome", "reason_code"}``;
+    - household scope: ``{"scope": "household"}`` -> ``{"scope", "outcome",
+      "reason_code"}`` - every App-owned biometric artifact, sent by HTBW only after
+      the household confirmed disabling Voice Identity.
+
+    A body mixing both forms, or naming any other scope, is rejected. The person_id
+    travels in the body, never in the URL, so it never reaches access logs.
+    ``outcome`` is ``deleted`` or ``delete_failed``.
     """
     try:
         body = await request.json()
     except ValueError:
         return web.json_response({"error": "invalid_request"}, status=400)
-    person_id = body.get("person_id") if isinstance(body, dict) else None
+    if not isinstance(body, dict):
+        return web.json_response({"error": "invalid_request"}, status=400)
+    runtime = request.app[RUNTIME_KEY]
+    if "scope" in body:
+        if body != {"scope": "household"}:
+            return web.json_response({"error": "invalid_request"}, status=400)
+        return web.json_response(await asyncio.to_thread(runtime.delete_household))
+    person_id = body.get("person_id")
     try:
         validate_person_id(person_id)
     except InvalidPersonIdError:
         return web.json_response({"error": "invalid_person_id"}, status=400)
-    runtime = request.app[RUNTIME_KEY]
     result = await asyncio.to_thread(runtime.delete_enrollment, person_id)
     return web.json_response(result)
 

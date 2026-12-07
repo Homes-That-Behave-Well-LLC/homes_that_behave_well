@@ -1,6 +1,6 @@
 [project]
 name = "htbw-voice-evidence"
-version = "0.1.3"
+version = "0.1.4"
 description = "BehavesWell Voice Evidence Home Assistant App runtime"
 requires-python = ">=3.13"
 readme = "README.md"

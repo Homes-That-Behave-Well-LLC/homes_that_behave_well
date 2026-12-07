@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-APP_VERSION: Final = "0.1.3"
+APP_VERSION: Final = "0.1.4"
 CONTRACT_VERSION: Final = "1.0"
 
 DEFAULT_PORT: Final = 8099

@@ -25,9 +25,11 @@ from .encoder import Encoder, EncoderError, EncoderInputError, validate_embeddin
 from .features import AudioContractError, pcm_s16le_to_array
 from .logs import get_logger, log_event
 from .storage import (
+    BiometricWritesBlockedError,
     EvidenceStore,
     StorageError,
     StorageUnavailableError,
+    UnsafeBiometricLocationError,
     VoiceprintAlreadyExistsError,
     VoiceprintRecord,
     VoiceprintState,
@@ -38,6 +40,7 @@ from .storage import (
 _LOGGER = get_logger("lifecycle")
 
 __all__ = [
+    "BiometricWritesBlockedError",
     "EncoderUnavailableError",
     "EnrollmentCardinalityError",
     "InvalidRecordingError",
@@ -49,6 +52,8 @@ __all__ = [
 
 
 MIGRATION_NOT_AUTHORIZED = "migration_not_authorized"
+_STATE_WRITES_BLOCKED = "biometric_writes_blocked"
+_STATE_BRANCH_RELEASED = "blocked_branch_released"
 
 
 class EnrollmentCardinalityError(ValueError):
@@ -98,12 +103,47 @@ class VoiceprintLifecycle:
         self._store = store
         self._encoder_provider = encoder_provider
         self._lock = threading.RLock()
-        applied = store.read_app_state().get("applied_retain_enrollment_recordings")
+        # Set by household deletion and persisted, so a restart never lifts it. Cleared only
+        # when a branch is attached after the deleted one was seen gone (re-enable).
+        state = store.read_app_state()
+        self._writes_blocked = state.get(_STATE_WRITES_BLOCKED) is True
+        self._branch_released = state.get(_STATE_BRANCH_RELEASED) is True
+        applied = state.get("applied_retain_enrollment_recordings")
         self._retain: bool | None = applied if isinstance(applied, bool) else None
 
     @property
     def applied_retention(self) -> bool | None:
         return self._retain
+
+    @property
+    def biometric_writes_blocked(self) -> bool:
+        return self._writes_blocked
+
+    def note_branch_released(self) -> None:
+        """The Voice Identity branch is gone (HTBW removed it after household deletion)."""
+        with self._lock:
+            if self._writes_blocked and not self._branch_released:
+                self._branch_released = True
+                self._store.update_app_state(**{_STATE_BRANCH_RELEASED: True})
+
+    def allow_biometric_writes(self) -> None:
+        """A branch was attached: lift the household-deletion block only after a release.
+
+        Re-attaching the same, never-removed branch (an App restart, a reconnect, or a
+        failed disable) keeps the block: only a branch provisioned again after the
+        deleted one was seen gone means Voice Identity was turned back on.
+        """
+        with self._lock:
+            if self._writes_blocked and self._branch_released:
+                self._writes_blocked = False
+                self._branch_released = False
+                self._store.update_app_state(
+                    **{_STATE_WRITES_BLOCKED: False, _STATE_BRANCH_RELEASED: False}
+                )
+
+    def _require_writes_allowed(self) -> None:
+        if self._writes_blocked:
+            raise BiometricWritesBlockedError("household deletion has run; no biometric writes")
 
     # Internal helpers ---------------------------------------------------------------
     def _require_encoder(self) -> Encoder:
@@ -167,6 +207,7 @@ class VoiceprintLifecycle:
         validated = self._validate_recordings(recordings)
         encoder = self._require_encoder()
         with self._lock:
+            self._require_writes_allowed()
             if self._store.get_voiceprint(person_id) is not None:
                 raise VoiceprintAlreadyExistsError("a Voiceprint already exists for this person")
             staged = self._store.stage_recordings(person_id, validated)
@@ -258,6 +299,40 @@ class VoiceprintLifecycle:
             return "delete_failed", "delete_incomplete"
         return "deleted", None
 
+    def delete_household_verified(self) -> tuple[str, str | None]:
+        """Contract D, household scope: delete ALL App-owned biometric evidence, verify.
+
+        Runs only on HTBW's request after the household confirmed disabling Voice
+        Identity. Blocks every biometric write first (and keeps it blocked until a
+        branch is attached afresh), so no enrollment can race the deletion. Deletes
+        every entry in the App-owned biometric locations - attributable to a Person or
+        not, readable or not, including legacy ``/data`` artifacts - and returns
+        ``deleted`` only when none remains. Model cache, App state and the
+        authentication secret are never touched. Repeating it is safe.
+        """
+        with self._lock:
+            self._writes_blocked = True
+            self._branch_released = False
+            try:
+                self._store.update_app_state(
+                    **{_STATE_WRITES_BLOCKED: True, _STATE_BRANCH_RELEASED: False}
+                )
+                removed = self._store.remove_all_biometric()
+                remains = self._store.biometric_evidence_remains()
+            except StorageUnavailableError:
+                return "delete_failed", "external_storage_unavailable"
+            except UnsafeBiometricLocationError:
+                log_event(_LOGGER, logging.ERROR, "household_delete_unsafe_location")
+                return "delete_failed", "biometric_location_unsafe"
+            except (OSError, StorageError):
+                log_event(_LOGGER, logging.ERROR, "household_delete_failed")
+                return "delete_failed", "storage_error"
+        if remains:
+            log_event(_LOGGER, logging.ERROR, "household_delete_incomplete")
+            return "delete_failed", "delete_incomplete"
+        log_event(_LOGGER, logging.INFO, "household_biometric_deleted", removed_entries=removed)
+        return "deleted", None
+
     def voiceprint_exists(self, person_id: str) -> bool:
         return self._store.get_voiceprint(person_id) is not None
 
@@ -300,6 +375,8 @@ class VoiceprintLifecycle:
         )
         outcomes: list[MigrationOutcome] = []
         with self._lock:
+            if self._writes_blocked:
+                return []  # household deletion ran: nothing to validate, nothing to write
             for record in self._store.list_voiceprints():
                 pid = record.person_id
                 if record.compatibility_id == active:

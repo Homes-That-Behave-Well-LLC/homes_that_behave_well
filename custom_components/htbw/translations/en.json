@@ -45,7 +45,7 @@
       },
       "voice_identity_disable": {
         "title": "Turn off Voice Identity",
-        "description": "Turning off Voice Identity permanently deletes every household member's Voiceprint and all kept enrollment recordings. The BehavesWell Voice Evidence App deletes them and HTBW checks that none remain; only then does HTBW remove its Voice Identity folder from External Storage. Household members must give consent and enroll again if you turn it back on later. Nothing is restored from earlier backups.\n\nIf anything cannot be deleted, Voice Identity stays on, nothing is reported as deleted that was not, and Settings > System > Repairs explains what happened.\n\nCopies already in your own backups of that storage are not removed by this; your backup rotation removes them.",
+        "description": "Turning off Voice Identity permanently deletes all biometric evidence the BehavesWell Voice Evidence App holds: every household member's Voiceprint, all kept and in-progress enrollment recordings, any it cannot read or match to a person, and leftovers from earlier App versions. The App deletes them and checks that none remain; only then does HTBW remove its Voice Identity folder from External Storage. The App's speaker model and settings are kept. Household members must give consent and enroll again if you turn it back on later. Nothing is restored from earlier backups.\n\nIf anything cannot be deleted, Voice Identity stays on, nothing is reported as deleted that was not, and Settings > System > Repairs explains what happened.\n\nCopies already in your own backups of that storage are not removed by this; your backup rotation removes them.",
         "data": {
           "confirm": "I understand. Delete all Voiceprints and turn off Voice Identity"
         }
@@ -57,10 +57,10 @@
       "voice_identity_storage_changed": "Save the new External Storage Path first, then turn on Voice Identity, so HTBW can check the new storage before it creates the Voice Identity folder.",
       "voice_identity_storage_failed": "HTBW could not create its Voice Identity folder in External Storage. Check that the storage is connected and writable, then try again.",
       "voice_identity_disable_not_confirmed": "Confirm to turn off Voice Identity, or close this dialog to keep it on.",
-      "voice_identity_evidence_present": "Voice Identity stays on: the App deleted everything it reports, but files it could not attribute to anyone remain in the Voice Identity folder, so HTBW did not remove it. Check the App's log, then try again. Nothing else was deleted.",
+      "voice_identity_evidence_present": "Voice Identity stays on: the App deleted all biometric evidence it holds, but other files remain in the Voice Identity folder, so HTBW did not remove it. HTBW never deletes those files itself. Check the folder and the App's log, then try again.",
       "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted.",
-      "voice_identity_delete_failed": "Voice Identity stays on: the BehavesWell Voice Evidence App could not confirm that every Voiceprint and recording was deleted. Nothing was reported as deleted that was not. See Settings > System > Repairs for the reason, then try again.",
-      "voice_identity_app_unavailable": "Voice Identity stays on: Voiceprints or recordings may still exist, and only the BehavesWell Voice Evidence App can delete them. Make sure the App is installed, running, and ready, then try again."
+      "voice_identity_delete_failed": "Voice Identity stays on: the BehavesWell Voice Evidence App could not delete and verify all biometric evidence, or could not be reached. Nothing was reported as deleted that was not. Make sure the App is running and External Storage is connected, then try again; Settings > System > Repairs shows the reason.",
+      "voice_identity_app_unavailable": "Voice Identity stays on: files remain in the Voice Identity folder, and only the BehavesWell Voice Evidence App may delete them, but it is not installed. Install the App, then try again."
     }
   },
   "config_subentries": {
@@ -216,7 +216,7 @@
     },
     "voice_identity_disable_failed": {
       "title": "Turning off Voice Identity did not complete",
-      "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Voiceprints are only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that was not confirmed. Make sure the App is installed and ready and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
+      "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Biometric evidence is only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that the App did not confirm. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
     }
   }
 }

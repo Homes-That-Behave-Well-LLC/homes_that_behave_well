@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.4
+
+- **Contract D, household scope** (issue #212, Owner-approved amendment): `POST
+  /v1/enrollments/delete` with `{"scope": "household"}`. HTBW sends it only after the household has
+  confirmed turning off Voice Identity.
+  - The App deletes **all** biometric evidence it owns: every Voiceprint (current, incompatible,
+    filed under the wrong person, or unreadable), every kept or in-progress recording, and Phase 2
+    leftovers in its private storage.
+  - It keeps the speaker model, its own settings and state, and its HTBW credential.
+  - It answers `deleted` only after checking that nothing biometric remains, otherwise
+    `delete_failed` with a reason (`external_storage_*`, `storage_error`,
+    `biometric_location_unsafe`, `delete_incomplete`). Repeating the request is safe.
+  - From the request onward, no enrollment or other biometric write can happen until a Voice
+    Identity folder is attached again (Voice Identity turned back on).
+- The person-scope request (`{"person_id": ...}`) is unchanged. A body mixing both forms is
+  rejected.
+
 ## 0.1.3
 
 - **Contract D (delete and enrollment cleanup)**, issue #212:

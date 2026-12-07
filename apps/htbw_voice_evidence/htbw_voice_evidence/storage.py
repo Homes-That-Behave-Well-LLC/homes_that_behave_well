@@ -65,6 +65,14 @@ class BiometricStorageUnavailableError(StorageUnavailableError):
     """No usable Voice Identity branch is attached (never falls back to ``/data``)."""
 
 
+class UnsafeBiometricLocationError(StorageError):
+    """A biometric location is a symlink or resolves outside its App-owned parent."""
+
+
+class BiometricWritesBlockedError(StorageError):
+    """Household deletion ran: no biometric write until a Voice Identity branch re-attaches."""
+
+
 class VoiceprintAlreadyExistsError(StorageError):
     """A Voiceprint already exists for this person_id (re-enrollment requires delete)."""
 
@@ -264,7 +272,7 @@ class EvidenceStore:
             return False
 
     def legacy_artifact_counts(self) -> dict[str, int]:
-        """Count (never touch) Phase 2 biometric artifacts left below ``/data``."""
+        """Count Phase 2 biometric artifacts left below ``/data`` (household delete only)."""
         counts = {"voiceprints": 0, "retained_recordings": 0}
         for key, directory in (
             ("voiceprints", self._root / "voiceprints"),
@@ -516,6 +524,67 @@ class EvidenceStore:
             or self._retained_path(person_id).exists()
             or incoming
         )
+
+    # Household-scope deletion (Contract D, household scope) -----------------------
+    def _biometric_locations(self) -> list[tuple[Path, Path]]:
+        """The App-owned biometric locations, each with the parent it must sit in.
+
+        The attached Voice Identity branch's ``voiceprints`` and ``recordings``
+        directories, and the same directories in earlier App-owned storage below
+        ``/data`` (legacy Phase 2 layout). Nothing else - never the model cache, App
+        state, authentication secret, or any directory outside these.
+        """
+        branch = self._bio()
+        return [
+            (branch / "voiceprints", branch),
+            (branch / "recordings", branch),
+            (self._root / "voiceprints", self._root),
+            (self._root / "recordings", self._root),
+        ]
+
+    @staticmethod
+    def _verified_location(location: Path, parent: Path) -> bool:
+        """Whether ``location`` exists; raise if it is not a real directory in ``parent``.
+
+        A symlink or a location resolving elsewhere is never followed or deleted.
+        """
+        if not location.exists() and not location.is_symlink():
+            return False
+        if location.is_symlink() or not location.is_dir():
+            raise UnsafeBiometricLocationError("biometric location is not a plain directory")
+        if location.resolve().parent != parent.resolve():
+            raise UnsafeBiometricLocationError("biometric location resolves elsewhere")
+        return True
+
+    def remove_all_biometric(self) -> int:
+        """Delete every entry in every App-owned biometric location.
+
+        Covers Voiceprints (current, incompatible, misplaced, unreadable), retained
+        and staged recordings, and legacy ``/data`` artifacts. Every entry is
+        attempted; the first error is raised after the rest were tried, so a partial
+        deletion is never silent. Symlinks are removed, never followed.
+        """
+        removed = 0
+        first_error: OSError | None = None
+        for location, parent in self._biometric_locations():
+            if not self._verified_location(location, parent):
+                continue
+            for entry in list(location.iterdir()):
+                try:
+                    if remove_path(entry):
+                        removed += 1
+                except OSError as err:
+                    first_error = first_error or err
+        if first_error is not None:
+            raise first_error
+        return removed
+
+    def biometric_evidence_remains(self) -> bool:
+        """Whether any entry remains in any App-owned biometric location."""
+        for location, parent in self._biometric_locations():
+            if self._verified_location(location, parent) and any(location.iterdir()):
+                return True
+        return False
 
     def holds_any_recordings(self) -> bool:
         """Whether any retained or handed-off recording remains in the attached branch."""

@@ -178,7 +178,8 @@ class EvidenceRuntime:
         self.discovery_uuid = stored_uuid if isinstance(stored_uuid, str) else None
         legacy = await asyncio.to_thread(self.store.legacy_artifact_counts)
         if any(legacy.values()):
-            # Phase 2 test-foundation artifacts: never read, promoted, migrated or deleted.
+            # Phase 2 test-foundation artifacts: never read, promoted or migrated; deleted
+            # only by household-scope Contract D (Voice Identity disable).
             log_event(_LOGGER, logging.WARNING, "legacy_data_artifacts_present", **legacy)
 
     # Voice Identity branch (HTBW Connected Storage) ---------------------------------
@@ -188,6 +189,12 @@ class EvidenceRuntime:
         self.store.set_biometric_root(None)
         self.external_storage_reason = reason
         self.voiceprints_validated = False
+        if self.lifecycle is not None and reason == const.REASON_EXTERNAL_STORAGE_NOT_PROVISIONED:
+            # The branch no longer exists (HTBW removed it after household deletion).
+            try:
+                self.lifecycle.note_branch_released()
+            except (StorageError, OSError):
+                log_event(_LOGGER, logging.ERROR, "app_state_write_failed")
 
     async def refresh_external_storage(self) -> None:
         """Discover, attach, re-validate or detach the Voice Identity branch.
@@ -219,6 +226,12 @@ class EvidenceRuntime:
                 return
             self.external_storage_reason = None
             log_event(_LOGGER, logging.INFO, "external_storage_attached")
+            if self.lifecycle is not None:
+                # Lifts the household-deletion write block only for a re-provisioned branch.
+                try:
+                    self.lifecycle.allow_biometric_writes()
+                except (StorageError, OSError):
+                    log_event(_LOGGER, logging.ERROR, "app_state_write_failed")
             if self.lifecycle is not None and self.lifecycle.applied_retention is False:
                 # Household policy is NO: dispose of any recordings in the attached branch.
                 try:
@@ -540,6 +553,31 @@ class EvidenceRuntime:
         outcome, reason = self.lifecycle.delete_enrollment_verified(person_id)
         log_event(_LOGGER, logging.INFO, "contract_d_delete", outcome=outcome, reason=reason)
         return {"person_id": person_id, "outcome": outcome, "reason_code": reason}
+
+    def delete_household(self) -> dict[str, Any]:
+        """Contract D, household scope (blocking; the API runs it off the loop).
+
+        Needs the attached Voice Identity branch: without it, what exists there cannot
+        be deleted or verified, so the result is ``delete_failed`` - never ``deleted``.
+        """
+        if self.lifecycle is None or not self.storage_ok:
+            return {
+                "scope": "household",
+                "outcome": "delete_failed",
+                "reason_code": const.REASON_STORAGE_UNAVAILABLE,
+            }
+        if self.store.biometric_root is None:
+            return {
+                "scope": "household",
+                "outcome": "delete_failed",
+                "reason_code": self.external_storage_reason
+                or const.REASON_EXTERNAL_STORAGE_UNAVAILABLE,
+            }
+        outcome, reason = self.lifecycle.delete_household_verified()
+        log_event(
+            _LOGGER, logging.INFO, "contract_d_household_delete", outcome=outcome, reason=reason
+        )
+        return {"scope": "household", "outcome": outcome, "reason_code": reason}
 
     def health_payload(self) -> dict[str, Any]:
         status, reason = self.availability()

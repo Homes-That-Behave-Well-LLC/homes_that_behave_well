@@ -248,14 +248,18 @@ async def async_fetch_status(
 DELETE_OUTCOMES = {"deleted", "delete_failed"}
 
 
-async def async_request_delete(
-    hass: HomeAssistant, connection: VoiceEvidenceConnection, person_id: str
+async def _async_post_delete(
+    hass: HomeAssistant,
+    connection: VoiceEvidenceConnection,
+    body: dict[str, str],
 ) -> tuple[str, str | None]:
-    """Contract D for one ``person_id``: ask the App to delete; never assume success.
+    """Send one Contract D request; never assume success.
 
-    Returns ``("deleted", None)`` only on the App's explicit, matching ``deleted``
-    acknowledgement. Every other result (transport failure, rejection, malformed or
-    mismatched answer) is ``delete_failed`` with a reason (DL-41; Contract D).
+    ``body`` is exactly one form: ``{"person_id": ...}`` or ``{"scope": "household"}``.
+    Returns ``("deleted", None)`` only on the App's explicit ``deleted`` answer that
+    echoes the same ``person_id`` or ``scope``. Every other result (transport failure,
+    rejection, malformed or mismatched answer) is ``delete_failed`` with a reason
+    (DL-41; Contract D).
     """
     session = async_get_clientsession(hass)
     url = f"http://{connection.host}:{connection.port}/v1/enrollments/delete"
@@ -263,7 +267,7 @@ async def async_request_delete(
         async with asyncio.timeout(VOICE_EVIDENCE_REQUEST_TIMEOUT_SECONDS):
             async with session.post(
                 url,
-                json={"person_id": person_id},
+                json=body,
                 headers={"Authorization": f"Bearer {connection.api_secret}"},
                 allow_redirects=False,
             ) as response:
@@ -278,9 +282,10 @@ async def async_request_delete(
         return "delete_failed", "connection_failed"
     except ValueError:
         return "delete_failed", "malformed_response"
+    ((key, value),) = body.items()
     if (
         not isinstance(payload, dict)
-        or payload.get("person_id") != person_id
+        or payload.get(key) != value
         or payload.get("outcome") not in DELETE_OUTCOMES
     ):
         return "delete_failed", "malformed_response"
@@ -288,6 +293,23 @@ async def async_request_delete(
         return "deleted", None
     reason = payload.get("reason_code")
     return "delete_failed", reason if isinstance(reason, str) else "unknown"
+
+
+async def async_request_delete(
+    hass: HomeAssistant, connection: VoiceEvidenceConnection, person_id: str
+) -> tuple[str, str | None]:
+    """Contract D, Person scope: that Person's enrollment state only."""
+    return await _async_post_delete(hass, connection, {"person_id": person_id})
+
+
+async def async_request_delete_household(
+    hass: HomeAssistant, connection: VoiceEvidenceConnection
+) -> tuple[str, str | None]:
+    """Contract D, household scope: every App-owned biometric artifact.
+
+    Sent only after the household explicitly confirmed disabling Voice Identity.
+    """
+    return await _async_post_delete(hass, connection, {"scope": "household"})
 
 
 def voice_identity_enabled(entry: HTBWConfigEntry) -> bool:
@@ -377,25 +399,28 @@ class VoiceEvidenceManager:
             return "delete_failed", "still_reported"
         return "deleted", None
 
-    async def async_delete_all_enrollments(self) -> tuple[bool, str | None]:
-        """Household-wide deletion: Contract D for every Person the App reports.
+    def app_configured(self) -> bool:
+        """Whether an App connection was ever provisioned (installed and discovered)."""
+        return VoiceEvidenceConnection.from_entry(self.entry) is not None
 
-        Contract D is Person-scoped, so household deletion is Contract D applied to
-        every ``person_id`` Contract A reports. It needs an available App (otherwise
-        what exists is unknown) and ends with a synchronized report of no state at all.
+    async def async_delete_household(self) -> tuple[bool, str | None]:
+        """Coordinate Contract D, household scope (Voice Identity disable).
+
+        Call only after the household confirmed the destructive disable. Success
+        requires the App's explicit, verified ``deleted`` answer and, when the App is
+        available afterwards, its synchronized report of no Person at all.
         """
+        connection = VoiceEvidenceConnection.from_entry(self.entry)
+        if connection is None:
+            return False, "app_not_configured"
+        outcome, reason = await async_request_delete_household(self.hass, connection)
         await self.async_refresh()
-        people = self.reported_person_ids()
-        if people is None:
-            return False, f"app_{self.outcome.value}"
-        for person_id in people:
-            outcome, reason = await self.async_delete_enrollment(person_id)
-            if outcome != "deleted":
-                return False, reason
+        if outcome != "deleted":
+            _LOGGER.warning("Voice Evidence household deletion failed (%s)", reason)
+            return False, reason
         remaining = self.reported_person_ids()
-        if remaining is None:
-            return False, f"app_{self.outcome.value}"
         if remaining:
+            _LOGGER.warning("Voice Evidence still reports enrollments after household deletion")
             return False, "still_reported"
         return True, None
 
