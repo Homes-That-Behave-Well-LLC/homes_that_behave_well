@@ -74,8 +74,8 @@ container.
 The families look related without suggesting identical architectural responsibilities. This reconciles
 with the six distinctions DL-153 and UX/IA §24 require: subject navigation; Layer 0 Foundation; the six
 stages; the Core product identity; the HTBW context identity; and the independent products. Foundation
-and the six stages share the Interlock family, but Foundation's role must remain distinguishable (§6.4,
-open decision **D1**). The Core mark and the independent products share the product-mark family, but
+and the six stages share the Interlock family, but Foundation's role must remain distinguishable (§6.4;
+decided by **D1**: glyph, Layer 0 labelling and placement, with identical geometry). The Core mark and the independent products share the product-mark family, but
 each is a distinct mark.
 
 ## 4. Governing design principles
@@ -116,7 +116,7 @@ canonical SVG master; it is not held in this repository. Inspired by a simple Un
 original interpretation, not a copy.
 
 - `#E48629` (Areas) circular field; white architectural floor-plan geometry.
-- Near-square exterior perimeter; one interior partition.
+- Near-square exterior perimeter; two interior partition stubs that do not meet (D5, below).
 - One exterior door that opens **inward**: the door leaf and swing arc lie **entirely inside** the
   perimeter.
 - No furniture, no drafting annotations, no unnecessary detail.
@@ -130,11 +130,12 @@ image, described as *"the updated icon for Areas in the BehavesWell UI"*. It sho
   the perimeter.
 
 The image's orange is approximate; the prototype uses the verified `#E48629`. The image is not stored in
-this repository (D4); the Owner is asked to attach it to #202 as the concept record.
+this repository; the Owner is asked to attach it to #202 as the concept record.
 
-**Open (D5):** the written direction specifies *one* interior partition, and the updated image shows
-two partition segments. Which governs the SVG prototype is an Owner decision. Until then, both readings
-are prototyped side by side.
+**Decided (D5, Owner direction 2026-12-08):** *"Use the Owner-approved Places image with two interior
+partition stubs as the preferred concept. Reconcile the written specification accordingly. Do not treat
+the generated image as a canonical SVG."* The two-stub concept governs; the earlier one-partition
+wording is superseded. The canonical master will be a constructed SVG, not the generated image.
 
 ### 5.3 Assets — Concept approved; canonical SVG pending
 
@@ -178,16 +179,21 @@ inspiration.
 - Only architecturally applicable responsibilities appear for a subject. **Partial stacks are
   legitimate**; a missing block never implies an incomplete or broken system.
 
-### 6.4 Foundation within the Interlock — open (D1)
+### 6.4 Foundation within the Interlock — decided (D1)
 
 DL-153 ADR §11 requires *"a distinguishable Layer 0 Foundation treatment"*; UX/IA §24 says Foundation
 *"may be visually compatible with the Interlock system; its semantic role must stay distinguishable from
 the six stages"*; #202's first acceptance criterion requires a Foundation treatment *"distinguishable
 from the six stages."* The handoff gives Foundation the same block and identical mating geometry,
 distinguished by its glyph. A distinct glyph alone distinguishes Foundation only as each stage is
-distinguished from the others. **How Foundation's Layer 0 role is distinguished, while keeping
-interchangeable mating geometry, is an open Owner decision (D1)**, to be resolved through Stage 3
-prototypes, not silently.
+distinguished from the others.
+
+**Decided (D1, Owner direction 2026-12-08):** *"Preserve identical BehavesWell Interlock mating geometry
+for Foundation and all six Framework stages. Distinguish Foundation through its structural glyph, Layer 0
+labeling in educational views, and architectural placement. Do not introduce a special connector
+profile."* Foundation therefore uses the same block, with no special connector profile. Its Layer 0
+role is carried by three things together: the structural glyph (datum, beams and piers), Layer 0
+labelling in educational views, and its placement at the base of every stack.
 
 ### 6.5 Colour and theme treatment (requirements established; not validated)
 
@@ -293,8 +299,9 @@ Candidate directions: Governed Expansion; Bounded Knowledge Field; Authorized Ex
 a stable reasoning centre with controlled access to additional knowledge fields (nested or overlapping
 fields, controlled openings, bounded or asymmetric extension, selected relationships). Avoid: the
 Stewardship leaf, an Interlock block, the HTBW house, the Core BW mark, robot, brain, chatbot, AI
-sparkle, unrestricted network or hub imagery. **Governance boundary (open, D2):** #202's recorded scope
-states that the Extended Intelligence mark is governed in the home_steward repository, not here.
+sparkle, unrestricted network or hub imagery. **Decided (D2, Owner direction 2026-12-08):** *"Include
+Extended Intelligence in the nine-mark product exploration board. Its final product-specific acceptance
+remains governed in its own repository."*
 
 ## 9. Existing brand assets
 
@@ -303,8 +310,11 @@ outline, asymmetric roof, internal structural lines, cyan/blue line treatment, d
 restrained wordmark. Preserved as the residential ecosystem identity unless a later explicit rebranding
 decision replaces it. Not used for BehavesWell Core, Voice Evidence, Extended Intelligence, or any
 Framework responsibility. On 2026-12-08 the Owner supplied this mark as the official Homes That Behave
-Well favicon and asked for it to replace the repository's brand icons. Its placement is open
-(**D3**); no repository asset has been changed.
+Well favicon. **Decided (D3, Owner direction 2026-12-08):** *"Preserve the existing Homes That Behave
+Well house mark as the residential ecosystem identity. It may be registered in the root brand directory.
+Do not replace the BehavesWell Core or integration icon."* It is registered as
+`brand/homes-that-behave-well-house-mark-lockup-navy.jpg` (a raster lockup, added alongside the existing
+files; nothing replaced). `custom_components/htbw/brand/` is unchanged.
 
 **Repository brand assets.** `brand/` (root) holds public-identity convenience copies, including an
 earlier heart-and-house HTBW graphic and banners. `custom_components/htbw/brand/` holds the
@@ -353,38 +363,40 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
 | Extended Intelligence product name | Governed in home_steward (`0bec5b8`); that repository's documentation review is outside this repository |
 | Four shape languages | Selected |
 | People icon | Selected |
-| Places icon | **Concept approved**; updated concept image supplied 2026-12-08; partition count open (D5) |
-| Assets icon | Concept approved; canonical SVG pending |
+| Places icon | **Concept approved** (two partition stubs, D5); SVG prototype for Owner review |
+| Assets icon | Concept approved; two SVG prototypes for Owner review; canonical SVG pending |
 | Home Assistant subject colours | Verified at frontend commit `119e077` (§5) |
 | Interlock structural concept | Selected |
-| Exact male/female geometry | Not constructed |
-| Foundation distinguishing treatment | Open (D1) |
+| Exact male/female geometry | Prototyped; mating validated numerically (Stage 3); not accepted |
+| Foundation distinguishing treatment | Decided (D1): identical geometry; glyph, Layer 0 labelling, placement |
 | Foundation beams/piers metaphor | Selected |
 | Six stage glyph directions | Selected |
 | Core mark | Three concepts explored; none selected |
 | Voice Evidence mark | Three territories defined; none selected |
-| Extended Intelligence mark | Three territories defined; none selected; governance open (D2) |
-| Light/dark construction | Requirements established; not validated |
-| Canonical SVG masters, small-size validation, design-system package | Not created |
+| Extended Intelligence mark | Three territories defined; none selected; on #202's nine-mark board, accepted in its own repository (D2) |
+| Light/dark construction | Prototyped in light, dark and monochrome; not accepted |
+| Normative visual location | Decided (D4): `docs/visual-canon/`, accepted SVG masters only |
+| Canonical SVG masters, design-system package | Not created |
 | #202 Owner acceptance | Pending |
 
-## 13. Open Owner decisions
+## 13. Owner decisions D1–D5 (decided 2026-12-08)
 
-- **D1 — Foundation's distinguishing Layer 0 treatment** within interchangeable Interlock geometry (§6.4).
-- **D2 — Extended Intelligence mark governance:** concept exploration on #202's nine-mark board for
-  family coherence, with acceptance remaining in the home_steward repository — or a recorded scope
-  change bringing it into #202.
-- **D3 — Placement of the Owner-supplied Homes That Behave Well mark (2026-12-08):** for example, add it
-  to root `brand/` as the residential context mark. Applying it to `custom_components/htbw/brand/`
-  (the BehavesWell Core integration icon) or to the #226 application branding would require amending
-  **DL-153** §11, which assigns the house mark only to the residential context.
-- **D4 — Normative reference visual location:** #150 requires #202 to name one authoritative governed
-  source for normative reference visuals (proposed: a `docs/visual-canon/` folder in this repository,
-  holding SVG masters only after Owner acceptance; prototypes stay outside the repository until
-  selected).
+The Owner decided D1–D5 in direction on #202 on 2026-12-08. These decisions set design direction; they
+accept no visual asset.
 
-- **D5 — Places partitions:** one interior partition (written direction) or the two partition
-  segments in the updated concept image of 2026-12-08 (§5.2).
+- **D1 — Foundation:** identical Interlock mating geometry for Foundation and all six stages, with no
+  special connector profile. Foundation is distinguished by its structural glyph, Layer 0 labelling in
+  educational views, and architectural placement (§6.4).
+- **D2 — Extended Intelligence:** included on the nine-mark product exploration board. Its final
+  product-specific acceptance remains governed in its own repository (§8.3).
+- **D3 — Homes That Behave Well house mark:** preserved as the residential ecosystem identity and
+  registered in root `brand/`. The BehavesWell Core and integration icons are not replaced (§9). Using
+  the house mark for Core or the #226 application would still require amending **DL-153** §11.
+- **D4 — Visual canon location:** [`docs/visual-canon/`](../visual-canon/README.md) holds accepted SVG
+  masters only. Experimental prototypes are kept separate and clearly identified, in
+  [`design/prototypes/`](../../design/prototypes/issue-202/README.md).
+- **D5 — Places:** the two-partition-stub image is the preferred concept, and the written specification
+  is reconciled to it (§5.2). The generated image is not a canonical SVG.
 
 ## 14. Stage 3 plan (Visual Concept Development)
 
@@ -394,10 +406,14 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
    male profile, validated as one block, two connected blocks, three nonconsecutive layers
    (for example Foundation, Identity, Concierge), and the full stack, in light, dark, and monochrome.
 3. **Glyph refinement** within the validated container, checked at 20–24 px.
-4. **Nine-mark product board** (three each for Core, Voice Evidence, Extended Intelligence, subject to
-   D2), compared in monochrome and at realistic App and integration sizes.
+4. **Nine-mark product board** (three each for Core, Voice Evidence, Extended Intelligence; EI
+   acceptance stays in its own repository, D2), compared in monochrome and at realistic App and integration sizes.
 5. **Owner selection**, then canonical SVG production, PNG exports, variants, boards, Home Assistant UI
-   mock-ups, asset inventory, repository placement (D4), and the acceptance matrix.
+   mock-ups, asset inventory, promotion to `docs/visual-canon/` (D4), and the acceptance matrix.
 
-Prototypes are working artifacts, not repository assets, until the Owner selects them. No visual asset
+**Stage 3 progress.** The first prototypes (Places, the Interlock and stacks, the Assets differentiation
+check, and the Operational Trust differentiation check) are in
+[`design/prototypes/issue-202/`](../../design/prototypes/issue-202/README.md) for Owner visual review.
+
+Prototypes are working artifacts, not canonical assets, until the Owner selects them. No visual asset
 is deployed or released, and no existing brand asset is replaced, without Owner direction.

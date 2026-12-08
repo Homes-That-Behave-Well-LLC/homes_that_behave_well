@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="t">
+<title id="t">Places, white field (PROTOTYPE - not canonical)</title>
+<circle cx="50" cy="50" r="50" fill="#FFFFFF"/><path d="M74.0 47.0 L74.0 26.0 L26.0 26.0 L26.0 74.0 L74.0 74.0 L74.0 62.0" fill="none" stroke="#000000" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M47.5 26.0 L47.5 46" stroke="#000000" stroke-width="4.2" stroke-linecap="round"/><path d="M26.0 48.5 L42.5 48.5" stroke="#000000" stroke-width="4.2" stroke-linecap="round"/><path d="M74.0 62.0 L59.0 62.0" stroke="#000000" stroke-width="1.89" stroke-linecap="round"/><path d="M59.0 62.0 A15.0 15.0 0 0 1 74.0 47.0" fill="none" stroke="#000000" stroke-width="1.89"/>
+</svg>

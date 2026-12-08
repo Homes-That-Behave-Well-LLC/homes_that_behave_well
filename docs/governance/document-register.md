@@ -404,6 +404,13 @@ Canonical scenarios: [../scenarios/README.md](../scenarios/README.md).
 |---|---|---|
 | `htbw-in-home-assistant.md` | Operational — household administrator documentation | **New** (2026-11-08) — installation, setup, functionality, data updates, use cases, limitations, troubleshooting, privacy, and removal for the shipped Integration and App. **Creates no authority**; canon prevails on any difference |
 
+## 17. `docs/visual-canon/` and `design/prototypes/`
+
+| File | Status | Disposition |
+|---|---|---|
+| `docs/visual-canon/README.md` | Operational | **New 2026-12-08** (Issue #202, decision D4; Owner direction). The governed location for accepted BehavesWell SVG masters, with the rules for adding one and an inventory (empty). **Creates no authority** and accepts no asset |
+| `design/prototypes/issue-202/README.md` | Operational — experimental prototypes | **New 2026-12-08** (Issue #202 Stage 3). Describes the Stage 3 prototypes, their generator, and the validation method. **Nothing in the folder is canonical. Creates no authority** |
+
 ---
 
 ## Summary
@@ -1221,6 +1228,14 @@ subordinate** document, `../architecture/behaveswell-visual-identity-and-iconogr
 working design specification (+1 to both Active — subordinate and Total classified). No other document
 changes classification, and no ADR or decision changes.
 
+**Updated 2026-12-08 (continued; Issue #202 Stage 3; Owner decisions D1–D5)**:
+- `../architecture/behaveswell-visual-identity-and-iconography.md` (Active — subordinate) is revised in
+  place to record the Owner's decisions D1–D5 and Stage 3 progress.
+- Two new **Operational** documents are added in new section 17: `docs/visual-canon/README.md` and
+  `design/prototypes/issue-202/README.md` (+2 to both Operational and Total classified).
+
+No ADR or decision changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
@@ -1231,8 +1246,8 @@ changes classification, and no ADR or decision changes.
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
-| Operational | 16 |
-| **Total classified** | **229** |
+| Operational | 18 |
+| **Total classified** | **231** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 
