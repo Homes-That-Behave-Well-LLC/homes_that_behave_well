@@ -1206,6 +1206,15 @@ never a path, so invariant I5 is preserved. HTBW refuses External Storage reloca
 Identity is on. No other Contract A semantics change. No new document and no classification or count
 changes.
 
+**Updated 2026-12-08 (HTBW application experience; Owner direction; #226)**:
+- `decision-ledger.md` (Canonical) gains *Notes on the HTBW application experience mechanism Owner
+  direction (#226)*. It issues no identifier and amends no accepted decision.
+- `../architecture/home-assistant-boundary.md` (Canonical) gains an additive, dated section, *HTBW
+  application experience mechanism verification pass (2026-12-08, #226)*.
+
+The accepted UX direction, DL-149, and every ADR are unchanged. No new document and no classification
+or count changes.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

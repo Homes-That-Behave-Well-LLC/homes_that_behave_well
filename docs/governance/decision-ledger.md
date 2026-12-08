@@ -2014,6 +2014,54 @@ confidence representation**, and the ledger's identifier count is unchanged.
 
 ---
 
+### Notes on the HTBW application experience mechanism Owner direction (#226)
+
+**Recorded 2026-12-08.** The Owner reviewed a repository-grounded recovery of the HTBW user-interface
+architecture and directed how it is implemented. **No identifier is issued.** Each point applies
+existing accepted architecture to implementation, and none reopens it:
+`htbw-framework-aligned-ux-and-information-architecture.md` (§18–§26), `ui-patterns.md` (§28, §40),
+**DL-149** (§8a, §9, §10), **DL-148**, **DL-151**, **DL-92**, **DL-31**, **DL-56**, and **DL-57**.
+Supporting Home Assistant evidence is in `../architecture/home-assistant-boundary.md`, *HTBW
+application experience mechanism verification pass (2026-12-08, #226)*.
+
+1. **Mechanism.** The accepted subject-first HTBW application experience (Home / People / Places /
+   Assets / Review & Readiness / Settings / Help / About, with a path back to Home Assistant) is built
+   as a supported Home Assistant **sidebar panel** (`panel_custom`). This is the choice **DL-149** §8a
+   left open ("does not mandate"); the Owner selected it. Foundation remains a layer within a subject,
+   never a navigation destination. Branding stays transitional until #202.
+2. **Continuous native provisioning.** From People and Places, HTBW discovers existing native People
+   and Areas and creates new ones through **DL-149 Tier 1** (`person/create`,
+   `config/area_registry/create`), continuing directly into the HTBW extension. The household is never
+   required to detour through Home Assistant Settings. Tier 2 remains the fallback wherever Tier 1 is
+   not reachable. Home Assistant stays authoritative for People, Areas, their identifiers, and their
+   lifecycle. Native creation is never treated as proof that HTBW extension setup completed, and a
+   native record created before an extension failure is preserved.
+3. **Persistence unchanged.** Room configuration keeps its accepted Config Subentry persistence
+   (**DL-151**); Places writes the same subentries. The integration page's Add Room may remain
+   temporarily as a secondary path. Technical Integration settings (Voice Evidence App connection,
+   External Storage, household Voice Identity enablement, retention, other Integration-level policy)
+   stay in the Integration configuration (**DL-148** §8). The same authoritative setting may be reached
+   from more than one entry point, without duplicate persistence.
+4. **Authorization.** The panel is visible to non-admin household users. Authorization is enforced in
+   backend operations, never by panel visibility. Self-consent requires a verified relationship between
+   the authenticated Home Assistant user and the subject Person. Proxy consent requires delegated
+   authority under **DL-57**, which administrator status alone never establishes. Anything that cannot
+   be established fails closed.
+5. **Person consent persistence.** Person-specific **DL-56** consent is a durable governed record
+   stored through the Home Assistant storage helper (**DL-92**). The household Voice Identity switch
+   remains Integration configuration, which is how this note reads **DL-151** Decision 3's
+   "Identity configuration (consent gate…)" row. Consent is never captured through config or options
+   flows: they run without the requesting user's identity and are administrator-only. The Voice
+   Evidence App never becomes the consent authority.
+6. **Sequencing.** Application shell (#226) → Person Setup and consent (#225) → Voice enrollment
+   (#163).
+
+**This note introduces no responsibility, record class, artifact class, retention rule, threshold, or
+confidence representation.** It amends no accepted decision, and the ledger's identifier count is
+unchanged. **No runtime implementation was created.**
+
+---
+
 ### Notes on the custody and obligation-lifecycle decision
 
 **Recorded 2026-08-20. DL-48 and DL-49 were accepted, and OD-75 is closed by them. Formal acceptance

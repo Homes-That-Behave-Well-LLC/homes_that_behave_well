@@ -631,6 +631,36 @@ Pending-Link reassessment, and the complete support-boundary analysis — is rec
 **DL-149**. See
 [adr-htbw-first-provisioning-through-supported-native-hand-off.md](adr-htbw-first-provisioning-through-supported-native-hand-off.md).
 
+### HTBW application experience mechanism verification pass (2026-12-08, #226)
+
+**Purpose.** This pass verifies the supported Home Assistant mechanisms behind the Owner-directed HTBW
+application shell (#226; decision-ledger note *HTBW application experience mechanism Owner
+direction*). **It records verification outcomes only.** It makes no architecture decision, changes no
+ownership boundary, and closes no open decision.
+
+**Sources:**
+- `contributors.home-assistant.io/frontend/custom-ui/panel/` and
+  `contributors.home-assistant.io/frontend/extending/websocket-api/`, both fetched 2026-12-08;
+- `home-assistant/core`, `dev` branch, fetched 2026-12-08.
+
+The integration's minimum version is Home Assistant 2026.11.0. Any difference in that release is to be
+re-checked at implementation.
+
+| Capability | Source | Finding |
+|---|---|---|
+| Sidebar panel from a custom integration | Panel page; Core `dynalite/panel.py` (precedent) | `panel_custom.async_register_panel()` with `sidebar_title`, `sidebar_icon`, `module_url`, `require_admin` (default `false`); static files via `hass.http.async_register_static_paths()`; `frontend.async_remove_panel()` on unload. The element receives `hass`, `narrow`, `route`, and `panel`. Define it with a standard class; ES5-transpiled elements are not supported. Dynalite declares `dependencies: ["http", "websocket_api"]` and `after_dependencies: ["panel_custom"]` — **VERIFIED_SUPPORTED** |
+| Integration websocket commands | WebSocket page; Core `websocket_api/decorators.py` | `websocket_command`, `async_response`, and `require_admin`, registered with `async_register_command`. Handlers receive the `ActiveConnection`, whose `connection.user` is the authenticated user that `require_admin` checks (`is_admin`); `ws_require_user` also reads `is_owner`, `system_generated`, `is_active`, and `id` — **VERIFIED_SUPPORTED** |
+| Requesting user inside config, options, and subentry flows | Core `helpers/data_entry_flow.py`, `components/config/config_entries.py` | Flow context carries only `source` and `entry_id`/`subentry_id`; the requesting user is never placed in it. All three flow views are `require_admin` — **VERIFIED_NEGATIVE** for capturing a user-attributed (self or proxy) consent in a flow |
+| Person discovery | Core `person/__init__.py`, `helpers/collection.py`, `person/entity.py` | `person/list` is not admin-only (collection `admin_only` defaults to `False`); `create`/`update`/`delete` are always `require_admin`. The Person entity exposes its stable `id` (the collection item ID, also its `unique_id`) and the linked `user_id` as state attributes. Duplicate Person names are not prevented (only a duplicate `user_id` link is) — **VERIFIED_SUPPORTED** |
+| Area discovery and creation | Core `config/area_registry.py`, `helpers/area_registry.py` | `config/area_registry/list` is not admin-only; `create` is `require_admin` and returns the created entry. A duplicate name raises `"The name … is already in use"`, sent as `invalid_info` — **VERIFIED_SUPPORTED** |
+| Room subentry writes outside a flow | Core `config_entries.py` | `ConfigEntries.async_add_subentry()`, `async_update_subentry()`, `async_remove_subentry()` are public `ConfigEntries` methods — **VERIFIED_SUPPORTED** (exact lifecycle effects to be covered by #226 tests) |
+| Person removal signal (for #225) | Core `helpers/collection.py`, `person/__init__.py` | Collections notify `CHANGE_REMOVED` to their listeners, but the Person collection is reached only through `hass.data`, which is not a public interface. The public alternative (entity-registry removal of the `person.*` entity) is to be verified by #225 — **NOT_VERIFIED** |
+
+**What follows.** DL-149's Tier 1 conclusion for People and Areas is reconfirmed for a custom panel. A
+custom panel with integration websocket commands can attribute an action to the authenticated user,
+which a config or options flow cannot. Native People and Areas are discoverable by non-admin users,
+while native creation stays administrator-only, enforced by Home Assistant itself.
+
 ---
 
 Discharges the DL-30 burden first raised by the Episode 7 Continuity governance review (**#151**) and
