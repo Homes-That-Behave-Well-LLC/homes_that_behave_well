@@ -1,0 +1,23 @@
+BehavesWell visual canon - build and validation (Issue #202)
+
+Barlow fonts verified (SHA-256) at jpt/barlow@dc2940e2e04ef4ec96c07e23e0f02aefbddd343b; wordmark masters regenerated
+Interlock family B: body width 120, height 108, connector height 12, connector group offset 12
+  seated joint band: 101500 samples, overlap=0, gap=0
+  edge congruence (upper bottom edge == lower top edge): True
+  vertical insertion over 31 positions: collisions=0
+  connectors free of undercut: True
+  four connectors identical to the Round 1 profile: True
+  stacks checked: stack-full-solid, stack-full-outlined, stack-partial-foundation-identity-concierge-solid, stack-partial-foundation-identity-concierge-outlined, stack-pair-foundation-truth-solid, stack-pair-foundation-truth-outlined
+  blocks interchangeable and every boundary identical: True 
+SVG files in docs/visual-canon: 40; parse/viewBox/title errors: none
+No <text> elements (no font dependency): True; no external references: True
+PNG exports written: 170; size mismatches: none
+  brand/logo.png: (2664, 256)
+  brand/logo@2x.png: (5328, 512)
+  brand/dark_logo.png: (2664, 256)
+  brand/dark_logo@2x.png: (5328, 512)
+board-1-framework-glyphs.png: 1600 x 1699; horizontal overflow: False
+board-2-interlock.png: 1600 x 2189; horizontal overflow: False
+board-3-subjects.png: 1600 x 1157; horizontal overflow: False
+board-4-product-identity.png: 1600 x 1050; horizontal overflow: False
+board-5-home-assistant-brand.png: 1600 x 705; horizontal overflow: False

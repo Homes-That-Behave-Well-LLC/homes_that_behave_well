@@ -408,7 +408,7 @@ Canonical scenarios: [../scenarios/README.md](../scenarios/README.md).
 
 | File | Status | Disposition |
 |---|---|---|
-| `docs/visual-canon/README.md` | Operational | **New 2026-12-08** (Issue #202, decision D4; Owner direction). The governed location for accepted BehavesWell SVG masters, with the rules for adding one and an inventory (empty). **Creates no authority** and accepts no asset |
+| `docs/visual-canon/README.md` | Operational | **New 2026-12-08** (Issue #202, decision D4; Owner direction). The governed location for accepted BehavesWell SVG masters, with the rules for adding one and an inventory. **Revised 2026-12-08 (#202 production integration):** the inventory lists the Owner-accepted masters, derived exports and runtime brand logos, cites the Owner's direction, and documents the build. **Creates no authority** and accepts no asset itself |
 | `design/prototypes/issue-202/README.md` | Operational — experimental prototypes | **New 2026-12-08** (Issue #202 Stage 3). Describes the Stage 3 prototypes, their generator, and the validation method. **Nothing in the folder is canonical. Creates no authority** |
 
 ---
@@ -1235,6 +1235,15 @@ changes classification, and no ADR or decision changes.
   `design/prototypes/issue-202/README.md` (+2 to both Operational and Total classified).
 
 No ADR or decision changes.
+
+**Updated 2026-12-08 (continued; Issue #202 production integration; Owner direction)**:
+- `../architecture/behaveswell-visual-identity-and-iconography.md` (Active — subordinate) gains §15,
+  *Owner-approved production identity*, and its status matrix is updated; sections 1–14 are retained.
+- `docs/visual-canon/README.md` (Operational) gains the canonical inventory.
+- `../architecture/htbw-framework-aligned-ux-and-information-architecture.md` (§24) and
+  `../patterns/ui-patterns.md` (§39) each gain a dated pointer to the Visual Canon.
+
+No new document, no classification or count change, and no ADR or decision change.
 
 | Category | Count |
 |---|---|

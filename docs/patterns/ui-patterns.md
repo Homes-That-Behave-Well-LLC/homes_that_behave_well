@@ -806,6 +806,13 @@ signal/context/interaction icons) with a third, explicitly separate layer:
 Layers 1 and 2 are never redesigned for Framework branding; Layer 3 never redesigns a standard Home
 Assistant interaction icon merely for visual consistency.
 
+**Update (2026-12-08, Issue #202).** The Layer 3 icons now exist as Owner-accepted SVG masters in
+[../visual-canon/README.md](../visual-canon/README.md): the Foundation and six stage glyphs
+(`framework/glyphs/`), the Interlock blocks and stacks, and the People, Places and Assets subject icons.
+Usage, optical-size and theme rules are in
+[../architecture/behaveswell-visual-identity-and-iconography.md](../architecture/behaveswell-visual-identity-and-iconography.md)
+§15. Consuming them in the UI is the work of the UI implementation issue, not of #202.
+
 # 40. UI Architecture Acceptance Gate
 
 Every future HTBW UI experience, before it is considered architecturally conformant, demonstrates:

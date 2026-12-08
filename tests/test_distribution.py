@@ -140,6 +140,21 @@ def test_brand_icons_ship_inside_the_integration() -> None:
     assert _png_size(brand / "dark_icon@2x.png") == (512, 512)
 
 
+def test_brand_logos_ship_inside_the_integration() -> None:
+    # Home Assistant local brand images: a logo keeps its aspect ratio with the shortest
+    # side 128-256 px (256-512 px for @2x). Issue #202: the BehavesWell Core wordmark.
+    brand = INTEGRATION / "brand"
+    for name, height in (
+        ("logo.png", 256),
+        ("logo@2x.png", 512),
+        ("dark_logo.png", 256),
+        ("dark_logo@2x.png", 512),
+    ):
+        width, actual = _png_size(brand / name)
+        assert actual == height, name
+        assert width > height, name
+
+
 def test_shipped_english_translation_matches_strings() -> None:
     assert _json(INTEGRATION / "translations" / "en.json") == _json(INTEGRATION / "strings.json")
 

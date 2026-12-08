@@ -610,6 +610,14 @@ out of scope for this document.
 | 5 | **Homes That Behave Well context identity** | The existing architectural-house mark remains the residential ecosystem's mark. It is not redesigned and not assigned to BehavesWell Core |
 | 6 | **Independent products** | Their own identities: **Voice Evidence is not Identity** (environment-neutral mark pending #202); **BehavesWell Extended Intelligence** (formerly Home Steward) is not Stewardship, Concierge, Home Intelligence, or a Framework stage |
 
+**Update (2026-12-08, Issue #202).** The requirement in this section is now satisfied by the Visual
+Canon: Owner-accepted SVG masters for subject navigation (1), Layer 0 Foundation (2), the six stages
+(3), the BehavesWell Core wordmark (4) and the independent product marks (6) are in
+[../visual-canon/README.md](../visual-canon/README.md), specified in
+[behaveswell-visual-identity-and-iconography.md](behaveswell-visual-identity-and-iconography.md) §15.
+The Homes That Behave Well house mark (5) is unchanged. A Core *app icon* is not yet designed; the
+integration icon stays transitional (§15.9 there). The text below is retained as written.
+
 No final mark is created or approved by this document. The governing principles, reusing `ui-patterns.md`'s existing Iconography
 section (which already separates "Layer 1: Native" entity/sensor icons from "Layer 2: System"
 signal/context/interaction icons) and extending it with a third, explicitly Framework-branded layer:

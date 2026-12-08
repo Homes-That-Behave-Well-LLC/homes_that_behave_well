@@ -8,6 +8,8 @@
 > (**DL-153**), and [../models/glossary.md](../models/glossary.md). Where this document conflicts with
 > canonical authority, canonical authority prevails. **No visual asset is accepted by this document.**
 > A design element becomes canonical only by explicit Owner acceptance recorded on #202.
+> **Production identity (2026-12-08):** the Owner-approved directions and the resulting canonical
+> assets are specified in §15. Sections 1–14 are retained as the design record that led to them.
 
 ## 1. Purpose, provenance, and decision states
 
@@ -68,7 +70,7 @@ container.
 |---|---|---|
 | **Coloured circle**, Home Assistant-derived | Subject navigation: *what we are working with* | People, Places, Assets |
 | **BehavesWell Interlock block** | Foundation and the six Framework stages: *the responsibilities applied to it* | Foundation, Truth, Identity, Operational Trust, Stewardship, Continuity, Concierge |
-| **Independent abstract product mark** | A BehavesWell software product: *the software in use* | BehavesWell Core, BehavesWell Voice Evidence, BehavesWell Extended Intelligence |
+| **Independent abstract product mark** | A BehavesWell software product: *the software in use* | BehavesWell Voice Evidence, BehavesWell Extended Intelligence; BehavesWell Core is identified by its **wordmark** (§15.2), not an abstract mark |
 | **Architectural house mark** | Residential ecosystem identity | Homes That Behave Well (BTBW and STBW identities: future, not designed here) |
 
 The families look related without suggesting identical architectural responsibilities. This reconciles
@@ -267,6 +269,9 @@ the substrate?"*).
 
 ## 8. Product marks (Selected territories; no mark selected)
 
+> **Superseded by §15.5 (2026-12-08):** the Owner selected Voice Evidence A and Extended Intelligence
+> A, and a wordmark-led identity for BehavesWell Core. The territories below are the design record.
+
 Product marks are independent of the Interlock blocks and the subject circles. They answer *which
 product is this?*, never *which responsibility is this?* (Identity ≠ Voice Evidence; Foundation ≠ Core;
 Concierge ≠ any product).
@@ -362,22 +367,22 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
 | Voice Evidence product name | Governed; implemented and accepted (DL-154, #216) |
 | Extended Intelligence product name | Governed in home_steward (`0bec5b8`); that repository's documentation review is outside this repository |
 | Four shape languages | Selected |
-| People icon | Selected |
-| Places icon | **Concept approved** (two partition stubs, D5); SVG prototype for Owner review |
-| Assets icon | Concept approved; two SVG prototypes for Owner review; canonical SVG pending |
+| People icon | **Owner accepted** 2026-12-08: Home Assistant `mdiAccount` reused (§15.4) |
+| Places icon | **Owner accepted** 2026-12-08 (standard; simplified at 16–20 px); canonical SVG (§15.4). Was: concept approved (D5) |
+| Assets icon | **Owner accepted** 2026-12-08 (B2); canonical SVG (§15.4). Was: concept approved, two prototypes |
 | Home Assistant subject colours | Verified at frontend commit `119e077` (§5) |
 | Interlock structural concept | Selected |
-| Exact male/female geometry | Prototyped; mating validated numerically (Stage 3); not accepted |
+| Exact male/female geometry | **Owner accepted** 2026-12-08 (family B); mating validated numerically (§15.3) |
 | Foundation distinguishing treatment | Decided (D1): identical geometry; glyph, Layer 0 labelling, placement |
 | Foundation beams/piers metaphor | Selected |
-| Six stage glyph directions | Selected |
-| Core mark | Three concepts explored; none selected |
-| Voice Evidence mark | Three territories defined; none selected |
-| Extended Intelligence mark | Three territories defined; none selected; on #202's nine-mark board, accepted in its own repository (D2) |
-| Light/dark construction | Prototyped in light, dark and monochrome; not accepted |
+| Six stage glyph directions | **Owner accepted** 2026-12-08 (Operational Trust A2, Foundation F1); canonical SVGs (§15.3) |
+| Core mark | **Owner accepted** 2026-12-08: wordmark-led, "BehavesWell Core" option B (§15.2). Core app icon not designed (§15.9) |
+| Voice Evidence mark | **Owner accepted** 2026-12-08: mark A, canonical SVG; adoption by the App not performed (§15.10) |
+| Extended Intelligence mark | **Owner approved** 2026-12-08: mark A, canonical SVG; product acceptance and adoption in its own repository (D2, §15.10) |
+| Light/dark construction | `currentColor` masters; light, dark, monochrome and high-contrast exports validated (§15.7) |
 | Normative visual location | Decided (D4): `docs/visual-canon/`, accepted SVG masters only |
-| Canonical SVG masters, design-system package | Not created |
-| #202 Owner acceptance | Pending |
+| Canonical SVG masters, design-system package | **Created** in `docs/visual-canon/` (§15.8); no separate design-system package |
+| #202 Owner acceptance | Owner approval of the selected directions given 2026-12-08 (§15.1) |
 
 ## 13. Owner decisions D1–D5 (decided 2026-12-08)
 
@@ -418,3 +423,147 @@ check, and the Operational Trust differentiation check) are in
 
 Prototypes are working artifacts, not canonical assets, until the Owner selects them. No visual asset
 is deployed or released, and no existing brand asset is replaced, without Owner direction.
+
+## 15. Owner-approved production identity (2026-12-08)
+
+### 15.1 Owner approval
+
+On 2026-12-08 the Owner directed: *"Tom Grounds has approved the selected visual directions. We are
+ending visual concept exploration and moving to production integration and issue closure."* The same
+day the Owner selected Operational Trust glyph **A2**, Foundation glyph **F1**, Interlock proportions
+**family B**, and Assets **B2**. Both are quoted on #202 in the Engineering Agent's progress checkpoint.
+The approved directions are:
+
+| Area | Approved direction |
+|---|---|
+| Master identity | Wordmark-led (Stage 3 **WB1** Weighted Standard): "Behaves" lighter, "Well" stronger. No abstract master icon; no BW monogram |
+| Core | **"BehavesWell Core"**, option B inline qualifier. The edition model is unchanged: *BehavesWell Core, Home Assistant Edition* is the edition name, not a different mark |
+| Product marks | Voice Evidence **A** (Voice + Comparison Field); Extended Intelligence **A** (Governed Expansion). Independent products |
+| People | The Home Assistant People icon (`mdiAccount`), reused |
+| Places | The approved floor plan; a simplified optical size at 16–20 px |
+| Assets | **B2** |
+| Framework | The Interlock (family B) with four identical connectors and exact mating; Foundation as Layer 0 plus six stages; stacks show composability, not dependency or state |
+| Context identity | The Homes That Behave Well house mark is preserved and unchanged. No BTBW or STBW identity is invented. The integration icon is not replaced by the house mark |
+
+### 15.2 Master identity: the BehavesWell wordmark
+
+- **Construction.** "Behaves" in Barlow **Regular**, "Well" in Barlow **SemiBold**, set solid with the
+  typeface's own kerning applied across the weight change. For Core, " Core" follows in Regular (option
+  B). Cap height is 100 units; the viewBox is tight to the outlines. The letters are converted to SVG
+  paths, so no font is needed to display the masters.
+- **Weight matching.** WB1 was explored in Bahnschrift 300/600, which cannot be used (§15.6). The
+  Barlow pair was chosen by measuring stem-to-cap-height ratios: Bahnschrift 300 → 0.099 and 600 →
+  0.168 (contrast 1.69); Barlow Regular → 0.101 and SemiBold → 0.166 (contrast 1.63), the closest
+  available match.
+- **WA2 character.** The Owner asked for WA2's character "where practical". WA2's crossed W cannot be
+  built from Barlow's own glyphs without drawing a new letterform: overlapping two V glyphs at the
+  wordmark's weight fills in, and reads as a blot at small sizes. It is **not incorporated**. Doing so
+  needs custom type design, which is outside #202.
+- **Masters:** `docs/visual-canon/wordmark/behaveswell.svg`, `wordmark/behaveswell-core.svg`.
+
+### 15.3 Framework: Foundation, six stages, Interlock
+
+- **Glyphs.** Seven single-ink glyphs on a 24-unit grid with a 2-unit stroke, drawn in `currentColor`:
+  Foundation (F1, beams and piers), Truth, Identity, Operational Trust (A2), Stewardship, Continuity,
+  Concierge. Masters: `framework/glyphs/`.
+- **Interlock, family B.** Body 120 × 108 units, connector height 12, one connector profile defining
+  both the male connectors (top) and the female recesses (bottom). Foundation and the six stages share
+  identical geometry (D1). Master: `framework/interlock/interlock-block.svg`.
+- **Derived.** Solid blocks (glyph knocked out) and outlined blocks for every member; full, partial
+  (nonconsecutive: Foundation, Identity, Concierge) and pair stacks. A partial stack is a legitimate
+  composition and never implies missing, disabled or failed responsibilities.
+- **Validation (numeric, every build):** seated joint overlap 0 and gap 0 over 101,500 samples; upper
+  and lower edges congruent; no collision over 31 insertion positions; connectors free of undercut;
+  four connectors identical to the Round 1 profile; all stacks interchangeable with identical
+  boundaries (`validation/validation.txt`).
+
+### 15.4 Subject navigation
+
+People reuses `mdiAccount` on Home Assistant's People colour (`#5A87FA`); Places is the approved floor plan with a
+simplified variant (`places-small.svg`) for 16–20 px; Assets is B2. Field colours remain those verified
+at home-assistant/frontend `119e077` (§5). Single-ink variants are in `subjects/derived/`.
+
+### 15.5 Product marks and boundaries
+
+- **Voice Evidence A**: an asymmetric voice-sample signature inside two comparison rings. It is not the
+  Identity glyph and carries no Interlock geometry.
+- **Extended Intelligence A**: a stable centre, its bounded field, and an outer field with one
+  controlled opening and one authorized source. It is not Stewardship, Concierge or a Framework stage.
+- Both are drawn on a 48-unit grid in `currentColor`. They are independent products: their masters in
+  this canon are the source for adoption, and adoption is performed by each product (§15.10).
+
+### 15.6 Typeface and icon provenance
+
+| Item | Record |
+|---|---|
+| Typeface | **Barlow** (Regular, SemiBold), version 1.422 |
+| Source | https://github.com/jpt/barlow, commit `dc2940e2e04ef4ec96c07e23e0f02aefbddd343b`, `fonts/ttf/` |
+| Integrity | SHA-256 Regular `1da0b65f2389aeafb817e63a18ed30569537bfa9c1d68bb45f12c25691481068`; SemiBold `4921fa2882d1835d2f487b3b1121ba483373726c50f92f5381d078846e36f61d` (verified by the build) |
+| Licence | SIL Open Font License 1.1; "Copyright 2017 The Barlow Project Authors"; no Reserved Font Name |
+| Permitted use | Logos and artwork made with the font are permitted, belong to their creator, and are not subject to the OFL (OFL FAQ 1.1, 1.1.1, 1.13, https://openfontlicense.org/ofl-faq/) |
+| Modification requirements | Apply only to the font software. No font file is modified or redistributed: the fonts stay outside the repository, and the wordmark is outlined artwork. A test fails if any font file is committed |
+| Rejected | Bahnschrift and Segoe UI (licence text: "Any other use is prohibited"), Century Gothic (workstation publishing only), Gill Sans (no licence text): none may be used for the mark |
+| People icon | Material Design Icons `account`, Templarian/MaterialDesign-SVG `9e04201`, Pictogrammers; Apache License 2.0 (attributed in `NOTICE`) |
+
+### 15.7 Usage, optical size, theme and accessibility rules
+
+- **Optical sizes.** Framework glyphs stand alone at **16–48 px** in the UI. Solid blocks are for
+  **48 px and larger**, outlined blocks for educational use at **64 px and larger**. Places uses
+  `places-small` at **16–20 px** and `places` from **24 px**. The wordmark is used where its height
+  allows, at least 32 px.
+- **Labels.** Icons accompany text labels in normal use; icon-only use requires an accessible name.
+  Every master carries `role="img"` and a `<title>`.
+- **Themes.** Masters use `currentColor` and take the surrounding text colour, so they follow Home
+  Assistant themes. Exports use ink `#1A1A1A` on light and `#F4F1EA` on dark; high contrast is pure
+  black or white. Subject icons keep their Home Assistant field colour in both themes.
+- **State** is never shown by altering a glyph (§11).
+
+### 15.8 Locations, runtime placement and packaging
+
+- **Masters and derived exports:** `docs/visual-canon/` (inventory in its README). PNG exports at 16,
+  20, 24, 32, 48, 64 and 128 px, light and dark; wordmark exports by height.
+- **Runtime: Home Assistant brand images.** The integration ships the BehavesWell Core wordmark as
+  `custom_components/htbw/brand/logo.png` and `dark_logo.png` (shortest side 256 px) with `@2x`
+  variants (512 px), transparent background.
+  - *Home Assistant First.* This is the native mechanism: Home Assistant 2026.3 and later serve a custom
+    integration's own `brand/` images through the brands proxy, and a missing logo falls back to the
+    icon
+    (https://developers.home-assistant.io/blog/2026/02/24/brands-proxy-api,
+    https://contributors.home-assistant.io/core/integrations/brands/). Core integrations get the same
+    images from `home-assistant/brands`. No frontend code and no new dependency is involved.
+  - *Packaging.* `scripts/deploy-to-ha.ps1` copies the committed `custom_components/htbw` tree, and the
+    Marketplace downloads the same folder, so the logo files travel with the integration.
+    `tests/test_distribution.py` asserts the logo sizes and that the integration holds only `.py`,
+    `.json` and `.png` files.
+- Framework and subject icons are **not** added to the integration. They have no consumer until the UI
+  is implemented (§10), and #202 introduces no frontend implementation.
+
+### 15.9 Limitation: Core app icon
+
+A wordmark is not legible as a square app icon. The Stage 3 rounds produced no compact Core icon that
+the Owner accepted, and none is invented here. The integration's `icon.png` and `dark_icon.png`
+therefore stay the **transitional** house-and-heart icon, unchanged. **Requirement recorded:** a square
+BehavesWell Core icon, consistent with the wordmark and environment-neutral, to be designed and accepted
+before the transitional icon is replaced.
+
+### 15.10 Transfer and adoption instructions (other products)
+
+These instructions are for each product's own owner. Nothing here changes another repository or App,
+and adoption is not claimed.
+
+- **Extended Intelligence (home_steward repository).** Copy
+  `docs/visual-canon/products/extended-intelligence.svg` and the needed exports from
+  `png/products/extended-intelligence-*.png`. Record the copy with its source commit in that repository.
+  Its product acceptance is governed there (D2), and its own brand images follow Home Assistant's brand
+  rules for its distribution channel.
+- **Voice Evidence App (`apps/htbw_voice_evidence`).** The App's store icon and logo are not changed by
+  #202. To adopt mark A, export the App's required sizes from `products/voice-evidence.svg` under a
+  separately authorized App issue, and run the App's own tests and release process.
+
+### 15.11 Validation evidence
+
+`docs/visual-canon/validation/` holds five boards: Framework glyphs; the Interlock; subjects; product
+identity together in monochrome at App and integration sizes; and Home Assistant brand images. It also
+holds the build report. `tests/test_visual_canon.py` checks on every CI run that the committed SVGs match
+the construction exactly, the inventory is exact, every SVG is self-contained and accessible, PNG sizes
+match their names, the Interlock mates exactly, and no font file is committed.
