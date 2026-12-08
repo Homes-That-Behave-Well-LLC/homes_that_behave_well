@@ -91,6 +91,9 @@ each is a distinct mark.
 
 ## 5. Subject navigation (Selected; Places concept approved)
 
+> **Status superseded by §15.4 (2026-12-08):** Owner accepted; canonical SVG masters are in
+> `docs/visual-canon/`. The statuses and rationale below are the design record and remain valid as rationale.
+
 These are the only permanently coloured circular category icons in the Core navigation. Each is a
 white pictograph on a solid circular field, like Home Assistant's own Settings navigation. They must not
 compete with the Framework iconography.
@@ -149,6 +152,9 @@ wording is superseded. The canonical master will be a constructed SVG, not the g
   must be checked so it does not read as Areas or Places (Stage 3 validation item).
 
 ## 6. BehavesWell Interlock (Selected structural concept)
+
+> **Status superseded by §15.3 (2026-12-08):** Owner accepted; canonical SVG masters are in
+> `docs/visual-canon/`. The statuses and rationale below are the design record and remain valid as rationale.
 
 ### 6.1 Origin and name
 
@@ -211,6 +217,9 @@ labelling in educational views, and its placement at the base of every stack.
   (HTBW logo and Voice Evidence heritage); navy + warm gold (Framework educational poster).
 
 ## 7. Framework semantic glyphs (Selected directions; not final vector assets)
+
+> **Status superseded by §15.3 (2026-12-08):** Owner accepted; canonical SVG masters are in
+> `docs/visual-canon/`. The statuses and rationale below are the design record and remain valid as rationale.
 
 | Layer | Selected metaphor | Status |
 |---|---|---|
