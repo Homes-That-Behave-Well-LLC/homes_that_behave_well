@@ -163,8 +163,25 @@ def test_integration_download_holds_no_app_or_development_artifacts() -> None:
     for path in INTEGRATION.rglob("*"):
         if "__pycache__" in path.parts or path.is_dir():
             continue
-        assert path.suffix in {".py", ".json", ".png"}, path.relative_to(ROOT)
+        relative = path.relative_to(INTEGRATION)
+        # The application panel's plain-JavaScript modules (#226) ship only in frontend/.
+        allowed = {".js"} if relative.parts[0] == "frontend" else {".py", ".json", ".png"}
+        assert path.suffix in allowed, path.relative_to(ROOT)
         assert path.name not in APP_CONFIG_NAMES | REPOSITORY_NAMES
+
+
+def test_panel_frontend_is_flat_unbuilt_javascript() -> None:
+    """No build output, source maps, bundles or package manifests (Owner decision O5)."""
+    frontend = INTEGRATION / "frontend"
+    modules = sorted(p.name for p in frontend.iterdir() if p.name != "__pycache__")
+    assert "htbw-panel.js" in modules
+    assert all(p.is_file() and p.suffix == ".js" for p in frontend.iterdir()), modules
+    for module in frontend.glob("*.js"):
+        text = module.read_text(encoding="utf-8")
+        assert "sourceMappingURL" not in text, module.name
+        # Imports are relative to the folder; nothing is fetched from elsewhere.
+        for specifier in re.findall(r"^import .*? from \"([^\"]+)\";", text, re.MULTILINE):
+            assert re.fullmatch(r"\./[a-z-]+\.js", specifier), (module.name, specifier)
 
 
 # --- App store: Home Assistant App ------------------------------------------

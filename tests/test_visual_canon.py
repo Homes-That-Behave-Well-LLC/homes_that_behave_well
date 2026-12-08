@@ -50,6 +50,14 @@ def test_committed_svgs_match_the_construction(builder: ModuleType) -> None:
         assert committed == text, f"{rel} drifted from build_visual_canon.py"
 
 
+def test_frontend_icons_module_matches_the_canon(builder: ModuleType) -> None:
+    # The panel's icons are generated from the SVG masters, never hand-copied (#226).
+    committed = builder.FRONTEND_ICONS.read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert committed == builder.frontend_icons_module(), (
+        "frontend/icons.js drifted from the canon; run scripts/visual_canon/build_visual_canon.py"
+    )
+
+
 def test_svg_inventory_is_exact(builder: ModuleType) -> None:
     expected = set(_expected_svgs(builder)) | {f"wordmark/{k}.svg" for k in builder.WORDMARKS}
     actual = {p.relative_to(CANON).as_posix() for p in CANON.rglob("*.svg")}

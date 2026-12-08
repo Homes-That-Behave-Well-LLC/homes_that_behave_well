@@ -32,6 +32,7 @@ from .voice_evidence import (
     VoiceEvidenceManager,
     voice_identity_enabled,
 )
+from .websocket import async_integration_version
 
 TO_REDACT = {"config_entry_id", "room_id", "reference_id", "subentry_id", "person_id"}
 
@@ -134,7 +135,7 @@ async def async_get_config_entry_diagnostics(
     return async_redact_data(
         {
             "domain": DOMAIN,
-            "integration_version": "0.2.0",
+            "integration_version": await async_integration_version(hass),
             "config_entry_id": entry.entry_id,
             "config_entry_version": entry.version,
             "household": {

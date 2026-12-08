@@ -1,15 +1,15 @@
 {
   "domain": "htbw",
   "name": "BehavesWell Core",
-  "after_dependencies": ["hassio"],
+  "after_dependencies": ["frontend", "hassio", "panel_custom"],
   "categories": ["ai_voice.voice_assistants"],
   "codeowners": ["@tom-tagmdl"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["http", "websocket_api"],
   "documentation": "https://github.com/Homes-That-Behave-Well-LLC/homes_that_behave_well",
   "integration_type": "hub",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Homes-That-Behave-Well-LLC/homes_that_behave_well/issues",
   "requirements": [],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

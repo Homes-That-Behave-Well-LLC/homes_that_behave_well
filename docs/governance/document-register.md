@@ -1245,6 +1245,12 @@ No ADR or decision changes.
 
 No new document, no classification or count change, and no ADR or decision change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 1; Owner approval of O1–O6)**: `../../README.md`
+(Canonical) gains the application panel's frontend test gate (Node's built-in test runner on the WSL2
+host) in "Local integration development", and its `.github/` row names the new CI job. Documentation is
+checked by manual banner and register review; there is no automated documentation check. No new
+document, no classification or count change, and no ADR or decision change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

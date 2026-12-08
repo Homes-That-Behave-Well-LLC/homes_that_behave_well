@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import probatio
 import pytest
@@ -189,7 +189,13 @@ async def test_diagnostics_redact_identifiers_and_do_not_export_extra_data() -> 
         )
     }
     del entry.runtime_data
-    with patch("custom_components.htbw.diagnostics.reference_exists", return_value=False):
+    with (
+        patch("custom_components.htbw.diagnostics.reference_exists", return_value=False),
+        patch(
+            "custom_components.htbw.diagnostics.async_integration_version",
+            AsyncMock(return_value="0.3.0"),
+        ),
+    ):
         result = await async_get_config_entry_diagnostics(Mock(), entry)
     assert result["config_entry_id"] == REDACTED
     (room,) = result["rooms"]

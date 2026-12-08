@@ -26,10 +26,12 @@ import logging
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_MIGRATED_INTO,
@@ -44,9 +46,11 @@ from .const import (
 )
 from .external_storage import async_setup_external_storage
 from .models import HTBWConfigEntry, HTBWRuntimeData, RoomInteractionFunctionAssignment
+from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .repairs_support import async_check_assignment_health
 from .storage import legacy_room_payload, load_assignments, room_subentries
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
+from .websocket import async_integration_version, async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,6 +59,19 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[str] = []
 
 CONFIG_ENTRY_VERSION = 2
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the application panel's frontend and register its websocket commands.
+
+    Both are instance-wide and registered once; the panel itself belongs to the
+    household entry (Issue #226).
+    """
+    await async_register_static_frontend(hass)
+    async_register_websocket_commands(hass)
+    return True
 
 
 def _household_entry(
@@ -245,6 +262,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, _async_handle_device_registry_event)
     )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+
+    await async_register_panel(hass, await async_integration_version(hass))
+    entry.async_on_unload(lambda: async_remove_panel(hass))
 
     return True
 

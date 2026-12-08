@@ -7,6 +7,7 @@ from pathlib import Path
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import async_get_integration
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.htbw.const import (
@@ -55,6 +56,8 @@ async def test_diagnostics_reports_assignment_status(
     diagnostics = await async_get_config_entry_diagnostics(hass, setup_integration)
 
     assert diagnostics["domain"] == "htbw"
+    # The version comes from the manifest, never a second hard-coded copy (#226).
+    assert diagnostics["integration_version"] == (await async_get_integration(hass, "htbw")).version
     assert diagnostics["config_entry_id"] == REDACTED
     assert diagnostics["household"]["retain_enrollment_recordings"] == "delete"
     assert diagnostics["household"]["voice_evidence"]["outcome"] == "not_configured"

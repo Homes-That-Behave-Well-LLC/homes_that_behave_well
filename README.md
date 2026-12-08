@@ -275,7 +275,7 @@ See [docs/architecture/home-assistant-boundary.md](docs/architecture/home-assist
 | `apps/htbw_voice_evidence/` | The BehavesWell Voice Evidence App, formerly HTBW Voice Evidence (independent product; slug unchanged) (separate runtime; communicates with the Integration only through the #161 contracts; independently versioned) |
 | `repository.yaml` | Home Assistant App repository manifest for installing the App through Supervisor |
 | `hacs.json` | Home Assistant Marketplace metadata for installing the Integration |
-| `.github/` | CI (Marketplace, hassfest, Ruff, mypy, pytest, App lint and build), issue forms, Dependabot |
+| `.github/` | CI (Marketplace, hassfest, Ruff, mypy, pytest, panel frontend tests, App lint and build), issue forms, Dependabot |
 | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Shared instructions for AI engineering agents in `AGENTS.md`; `CLAUDE.md` (Claude Code, imports it) and `.github/copilot-instructions.md` (GitHub Copilot) are pointer-only entry points (Operational, no authority) |
 | `docs/user-guide/` | Household administrator documentation for the Integration and the App |
 | `docs/architecture/` | The framework, principles, cross-cutting concerns, and ADRs |
@@ -380,6 +380,16 @@ PYTHONDONTWRITEBYTECODE=1 python -m pytest tests -q \
   -o cache_dir="$test_artifacts/pytest-cache" \
   --basetemp="$test_artifacts/pytest-tmp" \
   --junitxml="$test_artifacts/pytest.xml"
+```
+
+The application panel's plain-JavaScript modules (Issue #226) have their own gate,
+Node's built-in test runner, with no npm packages or build step. Run it on the same
+WSL2 host with a Node.js LTS release installed outside the repository (here under
+`$HOME/.local/htbw-node`):
+
+```bash
+cd /mnt/c/HomesPlatformRepos/homes_that_behave_well
+"$HOME/.local/htbw-node/bin/node" --test "tests/frontend/*.test.mjs"
 ```
 
 The official HA fixtures exercise integration behavior with their in-memory

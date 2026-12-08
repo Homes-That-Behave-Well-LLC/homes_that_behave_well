@@ -262,7 +262,8 @@ async def test_retention_mirror_failure_is_reported(
 def test_manifest_carries_no_optional_heavy_requirement() -> None:
     manifest = json.loads((INTEGRATION_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["requirements"] == []
-    assert manifest["dependencies"] == []
+    # Only the built-in components the application panel needs (#226); never the App.
+    assert manifest["dependencies"] == ["http", "websocket_api"]
 
 
 def test_integration_never_imports_or_embeds_the_app() -> None:

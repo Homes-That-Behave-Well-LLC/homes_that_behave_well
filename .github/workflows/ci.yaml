@@ -45,6 +45,24 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m pytest tests -q -p no:cacheprovider
 
+  frontend:
+    name: Application panel frontend (Node test runner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # Plain JavaScript with no npm packages or build step (#226, Owner decision O5).
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "26"
+
+      - name: node --test
+        run: node --test "tests/frontend/*.test.mjs"
+
   app:
     name: Voice Evidence App (ruff, pytest)
     runs-on: ubuntu-latest
