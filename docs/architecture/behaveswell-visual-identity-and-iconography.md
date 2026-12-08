@@ -381,7 +381,8 @@ implementation. Until #202 delivers, #226 uses transitional branding (UX/IA §24
 
 ## 13. Owner decisions D1–D5 (decided 2026-12-08)
 
-The Owner decided D1–D5 in direction on #202 on 2026-12-08. These decisions set design direction; they
+The Owner decided D1–D5 in direction given to Claude Code on 2026-12-08, recorded on #202 at the Owner's
+request (quoted verbatim in the Stage 3 progress comment). These decisions set design direction; they
 accept no visual asset.
 
 - **D1 — Foundation:** identical Interlock mating geometry for Foundation and all six stages, with no
