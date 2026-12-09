@@ -774,7 +774,7 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
   // The Capability dropdown is global (Owner decisions B and C, DL-170): Climate's only
   // thermostat is outside the merged Areas, yet it is offered, and there is no Show all
   // beside the dropdown. Weather has nothing anywhere: never offered.
-  assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="lighting" selected>Lighting<\/option><option value="climate" >Climate \(HVAC\)<\/option><\/select><\/div>/);
+  assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="climate" >Climate \(HVAC\)<\/option><option value="lighting" selected>Lighting<\/option><\/select><\/div>/);
   assert.ok(!view.includes('data-show-all="cap:'));
   assert.ok(!view.includes('value="weather"'));
   assert.match(view, /<button type="submit" class="action" >Save Vocabulary<\/button>/);
@@ -873,12 +873,31 @@ const DISCOVERY = {
 test("capability choices are global: every available resource anywhere, never Area-scoped", () => {
   const blank = { name: "", capability: "", targets: [], labels: [] };
   // News has nothing in this Place's scope, yet it is offered (Owner decision B, DL-170).
-  assert.deepEqual(capabilityChoices(DISCOVERY, blank), ["lighting", "media", "weather", "news"]);
+  // Listed alphabetically by shown name, not by registry order.
+  assert.deepEqual(capabilityChoices(DISCOVERY, blank), ["lighting", "media", "news", "weather"]);
   // A capability whose only resources are unavailable is not offered as a new choice...
   const dark = { capability_ids: ["lighting", "media"], capabilities: { lighting: [{ id: "light.a", in_scope: true, available: false }], media: [] } };
   assert.deepEqual(capabilityChoices(dark, blank), []);
   // ...but a group's own capability always is.
   assert.deepEqual(capabilityChoices(dark, { ...blank, capability: "lighting" }), ["lighting"]);
+});
+
+test("the Capability list is alphabetical by shown name; Choose... first; selection and identifiers kept", () => {
+  const ids = ["pm10", "temperature", "airq_mold_index", "pm25", "assets", "pm1", "carbon_dioxide", "voc"];
+  const place = {
+    ...DEN,
+    capability_ids: ids,
+    capabilities: Object.fromEntries(ids.map((id) => [id, [{ id: `sensor.${id}`, in_scope: true, available: true }]])),
+  };
+  const group = { name: "Air", capability: "pm25", targets: [], labels: [] };
+  // Case-insensitive ("air-Q" sorts with "Assets") and numeric (PM1, PM2.5, PM10).
+  assert.deepEqual(capabilityChoices(place, group), ["airq_mold_index", "assets", "carbon_dioxide", "pm1", "pm25", "pm10", "temperature", "voc"]);
+  const form = { areaId: DEN.area_id, pending: false, error: null, showAll: {}, groups: [group] };
+  const view = renderPlaceFoundation(ready(place), { isAdmin: true, form, notice: null }).value;
+  const select = view.match(/<select id="group-capability-0"[\s\S]*?<\/select>/)[0];
+  const values = [...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(values, ["", "airq_mold_index", "assets", "carbon_dioxide", "pm1", "pm25", "pm10", "temperature", "voc"]);
+  assert.match(select, /<option value="pm25" selected>PM2\.5<\/option>/);
 });
 
 // --- Remove Vocabulary (DL-171 G, H) ----------------------------------------------------

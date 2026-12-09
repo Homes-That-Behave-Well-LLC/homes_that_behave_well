@@ -844,6 +844,10 @@ equivalent and never presented identically.
 > - **Remove Vocabulary** on a saved group writes the removal at once. The group leaves the card only
 >   after Home Assistant confirms the write, with "*Name* was removed." A refusal keeps the group and
 >   shows the reason. Removing a draft group that was never saved just drops it.
+> - **Capability list order** (Owner direction, 2026-12-09, #226). *Choose…* comes first, then
+>   capabilities alphabetically by their shown name: locale-aware, case-insensitive, with numbers in
+>   numeric order (PM1, PM2.5, PM10). The same order applies in every Place. Identifiers, the current
+>   selection, and what is saved are unchanged.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered
