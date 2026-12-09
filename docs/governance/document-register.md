@@ -1350,6 +1350,15 @@ and `../models/glossary.md` (Canonical) gain DL-169 notes and the *BehavesWell S
 (Active — subordinate) gain DL-169 annotations. No new document; no Open Decision identifier issued; no
 classification or count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, Room Setup remediation and Room Environment; Owner direction)**:
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part V (§56 – §60): the
+Room Setup and Room Interaction record, the Save Vocabulary defect cause and fix, Room Environment
+under DL-157, an Operation Security Declaration, and the decisions this work could not make.
+`../models/room-configuration.md` (Canonical model) gains a dated implementation note.
+`../patterns/ui-patterns.md` (Active — subordinate) gains a dated Room Setup revision note. No ledger
+row, contract, ADR, or stored schema change; no new document; no Open Decision identifier issued; no
+classification or count change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

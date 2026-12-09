@@ -16,14 +16,22 @@ import {
   saveMergedPlace,
   saveRoom,
   unmergePlace,
+  updateAreaEnvironment,
 } from "./api.js";
 import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
-import { describeWriteError, interactionPayload, placePath } from "./places.js";
+import {
+  describeWriteError,
+  environmentChanges,
+  interactionChanges,
+  placeEditable,
+  placePath,
+  sameAsSaved,
+  storedSelections,
+} from "./places.js";
 import {
   addGroup,
   groupProblem,
-  namesPayload,
   removeGroup,
   removeGroupTarget,
   setGroupCapability,
@@ -31,7 +39,6 @@ import {
   setGroupName,
   setGroupTarget,
   startGroups,
-  startNames,
   vocabularyPayload,
 } from "./vocabulary.js";
 import { parseRoute } from "./routes.js";
@@ -71,7 +78,7 @@ nav.primary a:hover, nav.perspectives a:hover { background: var(--secondary-back
 nav.primary a[aria-current="page"], nav.perspectives a[aria-current="page"] {
   color: var(--primary-color); border-bottom-color: var(--primary-color);
 }
-a:focus-visible, button:focus-visible, h1:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible, h1:focus-visible {
   outline: 2px solid var(--primary-color); outline-offset: 2px;
 }
 .icon { flex: none; }
@@ -250,19 +257,44 @@ section.floor h2 { margin-top: 16px; }
 }
 .chip-remove:hover, .chip-remove:focus-visible { background: var(--divider-color); color: var(--primary-text-color); }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-section.vocabulary, section.interaction { max-width: 640px; }
-.room-form fieldset.group, .room-form fieldset.role {
+section.vocabulary { max-width: 720px; }
+.room-form fieldset.group {
   margin: 0 0 16px; padding: 12px 16px 8px; border: 2px solid var(--divider-color);
   border-radius: var(--ha-card-border-radius, 12px); background: var(--card-background-color, transparent);
 }
-.room-form fieldset.group > legend, .room-form fieldset.role > legend { font-size: 16px; padding: 0 6px; }
-.role-status { margin: 4px 0 8px; font-size: 14px; }
-.role-choices { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
-.role-choice {
-  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+.room-form fieldset.group > legend { font-size: 16px; padding: 0 6px; }
+.role-status { margin: 4px 0 0; font-size: 14px; }
+/* Room Setup (#226): the page heading, then one card per part, each with its own heading,
+   description and two-column rows that stack on narrow screens. */
+.setup-title, .card-title {
+  text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
 }
-.role-choice:hover { background: var(--secondary-background-color); }
-.role-choice input { width: 20px; height: 20px; margin: 0; flex: none; }
+.setup-title { margin: 8px 0 4px; font-size: 18px; }
+.card-intro { margin: 0 0 12px; color: var(--secondary-text-color); }
+.setup-card {
+  display: block; box-sizing: border-box; max-width: 720px; margin: 0 0 16px; padding: 12px 16px;
+  border: 2px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px);
+  background: var(--card-background-color, transparent);
+}
+.setup-card .card-title, .setup-card section.vocabulary > h3 { margin: 0 0 4px; font-size: 16px; }
+.setup-card section.vocabulary > h3 { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+.setup-rows { margin: 0; }
+.setup-row {
+  display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr); gap: 4px 16px; align-items: start;
+  padding: 10px 0; border-top: 1px solid var(--divider-color);
+}
+.setup-row dt { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
+.setup-row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+.setup-row dd > p, .setup-row dd > ul { flex: 1 0 100%; margin: 0; }
+.setup-row dd .combo { flex: 1 1 100%; }
+.card-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider-color); }
+.pending-purposes { margin-top: 12px; }
+.pending-purposes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.combo-single .combo-field input { cursor: pointer; }
+@media (max-width: 600px) {
+  .setup-row { grid-template-columns: minmax(0, 1fr); }
+  .setup-row dt { min-height: 0; }
+}
 .mdi { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
 .assigned { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .assigned-row {
@@ -308,6 +340,29 @@ function normalizeQuery(query) {
 const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
 
 // Which data the current route needs: the Places list, one Place, or nothing.
+// The Room Setup workspace for one Place: each card's unsaved input and save state.
+// pending/saved name a card ("interaction", "environment", "vocabulary", "name");
+// groups is null until Devices & Capabilities is edited (then it is the draft).
+function newWorkspace(place) {
+  return {
+    areaId: place.area_id,
+    pending: null,
+    error: null,
+    saved: null,
+    defaults: {},
+    environment: {},
+    groups: null,
+    name: undefined,
+    showAll: {},
+  };
+}
+
+// Home Assistant's Area update reports a rejected source as invalid_info.
+function describeEnvironmentError(error) {
+  const code = error && typeof error === "object" ? error.code : error;
+  return code === "invalid_info" ? "environment_invalid" : describeWriteError(error);
+}
+
 function dataKeyFor(route) {
   if (!route.valid || route.destination !== "places") {
     return null;
@@ -477,8 +532,8 @@ class HtbwPanel extends HTMLElement {
         return; // Created; the user has moved on, so do not move them again.
       }
       this._addPlace = NO_ADD_PLACE;
-      // Continue straight into Room setup for the new Area (DL-149 Tier 1 continuation).
-      this._form = { areaId: area.area_id, pending: false, error: null, defaults: {} };
+      // Continue straight into Room Setup for the new Area (DL-149 Tier 1 continuation);
+      // its workspace opens as soon as the Place loads.
       navigate(placePath(area.area_id, "foundation"));
     } catch (error) {
       if (this._data.key === key) {
@@ -488,69 +543,150 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  // --- Room Setup (#226) ------------------------------------------------------------------
+  //
+  // Room Setup is a workspace, not a form that closes: each card saves only its own part,
+  // and the household stays here, on the same Place, after every save. The other cards'
+  // unsaved input is kept. Saving a Room reloads the integration entry; the panel and this
+  // workspace stay (the panel is never withdrawn by a reload), and the Place is read again
+  // while its last loaded data stays on screen.
+
+  _isAdmin() {
+    return Boolean(this._state.data && this._state.data.is_admin);
+  }
+
+  _ensureWorkspace() {
+    const state = this._data.state;
+    const place = state.data;
+    if (this._form || !place || state.status !== "ready" || this._data.key !== `place:${place.area_id}`) {
+      return;
+    }
+    if (placeEditable(place, this._isAdmin())) {
+      this._form = newWorkspace(place);
+    }
+  }
+
   // Text fields update the draft on change; read them once more so a value typed just
   // before pressing Enter is never lost.
   _syncTextFields(form) {
     if (!this._form) {
       return;
     }
-    let names = { ...(this._form.names ?? {}) };
     let groups = this._form.groups;
-    for (const input of form.querySelectorAll("input[data-name]")) {
-      names = { ...names, [input.dataset.name]: input.value };
-    }
-    for (const input of form.querySelectorAll("input[data-group-name]")) {
-      groups = setGroupName(groups, input.dataset.groupName, input.value);
+    const groupInputs = form.querySelectorAll("input[data-group-name]");
+    if (groupInputs.length) {
+      groups = groups ?? startGroups(this._data.state.data);
+      for (const input of groupInputs) {
+        groups = setGroupName(groups, input.dataset.groupName, input.value);
+      }
     }
     const merged = form.querySelector("input[data-merged-name]");
-    this._form = { ...this._form, names, groups, ...(merged ? { name: merged.value } : {}) };
+    this._form = { ...this._form, groups, ...(merged ? { name: merged.value } : {}) };
   }
 
-  async _submitRoom(form) {
+  // Runs one card's save: shows it pending, writes, reads the Place again, then reports.
+  // On failure the card's unsaved input is kept and nothing else changes.
+  async _saveCard(card, write, { onSaved = () => ({}), describe = describeWriteError } = {}) {
     const key = this._data.key;
+    if (!this._form || this._form.pending) {
+      return;
+    }
+    this._form = { ...this._form, pending: card, error: null, saved: null };
+    this._render();
+    try {
+      await write(this._data.state.data);
+    } catch (error) {
+      if (this._data.key === key && this._form) {
+        this._form = { ...this._form, pending: null, error: { card, code: describe(error) } };
+        this._render();
+        this._focus(`#${card}-feedback`);
+      }
+      return;
+    }
+    if (this._data.key !== key) {
+      return; // Saved; the user has moved on.
+    }
+    await this._loadData();
+    if (this._data.key !== key || !this._form) {
+      return;
+    }
+    this._form = { ...this._form, ...onSaved(this._form), pending: null, saved: card };
+    this._render();
+    this._focus(`#${card}-feedback`);
+  }
+
+  _saveInteraction() {
     const place = this._data.state.data;
-    if (!this._form || !place) {
+    if (!place || !this._form) {
+      return;
+    }
+    const { selections, defaults } = interactionChanges(place, this._form.defaults ?? {});
+    if (!Object.keys(defaults).length) {
+      return;
+    }
+    this._saveCard(
+      "interaction",
+      (p) =>
+        p.kind === "merged"
+          ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, defaults })
+          : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, defaults }),
+      { onSaved: () => ({ defaults: {} }) },
+    );
+  }
+
+  _saveEnvironment() {
+    const place = this._data.state.data;
+    if (!place || !this._form || place.kind === "merged") {
+      return;
+    }
+    const changes = environmentChanges(place, this._form.environment ?? {});
+    if (!Object.keys(changes).length) {
+      return;
+    }
+    this._saveCard("environment", (p) => updateAreaEnvironment(this._hass, p.area_id, changes), {
+      onSaved: () => ({ environment: {} }),
+      describe: describeEnvironmentError,
+    });
+  }
+
+  _submitVocabulary(form) {
+    const place = this._data.state.data;
+    if (!this._form || !place || this._form.pending) {
       return;
     }
     this._syncTextFields(form);
     const groups = this._form.groups ?? startGroups(place);
-    const names = this._form.names ?? startNames(place);
     const problem = groupProblem(groups);
     if (problem) {
-      this._form = { ...this._form, error: `group:${problem.kind}:${problem.n}` };
+      this._form = { ...this._form, error: { card: "vocabulary", code: `group:${problem.kind}:${problem.n}` }, saved: null };
       this._render();
-      this._focus('[role="alert"]');
+      this._focus("#vocabulary-feedback");
       return;
     }
-    this._form = { ...this._form, pending: true, error: null };
-    this._render();
-    const payload = {
-      ...interactionPayload(place, groups, this._form.defaults ?? {}),
-      vocabulary: vocabularyPayload(groups, place.capability_kinds ?? {}),
-      functionNames: namesPayload(names),
-    };
-    try {
-      if (place.kind === "merged") {
-        await saveMergedPlace(this._hass, {
-          mergedId: place.area_id,
-          name: String(this._form.name ?? place.name).trim(),
-          ...payload,
-        });
-      } else {
-        await saveRoom(this._hass, { exists: Boolean(place.room), areaId: place.area_id, ...payload });
-      }
-      if (this._data.key !== key) {
-        return; // Saved; the user has moved on.
-      }
-      this._form = null;
-      this._notice = "saved";
-      await this._loadData();
-    } catch (error) {
-      if (this._data.key === key && this._form) {
-        this._form = { ...this._form, pending: false, error: describeWriteError(error) };
-        this._render();
-      }
+    const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
+    const selections = storedSelections(place);
+    this._saveCard(
+      "vocabulary",
+      (p) =>
+        p.kind === "merged"
+          ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
+          : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
+      // The saved vocabulary is now the draft's starting point; Show all starts afresh.
+      { onSaved: () => ({ groups: null, showAll: {} }) },
+    );
+  }
+
+  _submitMergedName(form) {
+    const place = this._data.state.data;
+    if (!this._form || !place || place.kind !== "merged" || this._form.pending) {
+      return;
     }
+    this._syncTextFields(form);
+    const name = String(this._form.name ?? place.name).trim();
+    const selections = storedSelections(place);
+    this._saveCard("name", (p) => saveMergedPlace(this._hass, { mergedId: p.area_id, name, selections }), {
+      onSaved: () => ({ name: undefined }),
+    });
   }
 
   async _submitMerge(form) {
@@ -637,8 +773,10 @@ class HtbwPanel extends HTMLElement {
     event.preventDefault();
     if (form.dataset.form === "add-place") {
       this._submitAddPlace(form);
-    } else if (form.dataset.form === "room") {
-      this._submitRoom(form);
+    } else if (form.dataset.form === "vocabulary") {
+      this._submitVocabulary(form);
+    } else if (form.dataset.form === "merged-name") {
+      this._submitMergedName(form);
     } else if (form.dataset.form === "merge") {
       this._submitMerge(form);
     } else if (form.dataset.form === "unmerge") {
@@ -650,6 +788,7 @@ class HtbwPanel extends HTMLElement {
     if (!this.isConnected) {
       return;
     }
+    this._ensureWorkspace();
     const route = this._currentRoute();
     const context = {
       data: this._data.state,
@@ -755,19 +894,14 @@ class HtbwPanel extends HTMLElement {
         this._merge = null;
         this._render();
         this._focus(`[data-action="open-merge"]`);
-      } else if (action.dataset.action === "open-room-form") {
-        const place = this._data.state.data;
-        this._notice = null;
-        this._form = {
-          areaId: place.area_id,
-          pending: false,
-          error: null,
-          defaults: {},
-          names: startNames(place),
-          groups: startGroups(place),
-          showAll: {},
-        };
-        this._render();
+      } else if (action.dataset.action === "confirm-role") {
+        this._chooseRole(action.dataset.fn, action.dataset.value);
+      } else if (action.dataset.action === "confirm-environment") {
+        this._chooseEnvironment(action.dataset.purpose, action.dataset.value);
+      } else if (action.dataset.action === "save-interaction") {
+        this._saveInteraction();
+      } else if (action.dataset.action === "save-environment") {
+        this._saveEnvironment();
       } else if (action.dataset.action === "add-group") {
         this._editForm((form) => ({ groups: addGroup(form.groups) }));
         this._focus(`input[data-group-name="${this._form.groups.length - 1}"]`);
@@ -788,13 +922,6 @@ class HtbwPanel extends HTMLElement {
         const { group, label } = action.dataset;
         this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, group, label, false) }));
         this._focus(`input[data-combo-input="gl:${group}"]`);
-      } else if (action.dataset.action === "remove-default") {
-        const fn = action.dataset.fn;
-        this._editForm((form) => ({ defaults: { ...(form.defaults ?? {}), [fn]: null } }));
-        this._focus(`#role-status-${fn}`);
-      } else if (action.dataset.action === "cancel-room-form") {
-        this._form = null;
-        this._render();
       }
       return;
     }
@@ -864,17 +991,10 @@ class HtbwPanel extends HTMLElement {
   // the Place) never loses an unsaved choice. After a pick from an Add another selector,
   // the next one starts with its own Show all off (Owner decision, #226).
   _onFormChange(target) {
-    if (target.matches("input[data-default-fn]")) {
-      const { defaultFn: fn, field } = target.dataset;
-      const value = target.value;
-      this._editForm((form) => ({ defaults: { ...(form.defaults ?? {}), [fn]: { field, id: value } } }));
-      this._focus(`input[data-default-fn="${fn}"][value="${CSS.escape(value)}"]`);
-    } else if (target.matches("input[data-show-all]")) {
+    if (target.matches("input[data-show-all]")) {
       const key = target.dataset.showAll;
       this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [key]: target.checked } }));
       this._focus(`input[data-show-all="${key}"]`);
-    } else if (target.matches("input[data-name]")) {
-      this._form = { ...this._form, names: { ...(this._form.names ?? {}), [target.dataset.name]: target.value } };
     } else if (target.matches("input[data-merged-name]")) {
       this._form = { ...this._form, name: target.value };
     } else if (target.matches("input[data-group-name]")) {
@@ -908,7 +1028,10 @@ class HtbwPanel extends HTMLElement {
   }
 
   _filterCombo(combo) {
-    const words = normalizeQuery(combo.input.value);
+    // A single-value selector showing its selected name lists every option.
+    const selectedLabel = combo.root.dataset.selectedLabel;
+    const query = selectedLabel !== undefined && combo.input.value === selectedLabel ? "" : combo.input.value;
+    const words = normalizeQuery(query);
     let shown = 0;
     for (const option of combo.list.querySelectorAll('[role="option"]')) {
       option.hidden = !words.every((word) => option.dataset.search.includes(word));
@@ -942,8 +1065,49 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  // A Room Interaction role's new default ("field|id"); choosing what is saved is no change.
+  _chooseRole(fn, value) {
+    const place = this._data.state.data;
+    const at = value.indexOf("|");
+    const choice = { field: value.slice(0, at), id: value.slice(at + 1) };
+    this._editForm((form) => {
+      const defaults = { ...(form.defaults ?? {}) };
+      if (sameAsSaved(place, fn, choice)) {
+        delete defaults[fn];
+      } else {
+        defaults[fn] = choice;
+      }
+      return { defaults, saved: null };
+    });
+    this._focusQuietly(`[data-combo-input="role:${fn}"]`, `[data-action="save-interaction"]`);
+  }
+
+  // A native Temperature or Humidity source; choosing the current authority is no change.
+  _chooseEnvironment(purpose, id) {
+    const place = this._data.state.data;
+    const authority = place?.environment?.purposes?.[purpose]?.authority?.id ?? null;
+    this._editForm((form) => {
+      const environment = { ...(form.environment ?? {}) };
+      if (id === authority) {
+        delete environment[purpose];
+      } else {
+        environment[purpose] = id;
+      }
+      return { environment, saved: null };
+    });
+    this._focusQuietly(`[data-combo-input="env:${purpose}"]`, `[data-action="save-environment"]`);
+  }
+
   _chooseOption(key, value) {
     const [kind, index] = key.split(":");
+    if (kind === "role") {
+      this._chooseRole(index, value);
+      return;
+    }
+    if (kind === "env") {
+      this._chooseEnvironment(index, value);
+      return;
+    }
     if (kind === "gt") {
       this._editForm((form) => ({
         groups: setGroupTarget(form.groups, index, "new", value),
@@ -973,6 +1137,12 @@ class HtbwPanel extends HTMLElement {
     const target = event.target;
     if (target instanceof Element && target.matches("[data-combo-input]")) {
       const combo = this._combo(target);
+      if (this._quiet) {
+        return;
+      }
+      if (combo.root.dataset.selectedLabel !== undefined) {
+        target.select(); // Typing replaces the shown name with a search.
+      }
       this._filterCombo(combo);
       this._openCombo(combo, true);
     }
@@ -986,6 +1156,10 @@ class HtbwPanel extends HTMLElement {
     const combo = this._combo(target);
     if (!(event.relatedTarget instanceof Element) || !combo.root.contains(event.relatedTarget)) {
       this._openCombo(combo, false);
+      // Leaving a single-value selector without choosing keeps what it showed.
+      if (combo.root.dataset.selectedLabel !== undefined) {
+        combo.input.value = combo.root.dataset.selectedLabel;
+      }
     }
   }
 
@@ -1025,13 +1199,22 @@ class HtbwPanel extends HTMLElement {
     if (!this._form || !place) {
       return;
     }
-    const current = {
-      ...this._form,
-      names: this._form.names ?? startNames(place),
-      groups: this._form.groups ?? startGroups(place),
-    };
-    this._form = { ...current, ...change(current), error: null };
+    // Groups become a draft only when a change touches them, so a save elsewhere still
+    // shows the saved vocabulary.
+    const current = { ...this._form, groups: this._form.groups ?? startGroups(place) };
+    this._form = { ...this._form, ...change(current), error: null };
     this._render();
+  }
+
+  // Focus a single-value selector after a choice without reopening its list; else the
+  // fallback (the next control the household needs).
+  _focusQuietly(selector, fallback) {
+    const element = this.shadowRoot.querySelector(selector) ?? this.shadowRoot.querySelector(fallback);
+    if (element) {
+      this._quiet = true;
+      element.focus();
+      this._quiet = false;
+    }
   }
 
   _focus(selector) {

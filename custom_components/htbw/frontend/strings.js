@@ -115,36 +115,35 @@ export const STRINGS = Object.freeze({
     cancel: "Cancel",
     nameRequired: "Enter a name for the Area.",
     openExisting: (name) => `Open ${name}`,
-    roomTitle: "Room interaction",
-    roomIntro:
-      "How this Place takes part in BehavesWell Core: the default for each Room Interaction " +
-      "role, then the devices and entities commissioned under Devices & Capabilities.",
+    setupTitle: "Room Setup",
+    setupIntro:
+      "Configure how this Place participates in BehavesWell Core, including its interaction " +
+      "devices, environmental sources, and commissioned capabilities.",
     interactionTitle: "Room Interaction",
     interactionIntro:
-      "Each role uses a device or entity commissioned below under Devices & Capabilities. " +
-      "Choose the default for each role; adding something later never changes a default " +
-      "you have saved.",
-    defaultTag: "default",
-    roleConfirmed: (name) => `Default: ${name}`,
-    roleUnavailable: (name) => `Default: ${name} is missing from Home Assistant. Choose a replacement.`,
-    roleChosen: (name) => `Default: ${name} (not saved yet)`,
-    roleProposed: (name) => `Proposed default: ${name}. Saving confirms it.`,
-    roleChooseDefault: "Needs attention: choose the default.",
+      "Choose which commissioned devices BehavesWell uses to listen, speak, and interact in " +
+      "this Place.",
+    notConfigured: "Not configured",
+    configured: "Configured",
+    proposedTag: "proposed, not saved",
+    notSavedTag: "not saved yet",
+    unavailableTag: "unavailable",
+    useThis: "Use this device",
+    useThisSource: "Use this source",
+    chooseResource: "Choose…",
+    saveSelections: "Save selections",
+    refreshFailed: "Saved, but this page could not be refreshed.",
+    roleUnavailable: (name) => `${name} is unavailable in Home Assistant. Choose a replacement.`,
+    roleChooseDefault: "Needs attention: choose one.",
     roleRemoved: "Needs attention: the default was removed. Choose a replacement.",
-    roleNotConfigured: (family) =>
-      family
-        ? `Not configured. Commission ${family} under Devices & Capabilities to offer one.`
-        : "Not configured.",
-    removeDefault: "Remove default",
     searchTargets: "Search devices and entities",
     searchLabels: "Search Labels",
     noMatches: "No matches.",
     removeLabelFilter: (name) => `Remove Label filter ${name}`,
     notRoom: "No BehavesWell Setup Yet.",
     notRoomUser: "An administrator can set it up.",
-    setUpRoom: "Set up Room",
-    editRoom: "Edit",
-    save: "Save",
+    notRoomAdmin: "Saving Devices & Capabilities makes this Place a BehavesWell Room.",
+    rename: "Rename",
     saving: "Saving…",
     saved: "Saved.",
     noneAssigned: "None assigned",
@@ -157,9 +156,6 @@ export const STRINGS = Object.freeze({
       "Each search lists only items with the right capability, from the merged Areas. Show " +
       "all beside a search adds items from every Area, for that search only. Items in a " +
       "merged Area are saved with that Area, so unmerging keeps them there.",
-    whatCalled: "What do you call it?",
-    functionNameHint: (fn) => `For example, the household's word for this ${fn.toLowerCase()}`,
-    householdName: (name) => `Called “${name}”`,
     mergedName: "Name of this Merged Place",
     showAll: "Show all",
     addAnother: "Add another…",
@@ -279,6 +275,51 @@ export const STRINGS = Object.freeze({
     interface: "Interface",
     physical_remote: "Physical remote",
   }),
+  // Room Environment (DL-62, DL-157).
+  environment: Object.freeze({
+    title: "Room Environment",
+    intro:
+      "Choose the authoritative sources BehavesWell uses to understand environmental " +
+      "conditions in this Place.",
+    temperature: "Temperature",
+    humidity: "Humidity",
+    nativeNote:
+      "Temperature and Humidity are this Area's own Home Assistant settings; BehavesWell " +
+      "reads them and keeps no copy. Changing one updates the Area in Home Assistant.",
+    nativeNoteUser:
+      "Temperature and Humidity are this Area's own Home Assistant settings. Only a Home " +
+      "Assistant administrator can change them.",
+    openArea: "Open Area settings",
+    mergedUnset: "Each merged Area's own source:",
+    mergedDecision:
+      "A Merged Place's Primary Authority needs a decision before one can be chosen. No merged " +
+      "Area's sensor is picked on its behalf.",
+    pendingTitle: (count) => `Categories awaiting a decision (${count})`,
+    pendingReason:
+      "These have no Devices & Capabilities family and no place to record a Primary Authority " +
+      "yet, so they cannot be chosen here. Nothing is averaged or chosen automatically.",
+    pending: Object.freeze({
+      dew_point: "Dew Point",
+      illuminance: "Illuminance",
+      uv: "UV",
+      voc: "VOC",
+      formaldehyde: "Formaldehyde",
+      ozone: "Ozone",
+      nitrogen_dioxide: "Nitrogen Dioxide",
+      co2: "CO₂",
+      pm25: "PM2.5",
+      pm10: "PM10",
+      mold: "Mold",
+      leak: "Leak",
+      pressure: "Pressure",
+      vibration: "Vibration",
+      noise: "Noise",
+    }),
+    moldNote:
+      "Mold: a provider's mold-free index (higher is better, such as air-Q's) and Asset " +
+      "Intelligence's calculated mold risk (higher is worse) are different scales, kept " +
+      "separate and never combined.",
+  }),
   writeErrors: Object.freeze({
     unauthorized: "Only a Home Assistant administrator can do this. Nothing was changed.",
     duplicate: "An Area with this name already exists. Nothing was created.",
@@ -312,6 +353,8 @@ export const STRINGS = Object.freeze({
     interaction_not_commissioned:
       "A Room Interaction choice isn't commissioned under Devices & Capabilities. Nothing was " +
       "changed.",
+    environment_invalid:
+      "Home Assistant did not accept that source for this Area. Nothing was changed.",
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",

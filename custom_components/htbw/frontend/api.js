@@ -30,16 +30,24 @@ export function saveRoom(hass, { exists, areaId, selections, vocabulary, functio
 }
 
 // A Merged Place's configuration; the backend stores Area-bound items with their Area.
+// Omitted parts are unchanged; selections are always sent in full.
 export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, functionNames, defaults }) {
   return hass.callWS({
     type: "htbw/merged_places/update",
     merged_id: mergedId,
-    name,
+    ...(name !== undefined ? { name } : {}),
     selections,
-    vocabulary,
-    function_names: functionNames,
+    ...(vocabulary ? { vocabulary } : {}),
+    ...(functionNames ? { function_names: functionNames } : {}),
     ...(defaults && Object.keys(defaults).length ? { defaults } : {}),
   });
+}
+
+// Room Environment (DL-157): a native Area's Temperature or Humidity source is changed
+// only through Home Assistant's own Area update, which requires an Administrator.
+// BehavesWell keeps no copy; ``changes`` holds only the changed fields.
+export function updateAreaEnvironment(hass, areaId, changes) {
+  return hass.callWS({ type: "config/area_registry/update", area_id: areaId, ...changes });
 }
 
 // Merge Places and Unmerge Place (DL-162). The backend enforces every merge rule.

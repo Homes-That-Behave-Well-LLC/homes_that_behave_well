@@ -346,6 +346,18 @@ executes nothing.
   or autonomous decision, is not silently removed, and needs replacement or validation. No change
   in Slice 2.
 
+**Room Setup remediation (2026-12-09; #226).** *Implementation note; no new decision or
+schema.*
+- **Room Setup.** The Place's Foundation perspective shows Room Interaction, Room Environment, and
+  Devices & Capabilities as cards, and each saves only its own part.
+- **Room Interaction.** Saving sends `defaults` only for changed roles. A single discovered
+  candidate stays a proposal until the household confirms it.
+- **Room Environment.** Temperature and Humidity of a Physical Place are read from, and changed only
+  through, the native Area settings (DL-157), and only by an Administrator. Every other Environmental
+  Purpose, a Merged Place's authority, and mold remain undecided. See
+  [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md),
+  Part V (§56 – §59).
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

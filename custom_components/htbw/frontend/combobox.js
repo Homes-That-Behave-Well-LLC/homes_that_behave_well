@@ -95,14 +95,20 @@ export function nextActive(visibleIds, current, key) {
 
 // key: unique within the page, made of [a-z0-9:-]. options: { id, label, secondary?,
 // domain?, kind? }. The panel listens for data-combo-* events and reports the choice.
-export function combobox({ key, label, placeholder, options, capability = null, empty, disabled = "" }) {
+//
+// ``selected`` ({ id, label } or null) makes it a single-value selector: the field shows
+// the selected name, focusing it lists every option, and leaving it without choosing
+// restores the name. Without it, the field is an empty search that adds what is chosen.
+export function combobox({ key, label, placeholder, options, capability = null, empty, disabled = "", selected }) {
   const safe = key.replace(/[^a-z0-9-]/gi, "-");
   const listId = `combo-${safe}-list`;
-  return html`<div class="combo" data-combo="${key}">
-<span class="combo-field">${mdiIcon("magnify", 20)}<input type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="${listId}" aria-label="${label}" placeholder="${placeholder}" data-combo-input="${key}" ${disabled}></span>
+  const single = selected !== undefined;
+  const shown = selected ? selected.label : "";
+  return html`<div class="combo${single ? " combo-single" : ""}" data-combo="${key}"${single ? html` data-selected-label="${shown}"` : ""}>
+<span class="combo-field">${mdiIcon(single ? "menu-down" : "magnify", 20)}<input type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="${listId}" aria-label="${label}" placeholder="${placeholder}" data-combo-input="${key}"${single ? html` value="${shown}"` : ""} ${disabled}></span>
 <ul class="combo-list" role="listbox" id="${listId}" aria-label="${label}" hidden>${options.map(
     (option, index) =>
-      html`<li role="option" id="combo-${safe}-${index}" aria-selected="false" data-combo-option="${key}" data-value="${option.id}" data-search="${searchText(option)}">${mdiIcon(iconName(option, capability), 24)}<span class="combo-text"><span class="combo-label">${option.label}</span>${option.secondary ? html`<span class="combo-secondary">${option.secondary}</span>` : ""}</span></li>`,
+      html`<li role="option" id="combo-${safe}-${index}" aria-selected="${single && selected && selected.id === option.id ? "true" : "false"}" data-combo-option="${key}" data-value="${option.id}" data-search="${searchText(option)}">${mdiIcon(iconName(option, capability), 24)}<span class="combo-text"><span class="combo-label">${option.label}</span>${option.secondary ? html`<span class="combo-secondary">${option.secondary}</span>` : ""}</span></li>`,
   )}<li class="combo-empty" role="presentation" hidden>${empty}</li></ul>
 </div>`;
 }

@@ -8,7 +8,8 @@
 > Part II (§25 – §37) is recorded as **DL-167**, and the final reconciliation in Part III
 > (§38 – §51) as **DL-168**. The Owner then accepted the §40 DL-109 amendment and approved §41 and the
 Part IV items, recorded as **DL-169**; Part IV (§52 – §55) records the Slice 2 implementation against
-them. Everything else here marked *Proposed*,
+them, and Part V (§56 – §60) the Room Setup remediation and Room Environment work, with the decisions it
+could not make. Everything else here marked *Proposed*,
 > *Unresolved*, *Conflict*, or *Future* is **not accepted architecture**, and nothing here is
 > implemented by this record. Terminology: [../models/glossary.md](../models/glossary.md).
 
@@ -1762,6 +1763,135 @@ the audit question resolved and its own Owner authorization (DL-169 §9).
 - the room configuration contract, model, roles specification, Operational Trust model, UI patterns,
   glossary, and register are updated;
 - automated gates are recorded in the #226 progress checkpoint, never as Owner acceptance.
+
+---
+
+## Part V — Room Setup remediation and Room Environment (2026-12-09)
+
+The Owner directed a Room Setup UI remediation and a governed Room Environment implementation (Owner
+direction of 2026-12-09, *Room Setup UI Remediation and Room Environment Implementation*, Issue #226).
+Part V records how the implementation meets that direction, the security declaration for the changed
+operation, and the decisions this work could not make. It creates no authority, records no Owner
+decision, and changes no contract or stored schema. Where it describes the Room Interaction screen, it
+replaces the screen description in §52 rows "§3 Four roles" and "§6 Cosmetics"; the rest of §52 stands.
+**Automated verification is not Owner acceptance;** Slice 2 stays **OWNER ACCEPTANCE PENDING**.
+
+---
+
+## 56. Room Setup and Room Interaction
+
+| Direction | Implementation |
+|---|---|
+| Page heading | The Place's Foundation perspective opens with **Room Setup** and its description, then three cards in order: Room Interaction, Room Environment, Devices & Capabilities. "Room Interaction" appears only as its card's heading. The Place, breadcrumbs, and perspective tabs are unchanged. |
+| Room Interaction card | Four rows: Voice Input, Spoken Response Output, Interface, Physical Remote. The role is on the left and the commissioned resource on the right; the rows stack on narrow screens. The card has no household-name fields, no "Default" prefix, no radio choices, and no Remove control. |
+| Zero, one, several | None: *Not configured*. One: its name. Several: the single-value searchable selector (`combobox.js`, `selected`). A confirmed default stays selected. A single discovered candidate that is not yet a default is marked *proposed, not saved*, with *Use this device*. Nothing is saved until the household acts (DL-167, DL-169). |
+| Save selections | Shown only when a role changed; choosing the saved default is no change. The write (`htbw/rooms/update` or `htbw/merged_places/update`) sends every stored reference unchanged, and `defaults` only for the changed roles. Omitted roles keep their stored marks, and vocabulary and function names are omitted, so they are unchanged (`places.interactionChanges`). |
+| Den | The three bindings read as confirmed through the legacy single-record rule. No write is sent for them, and no ID or record changes. |
+| Household function names | Still stored and preserved, because every Room Setup write omits `function_names`. They are no longer editable on this page (§59, decision 4). |
+
+### 56.1 Save Vocabulary defect: cause and fix
+
+**Cause.** *Save Vocabulary* was a submit button inside the single Room form, so it saved the whole
+form. On success the panel discarded the workspace (`this._form = null`) and re-read the Place. While
+re-reading, the Foundation view replaced the whole page with a loading indicator, because it showed
+only `status === "ready"` data. It then showed a different read-only summary of the Place, with its
+vocabulary listed as cards and an *Edit* button. The household lost its place and editing context and
+was returned to a different view.
+
+The Room save reloads the integration entry (`_async_update_listener`), but that does not withdraw
+the panel: it stays registered across reloads, which `test_room_change_reload_keeps_the_panel_registered`
+verifies. The panel code issues no navigation on save. A runtime trace on HA-DEV was not available to
+this review.
+
+**Fix.**
+
+- Room Setup is a persistent workspace for an Administrator. It opens on arrival, with no *Edit* step.
+- Each card saves only its own part (`_saveCard`) and the household stays on the same Place.
+- The other cards' unsaved input is kept.
+- After a save, the Place is re-read while its last loaded data stays on screen.
+- A failed re-read during the reload keeps the workspace and offers *Retry*.
+- A failed save keeps the household's input and reports an actionable error.
+- *Save Vocabulary* now sends only the stored selections and the vocabulary.
+
+No second router is introduced, and the integration reload is unchanged.
+
+## 57. Room Environment
+
+| Direction | Implementation |
+|---|---|
+| Native exception (DL-157) | Temperature and Humidity of a Physical Place are the native Area's `temperature_entity_id` and `humidity_entity_id`, read live (`environment.area_environment`). BehavesWell stores no copy and never writes them. |
+| Candidates | Members of the Place's commissioned Temperature or Humidity vocabulary groups that Home Assistant would accept for the setting: an available `sensor` with the matching device class (Core `area_registry._validate_temperature_entity` and `_validate_humidity_entity`). The current authority is always shown, with its reading, and marked if unavailable. |
+| Change | Only an Administrator, only through Home Assistant's own `config/area_registry/update`, which is `require_admin` in Core. The panel calls it with the household's connection and sends only the changed field. No BehavesWell command writes it, and no privileged path exists. Household users see the authority read-only, with the native path explained. |
+| Merged Place | Each constituent Area's native source is listed with its Area. None is chosen for the Merged Place and nothing is averaged. A decision is needed (§59, decision 2). |
+| No averaging | One source per purpose. Nothing is selected automatically, and adding a sensor never replaces the authority. |
+| Other categories | Dew Point, Illuminance, UV, VOC, Formaldehyde, Ozone, Nitrogen Dioxide, CO₂, PM2.5, PM10, Mold, Leak, Pressure, Vibration, and Noise are listed as *awaiting a decision*, never silently dropped. They have no Devices & Capabilities family and no Primary Authority record (§59, decision 1). |
+| Mold (§43) | Not selectable. The card states that a provider mold-free index (higher is better) and Asset Intelligence's calculated risk (higher is worse) are different scales that are never combined. No calculation, alert, or decision is added. |
+
+The Asset Intelligence outdoor signals (sun, UV index, forecast) are not Place categories. They are
+outside this scope, and windows and solar exposure are not authorized.
+
+## 58. Operation Security Declaration for the operations Part V changed
+
+No permission is granted and no write is relaxed. No new BehavesWell command is introduced.
+
+**`htbw/places/get`, with the new `environment` member**
+
+| Field | Value |
+|---|---|
+| Resource type | Place configuration and native Area environmental settings (read) |
+| Read or write | Read |
+| Required effective role | Household user. `candidates` only for an Administrator (O3 minimization) |
+| Required native permission | `ws_require_user(allow_system_user=False)` |
+| Person/Place scope | The requested Place; for a Merged Place, its member Areas |
+| Operational Trust requirements | None (read) |
+| Backend enforcement location | `websocket.ws_places_get`; `subjects.get_place`; `environment.area_environment(is_admin=…)` |
+| Audit requirement | None |
+| Automated authorization tests | `test_non_admin_reads_the_authority_only` |
+
+**Home Assistant Core `config/area_registry/update`, as the panel uses it**
+
+| Field | Value |
+|---|---|
+| Resource type | Native Area `temperature_entity_id` or `humidity_entity_id` |
+| Read or write | Write |
+| Required effective role | Administrator |
+| Required native permission | Core's `require_admin` |
+| Person/Place scope | The requested Area |
+| Operational Trust requirements | Convenience class, Band None, Confirmation None (provisional; P-04) |
+| Backend enforcement location | Home Assistant Core (`config/area_registry.py`; source validation in `helpers/area_registry.py`) |
+| Audit requirement | Core's Area registry change. No Change Record: DL-104 records are not implemented |
+| Automated authorization tests | `test_native_change_needs_an_administrator_through_home_assistant`, `test_backend_never_writes_the_native_setting` |
+
+The Room Interaction and Devices & Capabilities writes are unchanged from §53.
+
+## 59. Decisions this work could not make (Owner)
+
+1. **Primary Authority for the other Environmental Purposes.** Choosing one needs:
+   - a Devices & Capabilities family per purpose;
+   - a stored Primary Authority record.
+
+   DL-62 assigns that record to Room Configuration, but no schema exists, and the room configuration
+   contract defines none. Asset Intelligence single sources would then be *proposed* authorities
+   (DL-167 §2).
+2. **A Merged Place's Temperature and Humidity.** DL-157 leaves them as BehavesWell configuration,
+   which needs the same record as decision 1. The decision is whether the Merged Place selects one
+   constituent source as its own Primary Authority (the model's *Merged Room environmental candidates*)
+   and how that is stored.
+3. **Mold.** §43's recommendation is still undecided:
+   - provider index as a Provider-Derived Environmental Indicator;
+   - Asset Intelligence heuristic retained but marked unsupported.
+
+   The selection stays blocked until it is decided.
+4. **Household function names and default removal.** The Room Interaction card no longer offers
+   *What do you call it?* or *Remove default*, as the direction requires. The stored names and the
+   backend removal path are kept. Where, if anywhere, the household edits them is undecided.
+5. **Reconfigure Room** remains a second assignment path (§52, known limitations).
+
+## 60. Part V validation record
+
+- No contract, ADR, stored schema, or ledger row changed. The room configuration model and the UI
+  patterns gain dated Part V notes, and the register records them.
+- Automated gates are recorded in the #226 progress checkpoint, never as Owner acceptance.
 
 ---
 

@@ -344,7 +344,7 @@ ${rows}${adder}${mixed}
 }
 
 export function renderVocabularyEditor(place, form, groups, disabled) {
-  return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h2 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h2>
+  return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>
 <p class="notice">${STRINGS.places.vocabularyIntro}</p>
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
 <p><button type="button" class="secondary" data-action="add-group" ${disabled}>${STRINGS.places.addGroup}</button></p>
@@ -354,7 +354,7 @@ ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
 // Read-only: administrators see each name, capability and its devices; everyone else
 // sees only the commissioning counts (Owner decision O3: minimized results).
 export function renderVocabularyView(place, isAdmin) {
-  const header = html`<h2 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h2>`;
+  const header = html`<h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>`;
   if (!isAdmin || !place.vocabulary) {
     return "";
   }

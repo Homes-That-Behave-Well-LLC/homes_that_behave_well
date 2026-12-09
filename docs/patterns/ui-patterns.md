@@ -806,6 +806,19 @@ equivalent and never presented identically.
 > Cards use 2 px solid theme-divider borders and Home Assistant's card radius, and the nested Label
 > filter is a lighter panel. Room Interaction appears first: one card per role, with its status and
 > its candidates as radio choices.
+>
+> *Revised 2026-12-09 (Room Setup remediation, #226; review Part V §56).* The Place's Foundation
+> perspective is **Room Setup**: a page heading and description, then one card per part (Room
+> Interaction, Room Environment, Devices & Capabilities).
+>
+> - Each card has its own heading and description, 2 px solid theme borders, and Home Assistant's
+>   card radius.
+> - Rows have two columns that stack below 600 px: the role or category on the left, the selected
+>   resource on the right.
+> - A row with none shows *Not configured*; with one, its name; with several, the combobox in
+>   single-value mode (`selected`), which shows the chosen name and lists every option on focus.
+> - A card's *Save selections* appears only when that card changed, and saving stays on the page.
+> - Radio choices are no longer used for Room Interaction.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

@@ -52,6 +52,7 @@ from .const import (
     ParticipationState,
     ReferenceType,
 )
+from .environment import area_environment, merged_environment
 from .foundation import reference_exists
 from .interaction import ROLE_SOURCES, interaction_detail
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
@@ -565,6 +566,15 @@ def get_place(
         "room": None,
     }
     holders = _area_holders(entry, place_id)
+    if area is not None:
+        # Room Environment (DL-157): the native Area's own settings, readable by everyone.
+        result["environment"] = area_environment(
+            hass,
+            area,
+            union_groups(holders) if holders else [],
+            is_admin=is_admin,
+            label=lambda entity_id: _entity_label(hass, entity_id),
+        )
     if subentry is not None:
         result["room"] = {"configured": True, "readable": holders is not None}
     if holders is None:
@@ -611,6 +621,16 @@ def _merged_place(
     merged = parse_merged(subentry)
     members, overlay = place_holders(hass, entry, merged)
     area_ids = {m["area_id"] for m in summary["members"] if m["exists"]}
+    registry = ar.async_get(hass)
+    result["environment"] = merged_environment(
+        hass,
+        [
+            area
+            for m in summary["members"]
+            if m["exists"] and (area := registry.async_get_area(m["area_id"])) is not None
+        ],
+        label=lambda entity_id: _entity_label(hass, entity_id),
+    )
     configuration = _configuration(hass, [*members, overlay], area_ids, is_admin=is_admin)
     result["room"]["functions"] = configuration.pop("functions")
     if "references" in configuration:
