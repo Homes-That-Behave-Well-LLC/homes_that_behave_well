@@ -300,6 +300,21 @@ executes nothing.
   [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
   and are not part of this model yet.
 
+**Owner reconciliation (DL-167).**
+- **Room Interaction defaults.** Candidates derive from Devices & Capabilities: none shows *Not
+  configured*, one is a proposed default that saving the Place confirms, and several need the
+  household's selection. Discovery never activates a binding. The data change needed for a default
+  among several records is identified but not decided.
+- **Environmental relationships.** One commissioned relationship serves vocabulary, environmental
+  status, Room questions, and Stewardship evidence. Choosing the Primary Authority stays a separate
+  responsibility (DL-62, DL-157). Asset Intelligence's single source per signal is adopted as a
+  *proposed* Primary Authority for the household to accept. No averaging is carried forward.
+- **Windows.** A window record belongs to a Place and carries a facing azimuth (authoritative), a
+  derived compass direction, and optional covers. Home Assistant's home location is the only
+  geographic source.
+- The evidence and the open questions (mold index parity, compass true-north reference, solar
+  geometry, window persistence) are in Part II of the review.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

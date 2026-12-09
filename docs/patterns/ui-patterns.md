@@ -772,6 +772,20 @@ equivalent and never presented identically.
 > [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
 > §5, with the accessibility and light/dark theme requirements. The approach is an Owner decision
 > (P-10), and nothing is implemented yet.
+>
+> *Recorded 2026-12-09 under **DL-167** (Owner direction; #226).* Native selectors are used wherever
+> they meet the requirement. Otherwise one small, accessible, HA-styled in-house combobox is used,
+> with no framework. It must provide:
+>
+> - search across devices, entities, and Labels;
+> - keyboard and touch operation;
+> - light and dark themes;
+> - exclusion of already-selected resources;
+> - Area filtering, with optional Label filtering;
+> - a *Show all* scoped to its own selector;
+> - explicit assignments that persist when filters change.
+>
+> See §35 of the review. Implementation needs its own authorization.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

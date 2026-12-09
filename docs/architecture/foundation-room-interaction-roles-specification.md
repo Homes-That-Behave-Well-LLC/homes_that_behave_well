@@ -207,6 +207,16 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 > §4.1's statement that no priority or preferred-endpoint semantics exist therefore stands until that
 > decision.
 
+> **DL-167 annotation (2026-12-09, Issue #226).** The Owner has now decided the first two questions.
+> Candidates for each function derive from resources commissioned in Devices & Capabilities. With
+> none, the function shows *Not configured*. With exactly one, it is shown as a **proposed default**,
+> and saving the Place confirms it; the save is the explicit choice this section requires. With
+> several, the household selects. Discovery never activates a binding, and adding a candidate never
+> changes a confirmed default. §4.1's domain-based candidate list is narrowed accordingly. The third
+> question, how a default among several records is stored, and the capability families the derivation
+> needs remain open (§26 of [the review](../governance/behaveswell-core-architecture-consolidation-review.md)). Until a default marker is accepted and implemented,
+> §4.1's statement about preferred-endpoint semantics stands, and nothing is implemented.
+
 ---
 
 ## 6. Supported configurations

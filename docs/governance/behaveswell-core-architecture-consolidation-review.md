@@ -4,7 +4,8 @@
 > Governance review record for Issue #226, compiled 2026-12-09. **Creates no architecture authority.**
 > [authority-order.md](authority-order.md) governs. Where this record and
 > [decision-ledger.md](decision-ledger.md) differ, the ledger prevails. The Owner clarifications this
-> review identified are recorded in the ledger as **DL-166**. Everything else here marked *Proposed*,
+> review identified are recorded in the ledger as **DL-166**; the Owner decision reconciliation in
+> Part II (§25 – §37) is recorded as **DL-167**. Everything else here marked *Proposed*,
 > *Unresolved*, *Conflict*, or *Future* is **not accepted architecture**, and nothing here is
 > implemented by this record. Terminology: [../models/glossary.md](../models/glossary.md).
 
@@ -51,7 +52,7 @@ ACCEPTANCE PENDING**. Issue #226 stays open.
 **Not available.** The Reference Home's six sun-position helpers are UI template helpers whose
 definitions live in `.storage/core.config_entries`, which is not read. Their thresholds are
 **UNKNOWN** (§11). HA-DEV Room subentry contents were not re-read; the Den regression bindings are
-taken from the Owner's report and the Slice 2 checkpoints and are **UNVERIFIED** against storage here.
+taken from the Owner's report and the Slice 2 checkpoints and are **UNVERIFIED** against storage here. *Update 2026-12-09 (Part II, §31):* under the Owner's later authorization of read-only access to the helper logic, a filtered parse extracted only the six template definitions; nothing else in that file was output or recorded.
 
 ---
 
@@ -91,7 +92,7 @@ native operations against Home Assistant's admin-only commands (§15).
 | R-19 | Mixed-domain Lighting mapping; no LLM improvisation; no generalization; Operational Trust mandatory (§8) | **A** | DL-164 |
 | R-20 | Environmental Purpose set, household vocabulary, one commissioned relationship for every consumer (§9) | **A** | DL-60, DL-62 (*one configuration serves every consumer*) |
 | R-21 | Native Area temperature and humidity authoritative where configured (§9) | **A** | DL-157 |
-| R-22 | Reconcile the Asset Intelligence source-selection model; no arbitrary primary sensors (§9) | **A**; **E** with the predecessor mechanism | DL-62 rejects averaging; the predecessor uses `aggregation: mean` (§9) |
+| R-22 | Reconcile the Asset Intelligence source-selection model; no arbitrary primary sensors (§9) | **A** | DL-62. *Corrected 2026-12-09 (Part II, §25):* the predecessor contains a latent averaging capability, but no stored configuration and no served UI path uses it; each predecessor signal has one source, which maps onto a DL-62 Primary Authority. The earlier **E** classification is withdrawn |
 | R-23 | Environmental vocabulary group and Primary Authority as one relationship (§9) | **D** | DL-163 says a group *is not* a Primary Authority designation; P-02 |
 | R-24 | Full functional parity with Asset Intelligence; mechanisms need not match (§10) | **A** | Owner Acceptance on #155 (2026-12-02); #222 |
 | R-25 | Windows are physical Place features; windows without covers supported (§11) | **B** | DL-166 §6; DL-60 names window/orientation/exposure characteristics |
@@ -276,7 +277,7 @@ and the predecessor stays installed until #222 is accepted.
 |---|---|---|---|---|---|---|---|---|
 | 1–2 | Register, correct, delete a valued object | `add_asset` / `update_asset` / `delete_asset` | Predecessor `.storage` | Foundation | Asset Record | Asset Record → HTBW Asset Device (DL-158) | Stable Subject ID; cascade per DL-133 | DL-52 one-time adoption with lineage (#155 §10) |
 | 3 | Rooms are Areas | `store.rooms[area_id]` | HA Areas | Foundation | None (Places, DL-162) | Every Area is a Place | No parallel registry | None |
-| 4 | These sensors describe this room | `environment_config` with `source_entities[]` + `aggregation: mean` | Predecessor `.storage` | Room Configuration → Truth | Primary Authority per purpose; native Area slots | Environmental Purposes (DL-60, DL-62, DL-157) | One Primary per purpose; no averaging | **Household chooses a Primary** for each multi-source signal; mean aggregation is not carried forward (**E** with the mechanism only) |
+| 4 | These sensors describe this room | `environment_config` with one entity in `source_entities[]` per signal (the served panel writes one; *corrected 2026-12-09, §25*: the list and an `aggregation` key exist, but averaging is latent and unused) | Predecessor `.storage` | Room Configuration → Truth | Primary Authority per purpose; native Area slots | Environmental Purposes (DL-60, DL-62, DL-157) | One Primary per purpose; no averaging | Each predecessor single source is a **proposed Primary Authority** for household acceptance (§25.4); the latent averaging mechanism is not carried forward and no outcome depends on it (*corrected 2026-12-09*) |
 | 5 | What caring for it means | `environment_requirements` | Predecessor | Foundation (declared) | Per-Asset limits | Declarations; vendor defaults are proposals (DL-75) | No silent shipped default | Adoption as accepted declarations |
 | 6 | Is it at risk, and why | Coordinator, five-minute evaluation | Predecessor events | Truth + Stewardship | — | At Risk projection (DL-61, DL-158) | Reason carries observation, limit, mechanism | **Blocked on OD-98 (#220)** |
 | 7 | Advisory | `advisory_events` | Predecessor | Stewardship | — | Advisory (`stewardship.md`) | Never presented as violation | None |
@@ -294,7 +295,7 @@ and the predecessor stays installed until #222 is accepted.
 | 21 | The sun is on it | `windows[]` (8-point direction, `exposure_type`, `glass`, `area`); sector match on `sun.sun` azimuth with elevation > 0 | Predecessor | Room Configuration → Truth | **Windows as Place features** (§10) | Formula-Derived Fact after the Home Assistant First burden of proof (#222 dependency) | Orientation alone never claims exposure | Adopt each window's direction as a **proposal** for household confirmation (P-05) |
 | 22 | Automations can react | `binary_sensor.*_at_risk`, sensors | HA state machine | Foundation projection | — | Asset-derived Entities keyed on stable ID (DL-158) | Gold entity rules | Entity IDs change; DL-52 transition |
 | 24 | Support | Diagnostics | — | — | — | Redacted diagnostics | No secrets | — |
-| — | Environmental signals | `ENVIRONMENT_SECTIONS`: temperature, humidity, dew point, lux, UV, VOC, formaldehyde, ozone, NO₂, PM2.5, PM10, mold index, leak, pressure, vibration, noise, CO₂; external sun, UV index, forecast | Predecessor | Room Configuration → Truth | Primary Authority per purpose | DL-60 purposes; §8 classification evidence | Each signal answerable or honestly unavailable | Per-signal Primary chosen on adoption |
+| — | Environmental signals | `ENVIRONMENT_SECTIONS`: temperature, humidity, dew point, lux, UV, VOC, formaldehyde, ozone, NO₂, PM2.5, PM10, mold index, leak, pressure, vibration, noise, CO₂; external sun, UV index, forecast | Predecessor | Room Configuration → Truth | Primary Authority per purpose | DL-60 purposes; §8 classification evidence | Each signal answerable or honestly unavailable | Per-signal single source proposed as Primary on adoption; derived mold index is a parity conflict (§25.3) |
 
 **Security lesson (no predecessor change).** The predecessor registers its 27 services with
 `hass.services.async_register`, without admin gating, so any authenticated caller can add or delete an
@@ -378,7 +379,7 @@ Closet Area: *Sun in SE Upper Windows*, *Sun in SE Lower Window*, *Sun in NE Win
 Window*, *Sun in SW Low Window – Piano Window*, and *Sun in SW Low Window – Den Corner*. Production also
 has `sun` sensors for solar azimuth and elevation, Ecowitt outdoor solar radiation and lux sensors,
 and AccuWeather irradiance forecasts, which are candidate observed-exposure evidence. **The templates'
-thresholds are UNKNOWN**: their definitions are in `.storage/core.config_entries`, which is not read.
+thresholds are UNKNOWN**: their definitions are in `.storage/core.config_entries`, which is not read. *Update 2026-12-09 (Part II, §31):* under the Owner's later authorization of read-only access to the helper logic, a filtered parse extracted only the six template definitions; nothing else in that file was output or recorded.
 
 ---
 
@@ -658,6 +659,10 @@ acceptance status. "Not implemented" is stated wherever true. Nothing here is ma
 Each package is prepared for Owner review. Approving one would issue the next free OD identifier and an
 issue, or record the decision directly in the ledger. **None is accepted.**
 
+*Status update 2026-12-09:* the Owner has since given direction on every package. Part II (§27)
+reconciles that direction; DL-167 records the explicit, nonconflicting parts. The table below is kept
+as originally prepared.
+
 | Package | Question | Options and recommendation | Canon touched |
 |---|---|---|---|
 | **P-01** Room Interaction from Devices & Capabilities | (a) Which governed capability evidence makes a resource eligible for each function? (b) Is a single candidate assigned automatically? (c) How is a default stored when a function has several participating records? (d) What is a Merged Place's default? | (a) New capability families (for example voice satellite, spoken-response media player, interface device, remote), or read existing assignments as commissioned. (b) **Recommend:** proposed default, established by the household's explicit save; keeps *No silent assignment*. (c) Additive optional marker, or one participating record per function. (d) Member default, or an overlay choice | Roles spec §4.1 and §5; DL-90; DL-163; Room subentry shape |
@@ -716,9 +721,452 @@ code, distribution, and Visual Canon tests only. Manual checks performed:
 
 ---
 
+## Part II — Owner decision reconciliation (2026-12-09)
+
+On 2026-12-09 the Owner gave direction on packages P-01 – P-10 and questioned Part I's statement that
+Asset Intelligence averages several sensors. Part II records the evidence and the reconciliation.
+The explicit, nonconflicting Owner direction is recorded in the ledger as **DL-167**. Everything else
+in Part II is a proposal, an amendment prepared for Owner review, or an open decision. **Nothing in
+Part II is implemented.** No application code, persistence, authorization behaviour, Home Assistant
+entity, or Production configuration was changed.
+
+Evidence sources used in Part II, all read-only:
+
+- the Asset Intelligence repository at commit `07ddb86`;
+- the stored Asset Intelligence data on Production and HA-DEV, of which only counts and key names were
+  output;
+- six template definitions from Production's `.storage/core.config_entries`, extracted by a filtered
+  parse under the Owner's authorization of read-only access to the helper logic. Nothing else in that
+  file was output or recorded;
+- Production's `automations.yaml` and entity registry;
+- Home Assistant Core 2026.11.0 source and the frontend `dev` branch;
+- the W3C and vendor compass sources cited in §30.
+
+---
+
+## 25. Asset Intelligence environmental source investigation
+
+### 25.1 Finding
+
+**Asset Intelligence does not average environmental sensors today.** It contains an averaging
+capability that is implemented but unused: no stored configuration on either instance uses it, and
+the served user interface cannot create it. Part I's averaging statement (R-22, §9 row 4, and the
+environmental-signals row) was not established by evidence. It has been corrected in place with a
+dated note.
+
+### 25.2 Evidence
+
+| # | Evidence | Location (Asset Intelligence `07ddb86`) |
+|---|---|---|
+| E1 | `_aggregate_numeric(values, strategy)` returns `values[0]` for `primary`, the median for `median`, and otherwise the arithmetic mean. An actual multi-observation calculation exists in the code | `custom_components/asset_intelligence/environment.py` |
+| E2 | `_resolve_numeric_signal` reads `source_entities` (a list) and `aggregation` (default `mean`), and passes every available value to E1. Binary signals (`leak`, `vibration`) use `any_true` | `environment.py`; `const.py` `BINARY_SIGNALS` |
+| E3 | `get_room_environment` runs E2 for every section and signal. It derives `dew_point` (Magnus formula) and `mold_index` (an RH-weighted 0–100 score) when no source is configured. It is called from the coordinator | `environment.py`; `coordinator.py:622` |
+| E4 | The served panel is `panel_v5.js`; `panel.js` is not served | `panel.py` (`panel_candidates = ["panel_v5.js"]`) |
+| E5 | The panel's room-environment save builds `{ source_entities: selectedEntity ? [selectedEntity] : [] }`. It writes **one entity or none** per signal, and never an `aggregation` key | `frontend/panel_v5.js`, `_buildRoomEnvironmentConfig` |
+| E6 | The `set_room_environment` service validates and stores whatever `environment_config` it receives, including a list of several entities and any `aggregation` in `mean`, `median`, or `primary` | `__init__.py:2814`; `validation.py` |
+| E7 | Production stored data covers 18 rooms: 109 signals with one source, 197 empty, **0 with more than one source**, and no `aggregation` key | Production `.storage/asset_intelligence.storage`, counts only |
+| E8 | HA-DEV stored data covers 8 rooms: 77 signals with one source, 31 empty, **0 with more than one source**. `aggregation: mean` is stored 51 times, but with one source the mean equals that source | HA-DEV `.storage/asset_intelligence.storage`, counts only |
+
+### 25.3 Answers to the Owner's questions
+
+| Question | Answer, from the evidence above |
+|---|---|
+| **A.** Does Asset Intelligence average? | **Not in practice.** The code can (E1, E2); no stored configuration does (E7, E8) |
+| **B.** Where is the calculation? | `_aggregate_numeric`, called by `_resolve_numeric_signal`, called by `get_room_environment` (E1 – E3) |
+| **C.** Which signals could it affect? | Every numeric signal. Binary signals use any-true, which is also a multi-source combination (E2) |
+| **D.** Where do its inputs come from? | The `environment_config` stored through the `set_room_environment` service (E6) |
+| **E.** Can the UI select several sensors? | **No.** The served panel writes one entity per signal (E4, E5). This confirms the Owner's observation |
+| **F.** How could averaging occur? | Only through a direct service call with several entities, from Developer Tools, a script, or an automation (E6). None exists in stored data |
+| **G.** Is it active? | No (E7, E8) |
+| **H.** What kind of capability is it? | An implemented but unused service-level capability, not a household-facing feature |
+| **I.** Where would a result appear? | As the room's value for that signal in the environment snapshot, and in its confidence (`GOOD`, `PARTIAL`, `DEGRADED`, `STALE`) |
+| **J.** Does it contradict DL-62? | **Not as used.** One selected source per signal is a DL-62 Primary Authority. The unused path would contradict DL-62 if it were used, and its `primary` strategy (first available value) would be runtime arbitration, which DL-62 also rejects |
+| **K.** Is any outcome lost by not carrying averaging forward? | **No.** No household outcome depends on it. The outcomes actually at risk are the **derived values**: derived dew point for 8 of 18 Production rooms, which DL-62's Formula-Derived Fact class preserves, and the derived mold index for 13 of 18 Production rooms, which DL-62 leaves unresolved (§25.5) |
+
+### 25.4 Primary Authority reconciliation
+
+Three things must stay distinct.
+
+| Kind | Meaning | Governing decision | Asset Intelligence adoption |
+|---|---|---|---|
+| **Primary Authority** | The one deterministic source Truth reads for a purpose in a Place | DL-62; DL-157 for native Area temperature and humidity | Each single configured source becomes a **proposed** Primary Authority. The household accepts it; adoption never confirms it silently (DL-52, DL-167) |
+| **Supporting observation** | Another commissioned resource of the same purpose, explicitly marked *Secondary/Corroborating*, or explicitly excluded | DL-62's three states | None exists in stored data. A commissioned resource is never a supporting observation merely because it exists in the Place |
+| **Derived measurement** | A value calculated from **different** purposes' Facts, such as dew point from temperature and humidity | DL-62 Formula-Derived Fact | Dew point is preserved this way where no direct source exists. Mold index needs an Owner decision (§25.5) |
+
+Temperature and humidity are adopted through the native Area slots, which Home Assistant restricts to
+administrators (DL-157). Any future same-purpose aggregate is a Home Assistant Min/Max helper entity,
+selected as an ordinary single source (DL-62). The household's choice of a Primary Authority remains a
+separate governed responsibility within Devices & Capabilities (P-02, DL-167).
+
+### 25.5 Parity conflict: derived mold index
+
+Asset Intelligence shows a derived mold index (an RH-weighted 0–100 score) for 13 of 18 Production
+rooms, and a configured source for the other 5. DL-62 states that Mold Index has no HTBW-endorsed
+formula and that HTBW invents no safety-threshold formula. Full functional parity (#155, #222) and
+DL-62 therefore conflict for this outcome. **Owner decision required:** accept a provider-derived
+indicator where one exists (DL-62's Provider-Derived Environmental Indicator), adopt a named and
+versioned formula as a governed decision, or accept the loss of the derived value as a recorded parity
+exception.
+
+### 25.6 Related predecessor defect: window exposure
+
+The panel saves windows as `{direction, exposure}`. The evaluator (`evaluation.py`
+`_normalize_window_entry`) and the coordinator read `exposure_type` or `type`, never `exposure`, and
+pass `exposure_type` through without using it in any decision. The household's *direct* or *indirect*
+choice therefore has no effect in Asset Intelligence. Window direction is the only window outcome that
+must carry forward. This is recorded for #222.
+
+---
+
+## 26. P-01: Room Interaction derivation and the required Room contract change
+
+The Owner's direction (DL-167 §1) needs one change the current Room data cannot represent.
+**It is identified here and not implemented.**
+
+| Gap | Current state (HTBW code) | Required change |
+|---|---|---|
+| A default among several records | `RoomInteractionFunctionAssignment` has `room_id`, `function`, `reference_type`, `reference_id`, `participation_state`, and timestamps, but no default marker | An additive, optional *default* marker, with at most one per Room and function. A legacy function with exactly one record reads as its confirmed default, so **no migration** is needed. A legacy function with several records and no marker shows *Needs attention*, and the default is never guessed |
+| Candidate derivation from Devices & Capabilities | Candidates come from domain lists (`subjects.py` `CANDIDATE_DOMAINS`). The capability families (`vocabulary.py` `CAPABILITIES`) include Media (`media_player`) but no voice-satellite, interface, or remote family | Governed capability families: voice satellite (`assist_satellite`), remote (primary `remote`, `event`, and `button` entities), and an interface family whose eligibility evidence is still open. Spoken Response Output derives from Media. Adding a family is a vocabulary change and needs its own decision |
+| Saving confirms a sole candidate | The roles specification §5 forbids silent assignment and has no "proposed default" | A proposed default is shown, never stored as confirmed, until the household saves the Place. Saving confirms only a sole eligible proposed default. Discovery never activates a binding |
+
+The Den's three bindings are single records, so they read as confirmed defaults unchanged.
+
+---
+
+## 27. P-01 – P-10 reconciliation matrix
+
+Status key: **Recorded** means the explicit, nonconflicting direction is recorded in DL-167.
+**Amendment prepared** means accepted canon must change, and the amendment awaits Owner review.
+**Open** means an Owner decision is still required. No package is implemented.
+
+| Package | Existing source | Owner direction (2026-12-09) | Conflict | Proposed amendment or record | Implementation impact | Verification | Status |
+|---|---|---|---|---|---|---|---|
+| **P-01** | Roles spec §4.1, §5; DL-88, DL-90; DL-163; DL-166 §3 | Devices & Capabilities is the single commissioning interface. Candidates derive from commissioned resources: none → *Not configured*; one → proposed default; several → selection. Saving the Place confirms a sole proposed default. Existing bindings are preserved | None with §5 *No silent assignment*: the save is the explicit act. §4.1's domain-based candidate list is narrowed | DL-167 §1; §26 change identified | Room data change (default marker); new capability families; derivation logic; Den regression test | Code reading of `models.py`, `subjects.py`, `vocabulary.py`, `room_config.py` | **Recorded**; the persistence change and capability families are **Open** |
+| **P-02** | DL-60, DL-62, DL-157, DL-163; DL-166 §1 | Shared Devices & Capabilities relationship for vocabulary, environmental status, Room questions, and Stewardship evidence. Preferred sources are a separate governed responsibility. No duplicate assignments or competing registry. Preserve Asset Intelligence outcomes | None. DL-163 already says a group is not a Primary Authority designation | DL-167 §2; §25.4 | Primary Authority selection within the card; native slot writes stay administrator-only | §25 | **Recorded**; mold parity **Open** (§25.5) |
+| **P-03** | DL-109, DL-71, DL-57, DL-76, DL-131 | Four roles: HA Administrator, BehavesWell Steward, Household Member, Guest. Distinguish household responsibility, authenticated configuration authority, and operational authorization. Do not silently reinterpret DL-109 | **Yes.** DL-109 rejects an invented authority role and an independent tier | §28 | None until accepted; then #225 | Ledger text of DL-109 and DL-57 | **Amendment prepared** |
+| **P-04** | Home Assistant boundary; DL-149, DL-157; DL-166 §5 | Administrator-required and Steward-intended lists; native permissions and Operational Trust always apply; no elevated bypass; UI follows effective authorization; backend enforcement mandatory; current administrator-only writes stay | The administrator-required list has none. The Steward list depends on P-03 | DL-167 §3; §29 | None now. Later, per-operation security declarations and backend checks | Core 2026.11.0 `require_admin` evidence | **Recorded** (administrator list and interim rule); Steward list **contingent on P-03** |
+| **P-05** | DL-60; DL-166 §6 | Window records, Place relationships, facing azimuth, derived compass direction, optional covers, Asset Intelligence window parity; Home Assistant home location, never per-window coordinates; investigate the phone compass | None | DL-167 §4; §30 | A window record (persistence change, not authorized) | §30 sources | **Recorded** direction; compass method **Open** (true-north reference) |
+| **P-06** | DL-61, DL-62; DL-166 §6 | Core-owned configuration and calculation, calibrated groups, optional covers, native entities, no manual helper recreation; geometry open; do not invent thresholds | None with the direction. The geometry is undecided | §31 evidence only | None | §31 | **Open** (geometry, the eight thresholds) |
+| **P-07** | Truth, Room Configuration | Document the requirements; do not implement | None | §32 proposal | None | Production automation evidence | **Open** (proposal for review) |
+| **P-08** | Operational Trust autonomy model; OD-98 | Observe, Recommend, Authorized Automation, with Observe as the default; no competing model | None if the modes are read as names for the existing levels | DL-167 §5; §33 | None | `operational-trust.md` | **Recorded** |
+| **P-09** | DL-162; DL-166 §4; DL-151 | Answer questions A – D; no invented interception API; do not weaken the lossless requirement | None | §34 | A Repairs restore flow; a recovery record is a persistence change | Core 2026.11.0, frontend `dev` | **Open** (remediation choice) |
+| **P-10** | DL-164 native selector finding; `ui-patterns.md` §34 | HA-consistent searchable selectors; if native ones are unsupported, a small accessible HA-styled alternative; listed requirements; no framework | None | DL-167 §6; §35 | A component (not authorized) | Core selector and frontend evidence (§5) | **Recorded** |
+
+---
+
+## 28. Proposed DL-109 amendment (P-03) — prepared for Owner review, not accepted
+
+### 28.1 What DL-109 says
+
+DL-109 (#193) creates no configuration-authority tier model. It rejects "an invented Administrator or
+Integrator authority role". It limits "Administrator" to Home Assistant's native administrator flag.
+It separates configuration ownership from change authority, which Operational Trust evaluates per
+mutation (DL-76). And it names DL-71's Role/Authority Class ("a household-configured Role") as the
+accepted way to express "a more capable or trusted configuration role".
+
+### 28.2 Why an amendment is needed
+
+The Owner's Steward is close to DL-109's own route, but it differs in three ways that should not be
+read in silently:
+
+1. it is bound to an **authenticated Home Assistant User**, not to a Person or an audience Role;
+2. it is **granted and revoked only by a Home Assistant administrator**, not configured by the household
+   generally;
+3. it **gates a named set of BehavesWell-owned commissioning operations**, which DL-71 Roles, defined
+   for audience specification, do not do.
+
+### 28.3 Proposed amendment text
+
+> **DL-109 amendment (proposed, Issue #226).** DL-109 stands, with one clarification of its refinement
+> (3). The *more capable or trusted configuration role* it permits may take one concrete form, the
+> **BehavesWell Steward**: an explicit, revocable delegation of authority over approved,
+> BehavesWell-owned commissioning operations. It is granted to a stable Home Assistant User ID only by
+> a native Home Assistant administrator, recorded as a DL-56-shaped record (grantor, grantee User,
+> scope, granted and effective time, version), and never inferred from a Person, a Role, household
+> membership, or recognition. It is not a tier. It confers no Home Assistant administrator capability,
+> and it never lets BehavesWell perform a native administrator operation on a non-administrator's
+> behalf (DL-149, DL-166). Each Steward-requested mutation is still evaluated under DL-76's Action-Risk
+> Class and Confirmation Strength and under the ceiling rule. Steward status is a precondition, never a
+> bypass. Three concepts stay distinct and are never collapsed:
+>
+> - **household responsibility**: who the household is and who is cared for (DL-71 Roles, DL-33);
+> - **authenticated configuration authority**: who may request a BehavesWell configuration change
+>   (the native administrator, or a Steward, within the declared operations);
+> - **operational authorization**: whether a specific request is permitted now (Operational Trust,
+>   DL-76).
+>
+> **Household Member** is a household responsibility (a Resident Person classification), not a
+> configuration authority. **Guest** remains DL-71's fallback Person, or a Known Non-Resident Person,
+> with or without a User. A Guest User gains no configuration authority from having a User.
+> "Administrator" continues to mean only the native flag.
+
+### 28.4 Consequences to confirm
+
+- **Naming.** *Steward* collides with **Stewardship** (DL-57 Delegated Access Grants) and with the
+  product term *Home Steward* (DL-131). The Owner should confirm the name, or choose another such as
+  *BehavesWell Steward* everywhere, never shortened.
+- **Grant record placement.** A Storage-helper record under DL-151 is a persistence change.
+- **Audit.** Grant, revoke, and every Steward mutation need a change record.
+- **DL-57 is unaffected.** A Steward has no authority over another Person's Stewardship content.
+- **Until accepted and implemented**, every BehavesWell write stays administrator-only (DL-166 §5,
+  DL-167 §3).
+
+---
+
+## 29. Native administrator boundaries and Steward operations (P-04)
+
+**Administrator-required** (native Home Assistant restriction, verified at Core 2026.11.0, or an
+Owner-designated governance operation). Recorded in DL-167 §3:
+
+| Operation | Basis |
+|---|---|
+| Create Areas (and Floors) | Area and Floor registry create is `require_admin` |
+| Create or edit native People | `person/create`, `person/update`, `person/delete` are always `require_admin` |
+| Create or manage Users; change administrator status | Native User administration is administrator-only |
+| Install or configure integrations; manage provider credentials | Every config and options flow is administrator-only |
+| Change native Area temperature and humidity sources | Area registry update is `require_admin` (DL-157) |
+| Grant or revoke Steward | Owner designation (P-03); a governance operation |
+
+**Steward-intended** (BehavesWell-owned data only, **contingent on the §28 amendment**): edit
+vocabulary; associate resources with Places; change Room Interaction defaults; configure environmental
+relationships; configure windows; associate Assets; merge and unmerge Places; manage authorized Person
+extensions; classify a Person as Resident or Guest.
+
+Two caveats are recorded, not decided:
+
+- **Merge and unmerge** today write Config Entry subentries. The native subentry endpoints are
+  administrator-only, so a Steward path needs a BehavesWell service that performs the same governed
+  operation under its own declaration. A Steward could never use the native integration page.
+- **Choosing a temperature or humidity Primary Authority** that is a native Area slot remains an
+  administrator write. A Steward may propose it.
+
+In every case native permissions and Operational Trust apply, nothing bypasses them, the interface
+shows only what the user is authorized to do, and the backend enforces it.
+
+---
+
+## 30. Window record and compass commissioning (P-05)
+
+### 30.1 Window record (direction recorded in DL-167 §4)
+
+A window belongs to a Place and records:
+
+- a facing azimuth in degrees from **true** north, which is authoritative, with how it was obtained
+  (method, magnetic or true reference, and any correction applied);
+- a compass direction derived from the azimuth, never stored as a separate authority;
+- optional covers;
+- the information needed for later solar geometry (P-06).
+
+Home Assistant's configured location is the only geographic source. Asset Intelligence windows record
+only a direction name (Production: northeast, southeast, southwest; HA-DEV: E, east, northeast, west).
+Adoption proposes the direction name's nominal azimuth as an **unverified** value for the household
+to measure and confirm. Its `exposure` value is not carried forward as evidence, because Asset
+Intelligence never used it (§25.6).
+
+### 30.2 Compass findings
+
+| Question | Finding | Source |
+|---|---|---|
+| Does a web page's compass give true north? | **Not guaranteed.** The W3C DeviceOrientation specification leaves the north reference to the implementation. The W3C Devices and Sensors group describes `deviceorientationabsolute` as relative to magnetic north | W3C DeviceOrientation Event specification; W3C Devices and Sensors material |
+| Safari on iOS | `webkitCompassHeading` is reported as a magnetic heading. Permission needs `DeviceOrientationEvent.requestPermission()` from a user gesture, in a secure context | W3C specification (permission and secure context); caniuse data (secondary source for the magnetic reference) |
+| Interference | Magnetometer readings are disturbed by nearby metal and electronics, such as window frames, appliances, and speakers | Chrome developer documentation on device orientation |
+| Vendor true-north settings | Apple documents a *Use True North* setting for the Apple Watch Compass app. The iPhone Compass app's equivalent was **not verified** here | Apple support documentation |
+| Declination in Home Assistant | Home Assistant has no magnetic-declination source. A correction would need a geomagnetic model such as the World Magnetic Model, which HTBW does not have and must not invent | Core source; DL-30 |
+
+**Conclusion.** A phone compass reading is magnetic unless a verified true-north setting is used, and
+it is never more accurate than its surroundings allow. **No phone-compass commissioning method is
+verified yet.**
+
+### 30.3 Proposed commissioning method (for Owner field verification, not accepted)
+
+1. Enter the azimuth manually. This is the baseline, and works with any source the household trusts,
+   such as a compass app with a verified true-north setting, or a measurement from a map.
+2. If a phone compass is used, hold it flat with its top edge pointing straight out through the window,
+   at right angles to the glass and clear of metal frames. Take at least two readings, and re-measure if
+   they differ by more than about 10°.
+3. Record whether the reading was true or magnetic. A magnetic reading needs a declination correction
+   for the home location, whose source is an **Owner decision**.
+4. Show the derived compass direction for the household to confirm.
+
+**Acceptance evidence:** the Owner measures at least one Reference Home window by two methods, such as a
+phone compass with true north set and a map, and confirms that the results agree within the stated
+tolerance.
+
+---
+
+## 31. Reference Home solar helpers (P-06)
+
+### 31.1 The six helper definitions (Production, read-only)
+
+Each template reads `state_attr('sun.sun', 'azimuth')` and `state_attr('sun.sun', 'elevation')` with
+`float(0)`, and turns on when every condition holds. All six are in the Data Closet Area.
+
+| Template title (entity name) | Elevation | Azimuth | Limits |
+|---|---|---|---|
+| Sun in SE Window (*Sun in SE Upper Windows*) | ≥ 6° | 70° – 209° | 3 |
+| Sun in SE Lower Window | ≥ 30° | 147° – 209° | 3 |
+| Sun in NE Window | > 10° | 40° – 125° | 3 |
+| Sun in SW High Window | > 3° | 152° – 290° | 3 |
+| Sun in SW Low Window (*… Piano Window*) | > 4.19° and < 24° | 220° – 290° | 4 |
+| Sun in SW Low Window - Den Corner | > 4.19° and < 24° | 220° – 290° | 4 |
+
+**Observations, not decisions:**
+
+- the limits are literal constants in each template. No `input_number` helper holds them (none of
+  Production's 54 `input_number` helpers is a solar one);
+- no template has hysteresis or a delay. Debouncing happens in the automations;
+- the SW Low upper limit of 24° is the only overhang cut-off. The automation descriptions say the sun
+  has "dropped below the 30' overhang";
+- SW Low and Den Corner are identical, so one geometry serves two outcomes;
+- **the meaning of "eight thresholds" is not established by this evidence.** The templates use 3 or 4
+  limits each (20 in total). A reading such as four limits (azimuth start and end, minimum and maximum
+  elevation) for each of two states is plausible, but it is not evidenced and is not adopted. **The
+  Owner is asked to state what the eight thresholds are.**
+
+### 31.2 Outcomes the automations deliver (to keep)
+
+Fourteen shade automations combine a helper, a room light sensor, weather, and timing:
+
+- **Close:** the helper is on; the room's light sensor exceeds a room-specific threshold (900, 1200,
+  700, 800, 300, or 280 lux) for about a minute; the AccuWeather condition is sunny or partly cloudy.
+  Some close actions use a cover, and some use a PowerView scene.
+- **Open:** the helper turns off, the light falls below a lower threshold (180 or 350 lux) for about two
+  minutes, or the weather turns cloudy or rainy.
+- The upper and lower lux thresholds are hysteresis, which is evidence for OD-98 (#220).
+
+These are the outcomes to preserve: geometric eligibility, confirmation by observed light, weather
+gating, hysteresis, and a per-window or per-group cover action. They are not a target mechanism.
+Recreating these helpers manually is excluded (DL-166 §6). The geometry model (G1 – G4 in §11) needs
+**Owner acceptance** before anything is finalized.
+
+---
+
+## 32. Environmental lighting baseline requirements (P-07) — proposal
+
+| Area | Requirement (proposed) |
+|---|---|
+| Required sensors | One indoor illuminance Primary Authority per Place with windows. An outdoor reference: the Reference Home has an Ecowitt solar-radiation or lux sensor. Cover position where covers exist |
+| Measurement context | Cover position, known artificial lighting state, sun azimuth and elevation, and which window group is geometrically eligible at the time |
+| Weather evidence | The current condition from the weather entity, and outdoor irradiance where available. Forecast irradiance is context only, never an observation |
+| Conditions | Clear-sky baselines at several sun positions, and an overcast baseline. Seasonal re-checks, because the sun's path changes |
+| Limitations | Sensor placement and orientation, saturation in direct sun, reflections, and occupants moving covers. A baseline is per Place and per sensor, never transferable |
+| Acceptance evidence | Paired observations where predicted exposure matches a measured indoor rise, confirmed by the household. Calculated, predicted, observed, and validated values stay separate (DL-166 §6) |
+
+The Reference Home's per-room lux thresholds (§31.2) are evidence for the baseline, not defaults.
+
+---
+
+## 33. Window Stewardship modes (P-08)
+
+The Owner's modes are household-facing names for the existing autonomy levels. **No competing model is
+created** (DL-167 §5).
+
+| Owner mode | Operational Trust level | Meaning |
+|---|---|---|
+| **Observe** (default) | Explicit | BehavesWell reports exposure and takes no initiative. Covers move only on direct instruction |
+| **Recommend** | Assisted | BehavesWell proposes a cover action and acts only on confirmation |
+| **Authorized Automation** | Autonomous | BehavesWell acts within accepted policy, under the ceiling rule |
+
+Moving to Authorized Automation grants an autonomy permission. It is accepted explicitly (DL-123,
+*learned suggestion versus autonomous policy*) and never enabled by commissioning (DL-166 §7). Manual
+override and hysteresis remain OD-98's (#220).
+
+---
+
+## 34. Merged Place removal path (P-09)
+
+| Question | Finding (Core 2026.11.0, frontend `dev`) |
+|---|---|
+| **A.** Can the native delete be removed or restricted? | **No supported mechanism.** The frontend subentry row always renders Delete. `supported_subentry_types` declares only `supports_reconfigure`. The WebSocket command is already administrator-only, which is its only restriction |
+| **B.** Can the lifecycle preserve configuration before deletion? | **No pre-deletion hook.** `async_remove_subentry` removes the subentry, clears device and entity links, and then notifies update listeners. An integration that still holds the subentry's data in memory can detect the loss **after** it happens. The data is gone from the entry by then |
+| **C.** Is a different persistence relationship needed? | Holding Merged Place definitions only in a Storage helper, with the subentry as a projection, would close the gap. It would change DL-162's native representation, so it needs an amendment, not a remediation |
+| **D.** Is a residual limitation unavoidable? | **Yes, without persistence.** A deletion while the entry is not loaded (disabled, or failed at setup) runs no BehavesWell code. An in-memory snapshot cannot cover it |
+
+**Smallest supported remediation (recommended, not implemented):**
+
+1. On setup and after every governed change, hold an in-memory snapshot of each Merged Place
+   subentry.
+2. In the update listener, a Merged Place missing from the entry without a governed unmerge raises a
+   **Repairs issue**. Its fix flow restores the subentry through the public `async_add_subentry`,
+   using the snapshot data, or completes a governed unmerge distribution. Nothing is restored
+   silently. Whether the original subentry ID can be reused, which affects device and entity links,
+   needs verification.
+3. To close residual D, a **recovery record** in a Storage helper (DL-151), written on every governed
+   change. This is a **persistence change and needs Owner approval**. Without it, residual D is
+   documented as a known limitation.
+
+**Acceptance tests:**
+
+- delete a Merged Place while the entry is loaded: a Repairs issue appears, and restoring brings back
+  identical membership, vocabulary, Room Interaction, and environmental data;
+- the same after a restart between the deletion and the repair;
+- delete while the entry is disabled, then enable it. With the recovery record, the Place is
+  recoverable; without it, the limitation is reported, never hidden;
+- delete a member Physical Room's subentry: the Merged Place is marked as needing attention, never
+  silently reduced;
+- a governed unmerge raises no Repairs issue.
+
+---
+
+## 35. Searchable selector requirements (P-10)
+
+Recorded in DL-167 §6. Home Assistant's selectors are first choice wherever their behaviour fits.
+Otherwise there is one small, in-house, accessible, HA-styled combobox, with no framework. It must
+provide:
+
+- search across devices, entities, and Labels;
+- full keyboard operation following the WAI-ARIA combobox pattern;
+- touch operation;
+- light and dark themes, using Home Assistant theme variables;
+- exclusion of resources already selected;
+- filtering to the Place's Area;
+- optional filtering by Label;
+- a *Show all* control that applies only to its own selector;
+- explicit assignments that persist when filters change.
+
+DL-164's finding that native selectors do not meet the full requirement stands. Implementation needs
+its own authorization.
+
+---
+
+## 36. Outstanding Owner decisions
+
+| # | Decision | Section |
+|---|---|---|
+| 1 | Accept, revise, or reject the proposed DL-109 amendment, including the *Steward* name | §28 |
+| 2 | Accept the Steward-intended operation list once §28 is decided | §29 |
+| 3 | Approve the Room Interaction default marker (a persistence change) | §26 |
+| 4 | Approve the voice-satellite, interface, and remote capability families, and the interface family's eligibility evidence | §26 |
+| 5 | Mold index parity: provider indicator, governed formula, or recorded exception | §25.5 |
+| 6 | The true-north reference and declination source for compass commissioning; field verification | §30 |
+| 7 | The meaning of the eight thresholds, and the solar geometry model | §31 |
+| 8 | Merged Place remediation, and whether to approve the recovery record | §34 |
+| 9 | Approve the window record persistence | §30.1 |
+| 10 | Confirm the wording recorded in DL-167 | ledger |
+
+**Unchanged:** OD-98 (#220), OD-99 (#221), OD-100 (#223); DL-162's residuals; DL-164's *not decided*
+items.
+
+---
+
+## 37. Part II validation record
+
+The same manual checks as §24, repeated for the files changed in Part II:
+
+- banners present;
+- register entries updated;
+- DL-167 consistent across its row, annotation, and Notes;
+- no new Open Decision identifier issued;
+- relative links resolve (an ad-hoc local check, not a repository process).
+
+The evidence reads in §25 and §31 were read-only, and they wrote nothing to any Home Assistant
+instance or to the Asset Intelligence repository.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166 and its Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

@@ -519,6 +519,22 @@ any other protected operation.
   Role/Authority Class, and each mutation is still evaluated here. That model, and the operation-level
   matrix, are Owner decision packages (P-03, P-04) in
   [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md).
+- **Administrator-required operations (DL-167).** A Home Assistant administrator is required to:
+  - create Areas;
+  - create or edit native People;
+  - create or manage Users and change administrator status;
+  - install or configure integrations and manage provider credentials;
+  - change native Area temperature and humidity sources;
+  - grant or revoke delegated BehavesWell configuration authority.
+
+  Native permissions and Operational Trust always apply, with no elevated bypass. The interface follows
+  effective authorization. Existing administrator-only writes stay administrator-only until a new model
+  is accepted and implemented.
+- **Steward is not decided.** A BehavesWell Steward bound to a Home Assistant User is a proposed DL-109
+  amendment, prepared for Owner review in §28 of the review. DL-109 is unchanged.
+- **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
+  Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
+  autonomy model. No competing model exists.
 
 ### The Required Identity Band
 

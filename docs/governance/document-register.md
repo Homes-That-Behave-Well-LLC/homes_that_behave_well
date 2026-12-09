@@ -295,7 +295,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `home-assistant-quality.md` | Operational | **New** (2026-11-08) — this repository's Marketplace, app-store, dual-distribution, and rule-by-rule Quality Scale evidence. **Creates no authority**; "Gold" there is HTBW self-assessment, not an official Home Assistant rating |
 | `concierge-v2-roadmap-coverage-review.md` | Historical | Archive — roadmap record |
 | `final-roadmap-closure-review.md` | Historical | Archive — closure record |
-| `behaveswell-core-architecture-consolidation-review.md` | Operational | **New** (2026-12-09, Issue #226) — BehavesWell Core architecture consolidation and security governance review: requirement classification, Asset Intelligence parity matrix, authorization audit, Operation Security Declaration standard, traceability, issue impact, and Owner decision packages P-01 – P-10. **Creates no authority**; the Owner clarifications it identified are **DL-166**, and nothing else in it is accepted |
+| `behaveswell-core-architecture-consolidation-review.md` | Operational | **New** (2026-12-09, Issue #226) — BehavesWell Core architecture consolidation and security governance review: requirement classification, Asset Intelligence parity matrix, authorization audit, Operation Security Declaration standard, traceability, issue impact, and Owner decision packages P-01 – P-10. **Creates no authority**; the Owner clarifications it identified are **DL-166**, and nothing else in it is accepted. **Updated** (2026-12-09) with Part II, the Owner decision reconciliation: the Asset Intelligence averaging investigation (correcting Part I), the P-01 – P-10 reconciliation, a proposed DL-109 amendment, compass, solar-helper, and Merged Place removal evidence; its explicit, nonconflicting Owner direction is **DL-167** |
 
 ---
 
@@ -1319,6 +1319,15 @@ card wording, and a Notes section. `../models/room-configuration.md` (Canonical 
 gains the Operation Security Declaration checklist. No Open Decision identifier was issued. Documentation
 was checked by manual banner, register, and ledger review and an ad-hoc relative-link check. Operational
 count +1; no other classification change; no ADR change.
+
+**Updated 2026-12-09 (Issue #226, Owner decision reconciliation; Owner direction)**:
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part II (§25 – §37) and dated
+corrections to Part I's Asset Intelligence averaging statements. `decision-ledger.md` (Canonical governance)
+records **DL-167**, with an annotation above Part 1 and a Notes section. `../models/room-configuration.md`
+and `../models/operational-trust.md` (Canonical model) gain DL-167 notes.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-167 annotations. The proposed DL-109 amendment is not recorded as a decision.
+No new document; no Open Decision identifier issued; no classification or count change; no ADR change.
 
 | Category | Count |
 |---|---|
