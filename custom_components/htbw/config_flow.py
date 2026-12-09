@@ -485,7 +485,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             }
             assignments = assignments_from_selections(room_id, selections, current_assignments)
             return self.async_update_and_abort(
-                entry, subentry, data=room_subentry_data(room_id, assignments)
+                entry, subentry, data=room_subentry_data(room_id, assignments, subentry.data)
             )
 
         return self.async_show_form(

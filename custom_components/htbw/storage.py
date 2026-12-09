@@ -15,7 +15,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 
-from .const import CONF_ASSIGNMENTS, CONF_ROOM_ID, SUBENTRY_TYPE_ROOM
+from .const import CONF_ASSIGNMENTS, CONF_ROOM_ID, SUBENTRY_TYPE_MERGED_ROOM, SUBENTRY_TYPE_ROOM
 from .models import RoomInteractionFunctionAssignment
 
 
@@ -36,14 +36,25 @@ def room_subentries(entry: ConfigEntry) -> list[ConfigSubentry]:
     return [s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM]
 
 
+def merged_subentries(entry: ConfigEntry) -> list[ConfigSubentry]:
+    """Return the household entry's Merged Place subentries (DL-162)."""
+    return [s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_MERGED_ROOM]
+
+
 def room_subentry_data(
-    room_id: str, assignments: list[RoomInteractionFunctionAssignment]
+    room_id: str,
+    assignments: list[RoomInteractionFunctionAssignment],
+    base: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Serialize a Room's configuration into the subentry data shape."""
-    return {
-        CONF_ROOM_ID: room_id,
-        CONF_ASSIGNMENTS: [a.to_dict() for a in assignments],
-    }
+    """Serialize a Room's configuration into the subentry data shape.
+
+    ``base`` is the Room's current data: every other key in it (household vocabulary,
+    DL-163) is kept, so a write that changes only assignments never drops it.
+    """
+    data = dict(base or {})
+    data[CONF_ROOM_ID] = room_id
+    data[CONF_ASSIGNMENTS] = [a.to_dict() for a in assignments]
+    return data
 
 
 def legacy_room_payload(entry: ConfigEntry) -> dict[str, Any]:

@@ -89,12 +89,18 @@ export const STRINGS = Object.freeze({
   versionLabel: "Version",
   places: Object.freeze({
     intro:
-      "Places are your Home Assistant Areas. Choose one to see how it takes part in " +
-      "BehavesWell Core.",
+      "Places are your Home Assistant Areas, and any you have merged. Choose one to see how " +
+      "it takes part in BehavesWell Core.",
     empty: "There are no Areas in Home Assistant yet.",
     emptyAdmin: "Add a Place to create your first Area.",
     roomConfigured: "BehavesWell Room",
-    noRoom: "No BehavesWell Room yet",
+    // Owner-approved commissioning status (#226, 2026-12-08); not an error.
+    noRoom: "No BehavesWell Setup Yet",
+    vocabularyCount: (count) => `Vocabulary: ${count}`,
+    resourceCount: (count) => `Devices/Entities: ${count}`,
+    attention: (count) => `${count} need${count === 1 ? "s" : ""} attention`,
+    mergedTag: "Merged Place",
+    memberList: (names) => names.join(", "),
     references: (count) => (count === 1 ? "1 assignment" : `${count} assignments`),
     missing: (count) => `${count} missing`,
     unreadable: "Room configuration cannot be read",
@@ -114,7 +120,7 @@ export const STRINGS = Object.freeze({
       "The Home Assistant entities and devices assigned to each interaction function in " +
       "this Place. Multiple selections are independent assignments, not a priority or " +
       "fallback order.",
-    notRoom: "This Place is not set up as a BehavesWell Room yet.",
+    notRoom: "No BehavesWell Setup Yet.",
     notRoomUser: "An administrator can set it up.",
     setUpRoom: "Set up Room",
     editRoom: "Edit",
@@ -123,13 +129,22 @@ export const STRINGS = Object.freeze({
     saved: "Saved.",
     noneAssigned: "None assigned",
     noneInArea: "Nothing with this capability in this Area. Turn on Show all to list others.",
+    noneInMerged: "Nothing with this capability in the merged Areas. Turn on Show all to list others.",
     missingTag: "missing",
     entities: "Entities",
     devices: "Devices",
     formScope:
-      "Each list shows only items with the right capability, from this Place's Area. Turn on " +
-      "Show all to choose from every Area. Current assignments are always kept, wherever " +
-      "they are.",
+      "Each list shows only items with the right capability, from this Place's Area. Show all " +
+      "beside a list adds items from every Area, for that list only. Current assignments are " +
+      "always kept, wherever they are.",
+    formScopeMerged:
+      "Each list shows only items with the right capability, from the merged Areas. Show all " +
+      "beside a list adds items from every Area, for that list only. Items in a merged Area " +
+      "are saved with that Area, so unmerging keeps them there.",
+    whatCalled: "What do you call it?",
+    functionNameHint: (fn) => `For example, the household's word for this ${fn.toLowerCase()}`,
+    householdName: (name) => `Called “${name}”`,
+    mergedName: "Name of this Merged Place",
     interfaceNote:
       "Home Assistant reports no capability for interface hardware, so every device is listed.",
     showAll: "Show all",
@@ -145,6 +160,75 @@ export const STRINGS = Object.freeze({
     noAssignments: "No assignments yet",
     unassigned: "Unassigned",
     toolbar: "Places actions",
+    mergePlaces: "Merge Places",
+    unmergePlace: "Unmerge Place",
+    mergeIntro:
+      "Select at least two Places on the same Floor. The first one you select sets the Floor. " +
+      "Places without a Floor, and Places already merged, cannot be selected. Home Assistant's " +
+      "Areas are not changed.",
+    mergeSelected: (count) => (count === 1 ? "1 Place selected" : `${count} Places selected`),
+    mergeName: "Name the Merged Place",
+    createMerged: "Create Merged Place",
+    creatingMerged: "Creating…",
+    selectPlace: (name) => `Select ${name}`,
+    mergeTooFew: "Select at least two Places.",
+    mergeNameRequired: "Enter a name for the Merged Place.",
+    merged: (name) => `${name} was created. Its Places now appear as one card.`,
+    unmergeIntro: "Select the Merged Place to dissolve.",
+    unmergeMembers: "These Places return as separate cards:",
+    unmergeKeeps:
+      "Everything saved with each Place stays with it. Home Assistant's Areas, devices and " +
+      "entities are not changed.",
+    unmergeNames: (fn, name) => `${fn}: “${name}” is copied to each Place that has no name of its own.`,
+    unmergeKeepsOwn: (place, name) => `${place} keeps its own name “${name}”.`,
+    unmergeChoose:
+      "These were added to the Merged Place but don't belong to one of its Areas. Choose where " +
+      "each one goes:",
+    unmergeEveryPlace: "Every Place",
+    unmergeChooseOne: "Choose…",
+    unmergeNothing: "Nothing needs a decision.",
+    unmergeConfirm: "Unmerge",
+    unmerging: "Unmerging…",
+    unmerged: (name) => `${name} was dissolved. Its Places are separate again.`,
+    unmergeMissing: "Choose where each item goes before unmerging.",
+    unmergeItem: (item) => item,
+    partOf: (name) => `This Place is part of the Merged Place ${name}. Set it up there.`,
+    openMerged: (name) => `Open ${name}`,
+    membersLabel: "Merged Places",
+    mergedAttention: Object.freeze({
+      member_missing: "A merged Area no longer exists in Home Assistant.",
+      floors_differ: "The merged Areas are now on different Floors in Home Assistant.",
+      too_few_members: "Fewer than two merged Areas remain.",
+    }),
+    vocabularyTitle: "Devices & Capabilities",
+    vocabularyIntro:
+      "Name what your household calls things, then choose the Home Assistant devices and " +
+      "entities that answer to that name.",
+    vocabularyNone: "No vocabulary yet.",
+    capability: "Capability",
+    chooseCapability: "Choose…",
+    assigned: "Assigned devices/entities",
+    addGroup: "Add vocabulary",
+    removeGroup: "Remove vocabulary",
+    removeGroupLabel: (name) => `Remove ${name}`,
+    newGroup: "New vocabulary",
+    noSource: "No compatible source is configured in Home Assistant.",
+    noneHere: "Nothing with this capability here. Turn on Show all to list others.",
+    noMoreHere: "Nothing else with this capability here. Turn on Show all to list others.",
+    noMoreSources: "Nothing else with this capability.",
+    chooseCapabilityFirst: "Choose a capability to list its devices and entities.",
+    groupProblem: Object.freeze({
+      name: (n) => `Vocabulary ${n}: enter what you call it.`,
+      capability: (n) => `Vocabulary ${n}: choose a capability.`,
+      targets: (n) => `Vocabulary ${n}: choose at least one device or entity, or remove it.`,
+      duplicate: (n) => `Vocabulary ${n}: another entry already uses this name.`,
+    }),
+    notChoosable:
+      "News sources and General Reasoning providers can't be chosen here yet; they need " +
+      "decisions that are still open.",
+    unavailableTag: "unavailable",
+    targetLabel: (group, n) => `${group} item ${n}`,
+    addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:
       "This Room's stored configuration cannot be read. It has not been changed. Check the " +
       "BehavesWell Core integration page.",
@@ -153,6 +237,16 @@ export const STRINGS = Object.freeze({
       "unchanged.",
     placeGone: "This Place does not exist in Home Assistant.",
     backToPlaces: "Back to Places",
+  }),
+  capabilities: Object.freeze({
+    lighting: "Lighting",
+    covers: "Shades and covers",
+    climate: "Climate (HVAC)",
+    media: "Media",
+    temperature: "Temperature",
+    humidity: "Humidity",
+    weather: "Weather",
+    calendar: "Calendar",
   }),
   functions: Object.freeze({
     voice_input: "Voice input",
@@ -175,5 +269,23 @@ export const STRINGS = Object.freeze({
     not_loaded: "BehavesWell Core is not running. Nothing was changed.",
     connection: "The connection to Home Assistant was lost. Check the connection, then try again.",
     unknown: "Something went wrong and nothing was changed. Try again.",
+    too_few: "Select at least two Places. Nothing was changed.",
+    floor_mismatch: "All Places must be on the same Floor. Nothing was changed.",
+    no_floor: "A Place without a Floor cannot be merged. Nothing was changed.",
+    already_merged: "One of these Places is already merged. Nothing was changed.",
+    name_required: "Enter a name. Nothing was changed.",
+    name_too_long: "That name is too long. Nothing was changed.",
+    name_taken: "Another Merged Place already has this name. Nothing was changed.",
+    destination_required: "Choose where each item goes. Nothing was changed.",
+    vocabulary_name: "Each vocabulary entry needs a name. Nothing was changed.",
+    vocabulary_empty_group:
+      "Each vocabulary entry needs at least one device or entity. Nothing was changed.",
+    vocabulary_capability: "Each vocabulary entry needs a capability. Nothing was changed.",
+    vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
+    vocabulary_ineligible:
+      "A chosen device or entity doesn't have that capability. Nothing was changed.",
+    vocabulary_conflict:
+      "A Place already uses one of these names for a different capability. Rename it, then try " +
+      "again. Nothing was changed.",
   }),
 });

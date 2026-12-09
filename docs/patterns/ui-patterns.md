@@ -477,6 +477,12 @@ The UI must always:
 
 # 23. Merged Room UI Pattern (NEW)
 
+> *Implemented in part 2026-12-08 under **DL-162** (Owner decision; #226).* In BehavesWell Core, Merge
+> Places and Unmerge Place are actions on the Places toolbar, not a Concierge screen. The same-Floor rule
+> below is now binding and enforced by the backend. A Merged Place card replaces its members' cards. The
+> household confirms every unmerge, and ambiguous items need an explicit destination. *Composite Edit*
+> (changing membership of an existing Merged Place) is not implemented; renaming is.
+
 Merged room (composite) creation must be managed from the main Concierge UI.
 
 Required UI flow:

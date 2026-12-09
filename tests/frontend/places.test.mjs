@@ -3,7 +3,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createArea, getPlace, listPlaces, saveRoom } from "../../custom_components/htbw/frontend/api.js";
+import {
+  createArea,
+  createMergedPlace,
+  getPlace,
+  getUnmergePlan,
+  listPlaces,
+  saveMergedPlace,
+  saveRoom,
+  unmergePlace,
+} from "../../custom_components/htbw/frontend/api.js";
 import {
   FUNCTION_FIELDS,
   describeWriteError,
@@ -20,7 +29,22 @@ import {
   setPick,
   startDraft,
 } from "../../custom_components/htbw/frontend/places.js";
+import { mergeEligible, mergeProblem, placeCards, toggleSelection, unmergeReady } from "../../custom_components/htbw/frontend/merge.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
+import {
+  addGroup,
+  groupOptions,
+  groupProblem,
+  namesPayload,
+  removeGroup,
+  removeGroupTarget,
+  setGroupCapability,
+  setGroupName,
+  setGroupTarget,
+  startGroups,
+  startNames,
+  vocabularyPayload,
+} from "../../custom_components/htbw/frontend/vocabulary.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
 
@@ -42,11 +66,32 @@ const LIST = ready({
     { floor_id: "basement", name: "Basement", level: -1 },
   ],
   places: [
-    { area_id: "den", name: "Den", icon: null, picture: "/api/image/serve/den/512x512", floor_id: "ground", floor: "Ground", room: { configured: true, readable: true, functions: FUNCTIONS(2, 1) } },
+    { area_id: "den", name: "Den", icon: null, picture: "/api/image/serve/den/512x512", floor_id: "ground", floor: "Ground", room: { configured: true, readable: true, functions: FUNCTIONS(2, 1) }, commissioning: { vocabulary: 1, resources: 2, missing: 1 } },
     { area_id: "kitchen", name: "Kitchen", icon: null, picture: null, floor_id: null, floor: null, room: null },
     { area_id: "loft", name: "Loft", icon: null, picture: null, floor_id: "upper", floor: "Upper", room: null },
   ],
   stale_rooms: [{ area_id: "old_room", name: "Old Room" }],
+});
+
+// Kitchen and Dining are merged into the Great Room; Hall is individual; Attic has no Floor.
+const MERGED_LIST = ready({
+  floors: [{ floor_id: "ground", name: "Ground", level: 0 }, { floor_id: "upper", name: "Upper", level: 1 }],
+  places: [
+    { area_id: "hall", name: "Hall", icon: null, picture: null, floor_id: "ground", floor: "Ground", room: null, commissioning: null, merged_id: null },
+    { area_id: "kitchen", name: "Kitchen", icon: null, picture: null, floor_id: "ground", floor: "Ground", room: null, commissioning: null, merged_id: "merged~1" },
+    { area_id: "pantry", name: "Pantry", icon: null, picture: null, floor_id: "ground", floor: "Ground", room: null, commissioning: null, merged_id: null },
+    { area_id: "dining", name: "Dining", icon: null, picture: null, floor_id: "ground", floor: "Ground", room: null, commissioning: null, merged_id: "merged~1" },
+    { area_id: "bedroom", name: "Bedroom", icon: null, picture: null, floor_id: "upper", floor: "Upper", room: null, commissioning: null, merged_id: null },
+    { area_id: "attic", name: "Attic", icon: null, picture: null, floor_id: null, floor: null, room: null, commissioning: null, merged_id: null },
+  ],
+  merged_places: [
+    {
+      merged_id: "merged~1", name: "Great Room", readable: true, floor_id: "ground", floor: "Ground",
+      members: [{ area_id: "kitchen", name: "Kitchen", exists: true }, { area_id: "dining", name: "Dining", exists: true }],
+      attention: [], commissioning: { vocabulary: 3, resources: 5, missing: 0 },
+    },
+  ],
+  stale_rooms: [],
 });
 
 const DEN = {
@@ -83,7 +128,7 @@ const DEN = {
     ],
     spoken_response_output_devices: [],
     interface: [],
-    physical_remote: [],
+    physical_remote: [{ id: "remote.hall", label: "Hall remote", exists: true, selected: false, in_area: false }],
     physical_remote_devices: [],
   },
 };
@@ -97,8 +142,9 @@ test("the Places list shows Area cards grouped by native Floor, then Rooms whose
   assert.match(view, /<a class="place-card" href="\/htbw\/places\/kitchen" data-nav>/);
   // The native Area picture, else the canon Places glyph.
   assert.match(view, /<span class="card-media has-picture"><img src="\/api\/image\/serve\/den\/512x512" alt="" loading="lazy">/);
-  assert.match(view, /Kitchen<\/span><span class="subject-meta">Unassigned<\/span><span class="status">No BehavesWell Room yet/);
-  assert.match(view, /BehavesWell Room · <span class="warning">1 missing<\/span><\/span><span class="subject-meta">Spoken response output 2<\/span>/);
+  // Owner-approved commissioning status, and counts of what was explicitly commissioned.
+  assert.match(view, /Kitchen<\/span><span class="subject-meta">Unassigned<\/span><span class="status">No BehavesWell Setup Yet/);
+  assert.match(view, /<span class="status configured">Vocabulary: 1<\/span><span class="status configured">Devices\/Entities: 2 · <span class="warning">1 needs attention<\/span>/);
   assert.match(view, /Rooms whose Area was removed/);
   assert.match(view, /href="\/htbw\/places\/old_room"/);
   assert.match(view, /<svg class="icon" viewBox="0 0 100 100" width="40"/);
@@ -121,10 +167,14 @@ test("only Home Assistant's own image paths or https pictures are shown", () => 
   }
 });
 
-test("the toolbar offers Add Place only; Merge and Unmerge are not shown before their decisions", () => {
+test("the toolbar: Merge Places and Add Place; Unmerge Place only when a Merged Place exists", () => {
   const view = renderPlacesList(LIST, { isAdmin: true, addPlace: CLOSED }).value;
   assert.match(view, /<div class="toolbar" role="toolbar" aria-label="Places actions">/);
-  assert.ok(!/merge/i.test(view));
+  assert.match(view, /data-action="open-merge" >Merge Places<\/button><button type="button" class="action" data-action="open-add-place" >Add Place/);
+  assert.ok(!view.includes("open-unmerge"));
+  const withMerged = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED }).value;
+  assert.match(withMerged, /data-action="open-unmerge" >Unmerge Place<\/button><button type="button" class="secondary" data-action="open-merge"/);
+  assert.ok(!renderPlacesList(MERGED_LIST, { isAdmin: false, addPlace: CLOSED }).value.includes("toolbar"));
 });
 
 test("an empty Home Assistant shows a clear empty state", () => {
@@ -171,7 +221,7 @@ test("an Area without a Room offers setup to administrators only", () => {
   const attic = { ...DEN, name: "Attic", room: null };
   assert.match(renderPlaceFoundation(ready(attic), { isAdmin: true, form: null, notice: null }).value, /data-action="open-room-form">Set up Room/);
   const user = renderPlaceFoundation(ready({ ...attic, candidates: undefined }), { isAdmin: false, form: null, notice: null }).value;
-  assert.match(user, /not set up as a BehavesWell Room yet/);
+  assert.match(user, /No BehavesWell Setup Yet\./);
   assert.match(user, /An administrator can set it up/);
 });
 
@@ -189,17 +239,25 @@ test("Room interaction: one selector per assignment, in stored order, plus one t
   const adder = view.match(/<select data-field="spoken_response_output" data-index="new"[\s\S]*?<\/select>/)[0];
   assert.match(adder, /<option value="">Add another…<\/option><option value="media_player\.tv" >TV<\/option><\/select>/);
   assert.match(view, /data-action="remove-pick" data-field="spoken_response_output" data-index="1"/);
-  assert.match(view, /<input type="checkbox" data-show-all="spoken_response_output"/);
-  assert.match(view, /Nothing with this capability in this Area\. Turn on Show all to list others\./);
+  // Show all sits beside its own Add another selector (selector-scoped, Owner decision).
+  assert.match(view, /aria-label="Add a spoken response output entity" >[\s\S]*?<\/select><label class="show-all"><input type="checkbox" data-show-all="field:spoken_response_output"/);
+  assert.match(view, /Nothing with this capability in Home Assistant\./);
+  // Nothing in this Area but something elsewhere: the message offers that selector's Show all.
+  assert.match(view, /Nothing with this capability in this Area\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="field:physical_remote"/);
   assert.match(view, /every device is listed/);
+  assert.match(view, /<input id="name-spoken_response_output" type="text" autocomplete="off" data-name="spoken_response_output" value=""/);
+  assert.match(view, /<label for="name-spoken_response_output">What do you call it\?<\/label>/);
 
-  // Show all lists capable items from every Area, still capability-filtered by the backend.
+  // Show all lists capable items from every Area for that selector only; assigned rows
+  // keep their value and are unaffected; capability filtering stays the backend's.
   const all = renderPlaceFoundation(ready(DEN), {
-    isAdmin: true, form: { ...form, showAll: { spoken_response_output: true } }, notice: null,
+    isAdmin: true, form: { ...form, showAll: { "field:spoken_response_output": true } }, notice: null,
   }).value;
   const allAdder = all.match(/data-field="spoken_response_output" data-index="new"[\s\S]*?<\/select>/)[0];
   assert.match(allAdder, /value="media_player\.kitchen" >Kitchen speaker \(missing\)/);
-  assert.match(all, /data-show-all="spoken_response_output" checked/);
+  assert.match(all, /data-show-all="field:spoken_response_output" checked/);
+  const allRow0 = all.match(/<select data-field="spoken_response_output" data-index="0"[\s\S]*?<\/select>/)[0];
+  assert.ok(!allRow0.includes("media_player.kitchen"), "Show all widens only its own selector");
 
   const drafted = renderPlaceFoundation(ready(DEN), {
     isAdmin: true,
@@ -324,4 +382,241 @@ test("loadWith dispatches load then loaded or failed, and never throws", async (
   await loadWith(async () => ({ ok: true }), (event) => events.push(event.type));
   await loadWith(async () => Promise.reject({ code: "not_found" }), (event) => events.push(event.type));
   assert.deepEqual(events, ["load", "loaded", "load", "failed"]);
+});
+
+
+// --- Merged Places (DL-162) ---------------------------------------------------------
+
+test("a Merged Place card replaces its members' cards, where its first member stood", () => {
+  const cards = placeCards(MERGED_LIST.data);
+  assert.deepEqual(cards.map((c) => c.area_id), ["hall", "merged~1", "pantry", "bedroom", "attic"]);
+  assert.equal(cards[1].kind, "merged");
+  // A Merged Place whose members were all deleted is still shown, never lost.
+  const orphan = placeCards({ ...MERGED_LIST.data, places: [] });
+  assert.deepEqual(orphan.map((c) => c.area_id), ["merged~1"]);
+  const view = renderPlacesList(MERGED_LIST, { isAdmin: false, addPlace: CLOSED }).value;
+  assert.match(view, /href="\/htbw\/places\/merged~1" data-nav>[\s\S]*?Great Room<\/span><span class="subject-meta">Merged Place · Kitchen, Dining<\/span><span class="subject-meta">Ground<\/span><span class="status configured">Vocabulary: 3/);
+  assert.ok(!view.includes('href="/htbw/places/kitchen"'));
+  assert.ok(!view.includes('href="/htbw/places/dining"'));
+});
+
+test("merge eligibility: individual Areas on a Floor; the first selection sets the Floor", () => {
+  assert.deepEqual([...mergeEligible(MERGED_LIST.data, [])], ["hall", "pantry", "bedroom"]);
+  assert.deepEqual([...mergeEligible(MERGED_LIST.data, ["hall"])], ["hall", "pantry"]);
+  assert.deepEqual([...mergeEligible(MERGED_LIST.data, ["bedroom"])], ["bedroom"]);
+  assert.deepEqual(toggleSelection(["hall"], "pantry"), ["hall", "pantry"]);
+  assert.deepEqual(toggleSelection(["hall", "pantry"], "hall"), ["pantry"]);
+  assert.equal(mergeProblem(["hall"], "Name"), "too_few");
+  assert.equal(mergeProblem(["hall", "pantry"], "  "), "name");
+  assert.equal(mergeProblem(["hall", "pantry"], "Front"), null);
+});
+
+test("merge mode: checkboxes only on eligible Areas, never on a Merged Place; name after two", () => {
+  const merge = { mode: "merge", selected: ["hall"], name: "", pending: false, error: null };
+  const view = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge }).value;
+  assert.match(view, /<input type="checkbox" data-merge-area="hall" checked><span class="visually-hidden">Select Hall<\/span>/);
+  assert.match(view, /data-merge-area="pantry" >/);
+  for (const absent of ["bedroom", "attic", "kitchen", "dining", "merged~1"]) {
+    assert.ok(!view.includes(`data-merge-area="${absent}"`), absent);
+  }
+  assert.ok(!view.includes("data-unmerge"));
+  assert.match(view, /role="status">1 Place selected/);
+  assert.ok(!view.includes("Name the Merged Place"));
+  assert.match(view, /data-action="open-merge" disabled/);
+  const two = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...merge, selected: ["hall", "pantry"], error: "name" } }).value;
+  assert.match(two, /<label for="merge-name">Name the Merged Place<\/label>/);
+  assert.match(two, /<button type="submit" class="action" >Create Merged Place<\/button>/);
+  assert.match(two, /data-action="cancel-merge"/);
+  assert.match(two, /role="alert" class="form-error">Enter a name for the Merged Place\./);
+  const refused = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...merge, selected: ["hall", "pantry"], error: "floor_mismatch" } }).value;
+  assert.match(refused, /All Places must be on the same Floor\. Nothing was changed\./);
+  // Never offered to a household user, even if a merge state lingers.
+  assert.ok(!renderPlacesList(MERGED_LIST, { isAdmin: false, addPlace: CLOSED, merge }).value.includes("data-merge-area"));
+});
+
+const PLAN = {
+  merged_id: "merged~1",
+  name: "Great Room",
+  members: [
+    { area_id: "kitchen", name: "Kitchen", exists: true, commissioning: { vocabulary: 1, resources: 2, missing: 0 } },
+    { area_id: "dining", name: "Dining", exists: true, commissioning: { vocabulary: 1, resources: 2, missing: 0 } },
+  ],
+  items: [{ key: "g|climate|climate.hall|hvac", kind: "vocabulary", function: null, group_name: "HVAC", capability: "climate", label: "Hall thermostat", exists: true }],
+  names: [{ function: "spoken_response_output", name: "Speakers", applies_to: ["dining"], keeps_own: [{ area_id: "kitchen", name: "Sonos" }] }],
+};
+
+test("unmerge mode: checkboxes only on Merged Places; every ambiguous item needs a destination", () => {
+  const open = { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
+  const view = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: open }).value;
+  assert.match(view, /<input type="checkbox" data-unmerge="merged~1" >/);
+  assert.ok(!view.includes("data-merge-area"));
+  assert.match(view, /Select the Merged Place to dissolve\./);
+  assert.ok(!view.includes(">Unmerge</button>"));
+
+  const chosen = { ...open, selected: "merged~1", plan: ready(PLAN) };
+  const planned = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: chosen }).value;
+  assert.match(planned, /data-unmerge="merged~1" checked/);
+  assert.match(planned, /These Places return as separate cards:[\s\S]*<li>Kitchen<\/li><li>Dining<\/li>/);
+  assert.match(planned, /Everything saved with each Place stays with it\./);
+  assert.match(planned, /Spoken response output: “Speakers” is copied to each Place that has no name of its own\. Kitchen keeps its own name “Sonos”\./);
+  assert.match(planned, /<span>HVAC: Hall thermostat<\/span><select data-destination="g\|climate\|climate\.hall\|hvac" aria-label="HVAC: Hall thermostat" ><option value="">Choose…<\/option><option value="kitchen" >Kitchen<\/option><option value="dining" >Dining<\/option><option value="all" >Every Place<\/option><\/select>/);
+  assert.ok(!planned.includes(">Unmerge</button>"), "no confirmation until every item is placed");
+  assert.equal(unmergeReady(PLAN, {}), false);
+  const placed = { ...chosen, destinations: { "g|climate|climate.hall|hvac": "all" } };
+  assert.equal(unmergeReady(PLAN, placed.destinations), true);
+  const confirm = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: placed }).value;
+  assert.match(confirm, /<option value="all" selected>Every Place/);
+  assert.match(confirm, /<button type="submit" class="action" >Unmerge<\/button>/);
+  const loading = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...chosen, plan: transition(INITIAL, { type: "load" }) } }).value;
+  assert.match(loading, /role="status">Loading…/);
+  const done = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, notice: { kind: "unmerged", name: "Great Room" } }).value;
+  assert.match(done, /role="status">Great Room was dissolved\. Its Places are separate again\./);
+});
+
+const MERGED_PLACE = {
+  ...DEN,
+  kind: "merged",
+  area_id: "merged~1",
+  area: null,
+  name: "Great Room",
+  merged: { ...MERGED_LIST.data.merged_places[0], attention: ["floors_differ"] },
+  commissioning: { vocabulary: 3, resources: 5, missing: 0 },
+  function_names: { spoken_response_output: "Speakers" },
+  capability_ids: ["lighting", "climate", "weather"],
+  capabilities: {
+    lighting: [
+      { id: "light.kitchen", label: "Kitchen ceiling", in_area: true, exists: true, available: true },
+      { id: "light.hall", label: "Hall light", in_area: false, exists: true, available: false },
+    ],
+    climate: [{ id: "climate.hall", label: "Hall thermostat", in_area: false, exists: true, available: true }],
+    weather: [],
+  },
+  vocabulary: [
+    { name: "Lights", capability: "lighting", targets: [{ id: "light.kitchen", label: "Kitchen ceiling", exists: true, available: true }] },
+    { name: "HVAC", capability: "climate", targets: [{ id: "climate.gone", label: "climate.gone", exists: false, available: false }] },
+  ],
+};
+
+test("a Merged Place page names its members and what needs attention; members link to it", () => {
+  const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: null, notice: null }).value;
+  assert.match(view, /Merged Place · Ground<\/p><ul class="references member-list"><li>Kitchen<\/li><li>Dining<\/li><\/ul>/);
+  assert.match(view, /The merged Areas are now on different Floors in Home Assistant\./);
+  assert.match(view, /Vocabulary: 3 · Devices\/Entities: 5/);
+  assert.match(view, /Spoken response output <span class="subject-meta">Called “Speakers”<\/span>/);
+  assert.match(view, /<dt>Lights <span class="subject-meta">Lighting<\/span><\/dt><dd><ul class="references"><li>Kitchen ceiling<\/li>/);
+  assert.match(view, /<li>climate\.gone \(missing\)<\/li>/);
+  // A household user sees counts, never names or devices.
+  const user = renderPlaceFoundation(ready({ ...MERGED_PLACE, vocabulary: undefined, function_names: undefined, candidates: undefined, room: { ...DEN.room, references: undefined } }), { isAdmin: false, form: null, notice: null }).value;
+  assert.match(user, /Vocabulary: 3 · Devices\/Entities: 5/);
+  assert.ok(!user.includes("Devices &amp; Capabilities") && !user.includes("light.kitchen"));
+  // A member Area is set up through its Merged Place.
+  const member = renderPlaceFoundation(ready({ ...DEN, merged: { merged_id: "merged~1", name: "Great Room" } }), { isAdmin: true, form: null, notice: null }).value;
+  assert.match(member, /part of the Merged Place Great Room\. Set it up there\.[\s\S]*href="\/htbw\/places\/merged~1" data-nav>Open Great Room/);
+  assert.ok(!member.includes("open-room-form"));
+});
+
+test("the Merged Place form: its name, union scope note, and household names per function", () => {
+  const form = { areaId: "merged~1", pending: false, error: null, draft: null, showAll: {} };
+  const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form, notice: null }).value;
+  assert.match(view, /<label for="merged-name">Name of this Merged Place<\/label><input id="merged-name" type="text" autocomplete="off" data-merged-name value="Great Room"/);
+  assert.match(view, /Items in a merged Area are saved with that Area, so unmerging keeps them there\./);
+  assert.match(view, /data-name="spoken_response_output" value="Speakers"/);
+});
+
+// --- Vocabulary (DL-163) ------------------------------------------------------------
+
+test("vocabulary editor: what you call it, a capability, devices, and a selector-scoped Show all", () => {
+  const form = { areaId: "merged~1", pending: false, error: null, draft: null, showAll: {} };
+  const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form, notice: null }).value;
+  assert.match(view, /<h2 id="vocabulary-title">Devices &amp; Capabilities<\/h2>/);
+  assert.match(view, /<legend>Lights<\/legend>\n<div class="field-row"><label for="group-name-0">What do you call it\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
+  assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="lighting" selected>Lighting<\/option><option value="climate" >Climate \(HVAC\)<\/option><option value="weather" >Weather<\/option>/);
+  assert.match(view, /<p class="field-kind">Assigned devices\/entities<\/p>/);
+  // The in-area light is assigned; nothing else here, so that selector offers Show all.
+  assert.match(view, /<select data-group-target="0" data-index="0" aria-label="Lights item 1" ><option value="light\.kitchen" selected>Kitchen ceiling<\/option><\/select>/);
+  assert.match(view, /Nothing else with this capability here\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="group:0"/);
+  // A missing assignment stays visible and marked; it is never silently removed.
+  assert.match(view, /<option value="climate\.gone" selected>climate\.gone \(missing\)<\/option>/);
+  // The Hall thermostat is outside the merged Areas: only that selector's Show all offers it.
+  assert.match(view, /here\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="group:1"/);
+  assert.match(view, /data-action="add-group" >Add vocabulary<\/button>/);
+  assert.match(view, /News sources and General Reasoning providers can&#39;t be chosen here yet/);
+
+  const all = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, showAll: { "group:0": true } }, notice: null }).value;
+  assert.match(all, /aria-label="Add to Lights" ><option value="">Add another…<\/option><option value="light\.hall" >Hall light \(unavailable\)<\/option><\/select><label class="show-all"><input type="checkbox" data-show-all="group:0" checked/);
+
+  const weather = renderPlaceFoundation(ready(MERGED_PLACE), {
+    isAdmin: true, form: { ...form, groups: [{ name: "Weather", capability: "weather", targets: [] }] }, notice: null,
+  }).value;
+  assert.match(weather, /No compatible source is configured in Home Assistant\./);
+  const blank = renderPlaceFoundation(ready(MERGED_PLACE), {
+    isAdmin: true, form: { ...form, groups: [{ name: "", capability: "", targets: [] }], error: "group:name:1" }, notice: null,
+  }).value;
+  assert.match(blank, /<legend>New vocabulary<\/legend>/);
+  assert.match(blank, /Choose a capability to list its devices and entities\./);
+  assert.match(blank, /role="alert" class="form-error">Vocabulary 1: enter what you call it\./);
+});
+
+test("vocabulary helpers: start from saved, edit without mutation, refuse empty groups", () => {
+  const groups = startGroups(MERGED_PLACE);
+  assert.deepEqual(groups, [
+    { name: "Lights", capability: "lighting", targets: ["light.kitchen"] },
+    { name: "HVAC", capability: "climate", targets: ["climate.gone"] },
+  ]);
+  assert.deepEqual(startNames(MERGED_PLACE), { spoken_response_output: "Speakers" });
+  const added = setGroupTarget(groups, 0, "new", "light.hall");
+  assert.deepEqual(added[0].targets, ["light.kitchen", "light.hall"]);
+  assert.deepEqual(groups[0].targets, ["light.kitchen"], "drafts are not mutated");
+  assert.equal(setGroupTarget(added, 0, "new", "light.hall"), added);
+  assert.equal(setGroupTarget(added, 0, 1, "light.kitchen"), added);
+  assert.equal(setGroupTarget(added, 0, "new", ""), added);
+  assert.deepEqual(removeGroupTarget(added, 0, 0)[0].targets, ["light.hall"]);
+  // A different capability clears the devices chosen for the old one.
+  assert.deepEqual(setGroupCapability(groups, 0, "climate")[0], { name: "Lights", capability: "climate", targets: [] });
+  assert.equal(setGroupCapability(groups, 0, "lighting"), groups);
+  assert.equal(setGroupName(groups, 0, "Lights"), groups);
+  assert.deepEqual(removeGroup(groups, 0).map((g) => g.name), ["HVAC"]);
+
+  assert.equal(groupProblem(groups), null);
+  assert.deepEqual(groupProblem(addGroup(groups)), { kind: "name", n: 3 });
+  assert.deepEqual(groupProblem([{ name: "Lamps", capability: "", targets: [] }]), { kind: "capability", n: 1 });
+  assert.deepEqual(groupProblem([{ name: "Lamps", capability: "lighting", targets: [] }]), { kind: "targets", n: 1 });
+  assert.deepEqual(groupProblem([...groups, { name: " lights ", capability: "climate", targets: ["climate.hall"] }]), { kind: "duplicate", n: 3 });
+  assert.deepEqual(vocabularyPayload([{ name: "  Lamps ", capability: "lighting", targets: ["light.a"] }]), [{ name: "Lamps", capability: "lighting", entity_ids: ["light.a"] }]);
+  assert.deepEqual(namesPayload({ voice_input: " Assistant ", interface: "" }), { voice_input: "Assistant", interface: "" });
+
+  const ids = (options) => options.map((o) => o.id);
+  assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 0, "new", false)), []);
+  assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 0, "new", true)), ["light.hall"]);
+  assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 1, 0, false)), ["climate.gone"]);
+  assert.deepEqual(groupOptions(MERGED_PLACE, [{ name: "x", capability: "", targets: [] }], 0, "new", true), []);
+});
+
+test("new write errors map to known kinds; the API sends the merged commands", async () => {
+  assert.equal(describeWriteError({ code: "floor_mismatch" }), "floor_mismatch");
+  assert.equal(describeWriteError({ code: "already_merged" }), "already_merged");
+  assert.equal(describeWriteError({ code: "vocabulary_empty_group" }), "vocabulary_empty_group");
+  assert.equal(describeWriteError({ code: "vocabulary_ineligible" }), "vocabulary_ineligible");
+  assert.equal(describeWriteError({ code: "invalid_destination" }), "destination_required");
+  const calls = [];
+  const hass = { callWS: async (message) => (calls.push(message), {}) };
+  await createMergedPlace(hass, { areaIds: ["hall", "pantry"], name: "Front" });
+  await saveMergedPlace(hass, { mergedId: "merged~1", name: "Great Room", selections: {}, vocabulary: [], functionNames: {} });
+  await getUnmergePlan(hass, "merged~1");
+  await unmergePlace(hass, { mergedId: "merged~1", destinations: { a: "all" } });
+  await saveRoom(hass, { exists: true, areaId: "den", selections: {}, vocabulary: [], functionNames: { voice_input: "x" } });
+  assert.deepEqual(calls, [
+    { type: "htbw/merged_places/create", area_ids: ["hall", "pantry"], name: "Front" },
+    { type: "htbw/merged_places/update", merged_id: "merged~1", name: "Great Room", selections: {}, vocabulary: [], function_names: {} },
+    { type: "htbw/merged_places/unmerge_plan", merged_id: "merged~1" },
+    { type: "htbw/merged_places/unmerge", merged_id: "merged~1", destinations: { a: "all" } },
+    { type: "htbw/rooms/update", area_id: "den", selections: {}, vocabulary: [], function_names: { voice_input: "x" } },
+  ]);
+});
+
+test("Merged Place routes are stable subjects", () => {
+  const route = parseRoute("/places/merged~1/foundation");
+  assert.equal(route.valid, true);
+  assert.equal(route.subjectId, "merged~1");
+  assert.equal(placePath("merged~1"), "/htbw/places/merged~1");
 });

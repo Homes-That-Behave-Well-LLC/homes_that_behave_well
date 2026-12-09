@@ -9,10 +9,13 @@ Assistant user ID, secrets, credentials, storage paths or privileged configurati
 Native Areas are never created here: the panel calls Home Assistant's own
 ``config/area_registry/create`` (DL-149 Tier 1). There are no delete commands; Rooms
 are removed only where they are today, and native records never by BehavesWell Core.
+A Merged Place is created and dissolved here (DL-162); unmerging only ever adds
+configuration to member Rooms and removes the Merged Place's own subentry.
 """
 
 from __future__ import annotations
 
+from types import MappingProxyType
 from typing import Any
 
 import probatio
@@ -23,16 +26,43 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.loader import async_get_integration
 
 from .authorization import linked_person_id
-from .const import CONF_ROOM_ID, DOMAIN, SUBENTRY_TYPE_ROOM
-from .room_config import assignments_from_selections, unsupported_assignments, validate_selections
-from .storage import load_assignments, room_subentry_data
+from .commissioning import (
+    CommissioningError,
+    Holder,
+    MergedPlace,
+    commissioning_counts,
+    create_merged,
+    holder_data,
+    load_holder,
+    merged_subentry,
+    name_replication,
+    parse_merged,
+    place_holders,
+    plan_place_save,
+    save_place,
+    union_function_names,
+    union_groups,
+    unmerge,
+    unmerge_items,
+    validate_name,
+)
+from .const import DOMAIN, SUBENTRY_TYPE_ROOM
+from .foundation import reference_exists
+from .models import HTBWConfigEntry
+from .room_config import unsupported_assignments, validate_selections
 from .subjects import get_place, household_entry, list_places, room_for_area
+from .subjects import reference_label as unmerge_label
+from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 
 COMMAND_APP_INFO = "htbw/app/info"
 COMMAND_PLACES_LIST = "htbw/places/list"
 COMMAND_PLACES_GET = "htbw/places/get"
 COMMAND_ROOMS_CREATE = "htbw/rooms/create"
 COMMAND_ROOMS_UPDATE = "htbw/rooms/update"
+COMMAND_MERGED_CREATE = "htbw/merged_places/create"
+COMMAND_MERGED_UPDATE = "htbw/merged_places/update"
+COMMAND_MERGED_UNMERGE_PLAN = "htbw/merged_places/unmerge_plan"
+COMMAND_MERGED_UNMERGE = "htbw/merged_places/unmerge"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -44,13 +74,26 @@ ERR_UNREADABLE_ROOM = "unreadable_room"
 _ROOM_WRITE_SCHEMA: dict[Any, Any] = {
     probatio.Required("area_id"): str,
     probatio.Optional("selections", default=dict): {str: [str]},
+    # Household vocabulary (DL-163); omitted means unchanged.
+    probatio.Optional("vocabulary"): list,
+    probatio.Optional("function_names"): dict,
 }
 
 
 @callback
 def async_register_websocket_commands(hass: HomeAssistant) -> None:
     """Register the panel's websocket commands (once per Home Assistant instance)."""
-    for handler in (ws_app_info, ws_places_list, ws_places_get, ws_rooms_create, ws_rooms_update):
+    for handler in (
+        ws_app_info,
+        ws_places_list,
+        ws_places_get,
+        ws_rooms_create,
+        ws_rooms_update,
+        ws_merged_create,
+        ws_merged_update,
+        ws_merged_unmerge_plan,
+        ws_merged_unmerge,
+    ):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -120,6 +163,38 @@ def _validated(
         return None
 
 
+def _vocabulary_input(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    holders: list[Holder],
+) -> tuple[list[VocabularyGroup], dict[str, str]] | None:
+    """The submitted groups and function names, validated; omitted means unchanged."""
+    try:
+        groups = (
+            validate_groups(
+                hass, msg["vocabulary"], [g for holder in holders for g in holder.groups]
+            )
+            if "vocabulary" in msg
+            else union_groups(holders)
+        )
+        names = (
+            validate_function_names(msg["function_names"])
+            if "function_names" in msg
+            else union_function_names(holders)
+        )
+    except VocabularyError as err:
+        connection.send_error(msg["id"], f"vocabulary_{err.code}", str(err))
+        return None
+    return groups, names
+
+
+def _send_commissioning_error(
+    connection: websocket_api.ActiveConnection, msg: dict[str, Any], err: CommissioningError
+) -> None:
+    connection.send_error(msg["id"], err.code, str(err))
+
+
 @websocket_api.websocket_command(
     {probatio.Required("type"): COMMAND_ROOMS_CREATE, **_ROOM_WRITE_SCHEMA}
 )
@@ -131,6 +206,7 @@ def ws_rooms_create(
 ) -> None:
     """Make an existing Area a Room: the Add Room subentry, built the same way.
 
+    The Room subentry is created by this household save, never before (DL-162).
     Synchronous from check to write, so two requests cannot both create the Room.
     """
     if (entry := household_entry(hass)) is None:
@@ -146,11 +222,14 @@ def ws_rooms_create(
         return
     if (selections := _validated(connection, msg)) is None:
         return
-    assignments = assignments_from_selections(area_id, selections)
+    holder = load_holder(area_id, None)
+    if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
+        return
+    (planned,) = plan_place_save(hass, [holder], None, selections, *vocabulary)
     hass.config_entries.async_add_subentry(
         entry,
         ConfigSubentry(
-            data=room_subentry_data(area_id, assignments),  # type: ignore[arg-type]
+            data=MappingProxyType(holder_data(planned)),
             subentry_type=SUBENTRY_TYPE_ROOM,
             title=area.name,
             unique_id=area_id,
@@ -168,7 +247,7 @@ def ws_rooms_create(
 def ws_rooms_update(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Change an existing Room's assignments: the Reconfigure Room write, unchanged."""
+    """Change an existing Room: the Reconfigure Room write, plus household vocabulary."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
@@ -178,20 +257,186 @@ def ws_rooms_update(
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Room")
         return
     try:
-        current = load_assignments(subentry)
+        holder = load_holder(area_id, subentry)
     except KeyError, TypeError, ValueError:
         connection.send_error(msg["id"], ERR_UNREADABLE_ROOM, "The Room's stored data is invalid")
         return
-    if unsupported_assignments(current):
+    if unsupported_assignments(holder.assignments):
         connection.send_error(
             msg["id"], ERR_UNSUPPORTED_REFERENCE_TYPE, "The Room has an unsupported reference"
         )
         return
     if (selections := _validated(connection, msg)) is None:
         return
-    room_id = str(subentry.data[CONF_ROOM_ID])
-    assignments = assignments_from_selections(room_id, selections, current)
-    hass.config_entries.async_update_subentry(
-        entry, subentry, data=room_subentry_data(room_id, assignments)
-    )
+    if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
+        return
+    try:
+        save_place(hass, entry, [holder], None, selections, *vocabulary)
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
     connection.send_result(msg["id"], {"area_id": area_id})
+
+
+# --- Merged Places (DL-162) -------------------------------------------------------------
+
+
+def _merged(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> tuple[HTBWConfigEntry, MergedPlace, list[Holder], Holder] | None:
+    """The household entry, the Merged Place and its holders; sends the error if none."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return None
+    subentry = merged_subentry(entry, msg["merged_id"])
+    if subentry is None:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Merged Place")
+        return None
+    try:
+        merged = parse_merged(subentry)
+        members, overlay = place_holders(hass, entry, merged)
+    except KeyError, TypeError, ValueError:
+        connection.send_error(msg["id"], ERR_UNREADABLE_ROOM, "The stored data is invalid")
+        return None
+    if any(unsupported_assignments(h.assignments) for h in [*members, overlay]):
+        connection.send_error(
+            msg["id"], ERR_UNSUPPORTED_REFERENCE_TYPE, "A Room has an unsupported reference"
+        )
+        return None
+    return entry, merged, members, overlay
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_MERGED_CREATE,
+        probatio.Required("area_ids"): [str],
+        probatio.Required("name"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@callback
+def ws_merged_create(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Create a Merged Place from eligible Areas; the backend enforces every rule."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        merged_id = create_merged(hass, entry, msg["area_ids"], msg["name"])
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], {"merged_id": merged_id})
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_MERGED_UPDATE,
+        probatio.Required("merged_id"): str,
+        probatio.Optional("name"): str,
+        **{k: v for k, v in _ROOM_WRITE_SCHEMA.items() if str(k) != "area_id"},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@callback
+def ws_merged_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save a Merged Place's configuration, distributed to its member Rooms (DL-162)."""
+    if (found := _merged(hass, connection, msg)) is None:
+        return
+    entry, merged, members, overlay = found
+    if not members:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "No member Area exists")
+        return
+    try:
+        title = (
+            validate_name(entry, msg["name"], merged_id=merged.merged_id) if "name" in msg else None
+        )
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
+    if (selections := _validated(connection, msg)) is None:
+        return
+    if (vocabulary := _vocabulary_input(hass, connection, msg, [*members, overlay])) is None:
+        return
+    try:
+        save_place(hass, entry, members, overlay, selections, *vocabulary, title=title)
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], {"merged_id": merged.merged_id})
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_MERGED_UNMERGE_PLAN, probatio.Required("merged_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@callback
+def ws_merged_unmerge_plan(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What unmerging would do, for the household to review and confirm."""
+    if (found := _merged(hass, connection, msg)) is None:
+        return
+    _, merged, members, overlay = found
+    areas = ar.async_get(hass)
+    connection.send_result(
+        msg["id"],
+        {
+            "merged_id": merged.merged_id,
+            "name": merged.name,
+            "members": [
+                {
+                    "area_id": m.key,
+                    "name": area.name if area else m.key,
+                    "exists": area is not None,
+                    "commissioning": commissioning_counts(hass, [m]),
+                }
+                for m in members
+                for area in (areas.async_get_area(m.key),)
+            ],
+            "items": [
+                {
+                    "key": item.key,
+                    "kind": item.kind,
+                    "function": item.function,
+                    "group_name": item.group_name,
+                    "capability": item.capability,
+                    "label": unmerge_label(hass, item.reference_type, item.reference_id),
+                    "exists": reference_exists(hass, item.reference_type, item.reference_id),
+                }
+                for item in unmerge_items(overlay)
+            ],
+            "names": name_replication(members, overlay),
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_MERGED_UNMERGE,
+        probatio.Required("merged_id"): str,
+        probatio.Optional("destinations", default=dict): {str: str},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@callback
+def ws_merged_unmerge(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Dissolve a Merged Place losslessly, as one unit; or change nothing."""
+    if (found := _merged(hass, connection, msg)) is None:
+        return
+    entry, merged, _, _ = found
+    try:
+        unmerge(hass, entry, merged, msg["destinations"])
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], {"area_ids": list(merged.area_ids)})

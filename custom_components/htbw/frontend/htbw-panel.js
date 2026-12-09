@@ -7,7 +7,17 @@
 // 2026-12-08). Logic lives in the plain modules it imports, which are tested with
 // Node's built-in test runner (tests/frontend/).
 
-import { createArea, getPlace, listPlaces, saveRoom } from "./api.js";
+import {
+  createArea,
+  createMergedPlace,
+  getPlace,
+  getUnmergePlan,
+  listPlaces,
+  saveMergedPlace,
+  saveRoom,
+  unmergePlace,
+} from "./api.js";
+import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import {
   describeWriteError,
   draftPairs,
@@ -17,6 +27,19 @@ import {
   setPick,
   startDraft,
 } from "./places.js";
+import {
+  addGroup,
+  groupProblem,
+  namesPayload,
+  removeGroup,
+  removeGroupTarget,
+  setGroupCapability,
+  setGroupName,
+  setGroupTarget,
+  startGroups,
+  startNames,
+  vocabularyPayload,
+} from "./vocabulary.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
@@ -183,6 +206,38 @@ section.floor h2 { margin-top: 16px; }
 }
 .show-all { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; cursor: pointer; }
 .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.place-grid li { position: relative; }
+.card-pick {
+  position: absolute; top: 8px; left: 8px; z-index: 1; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  background: var(--card-background-color, var(--primary-background-color));
+  box-shadow: var(--ha-card-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.3));
+}
+.card-pick input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.merge-form {
+  padding: 12px 16px; border: 1px solid var(--divider-color); border-radius: 8px;
+  background: var(--card-background-color, transparent);
+}
+.merge-form h2 { margin: 0; }
+.merge-form p { margin: 0; }
+.unmerge-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.unmerge-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.unmerge-items span { flex: 1 1 200px; overflow-wrap: anywhere; }
+.field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 8px; }
+.field-row label { flex: 0 0 auto; font-size: 14px; }
+.field-row input, .field-row select, .unmerge-items select, .merge-form input {
+  flex: 1 1 200px; min-width: 0; max-width: 360px; min-height: 40px; box-sizing: border-box;
+  font: inherit; padding: 6px 8px; border-radius: 4px; color: var(--primary-text-color);
+  background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
+}
+.merge-form input { flex: none; width: 100%; }
+section.vocabulary { max-width: 640px; }
+.room-form fieldset.group { border-style: dashed; }
+.member-list { margin: 0 0 8px; }
 .pick-row select {
   flex: 1 1 160px; min-width: 0; max-width: 100%; min-height: 40px; font: inherit; padding: 6px 8px;
   border-radius: 4px; color: var(--primary-text-color);
@@ -223,6 +278,7 @@ class HtbwPanel extends HTMLElement {
     this._data = { key: null, state: INITIAL };
     this._form = null;
     this._addPlace = NO_ADD_PLACE;
+    this._merge = null;
     this._notice = null;
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
@@ -305,6 +361,7 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._form = keepForm ? this._form : null;
       this._addPlace = NO_ADD_PLACE;
+      this._merge = null;
       this._notice = null;
     } else if (this._data.state.status !== "idle") {
       return; // Already loading or loaded for this view.
@@ -362,21 +419,58 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  // Text fields update the draft on change; read them once more so a value typed just
+  // before pressing Enter is never lost.
+  _syncTextFields(form) {
+    if (!this._form) {
+      return;
+    }
+    let names = { ...(this._form.names ?? {}) };
+    let groups = this._form.groups;
+    for (const input of form.querySelectorAll("input[data-name]")) {
+      names = { ...names, [input.dataset.name]: input.value };
+    }
+    for (const input of form.querySelectorAll("input[data-group-name]")) {
+      groups = setGroupName(groups, input.dataset.groupName, input.value);
+    }
+    const merged = form.querySelector("input[data-merged-name]");
+    this._form = { ...this._form, names, groups, ...(merged ? { name: merged.value } : {}) };
+  }
+
   async _submitRoom(form) {
     const key = this._data.key;
     const place = this._data.state.data;
     if (!this._form || !place) {
       return;
     }
+    this._syncTextFields(form);
     const draft = this._form.draft ?? startDraft(place);
+    const groups = this._form.groups ?? startGroups(place);
+    const names = this._form.names ?? startNames(place);
+    const problem = groupProblem(groups);
+    if (problem) {
+      this._form = { ...this._form, draft, error: `group:${problem.kind}:${problem.n}` };
+      this._render();
+      this._focus('[role="alert"]');
+      return;
+    }
     this._form = { ...this._form, pending: true, error: null, draft };
     this._render();
+    const payload = {
+      selections: selectionsFrom(draftPairs(draft)),
+      vocabulary: vocabularyPayload(groups),
+      functionNames: namesPayload(names),
+    };
     try {
-      await saveRoom(this._hass, {
-        exists: Boolean(place.room),
-        areaId: place.area_id,
-        selections: selectionsFrom(draftPairs(draft)),
-      });
+      if (place.kind === "merged") {
+        await saveMergedPlace(this._hass, {
+          mergedId: place.area_id,
+          name: String(this._form.name ?? place.name).trim(),
+          ...payload,
+        });
+      } else {
+        await saveRoom(this._hass, { exists: Boolean(place.room), areaId: place.area_id, ...payload });
+      }
       if (this._data.key !== key) {
         return; // Saved; the user has moved on.
       }
@@ -386,6 +480,82 @@ class HtbwPanel extends HTMLElement {
     } catch (error) {
       if (this._data.key === key && this._form) {
         this._form = { ...this._form, pending: false, error: describeWriteError(error) };
+        this._render();
+      }
+    }
+  }
+
+  async _submitMerge(form) {
+    const merge = this._merge;
+    if (!merge || merge.mode !== "merge" || merge.pending) {
+      return;
+    }
+    const name = form.querySelector("input[data-merge-name]")?.value ?? merge.name;
+    const problem = mergeProblem(merge.selected, name);
+    if (problem) {
+      this._merge = { ...merge, name, error: problem };
+      this._render();
+      return;
+    }
+    const key = this._data.key;
+    this._merge = { ...merge, name, pending: true, error: null };
+    this._render();
+    try {
+      await createMergedPlace(this._hass, { areaIds: merge.selected, name: name.trim() });
+      if (this._data.key !== key) {
+        return;
+      }
+      this._merge = null;
+      this._notice = { kind: "merged", name: name.trim() };
+      await this._loadData();
+    } catch (error) {
+      if (this._data.key === key && this._merge) {
+        this._merge = { ...this._merge, pending: false, error: describeWriteError(error) };
+        this._render();
+      }
+    }
+  }
+
+  async _loadUnmergePlan(mergedId) {
+    const key = this._data.key;
+    this._merge = { ...this._merge, selected: mergedId, plan: transition(INITIAL, { type: "load" }), destinations: {}, error: null };
+    this._render();
+    let plan;
+    try {
+      plan = transition(this._merge.plan, { type: "loaded", data: await getUnmergePlan(this._hass, mergedId) });
+    } catch (error) {
+      plan = transition(this._merge.plan, { type: "failed", error });
+    }
+    if (this._data.key === key && this._merge && this._merge.selected === mergedId) {
+      this._merge = { ...this._merge, plan };
+      this._render();
+    }
+  }
+
+  async _submitUnmerge() {
+    const merge = this._merge;
+    if (!merge || merge.mode !== "unmerge" || merge.pending || !merge.plan || merge.plan.status !== "ready") {
+      return;
+    }
+    if (!unmergeReady(merge.plan.data, merge.destinations)) {
+      this._merge = { ...merge, error: "missing" };
+      this._render();
+      return;
+    }
+    const key = this._data.key;
+    this._merge = { ...merge, pending: true, error: null };
+    this._render();
+    try {
+      await unmergePlace(this._hass, { mergedId: merge.selected, destinations: merge.destinations });
+      if (this._data.key !== key) {
+        return;
+      }
+      this._merge = null;
+      this._notice = { kind: "unmerged", name: merge.plan.data.name };
+      await this._loadData();
+    } catch (error) {
+      if (this._data.key === key && this._merge) {
+        this._merge = { ...this._merge, pending: false, error: describeWriteError(error) };
         this._render();
       }
     }
@@ -401,6 +571,10 @@ class HtbwPanel extends HTMLElement {
       this._submitAddPlace(form);
     } else if (form.dataset.form === "room") {
       this._submitRoom(form);
+    } else if (form.dataset.form === "merge") {
+      this._submitMerge(form);
+    } else if (form.dataset.form === "unmerge") {
+      this._submitUnmerge();
     }
   }
 
@@ -413,6 +587,7 @@ class HtbwPanel extends HTMLElement {
       data: this._data.state,
       form: this._form,
       addPlace: this._addPlace,
+      merge: this._merge,
       notice: this._notice,
     };
     this.shadowRoot.innerHTML =
@@ -493,11 +668,45 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "cancel-add-place") {
         this._addPlace = NO_ADD_PLACE;
         this._render();
+      } else if (action.dataset.action === "open-merge" || action.dataset.action === "open-unmerge") {
+        this._notice = null;
+        this._merge =
+          action.dataset.action === "open-merge"
+            ? { mode: "merge", selected: [], name: "", pending: false, error: null }
+            : { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
+        this._render();
+        this._focus(".merge-form h2");
+      } else if (action.dataset.action === "cancel-merge") {
+        this._merge = null;
+        this._render();
+        this._focus(`[data-action="open-merge"]`);
       } else if (action.dataset.action === "open-room-form") {
         const place = this._data.state.data;
         this._notice = null;
-        this._form = { areaId: place.area_id, pending: false, error: null, draft: null };
+        this._form = {
+          areaId: place.area_id,
+          pending: false,
+          error: null,
+          draft: null,
+          names: startNames(place),
+          groups: startGroups(place),
+          showAll: {},
+        };
         this._render();
+      } else if (action.dataset.action === "add-group") {
+        this._editForm((form) => ({ groups: addGroup(form.groups) }));
+        this._focus(`input[data-group-name="${this._form.groups.length - 1}"]`);
+      } else if (action.dataset.action === "remove-group") {
+        // Show all state is per selector; group positions shift, so it starts afresh.
+        this._editForm((form) => ({
+          groups: removeGroup(form.groups, action.dataset.group),
+          showAll: Object.fromEntries(Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:"))),
+        }));
+        this._focus(`[data-action="add-group"]`);
+      } else if (action.dataset.action === "remove-group-target") {
+        const { group, index } = action.dataset;
+        this._editForm((form) => ({ groups: removeGroupTarget(form.groups, group, index) }));
+        this._focus(`select[data-group-target="${group}"][data-index="new"]`);
       } else if (action.dataset.action === "remove-pick") {
         this._editDraft((draft) => removePick(draft, action.dataset.field, action.dataset.index));
         this._focus(`select[data-field="${action.dataset.field}"][data-index="new"]`);
@@ -518,24 +727,91 @@ class HtbwPanel extends HTMLElement {
     navigate(link.getAttribute("href"));
   }
 
-  // Room Interaction selectors and Show all keep their state in the form draft, so a
-  // re-render (or a reload of the Place) never loses an unsaved choice.
   _onChange(event) {
     const target = event.target;
-    if (!(target instanceof Element) || !this._form || this._form.pending) {
+    if (!(target instanceof Element)) {
       return;
     }
+    if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
+      return;
+    }
+    if (!this._form || this._form.pending) {
+      return;
+    }
+    this._onFormChange(target);
+  }
+
+  _onMergeChange(target) {
+    const data = this._data.state.data;
+    if (target.matches("input[data-merge-area]") && this._merge.mode === "merge") {
+      const id = target.dataset.mergeArea;
+      const selected = toggleSelection(this._merge.selected, id);
+      // Only Areas still eligible stay selected (the first selection sets the Floor).
+      const eligible = mergeEligible(data, selected.slice(0, 1));
+      this._merge = { ...this._merge, selected: selected.filter((a) => eligible.has(a)), error: null };
+      this._render();
+      this._focus(`input[data-merge-area="${id}"]`);
+      return true;
+    }
+    if (target.matches("input[data-merge-name]")) {
+      this._merge = { ...this._merge, name: target.value };
+      return true;
+    }
+    if (target.matches("input[data-unmerge]") && this._merge.mode === "unmerge") {
+      const id = target.dataset.unmerge;
+      if (target.checked) {
+        this._loadUnmergePlan(id);
+      } else {
+        this._merge = { ...this._merge, selected: null, plan: null, destinations: {} };
+        this._render();
+      }
+      this._focus(`input[data-unmerge="${id}"]`);
+      return true;
+    }
+    if (target.matches("select[data-destination]")) {
+      const destinations = { ...this._merge.destinations, [target.dataset.destination]: target.value };
+      this._merge = { ...this._merge, destinations, error: null };
+      this._render();
+      this._focus(`select[data-destination="${CSS.escape(target.dataset.destination)}"]`);
+      return true;
+    }
+    return false;
+  }
+
+  // Selectors and Show all keep their state in the form, so a re-render (or a reload of
+  // the Place) never loses an unsaved choice. After a pick from an Add another selector,
+  // the next one starts with its own Show all off (Owner decision, #226).
+  _onFormChange(target) {
     if (target.matches("select[data-field]")) {
       const { field, index } = target.dataset;
       const value = target.value;
       this._editDraft((draft) => setPick(draft, field, index, value));
+      if (index === "new" && value) {
+        this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [`field:${field}`]: false } }));
+      }
       this._focus(`select[data-field="${field}"][data-index="${index === "new" && value ? "new" : index}"]`);
     } else if (target.matches("input[data-show-all]")) {
-      const fn = target.dataset.showAll;
-      const showAll = { ...(this._form.showAll ?? {}), [fn]: target.checked };
-      this._form = { ...this._form, showAll };
-      this._render();
-      this._focus(`input[data-show-all="${fn}"]`);
+      const key = target.dataset.showAll;
+      this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [key]: target.checked } }));
+      this._focus(`input[data-show-all="${key}"]`);
+    } else if (target.matches("input[data-name]")) {
+      this._form = { ...this._form, names: { ...(this._form.names ?? {}), [target.dataset.name]: target.value } };
+    } else if (target.matches("input[data-merged-name]")) {
+      this._form = { ...this._form, name: target.value };
+    } else if (target.matches("input[data-group-name]")) {
+      this._editForm((form) => ({ groups: setGroupName(form.groups, target.dataset.groupName, target.value) }));
+    } else if (target.matches("select[data-group-capability]")) {
+      const index = target.dataset.groupCapability;
+      this._editForm((form) => ({ groups: setGroupCapability(form.groups, index, target.value) }));
+      this._focus(`select[data-group-capability="${index}"]`);
+    } else if (target.matches("select[data-group-target]")) {
+      const { groupTarget: group, index: row } = target.dataset;
+      const value = target.value;
+      this._editForm((form) => ({
+        groups: setGroupTarget(form.groups, group, row, value),
+        showAll: row === "new" && value ? { ...(form.showAll ?? {}), [`group:${group}`]: false } : form.showAll,
+      }));
+      this._focus(`select[data-group-target="${group}"][data-index="${row === "new" && value ? "new" : row}"]`);
     }
   }
 
@@ -546,6 +822,20 @@ class HtbwPanel extends HTMLElement {
     }
     const draft = change(this._form.draft ?? startDraft(place));
     this._form = { ...this._form, draft, error: null };
+    this._render();
+  }
+
+  _editForm(change) {
+    const place = this._data.state.data;
+    if (!this._form || !place) {
+      return;
+    }
+    const current = {
+      ...this._form,
+      names: this._form.names ?? startNames(place),
+      groups: this._form.groups ?? startGroups(place),
+    };
+    this._form = { ...current, ...change(current), error: null };
     this._render();
   }
 

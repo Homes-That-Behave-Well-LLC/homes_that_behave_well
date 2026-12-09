@@ -126,7 +126,7 @@ async def test_empty_areas_list(hass: HomeAssistant, hass_ws_client: WebSocketGe
     assert await hass.config_entries.async_setup(entry.entry_id)
     client = await hass_ws_client(hass)
     result = (await _call(client, {"type": "htbw/places/list"}))["result"]
-    assert result == {"floors": [], "places": [], "stale_rooms": []}
+    assert result == {"floors": [], "places": [], "merged_places": [], "stale_rooms": []}
 
 
 async def test_existing_den_room_is_read_unchanged(

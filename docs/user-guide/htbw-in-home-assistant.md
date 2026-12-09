@@ -257,29 +257,56 @@ order. Clearing a field removes those assignments.
 
 You can also manage Rooms from **BehavesWell Core** in the Home Assistant sidebar. Open **Places**.
 
-- **Places** shows every Home Assistant Area as a card, whether or not it is an HTBW Room, grouped by
-  its Home Assistant Floor in the order you set in Home Assistant. Areas with no Floor are grouped under
-  **Unassigned**. A card shows the Area's own picture when it has one, and whether it is a Room. A
-  Place *is* the Area: HTBW keeps no list of Areas or Floors of its own, so renaming an Area or moving
-  it to another Floor in Home Assistant shows up here with nothing to update.
-- **Select a Place** to see its **Room interaction** under **Foundation**. An existing Room, such as one
-  added with **Add Room**, appears as it is, with nothing to migrate.
-- **Administrators** can select **Set up Room** for an Area that is not a Room yet, or **Edit** for one
-  that is. Each interaction function has one selector per assigned entity or device, and an
-  **Add another** selector for the next. Each list offers only items with the right capability, such as
-  Assist satellites for voice input or media players for spoken response output, from that Area. Turn
-  on **Show all** to choose from every Area. Show all still lists only items with the right
-  capability. Home Assistant reports no capability for interface hardware, so every device is offered
-  for **Interface**. Existing assignments are always kept, including ones from another Area. Saving an
-  unchanged form changes nothing.
+- **Places** shows every Home Assistant Area as a card, grouped by its Home Assistant Floor in the order
+  you set in Home Assistant. Areas with no Floor are grouped under **Unassigned**. A card shows the
+  Area's own picture when it has one. If the Place has not been set up yet, the card says **No
+  BehavesWell Setup Yet**. Otherwise it shows **Vocabulary** and **Devices/Entities**: how many names you
+  have saved, and how many different devices and entities you have assigned. These are counts of what you
+  set up, not of everything Home Assistant has in the Area. A Place *is* the Area: HTBW keeps no list of
+  Areas or Floors of its own, so renaming an Area or moving it to another Floor in Home Assistant shows
+  up here with nothing to update.
+- **Select a Place** to see its **Room interaction** and **Devices & Capabilities** under
+  **Foundation**. An existing Room, such as one added with **Add Room**, appears as it is, with nothing
+  to migrate.
+- **Administrators** can select **Set up Room** or **Edit**. For each interaction function you can
+  type **What do you call it?** (for example, "Speakers"). Each function has one selector per assigned
+  entity or device, and an **Add another** selector for the next. Each list offers only items with the
+  right capability, such as Assist satellites for voice input or media players for spoken response
+  output, from that Area. **Show all** sits beside each **Add another** selector and widens only that
+  selector to every Area. It still lists only items with the right capability, and it never changes what
+  is already assigned. Home Assistant reports no capability for interface hardware, so every device is
+  offered for **Interface**. Existing assignments are always kept, including ones from another Area.
+  Saving an unchanged form changes nothing.
+- **Devices & Capabilities**: select **Add vocabulary**, type what your household calls something (for
+  example, "Lamps" or "HVAC"), choose a capability, then choose the devices and entities. The
+  capabilities are Lighting, Shades and covers, Climate (HVAC), Media, Temperature, Humidity, Weather,
+  and Calendar. Only items that Home Assistant reports with that capability are offered, never items
+  matched by name. If nothing has the capability, the list says no compatible source is configured. An
+  entry needs a name, a capability, and at least one item. An item from another Area, such as a hallway
+  thermostat serving the Den, stays in its own Area in Home Assistant. If an item later disappears from
+  Home Assistant, it stays assigned and is marked **missing**. News sources and General Reasoning
+  providers cannot be chosen yet.
+- **Merge Places** (administrators) combines Areas on the same Floor into one **Merged Place**, such as
+  a kitchen and dining room you treat as one room. Select **Merge Places**, then tick the Places. The
+  first one you tick sets the Floor. Places on other Floors, Places without a Floor, and Places already
+  merged cannot be ticked. Name the Merged Place and select **Create Merged Place**. Its card replaces
+  the separate cards. Home Assistant's Areas are not changed. Set the Merged Place up like any Place:
+  anything in one of its Areas is saved with that Area.
+- **Unmerge Place** appears once a Merged Place exists. Tick the Merged Place to see its Places and what
+  happens to its configuration. Everything saved with each Place stays with it. A name you gave a
+  function is copied to each Place that has no name of its own. You choose where each remaining item
+  goes: one Place, or every Place. Nothing changes until you confirm, and nothing changes if the unmerge
+  cannot be completed.
 - **Add Place** (administrators) creates a new Home Assistant Area by Home Assistant's own Area
   creation, then continues straight into Room setup. A duplicate name is refused by Home Assistant,
   and nothing is created.
-- **Other household members** can view each Place and how many assignments each function has, but not
-  the entities and devices themselves, and they cannot make changes.
+- **Other household members** can view each Place and its counts, but not the names, entities, or
+  devices themselves, and they cannot make changes.
 
 **Add Room** and **Reconfigure** on the integration page change the same Room data, so you can use
-either. HTBW never deletes an Area or a Room. If an Area is deleted in Home Assistant, its Room is
+either; Reconfigure keeps the names and vocabulary it does not show. HTBW never deletes an Area or a
+Room. A Merged Place also appears on the integration page: remove it with **Unmerge Place**, not by
+deleting it there, because deleting it there skips the step that moves its own items to its Places. If an Area is deleted in Home Assistant, its Room is
 kept, and Places lists it under **Rooms whose Area was removed**.
 
 ## What HTBW provides

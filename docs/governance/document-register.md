@@ -1267,6 +1267,20 @@ implemented; they await the Owner decisions recorded in Issue #226. Documentatio
 banner and register review. No new document, no classification or count change, and no ADR or decision
 change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 2 remediation, Merged Places and vocabulary; Owner
+decisions)**: `decision-ledger.md` (Canonical governance) records **DL-162** (Places, Merged Places, and
+same-Floor merging) and **DL-163** (household vocabulary commissioning). Both are Owner decisions of
+2026-12-08 on Issue #226. Each has an annotation above Part 1, a Notes section, and, for DL-162, a
+Part 3 row that narrows DL-125 §8 without rewriting it.
+`../models/room-configuration.md` (Canonical model) gains a DL-162 amendment note under its DL-125 Floor
+section and a new subsection, *Places, Merged Places, and household vocabulary*.
+`../models/contextual-vocabulary.md` (Canonical model) gains a DL-163 note under *Groups stay in HTBW*.
+`../patterns/ui-patterns.md` (Active — subordinate) gains a DL-162 implementation note under §23.
+`../user-guide/htbw-in-home-assistant.md` (Operational) describes commissioning counts, household names,
+selector-scoped Show all, Devices & Capabilities, Merge Places, and Unmerge Place. Documentation was
+checked by manual banner and register review. No new document; no classification or count change; no
+ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

@@ -16,11 +16,39 @@ export function createArea(hass, name) {
 }
 
 // Writes the existing Room subentry: create for an Area that is not a Room yet,
-// update for an existing Room. Administrator only, enforced by the backend.
-export function saveRoom(hass, { exists, areaId, selections }) {
+// update for an existing Room. Household vocabulary (DL-163) is sent only when given.
+// Administrator only, enforced by the backend.
+export function saveRoom(hass, { exists, areaId, selections, vocabulary, functionNames }) {
   return hass.callWS({
     type: exists ? "htbw/rooms/update" : "htbw/rooms/create",
     area_id: areaId,
     selections,
+    ...(vocabulary ? { vocabulary } : {}),
+    ...(functionNames ? { function_names: functionNames } : {}),
   });
+}
+
+// A Merged Place's configuration; the backend stores Area-bound items with their Area.
+export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, functionNames }) {
+  return hass.callWS({
+    type: "htbw/merged_places/update",
+    merged_id: mergedId,
+    name,
+    selections,
+    vocabulary,
+    function_names: functionNames,
+  });
+}
+
+// Merge Places and Unmerge Place (DL-162). The backend enforces every merge rule.
+export function createMergedPlace(hass, { areaIds, name }) {
+  return hass.callWS({ type: "htbw/merged_places/create", area_ids: areaIds, name });
+}
+
+export function getUnmergePlan(hass, mergedId) {
+  return hass.callWS({ type: "htbw/merged_places/unmerge_plan", merged_id: mergedId });
+}
+
+export function unmergePlace(hass, { mergedId, destinations }) {
+  return hass.callWS({ type: "htbw/merged_places/unmerge", merged_id: mergedId, destinations });
 }

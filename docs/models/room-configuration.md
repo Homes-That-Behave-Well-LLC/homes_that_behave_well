@@ -186,6 +186,61 @@ constituent Room's own Primary-Authority Fact (**DL-62**), never a persisted Flo
 "Floor health" composite. A Merged Room may span constituent Rooms on different native Floors; Floor
 membership neither constrains nor is constrained by Merged Room membership.
 
+> *Narrowed 2026-12-08 by **DL-162** (Owner decision; #226):* the sentence above is historical. **Every
+> constituent Area of a Merged Place belongs to the same native Floor**; cross-Floor merges are
+> prohibited and enforced by the backend. The Floor is still read live from the members, never stored.
+> If a member later moves Floor in Home Assistant, the Merged Place is reported as needing attention and
+> is never dissolved automatically.
+
+### Places, Merged Places, and household vocabulary (DL-162, DL-163)
+
+**Every native Area is a Place.** A Place needs no Room configuration to appear. Room configuration is
+created only when the household commissions and saves it, never because an Area appears or joins a
+merge. Until then, the Place's status is *No BehavesWell Setup Yet*.
+
+**A Merged Place is the Merged Room overlay presented as a Place.** It has a stable BehavesWell identity, a
+household name, and references to its member Areas. It is stored as one Merged Room config subentry and
+is never a Home Assistant Area. It is commissioned like any other Place, but each member Area keeps its own
+Room configuration:
+
+- An item already stored stays where it is.
+- A newly added resource whose native Area is a member is stored in that member's Room.
+- Anything else is held by the Merged Place: a resource in another Area or in no Area, and the household's
+  names for its interaction functions.
+
+Unmerging leaves Area-bound configuration where it already is. Merged Place names are copied to each
+member that has none of its own; a member's own name is never overwritten. The household chooses a
+destination for every other item held by the Merged Place: one member, or every member. The whole
+operation is validated first and applied as one unit, and a failure changes nothing.
+
+**A vocabulary group** consists of:
+
+- *What do you call it?*: a household name, unique within the Place;
+- one capability;
+- at least one explicitly assigned native entity.
+
+It is stored in the Place's Room (or Merged Place) configuration under `vocabulary`, beside the
+assignments, as `{name, capability, entity_ids}`. Household names for Room Interaction functions are
+stored under `function_names`. Every other write path keeps both keys, including the integration page's
+Reconfigure Room.
+
+Capability eligibility is read from Home Assistant only, as this implementation mapping shows:
+
+| Capability | Native eligibility |
+|---|---|
+| Lighting | `light` entities |
+| Shades and covers | `cover` entities |
+| Climate (HVAC) | `climate` entities |
+| Media | `media_player` entities |
+| Temperature | `sensor` entities with device class `temperature` |
+| Humidity | `sensor` entities with device class `humidity` |
+| Weather | `weather` entities |
+| Calendar | `calendar` entities |
+
+News sources and General Reasoning providers have no entry. News needs a governed source definition first,
+and General Reasoning remains governed by **DL-93**. A vocabulary group is not a Primary Authority
+designation (**DL-62**).
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

@@ -23,9 +23,25 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 
+from .commissioning import (
+    Holder,
+    MergedPlace,
+    commissioning_counts,
+    load_holder,
+    merged_by_area,
+    merged_floor,
+    merged_places,
+    merged_subentry,
+    parse_merged,
+    place_holders,
+    union_current,
+    union_function_names,
+    union_groups,
+)
 from .const import (
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
+    MERGED_ID_PREFIX,
     InteractionFunction,
     ParticipationState,
     ReferenceType,
@@ -41,9 +57,15 @@ from .room_config import (
     CONF_VOICE_INPUT,
     CONF_VOICE_INPUT_DEVICES,
     FIELD_REFERENCES,
-    current_by_field,
 )
 from .storage import load_assignments, room_subentries
+from .vocabulary import (
+    CAPABILITIES,
+    VocabularyGroup,
+    entity_available,
+    entity_capable,
+    entity_exists,
+)
 
 HOUSEHOLD_ENTRY_VERSION = 2
 
@@ -123,19 +145,79 @@ def _place(hass: HomeAssistant, area: ar.AreaEntry) -> dict[str, Any]:
     }
 
 
+def _area_holders(entry: HTBWConfigEntry, area_id: str) -> list[Holder] | None:
+    """The Area's Room as a holder list; None when its stored data cannot be read."""
+    try:
+        return [load_holder(area_id, room_for_area(entry, area_id))]
+    except KeyError, TypeError, ValueError:
+        return None
+
+
+def _merged_summary(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    subentry: ConfigSubentry,
+    merged: MergedPlace | None,
+) -> dict[str, Any]:
+    """A Merged Place as the Places list shows it (household users)."""
+    if merged is None:
+        return {
+            "merged_id": subentry.unique_id,
+            "name": subentry.title,
+            "readable": False,
+            "floor_id": None,
+            "floor": None,
+            "members": [],
+            "attention": [],
+            "commissioning": None,
+        }
+    areas = ar.async_get(hass)
+    floor_id, attention = merged_floor(hass, merged.area_ids)
+    floor = _floor(hass, floor_id)
+    members = [
+        {"area_id": area_id, "name": area.name if area else None, "exists": area is not None}
+        for area_id in merged.area_ids
+        for area in (areas.async_get_area(area_id),)
+    ]
+    try:
+        holders, overlay = place_holders(hass, entry, merged)
+        counts: dict[str, int] | None = commissioning_counts(hass, [*holders, overlay])
+    except KeyError, TypeError, ValueError:
+        counts = None
+    return {
+        "merged_id": merged.merged_id,
+        "name": merged.name,
+        "readable": counts is not None,
+        "floor_id": floor.floor_id if floor else None,
+        "floor": floor.name if floor else None,
+        "members": members,
+        "attention": attention,
+        "commissioning": counts,
+    }
+
+
 def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
-    """Every native Area, with or without a Room, plus Rooms whose Area was removed.
+    """Every native Area, every Merged Place, plus Rooms whose Area was removed.
 
     Floors and Areas keep the household's own order from Home Assistant's registries
-    (the order Home Assistant's Areas page shows and its reorder commands set).
+    (the order Home Assistant's Areas page shows and its reorder commands set). A member
+    Area carries its ``merged_id``; the panel shows its Merged Place card instead.
     """
     areas = list(ar.async_get(hass).async_list_areas())
     area_ids = {area.id for area in areas}
+    membership = merged_by_area(entry)
     places = []
     for area in areas:
         subentry = room_for_area(entry, area.id)
+        holders = _area_holders(entry, area.id) if subentry else None
+        merged = membership.get(area.id)
         places.append(
-            {**_place(hass, area), "room": _room_summary(hass, subentry) if subentry else None}
+            {
+                **_place(hass, area),
+                "room": _room_summary(hass, subentry) if subentry else None,
+                "commissioning": commissioning_counts(hass, holders) if holders else None,
+                "merged_id": merged.merged_id if merged else None,
+            }
         )
     floors = [
         {"floor_id": floor.floor_id, "name": floor.name, "level": floor.level}
@@ -146,7 +228,10 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
         for subentry in room_subentries(entry)
         if subentry.unique_id not in area_ids
     ]
-    return {"floors": floors, "places": places, "stale_rooms": stale}
+    merged_list = [
+        _merged_summary(hass, entry, subentry, merged) for subentry, merged in merged_places(entry)
+    ]
+    return {"floors": floors, "places": places, "merged_places": merged_list, "stale_rooms": stale}
 
 
 def _entity_label(hass: HomeAssistant, entity_id: str) -> str:
@@ -166,7 +251,7 @@ def _device_label(hass: HomeAssistant, device_id: str) -> str:
     return device.name_by_user or device.name or device_id
 
 
-def _label(hass: HomeAssistant, reference_type: ReferenceType, reference_id: str) -> str:
+def reference_label(hass: HomeAssistant, reference_type: ReferenceType, reference_id: str) -> str:
     if reference_type is ReferenceType.ENTITY_ID:
         return _entity_label(hass, reference_id)
     return _device_label(hass, reference_id)
@@ -225,16 +310,16 @@ def _registry_pools(
 
 
 def _candidates(
-    hass: HomeAssistant, area_id: str, current: dict[str, list[str]]
+    hass: HomeAssistant, area_ids: set[str], current: dict[str, list[str]]
 ) -> dict[str, list[dict[str, Any]]]:
     """Choices for each Room field, filtered to the field's capability.
 
-    Every capable reference in Home Assistant is listed, each marked ``in_area``; the
-    panel shows the Area's own by default and the rest under **Show all**. Current
-    references are always included and marked ``selected``, wherever they are, so
-    saving from Places never drops one.
+    Every capable reference in Home Assistant is listed, each marked ``in_area`` (in
+    this Place's Area, or any member Area of a Merged Place); the panel shows those by
+    default and the rest under **Show all**. Current references are always included and
+    marked ``selected``, wherever they are, so saving from Places never drops one.
     """
-    entities, devices = _registry_pools(hass, {area_id})
+    entities, devices = _registry_pools(hass, area_ids)
     result: dict[str, list[dict[str, Any]]] = {}
     for field, (_, reference_type) in FIELD_REFERENCES.items():
         domains = CANDIDATE_DOMAINS[field]
@@ -256,7 +341,7 @@ def _candidates(
         options = [
             {
                 "id": reference_id,
-                "label": _label(hass, reference_type, reference_id),
+                "label": reference_label(hass, reference_type, reference_id),
                 "exists": reference_exists(hass, reference_type, reference_id),
                 "selected": reference_id in selected,
                 "in_area": pool.get(reference_id, False),
@@ -268,48 +353,181 @@ def _candidates(
     return result
 
 
-def _room_detail(
-    hass: HomeAssistant, subentry: ConfigSubentry, *, is_admin: bool
-) -> dict[str, Any]:
-    detail = _room_summary(hass, subentry)
-    if not detail["readable"] or not is_admin:
-        return detail
-    assignments = load_assignments(subentry)
-    detail["references"] = [
+def _capability_candidates(
+    hass: HomeAssistant, area_ids: set[str]
+) -> dict[str, list[dict[str, Any]]]:
+    """Every enabled, visible entity Home Assistant reports for each capability (DL-163).
+
+    Marked ``in_area`` for this Place's Area(s); **Show all** reveals the rest. An empty
+    list means no installed and configured integration provides the capability.
+    """
+    entities, _ = _registry_pools(hass, area_ids)
+    result: dict[str, list[dict[str, Any]]] = {}
+    for capability in CAPABILITIES:
+        options = [
+            {
+                "id": entity_id,
+                "label": _entity_label(hass, entity_id),
+                "in_area": in_area,
+                "exists": True,
+                "available": entity_available(hass, entity_id),
+            }
+            for entity_id, in_area in entities.items()
+            if entity_capable(hass, entity_id, capability)
+        ]
+        options.sort(key=lambda o: (not o["in_area"], str(o["label"]).casefold()))
+        result[capability] = options
+    return result
+
+
+def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list[dict[str, Any]]:
+    return [
         {
-            "function": a.function.value,
-            "reference_type": a.reference_type.value,
-            "reference_id": a.reference_id,
-            "label": _label(hass, a.reference_type, a.reference_id),
-            "exists": reference_exists(hass, a.reference_type, a.reference_id),
+            "name": group.name,
+            "capability": group.capability,
+            "targets": [
+                {
+                    "id": entity_id,
+                    "label": _entity_label(hass, entity_id),
+                    "exists": entity_exists(hass, entity_id),
+                    "available": entity_available(hass, entity_id),
+                }
+                for entity_id in group.entity_ids
+            ],
         }
-        for a in _participating(assignments)
+        for group in groups
     ]
-    return detail
+
+
+def _references(hass: HomeAssistant, holders: list[Holder]) -> list[dict[str, Any]]:
+    seen: set[tuple[str, str, str]] = set()
+    references = []
+    for holder in holders:
+        for a in _participating(holder.assignments):
+            key = (a.function.value, a.reference_type.value, a.reference_id)
+            if key in seen:
+                continue
+            seen.add(key)
+            references.append(
+                {
+                    "function": a.function.value,
+                    "reference_type": a.reference_type.value,
+                    "reference_id": a.reference_id,
+                    "label": reference_label(hass, a.reference_type, a.reference_id),
+                    "exists": reference_exists(hass, a.reference_type, a.reference_id),
+                }
+            )
+    return references
+
+
+def _configuration(
+    hass: HomeAssistant, holders: list[Holder], area_ids: set[str], *, is_admin: bool
+) -> dict[str, Any]:
+    """A Place's commissioned configuration: counts for everyone, detail for admins."""
+    assignments = [a for holder in holders for a in holder.assignments]
+    result: dict[str, Any] = {
+        "functions": _function_summary(hass, _unique_assignments(assignments)),
+        "commissioning": commissioning_counts(hass, holders),
+    }
+    if is_admin:
+        current = union_current(holders)
+        result.update(
+            references=_references(hass, holders),
+            current=current,
+            candidates=_candidates(hass, area_ids, current),
+            function_names=union_function_names(holders),
+            vocabulary=_vocabulary_detail(hass, union_groups(holders)),
+            capabilities=_capability_candidates(hass, area_ids),
+            capability_ids=list(CAPABILITIES),
+        )
+    return result
+
+
+def _unique_assignments(
+    assignments: list[RoomInteractionFunctionAssignment],
+) -> list[RoomInteractionFunctionAssignment]:
+    seen: set[tuple[str, str, str, str]] = set()
+    unique = []
+    for a in assignments:
+        key = (a.function.value, a.reference_type.value, a.reference_id, a.participation_state)
+        if key not in seen:
+            seen.add(key)
+            unique.append(a)
+    return unique
 
 
 def get_place(
-    hass: HomeAssistant, entry: HTBWConfigEntry, area_id: str, *, is_admin: bool
+    hass: HomeAssistant, entry: HTBWConfigEntry, place_id: str, *, is_admin: bool
 ) -> dict[str, Any] | None:
-    """One Place, or a stale Room whose Area was removed; None when neither exists."""
-    area = ar.async_get(hass).async_get_area(area_id)
-    subentry = room_for_area(entry, area_id)
+    """One Place, a Merged Place, or a stale Room whose Area was removed; else None."""
+    if place_id.startswith(MERGED_ID_PREFIX):
+        return _merged_place(hass, entry, place_id, is_admin=is_admin)
+    area = ar.async_get(hass).async_get_area(place_id)
+    subentry = room_for_area(entry, place_id)
     if area is None and subentry is None:
         return None
+    merged = merged_by_area(entry).get(place_id)
     result: dict[str, Any] = {
-        "area_id": area_id,
+        "kind": "area",
+        "area_id": place_id,
         "area": _place(hass, area) if area else None,
         "stale": area is None,
-        "name": area.name if area else subentry.title if subentry else area_id,
-        "room": _room_detail(hass, subentry, is_admin=is_admin) if subentry else None,
+        "name": area.name if area else subentry.title if subentry else place_id,
+        "merged": {"merged_id": merged.merged_id, "name": merged.name} if merged else None,
+        "room": None,
     }
+    holders = _area_holders(entry, place_id)
+    if subentry is not None:
+        result["room"] = {"configured": True, "readable": holders is not None}
+    if holders is None:
+        return result
+    configuration = _configuration(
+        hass, holders, {place_id}, is_admin=is_admin and area is not None
+    )
+    if result["room"] is not None:
+        result["room"]["functions"] = configuration.pop("functions")
+        if "references" in configuration:
+            result["room"]["references"] = configuration.pop("references")
+        result["commissioning"] = configuration.pop("commissioning")
+    else:
+        configuration.pop("functions")
+        configuration.pop("references", None)
+        configuration.pop("commissioning")
     if is_admin and area is not None:
-        assignments: list[RoomInteractionFunctionAssignment] = []
-        if subentry is not None and result["room"]["readable"]:
-            assignments = load_assignments(subentry)
-        current = current_by_field(assignments)
         # The form starts from the stored references in their stored order; every
         # field is present, empty where nothing is assigned.
-        result["current"] = current
-        result["candidates"] = _candidates(hass, area_id, current)
+        result.update(configuration)
+    return result
+
+
+def _merged_place(
+    hass: HomeAssistant, entry: HTBWConfigEntry, merged_id: str, *, is_admin: bool
+) -> dict[str, Any] | None:
+    subentry = merged_subentry(entry, merged_id)
+    if subentry is None:
+        return None
+    summary = _merged_summary(
+        hass, entry, subentry, next((m for s, m in merged_places(entry) if s is subentry), None)
+    )
+    result: dict[str, Any] = {
+        "kind": "merged",
+        "area_id": merged_id,
+        "area": None,
+        "stale": False,
+        "name": subentry.title,
+        "merged": summary,
+        "room": {"configured": True, "readable": summary["readable"]},
+    }
+    if not summary["readable"]:
+        return result
+    merged = parse_merged(subentry)
+    members, overlay = place_holders(hass, entry, merged)
+    area_ids = {m["area_id"] for m in summary["members"] if m["exists"]}
+    configuration = _configuration(hass, [*members, overlay], area_ids, is_admin=is_admin)
+    result["room"]["functions"] = configuration.pop("functions")
+    if "references" in configuration:
+        result["room"]["references"] = configuration.pop("references")
+    result["commissioning"] = configuration.pop("commissioning")
+    if is_admin:
+        result.update(configuration)
     return result

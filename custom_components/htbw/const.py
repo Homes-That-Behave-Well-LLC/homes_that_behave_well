@@ -23,6 +23,15 @@ CONF_ASSIGNMENTS = "assignments"
 HOUSEHOLD_UNIQUE_ID = "htbw_household"
 HOUSEHOLD_TITLE = "HTBW"
 SUBENTRY_TYPE_ROOM = "room"
+# A Merged Place: the DL-159 Merged Room overlay over native Areas, as a config subentry
+# (DL-148/DL-151 placement; DL-162). Its unique_id is MERGED_ID_PREFIX + a generated
+# hex identifier; "~" never appears in a Home Assistant area_id, so the two cannot meet.
+SUBENTRY_TYPE_MERGED_ROOM = "merged_room"
+MERGED_ID_PREFIX = "merged~"
+CONF_AREA_IDS = "area_ids"
+# Household vocabulary (DL-163), kept in Room and Merged Place subentry data.
+CONF_VOCABULARY = "vocabulary"
+CONF_FUNCTION_NAMES = "function_names"
 # Transient marker on a not-first #201 Room entry whose Room was already copied
 # into the household entry; such an entry only removes itself.
 CONF_MIGRATED_INTO = "migrated_into"

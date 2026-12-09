@@ -251,6 +251,12 @@ published object catalog, or a durable target list merely because it can be addr
 
 ### Groups stay in HTBW
 
+> *Applied 2026-12-08 by **DL-163** (Owner decision; #226).* Places commissions a group term as a
+> **vocabulary group**: a household name, one capability, and an explicit set of native entities, stored by
+> Room Configuration in the Room or Merged Place subentry. The capability comes from Home Assistant, never
+> from the word. See [room-configuration.md](room-configuration.md), *Places, Merged Places, and household
+> vocabulary*.
+
 A term resolving to a group is a Room Configuration mapping. **HTBW does not write the group term as
 an alias onto every member.** Native targets are referenced, not copied.
 

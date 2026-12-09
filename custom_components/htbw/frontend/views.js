@@ -178,7 +178,12 @@ function renderPlaces(route, appState, context) {
   const data = context.data ?? INITIAL;
   const isAdmin = Boolean(appState.data && appState.data.is_admin);
   if (route.subjectId === null) {
-    return renderPlacesList(data, { isAdmin, addPlace: context.addPlace ?? NO_ADD_PLACE });
+    return renderPlacesList(data, {
+      isAdmin,
+      addPlace: context.addPlace ?? NO_ADD_PLACE,
+      merge: context.merge ?? null,
+      notice: context.notice ?? null,
+    });
   }
   return renderSubject(route, {
     subjectName: placeName(data),
