@@ -84,14 +84,20 @@ h2 { font-size: 18px; font-weight: 500; margin: 24px 0 8px; }
 .breadcrumbs a { color: var(--primary-color); }
 nav.perspectives { margin: 8px 0 16px; border-bottom: 1px solid var(--divider-color); }
 .layer-tag { font-size: 12px; color: var(--secondary-text-color); font-weight: 400; }
-.stack { list-style: none; margin: 0; padding: 0; max-width: 480px; }
+.stack { list-style: none; margin: 0; padding: 0; max-width: 640px; }
 .stack li {
-  display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px;
   border: 1px solid var(--divider-color); border-top: none;
 }
 .stack li:first-child { border-top: 1px solid var(--divider-color); border-radius: 8px 8px 0 0; }
 .stack li.layer-zero { border-top: 2px solid var(--primary-text-color); border-radius: 0 0 8px 8px; }
-.stack .layer-name { flex: 1; }
+.stack li > .icon { flex: none; }
+.stack .layer-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.stack .layer-text p { margin: 0; }
+.stack .layer-title { font-size: 16px; font-weight: 500; line-height: 24px; }
+.stack .layer-tag { margin-left: 4px; }
+.stack .layer-question { margin-top: 2px; font-weight: 500; line-height: 1.35; }
+.stack .layer-purpose { margin-top: 4px; color: var(--secondary-text-color); line-height: 1.45; }
 .notice, .version { color: var(--secondary-text-color); }
 .retry {
   font: inherit; padding: 8px 16px; border-radius: 4px; cursor: pointer;

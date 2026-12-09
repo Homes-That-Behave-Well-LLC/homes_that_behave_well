@@ -26,6 +26,37 @@ export const STRINGS = Object.freeze({
     continuity: "Continuity",
     concierge: "Concierge",
   }),
+  // The question each layer answers: DL-153 §1 and framework.md, verbatim (title case).
+  layerQuestions: Object.freeze({
+    foundation: "What Platform Model and Native Capabilities Provide the Substrate?",
+    truth: "What Is Actually True Now?",
+    identity: "Who Do We Believe This Is?",
+    "operational-trust": "What Is Allowed?",
+    stewardship: "What Matters, and What Must Be Cared For?",
+    continuity: "What Should Be Remembered, Restored, Resumed, or Transferred?",
+    concierge: "What Should Happen Now?",
+  }),
+  // Household-facing purposes (Owner direction on #226, 2026-12-08).
+  layerPurposes: Object.freeze({
+    foundation:
+      "Provides the underlying platform, capabilities, and relationships on which the six " +
+      "Framework stages operate.",
+    truth:
+      "Interprets evidence about people, places, devices, environmental conditions, and " +
+      "current state.",
+    identity:
+      "Brings together available evidence to form a belief, with a stated confidence, about " +
+      "who is engaging with the home.",
+    "operational-trust":
+      "Protects boundaries through authorization, privacy, permissions, consent, and verification.",
+    stewardship:
+      "Represents what the household says matters, such as people, pets, cherished items, " +
+      "comfort, health, and experiences, and helps care for it.",
+    continuity:
+      "Preserves preferences, experiences, and context across time, so they can be resumed or " +
+      "carried from room to room.",
+    concierge: "Orchestrates experiences, actions, recommendations, and responses.",
+  }),
   layerZero: "Layer 0",
   stagePrefix: "Stage",
   selectedSubject: Object.freeze({

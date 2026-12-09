@@ -96,8 +96,64 @@ test("Home explains the Framework stack with Foundation as Layer 0", () => {
   assert.match(home, /id="main-heading" tabindex="-1">Home</);
   assert.ok(home.indexOf("Concierge") < home.indexOf("Truth"));
   assert.ok(home.indexOf("Truth") < home.indexOf("Foundation</span>"));
-  assert.match(home, /Foundation<\/span><span class="layer-tag">Layer 0/);
+  assert.match(home, /Foundation<\/span> <span class="layer-tag">Layer 0/);
   assert.match(home, /Version 0\.3\.0/);
+});
+
+// Each Home row: canon icon, name and number, guiding question, purpose (#226).
+const FRAMEWORK_ROWS = [
+  ["concierge", "Concierge", "Stage 6", "What Should Happen Now?",
+    "Orchestrates experiences, actions, recommendations, and responses."],
+  ["continuity", "Continuity", "Stage 5",
+    "What Should Be Remembered, Restored, Resumed, or Transferred?",
+    "Preserves preferences, experiences, and context across time, so they can be resumed or carried from room to room."],
+  ["stewardship", "Stewardship", "Stage 4", "What Matters, and What Must Be Cared For?",
+    "Represents what the household says matters, such as people, pets, cherished items, comfort, health, and experiences, and helps care for it."],
+  ["operational-trust", "Operational Trust", "Stage 3", "What Is Allowed?",
+    "Protects boundaries through authorization, privacy, permissions, consent, and verification."],
+  ["identity", "Identity", "Stage 2", "Who Do We Believe This Is?",
+    "Brings together available evidence to form a belief, with a stated confidence, about who is engaging with the home."],
+  ["truth", "Truth", "Stage 1", "What Is Actually True Now?",
+    "Interprets evidence about people, places, devices, environmental conditions, and current state."],
+  ["foundation", "Foundation", "Layer 0",
+    "What Platform Model and Native Capabilities Provide the Substrate?",
+    "Provides the underlying platform, capabilities, and relationships on which the six Framework stages operate."],
+];
+
+function homeRows() {
+  const home = renderMain(parseRoute(""), READY).value;
+  const stack = home.slice(home.indexOf('<ol class="stack">'), home.indexOf("</ol>"));
+  return stack.split("<li ").slice(1);
+}
+
+test("Home shows all seven Framework rows, top to bottom, with their numbers", () => {
+  const rows = homeRows();
+  assert.equal(rows.length, 7);
+  rows.forEach((row, index) => {
+    const [, name, tag] = FRAMEWORK_ROWS[index];
+    assert.match(row, new RegExp(`<span class="layer-name">${name}</span> <span class="layer-tag">${tag}</span>`));
+  });
+  assert.match(rows[6], /^class="layer-zero"/);
+  assert.ok(rows.slice(0, 6).every((row) => row.startsWith('class="stage"')));
+  assert.ok(!rows.join("").includes("Stage 7") && !rows.join("").includes("Stage 0"));
+});
+
+test("every row carries its guiding question and purpose, in reading order", () => {
+  homeRows().forEach((row, index) => {
+    const [, name, , question, purpose] = FRAMEWORK_ROWS[index];
+    const at = (text) => row.indexOf(text);
+    assert.ok(at(`class="layer-question">${question}</p>`) > 0, question);
+    assert.ok(at(`class="layer-purpose">${purpose}</p>`) > 0, purpose);
+    // Screen readers meet name, then question, then purpose, all within the row.
+    assert.ok(at(name) < at(question) && at(question) < at(purpose), name);
+  });
+});
+
+test("Home rows keep their existing canon icons", () => {
+  homeRows().forEach((row, index) => {
+    const [key] = FRAMEWORK_ROWS[index];
+    assert.ok(row.startsWith(`class="${key === "foundation" ? "layer-zero" : "stage"}">${icon(key, 24).value}`), key);
+  });
 });
 
 test("unbuilt destinations say so rather than presenting future functionality", () => {

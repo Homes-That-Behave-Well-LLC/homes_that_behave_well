@@ -95,7 +95,11 @@ function renderBreadcrumbs(crumbs) {
 export function renderHome(appState) {
   const layers = stackOrder().map(
     (layer) =>
-      html`<li class="${layer.layer === 0 ? "layer-zero" : "stage"}">${icon(layer.key, 24)}<span class="layer-name">${layerLabel(layer.key)}</span><span class="layer-tag">${layerTag(layer)}</span></li>`,
+      html`<li class="${layer.layer === 0 ? "layer-zero" : "stage"}">${icon(layer.key, 24)}<div class="layer-text">
+<p class="layer-title"><span class="layer-name">${layerLabel(layer.key)}</span> <span class="layer-tag">${layerTag(layer)}</span></p>
+<p class="layer-question">${STRINGS.layerQuestions[layer.key]}</p>
+<p class="layer-purpose">${STRINGS.layerPurposes[layer.key]}</p>
+</div></li>`,
   );
   const version = appState.status === "ready" ? appState.data.version : null;
   return html`${heading(STRINGS.destinations.home)}
