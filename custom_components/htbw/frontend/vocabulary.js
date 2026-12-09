@@ -149,6 +149,13 @@ function inScope(option) {
   return option.in_scope ?? option.in_area;
 }
 
+// Offered for a new assignment: eligible (the backend lists only those), in scope (or
+// Show all), and currently available. An unavailable resource is never offered as a new
+// choice; one already assigned stays in its own row, marked (Owner decision, #226).
+function offerable(option, showAll) {
+  return (showAll || inScope(option)) && option.available !== false;
+}
+
 // Match-any: with Labels selected, a resource any of them tags; with none, everything.
 function labelMatch(option, labels) {
   return !labels?.length || (option.labels ?? []).some((id) => labels.includes(id));
@@ -161,7 +168,7 @@ export function capabilityChoices(place, group, showAll) {
   const ids = place.capability_ids ?? Object.keys(place.capabilities ?? {});
   return ids.filter((id) => {
     const options = place.capabilities?.[id] ?? [];
-    return id === group?.capability || options.some((option) => showAll || inScope(option));
+    return id === group?.capability || options.some((option) => offerable(option, showAll));
   });
 }
 
@@ -184,7 +191,7 @@ export function groupOptions(place, groups, index, row, showAll) {
   const options = (place.capabilities?.[group.capability] ?? []).filter(
     (option) =>
       option.id === own ||
-      (!group.targets.includes(option.id) && (showAll || inScope(option)) && labelMatch(option, filters)),
+      (!group.targets.includes(option.id) && offerable(option, showAll) && labelMatch(option, filters)),
   );
   if (own && !options.some((option) => option.id === own)) {
     options.unshift(targetInfo(place, own));
@@ -204,6 +211,9 @@ export function targetText(info) {
     return `${info.label} (${STRINGS.places.missingTag})`;
   }
   const tags = [];
+  if (info.eligible === false) {
+    tags.push(STRINGS.places.attentionTag);
+  }
   if (onOffOnly(info)) {
     tags.push(STRINGS.places.onOffTag);
   }

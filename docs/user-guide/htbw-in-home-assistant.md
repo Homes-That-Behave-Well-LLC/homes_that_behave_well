@@ -284,9 +284,12 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   Shades and covers, Climate (HVAC), Media, Temperature, Humidity, Weather, News (from Home Assistant's
   Feedreader integration) and Calendar. Weather and News sources with no Area are offered in every Place.
   Only items that Home Assistant reports with that capability are offered, never items matched by name.
-  Lighting also offers on/off switches, such as a smart plug powering a lamp. You decide whether a
-  switch belongs, and it is marked **on/off only**. In a group that mixes them, a level such as 50% dims the
-  dimmable lights and turns the on/off ones on, and 0% turns everything off. **Filter by HA Labels**
+  Lighting offers Home Assistant lights only. Device settings, such as a speaker's Loudness or a voice
+  assistant's Mute, are never offered. To use a smart plug that powers a lamp, open the plug's entity
+  settings in Home Assistant and set **Show as** to **Light**. It then appears as an **on/off only**
+  light. In a group that mixes them, a level such as 50% dims the dimmable lights and turns the on/off ones
+  on, and 0% turns everything off. Unavailable items are not offered for new choices. Items already
+  assigned are kept and marked **unavailable** or **needs attention**. **Filter by HA Labels**
   (optional) narrows the list to items with any of the Labels you tick. Labels are managed in Home
   Assistant. The filter is not saved and never changes what is already assigned. An entry needs a name, a
   capability, and at least one item. An item from another Area, such as a hallway thermostat serving the

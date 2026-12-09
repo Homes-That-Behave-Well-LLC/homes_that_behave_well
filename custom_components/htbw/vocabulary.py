@@ -14,12 +14,18 @@ implies a capability. Each capability below maps one of the Room capabilities DL
 enumerates, or a DL-60 Environmental Purpose, onto the native metadata that already
 expresses it. General Reasoning providers are deliberately absent (DL-93).
 
-A capability may admit more than one domain (DL-164): Lighting admits ``light``
-entities and on/off ``switch`` entities (a smart plug powering a lamp). Admitting a
-switch is never a claim that it is a light: the household assigns it explicitly, and
-its supported operations (``entity_operations``) say only "on/off". A switch Core's
-own ``switch_as_x`` re-exposes as a light is hidden by Core and so offered once, as
-the light.
+Only an integration's **primary** entities are eligible. An entity its integration
+marks with an ``entity_category`` (``config`` or ``diagnostic``) is a setting or a
+reading about the device itself, such as a speaker's Loudness switch, a voice
+satellite's Mute or LED Ring, or a chip temperature. Home Assistant's own targeting
+excludes these entities from Area and device targets for the same reason.
+
+Supporting on/off never makes something a light (DL-164, as corrected 2026-12-08).
+Lighting admits primary ``light`` entities only. A switch that powers a lamp becomes
+eligible through Home Assistant's own classification: the entity's *Show as: Light*
+setting (Core's ``switch_as_x``) creates a light entity, which qualifies, and hides
+the switch, so the switch is offered once, as the light. No ``switch`` entity is
+Lighting merely because it turns on and off.
 
 Room Interaction functions keep their governed classification (DL-88); a household
 name for one (``function_names``) is a label beside it, never a replacement.
@@ -70,7 +76,7 @@ class Capability:
 
 # Ordered as the panel lists them.
 CAPABILITIES: dict[str, Capability] = {
-    "lighting": Capability((CapabilityRule("light"), CapabilityRule("switch"))),
+    "lighting": Capability((CapabilityRule("light"),)),
     "covers": Capability((CapabilityRule("cover"),)),
     "climate": Capability((CapabilityRule("climate"),)),
     "media": Capability((CapabilityRule("media_player"),)),
@@ -180,10 +186,23 @@ def _rule_matches(hass: HomeAssistant, entity_id: str, rule: CapabilityRule) -> 
     return True
 
 
+def entity_primary(hass: HomeAssistant, entity_id: str) -> bool:
+    """False for an entity its integration categorizes as configuration or diagnostic."""
+    entry = er.async_get(hass).async_get(entity_id)
+    return entry is None or entry.entity_category is None
+
+
 def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool:
-    """True when Home Assistant reports the entity has the capability."""
+    """True when Home Assistant reports the entity has the capability.
+
+    The one eligibility rule: discovery, the capability list, supported operations and
+    save validation all call it, so the panel never offers what a save would refuse,
+    and a save never accepts what the panel would not offer.
+    """
     definition = CAPABILITIES.get(capability)
     if definition is None or not entity_exists(hass, entity_id):
+        return False
+    if not entity_primary(hass, entity_id):
         return False
     return any(_rule_matches(hass, entity_id, rule) for rule in definition.rules)
 
@@ -202,10 +221,11 @@ def _color_modes(hass: HomeAssistant, entity_id: str) -> Any:
 def entity_operations(hass: HomeAssistant, entity_id: str, capability: str) -> list[str]:
     """The operations Home Assistant reports the resource supports for the capability.
 
-    Lighting only (DL-164): a light or switch turns on and off; a light whose supported
+    Lighting only (DL-164): an eligible light turns on and off; one whose supported
     color modes include a brightness mode (Core's ``brightness_supported``) also takes
-    a level. A resource Home Assistant no longer has, or another capability, reports
-    none, so nothing is ever claimed that Home Assistant has not reported.
+    a level. A resource Home Assistant no longer has, one no longer eligible, or another
+    capability reports none, so nothing is ever claimed that Home Assistant has not
+    reported.
     """
     if capability != "lighting" or not entity_capable(hass, entity_id, capability):
         return []

@@ -240,6 +240,7 @@ export const STRINGS = Object.freeze({
       "General Reasoning providers can't be chosen here yet; that needs a decision that is " +
       "still open.",
     unavailableTag: "unavailable",
+    attentionTag: "needs attention: no longer eligible",
     targetLabel: (group, n) => `${group} item ${n}`,
     addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:

@@ -1299,6 +1299,14 @@ selector finding. `../user-guide/htbw-in-home-assistant.md` (Operational) descri
 dynamic capability list, Labels, and on/off members. Documentation was checked by manual banner and
 register review. No new document; no classification or count change; no ADR change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 2, Lighting eligibility correction; Owner correction)**:
+`decision-ledger.md` (Canonical governance) records **DL-165**, which corrects DL-164's Lighting
+eligibility. The ledger adds an annotation above Part 1 and a Part 3 row.
+`../models/room-configuration.md` (Canonical model) updates its capability table, eligibility, and
+operations text. `../user-guide/htbw-in-home-assistant.md` (Operational) explains *Show as: Light* for
+lamp plugs and what happens to unavailable or no-longer-eligible items. Documentation was checked by manual
+banner and register review. No new document; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

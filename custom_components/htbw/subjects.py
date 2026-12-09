@@ -439,6 +439,9 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
                     "exists": entity_exists(hass, entity_id),
                     "available": entity_available(hass, entity_id),
                     "operations": entity_operations(hass, entity_id, group.capability),
+                    # Kept, never removed, when no longer eligible (for example a switch
+                    # saved before the DL-164 correction); the panel marks it.
+                    "eligible": entity_capable(hass, entity_id, group.capability),
                 }
                 for entity_id in group.entity_ids
             ],

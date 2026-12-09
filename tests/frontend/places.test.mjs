@@ -555,7 +555,10 @@ test("vocabulary editor: HA capability, what you call this, devices, and a selec
   assert.match(view, /General Reasoning providers can&#39;t be chosen here yet/);
 
   const all = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, showAll: { "group:0": true } }, notice: null }).value;
-  assert.match(all, /aria-label="Add to Lights" ><option value="">Add another…<\/option><option value="light\.hall" >Hall light \(unavailable\)<\/option><\/select><label class="show-all"><input type="checkbox" data-show-all="group:0" checked/);
+  // The only other light is unavailable: Show all widens the Area scope, but an
+  // unavailable resource is never offered as a new choice (Owner decision, #226).
+  assert.match(all, /data-index="0" aria-label="Remove lights item 1" >Remove<\/button><\/div><div class="pick-row"><p class="subject-meta">Nothing else with this capability\.<\/p>/);
+  assert.ok(!all.includes('value="light.hall"'));
 
   const weather = renderPlaceFoundation(ready(MERGED_PLACE), {
     isAdmin: true, form: { ...form, groups: [{ name: "Weather", capability: "weather", targets: [] }] }, notice: null,
@@ -599,7 +602,7 @@ test("vocabulary helpers: start from saved, edit without mutation, refuse empty 
 
   const ids = (options) => options.map((o) => o.id);
   assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 0, "new", false)), []);
-  assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 0, "new", true)), ["light.hall"]);
+  assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 0, "new", true)), [], "the unavailable hall light is not a new choice");
   assert.deepEqual(ids(groupOptions(MERGED_PLACE, groups, 1, 0, false)), ["climate.gone"]);
   assert.deepEqual(groupOptions(MERGED_PLACE, [{ name: "x", capability: "", targets: [] }], 0, "new", true), []);
 });
@@ -617,8 +620,11 @@ const DISCOVERY = {
   capabilities: {
     lighting: [
       { id: "light.den_lamp", label: "Den lamp", in_area: true, in_scope: true, exists: true, available: true, operations: ["on_off", "brightness"], labels: ["lamps"] },
-      { id: "switch.den_plug", label: "Lamp plug", in_area: true, in_scope: true, exists: true, available: true, operations: ["on_off"], labels: ["lamps"] },
-      { id: "switch.den_pump", label: "Aquarium pump", in_area: true, in_scope: true, exists: true, available: true, operations: ["on_off"], labels: [] },
+      // A lamp plug the household set to "Show as: Light" in Home Assistant (switch_as_x).
+      { id: "light.den_plug", label: "Lamp plug", in_area: true, in_scope: true, exists: true, available: true, operations: ["on_off"], labels: ["lamps"] },
+      { id: "light.den_strip", label: "Shelf strip", in_area: true, in_scope: true, exists: true, available: true, operations: ["on_off", "brightness"], labels: [] },
+      // Eligible but unavailable: never offered as a new choice.
+      { id: "light.den_desk", label: "Desk lamp", in_area: true, in_scope: true, exists: true, available: false, operations: ["on_off", "brightness"], labels: ["lamps"] },
       { id: "light.porch", label: "Porch", in_area: false, in_scope: false, exists: true, available: true, operations: ["on_off", "brightness"], labels: ["lamps"] },
     ],
     media: [{ id: "media_player.den", label: "Den TV", in_area: true, in_scope: true, exists: true, available: true, operations: [], labels: ["audio"] }],
@@ -643,34 +649,69 @@ test("Label filter: native Labels, match-any, unlabeled kept without a filter, a
   const groups = [{ name: "Lamps", capability: "lighting", targets: [], labels: [] }];
   const ids = (options) => options.map((o) => o.id);
   // No Label chosen: every in-scope resource, labeled or not (light and switch alike).
-  assert.deepEqual(ids(groupOptions(DISCOVERY, groups, 0, "new", false)), ["light.den_lamp", "switch.den_plug", "switch.den_pump"]);
+  assert.deepEqual(ids(groupOptions(DISCOVERY, groups, 0, "new", false)), ["light.den_lamp", "light.den_plug", "light.den_strip"]);
   assert.deepEqual(labelChoices(DISCOVERY, groups[0]).map((l) => l.name), ["Lamps"]);
   const filtered = toggleGroupLabel(groups, 0, "lamps", true);
   assert.deepEqual(filtered[0].labels, ["lamps"]);
   assert.equal(toggleGroupLabel(filtered, 0, "lamps", true), filtered);
-  // A labeled smart plug stays: Labels narrow discovery, the domain does not decide.
-  assert.deepEqual(ids(groupOptions(DISCOVERY, filtered, 0, "new", false)), ["light.den_lamp", "switch.den_plug"]);
-  // Show all widens scope only; the Label filter still applies.
-  assert.deepEqual(ids(groupOptions(DISCOVERY, filtered, 0, "new", true)), ["light.den_lamp", "switch.den_plug", "light.porch"]);
+  // Labels narrow what the backend found eligible; they add nothing.
+  assert.deepEqual(ids(groupOptions(DISCOVERY, filtered, 0, "new", false)), ["light.den_lamp", "light.den_plug"]);
+  // Show all widens scope only; the Label filter still applies, and the unavailable
+  // desk lamp is still not offered as a new choice.
+  assert.deepEqual(ids(groupOptions(DISCOVERY, filtered, 0, "new", true)), ["light.den_lamp", "light.den_plug", "light.porch"]);
   // Match-any across Labels.
   const either = toggleGroupLabel(toggleGroupLabel(groups, 0, "lamps", true), 0, "audio", true);
   assert.deepEqual(either[0].labels, ["lamps", "audio"]);
   // An assigned resource is never filtered out of its own row, and the filter is not saved.
-  const assigned = [{ ...filtered[0], targets: ["switch.den_pump"] }];
-  assert.deepEqual(ids(groupOptions(DISCOVERY, assigned, 0, 0, false)), ["light.den_lamp", "switch.den_plug", "switch.den_pump"]);
-  assert.deepEqual(vocabularyPayload(assigned), [{ name: "Lamps", capability: "lighting", entity_ids: ["switch.den_pump"] }]);
+  const assigned = [{ ...filtered[0], targets: ["light.den_strip"] }];
+  assert.deepEqual(ids(groupOptions(DISCOVERY, assigned, 0, 0, false)), ["light.den_lamp", "light.den_plug", "light.den_strip"]);
+  assert.deepEqual(vocabularyPayload(assigned), [{ name: "Lamps", capability: "lighting", entity_ids: ["light.den_strip"] }]);
   // A new capability clears the filter chosen for the old one.
   assert.deepEqual(setGroupCapability(filtered, 0, "media")[0].labels, []);
   assert.deepEqual(toggleGroupLabel(filtered, 0, "lamps", false)[0].labels, []);
 });
 
+test("eligibility: Add another offers only available, unassigned, eligible resources; saved ones stay", () => {
+  const ids = (options) => options.map((o) => o.id);
+  const groups = [{ name: "Lights", capability: "lighting", targets: ["light.den_desk", "switch.den_sonos_loudness"], labels: [] }];
+  const place = {
+    ...DISCOVERY,
+    vocabulary: [
+      {
+        name: "Lights",
+        capability: "lighting",
+        targets: [
+          { id: "light.den_desk", label: "Desk lamp", exists: true, available: false, operations: ["on_off", "brightness"], eligible: true },
+          // Saved before the correction: kept, never removed, and marked.
+          { id: "switch.den_sonos_loudness", label: "Den Sonos Loudness", exists: true, available: true, operations: [], eligible: false },
+        ],
+      },
+    ],
+  };
+  // Already-assigned resources never reappear in Add another; unavailable ones are never new choices.
+  assert.deepEqual(ids(groupOptions(place, groups, 0, "new", false)), ["light.den_lamp", "light.den_plug", "light.den_strip"]);
+  assert.deepEqual(ids(groupOptions(place, groups, 0, "new", true)), ["light.den_lamp", "light.den_plug", "light.den_strip", "light.porch"]);
+  // Each saved row keeps its own value, whatever the filters.
+  assert.ok(ids(groupOptions(place, groups, 0, 0, false)).includes("light.den_desk"));
+  assert.ok(ids(groupOptions(place, groups, 0, 1, false)).includes("switch.den_sonos_loudness"));
+  const form = { areaId: DEN.area_id, pending: false, error: null, draft: null, showAll: {}, groups };
+  const view = renderPlaceFoundation(ready(place), { isAdmin: true, form, notice: null }).value;
+  assert.match(view, /<option value="light\.den_desk" selected>Desk lamp \(unavailable\)<\/option>/);
+  assert.match(view, /<option value="switch\.den_sonos_loudness" selected>Den Sonos Loudness \(needs attention: no longer eligible\)<\/option>/);
+  // The payload keeps both: filters and the correction never rewrite an assignment.
+  assert.deepEqual(vocabularyPayload(groups)[0].entity_ids, ["light.den_desk", "switch.den_sonos_loudness"]);
+  // A capability whose only resources are unavailable is not offered as a new choice.
+  const only = { capability_ids: ["lighting"], capabilities: { lighting: [{ id: "light.a", in_scope: true, available: false }] } };
+  assert.deepEqual(capabilityChoices(only, { capability: "" }, true), []);
+});
+
 test("the vocabulary card: Label chips, on/off-only disclosure, and its own Save", () => {
-  const groups = [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp", "switch.den_plug"], labels: ["lamps"] }];
+  const groups = [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp", "light.den_plug"], labels: ["lamps"] }];
   const form = { areaId: DEN.area_id, pending: false, error: null, draft: null, showAll: {}, groups };
   const view = renderPlaceFoundation(ready(DISCOVERY), { isAdmin: true, form, notice: null }).value;
   assert.match(view, /<fieldset class="label-filter"><legend>Filter by HA Labels<\/legend><label class="label-chip"><input type="checkbox" data-group-label="0" value="lamps" checked > Lamps<\/label>/);
   assert.match(view, /it is not saved and never changes what is already assigned/);
-  assert.match(view, /<option value="switch\.den_plug" selected>Lamp plug \(on\/off only\)<\/option>/);
+  assert.match(view, /<option value="light\.den_plug" selected>Lamp plug \(on\/off only\)<\/option>/);
   assert.match(view, /Some of these turn only on and off\. Asked for a level, they turn on \(or off at 0%\); dimmable lights take the level\./);
   assert.match(view, /<button type="submit" class="action" >Save Vocabulary<\/button>/);
   // Nothing else in scope has the chosen Label: say so, and offer Show all.

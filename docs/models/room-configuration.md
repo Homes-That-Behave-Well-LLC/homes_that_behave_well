@@ -228,7 +228,7 @@ Capability eligibility is read from Home Assistant only, as this implementation 
 
 | Capability | Native eligibility | Default discovery scope |
 |---|---|---|
-| Lighting | `light` entities; on/off `switch` entities (DL-164) | The Place's Area(s) |
+| Lighting | `light` entities only (DL-165); a switch qualifies once Home Assistant shows it as a light | The Place's Area(s) |
 | Shades and covers | `cover` entities | The Place's Area(s) |
 | Climate (HVAC) | `climate` entities | The Place's Area(s) |
 | Media | `media_player` entities | The Place's Area(s) |
@@ -238,6 +238,11 @@ Capability eligibility is read from Home Assistant only, as this implementation 
 | News | `event` entities provided by Core's `feedreader` integration (DL-164) | The Place's Area(s), and resources with no Area |
 | Calendar | `calendar` entities | The Place's Area(s) |
 
+Only an integration's primary entities are eligible (**DL-165**). An entity marked with an `entity_category`
+(`config` or `diagnostic`) is a device setting or reading, such as a speaker's Loudness switch or a voice
+satellite's Mute or LED Ring, and is never offered or accepted. Supporting on/off never makes a resource a
+light. A switch that powers a lamp qualifies through Home Assistant's *Show as: Light* entity setting
+(Core's `switch_as_x`), which creates a light entity. A Home Assistant Label is never capability evidence.
 The effective device class is the registry's user setting, then the integration's original device class,
 then the state's. General Reasoning providers have no entry: they remain governed by **DL-93**. A
 vocabulary group is not a Primary Authority designation (**DL-62**), and it never competes with a native
@@ -257,9 +262,11 @@ Assistant's Label registry. Places never writes a Label, never saves the filter,
 change an assignment or decide eligibility.
 
 **Supported operations (DL-164).** Each candidate and assignment carries the operations Home Assistant
-reports for it. Only Lighting's are modelled: `on_off` for every light and switch, plus `brightness` for a
-light whose supported color modes include a brightness mode. A switch in a Lighting group is on/off only,
-and the card says so. No operation is stored: operations are read from Home Assistant each time.
+reports for it. Only Lighting's are modelled: `on_off` for every eligible light, plus `brightness` for a
+light whose supported color modes include a brightness mode. An on/off-only light, such as a lamp plug
+shown as a light, is marked on/off only, and the card says so. A new assignment is offered only from
+available resources. A saved one is always kept: an unavailable one is marked unavailable, and one that no
+longer qualifies is marked as needing attention. No operation is stored: operations are read from Home Assistant each time.
 
 **Lighting operation mapping (DL-164).** One request to a Lighting group maps onto each member as follows:
 
