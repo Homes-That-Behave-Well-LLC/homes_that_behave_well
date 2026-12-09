@@ -1258,6 +1258,15 @@ Area creation, the non-admin view, and Rooms whose Area was removed. Documentati
 banner and register review. No new document, no classification or count change, and no ADR or decision
 change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 2 remediation, Places; Owner direction)**:
+`../user-guide/htbw-in-home-assistant.md` (Operational), subsection *Places in the BehavesWell Core
+app*, now describes Places cards grouped by native Floor in Home Assistant's own order, with Unassigned
+for Areas without a Floor, and Room interaction editing with one selector per assignment,
+capability-filtered lists, and Show all. Merge and unmerge are not described because they are not
+implemented; they await the Owner decisions recorded in Issue #226. Documentation was checked by manual
+banner and register review. No new document, no classification or count change, and no ADR or decision
+change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

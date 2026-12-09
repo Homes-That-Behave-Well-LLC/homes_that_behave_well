@@ -7,11 +7,18 @@ import { createArea, getPlace, listPlaces, saveRoom } from "../../custom_compone
 import {
   FUNCTION_FIELDS,
   describeWriteError,
+  draftPairs,
   existingPlaceNamed,
+  groupByFloor,
+  pickOptions,
   placePath,
+  removePick,
   renderPlaceFoundation,
   renderPlacesList,
+  safePicture,
   selectionsFrom,
+  setPick,
+  startDraft,
 } from "../../custom_components/htbw/frontend/places.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
@@ -29,9 +36,15 @@ const FUNCTIONS = (spoken = 0, missing = 0) => ({
 });
 
 const LIST = ready({
+  floors: [
+    { floor_id: "upper", name: "Upper", level: 1 },
+    { floor_id: "ground", name: "Ground", level: 0 },
+    { floor_id: "basement", name: "Basement", level: -1 },
+  ],
   places: [
-    { area_id: "den", name: "Den", icon: null, floor: "Ground", room: { configured: true, readable: true, functions: FUNCTIONS(2, 1) } },
-    { area_id: "kitchen", name: "Kitchen", icon: null, floor: null, room: null },
+    { area_id: "den", name: "Den", icon: null, picture: "/api/image/serve/den/512x512", floor_id: "ground", floor: "Ground", room: { configured: true, readable: true, functions: FUNCTIONS(2, 1) } },
+    { area_id: "kitchen", name: "Kitchen", icon: null, picture: null, floor_id: null, floor: null, room: null },
+    { area_id: "loft", name: "Loft", icon: null, picture: null, floor_id: "upper", floor: "Upper", room: null },
   ],
   stale_rooms: [{ area_id: "old_room", name: "Old Room" }],
 });
@@ -49,12 +62,24 @@ const DEN = {
       { function: "spoken_response_output", reference_type: "entity_id", reference_id: "media_player.den", label: "Den speaker", exists: true },
     ],
   },
+  current: {
+    voice_input: [],
+    voice_input_devices: [],
+    spoken_response_output: ["media_player.den", "media_player.hall"],
+    spoken_response_output_devices: [],
+    interface: [],
+    physical_remote: [],
+    physical_remote_devices: [],
+  },
   candidates: {
     voice_input: [],
     voice_input_devices: [],
     spoken_response_output: [
-      { id: "media_player.den", label: "Den speaker", exists: true, selected: true },
-      { id: "media_player.tv", label: "TV", exists: true, selected: false },
+      { id: "media_player.den", label: "Den speaker", exists: true, selected: true, in_area: true },
+      { id: "media_player.tv", label: "TV", exists: true, selected: false, in_area: true },
+      // A legitimate cross-Area assignment: offered for its own row though not in the Area.
+      { id: "media_player.hall", label: "Hall speaker", exists: true, selected: true, in_area: false },
+      { id: "media_player.kitchen", label: "Kitchen speaker", exists: false, selected: false, in_area: false },
     ],
     spoken_response_output_devices: [],
     interface: [],
@@ -63,21 +88,47 @@ const DEN = {
   },
 };
 
-test("the Places list shows every Area, its Room status, and Rooms whose Area was removed", () => {
+test("the Places list shows Area cards grouped by native Floor, then Rooms whose Area was removed", () => {
   const view = renderPlacesList(LIST, { isAdmin: false, addPlace: CLOSED }).value;
-  assert.match(view, /href="\/htbw\/places\/den" data-nav/);
-  assert.match(view, /href="\/htbw\/places\/kitchen" data-nav/);
-  assert.match(view, /BehavesWell Room · 2 assignments · <span class="warning">1 missing<\/span>/);
-  assert.match(view, /Kitchen<\/span><span class="status">No BehavesWell Room yet/);
-  assert.match(view, /Ground/);
+  // Floors in Home Assistant's own order; an empty Floor is not shown; Unassigned last.
+  const headings = [...view.matchAll(/<h2 id="floor-\d+">([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert.deepEqual(headings, ["Upper", "Ground", "Unassigned"]);
+  assert.match(view, /<a class="place-card" href="\/htbw\/places\/den" data-nav>/);
+  assert.match(view, /<a class="place-card" href="\/htbw\/places\/kitchen" data-nav>/);
+  // The native Area picture, else the canon Places glyph.
+  assert.match(view, /<span class="card-media has-picture"><img src="\/api\/image\/serve\/den\/512x512" alt="" loading="lazy">/);
+  assert.match(view, /Kitchen<\/span><span class="subject-meta">Unassigned<\/span><span class="status">No BehavesWell Room yet/);
+  assert.match(view, /BehavesWell Room · <span class="warning">1 missing<\/span><\/span><span class="subject-meta">Spoken response output 2<\/span>/);
   assert.match(view, /Rooms whose Area was removed/);
   assert.match(view, /href="\/htbw\/places\/old_room"/);
-  // Places uses the canon Places glyph at its normal optical size in rows.
-  assert.match(view, /<svg class="icon" viewBox="0 0 100 100" width="24"/);
+  assert.match(view, /<svg class="icon" viewBox="0 0 100 100" width="40"/);
+});
+
+test("groupByFloor: native order, Unassigned for no Floor or a removed Floor, empty Floors hidden", () => {
+  const groups = groupByFloor(
+    [{ floor_id: "a", name: "A" }, { floor_id: "b", name: "B" }],
+    [{ area_id: "1", floor_id: "b" }, { area_id: "2", floor_id: null }, { area_id: "3", floor_id: "gone" }, { area_id: "4", floor_id: "b" }],
+  );
+  assert.deepEqual(groups.map((g) => [g.name, g.places.map((p) => p.area_id)]), [["B", ["1", "4"]], ["Unassigned", ["2", "3"]]]);
+  assert.deepEqual(groupByFloor([], []), []);
+});
+
+test("only Home Assistant's own image paths or https pictures are shown", () => {
+  assert.equal(safePicture("/api/image/serve/x/512x512"), "/api/image/serve/x/512x512");
+  assert.equal(safePicture("https://example.invalid/a.png"), "https://example.invalid/a.png");
+  for (const unsafe of ["javascript:alert(1)", "//evil.invalid/x", "http://example.invalid/a.png", null, 3]) {
+    assert.equal(safePicture(unsafe), null);
+  }
+});
+
+test("the toolbar offers Add Place only; Merge and Unmerge are not shown before their decisions", () => {
+  const view = renderPlacesList(LIST, { isAdmin: true, addPlace: CLOSED }).value;
+  assert.match(view, /<div class="toolbar" role="toolbar" aria-label="Places actions">/);
+  assert.ok(!/merge/i.test(view));
 });
 
 test("an empty Home Assistant shows a clear empty state", () => {
-  const empty = ready({ places: [], stale_rooms: [] });
+  const empty = ready({ floors: [], places: [], stale_rooms: [] });
   assert.match(renderPlacesList(empty, { isAdmin: false, addPlace: CLOSED }).value, /There are no Areas in Home Assistant yet\.<\/p>/);
   assert.match(renderPlacesList(empty, { isAdmin: true, addPlace: CLOSED }).value, /Add a Place to create your first Area/);
 });
@@ -124,21 +175,72 @@ test("an Area without a Room offers setup to administrators only", () => {
   assert.match(user, /An administrator can set it up/);
 });
 
-test("the Room form lists candidates, pre-checks current assignments, and keeps a draft", () => {
+test("Room interaction: one selector per assignment, in stored order, plus one to add the next", () => {
   const form = { areaId: "den", pending: false, error: null, draft: null };
   const view = renderPlaceFoundation(ready(DEN), { isAdmin: true, form, notice: null }).value;
-  assert.match(view, /data-field="spoken_response_output" value="media_player\.den" checked/);
-  assert.match(view, /data-field="spoken_response_output" value="media_player\.tv"\s+>/);
+  assert.match(view, /<h2>Room interaction<\/h2>/);
   assert.equal(view.split("<fieldset>").length - 1, FUNCTION_FIELDS.length);
-  assert.match(view, /None in this Area\./);
-  const drafted = renderPlaceFoundation(ready(DEN), {
-    isAdmin: true, form: { ...form, pending: true, draft: [["spoken_response_output", "media_player.tv"]] }, notice: null,
+  const row0 = view.match(/<select data-field="spoken_response_output" data-index="0"[\s\S]*?<\/select>/)[0];
+  assert.match(row0, /aria-label="Spoken response output entity 1"/);
+  assert.match(row0, /value="media_player\.den" selected>Den speaker/);
+  assert.ok(!row0.includes("media_player.hall"), "a reference chosen in another row is not repeated");
+  // The cross-Area assignment keeps its own row and stays selected.
+  assert.match(view, /data-index="1"[^>]*>[\s\S]*?value="media_player\.hall" selected>Hall speaker/);
+  const adder = view.match(/<select data-field="spoken_response_output" data-index="new"[\s\S]*?<\/select>/)[0];
+  assert.match(adder, /<option value="">Add another…<\/option><option value="media_player\.tv" >TV<\/option><\/select>/);
+  assert.match(view, /data-action="remove-pick" data-field="spoken_response_output" data-index="1"/);
+  assert.match(view, /<input type="checkbox" data-show-all="spoken_response_output"/);
+  assert.match(view, /Nothing with this capability in this Area\. Turn on Show all to list others\./);
+  assert.match(view, /every device is listed/);
+
+  // Show all lists capable items from every Area, still capability-filtered by the backend.
+  const all = renderPlaceFoundation(ready(DEN), {
+    isAdmin: true, form: { ...form, showAll: { spoken_response_output: true } }, notice: null,
   }).value;
-  assert.match(drafted, /value="media_player\.tv" checked\s+disabled/);
-  assert.match(drafted, /value="media_player\.den"\s+disabled/);
+  const allAdder = all.match(/data-field="spoken_response_output" data-index="new"[\s\S]*?<\/select>/)[0];
+  assert.match(allAdder, /value="media_player\.kitchen" >Kitchen speaker \(missing\)/);
+  assert.match(all, /data-show-all="spoken_response_output" checked/);
+
+  const drafted = renderPlaceFoundation(ready(DEN), {
+    isAdmin: true,
+    form: { ...form, pending: true, draft: { ...startDraft(DEN), spoken_response_output: ["media_player.tv"] } },
+    notice: null,
+  }).value;
+  assert.match(drafted, /data-index="0" aria-label="Spoken response output entity 1" disabled><option value="media_player\.den" >Den speaker<\/option><option value="media_player\.tv" selected>TV/);
   assert.match(drafted, /Saving…/);
   const failed = renderPlaceFoundation(ready(DEN), { isAdmin: true, form: { ...form, error: "unauthorized" }, notice: null }).value;
   assert.match(failed, /role="alert" class="form-error">Only a Home Assistant administrator can do this\. Nothing was changed\./);
+});
+
+test("draft helpers: start from stored order, add, replace, refuse duplicates, remove", () => {
+  const draft = startDraft(DEN);
+  assert.deepEqual(draft.spoken_response_output, ["media_player.den", "media_player.hall"]);
+  assert.deepEqual(Object.keys(draft).sort(), FUNCTION_FIELDS.flatMap((g) => g.fields.map((f) => f.key)).sort());
+  // An unchanged form saves exactly the stored references (no recreation, nothing dropped).
+  assert.deepEqual(selectionsFrom(draftPairs(draft)), { ...DEN.current });
+  const added = setPick(draft, "spoken_response_output", "new", "media_player.tv");
+  assert.deepEqual(added.spoken_response_output, ["media_player.den", "media_player.hall", "media_player.tv"]);
+  assert.deepEqual(draft.spoken_response_output, ["media_player.den", "media_player.hall"], "drafts are not mutated");
+  assert.equal(setPick(added, "spoken_response_output", "new", "media_player.tv"), added);
+  assert.equal(setPick(added, "spoken_response_output", 0, "media_player.tv"), added);
+  assert.equal(setPick(added, "spoken_response_output", "new", ""), added);
+  assert.deepEqual(setPick(draft, "spoken_response_output", 1, "media_player.tv").spoken_response_output, ["media_player.den", "media_player.tv"]);
+  assert.deepEqual(removePick(draft, "spoken_response_output", "0").spoken_response_output, ["media_player.hall"]);
+  assert.throws(() => setPick(draft, "lights", "new", "light.x"), /Unknown Room field/);
+});
+
+test("without stored order, the draft falls back to the candidates marked selected", () => {
+  const draft = startDraft({ ...DEN, current: undefined });
+  assert.deepEqual(new Set(draft.spoken_response_output), new Set(["media_player.den", "media_player.hall"]));
+});
+
+test("pickOptions: Area scope by default, every Area with Show all, own row always offered", () => {
+  const draft = startDraft(DEN);
+  const ids = (options) => options.map((o) => o.id);
+  assert.deepEqual(ids(pickOptions(DEN.candidates, draft, "spoken_response_output", "new", false)), ["media_player.tv"]);
+  assert.deepEqual(ids(pickOptions(DEN.candidates, draft, "spoken_response_output", "new", true)), ["media_player.tv", "media_player.kitchen"]);
+  assert.deepEqual(ids(pickOptions(DEN.candidates, draft, "spoken_response_output", 1, false)), ["media_player.tv", "media_player.hall"]);
+  assert.deepEqual(pickOptions(DEN.candidates, draft, "voice_input", "new", true), []);
 });
 
 test("removed Areas and unreadable Rooms are reported, never edited", () => {

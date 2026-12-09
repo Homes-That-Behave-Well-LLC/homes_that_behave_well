@@ -109,7 +109,7 @@ export const STRINGS = Object.freeze({
     cancel: "Cancel",
     nameRequired: "Enter a name for the Area.",
     openExisting: (name) => `Open ${name}`,
-    roomTitle: "Room interaction functions",
+    roomTitle: "Room interaction",
     roomIntro:
       "The Home Assistant entities and devices assigned to each interaction function in " +
       "this Place. Multiple selections are independent assignments, not a priority or " +
@@ -122,13 +122,29 @@ export const STRINGS = Object.freeze({
     saving: "Saving…",
     saved: "Saved.",
     noneAssigned: "None assigned",
-    noneInArea: "None in this Area.",
+    noneInArea: "Nothing with this capability in this Area. Turn on Show all to list others.",
     missingTag: "missing",
     entities: "Entities",
     devices: "Devices",
     formScope:
-      "Listed: this Area's entities and devices, and every current assignment. To assign " +
-      "something from another Area, use Reconfigure on the BehavesWell Core integration page.",
+      "Each list shows only items with the right capability, from this Place's Area. Turn on " +
+      "Show all to choose from every Area. Current assignments are always kept, wherever " +
+      "they are.",
+    interfaceNote:
+      "Home Assistant reports no capability for interface hardware, so every device is listed.",
+    showAll: "Show all",
+    addAnother: "Add another…",
+    remove: "Remove",
+    singular: Object.freeze({ entities: "entity", devices: "device" }),
+    pickLabel: (fn, item, n) => `${fn} ${item} ${n}`,
+    removeLabel: (fn, item, n) => `Remove ${fn.toLowerCase()} ${item} ${n}`,
+    addLabel: (fn, item) => `Add a ${fn.toLowerCase()} ${item}`,
+    noneAnywhere: "Nothing with this capability in Home Assistant.",
+    noMoreAnywhere: "Nothing else with this capability in Home Assistant.",
+    noMoreInArea: "Nothing else with this capability in this Area. Turn on Show all to list others.",
+    noAssignments: "No assignments yet",
+    unassigned: "Unassigned",
+    toolbar: "Places actions",
     unreadableRoom:
       "This Room's stored configuration cannot be read. It has not been changed. Check the " +
       "BehavesWell Core integration page.",

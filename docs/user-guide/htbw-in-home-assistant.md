@@ -257,13 +257,21 @@ order. Clearing a field removes those assignments.
 
 You can also manage Rooms from **BehavesWell Core** in the Home Assistant sidebar. Open **Places**.
 
-- **Places** lists every Home Assistant Area, whether or not it is an HTBW Room. A Place *is* the
-  Area; HTBW keeps no list of Areas of its own.
-- **Select a Place** to see its Room's interaction functions under **Foundation**. An existing Room,
-  such as one added with **Add Room**, appears as it is, with nothing to migrate.
+- **Places** shows every Home Assistant Area as a card, whether or not it is an HTBW Room, grouped by
+  its Home Assistant Floor in the order you set in Home Assistant. Areas with no Floor are grouped under
+  **Unassigned**. A card shows the Area's own picture when it has one, and whether it is a Room. A
+  Place *is* the Area: HTBW keeps no list of Areas or Floors of its own, so renaming an Area or moving
+  it to another Floor in Home Assistant shows up here with nothing to update.
+- **Select a Place** to see its **Room interaction** under **Foundation**. An existing Room, such as one
+  added with **Add Room**, appears as it is, with nothing to migrate.
 - **Administrators** can select **Set up Room** for an Area that is not a Room yet, or **Edit** for one
-  that is. The form lists the Area's own entities and devices plus every current assignment. To assign
-  something from another Area, use **Reconfigure** on the integration page.
+  that is. Each interaction function has one selector per assigned entity or device, and an
+  **Add another** selector for the next. Each list offers only items with the right capability, such as
+  Assist satellites for voice input or media players for spoken response output, from that Area. Turn
+  on **Show all** to choose from every Area. Show all still lists only items with the right
+  capability. Home Assistant reports no capability for interface hardware, so every device is offered
+  for **Interface**. Existing assignments are always kept, including ones from another Area. Saving an
+  unchanged form changes nothing.
 - **Add Place** (administrators) creates a new Home Assistant Area by Home Assistant's own Area
   creation, then continues straight into Room setup. A duplicate name is refused by Home Assistant,
   and nothing is created.

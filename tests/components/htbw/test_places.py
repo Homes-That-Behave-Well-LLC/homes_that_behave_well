@@ -13,7 +13,9 @@ from homeassistant import config_entries
 from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
@@ -124,7 +126,7 @@ async def test_empty_areas_list(hass: HomeAssistant, hass_ws_client: WebSocketGe
     assert await hass.config_entries.async_setup(entry.entry_id)
     client = await hass_ws_client(hass)
     result = (await _call(client, {"type": "htbw/places/list"}))["result"]
-    assert result == {"places": [], "stale_rooms": []}
+    assert result == {"floors": [], "places": [], "stale_rooms": []}
 
 
 async def test_existing_den_room_is_read_unchanged(
@@ -152,9 +154,11 @@ async def test_area_without_a_room_offers_its_own_candidates(
     client = await hass_ws_client(hass)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": attic.id}))["result"]
     assert place["room"] is None
-    spoken = [c["id"] for c in place["candidates"]["spoken_response_output"]]
-    assert spoken == ["media_player.attic_speaker"]
-    # Domain filters match the flow's selectors: no speaker is offered as a remote.
+    assert place["current"] == {field: [] for field in place["candidates"]}
+    spoken = {c["id"]: c["in_area"] for c in place["candidates"]["spoken_response_output"]}
+    # The Area's own speaker by default; the Den speaker only under Show all.
+    assert spoken == {"media_player.attic_speaker": True, SPEAKER: False}
+    # Capability filtering: no speaker is offered as a remote, in or out of the Area.
     assert place["candidates"]["physical_remote"] == []
 
 
@@ -164,6 +168,181 @@ async def test_unknown_area_is_not_found(
     client = await hass_ws_client(hass)
     response = await _call(client, {"type": "htbw/places/get", "area_id": "no_such_area"})
     assert response["error"]["code"] == "not_found"
+
+
+def _device(hass: HomeAssistant, name: str, area_id: str | None, *entity_ids: str) -> str:
+    """A synthetic native device in an Area, with entities attached to it."""
+    source = MockConfigEntry(domain="synthetic_devices")
+    source.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={("synthetic_devices", name)}, name=name
+    )
+    if area_id is not None:
+        dr.async_get(hass).async_update_device(device.id, area_id=area_id)
+    registry = er.async_get(hass)
+    for entity_id in entity_ids:
+        domain, object_id = entity_id.split(".")
+        registry.async_get_or_create(
+            domain, "synthetic", object_id, suggested_object_id=object_id, device_id=device.id
+        )
+    return device.id
+
+
+# --- Floors (native order, Unassigned) ----------------------------------------------
+
+
+async def test_places_carry_native_floors_and_keep_the_household_order(
+    hass: HomeAssistant,
+    household: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    den_area: ar.AreaEntry,
+) -> None:
+    floors = fr.async_get(hass)
+    ground = floors.async_create("Ground Floor", level=0)
+    upper = floors.async_create("Upper Floor", level=1)
+    floors.async_reorder([upper.floor_id, ground.floor_id])  # the household's own order
+    areas = ar.async_get(hass)
+    areas.async_update(den_area.id, floor_id=ground.floor_id, picture="/api/image/serve/x/512x512")
+    bedroom = areas.async_create("Bedroom", floor_id=upper.floor_id)
+    attic = areas.async_create("Attic")
+    areas.async_reorder([bedroom.id, attic.id, den_area.id])
+
+    client = await hass_ws_client(hass)
+    result = (await _call(client, {"type": "htbw/places/list"}))["result"]
+    assert [f["name"] for f in result["floors"]] == ["Upper Floor", "Ground Floor"]
+    assert [p["name"] for p in result["places"]] == ["Bedroom", "Attic", "Den"]
+    by_name = {p["name"]: p for p in result["places"]}
+    assert by_name["Den"]["floor_id"] == ground.floor_id
+    assert by_name["Den"]["floor"] == "Ground Floor"
+    assert by_name["Den"]["picture"] == "/api/image/serve/x/512x512"
+    assert by_name["Attic"]["floor_id"] is None  # Unassigned
+    # Read live, never copied: a native Floor move needs no synchronisation.
+    areas.async_update(den_area.id, floor_id=upper.floor_id)
+    result = (await _call(client, {"type": "htbw/places/list"}))["result"]
+    assert next(p for p in result["places"] if p["name"] == "Den")["floor_id"] == upper.floor_id
+    assert "floor" not in str(dict(_rooms(household)[den_area.id].data))
+
+
+# --- Capability-filtered candidates and Show all ------------------------------------
+
+
+async def test_candidates_are_capability_filtered_and_marked_by_area(
+    hass: HomeAssistant,
+    household: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    den_area: ar.AreaEntry,
+) -> None:
+    kitchen = ar.async_get(hass).async_create("Kitchen")
+    registry = er.async_get(hass)
+    for entity_id, area_id in (
+        ("assist_satellite.kitchen_satellite", kitchen.id),
+        ("light.den_lamp", den_area.id),
+        ("media_player.den_hidden", den_area.id),
+    ):
+        domain, object_id = entity_id.split(".")
+        registry.async_get_or_create(domain, "synthetic", object_id, suggested_object_id=object_id)
+        registry.async_update_entity(entity_id, area_id=area_id)
+    registry.async_update_entity("media_player.den_hidden", hidden_by=er.RegistryEntryHider.USER)
+    den_speaker_device = _device(hass, "Den Soundbar", den_area.id, "media_player.den_soundbar")
+    den_hub = _device(hass, "Den Hub", den_area.id, "sensor.den_hub_status")
+    kitchen_tablet = _device(hass, "Kitchen Tablet", kitchen.id)
+
+    client = await hass_ws_client(hass)
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
+    candidates = place["candidates"]
+
+    def scoped(field: str) -> dict[str, bool]:
+        return {c["id"]: c["in_area"] for c in candidates[field]}
+
+    # Voice input: Assist satellites only; the Den's by default, the Kitchen's under Show all.
+    assert scoped("voice_input") == {SATELLITE: True, "assist_satellite.kitchen_satellite": False}
+    # Spoken output: media players only; a light or a hidden entity is never offered.
+    assert set(scoped("spoken_response_output")) == {SPEAKER, "media_player.den_soundbar"}
+    assert "light.den_lamp" not in str(candidates)
+    assert "media_player.den_hidden" not in str(candidates)
+    # A device qualifies through its own entities' capability.
+    assert scoped("spoken_response_output_devices") == {den_speaker_device: True}
+    assert scoped("voice_input_devices") == {}
+    # Interface: no native capability exists, so every device is a candidate.
+    assert scoped("interface") == {den_speaker_device: True, den_hub: True, kitchen_tablet: False}
+    # The current assignment comes first in "current" and is marked selected.
+    assert place["current"]["spoken_response_output"] == [SPEAKER]
+    assert next(c for c in candidates["spoken_response_output"] if c["id"] == SPEAKER)["selected"]
+
+
+# --- Den regression (the primary compatibility case) ---------------------------------
+
+
+async def test_den_regression_every_function_and_cross_area_assignment_survive_a_save(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, den_area: ar.AreaEntry
+) -> None:
+    ground = fr.async_get(hass).async_create("Ground Floor")
+    ar.async_get(hass).async_update(den_area.id, floor_id=ground.floor_id)
+    hall = ar.async_get(hass).async_create("Hall")
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "media_player", "synthetic", "hall_speaker", suggested_object_id="hall_speaker"
+    )
+    registry.async_update_entity("media_player.hall_speaker", area_id=hall.id)
+    tablet = _device(hass, "Den Tablet", den_area.id)
+    remote = _device(hass, "Den Remote", den_area.id, "remote.den_remote")
+    interface_record = {
+        **_record(den_area.id, "interface", tablet),
+        "reference_type": "device_id",
+    }
+    entry = household_entry(
+        rooms=[
+            room_subentry_data(
+                den_area.id,
+                "Den",
+                [
+                    _record(den_area.id, "voice_input", SATELLITE),
+                    _record(den_area.id, "spoken_response_output", SPEAKER),
+                    # A legitimate cross-Area assignment, made earlier through the Integration.
+                    _record(den_area.id, "spoken_response_output", "media_player.hall_speaker"),
+                    interface_record,
+                    _record(den_area.id, "physical_remote", "remote.den_remote"),
+                    _record(den_area.id, "voice_input", "sensor.retired", "deliberately_excluded"),
+                ],
+            )
+        ]
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    den_room = _rooms(entry)[den_area.id]
+    subentry_id, before = den_room.subentry_id, dict(den_room.data)
+
+    client = await hass_ws_client(hass)
+    listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
+    den = next(p for p in listed["places"] if p["area_id"] == den_area.id)
+    assert den["floor_id"] == ground.floor_id
+    assert den["room"]["functions"]["spoken_response_output"] == {"count": 2, "missing": 0}
+
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
+    assert place["current"]["voice_input"] == [SATELLITE]
+    assert place["current"]["spoken_response_output"] == [SPEAKER, "media_player.hall_speaker"]
+    assert place["current"]["interface"] == [tablet]
+    assert place["current"]["physical_remote"] == ["remote.den_remote"]
+    hall_option = next(
+        c
+        for c in place["candidates"]["spoken_response_output"]
+        if c["id"] == "media_player.hall_speaker"
+    )
+    assert hall_option["selected"] and not hall_option["in_area"]
+    assert remote in {c["id"] for c in place["candidates"]["physical_remote_devices"]}
+
+    # Saving the form unchanged writes the same Room subentry with the same records.
+    saved = await _call(
+        client,
+        {"type": "htbw/rooms/update", "area_id": den_area.id, "selections": place["current"]},
+    )
+    assert saved["success"], saved
+    await hass.async_block_till_done()
+    rooms = _rooms(entry)
+    assert list(rooms) == [den_area.id]  # no duplicate Den Room
+    assert rooms[den_area.id].subentry_id == subentry_id
+    assert dict(rooms[den_area.id].data) == before  # nothing lost, nothing recreated
 
 
 # --- Room create and update ---------------------------------------------------------

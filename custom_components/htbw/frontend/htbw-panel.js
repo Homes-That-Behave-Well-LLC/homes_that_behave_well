@@ -8,7 +8,15 @@
 // Node's built-in test runner (tests/frontend/).
 
 import { createArea, getPlace, listPlaces, saveRoom } from "./api.js";
-import { describeWriteError, placePath, selectionsFrom } from "./places.js";
+import {
+  describeWriteError,
+  draftPairs,
+  placePath,
+  removePick,
+  selectionsFrom,
+  setPick,
+  startDraft,
+} from "./places.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
@@ -141,19 +149,45 @@ button:disabled, input:disabled { opacity: 0.6; cursor: default; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .form-error { color: var(--error-color, var(--primary-text-color)); font-weight: 500; }
 .room-form fieldset {
-  margin: 0 0 12px; padding: 8px 12px 4px; border: 1px solid var(--divider-color); border-radius: 8px;
+  min-width: 0; margin: 0 0 12px; padding: 8px 12px 4px; border: 1px solid var(--divider-color); border-radius: 8px;
 }
 .room-form legend { font-weight: 500; padding: 0 4px; }
 .field-kind { margin: 4px 0; color: var(--secondary-text-color); font-size: 14px; }
-.choices { list-style: none; margin: 0 0 8px; padding: 0; }
-.choices label { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; cursor: pointer; }
-.choices input { flex: none; margin: 3px 0 0; }
-.choice-text { min-width: 0; overflow-wrap: anywhere; }
 dl.functions { max-width: 640px; margin: 8px 0; }
 dl.functions > div { padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
 dl.functions dt { font-weight: 500; }
 dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .references { margin: 0; padding-left: 18px; }
+.title-row .toolbar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+section.floor h2 { margin-top: 16px; }
+.place-grid {
+  list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.place-card {
+  display: flex; flex-direction: column; height: 100%; box-sizing: border-box;
+  color: inherit; text-decoration: none; overflow: hidden;
+  background: var(--card-background-color, var(--primary-background-color));
+  border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px);
+}
+.place-card:hover { background: var(--secondary-background-color); }
+.card-media {
+  display: grid; place-items: center; flex: none; height: 96px; overflow: hidden;
+  background: var(--secondary-background-color); color: var(--secondary-text-color);
+}
+.card-media.has-picture { display: block; height: 128px; }
+.card-media img { width: 100%; height: 128px; object-fit: cover; display: block; }
+.card-body {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
+  overflow-wrap: break-word;
+}
+.show-all { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; cursor: pointer; }
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.pick-row select {
+  flex: 1 1 160px; min-width: 0; max-width: 100%; min-height: 40px; font: inherit; padding: 6px 8px;
+  border-radius: 4px; color: var(--primary-text-color);
+  background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
+}
 `;
 
 const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
@@ -193,6 +227,7 @@ class HtbwPanel extends HTMLElement {
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
+    this.shadowRoot.addEventListener("change", (event) => this._onChange(event));
   }
 
   set hass(hass) {
@@ -333,17 +368,14 @@ class HtbwPanel extends HTMLElement {
     if (!this._form || !place) {
       return;
     }
-    const draft = [...form.querySelectorAll("input[data-field]:checked")].map((input) => [
-      input.dataset.field,
-      input.value,
-    ]);
+    const draft = this._form.draft ?? startDraft(place);
     this._form = { ...this._form, pending: true, error: null, draft };
     this._render();
     try {
       await saveRoom(this._hass, {
         exists: Boolean(place.room),
         areaId: place.area_id,
-        selections: selectionsFrom(draft),
+        selections: selectionsFrom(draftPairs(draft)),
       });
       if (this._data.key !== key) {
         return; // Saved; the user has moved on.
@@ -466,6 +498,9 @@ class HtbwPanel extends HTMLElement {
         this._notice = null;
         this._form = { areaId: place.area_id, pending: false, error: null, draft: null };
         this._render();
+      } else if (action.dataset.action === "remove-pick") {
+        this._editDraft((draft) => removePick(draft, action.dataset.field, action.dataset.index));
+        this._focus(`select[data-field="${action.dataset.field}"][data-index="new"]`);
       } else if (action.dataset.action === "cancel-room-form") {
         this._form = null;
         this._render();
@@ -481,6 +516,44 @@ class HtbwPanel extends HTMLElement {
     }
     event.preventDefault();
     navigate(link.getAttribute("href"));
+  }
+
+  // Room Interaction selectors and Show all keep their state in the form draft, so a
+  // re-render (or a reload of the Place) never loses an unsaved choice.
+  _onChange(event) {
+    const target = event.target;
+    if (!(target instanceof Element) || !this._form || this._form.pending) {
+      return;
+    }
+    if (target.matches("select[data-field]")) {
+      const { field, index } = target.dataset;
+      const value = target.value;
+      this._editDraft((draft) => setPick(draft, field, index, value));
+      this._focus(`select[data-field="${field}"][data-index="${index === "new" && value ? "new" : index}"]`);
+    } else if (target.matches("input[data-show-all]")) {
+      const fn = target.dataset.showAll;
+      const showAll = { ...(this._form.showAll ?? {}), [fn]: target.checked };
+      this._form = { ...this._form, showAll };
+      this._render();
+      this._focus(`input[data-show-all="${fn}"]`);
+    }
+  }
+
+  _editDraft(change) {
+    const place = this._data.state.data;
+    if (!this._form || !place || !place.candidates) {
+      return;
+    }
+    const draft = change(this._form.draft ?? startDraft(place));
+    this._form = { ...this._form, draft, error: null };
+    this._render();
+  }
+
+  _focus(selector) {
+    const element = this.shadowRoot.querySelector(selector);
+    if (element) {
+      element.focus();
+    }
   }
 
   _onKeydown(event) {

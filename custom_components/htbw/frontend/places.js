@@ -98,6 +98,30 @@ function loading() {
   return html`<p class="loading" role="status">${STRINGS.loading}</p>`;
 }
 
+// Only an Area picture path Home Assistant itself serves, or an https URL, is shown.
+export function safePicture(picture) {
+  return typeof picture === "string" && /^(\/(?!\/)|https:\/\/)/.test(picture) ? picture : null;
+}
+
+// Places grouped by native Floor, in Home Assistant's own Floor and Area order. Areas
+// without a Floor, or whose Floor no longer exists, are grouped under Unassigned. Floors
+// with no Areas are not shown.
+export function groupByFloor(floors, places) {
+  const known = new Set(floors.map((floor) => floor.floor_id));
+  const groups = floors
+    .map((floor) => ({
+      floorId: floor.floor_id,
+      name: floor.name,
+      places: places.filter((place) => place.floor_id === floor.floor_id),
+    }))
+    .filter((group) => group.places.length);
+  const unassigned = places.filter((place) => !known.has(place.floor_id));
+  if (unassigned.length) {
+    groups.push({ floorId: null, name: STRINGS.places.unassigned, places: unassigned });
+  }
+  return groups;
+}
+
 function roomStatus(room) {
   if (!room) {
     return html`<span class="status">${STRINGS.places.noRoom}</span>`;
@@ -106,15 +130,33 @@ function roomStatus(room) {
     return html`<span class="status warning">${STRINGS.places.unreadable}</span>`;
   }
   const functions = Object.values(room.functions);
-  const count = functions.reduce((total, item) => total + item.count, 0);
   const missing = functions.reduce((total, item) => total + item.missing, 0);
-  return html`<span class="status configured">${STRINGS.places.roomConfigured} · ${STRINGS.places.references(count)}${missing ? html` · <span class="warning">${STRINGS.places.missing(missing)}</span>` : ""}</span>`;
+  return html`<span class="status configured">${STRINGS.places.roomConfigured}${missing ? html` · <span class="warning">${STRINGS.places.missing(missing)}</span>` : ""}</span>`;
 }
 
-function addPlaceBlock(addPlace, places) {
-  if (!addPlace.open) {
-    return html`<p><button type="button" class="action" data-action="open-add-place">${STRINGS.places.addPlace}</button></p>`;
+// "Voice input 1 · Spoken response output 2": only the functions that have assignments.
+function functionSummary(room) {
+  if (!room || !room.readable) {
+    return "";
   }
+  const parts = FUNCTION_FIELDS.filter((group) => room.functions[group.function].count).map(
+    (group) => `${STRINGS.functions[group.function]} ${room.functions[group.function].count}`,
+  );
+  return html`<span class="subject-meta">${parts.length ? parts.join(" · ") : STRINGS.places.noAssignments}</span>`;
+}
+
+function placeCard(place) {
+  const picture = safePicture(place.picture);
+  const media = picture
+    ? html`<img src="${picture}" alt="" loading="lazy">`
+    : subjectIcon("places", 40);
+  return html`<li><a class="place-card" href="${placePath(place.area_id)}" data-nav>
+<span class="card-media${picture ? " has-picture" : ""}">${media}</span>
+<span class="card-body"><span class="subject-name">${place.name}</span><span class="subject-meta">${place.floor ?? STRINGS.places.unassigned}</span>${roomStatus(place.room)}${functionSummary(place.room)}</span>
+</a></li>`;
+}
+
+function addPlaceForm(addPlace, places) {
   const existing = addPlace.error === "duplicate" ? existingPlaceNamed(places, addPlace.name) : null;
   return html`<form class="inline-form" data-form="add-place" novalidate>
   <label for="place-name">${STRINGS.places.addPlaceName}</label>
@@ -128,21 +170,33 @@ function addPlaceBlock(addPlace, places) {
 </form>`;
 }
 
+// The Places toolbar. Only Add Place exists: Merge Places and Unmerge Place wait for
+// the Owner decisions on Merged Room persistence (#226), and no placeholder is shown.
+function toolbar(addPlace) {
+  return html`<div class="toolbar" role="toolbar" aria-label="${STRINGS.places.toolbar}">
+<button type="button" class="action" data-action="open-add-place" ${addPlace.open ? html`disabled` : ""}>${STRINGS.places.addPlace}</button>
+</div>`;
+}
+
 export function renderPlacesList(state, { isAdmin, addPlace }) {
-  const title = html`<div class="title-row">${subjectIcon("places", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.places}</h1></div>
+  const heading = html`${subjectIcon("places", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.places}</h1>`;
+  const ready = state.status === "ready";
+  const title = html`<div class="title-row">${heading}${isAdmin && ready ? toolbar(addPlace) : ""}</div>
 <p>${STRINGS.places.intro}</p>`;
   if (state.status === "error") {
     return html`${title}${retryBlock(state)}`;
   }
-  if (state.status !== "ready") {
+  if (!ready) {
     return html`${title}${loading()}`;
   }
-  const { places, stale_rooms: stale } = state.data;
+  const { floors, places, stale_rooms: stale } = state.data;
+  const groups = groupByFloor(floors ?? [], places);
   const list = places.length
-    ? html`<ul class="subject-list">${places.map(
-        (place) =>
-          html`<li><a href="${placePath(place.area_id)}" data-nav>${subjectIcon("places", 24)}<span class="subject-text"><span class="subject-name">${place.name}</span>${place.floor ? html`<span class="subject-meta">${place.floor}</span>` : ""}${roomStatus(place.room)}</span></a></li>`,
-      )}</ul>`
+    ? groups.map(
+        (group, index) =>
+          html`<section class="floor" aria-labelledby="floor-${index}"><h2 id="floor-${index}">${group.name}</h2>
+<ul class="place-grid">${group.places.map(placeCard)}</ul></section>`,
+      )
     : html`<p class="notice">${STRINGS.places.empty}${isAdmin ? html` ${STRINGS.places.emptyAdmin}` : ""}</p>`;
   const staleBlock = stale.length
     ? html`<section aria-labelledby="stale-title"><h2 id="stale-title">${STRINGS.places.staleTitle}</h2>
@@ -152,7 +206,7 @@ export function renderPlacesList(state, { isAdmin, addPlace }) {
           html`<li><a href="${placePath(room.area_id)}" data-nav>${subjectIcon("places", 24)}<span class="subject-text"><span class="subject-name">${room.name}</span></span></a></li>`,
       )}</ul></section>`
     : "";
-  return html`${title}${isAdmin ? addPlaceBlock(addPlace, places) : ""}${list}${staleBlock}`;
+  return html`${title}${isAdmin && addPlace.open ? addPlaceForm(addPlace, places) : ""}${list}${staleBlock}`;
 }
 
 // The subject name for breadcrumbs and the title, once the Place has loaded.
@@ -181,25 +235,115 @@ function referenceList(room, isAdmin) {
   })}</dl>`;
 }
 
-function isChecked(option, field, draft) {
-  return draft ? draft.some(([key, id]) => key === field && id === option.id) : option.selected;
+// --- Room Interaction form state (pure, so it can be tested without a browser) -------
+//
+// A draft is { field: [reference ids] }: one selector per assigned item, plus an empty
+// selector to add the next. It starts from the stored references in stored order, so
+// saving an unchanged form writes the same records (no recreation).
+
+export function startDraft(place) {
+  // Fail safe: without "current", start from the candidates marked selected, so a save
+  // can never drop a stored reference.
+  const fromCandidates = (key) =>
+    (place.candidates?.[key] ?? []).filter((option) => option.selected).map((option) => option.id);
+  return Object.fromEntries(
+    ALL_FIELDS.map((key) => [key, [...(place.current?.[key] ?? fromCandidates(key))]]),
+  );
+}
+
+// index "new" adds an item; a number replaces that item. An empty value changes nothing.
+export function setPick(draft, field, index, value) {
+  if (!(field in draft)) {
+    throw new Error(`Unknown Room field: ${field}`);
+  }
+  const items = [...draft[field]];
+  if (!value) {
+    return draft;
+  }
+  if (index === "new") {
+    if (items.includes(value)) {
+      return draft;
+    }
+    items.push(value);
+  } else {
+    const position = Number(index);
+    if (items.includes(value) && items[position] !== value) {
+      return draft; // Already chosen in another row of this field.
+    }
+    items[position] = value;
+  }
+  return { ...draft, [field]: items };
+}
+
+export function removePick(draft, field, index) {
+  return { ...draft, [field]: draft[field].filter((_, position) => position !== Number(index)) };
+}
+
+export function draftPairs(draft) {
+  return Object.entries(draft).flatMap(([field, ids]) => ids.map((id) => [field, id]));
+}
+
+// The choices for one selector: capability-filtered by the backend; this Place's Area by
+// default, every Area with Show all. A stored or chosen reference is always offered for
+// its own row, wherever it is; one chosen in another row of the field is not repeated.
+export function pickOptions(candidates, draft, field, index, showAll) {
+  const chosen = draft[field] ?? [];
+  const own = index === "new" ? null : chosen[Number(index)];
+  return (candidates[field] ?? []).filter(
+    (option) =>
+      option.id === own ||
+      (!chosen.includes(option.id) && (showAll || option.in_area || option.selected)),
+  );
+}
+
+function optionText(option) {
+  return option.exists ? option.label : `${option.label} (${STRINGS.places.missingTag})`;
+}
+
+function pickSelect(place, draft, field, index, showAll, disabled, label) {
+  const options = pickOptions(place.candidates, draft, field.key, index, showAll);
+  const value = index === "new" ? "" : draft[field.key][index];
+  const placeholder =
+    index === "new" ? html`<option value="">${STRINGS.places.addAnother}</option>` : "";
+  return html`<select data-field="${field.key}" data-index="${index}" aria-label="${label}" ${disabled}>${placeholder}${options.map(
+    (option) =>
+      html`<option value="${option.id}" ${option.id === value ? html`selected` : ""}>${optionText(option)}</option>`,
+  )}</select>`;
+}
+
+function noneLeft(showAll, anyChosen) {
+  if (showAll) {
+    return anyChosen ? STRINGS.places.noMoreAnywhere : STRINGS.places.noneAnywhere;
+  }
+  return anyChosen ? STRINGS.places.noMoreInArea : STRINGS.places.noneInArea;
+}
+
+function fieldPicks(place, draft, group, field, showAll, disabled) {
+  const kind = STRINGS.places[field.kind];
+  const item = STRINGS.places.singular[field.kind];
+  const name = STRINGS.functions[group.function];
+  const rows = draft[field.key].map(
+    (_, index) =>
+      html`<div class="pick-row">${pickSelect(place, draft, field, index, showAll, disabled, STRINGS.places.pickLabel(name, item, index + 1))}<button type="button" class="secondary" data-action="remove-pick" data-field="${field.key}" data-index="${index}" aria-label="${STRINGS.places.removeLabel(name, item, index + 1)}" ${disabled}>${STRINGS.places.remove}</button></div>`,
+  );
+  const available = pickOptions(place.candidates, draft, field.key, "new", showAll);
+  const adder = available.length
+    ? html`<div class="pick-row">${pickSelect(place, draft, field, "new", showAll, disabled, STRINGS.places.addLabel(name, item))}</div>`
+    : html`<p class="subject-meta">${noneLeft(showAll, rows.length > 0)}</p>`;
+  return html`<div class="field-group"><p class="field-kind">${kind}</p>${rows}${adder}</div>`;
 }
 
 function roomForm(place, form) {
   const disabled = form.pending ? html`disabled` : "";
-  const groups = FUNCTION_FIELDS.map(
-    (group) =>
-      html`<fieldset><legend>${STRINGS.functions[group.function]}</legend>${group.fields.map((field) => {
-        const options = place.candidates[field.key] ?? [];
-        const items = options.length
-          ? html`<ul class="choices">${options.map(
-              (option) =>
-                html`<li><label><input type="checkbox" data-field="${field.key}" value="${option.id}" ${isChecked(option, field.key, form.draft) ? html`checked` : ""} ${disabled}><span class="choice-text"><span>${option.label}</span>${option.label !== option.id ? html` <span class="subject-meta">${option.id}</span>` : ""}${option.exists ? "" : html` <span class="warning">${STRINGS.places.missingTag}</span>`}</span></label></li>`,
-            )}</ul>`
-          : html`<p class="subject-meta">${STRINGS.places.noneInArea}</p>`;
-        return html`<div class="field-group"><p class="field-kind">${STRINGS.places[field.kind]}</p>${items}</div>`;
-      })}</fieldset>`,
-  );
+  const draft = form.draft ?? startDraft(place);
+  const showAll = form.showAll ?? {};
+  const groups = FUNCTION_FIELDS.map((group) => {
+    const all = Boolean(showAll[group.function]);
+    return html`<fieldset><legend>${STRINGS.functions[group.function]}</legend>
+<label class="show-all"><input type="checkbox" data-show-all="${group.function}" ${all ? html`checked` : ""} ${disabled}> ${STRINGS.places.showAll}</label>
+${group.fields.map((field) => fieldPicks(place, draft, group, field, all, disabled))}
+${group.function === "interface" ? html`<p class="subject-meta">${STRINGS.places.interfaceNote}</p>` : ""}</fieldset>`;
+  });
   return html`<form class="room-form" data-form="room" novalidate>
 ${groups}
 <p class="notice">${STRINGS.places.formScope}</p>
