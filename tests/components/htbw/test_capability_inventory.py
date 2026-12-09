@@ -231,9 +231,19 @@ async def test_entity_first_classification_of_multifunction_devices(
     assert _ids(place, "temperature", scope=True) == {AIR_TEMP, MULTI_TEMP}
     assert _ids(place, "humidity", scope=True) == {AIR_HUMIDITY, MULTI_HUMIDITY}
     assert [o["id"] for o in place["capabilities"]["temperature"]].count(AIR_TEMP) == 1
-    # Entities with no matching capability (CO2, occupancy, a tracker) are never forced in.
+    # CO2 and occupancy now have governed capabilities (DL-170), each through its own
+    # entity of the same device and only there; a tracker has none and is never forced in.
+    assert _ids(place, "carbon_dioxide", scope=True) == {AIR_CO2}
+    assert _ids(place, "occupancy", scope=True) == {MULTI_OCCUPANCY}
+    homes = {
+        capability
+        for capability, options in place["capabilities"].items()
+        for o in options
+        if o["id"] in {AIR_CO2, MULTI_OCCUPANCY}
+    }
+    assert homes == {"carbon_dioxide", "occupancy"}
     every = {o["id"] for options in place["capabilities"].values() for o in options}
-    assert not every & {AIR_CO2, MULTI_OCCUPANCY, TRACKER}
+    assert TRACKER not in every
 
 
 async def test_duplicate_friendly_names_are_told_apart_by_registry_identity(
@@ -285,13 +295,15 @@ async def test_area_scope_merged_union_and_show_all(
     assert _ids(response["result"], "lighting", scope=False) == {UNASSIGNED_LIGHT}
 
 
-async def test_household_information_is_available_without_an_area(
+async def test_information_without_an_area_is_offered_under_show_all(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
     client = await hass_ws_client(hass)
     place = await _place(client, home["kitchen"].id)
-    # Weather with no Area is in every Place's default scope.
-    assert _ids(place, "weather", scope=True) == {WEATHER}
+    # Uniform filtering (DL-170 F): weather with no Area is offered under Show all, like
+    # every other resource with no Area; no capability has a geographic exception.
+    assert _ids(place, "weather") == {WEATHER}
+    assert _option(place, "weather", WEATHER)["in_scope"] is False
     # A feed in the Data Closet is News, offered under Show all; a doorbell event is
     # not News: the providing integration decides, never the name.
     assert _ids(place, "news") == {NEWS}

@@ -30,6 +30,8 @@ const CAPABILITY_ICONS = Object.freeze({
   media: "speaker",
   temperature: "thermometer",
   humidity: "water-percent",
+  dew_point: "water-percent",
+  todo: "calendar",
   weather: "weather-partly-cloudy",
   news: "rss",
   calendar: "calendar",

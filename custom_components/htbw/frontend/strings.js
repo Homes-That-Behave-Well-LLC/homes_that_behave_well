@@ -212,8 +212,7 @@ export const STRINGS = Object.freeze({
     capability: "Capability",
     chooseCapability: "Choose…",
     whatCalledThis: "What do you call this?",
-    noCapabilitiesHere: "Nothing here offers a capability yet. Turn on Show all to list others.",
-    noCapabilities: "No configured Home Assistant integration offers a capability here.",
+    noCapabilities: "No configured Home Assistant integration offers a capability yet.",
     labelFilter: "Filter by Labels",
     labelFilterHint:
       "Optional. Shows devices and entities with any chosen Label. It only narrows the list " +
@@ -244,6 +243,15 @@ export const STRINGS = Object.freeze({
       "General Reasoning providers can't be chosen here yet; that needs a decision that is " +
       "still open.",
     unavailableTag: "unavailable",
+    needsCommissioning: "Needs commissioning",
+    needsCommissioningTag: "needs commissioning",
+    adoptionIntro:
+      "BehavesWell already uses these, but no vocabulary includes them yet. Add each one to " +
+      "vocabulary and save it; what uses it now keeps working and is not changed.",
+    adoptInteraction: (fn) => `Room Interaction: ${fn}`,
+    adoptEnvironment: (purpose) => `Room Environment: ${purpose}`,
+    adoptInto: (name) => `Add to ${name}`,
+    adoptNew: "Add as new vocabulary",
     attentionTag: "needs attention: no longer eligible",
     addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:
@@ -268,6 +276,25 @@ export const STRINGS = Object.freeze({
     voice_assistant: "Voice Assistant",
     remote: "Remote",
     interface: "Interface",
+    dew_point: "Dew Point",
+    illuminance: "Illuminance",
+    carbon_dioxide: "Carbon Dioxide (CO₂)",
+    carbon_monoxide: "Carbon Monoxide (CO)",
+    voc: "Volatile Organic Compounds (VOC)",
+    formaldehyde: "Formaldehyde",
+    ozone: "Ozone",
+    nitrogen_dioxide: "Nitrogen Dioxide",
+    pm1: "PM1",
+    pm25: "PM2.5",
+    pm10: "PM10",
+    noise: "Noise",
+    pressure: "Pressure",
+    leak: "Leak",
+    vibration: "Vibration",
+    occupancy: "Occupancy",
+    airq_mold_index: "air-Q Mold-Free Index",
+    todo: "To-do lists",
+    assets: "Assets (Asset Intelligence)",
   }),
   functions: Object.freeze({
     voice_input: "Voice input",
@@ -296,8 +323,9 @@ export const STRINGS = Object.freeze({
       "Area's sensor is picked on its behalf.",
     pendingTitle: (count) => `Categories awaiting a decision (${count})`,
     pendingReason:
-      "These have no Devices & Capabilities family and no place to record a Primary Authority " +
-      "yet, so they cannot be chosen here. Nothing is averaged or chosen automatically.",
+      "Those Home Assistant offers can be commissioned under Devices & Capabilities, but there " +
+      "is no place to record a Primary Authority for them yet, so none can be chosen here. " +
+      "Nothing is averaged or chosen automatically.",
     pending: Object.freeze({
       dew_point: "Dew Point",
       illuminance: "Illuminance",
@@ -355,6 +383,9 @@ export const STRINGS = Object.freeze({
       "changed.",
     environment_invalid:
       "Home Assistant did not accept that source for this Area. Nothing was changed.",
+    vocabulary_in_use:
+      "Something removed here is this Room's Room Interaction default or Room Environment " +
+      "source. Choose another there first, or keep it here. Nothing was changed.",
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",

@@ -1895,9 +1895,131 @@ The Room Interaction and Devices & Capabilities writes are unchanged from §53.
 
 ---
 
+## Part VI — Capability discovery, uniform filtering, and commissioning completeness (2026-12-09)
+
+The Owner directed comprehensive capability discovery, uniform resource filtering, and commissioning
+completeness, and directed that decisions A – K be recorded (Owner direction of 2026-12-09,
+*Comprehensive Home Assistant Capability Discovery, Uniform Resource Filtering, and Commissioning
+Completeness Remediation*, Issue #226). They are recorded as **DL-170**. Part VI records:
+
+- the HA-DEV inventory evidence;
+- the classification;
+- the implementation;
+- the security declarations;
+- the gaps;
+- the decisions this work could not make.
+
+It creates no authority beyond DL-170 and changes no stored schema. **Automated verification is not
+Owner acceptance;** Slice 2 stays **OWNER ACCEPTANCE PENDING**.
+
+---
+
+## 61. HA-DEV configured-integration evidence
+
+A read-only inspection of HA-DEV's registries, done once by the engineering agent. It printed
+configuration entries as domain, title, and state only, never data or options. The runtime inventory
+never reads `.storage`: it uses Home Assistant's registries, state machine, and action registry
+(`htbw/capabilities/inventory`, administrators only).
+
+HA-DEV has about 35 configuration entries. The representative integrations:
+
+| Integration (domain) | Exposes | Classification | Place relationship |
+|---|---|---|---|
+| air-Q (`airq`), three devices | One device per room. Measurement sensors by device class: temperature, humidity, absolute humidity, CO₂, NO₂, ozone, PM1, PM2.5, PM10, pressure, sound pressure, VOC. By translation key only: dew point (temperature device class), carbon monoxide, formaldehyde, mold, health index, performance index, virus index. A LED brightness `number` | Each sensor its own capability through its own entity: dew point → Dew Point (never Temperature); `sound_pressure` → Noise; carbon monoxide, formaldehyde, and mold → air-Q-specific translation-key rules. Health, performance, and virus indexes and the LED setting stay unclassified | Native device Area (Den, Kitchen, Primary Bedroom) |
+| OpenAI (`openai_conversation`) | `conversation`, two `ai_task`, `stt`, `tts` | Conversation and AI task: requires governance (General Reasoning, DL-93/OD-100). STT and TTS: requires governance (speech provider). Discovered, never commissionable | Data Closet devices; one AI task has no Area |
+| Shopping List (`shopping_list`) | `todo.shopping_list` | To-do lists, commissionable | No Area: Show all only |
+| Asset Intelligence (`asset_intelligence`) | One Asset sensor per Asset, primary on its own Asset device. Diagnostic at-risk, count, list, and per-room environment sensors. Actions (add, update, delete, link, set room environment, history, export) | Asset sensors with a device: Assets, commissionable. Diagnostic entities: excluded (DL-165). Actions: inventoried only | The Asset device's native Area |
+| Sonos (`sonos`) | 16 speakers; many configuration and diagnostic entities | Speakers: Media. Settings and diagnostics: excluded | Native device Area |
+| Home Assistant Voice (`esphome`) | Assist satellite, speaker, button-press `event`, timers, configuration entities | Satellite: Voice Assistant. Speaker: Media. The button event is not a Remote: unclassified | Den |
+| Others | Cast and Music Assistant players; Hunter Douglas covers and scenes; Microsoft 365 calendars; Feedreader event; Wyoming and Google Translate speech; Companion App; AccuWeather and NWS weather; automations, scripts, people | Players: Media. Covers: Shades and covers. Calendars: Calendar. Feedreader event: News. Weather: Weather. Companion App device: Interface. Scenes: requires governance. Speech: requires governance. Automations, scripts, and people: not household resources | Native Area, or none |
+
+**Multifunction devices.** One air-Q device contributes about 20 capabilities. Each capability names
+its own entity, and the device is never duplicated (§12 of the direction). The Voice device's
+satellite and speaker are each classified separately in the same way.
+
+## 62. Classification and filtering against DL-170
+
+| Direction | Implementation |
+|---|---|
+| Inventory (A, §3) | `inventory.py`. Each configuration entry carries its domain, title, state, actions, and resources. Each resource carries a status: `commissionable`, `requires_governance`, `excluded_category`, `not_household`, `unclassified`, `hidden`, or `disabled`, with its availability, Area, and device. No data, options, or credentials are returned |
+| Classification (§4) | Extends the single `CAPABILITIES` registry. Rules match domain, device class, platform, translation key, an exclusion of translation keys, and a device requirement. Integration-specific rules exist only for air-Q's carbon monoxide, formaldehyde, and mold, which have no device class. No friendly name is used |
+| Global dropdown (B, C) | `capabilityChoices` lists every capability with an available resource anywhere, plus the group's own. The Show all beside it is removed |
+| Place-scoped selector (D, E) | `in_scope` means the resource's Area (the entity's, else its device's) is one of the Place's Areas. Each selector's Show all adds the rest |
+| Uniform filtering (F) | The household-wide exception for Weather and News is removed. No integration has its own rule |
+| Asset Intelligence (G, H) | Category A (Home Assistant entities and devices): commissionable through native Areas. B (Asset records), C (environmental source relationships), and D (windows and structured configuration): not read, copied, or migrated (§65) |
+| Derived summaries (I) | Room Interaction candidates come only from commissioned members and stored records. Room Environment candidates come only from commissioned Temperature or Humidity members that meet the purpose's rule, so dew point is excluded |
+| Adoption (J, §17) | `completeness.py`. Each established default and native Area source not commissioned is proposed with its capability, eligibility, and same-capability groups. Devices & Capabilities shows *Needs commissioning*, with *Add to* and *Add as new vocabulary*. Room Interaction and Room Environment mark it |
+| Completeness (§18) | A proposal is never counted as saved. Counts stay those of saved records |
+| Removal safety (K, §19) | `removal_conflicts` makes the backend refuse `vocabulary_in_use`, writing nothing. The card checks the same rule before sending |
+
+**The Den (§17).** *Voice Assistant - DEV*, *Tom's Office Sonos*, *Tom's iPad Air*, and the native
+Area temperature and humidity sources stay exactly as stored. Until the household adopts each one
+under a name it chooses, each is proposed for adoption. Adoption writes the vocabulary group only.
+The role record and the Area setting are unchanged, and nothing is duplicated.
+
+## 63. Environmental capabilities (§11)
+
+| Purpose | Verified on HA-DEV | Rule |
+|---|---|---|
+| Temperature, Humidity | air-Q | Device class; dew point excluded from Temperature |
+| Dew Point | air-Q | Translation key `dew_point` |
+| CO₂, NO₂, Ozone, PM1, PM2.5, PM10, VOC, Pressure | air-Q | Device class (`volatile_organic_compounds_parts` too; pressure includes `atmospheric_pressure`) |
+| Noise | air-Q | Device class `sound_pressure` |
+| Carbon Monoxide, Formaldehyde | air-Q | Device class where an integration reports one; air-Q translation key |
+| air-Q Mold-Free Index | air-Q | air-Q translation key `mold`, kept apart from Asset Intelligence's mold risk (DL-169 §8) |
+| Illuminance, Leak, Vibration, Occupancy | No resource on HA-DEV | Device class rules (`illuminance`; binary `moisture`; `vibration`; `occupancy` or `presence`). Offered only when a resource exists |
+| UV | None | Home Assistant has no UV device class, and no resource exists. Not added |
+
+Discovery and commissioning do not wait for a Primary Authority record. Choosing an authority for these
+purposes still does (§59, decision 1).
+
+## 64. Operation Security Declarations
+
+| Field | `htbw/capabilities/inventory` | `htbw/rooms/update` and Merged Place update (vocabulary removal check) |
+|---|---|---|
+| Operation | Read the configured-integration inventory | Refuse a save that drops a member an established relationship needs |
+| Required role | Administrator | Administrator (unchanged; DL-167 §3) |
+| Native permission | `require_admin` | `require_admin` (unchanged) |
+| Person/Place scope | Whole instance | The requested Place |
+| Operational Trust | None: a read with no configuration data, options, or credentials | Unchanged from §53 |
+| Backend enforcement | `websocket.py`, `ws_capability_inventory` | `websocket.py`, `_vocabulary_input` with `completeness.removal_conflicts` |
+| Audit | None needed for a read. No Change Record exists (DL-104 not implemented) | The refusal writes nothing |
+| Authorization tests | `test_inventory_is_administrator_only` | `test_a_member_an_established_relationship_needs_is_never_removed_silently` |
+
+## 65. Gaps
+
+1. **Asset Intelligence B – D.** No supported read interface exposes Asset records' configuration,
+   environmental source relationships, or windows. `set_room_environment` writes. Its per-room
+   environment sensors are diagnostic and have no Area. These are not read, copied, or inferred.
+   They depend on absorption (DL-158).
+2. **Speech providers, notification targets, and scenes** are inventoried as *requires governance*.
+   Commissioning them needs a decision.
+3. **Unclassified resources** are reported, not forced into a family: air-Q health, performance, and
+   virus indexes; device settings; button events.
+4. **Event-backed capabilities** are limited to News (Feedreader). No other event type is classified.
+5. **Merged Place Primary Authority** and the other purposes' authority remain as §59 records.
+
+## 66. Decisions this work could not make (Owner)
+
+1. The §59 decisions stand: a Primary Authority record, a Merged Place's environment, mold, and
+   function names.
+2. Whether speech providers (STT, TTS, wake word), notification targets, and scenes become
+   commissionable families, and under which governance.
+3. Whether the air-Q health, performance, and virus indexes become provider-derived indicators.
+
+## 67. Part VI validation record
+
+- DL-170 is recorded with an annotation and three Part 3 supersession rows for DL-164 sentences. The
+  room configuration contract gains *Commissioning completeness (DL-170)*. The model, the roles
+  specification, Operational Trust, and the UI patterns gain dated notes. The register records them.
+- The Capability Projection contract and model are Historical; no change.
+- Automated gates are recorded in the #226 progress checkpoint, never as Owner acceptance.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

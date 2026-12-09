@@ -1359,6 +1359,19 @@ under DL-157, an Operation Security Declaration, and the decisions this work cou
 row, contract, ADR, or stored schema change; no new document; no Open Decision identifier issued; no
 classification or count change.
 
+**Updated 2026-12-09 (Issue #226, capability discovery and commissioning completeness; Owner direction)**:
+`decision-ledger.md` (Canonical governance) records **DL-170** (Owner decisions A – K), with an
+annotation above Part 1 and three Part 3 supersession rows for DL-164 sentences; the historical DL-164
+row is unchanged. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part VI
+(§61 – §67): the HA-DEV inventory evidence, classification, Operation Security Declarations, gaps, and
+open decisions. `../contracts/room-configuration-contract.md` (Canonical contract) gains *Commissioning
+completeness (DL-170)*, with no stored schema change. `../models/room-configuration.md` and
+`../models/operational-trust.md` (Canonical) gain DL-170 notes.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-170 annotations. The Capability Projection contract and model are
+Historical and unchanged. No new document; no Open Decision identifier issued; no classification or
+count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

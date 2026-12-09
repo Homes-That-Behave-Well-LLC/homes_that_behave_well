@@ -819,6 +819,18 @@ equivalent and never presented identically.
 >   single-value mode (`selected`), which shows the chosen name and lists every option on focus.
 > - A card's *Save selections* appears only when that card changed, and saving stays on the page.
 > - Radio choices are no longer used for Room Interaction.
+>
+> *Revised 2026-12-09 (DL-170, #226; review Part VI).* In Devices & Capabilities, the **Capability**
+> dropdown is global and has no Show all beside it. Each *Add another* selector defaults to the Place
+> and keeps its own Show all.
+>
+> - A **Needs commissioning** list leads the card. It shows each resource that an established Room
+>   Interaction default or native Area source uses but no vocabulary holds.
+> - Each resource offers *Add to* an existing group of its capability, or *Add as new vocabulary*, which
+>   creates an unnamed group the household must name.
+> - An ineligible resource shows *needs attention* instead.
+> - Room Interaction and Room Environment rows mark such a resource *needs commissioning* and keep it.
+> - Saving a removal that a default or source depends on stops with a message before anything is sent.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

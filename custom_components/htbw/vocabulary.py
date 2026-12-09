@@ -66,24 +66,39 @@ OPERATION_BRIGHTNESS = "brightness"
 
 @dataclass(frozen=True, slots=True)
 class CapabilityRule:
-    """Native eligibility: an entity domain, and optionally a device class or platform."""
+    """Native eligibility for an entity.
+
+    An entity matches when it has the rule's domain and, where set:
+    - ``device_class``: its effective device class;
+    - ``platform``: its providing integration (registry ``platform``);
+    - ``translation_key``: its integration's translation key, the registry's stable,
+      language-independent name for what the entity measures;
+    - ``exclude_translation_keys``: none of these translation keys;
+    - ``requires_device``: it belongs to a native device.
+
+    The translation key is used only where Home Assistant has no device class for the
+    measurement, or one device class covers two measurements, such as dew point
+    reported as ``temperature`` (DL-170). A friendly name is never consulted.
+    """
 
     domain: str
     device_class: str | None = None
     platform: str | None = None
+    translation_key: str | None = None
+    exclude_translation_keys: tuple[str, ...] = ()
+    requires_device: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class Capability:
-    """The rules admitting an entity, and whether it is household-wide information.
+    """The rules admitting an entity or, for a device family, a device.
 
-    A household-wide capability (DL-164) offers resources with no Area in a Place's
-    default discovery scope, beside the Place's own; **Show all** still adds every
-    other Area's.
+    Every capability is filtered the same way (DL-170): a Place's default scope is its
+    own Area(s), and **Show all** adds every other Area and resources with no Area. No
+    capability or integration has a geographic exception.
     """
 
     rules: tuple[CapabilityRule, ...]
-    household: bool = False
     # A device family admits native devices, not entities (DL-169): a device whose
     # config entries include one of these integrations.
     device_integrations: tuple[str, ...] = ()
@@ -94,20 +109,67 @@ class Capability:
         return bool(self.device_integrations)
 
 
-# Ordered as the panel lists them.
+def _sensor(*device_classes: str) -> tuple[CapabilityRule, ...]:
+    return tuple(CapabilityRule("sensor", device_class) for device_class in device_classes)
+
+
+# Ordered as the panel lists them. Environmental capabilities (DL-60 Environmental
+# Purposes, DL-170) use Home Assistant's sensor device classes. Two bounded,
+# integration-specific rules cover air-Q measurements Home Assistant has no device class
+# for (carbon monoxide in mg/m³ and formaldehyde), identified by the integration's
+# translation key. The air-Q mold index is a Provider-Derived Environmental Indicator and
+# keeps its provider-qualified name (DL-62); it is never relabelled as a risk score
+# (review §43). Assets are Asset Intelligence's own entities on an Asset's native device
+# (DL-170 G): Asset records stay Asset Intelligence's, and nothing is migrated or copied.
 CAPABILITIES: dict[str, Capability] = {
     "lighting": Capability((CapabilityRule("light"),)),
     "covers": Capability((CapabilityRule("cover"),)),
     "climate": Capability((CapabilityRule("climate"),)),
     "media": Capability((CapabilityRule("media_player"),)),
-    "temperature": Capability((CapabilityRule("sensor", "temperature"),)),
-    "humidity": Capability((CapabilityRule("sensor", "humidity"),)),
-    "weather": Capability((CapabilityRule("weather"),), household=True),
-    "news": Capability((CapabilityRule("event", platform="feedreader"),), household=True),
-    "calendar": Capability((CapabilityRule("calendar"),)),
     "voice_assistant": Capability((CapabilityRule("assist_satellite"),)),
     "remote": Capability((CapabilityRule("remote"),)),
     "interface": Capability((), device_integrations=("mobile_app", "fully_kiosk")),
+    "temperature": Capability(
+        (CapabilityRule("sensor", "temperature", exclude_translation_keys=("dew_point",)),)
+    ),
+    "humidity": Capability(_sensor("humidity")),
+    "dew_point": Capability(
+        (CapabilityRule("sensor", "temperature", translation_key="dew_point"),)
+    ),
+    "illuminance": Capability(_sensor("illuminance")),
+    "carbon_dioxide": Capability(_sensor("carbon_dioxide")),
+    "carbon_monoxide": Capability(
+        (
+            *_sensor("carbon_monoxide"),
+            CapabilityRule("sensor", platform="airq", translation_key="carbon_monoxide"),
+        )
+    ),
+    "voc": Capability(_sensor("volatile_organic_compounds", "volatile_organic_compounds_parts")),
+    "formaldehyde": Capability(
+        (CapabilityRule("sensor", platform="airq", translation_key="formaldehyde"),)
+    ),
+    "ozone": Capability(_sensor("ozone")),
+    "nitrogen_dioxide": Capability(_sensor("nitrogen_dioxide")),
+    "pm1": Capability(_sensor("pm1")),
+    "pm25": Capability(_sensor("pm25")),
+    "pm10": Capability(_sensor("pm10")),
+    "noise": Capability(_sensor("sound_pressure")),
+    "pressure": Capability(_sensor("pressure", "atmospheric_pressure")),
+    "leak": Capability((CapabilityRule("binary_sensor", "moisture"),)),
+    "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),)),
+    "occupancy": Capability(
+        (CapabilityRule("binary_sensor", "occupancy"), CapabilityRule("binary_sensor", "presence"))
+    ),
+    "airq_mold_index": Capability(
+        (CapabilityRule("sensor", platform="airq", translation_key="mold"),)
+    ),
+    "weather": Capability((CapabilityRule("weather"),)),
+    "news": Capability((CapabilityRule("event", platform="feedreader"),)),
+    "calendar": Capability((CapabilityRule("calendar"),)),
+    "todo": Capability((CapabilityRule("todo"),)),
+    "assets": Capability(
+        (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),)
+    ),
 }
 
 
@@ -224,10 +286,25 @@ def _rule_matches(hass: HomeAssistant, entity_id: str, rule: CapabilityRule) -> 
         return False
     if rule.device_class is not None and entity_device_class(hass, entity_id) != rule.device_class:
         return False
-    if rule.platform is not None:
-        entry = er.async_get(hass).async_get(entity_id)
-        return entry is not None and entry.platform == rule.platform
-    return True
+    needs_entry = (
+        rule.platform is not None
+        or rule.translation_key is not None
+        or bool(rule.exclude_translation_keys)
+        or rule.requires_device
+    )
+    if not needs_entry:
+        return True
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is None:
+        # Without a registry entry only a rule that needs nothing from it can match.
+        return not (rule.platform or rule.translation_key or rule.requires_device)
+    if rule.platform is not None and entry.platform != rule.platform:
+        return False
+    if rule.translation_key is not None and entry.translation_key != rule.translation_key:
+        return False
+    if entry.translation_key is not None and entry.translation_key in rule.exclude_translation_keys:
+        return False
+    return not (rule.requires_device and entry.device_id is None)
 
 
 def entity_primary(hass: HomeAssistant, entity_id: str) -> bool:

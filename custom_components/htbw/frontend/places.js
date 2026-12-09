@@ -93,6 +93,7 @@ const WRITE_ERRORS = Object.freeze({
   invalid_destination: "destination_required",
   no_member: "not_found",
   vocabulary_conflict: "vocabulary_conflict",
+  vocabulary_in_use: "vocabulary_in_use",
   vocabulary_empty_name: "vocabulary_name",
   vocabulary_name_too_long: "vocabulary_name",
   vocabulary_empty_group: "vocabulary_empty_group",
@@ -363,7 +364,14 @@ export function roleCandidates(place, groups, fn) {
   const detail = detailFor(place, fn);
   const found = new Map();
   for (const record of detail.records ?? []) {
-    found.set(`${record.field}|${record.id}`, { field: record.field, id: record.id, label: record.label, exists: record.exists, stored: true });
+    found.set(`${record.field}|${record.id}`, {
+      field: record.field,
+      id: record.id,
+      label: record.label,
+      exists: record.exists,
+      stored: true,
+      commissioned: record.commissioned !== false,
+    });
   }
   const source = detail.source;
   if (source) {
@@ -382,7 +390,7 @@ export function roleCandidates(place, groups, fn) {
         const key = `${field}|${id}`;
         if (eligible && !found.has(key)) {
           const info = targetInfo(place, id);
-          found.set(key, { field, id, label: info.label, exists: info.exists, stored: false });
+          found.set(key, { field, id, label: info.label, exists: info.exists, stored: false, commissioned: true });
         }
       }
     }
@@ -488,9 +496,7 @@ function roleRow(place, form, fn, { editable, disabled }) {
     } else {
       const status =
         state.status === "confirmed"
-          ? shown.exists
-            ? ""
-            : tag(STRINGS.places.unavailableTag, true)
+          ? html`${shown.exists ? "" : tag(STRINGS.places.unavailableTag, true)}${shown.commissioned === false ? tag(STRINGS.places.needsCommissioningTag, true) : ""}`
           : state.status === "chosen"
             ? tag(STRINGS.places.notSavedTag)
             : tag(STRINGS.places.proposedTag);
@@ -517,6 +523,7 @@ function roleRow(place, form, fn, { editable, disabled }) {
       selected: state.choice ? { id: candidateValue(state.choice), label: state.choice.label } : null,
     });
     const attention = ATTENTION.has(state.status) || (state.status === "confirmed" && !state.choice.exists);
+    const uncommissioned = state.status === "confirmed" && state.choice.commissioned === false;
     if (attention || state.status === "chosen") {
       const text =
         state.status === "chosen"
@@ -527,6 +534,9 @@ function roleRow(place, form, fn, { editable, disabled }) {
               ? STRINGS.places.roleRemoved
               : STRINGS.places.roleChooseDefault;
       note = html`<p class="role-status${attention ? " warning" : ""}">${text}</p>`;
+    }
+    if (uncommissioned) {
+      note = html`${note}<p class="role-status warning">${STRINGS.places.needsCommissioningTag}</p>`;
     }
   }
   return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${label}</span></dt><dd>${value}${note}</dd></div>`;
@@ -587,8 +597,9 @@ ${editable ? saveSelections(form, "interaction", interactionChanged(place, form)
 
 export const NATIVE_PURPOSES = Object.freeze(["temperature", "humidity"]);
 
-// Environmental Purposes (DL-60) and Asset Intelligence signals with no Devices &
-// Capabilities family or Primary Authority record yet: listed, never silently dropped.
+// Environmental Purposes (DL-60) and Asset Intelligence signals with no Primary Authority
+// record yet: listed, never silently dropped. Discovery and commissioning do not wait for
+// one (DL-170); choosing an authority for them does.
 export const PENDING_PURPOSES = Object.freeze([
   "dew_point",
   "illuminance",
@@ -654,7 +665,13 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
     if (!shown) {
       value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
     } else {
-      const status = pending ? tag(STRINGS.places.notSavedTag) : authority ? "" : tag(STRINGS.places.proposedTag);
+      const status = pending
+        ? tag(STRINGS.places.notSavedTag)
+        : authority
+          ? authority.commissioned === false
+            ? tag(STRINGS.places.needsCommissioningTag, true)
+            : ""
+          : tag(STRINGS.places.proposedTag);
       value = html`<span class="setup-value">${shown.label}</span>${reading(shown)}${status}`;
       if (editable && !authority && !pending) {
         note = html`<p><button type="button" class="secondary" data-action="confirm-environment" data-purpose="${purpose}" data-value="${shown.id}" ${disabled}>${STRINGS.places.useThisSource}</button></p>`;

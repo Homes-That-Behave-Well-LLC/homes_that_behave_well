@@ -233,6 +233,12 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 > Browser). §4.1's "any device" Interface candidate list is narrowed accordingly. Existing records
 > stay valid and are never reassigned. The contract's *Room Interaction defaults* section is normative.
 
+> **DL-170 annotation (2026-12-09, Issue #226).** A role's candidates come only from commissioned
+> Devices & Capabilities members. A stored default that no group commissions stays the default and is
+> marked *Needs commissioning*, with an adoption path in Devices & Capabilities. It is never replaced
+> or rewritten. A vocabulary save that would remove a member a default depends on is refused until the
+> household resolves it. The contract's *Commissioning completeness* section is normative.
+
 ---
 
 ## 6. Supported configurations

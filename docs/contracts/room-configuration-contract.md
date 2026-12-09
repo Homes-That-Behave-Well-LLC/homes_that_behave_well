@@ -127,6 +127,24 @@ Membership is not role eligibility, and each function keeps its own rule (DL-169
 Capabilities group stores `entity_ids`. A device family's group (Interface) stores `device_ids`
 instead.
 
+### Commissioning completeness (DL-170)
+
+No stored schema changes. These guarantees govern how the existing records are read and written:
+
+- **Derived summaries.** Room Interaction and Room Environment candidates come only from saved
+  Devices & Capabilities group members. An established default, or a native Area Temperature or
+  Humidity source, that no group commissions is reported as *needs commissioning*. It is still
+  honoured exactly as stored.
+- **Adoption.** Reading a Place proposes adoption for each such resource: its relationship, its
+  capability, whether it is still eligible, and the names of existing groups of that capability. A
+  proposal writes nothing and names nothing. It is adopted only when the household saves a group
+  holding it, with a name the household gives. The stored assignment and the native Area setting are
+  never rewritten, and no record is duplicated.
+- **Removal safety.** A vocabulary save that would drop a commissioned member that a Room Interaction
+  default or a native Area source depends on is refused with `vocabulary_in_use`, and nothing is
+  written. The household resolves the dependency first, by choosing another default or source, or by
+  keeping the member.
+
 ---
 
 ## The six questions Room Configuration answers

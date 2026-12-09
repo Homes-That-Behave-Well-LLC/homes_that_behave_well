@@ -44,6 +44,7 @@ from .commissioning import (
     union_function_names,
     union_groups,
 )
+from .completeness import adoption, commissioned, dependency_detail
 from .const import (
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
@@ -315,9 +316,11 @@ def _capability_candidates(
 
     The one eligibility model (DL-163, DL-164) for both the capability selector and the
     resource selectors: a capability is offered only where it has a candidate, and a
-    candidate is offered only for a capability it has. ``in_scope`` marks the default
-    discovery scope: this Place's Area(s), plus resources with no Area for household-
-    wide information; **Show all** adds the rest. ``labels`` lists the Home Assistant
+    candidate is offered only for a capability it has. The capability list is global
+    (DL-170 B): every capability with a candidate anywhere in Home Assistant.
+    ``in_scope`` marks a resource selector's default scope: this Place's Area(s), the
+    same rule for every capability and integration (DL-170 F); **Show all** adds every
+    other Area and resources with no Area. ``labels`` lists the Home Assistant
     Labels that tag the resource, for the optional Label filter. An empty list means
     no installed and configured integration provides the capability.
     """
@@ -334,7 +337,7 @@ def _capability_candidates(
                 "domain": entity_id.split(".", 1)[0],
                 "label": _entity_label(hass, entity_id),
                 "in_area": area_id in area_ids,
-                "in_scope": area_id in area_ids or (definition.household and area_id is None),
+                "in_scope": area_id in area_ids,
                 "exists": True,
                 "available": entity_available(hass, entity_id),
                 "operations": entity_operations(hass, entity_id, capability),
@@ -451,6 +454,8 @@ def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
     """
     assignments = [a for holder in holders for a in holder.assignments]
     detail = interaction_detail(assignments)
+    # A stored record outside Devices & Capabilities is kept and marked (DL-170 J).
+    saved = commissioned(union_groups(holders))
     for function, source in ROLE_SOURCES.items():
         records: dict[tuple[str, str], dict[str, Any]] = {}
         for a in _participating(assignments):
@@ -467,6 +472,7 @@ def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
                     "label": reference_label(hass, a.reference_type, a.reference_id),
                     "exists": reference_exists(hass, a.reference_type, a.reference_id),
                     "is_default": False,
+                    "commissioned": a.reference_id in saved.get(source.capability, set()),
                 },
             )
             record["is_default"] = record["is_default"] or a.is_default
@@ -519,6 +525,8 @@ def _configuration(
             references=_references(hass, holders),
             current=current,
             interaction=_interaction(hass, holders),
+            adoption=adoption(hass, holders, union_groups(holders)),
+            dependencies=dependency_detail(hass, holders),
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
             capabilities=capabilities,

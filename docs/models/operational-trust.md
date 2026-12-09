@@ -546,6 +546,11 @@ any other protected operation.
   implemented:** until the grant system is separately executed and accepted, every BehavesWell write
   stays administrator-only, and no permission is granted. The *Steward is not decided* entry above is
   historical.
+- **Capability inventory and removal safety (DL-170).** The configured-integration inventory is a
+  read for administrators only, with no configuration data, options, or credentials. Refusing a
+  vocabulary save that would remove a member a Room Interaction default or Room Environment source
+  depends on is a backend check, not a new authority. Native Area settings change only through Home
+  Assistant's own administrator-only interface. Operation Security Declarations: review §64.
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.

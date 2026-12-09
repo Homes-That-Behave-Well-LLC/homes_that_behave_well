@@ -37,6 +37,7 @@ import { mergeEligible, mergeProblem, placeCards, toggleSelection, unmergeReady 
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 import {
   addGroup,
+  adoptTarget,
   capabilityChoices,
   groupOptions,
   groupProblem,
@@ -44,8 +45,11 @@ import {
   labelOptions,
   namesPayload,
   onOffOnly,
+  openAdoption,
+  removalConflicts,
   removeGroup,
   removeGroupTarget,
+  renderVocabularyEditor,
   setGroupCapability,
   setGroupName,
   setGroupTarget,
@@ -55,6 +59,7 @@ import {
   toggleGroupLabel,
   vocabularyPayload,
 } from "../../custom_components/htbw/frontend/vocabulary.js";
+import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
 
@@ -749,18 +754,18 @@ test("the Merged Place workspace: its own rename, and the union scope note", () 
 
 // --- Vocabulary (DL-163) ------------------------------------------------------------
 
-test("vocabulary editor: capability, what you call this, devices, and a selector-scoped Show all", () => {
+test("vocabulary editor: global capability, what you call this, devices, and a selector-scoped Show all", () => {
   const form = { ...WORKSPACE, areaId: "merged~1" };
   const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form, notice: null }).value;
   assert.match(view, /<form class="room-form setup-card" data-form="vocabulary" novalidate>\n<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">Devices &amp; Capabilities<\/h3>/);
   // The card reads in the Owner's order: Capability, then what the household calls it.
-  assert.match(view, /<legend>Lights<\/legend>\n<div class="field-row"><label for="group-capability-0">Capability<\/label>[\s\S]*?<\/div><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
-  // Only capabilities with something in the merged Areas are offered; the capability's own
-  // Show all adds Climate (a thermostat elsewhere). Weather has nothing anywhere: never offered.
-  assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="lighting" selected>Lighting<\/option><\/select><label class="show-all"><input type="checkbox" data-show-all="cap:0"/);
-  const caps = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, showAll: { "cap:0": true } }, notice: null }).value;
-  assert.match(caps, /<option value="lighting" selected>Lighting<\/option><option value="climate" >Climate \(HVAC\)<\/option><\/select><label class="show-all"><input type="checkbox" data-show-all="cap:0" checked/);
-  assert.ok(!caps.includes('value="weather"'));
+  assert.match(view, /<legend>Lights<\/legend>\n<div class="field-row"><label for="group-capability-0">Capability<\/label><select[\s\S]*?<\/select><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
+  // The Capability dropdown is global (Owner decisions B and C, DL-170): Climate's only
+  // thermostat is outside the merged Areas, yet it is offered, and there is no Show all
+  // beside the dropdown. Weather has nothing anywhere: never offered.
+  assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="lighting" selected>Lighting<\/option><option value="climate" >Climate \(HVAC\)<\/option><\/select><\/div>/);
+  assert.ok(!view.includes('data-show-all="cap:'));
+  assert.ok(!view.includes('value="weather"'));
   assert.match(view, /<button type="submit" class="action" >Save Vocabulary<\/button>/);
   assert.match(view, /<p class="field-kind">Assigned devices\/entities<\/p>/);
   // The in-area light is assigned; nothing else here, so that selector offers Show all.
@@ -853,15 +858,69 @@ const DISCOVERY = {
   },
 };
 
-test("capability choices come from what Home Assistant has, in scope or with Show all", () => {
+test("capability choices are global: every available resource anywhere, never Area-scoped", () => {
   const blank = { name: "", capability: "", targets: [], labels: [] };
-  assert.deepEqual(capabilityChoices(DISCOVERY, blank, false), ["lighting", "media", "weather"]);
-  assert.deepEqual(capabilityChoices(DISCOVERY, blank, true), ["lighting", "media", "weather", "news"]);
-  // A group's own capability is always offered, even with nothing in scope.
-  assert.deepEqual(capabilityChoices(DISCOVERY, { ...blank, capability: "news" }, false), ["lighting", "media", "weather", "news"]);
-  // Older payloads without in_scope fall back to in_area.
-  const legacy = { capability_ids: ["lighting"], capabilities: { lighting: [{ id: "light.a", in_area: true }] } };
-  assert.deepEqual(capabilityChoices(legacy, blank, false), ["lighting"]);
+  // News has nothing in this Place's scope, yet it is offered (Owner decision B, DL-170).
+  assert.deepEqual(capabilityChoices(DISCOVERY, blank), ["lighting", "media", "weather", "news"]);
+  // A capability whose only resources are unavailable is not offered as a new choice...
+  const dark = { capability_ids: ["lighting", "media"], capabilities: { lighting: [{ id: "light.a", in_scope: true, available: false }], media: [] } };
+  assert.deepEqual(capabilityChoices(dark, blank), []);
+  // ...but a group's own capability always is.
+  assert.deepEqual(capabilityChoices(dark, { ...blank, capability: "lighting" }), ["lighting"]);
+});
+
+// --- Legacy adoption and removal safety (Owner decisions J and K, DL-170) -------------
+
+const LEGACY_DEN = {
+  ...DISCOVERY,
+  capability_ids: ["voice_assistant", "temperature", "media"],
+  capabilities: {
+    voice_assistant: [{ id: "assist_satellite.den", label: "Voice Assistant - DEV", in_scope: true, exists: true, available: true, labels: [] }],
+    temperature: [{ id: "sensor.den_temperature", label: "airQ-Den Temperature", in_scope: true, exists: true, available: true, labels: [] }],
+    media: [{ id: "media_player.office", label: "Office Sonos", in_scope: true, exists: true, available: true, labels: [] }],
+  },
+  vocabulary: [{ name: "Speakers", capability: "media", targets: [{ id: "media_player.office", label: "Office Sonos", exists: true, available: true }] }],
+  adoption: [
+    { kind: "interaction", key: "voice_input", capability: "voice_assistant", id: "assist_satellite.den", eligible: true, groups: [] },
+    { kind: "environment", key: "temperature", capability: "temperature", id: "sensor.den_temperature", eligible: true, groups: [] },
+    { kind: "interaction", key: "interface", capability: "interface", id: "device-gone", eligible: false, groups: [] },
+  ],
+  dependencies: [{ kind: "interaction", key: "spoken_response_output", capability: "media", id: "media_player.office" }],
+};
+
+test("legacy adoption: proposed with the household's explicit choices, never named for it", () => {
+  const groups = startGroups(LEGACY_DEN);
+  assert.deepEqual(openAdoption(LEGACY_DEN, groups).map((a) => a.id), ["assist_satellite.den", "sensor.den_temperature", "device-gone"]);
+  const view = renderVocabularyEditor(LEGACY_DEN, { showAll: {} }, groups, "").value;
+  assert.match(view, /<p class="field-kind">Needs commissioning<\/p>/);
+  assert.match(view, /Voice Assistant - DEV <span class="subject-meta">Voice Assistant · Room Interaction: Voice input<\/span>/);
+  assert.match(view, /data-action="adopt" data-capability="voice_assistant" data-id="assist_satellite.den" data-into="new" >Add as new vocabulary<\/button>/);
+  assert.match(view, /airQ-Den Temperature <span class="subject-meta">Temperature · Room Environment: Temperature<\/span>/);
+  // An ineligible established resource needs attention; it is not offered for adoption.
+  assert.ok(!view.includes('data-id="device-gone"'));
+  assert.match(view, /<span class="status warning">needs attention: no longer eligible<\/span>/);
+  // A new group has no name: the household must give one before it can be saved.
+  const adopted = adoptTarget(groups, "voice_assistant", "assist_satellite.den", "new");
+  assert.deepEqual(adopted.at(-1), { name: "", capability: "voice_assistant", targets: ["assist_satellite.den"], labels: [] });
+  assert.deepEqual(groupProblem(adopted), { kind: "name", n: 2 });
+  assert.equal(adoptTarget(adopted, "voice_assistant", "assist_satellite.den", "new"), adopted, "never duplicated");
+  assert.deepEqual(openAdoption(LEGACY_DEN, adopted).map((a) => a.id), ["sensor.den_temperature", "device-gone"]);
+  // Into an existing group of the same capability only.
+  const speakers = adoptTarget(groups, "media", "media_player.other", 0);
+  assert.deepEqual(speakers[0].targets, ["media_player.office", "media_player.other"]);
+  assert.equal(adoptTarget(groups, "temperature", "sensor.den_temperature", 0), groups);
+  assert.deepEqual(groups[0].targets, ["media_player.office"], "drafts are not mutated");
+});
+
+test("removal safety: a member a Room Interaction default depends on is never dropped silently", () => {
+  const groups = startGroups(LEGACY_DEN);
+  assert.deepEqual(removalConflicts(LEGACY_DEN, groups), []);
+  assert.deepEqual(removalConflicts(LEGACY_DEN, removeGroupTarget(groups, 0, 0)).map((d) => d.key), ["spoken_response_output"]);
+  assert.deepEqual(removalConflicts(LEGACY_DEN, removeGroup(groups, 0)).map((d) => d.key), ["spoken_response_output"]);
+  // Not yet commissioned: adoption, not removal, applies.
+  assert.deepEqual(removalConflicts({ ...LEGACY_DEN, vocabulary: [] }, []), []);
+  assert.equal(describeWriteError({ code: "vocabulary_in_use" }), "vocabulary_in_use");
+  assert.match(STRINGS.writeErrors.vocabulary_in_use, /Nothing was changed\./);
 });
 
 test("Label filter: native Labels, match-any, unlabeled kept without a filter, assignments untouched", () => {
@@ -982,4 +1041,23 @@ test("Merged Place routes are stable subjects", () => {
   assert.equal(route.valid, true);
   assert.equal(route.subjectId, "merged~1");
   assert.equal(placePath("merged~1"), "/htbw/places/merged~1");
+});
+
+test("needs commissioning: an established default no vocabulary holds is marked, never replaced", () => {
+  const voice = SETUP_DEN.interaction.voice_input;
+  const den = {
+    ...SETUP_DEN,
+    interaction: { ...SETUP_DEN.interaction, voice_input: { ...voice, records: voice.records.map((r) => ({ ...r, commissioned: false })) } },
+    environment: {
+      ...NATIVE_ENV,
+      purposes: { ...NATIVE_ENV.purposes, temperature: { ...NATIVE_ENV.purposes.temperature, authority: source("sensor.den_temperature", "Den temperature", { commissioned: false }) } },
+    },
+  };
+  const view = renderPlaceFoundation(ready(den), { isAdmin: true, form: workspace() }).value;
+  const rows = [...section(view, "interaction-title").matchAll(/<dd>(.*?)<\/dd>/gs)].map((m) => m[1]);
+  assert.equal(rows[0], '<span class="setup-value">Voice Assistant - DEV</span> <span class="status warning">needs commissioning</span>');
+  assert.equal(rows[1], '<span class="setup-value">Tom&#39;s Office Sonos</span>', "a commissioned default is unmarked");
+  assert.match(section(view, "environment-title"), /Den temperature<\/span> <span class="subject-meta">21\.5 °C<\/span> <span class="status warning">needs commissioning<\/span>/);
+  // Marking is not a change: nothing to save.
+  assert.ok(!view.includes("save-interaction") && !view.includes("save-environment"));
 });

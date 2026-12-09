@@ -358,6 +358,23 @@ schema.*
   [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md),
   Part V (§56 – §59).
 
+**Capability discovery and commissioning completeness (DL-170; 2026-12-09; #226).**
+- **Inventory.** Every configured integration entry and what it exposes is inventoried, with
+  *configured*, *exposed*, *classified*, *commissionable*, *requires governance*, *unsupported*, and
+  *available* kept distinct. The inventory is an administrator-only read through supported interfaces.
+- **Discovery.** The Capability dropdown is global. Each resource selector defaults to the Place and
+  has its own Show all. Every integration is filtered through the native Area.
+- **Families.** The capability rules gain environmental families (Dew Point, Illuminance, CO₂, CO,
+  VOC, Formaldehyde, Ozone, NO₂, PM1, PM2.5, PM10, Noise, Pressure, Leak, Vibration, Occupancy, and the
+  air-Q Mold-Free Index), To-do lists, and Asset Intelligence Assets. Each is backed only by a verified
+  resource. Discovery and commissioning do not wait for a Primary Authority record; choosing an
+  authority for the new purposes still does (review §59).
+- **Completeness.** Room Interaction and Room Environment derive only from commissioned members.
+  Established bindings are adopted explicitly, and a member they depend on is never removed silently
+  (contract, *Commissioning completeness*). See
+  [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md),
+  Part VI.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

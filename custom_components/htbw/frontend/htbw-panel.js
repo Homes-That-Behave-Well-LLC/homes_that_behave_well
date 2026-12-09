@@ -31,9 +31,11 @@ import {
 } from "./places.js";
 import {
   addGroup,
+  adoptTarget,
   groupProblem,
   removeGroup,
   removeGroupTarget,
+  removalConflicts,
   setGroupCapability,
   toggleGroupLabel,
   setGroupName,
@@ -205,6 +207,7 @@ section.floor h2 { margin-top: 16px; }
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
   overflow-wrap: break-word;
 }
+.adopt-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .show-all { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; cursor: pointer; }
 .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .place-grid li { position: relative; }
@@ -663,6 +666,12 @@ class HtbwPanel extends HTMLElement {
       this._focus("#vocabulary-feedback");
       return;
     }
+    if (removalConflicts(place, groups).length) {
+      this._form = { ...this._form, error: { card: "vocabulary", code: "vocabulary_in_use" }, saved: null };
+      this._render();
+      this._focus("#vocabulary-feedback");
+      return;
+    }
     const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
     const selections = storedSelections(place);
     this._saveCard(
@@ -905,12 +914,17 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "add-group") {
         this._editForm((form) => ({ groups: addGroup(form.groups) }));
         this._focus(`input[data-group-name="${this._form.groups.length - 1}"]`);
+      } else if (action.dataset.action === "adopt") {
+        const { capability, id, into } = action.dataset;
+        this._editForm((form) => ({ groups: adoptTarget(form.groups, capability, id, into) }));
+        const index = into === "new" ? this._form.groups.length - 1 : Number(into);
+        this._focus(`input[data-group-name="${index}"]`);
       } else if (action.dataset.action === "remove-group") {
         // Show all state is per selector; group positions shift, so it starts afresh.
         this._editForm((form) => ({
           groups: removeGroup(form.groups, action.dataset.group),
           showAll: Object.fromEntries(
-            Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:") && !k.startsWith("cap:")),
+            Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:")),
           ),
         }));
         this._focus(`[data-action="add-group"]`);

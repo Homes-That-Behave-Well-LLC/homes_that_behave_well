@@ -144,6 +144,8 @@ async def test_a_single_candidate_becomes_the_saved_default_and_persists(
             "label": "den satellite",
             "exists": True,
             "is_default": True,
+            # Commissioned under Devices & Capabilities, so no adoption is pending.
+            "commissioned": True,
         }
     ]
 

@@ -114,6 +114,42 @@ export function groupProblem(groups) {
   return null;
 }
 
+// Legacy adoption (Owner decision J, DL-170): a resource an established Room Interaction
+// default or native Room Environment source already uses, but no vocabulary commissions.
+// The household chooses where it goes: into an existing group of its capability (index)
+// or a new group ("new") with no name, which the household must give before saving. The
+// established binding is never touched; nothing is named on the household's behalf.
+export function adoptTarget(groups, capability, id, into) {
+  if (groups.some((group) => group.capability === capability && group.targets.includes(id))) {
+    return groups;
+  }
+  if (into === "new") {
+    return [...groups, { name: "", capability, targets: [id], labels: [] }];
+  }
+  const group = groups[Number(into)];
+  if (!group || group.capability !== capability) {
+    return groups;
+  }
+  return update(groups, into, () => ({ targets: [...group.targets, id] }));
+}
+
+// The proposals the draft has not yet adopted.
+export function openAdoption(place, groups) {
+  return (place.adoption ?? []).filter(
+    (item) => !groups.some((group) => group.capability === item.capability && group.targets.includes(item.id)),
+  );
+}
+
+// Removal safety (Owner decision K, DL-170): saved members that an established Room
+// Interaction default or Room Environment source depends on, missing from the draft. The
+// backend refuses the same save; this lets the card say so before sending it.
+export function removalConflicts(place, groups) {
+  const saved = (capability, id) =>
+    (place.vocabulary ?? []).some((group) => group.capability === capability && group.targets.some((t) => t.id === id));
+  const kept = (capability, id) => groups.some((group) => group.capability === capability && group.targets.includes(id));
+  return (place.dependencies ?? []).filter((d) => saved(d.capability, d.id) && !kept(d.capability, d.id));
+}
+
 // A device family (Interface, DL-169) commissions devices; every other family entities.
 export function vocabularyPayload(groups, kinds = {}) {
   return groups.map((group) => ({
@@ -165,14 +201,16 @@ function labelMatch(option, labels) {
   return !labels?.length || (option.labels ?? []).some((id) => labels.includes(id));
 }
 
-// The capabilities this group may choose: those with a device or entity in scope (every
-// Area's with the capability Show all), and always the group's own. The same candidate
-// lists drive the resource selectors, so one eligibility model serves both.
-export function capabilityChoices(place, group, showAll) {
+// The capabilities this group may choose: every verified commissionable capability with
+// a currently available device or entity anywhere in Home Assistant, and always the
+// group's own (Owner decisions B and C, DL-170). Never narrowed by Area, Place, Floor,
+// vocabulary or assignments, so there is no Show all beside it; the resource selectors
+// below default to this Place and keep their own Show all.
+export function capabilityChoices(place, group) {
   const ids = place.capability_ids ?? Object.keys(place.capabilities ?? {});
   return ids.filter((id) => {
     const options = place.capabilities?.[id] ?? [];
-    return id === group?.capability || options.some((option) => offerable(option, showAll));
+    return id === group?.capability || options.some((option) => option.available !== false);
   });
 }
 
@@ -253,17 +291,14 @@ function assignedRow(place, group, index, row, title, disabled) {
   return html`<li class="assigned-row">${mdiIcon(iconName(info, group.capability), 24)}<span class="assigned-text">${targetText(info)}</span><button type="button" class="secondary" data-action="remove-group-target" data-group="${index}" data-index="${row}" aria-label="${STRINGS.places.removeLabel(title, "item", row + 1)}" ${disabled}>${STRINGS.places.remove}</button></li>`;
 }
 
-function capabilityField(place, group, index, form, disabled) {
-  const key = `cap:${index}`;
-  const showAll = Boolean(form.showAll?.[key]);
-  const choices = capabilityChoices(place, group, showAll);
-  const anyElsewhere = capabilityChoices(place, group, true).length > choices.length;
+function capabilityField(place, group, index, disabled) {
+  const choices = capabilityChoices(place, group);
   const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${STRINGS.places.chooseCapability}</option>${choices.map(
     (capability) =>
       html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${STRINGS.capabilities[capability] ?? capability}</option>`,
   )}</select>`;
-  const empty = choices.length ? "" : html`<p class="subject-meta">${showAll ? STRINGS.places.noCapabilities : STRINGS.places.noCapabilitiesHere}</p>`;
-  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label><div class="pick-row">${select}${showAll || anyElsewhere ? showAllBox(key, showAll, disabled) : ""}</div>${empty}</div>`;
+  const empty = choices.length ? "" : html`<p class="subject-meta">${STRINGS.places.noCapabilities}</p>`;
+  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label>${select}${empty}</div>`;
 }
 
 // Optional discovery filter (Owner decision, #226): any chosen Label matches (OR). It is
@@ -334,7 +369,7 @@ function groupEditor(place, groups, index, form, disabled) {
       ? html`<p class="notice">${STRINGS.places.onOffDisclosure}</p>`
       : "";
   return html`<fieldset class="group"><legend>${title}</legend>
-${capabilityField(place, group, index, form, disabled)}
+${capabilityField(place, group, index, disabled)}
 <div class="field-row"><label for="group-name-${index}">${STRINGS.places.whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
 ${labelFilter(place, group, index, disabled)}
 <p class="field-kind">${STRINGS.places.assigned}</p>
@@ -343,9 +378,43 @@ ${rows}${adder}${mixed}
 </fieldset>`;
 }
 
+function dependentText(item) {
+  return item.kind === "interaction"
+    ? STRINGS.places.adoptInteraction(STRINGS.functions[item.key] ?? item.key)
+    : STRINGS.places.adoptEnvironment(STRINGS.environment[item.key] ?? item.key);
+}
+
+// "Needs commissioning" (§17–§18): each established resource no vocabulary holds yet, with
+// the household's explicit ways to adopt it. An ineligible one needs attention instead.
+function adoptionList(place, groups, disabled) {
+  const open = openAdoption(place, groups);
+  if (!open.length) {
+    return "";
+  }
+  const items = open.map((item) => {
+    const info = targetInfo(place, item.id);
+    const capability = STRINGS.capabilities[item.capability] ?? item.capability;
+    const head = html`${mdiIcon(iconName(info, item.capability), 24)}<span class="assigned-text">${info.label} <span class="subject-meta">${capability} · ${dependentText(item)}</span></span>`;
+    if (!item.eligible) {
+      return html`<li class="assigned-row">${head}<span class="status warning">${STRINGS.places.attentionTag}</span></li>`;
+    }
+    const into = groups
+      .map((group, index) => ({ group, index }))
+      .filter(({ group }) => group.capability === item.capability)
+      .map(
+        ({ group, index }) =>
+          html`<button type="button" class="secondary" data-action="adopt" data-capability="${item.capability}" data-id="${item.id}" data-into="${index}" ${disabled}>${STRINGS.places.adoptInto(group.name.trim() || STRINGS.places.newGroup)}</button>`,
+      );
+    const fresh = html`<button type="button" class="secondary" data-action="adopt" data-capability="${item.capability}" data-id="${item.id}" data-into="new" ${disabled}>${STRINGS.places.adoptNew}</button>`;
+    return html`<li class="assigned-row">${head}<span class="adopt-actions">${into}${fresh}</span></li>`;
+  });
+  return html`<div class="adoption"><p class="field-kind">${STRINGS.places.needsCommissioning}</p><p class="subject-meta">${STRINGS.places.adoptionIntro}</p><ul class="assigned">${items}</ul></div>`;
+}
+
 export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>
 <p class="notice">${STRINGS.places.vocabularyIntro}</p>
+${adoptionList(place, groups, disabled)}
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
 <p><button type="button" class="secondary" data-action="add-group" ${disabled}>${STRINGS.places.addGroup}</button></p>
 <p class="subject-meta">${STRINGS.places.notChoosable}</p></section>`;

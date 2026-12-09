@@ -32,7 +32,7 @@ from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_UNIT_OF_MEASUREMENT, STA
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 
-from .vocabulary import VocabularyGroup
+from .vocabulary import VocabularyGroup, entity_capable
 
 # Purpose -> the native Area field that holds its Primary Authority (DL-157). The
 # purpose name is also the Devices & Capabilities capability and the sensor device class.
@@ -94,13 +94,23 @@ def area_environment(
         detail: dict[str, Any] = {
             "authority": _source(hass, authority, label) if authority else None,
         }
+        if detail["authority"] is not None:
+            # A native authority outside Devices & Capabilities is kept, and marked as
+            # needing commissioning (DL-170 J); nothing is rewritten.
+            detail["authority"]["commissioned"] = any(
+                group.capability == purpose and authority in group.entity_ids for group in groups
+            )
         if is_admin:
             candidates: list[str] = []
             for group in groups:
                 if group.capability != purpose:
                     continue
                 for entity_id in group.entity_ids:
-                    if entity_id not in candidates and native_eligible(hass, purpose, entity_id):
+                    if (
+                        entity_id not in candidates
+                        and entity_capable(hass, entity_id, purpose)
+                        and native_eligible(hass, purpose, entity_id)
+                    ):
                         candidates.append(entity_id)
             detail["candidates"] = [_source(hass, e, label) for e in candidates]
         purposes[purpose] = detail

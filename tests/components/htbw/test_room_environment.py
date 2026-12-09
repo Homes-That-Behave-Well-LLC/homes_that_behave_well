@@ -116,6 +116,8 @@ async def test_native_authority_and_commissioned_candidates(
         "available": True,
         "value": "21.5",
         "unit": "°C",
+        # A native authority outside Devices & Capabilities needs commissioning (DL-170 J).
+        "commissioned": False,
     }
     # Commissioned and available only: the offline sensor is never offered as a new choice,
     # and the native authority is not duplicated as a candidate it never was.
