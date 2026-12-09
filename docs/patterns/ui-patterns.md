@@ -786,6 +786,10 @@ equivalent and never presented identically.
 > - explicit assignments that persist when filters change.
 >
 > See §35 of the review. Implementation needs its own authorization.
+>
+> *Recorded 2026-12-09 under **DL-168**.* The same control is reused for devices, entities, and Labels.
+> It introduces no npm dependency, and it preserves existing eligibility (DL-163, DL-165) and
+> assignment persistence.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

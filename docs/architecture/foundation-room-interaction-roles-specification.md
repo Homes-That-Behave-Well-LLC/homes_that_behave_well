@@ -217,6 +217,12 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 > needs remain open (§26 of [the review](../governance/behaveswell-core-architecture-consolidation-review.md)). Until a default marker is accepted and implemented,
 > §4.1's statement about preferred-endpoint semantics stands, and nothing is implemented.
 
+> **DL-168 annotation (2026-12-09, Issue #226).** A confirmed default is durable. The smallest
+> compatible change is proposed in §41 of [the review](../governance/behaveswell-core-architecture-consolidation-review.md): an optional `is_default` key on the
+> existing atomic record, at most one per Room and function. A single unmarked legacy record reads
+> as the default, and several unmarked records show *Needs attention*. It needs no migration and keeps
+> this section's atomic-record rule. It awaits schema review and is not implemented.
+
 ---
 
 ## 6. Supported configurations

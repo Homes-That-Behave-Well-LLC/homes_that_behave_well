@@ -315,6 +315,21 @@ executes nothing.
 - The evidence and the open questions (mold index parity, compass true-north reference, solar
   geometry, window persistence) are in Part II of the review.
 
+**Final reconciliation (DL-168).**
+- **Durable defaults.** Room Interaction never commissions resources. A confirmed default is durable,
+  and adding a resource never replaces it. The proposed storage change, an optional `is_default` key
+  on the existing atomic assignment record with no migration, awaits schema review (§41 of the
+  review).
+- **Environmental evidence.** A sensor is never supporting evidence merely because it shares the Area.
+  Asset Intelligence's averaging is implemented code that no configuration uses; it is not household
+  behaviour.
+- **Mold index.** Asset Intelligence's formula is an unvalidated heuristic (higher means more risk).
+  The air-Q provider index is a *mold-free* index (higher means less risk). The two scales are never
+  combined. Their treatment is an Owner decision (§43).
+- **Windows.** A window may carry a name, Place, Floor, facing azimuth, derived compass direction,
+  optional covers, exposure characteristics, and calibration status. Floor is read from the Place's
+  native Area Floor (DL-125), not stored. Persistence is subject to contract review (§46).
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

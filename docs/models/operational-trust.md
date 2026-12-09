@@ -532,6 +532,11 @@ any other protected operation.
   is accepted and implemented.
 - **Steward is not decided.** A BehavesWell Steward bound to a Home Assistant User is a proposed DL-109
   amendment, prepared for Owner review in §28 of the review. DL-109 is unchanged.
+- **BehavesWell Steward (DL-168).** The proposed delegated role is named *BehavesWell Steward*, always
+  written in full. Household responsibility, authenticated configuration authority, and operational
+  authorization stay distinct. The Steward-eligible operations are approved in principle and take effect
+  only after the prepared DL-109 amendment (§40 of the review) is accepted and implemented. A Steward
+  is never a proxy for a native administrator operation.
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.

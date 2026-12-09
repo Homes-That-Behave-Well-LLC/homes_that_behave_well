@@ -295,7 +295,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `home-assistant-quality.md` | Operational | **New** (2026-11-08) — this repository's Marketplace, app-store, dual-distribution, and rule-by-rule Quality Scale evidence. **Creates no authority**; "Gold" there is HTBW self-assessment, not an official Home Assistant rating |
 | `concierge-v2-roadmap-coverage-review.md` | Historical | Archive — roadmap record |
 | `final-roadmap-closure-review.md` | Historical | Archive — closure record |
-| `behaveswell-core-architecture-consolidation-review.md` | Operational | **New** (2026-12-09, Issue #226) — BehavesWell Core architecture consolidation and security governance review: requirement classification, Asset Intelligence parity matrix, authorization audit, Operation Security Declaration standard, traceability, issue impact, and Owner decision packages P-01 – P-10. **Creates no authority**; the Owner clarifications it identified are **DL-166**, and nothing else in it is accepted. **Updated** (2026-12-09) with Part II, the Owner decision reconciliation: the Asset Intelligence averaging investigation (correcting Part I), the P-01 – P-10 reconciliation, a proposed DL-109 amendment, compass, solar-helper, and Merged Place removal evidence; its explicit, nonconflicting Owner direction is **DL-167** |
+| `behaveswell-core-architecture-consolidation-review.md` | Operational | **New** (2026-12-09, Issue #226) — BehavesWell Core architecture consolidation and security governance review: requirement classification, Asset Intelligence parity matrix, authorization audit, Operation Security Declaration standard, traceability, issue impact, and Owner decision packages P-01 – P-10. **Creates no authority**; the Owner clarifications it identified are **DL-166**, and nothing else in it is accepted. **Updated** (2026-12-09) with Part II, the Owner decision reconciliation: the Asset Intelligence averaging investigation (correcting Part I), the P-01 – P-10 reconciliation, a proposed DL-109 amendment, compass, solar-helper, and Merged Place removal evidence; its explicit, nonconflicting Owner direction is **DL-167**. **Updated** again (2026-12-09) with Part III, the final reconciliation: the four-way averaging classification, the P-01 – P-10 ledger reconciliation, the exact DL-109 amendment (prepared, not accepted), the `is_default` proposal, the mold index investigation, the solar geometry model, and window, recovery-record, selector, and issue-impact material; its settled direction is **DL-168** |
 
 ---
 
@@ -1328,6 +1328,15 @@ and `../models/operational-trust.md` (Canonical model) gain DL-167 notes.
 `../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
 (Active — subordinate) gain DL-167 annotations. The proposed DL-109 amendment is not recorded as a decision.
 No new document; no Open Decision identifier issued; no classification or count change; no ADR change.
+
+**Updated 2026-12-09 (Issue #226, final Owner decision reconciliation; Owner direction)**:
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part III (§38 – §51).
+`decision-ledger.md` (Canonical governance) records **DL-168**, with an annotation above Part 1 and a Notes
+section. The DL-109 amendment is prepared in the review and is not recorded as a decision.
+`../models/room-configuration.md` and `../models/operational-trust.md` (Canonical model) gain DL-168 notes.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-168 annotations. No new document; no Open Decision identifier issued; no
+classification or count change; no ADR change.
 
 | Category | Count |
 |---|---|
