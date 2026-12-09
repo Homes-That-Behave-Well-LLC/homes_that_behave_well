@@ -42,10 +42,12 @@ from .const import (
     MERGED_ID_PREFIX,
     SUBENTRY_TYPE_MERGED_ROOM,
     SUBENTRY_TYPE_ROOM,
+    InteractionFunction,
     ParticipationState,
     ReferenceType,
 )
 from .foundation import reference_exists
+from .interaction import DefaultChoice, apply_defaults
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .room_config import FIELD_REFERENCES, assignments_from_selections, current_by_field
 from .storage import merged_subentries, parse_assignments, room_subentries
@@ -317,7 +319,12 @@ def union_groups(holders: list[Holder]) -> list[VocabularyGroup]:
                 joined[group.key] = group
             else:
                 extra = tuple(e for e in group.entity_ids if e not in existing.entity_ids)
-                joined[group.key] = replace(existing, entity_ids=existing.entity_ids + extra)
+                devices = tuple(d for d in group.device_ids if d not in existing.device_ids)
+                joined[group.key] = replace(
+                    existing,
+                    entity_ids=existing.entity_ids + extra,
+                    device_ids=existing.device_ids + devices,
+                )
     return list(joined.values())
 
 
@@ -346,6 +353,7 @@ def commissioning_counts(hass: HomeAssistant, holders: list[Holder]) -> dict[str
             functions.add(assignment.function.value)
         for group in holder.groups:
             resources.update((ReferenceType.ENTITY_ID, e) for e in group.entity_ids)
+            resources.update((ReferenceType.DEVICE_ID, d) for d in group.device_ids)
     named = {f for f in union_function_names(holders) if f in functions}
     missing = sum(1 for kind, ref in resources if not reference_exists(hass, kind, ref))
     return {
@@ -473,12 +481,14 @@ def plan_place_save(
     selections: dict[str, list[str]],
     groups: list[VocabularyGroup],
     function_names: dict[str, str],
+    defaults: dict[InteractionFunction, DefaultChoice] | None = None,
 ) -> list[Holder]:
     """Distribute a complete Place configuration across its holders (DL-162).
 
     For a single Area there is one member and no overlay: everything is that Room's.
     An item already stored keeps every holder that stores it; a new item goes to the
-    member Room of its native Area, else to the overlay.
+    member Room of its native Area, else to the overlay. ``defaults`` are the
+    household's Room Interaction default choices (DL-169), already validated.
     """
     holders = [*members, *([overlay] if overlay else [])]
     by_area = {h.key: h for h in members}
@@ -504,25 +514,34 @@ def plan_place_save(
             for holder in targets:
                 subsets[holder.key].setdefault(field_key, []).append(reference_id)
 
-    # Vocabulary group targets.
+    # Vocabulary group members: entities, or a device family's devices (DL-169).
     group_home: dict[tuple[str, str], list[Holder]] = {}
     for holder in holders:
         for group in holder.groups:
-            for entity_id in group.entity_ids:
-                homes = group_home.setdefault((group.capability, entity_id), [])
+            for target in group.targets:
+                homes = group_home.setdefault((group.capability, target), [])
                 if holder not in homes:
                     homes.append(holder)
     per_holder_groups: dict[str, list[VocabularyGroup]] = {h.key: [] for h in holders}
     for group in groups:
-        targets_by_holder: dict[str, list[str]] = {}
-        for entity_id in group.entity_ids:
-            homes = group_home.get((group.capability, entity_id)) or [
-                new_home(ReferenceType.ENTITY_ID, entity_id)
-            ]
-            for holder in homes:
-                targets_by_holder.setdefault(holder.key, []).append(entity_id)
-        for key, entity_ids in targets_by_holder.items():
-            per_holder_groups[key].append(replace(group, entity_ids=tuple(entity_ids)))
+        entities_by_holder: dict[str, list[str]] = {}
+        devices_by_holder: dict[str, list[str]] = {}
+        for group_members, kind, by_holder in (
+            (group.entity_ids, ReferenceType.ENTITY_ID, entities_by_holder),
+            (group.device_ids, ReferenceType.DEVICE_ID, devices_by_holder),
+        ):
+            for target in group_members:
+                homes = group_home.get((group.capability, target)) or [new_home(kind, target)]
+                for home in homes:
+                    by_holder.setdefault(home.key, []).append(target)
+        for key in dict.fromkeys([*entities_by_holder, *devices_by_holder]):
+            per_holder_groups[key].append(
+                replace(
+                    group,
+                    entity_ids=tuple(entities_by_holder.get(key, [])),
+                    device_ids=tuple(devices_by_holder.get(key, [])),
+                )
+            )
 
     result = []
     for holder in holders:
@@ -541,6 +560,10 @@ def plan_place_save(
                 function_names=dict(names),
             )
         )
+    if defaults:
+        previous = [a for holder in holders for a in holder.assignments]
+        marked = apply_defaults([h.assignments for h in result], previous, defaults)
+        result = [replace(h, assignments=a) for h, a in zip(result, marked, strict=True)]
     return result
 
 
@@ -554,9 +577,10 @@ def save_place(
     function_names: dict[str, str],
     *,
     title: str | None = None,
+    defaults: dict[InteractionFunction, DefaultChoice] | None = None,
 ) -> None:
     """Validate-then-apply one Place save, as one unit."""
-    planned = plan_place_save(hass, members, overlay, selections, groups, function_names)
+    planned = plan_place_save(hass, members, overlay, selections, groups, function_names, defaults)
     for holder in planned:
         names = [g.name.casefold() for g in holder.groups]
         if len(names) != len(set(names)):
@@ -598,16 +622,20 @@ def unmerge_items(overlay: Holder) -> list[UnmergeItem]:
     ]
     items.extend(
         UnmergeItem(
-            key=f"g|{g.capability}|{entity_id}|{g.name.casefold()}",
+            key=f"g|{g.capability}|{target}|{g.name.casefold()}",
             kind="vocabulary",
             function=None,
             group_name=g.name,
             capability=g.capability,
-            reference_type=ReferenceType.ENTITY_ID,
-            reference_id=entity_id,
+            reference_type=kind,
+            reference_id=target,
         )
         for g in overlay.groups
-        for entity_id in g.entity_ids
+        for kind, members in (
+            (ReferenceType.ENTITY_ID, g.entity_ids),
+            (ReferenceType.DEVICE_ID, g.device_ids),
+        )
+        for target in members
     )
     return items
 
@@ -669,18 +697,23 @@ def plan_unmerge(
             if item.group_name is None or item.capability is None:
                 raise CommissioningError("invalid", item.key)
             wanted = (item.group_name.casefold(), item.capability)
+            is_device = item.reference_type is ReferenceType.DEVICE_ID
             for index, group in enumerate(holder.groups):
                 if group.key == wanted:
-                    if item.reference_id not in group.entity_ids:
-                        holder.groups[index] = replace(
-                            group, entity_ids=(*group.entity_ids, item.reference_id)
+                    if item.reference_id not in group.targets:
+                        holder.groups[index] = (
+                            replace(group, device_ids=(*group.device_ids, item.reference_id))
+                            if is_device
+                            else replace(group, entity_ids=(*group.entity_ids, item.reference_id))
                         )
                     break
                 if group.name.casefold() == wanted[0]:
                     raise CommissioningError("vocabulary_conflict", item.group_name)
             else:
                 holder.groups.append(
-                    VocabularyGroup(item.group_name, item.capability, (item.reference_id,))
+                    VocabularyGroup(item.group_name, item.capability, (), (item.reference_id,))
+                    if is_device
+                    else VocabularyGroup(item.group_name, item.capability, (item.reference_id,))
                 )
     for function, name in overlay.function_names.items():
         for key in eligible_keys:

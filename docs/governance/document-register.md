@@ -1338,6 +1338,18 @@ section. The DL-109 amendment is prepared in the review and is not recorded as a
 (Active — subordinate) gain DL-168 annotations. No new document; no Open Decision identifier issued; no
 classification or count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, Owner approval and bounded Slice 2 implementation; Owner direction)**:
+`decision-ledger.md` (Canonical governance) records **DL-169**, with an annotation above Part 1 and a Part 3
+supersession row for the DL-109 text the accepted BehavesWell Steward amendment narrows; the historical
+DL-109 row is unchanged. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains
+Part IV (§52 – §55): the implementation record, Operation Security Declarations, and the P-09 design
+checkpoint. `../contracts/room-configuration-contract.md` (Canonical contract) gains *Room Interaction
+defaults (DL-169)*, as the Owner directed. `../models/room-configuration.md`, `../models/operational-trust.md`
+and `../models/glossary.md` (Canonical) gain DL-169 notes and the *BehavesWell Steward* entry.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-169 annotations. No new document; no Open Decision identifier issued; no
+classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

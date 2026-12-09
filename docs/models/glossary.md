@@ -2323,6 +2323,16 @@ Well). A product may sunset while a responsibility is unchanged (**DL-51**), and
 a responsibility name (*BehavesWell Extended Intelligence* is not *Stewardship*; *BehavesWell Voice
 Evidence* is not *Identity*).
 
+**BehavesWell Steward**
+A delegated BehavesWell configuration classification (**DL-169**, amending **DL-109**). An
+Administrator grants it to an authenticated Home Assistant User, and may revoke it. The grant is
+auditable and limited to approved BehavesWell-owned operations. It is **eligibility only**: every
+request is still evaluated by Operational Trust and enforced in the backend, and it never covers an
+operation Home Assistant restricts to administrators. Recognition, a DL-71 Role, Resident status, a
+voiceprint, or a Person–User link never grants it. **Always written in full**: it is not
+*Stewardship* (the Framework stage, DL-57), and it is not *Home Steward* (the former name of
+BehavesWell Extended Intelligence, DL-131). The grant system is not yet implemented.
+
 **BehavesWell Voice Evidence**
 An **independent, environment-neutral, bounded product** (**DL-154**). It creates and manages one
 **Voiceprint** per Person from handed-off enrollment recordings, manages retained recordings where

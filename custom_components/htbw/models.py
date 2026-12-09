@@ -21,6 +21,13 @@ def _utc_now_iso() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def _stored_flag(value: Any) -> bool:
+    """A stored boolean; anything else is malformed data, never coerced."""
+    if not isinstance(value, bool):
+        raise TypeError("is_default must be a boolean")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class RoomInteractionFunctionAssignment:
     """One atomic Foundation-owned RoomInteractionFunctionAssignment record.
@@ -29,6 +36,11 @@ class RoomInteractionFunctionAssignment:
     Room, one interaction function, one participating capability."
     Multiplicity for a given (room, function) is expressed as zero, one, or
     many separate records -- never a list-valued field inside one record.
+
+    ``is_default`` (DL-169, approved optional key) marks the household's confirmed
+    default for the function: at most one participating record per Room and
+    function. It is stored only when true, so existing records keep their exact
+    shape and need no migration; an absent key reads as false.
     """
 
     room_id: str
@@ -38,10 +50,11 @@ class RoomInteractionFunctionAssignment:
     participation_state: ParticipationState = ParticipationState.PARTICIPATING
     assigned_at: str = field(default_factory=_utc_now_iso)
     updated_at: str = field(default_factory=_utc_now_iso)
+    is_default: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to the config-entry-options-storable shape."""
-        return {
+        data: dict[str, Any] = {
             "room_id": self.room_id,
             "function": self.function.value,
             "reference_type": self.reference_type.value,
@@ -50,6 +63,9 @@ class RoomInteractionFunctionAssignment:
             "assigned_at": self.assigned_at,
             "updated_at": self.updated_at,
         }
+        if self.is_default:
+            data["is_default"] = True
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> RoomInteractionFunctionAssignment:
@@ -62,6 +78,7 @@ class RoomInteractionFunctionAssignment:
             participation_state=ParticipationState(data["participation_state"]),
             assigned_at=data["assigned_at"],
             updated_at=data["updated_at"],
+            is_default=_stored_flag(data.get("is_default", False)),
         )
 
 

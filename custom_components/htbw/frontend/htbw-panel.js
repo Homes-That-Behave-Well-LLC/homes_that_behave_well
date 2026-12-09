@@ -18,15 +18,8 @@ import {
   unmergePlace,
 } from "./api.js";
 import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
-import {
-  describeWriteError,
-  draftPairs,
-  placePath,
-  removePick,
-  selectionsFrom,
-  setPick,
-  startDraft,
-} from "./places.js";
+import { nextActive, normalize } from "./combobox.js";
+import { describeWriteError, interactionPayload, placePath } from "./places.js";
 import {
   addGroup,
   groupProblem,
@@ -237,20 +230,69 @@ section.floor h2 { margin-top: 16px; }
 }
 .merge-form input { flex: none; width: 100%; }
 .field-row .pick-row { flex: 1 1 260px; margin: 0; }
-.field-row .show-all input, .label-chip input {
+.field-row .show-all input {
   flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0;
 }
-.label-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
-.label-filter legend { font-size: 14px; }
-.label-filter .subject-meta { flex-basis: 100%; margin: 0; }
-.label-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  border: 1px solid var(--divider-color); border-radius: 18px; font-size: 14px; cursor: pointer;
+.label-filter {
+  margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 8px;
+  background: var(--secondary-background-color);
 }
-.label-chip:has(input:checked) { border-color: var(--primary-color); }
+.label-filter .field-kind { margin-top: 0; }
+.label-filter .subject-meta { margin: 8px 0 0; }
+.label-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; }
+.label-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 4px 0 10px;
+  border: 1px solid var(--primary-color); border-radius: 16px; font-size: 14px;
+}
+.chip-remove {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  font: inherit; font-size: 18px; line-height: 1; cursor: pointer; color: var(--secondary-text-color); background: none;
+}
+.chip-remove:hover, .chip-remove:focus-visible { background: var(--divider-color); color: var(--primary-text-color); }
 .group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-section.vocabulary { max-width: 640px; }
-.room-form fieldset.group { border-style: dashed; }
+section.vocabulary, section.interaction { max-width: 640px; }
+.room-form fieldset.group, .room-form fieldset.role {
+  margin: 0 0 16px; padding: 12px 16px 8px; border: 2px solid var(--divider-color);
+  border-radius: var(--ha-card-border-radius, 12px); background: var(--card-background-color, transparent);
+}
+.room-form fieldset.group > legend, .room-form fieldset.role > legend { font-size: 16px; padding: 0 6px; }
+.role-status { margin: 4px 0 8px; font-size: 14px; }
+.role-choices { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.role-choice {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+}
+.role-choice:hover { background: var(--secondary-background-color); }
+.role-choice input { width: 20px; height: 20px; margin: 0; flex: none; }
+.mdi { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
+.assigned { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.assigned-row {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 4px 2px 8px;
+  border: 1px solid var(--divider-color); border-radius: 8px;
+}
+.assigned-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.combo { position: relative; flex: 1 1 220px; min-width: 0; max-width: 100%; }
+.combo-field {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid var(--divider-color); border-radius: 4px; background: var(--card-background-color, transparent);
+}
+.combo-field:focus-within { border-color: var(--primary-color); box-shadow: 0 0 0 1px var(--primary-color); }
+.combo-field input {
+  flex: 1 1 auto; min-width: 0; border: 0; outline: 0; padding: 8px 0; font: inherit;
+  color: var(--primary-text-color); background: transparent;
+}
+.combo-list {
+  position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow-y: auto;
+  margin: 0; padding: 4px 0; list-style: none; border-radius: 8px;
+  background: var(--card-background-color, var(--primary-background-color));
+  border: 1px solid var(--divider-color); box-shadow: var(--ha-card-box-shadow, 0 4px 12px rgba(0, 0, 0, 0.25));
+}
+.combo-list [role="option"] { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; cursor: pointer; }
+.combo-list [role="option"]:hover, .combo-list [role="option"].active { background: var(--secondary-background-color); }
+.combo-list [role="option"].active { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+.combo-text { display: flex; flex-direction: column; min-width: 0; }
+.combo-label { overflow-wrap: anywhere; }
+.combo-secondary { color: var(--secondary-text-color); font-size: 12px; overflow-wrap: anywhere; }
+.combo-empty { padding: 8px 12px; color: var(--secondary-text-color); font-size: 14px; }
 .member-list { margin: 0 0 8px; }
 .pick-row select {
   flex: 1 1 160px; min-width: 0; max-width: 100%; min-height: 40px; font: inherit; padding: 6px 8px;
@@ -258,6 +300,10 @@ section.vocabulary { max-width: 640px; }
   background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
 }
 `;
+
+function normalizeQuery(query) {
+  return normalize(query).split(/\s+/).filter(Boolean);
+}
 
 const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
 
@@ -298,6 +344,15 @@ class HtbwPanel extends HTMLElement {
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
     this.shadowRoot.addEventListener("change", (event) => this._onChange(event));
+    this.shadowRoot.addEventListener("input", (event) => this._onInput(event));
+    this.shadowRoot.addEventListener("focusin", (event) => this._onFocusIn(event));
+    this.shadowRoot.addEventListener("focusout", (event) => this._onFocusOut(event));
+    // Keep focus in the search field while an option is pressed (mouse and touch).
+    this.shadowRoot.addEventListener("pointerdown", (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-combo-option]")) {
+        event.preventDefault();
+      }
+    });
   }
 
   set hass(hass) {
@@ -423,7 +478,7 @@ class HtbwPanel extends HTMLElement {
       }
       this._addPlace = NO_ADD_PLACE;
       // Continue straight into Room setup for the new Area (DL-149 Tier 1 continuation).
-      this._form = { areaId: area.area_id, pending: false, error: null, draft: null };
+      this._form = { areaId: area.area_id, pending: false, error: null, defaults: {} };
       navigate(placePath(area.area_id, "foundation"));
     } catch (error) {
       if (this._data.key === key) {
@@ -458,21 +513,20 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     this._syncTextFields(form);
-    const draft = this._form.draft ?? startDraft(place);
     const groups = this._form.groups ?? startGroups(place);
     const names = this._form.names ?? startNames(place);
     const problem = groupProblem(groups);
     if (problem) {
-      this._form = { ...this._form, draft, error: `group:${problem.kind}:${problem.n}` };
+      this._form = { ...this._form, error: `group:${problem.kind}:${problem.n}` };
       this._render();
       this._focus('[role="alert"]');
       return;
     }
-    this._form = { ...this._form, pending: true, error: null, draft };
+    this._form = { ...this._form, pending: true, error: null };
     this._render();
     const payload = {
-      selections: selectionsFrom(draftPairs(draft)),
-      vocabulary: vocabularyPayload(groups),
+      ...interactionPayload(place, groups, this._form.defaults ?? {}),
+      vocabulary: vocabularyPayload(groups, place.capability_kinds ?? {}),
       functionNames: namesPayload(names),
     };
     try {
@@ -667,6 +721,13 @@ class HtbwPanel extends HTMLElement {
 
   _onClick(event) {
     const target = event.target instanceof Element ? event.target : null;
+    const option = target ? target.closest("[data-combo-option]") : null;
+    if (option) {
+      if (this._form && !this._form.pending) {
+        this._chooseOption(option.dataset.comboOption, option.dataset.value);
+      }
+      return;
+    }
     const action = target ? target.closest("[data-action]") : null;
     if (action) {
       if (action.dataset.action === "toggle-menu") {
@@ -701,7 +762,7 @@ class HtbwPanel extends HTMLElement {
           areaId: place.area_id,
           pending: false,
           error: null,
-          draft: null,
+          defaults: {},
           names: startNames(place),
           groups: startGroups(place),
           showAll: {},
@@ -722,10 +783,15 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "remove-group-target") {
         const { group, index } = action.dataset;
         this._editForm((form) => ({ groups: removeGroupTarget(form.groups, group, index) }));
-        this._focus(`select[data-group-target="${group}"][data-index="new"]`);
-      } else if (action.dataset.action === "remove-pick") {
-        this._editDraft((draft) => removePick(draft, action.dataset.field, action.dataset.index));
-        this._focus(`select[data-field="${action.dataset.field}"][data-index="new"]`);
+        this._focus(`input[data-combo-input="gt:${group}"]`);
+      } else if (action.dataset.action === "remove-group-label") {
+        const { group, label } = action.dataset;
+        this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, group, label, false) }));
+        this._focus(`input[data-combo-input="gl:${group}"]`);
+      } else if (action.dataset.action === "remove-default") {
+        const fn = action.dataset.fn;
+        this._editForm((form) => ({ defaults: { ...(form.defaults ?? {}), [fn]: null } }));
+        this._focus(`#role-status-${fn}`);
       } else if (action.dataset.action === "cancel-room-form") {
         this._form = null;
         this._render();
@@ -798,14 +864,11 @@ class HtbwPanel extends HTMLElement {
   // the Place) never loses an unsaved choice. After a pick from an Add another selector,
   // the next one starts with its own Show all off (Owner decision, #226).
   _onFormChange(target) {
-    if (target.matches("select[data-field]")) {
-      const { field, index } = target.dataset;
+    if (target.matches("input[data-default-fn]")) {
+      const { defaultFn: fn, field } = target.dataset;
       const value = target.value;
-      this._editDraft((draft) => setPick(draft, field, index, value));
-      if (index === "new" && value) {
-        this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [`field:${field}`]: false } }));
-      }
-      this._focus(`select[data-field="${field}"][data-index="${index === "new" && value ? "new" : index}"]`);
+      this._editForm((form) => ({ defaults: { ...(form.defaults ?? {}), [fn]: { field, id: value } } }));
+      this._focus(`input[data-default-fn="${fn}"][value="${CSS.escape(value)}"]`);
     } else if (target.matches("input[data-show-all]")) {
       const key = target.dataset.showAll;
       this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [key]: target.checked } }));
@@ -820,30 +883,141 @@ class HtbwPanel extends HTMLElement {
       const index = target.dataset.groupCapability;
       this._editForm((form) => ({ groups: setGroupCapability(form.groups, index, target.value) }));
       this._focus(`select[data-group-capability="${index}"]`);
-    } else if (target.matches("input[data-group-label]")) {
-      const index = target.dataset.groupLabel;
-      const labelId = target.value;
-      this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, index, labelId, target.checked) }));
-      this._focus(`input[data-group-label="${index}"][value="${CSS.escape(labelId)}"]`);
-    } else if (target.matches("select[data-group-target]")) {
-      const { groupTarget: group, index: row } = target.dataset;
-      const value = target.value;
-      this._editForm((form) => ({
-        groups: setGroupTarget(form.groups, group, row, value),
-        showAll: row === "new" && value ? { ...(form.showAll ?? {}), [`group:${group}`]: false } : form.showAll,
-      }));
-      this._focus(`select[data-group-target="${group}"][data-index="${row === "new" && value ? "new" : row}"]`);
     }
   }
 
-  _editDraft(change) {
-    const place = this._data.state.data;
-    if (!this._form || !place || !place.candidates) {
+  // --- Searchable selectors (combobox.js) ---------------------------------------------
+  // Typing filters the options in place, so focus and the caret are never disturbed;
+  // only choosing an option changes the form, and then the panel re-renders.
+
+  _combo(element) {
+    const root = element.closest("[data-combo]");
+    if (!root) {
+      return null;
+    }
+    return {
+      root,
+      key: root.dataset.combo,
+      input: root.querySelector("[data-combo-input]"),
+      list: root.querySelector('[role="listbox"]'),
+    };
+  }
+
+  _visibleOptions(combo) {
+    return [...combo.list.querySelectorAll('[role="option"]')].filter((option) => !option.hidden);
+  }
+
+  _filterCombo(combo) {
+    const words = normalizeQuery(combo.input.value);
+    let shown = 0;
+    for (const option of combo.list.querySelectorAll('[role="option"]')) {
+      option.hidden = !words.every((word) => option.dataset.search.includes(word));
+      shown += option.hidden ? 0 : 1;
+    }
+    combo.list.querySelector(".combo-empty").hidden = shown > 0;
+    this._setActive(combo, null);
+  }
+
+  _openCombo(combo, open) {
+    combo.list.hidden = !open;
+    combo.input.setAttribute("aria-expanded", String(open));
+    if (!open) {
+      this._setActive(combo, null);
+    }
+  }
+
+  _setActive(combo, id) {
+    for (const option of combo.list.querySelectorAll('[role="option"]')) {
+      const active = option.id === id;
+      option.classList.toggle("active", active);
+      option.setAttribute("aria-selected", String(active));
+      if (active) {
+        option.scrollIntoView({ block: "nearest" });
+      }
+    }
+    if (id) {
+      combo.input.setAttribute("aria-activedescendant", id);
+    } else {
+      combo.input.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  _chooseOption(key, value) {
+    const [kind, index] = key.split(":");
+    if (kind === "gt") {
+      this._editForm((form) => ({
+        groups: setGroupTarget(form.groups, index, "new", value),
+        showAll: { ...(form.showAll ?? {}), [`group:${index}`]: false },
+      }));
+    } else if (kind === "gl") {
+      this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, index, value, true) }));
+    }
+    const input = this.shadowRoot.querySelector(`input[data-combo-input="${CSS.escape(key)}"]`);
+    if (input) {
+      input.focus();
+      this._openCombo(this._combo(input), false);
+    }
+  }
+
+  _onInput(event) {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.matches("[data-combo-input]")) {
       return;
     }
-    const draft = change(this._form.draft ?? startDraft(place));
-    this._form = { ...this._form, draft, error: null };
-    this._render();
+    const combo = this._combo(target);
+    this._filterCombo(combo);
+    this._openCombo(combo, true);
+  }
+
+  _onFocusIn(event) {
+    const target = event.target;
+    if (target instanceof Element && target.matches("[data-combo-input]")) {
+      const combo = this._combo(target);
+      this._filterCombo(combo);
+      this._openCombo(combo, true);
+    }
+  }
+
+  _onFocusOut(event) {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.matches("[data-combo-input]")) {
+      return;
+    }
+    const combo = this._combo(target);
+    if (!(event.relatedTarget instanceof Element) || !combo.root.contains(event.relatedTarget)) {
+      this._openCombo(combo, false);
+    }
+  }
+
+  _onComboKeydown(event) {
+    const combo = this._combo(event.target);
+    if (!combo) {
+      return false;
+    }
+    const key = event.key;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key) && (key.startsWith("Arrow") || !combo.list.hidden)) {
+      event.preventDefault();
+      this._openCombo(combo, true);
+      const ids = this._visibleOptions(combo).map((option) => option.id);
+      this._setActive(combo, nextActive(ids, combo.input.getAttribute("aria-activedescendant"), key));
+      return true;
+    }
+    if (key === "Enter") {
+      const active = combo.input.getAttribute("aria-activedescendant");
+      const option = active ? this.shadowRoot.getElementById(active) : null;
+      event.preventDefault(); // Never submits the form from a search field.
+      if (option && !option.hidden) {
+        this._chooseOption(combo.key, option.dataset.value);
+      }
+      return true;
+    }
+    if (key === "Escape" && !combo.list.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      this._openCombo(combo, false);
+      return true;
+    }
+    return false;
   }
 
   _editForm(change) {
@@ -868,6 +1042,9 @@ class HtbwPanel extends HTMLElement {
   }
 
   _onKeydown(event) {
+    if (event.target instanceof Element && event.target.matches("[data-combo-input]") && this._onComboKeydown(event)) {
+      return;
+    }
     if (event.key !== "Escape") {
       return;
     }

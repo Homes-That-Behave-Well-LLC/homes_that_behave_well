@@ -6,6 +6,7 @@
 // member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
+import { mdiIcon } from "./combobox.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
@@ -14,9 +15,9 @@ import { STRINGS } from "./strings.js";
 import {
   renderVocabularyEditor,
   renderVocabularyView,
-  showAllBox,
   startGroups,
   startNames,
+  targetInfo,
 } from "./vocabulary.js";
 
 // The Room fields per Interaction Function, in the order the integration's
@@ -100,6 +101,9 @@ const WRITE_ERRORS = Object.freeze({
   vocabulary_duplicate_name: "vocabulary_duplicate",
   vocabulary_ineligible: "vocabulary_ineligible",
   vocabulary_invalid: "invalid",
+  interaction_not_commissioned: "interaction_not_commissioned",
+  interaction_no_default: "invalid",
+  interaction_invalid: "invalid",
 });
 
 // Never shows Home Assistant's raw error message; only a known kind.
@@ -342,17 +346,20 @@ export function placeName(state) {
   return state.status === "ready" ? state.data.name : null;
 }
 
-function referenceList(room, isAdmin, names = {}) {
+function referenceList(room, isAdmin, names = {}, interaction = null) {
   return html`<dl class="functions">${FUNCTION_FIELDS.map((group) => {
     const summary = room.functions[group.function];
+    const resolved = interaction?.[group.function]?.default ?? null;
     let body;
     if (isAdmin && room.references) {
       const refs = room.references.filter((ref) => ref.function === group.function);
+      const isDefault = (ref) =>
+        resolved && resolved.reference_type === ref.reference_type && resolved.reference_id === ref.reference_id;
       body = refs.length
         ? html`<ul class="references">${refs.map(
             (ref) =>
-              html`<li>${ref.label}${ref.label !== ref.reference_id ? html` <span class="subject-meta">${ref.reference_id}</span>` : ""}${ref.exists ? "" : html` <span class="warning">${STRINGS.places.missingTag}</span>`}</li>`,
-          )}</ul>`
+              html`<li>${ref.label}${ref.label !== ref.reference_id ? html` <span class="subject-meta">${ref.reference_id}</span>` : ""}${isDefault(ref) ? html` <span class="status configured">${STRINGS.places.defaultTag}</span>` : ""}${ref.exists ? "" : html` <span class="warning">${STRINGS.places.missingTag}</span>`}</li>`,
+          )}</ul>${resolved ? "" : refs.length > 1 ? html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>` : ""}`
         : html`<span class="subject-meta">${STRINGS.places.noneAssigned}</span>`;
     } else {
       body = summary.count
@@ -366,135 +373,164 @@ function referenceList(room, isAdmin, names = {}) {
   })}</dl>`;
 }
 
-// --- Room Interaction form state (pure, so it can be tested without a browser) -------
+// --- Room Interaction defaults (pure, so they can be tested without a browser) -------
 //
-// A draft is { field: [reference ids] }: one selector per assigned item, plus an empty
-// selector to add the next. It starts from the stored references in stored order, so
-// saving an unchanged form writes the same records (no recreation).
+// Devices & Capabilities is the single commissioning interface (DL-169). A role's
+// candidates are the Place's stored Room Interaction records (existing assignments, kept
+// without re-enrollment) and the commissioned members of the role's family that meet the
+// role's own rule. Capability membership is not role eligibility: a Media group may hold
+// a TV the household never wants to answer it, so a candidate is only ever proposed.
 
-export function startDraft(place) {
-  // Fail safe: without "current", start from the candidates marked selected, so a save
-  // can never drop a stored reference.
-  const fromCandidates = (key) =>
-    (place.candidates?.[key] ?? []).filter((option) => option.selected).map((option) => option.id);
-  return Object.fromEntries(
-    ALL_FIELDS.map((key) => [key, [...(place.current?.[key] ?? fromCandidates(key))]]),
-  );
+const NO_DETAIL = Object.freeze({ default: null, marked: false, declined: false, records: [], source: null });
+
+function detailFor(place, fn) {
+  return place.interaction?.[fn] ?? NO_DETAIL;
 }
 
-// index "new" adds an item; a number replaces that item. An empty value changes nothing.
-export function setPick(draft, field, index, value) {
-  if (!(field in draft)) {
-    throw new Error(`Unknown Room field: ${field}`);
+export function roleCandidates(place, groups, fn) {
+  const detail = detailFor(place, fn);
+  const found = new Map();
+  for (const record of detail.records ?? []) {
+    found.set(`${record.field}|${record.id}`, { field: record.field, id: record.id, label: record.label, exists: record.exists, stored: true });
   }
-  const items = [...draft[field]];
-  if (!value) {
-    return draft;
-  }
-  if (index === "new") {
-    if (items.includes(value)) {
-      return draft;
+  const source = detail.source;
+  if (source) {
+    const kinds = place.capability_kinds ?? {};
+    for (const group of groups) {
+      if (group.capability !== source.capability) {
+        continue;
+      }
+      const device = kinds[group.capability] === "device";
+      const field = device ? source.device_field : source.entity_field;
+      if (!field) {
+        continue;
+      }
+      for (const id of group.targets) {
+        const eligible = device ? source.domains === null : !source.domains || source.domains.includes(id.split(".", 1)[0]);
+        const key = `${field}|${id}`;
+        if (eligible && !found.has(key)) {
+          const info = targetInfo(place, id);
+          found.set(key, { field, id, label: info.label, exists: info.exists, stored: false });
+        }
+      }
     }
-    items.push(value);
-  } else {
-    const position = Number(index);
-    if (items.includes(value) && items[position] !== value) {
-      return draft; // Already chosen in another row of this field.
+  }
+  return [...found.values()];
+}
+
+// status: confirmed | chosen | proposed | choose | not_configured | removed | attention.
+// choices: the household's unsaved choices, { fn: { field, id } | null }.
+export function roleState(place, groups, choices, fn) {
+  const detail = detailFor(place, fn);
+  const candidates = roleCandidates(place, groups, fn);
+  const find = (choice) => candidates.find((c) => c.field === choice.field && c.id === choice.id) ?? null;
+  if (Object.hasOwn(choices ?? {}, fn)) {
+    const choice = choices[fn];
+    return choice === null
+      ? { status: "removed", choice: null, candidates }
+      : { status: "chosen", choice: find(choice) ?? { ...choice, label: choice.id, exists: false }, candidates };
+  }
+  if (detail.default) {
+    const record = (detail.records ?? []).find((r) => r.id === detail.default.reference_id);
+    const choice = record ? find(record) : null;
+    if (choice) {
+      return { status: "confirmed", choice, legacy: !detail.marked, candidates };
     }
-    items[position] = value;
   }
-  return { ...draft, [field]: items };
-}
-
-export function removePick(draft, field, index) {
-  return { ...draft, [field]: draft[field].filter((_, position) => position !== Number(index)) };
-}
-
-export function draftPairs(draft) {
-  return Object.entries(draft).flatMap(([field, ids]) => ids.map((id) => [field, id]));
-}
-
-// The choices for one selector: capability-filtered by the backend; this Place's Area by
-// default, every Area with Show all. A stored or chosen reference is always offered for
-// its own row, wherever it is; one chosen in another row of the field is not repeated.
-export function pickOptions(candidates, draft, field, index, showAll) {
-  const chosen = draft[field] ?? [];
-  const own = index === "new" ? null : chosen[Number(index)];
-  return (candidates[field] ?? []).filter(
-    (option) =>
-      option.id === own ||
-      (!chosen.includes(option.id) && (showAll || option.in_area || option.selected)),
-  );
-}
-
-function optionText(option) {
-  return option.exists ? option.label : `${option.label} (${STRINGS.places.missingTag})`;
-}
-
-function pickSelect(place, draft, field, index, showAll, disabled, label) {
-  const options = pickOptions(place.candidates, draft, field.key, index, showAll);
-  const value = index === "new" ? "" : draft[field.key][index];
-  const placeholder =
-    index === "new" ? html`<option value="">${STRINGS.places.addAnother}</option>` : "";
-  return html`<select data-field="${field.key}" data-index="${index}" aria-label="${label}" ${disabled}>${placeholder}${options.map(
-    (option) =>
-      html`<option value="${option.id}" ${option.id === value ? html`selected` : ""}>${optionText(option)}</option>`,
-  )}</select>`;
-}
-
-function noneLeft(showAll, anyChosen, merged) {
-  if (showAll) {
-    return anyChosen ? STRINGS.places.noMoreAnywhere : STRINGS.places.noneAnywhere;
+  if (detail.declined) {
+    return { status: "removed", choice: null, candidates };
   }
-  if (merged) {
-    return STRINGS.places.noneInMerged;
+  if (!candidates.length) {
+    return { status: "not_configured", choice: null, candidates };
   }
-  return anyChosen ? STRINGS.places.noMoreInArea : STRINGS.places.noneInArea;
+  if (candidates.length === 1) {
+    return { status: "proposed", choice: candidates[0], candidates };
+  }
+  return { status: "choose", choice: null, candidates };
 }
 
-// Show all belongs to one Add another selector (Owner decision, #226): it widens only
-// that selector, and assigned rows keep their value whatever it is set to.
-function fieldPicks(place, form, draft, group, field, disabled) {
-  const kind = STRINGS.places[field.kind];
-  const item = STRINGS.places.singular[field.kind];
-  const name = STRINGS.functions[group.function];
-  const key = `field:${field.key}`;
-  const showAll = Boolean(form.showAll?.[key]);
-  const rows = draft[field.key].map(
-    (_, index) =>
-      html`<div class="pick-row">${pickSelect(place, draft, field, index, false, disabled, STRINGS.places.pickLabel(name, item, index + 1))}<button type="button" class="secondary" data-action="remove-pick" data-field="${field.key}" data-index="${index}" aria-label="${STRINGS.places.removeLabel(name, item, index + 1)}" ${disabled}>${STRINGS.places.remove}</button></div>`,
-  );
-  const available = pickOptions(place.candidates, draft, field.key, "new", showAll);
-  const anyAnywhere = pickOptions(place.candidates, draft, field.key, "new", true).length > 0;
-  let adder;
-  if (available.length) {
-    adder = html`<div class="pick-row">${pickSelect(place, draft, field, "new", showAll, disabled, STRINGS.places.addLabel(name, item))}${showAllBox(key, showAll, disabled)}</div>`;
-  } else {
-    const message = noneLeft(showAll || !anyAnywhere, rows.length > 0, place.kind === "merged");
-    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${!showAll && anyAnywhere ? showAllBox(key, false, disabled) : ""}</div>`;
+export const ROLE_FUNCTIONS = Object.freeze(FUNCTION_FIELDS.map((group) => group.function));
+
+// The Room write: every stored participating reference stays selected (Room Interaction
+// never drops one), plus each role's default. Defaults sent: a choice or removal, a
+// proposal (saving confirms it), and a legacy single assignment (saving marks it).
+export function interactionPayload(place, groups, choices) {
+  const selections = Object.fromEntries(ALL_FIELDS.map((key) => [key, [...(place.current?.[key] ?? [])]]));
+  const defaults = {};
+  for (const fn of ROLE_FUNCTIONS) {
+    const state = roleState(place, groups, choices, fn);
+    if (state.choice && !selections[state.choice.field].includes(state.choice.id)) {
+      selections[state.choice.field].push(state.choice.id);
+    }
+    if (Object.hasOwn(choices ?? {}, fn) || state.status === "proposed" || (state.status === "confirmed" && state.legacy)) {
+      defaults[fn] = state.choice ? { field: state.choice.field, id: state.choice.id } : null;
+    }
   }
-  return html`<div class="field-group"><p class="field-kind">${kind}</p>${rows}${adder}</div>`;
+  return { selections, defaults };
+}
+
+function roleStatusText(state, fn, place) {
+  const family = STRINGS.capabilities[detailFor(place, fn).source?.capability] ?? "";
+  switch (state.status) {
+    case "confirmed":
+      return state.choice.exists ? STRINGS.places.roleConfirmed(state.choice.label) : STRINGS.places.roleUnavailable(state.choice.label);
+    case "chosen":
+      return STRINGS.places.roleChosen(state.choice.label);
+    case "proposed":
+      return STRINGS.places.roleProposed(state.choice.label);
+    case "choose":
+      return STRINGS.places.roleChooseDefault;
+    case "removed":
+      return STRINGS.places.roleRemoved;
+    default:
+      return STRINGS.places.roleNotConfigured(family);
+  }
+}
+
+const ROLE_ICONS = Object.freeze({
+  voice_input: "microphone",
+  spoken_response_output: "speaker",
+  interface: "tablet",
+  physical_remote: "remote",
+});
+
+const ATTENTION = new Set(["choose", "removed"]);
+
+function roleFieldset(place, groups, form, names, fn, disabled) {
+  const label = STRINGS.functions[fn];
+  const state = roleState(place, groups, form.defaults ?? {}, fn);
+  const detail = detailFor(place, fn);
+  const attention = ATTENTION.has(state.status) || (state.status === "confirmed" && !state.choice.exists);
+  const status = html`<p class="role-status${attention ? " warning" : ""}" id="role-status-${fn}" tabindex="-1">${roleStatusText(state, fn, place)}</p>`;
+  const radios = state.candidates.length
+    ? html`<div class="role-choices" role="radiogroup" aria-labelledby="role-legend-${fn}" aria-describedby="role-status-${fn}">${state.candidates.map(
+        (c) =>
+          html`<label class="role-choice"><input type="radio" name="default-${fn}" data-default-fn="${fn}" data-field="${c.field}" value="${c.id}" ${state.choice && state.choice.field === c.field && state.choice.id === c.id ? html`checked` : ""} ${disabled}>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${c.label}${c.exists ? "" : html` <span class="warning">(${STRINGS.places.missingTag})</span>`}</span></label>`,
+      )}</div>`
+    : "";
+  const canRemove = Boolean(detail.default) && state.status !== "removed";
+  const remove = canRemove
+    ? html`<p><button type="button" class="secondary" data-action="remove-default" data-fn="${fn}" ${disabled}>${STRINGS.places.removeDefault}</button></p>`
+    : "";
+  return html`<fieldset class="role"><legend id="role-legend-${fn}">${label}</legend>
+<div class="field-row"><label for="name-${fn}">${STRINGS.places.whatCalled}</label><input id="name-${fn}" type="text" autocomplete="off" data-name="${fn}" value="${names[fn] ?? ""}" placeholder="${STRINGS.places.functionNameHint(label)}" ${disabled}></div>
+${status}${radios}${remove}</fieldset>`;
 }
 
 function roomForm(place, form) {
   const disabled = form.pending ? html`disabled` : "";
-  const draft = form.draft ?? startDraft(place);
   const names = form.names ?? startNames(place);
   const groups = form.groups ?? startGroups(place);
   const merged = place.kind === "merged";
   const nameField = merged
     ? html`<div class="field-row"><label for="merged-name">${STRINGS.places.mergedName}</label><input id="merged-name" type="text" autocomplete="off" data-merged-name value="${form.name ?? place.name}" ${disabled}></div>`
     : "";
-  const fieldsets = FUNCTION_FIELDS.map((group) => {
-    const label = STRINGS.functions[group.function];
-    return html`<fieldset><legend>${label}</legend>
-<div class="field-row"><label for="name-${group.function}">${STRINGS.places.whatCalled}</label><input id="name-${group.function}" type="text" autocomplete="off" data-name="${group.function}" value="${names[group.function] ?? ""}" placeholder="${STRINGS.places.functionNameHint(label)}" ${disabled}></div>
-${group.fields.map((field) => fieldPicks(place, form, draft, group, field, disabled))}
-${group.function === "interface" ? html`<p class="subject-meta">${STRINGS.places.interfaceNote}</p>` : ""}</fieldset>`;
-  });
+  const fieldsets = ROLE_FUNCTIONS.map((fn) => roleFieldset(place, groups, form, names, fn, disabled));
   return html`<form class="room-form" data-form="room" novalidate>
 ${nameField}
-${fieldsets}
+<section class="interaction" aria-labelledby="interaction-title"><h2 id="interaction-title">${STRINGS.places.interactionTitle}</h2>
+<p class="notice">${STRINGS.places.interactionIntro}</p>
+${fieldsets}</section>
 <p class="notice">${merged ? STRINGS.places.formScopeMerged : STRINGS.places.formScope}</p>
 ${renderVocabularyEditor(place, form, groups, disabled)}
 <div class="form-actions">
@@ -553,7 +589,7 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice }) {
     return html`<section class="room"><p class="notice">${STRINGS.places.partOf(place.merged.name)}</p>
 <p><a href="${placePath(place.merged.merged_id)}" data-nav>${STRINGS.places.openMerged(place.merged.name)}</a></p></section>`;
   }
-  const canEdit = isAdmin && !place.stale && Boolean(place.candidates);
+  const canEdit = isAdmin && !place.stale && Boolean(place.interaction);
   if (room && !room.readable) {
     return html`<section class="room">${header}${staleNote}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p></section>`;
   }
@@ -564,7 +600,7 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice }) {
     return html`<section class="room">${header}${saved}${staleNote}<p>${STRINGS.places.notRoom}</p>
 ${canEdit ? html`<p><button type="button" class="action" data-action="open-room-form">${STRINGS.places.setUpRoom}</button></p>` : html`<p class="notice">${STRINGS.places.notRoomUser}</p>`}</section>`;
   }
-  return html`<section class="room">${header}${saved}${staleNote}${countsLine(place)}${referenceList(room, isAdmin, place.function_names ?? {})}
+  return html`<section class="room">${header}${saved}${staleNote}${countsLine(place)}${referenceList(room, isAdmin, place.function_names ?? {}, place.interaction)}
 ${renderVocabularyView(place, isAdmin)}
 ${canEdit ? html`<p><button type="button" class="action" data-action="open-room-form">${STRINGS.places.editRoom}</button></p>` : ""}</section>`;
 }

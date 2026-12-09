@@ -790,6 +790,22 @@ equivalent and never presented identically.
 > *Recorded 2026-12-09 under **DL-168**.* The same control is reused for devices, entities, and Labels.
 > It introduces no npm dependency, and it preserves existing eligibility (DL-163, DL-165) and
 > assignment persistence.
+>
+> *Implemented 2026-12-09 under **DL-169**.* The panel's `combobox.js` follows the WAI-ARIA combobox
+> pattern with a listbox popup:
+>
+> - typing filters in place, by every word, ignoring case and accents;
+> - arrow keys, Home, End, Enter, and Escape operate it, and an option can be chosen by tap;
+> - options show Home Assistant names, Material Design domain icons, and the entity ID as a secondary
+>   line;
+> - selected resources and chosen Labels are excluded;
+> - chosen Labels appear as removable chips and match by OR;
+> - the default scope is the Place's Area(s), with *Show all* per selector;
+> - assigned resources are static rows with *Remove*, unaffected by filters.
+>
+> Cards use 2 px solid theme-divider borders and Home Assistant's card radius, and the nested Label
+> filter is a lighter panel. Room Interaction appears first: one card per role, with its status and
+> its candidates as radio choices.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

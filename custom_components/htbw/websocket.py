@@ -46,8 +46,9 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .const import DOMAIN, SUBENTRY_TYPE_ROOM
+from .const import DOMAIN, SUBENTRY_TYPE_ROOM, InteractionFunction
 from .foundation import reference_exists
+from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .models import HTBWConfigEntry
 from .room_config import unsupported_assignments, validate_selections
 from .subjects import get_place, household_entry, list_places, room_for_area
@@ -77,6 +78,8 @@ _ROOM_WRITE_SCHEMA: dict[Any, Any] = {
     # Household vocabulary (DL-163); omitted means unchanged.
     probatio.Optional("vocabulary"): list,
     probatio.Optional("function_names"): dict,
+    # Room Interaction default choices (DL-169); omitted functions keep their marks.
+    probatio.Optional("defaults"): dict,
 }
 
 
@@ -189,6 +192,32 @@ def _vocabulary_input(
     return groups, names
 
 
+def _interaction_input(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    holders: list[Holder],
+    selections: dict[str, list[str]],
+    groups: list[VocabularyGroup],
+) -> dict[InteractionFunction, DefaultChoice] | None:
+    """The submitted default choices, validated against commissioned resources (DL-169).
+
+    Room Interaction commissions nothing itself: a reference new to the Place must be a
+    commissioned, role-eligible member of the submitted Devices & Capabilities groups.
+    """
+    try:
+        return validate_interaction(
+            hass,
+            [a for holder in holders for a in holder.assignments],
+            selections,
+            groups,
+            msg.get("defaults"),
+        )
+    except InteractionError as err:
+        connection.send_error(msg["id"], f"interaction_{err.code}", str(err))
+        return None
+
+
 def _send_commissioning_error(
     connection: websocket_api.ActiveConnection, msg: dict[str, Any], err: CommissioningError
 ) -> None:
@@ -225,7 +254,11 @@ def ws_rooms_create(
     holder = load_holder(area_id, None)
     if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
         return
-    (planned,) = plan_place_save(hass, [holder], None, selections, *vocabulary)
+    if (
+        defaults := _interaction_input(hass, connection, msg, [holder], selections, vocabulary[0])
+    ) is None:
+        return
+    (planned,) = plan_place_save(hass, [holder], None, selections, *vocabulary, defaults=defaults)
     hass.config_entries.async_add_subentry(
         entry,
         ConfigSubentry(
@@ -270,8 +303,12 @@ def ws_rooms_update(
         return
     if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
         return
+    if (
+        defaults := _interaction_input(hass, connection, msg, [holder], selections, vocabulary[0])
+    ) is None:
+        return
     try:
-        save_place(hass, entry, [holder], None, selections, *vocabulary)
+        save_place(hass, entry, [holder], None, selections, *vocabulary, defaults=defaults)
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
@@ -363,8 +400,15 @@ def ws_merged_update(
         return
     if (vocabulary := _vocabulary_input(hass, connection, msg, [*members, overlay])) is None:
         return
+    holders = [*members, overlay]
+    if (
+        defaults := _interaction_input(hass, connection, msg, holders, selections, vocabulary[0])
+    ) is None:
+        return
     try:
-        save_place(hass, entry, members, overlay, selections, *vocabulary, title=title)
+        save_place(
+            hass, entry, members, overlay, selections, *vocabulary, title=title, defaults=defaults
+        )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return

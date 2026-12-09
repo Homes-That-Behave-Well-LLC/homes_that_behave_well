@@ -117,9 +117,29 @@ export const STRINGS = Object.freeze({
     openExisting: (name) => `Open ${name}`,
     roomTitle: "Room interaction",
     roomIntro:
-      "The Home Assistant entities and devices assigned to each interaction function in " +
-      "this Place. Multiple selections are independent assignments, not a priority or " +
-      "fallback order.",
+      "How this Place takes part in BehavesWell Core: the default for each Room Interaction " +
+      "role, then the devices and entities commissioned under Devices & Capabilities.",
+    interactionTitle: "Room Interaction",
+    interactionIntro:
+      "Each role uses a device or entity commissioned below under Devices & Capabilities. " +
+      "Choose the default for each role; adding something later never changes a default " +
+      "you have saved.",
+    defaultTag: "default",
+    roleConfirmed: (name) => `Default: ${name}`,
+    roleUnavailable: (name) => `Default: ${name} is missing from Home Assistant. Choose a replacement.`,
+    roleChosen: (name) => `Default: ${name} (not saved yet)`,
+    roleProposed: (name) => `Proposed default: ${name}. Saving confirms it.`,
+    roleChooseDefault: "Needs attention: choose the default.",
+    roleRemoved: "Needs attention: the default was removed. Choose a replacement.",
+    roleNotConfigured: (family) =>
+      family
+        ? `Not configured. Commission ${family} under Devices & Capabilities to offer one.`
+        : "Not configured.",
+    removeDefault: "Remove default",
+    searchTargets: "Search devices and entities",
+    searchLabels: "Search Labels",
+    noMatches: "No matches.",
+    removeLabelFilter: (name) => `Remove Label filter ${name}`,
     notRoom: "No BehavesWell Setup Yet.",
     notRoomUser: "An administrator can set it up.",
     setUpRoom: "Set up Room",
@@ -128,35 +148,23 @@ export const STRINGS = Object.freeze({
     saving: "Saving…",
     saved: "Saved.",
     noneAssigned: "None assigned",
-    noneInArea: "Nothing with this capability in this Area. Turn on Show all to list others.",
-    noneInMerged: "Nothing with this capability in the merged Areas. Turn on Show all to list others.",
     missingTag: "missing",
-    entities: "Entities",
-    devices: "Devices",
     formScope:
-      "Each list shows only items with the right capability, from this Place's Area. Show all " +
-      "beside a list adds items from every Area, for that list only. Current assignments are " +
-      "always kept, wherever they are.",
+      "Each search lists only items with the right capability, from this Place's Area. Show " +
+      "all beside a search adds items from every Area, for that search only. Current " +
+      "assignments are always kept, wherever they are.",
     formScopeMerged:
-      "Each list shows only items with the right capability, from the merged Areas. Show all " +
-      "beside a list adds items from every Area, for that list only. Items in a merged Area " +
-      "are saved with that Area, so unmerging keeps them there.",
+      "Each search lists only items with the right capability, from the merged Areas. Show " +
+      "all beside a search adds items from every Area, for that search only. Items in a " +
+      "merged Area are saved with that Area, so unmerging keeps them there.",
     whatCalled: "What do you call it?",
     functionNameHint: (fn) => `For example, the household's word for this ${fn.toLowerCase()}`,
     householdName: (name) => `Called “${name}”`,
     mergedName: "Name of this Merged Place",
-    interfaceNote:
-      "Home Assistant reports no capability for interface hardware, so every device is listed.",
     showAll: "Show all",
     addAnother: "Add another…",
     remove: "Remove",
-    singular: Object.freeze({ entities: "entity", devices: "device" }),
-    pickLabel: (fn, item, n) => `${fn} ${item} ${n}`,
     removeLabel: (fn, item, n) => `Remove ${fn.toLowerCase()} ${item} ${n}`,
-    addLabel: (fn, item) => `Add a ${fn.toLowerCase()} ${item}`,
-    noneAnywhere: "Nothing with this capability in Home Assistant.",
-    noMoreAnywhere: "Nothing else with this capability in Home Assistant.",
-    noMoreInArea: "Nothing else with this capability in this Area. Turn on Show all to list others.",
     noAssignments: "No assignments yet",
     unassigned: "Unassigned",
     toolbar: "Places actions",
@@ -205,12 +213,12 @@ export const STRINGS = Object.freeze({
       "Name what your household calls things, then choose the Home Assistant devices and " +
       "entities that answer to that name.",
     vocabularyNone: "No vocabulary yet.",
-    capability: "HA Capability",
+    capability: "Capability",
     chooseCapability: "Choose…",
     whatCalledThis: "What do you call this?",
     noCapabilitiesHere: "Nothing here offers a capability yet. Turn on Show all to list others.",
     noCapabilities: "No configured Home Assistant integration offers a capability here.",
-    labelFilter: "Filter by HA Labels",
+    labelFilter: "Filter by Labels",
     labelFilterHint:
       "Optional. Shows devices and entities with any chosen Label. It only narrows the list " +
       "below; it is not saved and never changes what is already assigned.",
@@ -241,7 +249,6 @@ export const STRINGS = Object.freeze({
       "still open.",
     unavailableTag: "unavailable",
     attentionTag: "needs attention: no longer eligible",
-    targetLabel: (group, n) => `${group} item ${n}`,
     addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:
       "This Room's stored configuration cannot be read. It has not been changed. Check the " +
@@ -262,6 +269,9 @@ export const STRINGS = Object.freeze({
     weather: "Weather",
     news: "News",
     calendar: "Calendar",
+    voice_assistant: "Voice Assistant",
+    remote: "Remote",
+    interface: "Interface",
   }),
   functions: Object.freeze({
     voice_input: "Voice input",
@@ -299,6 +309,9 @@ export const STRINGS = Object.freeze({
     vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
     vocabulary_ineligible:
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
+    interaction_not_commissioned:
+      "A Room Interaction choice isn't commissioned under Devices & Capabilities. Nothing was " +
+      "changed.",
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",

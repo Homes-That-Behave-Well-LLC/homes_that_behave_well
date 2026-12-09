@@ -97,6 +97,36 @@ in this room."* A deliberate exclusion survives later re-configuration.
 Whether a deliberate exclusion carries a structured reason, and whether that reason is
 resident-visible, is **resolved as DL-103** — see [../models/room-configuration.md](../models/room-configuration.md), *Exclusion Metadata (DL-103)*: a required structured reason (`privacy` / `designated_use` / `other` with a mandatory note), rendered into household language, never surfaced to residents as a raw code or entity ID.
 
+### Room Interaction defaults (DL-169)
+
+Each Room Interaction function may have one **default**: the reference the household confirmed or chose
+among its participating records. It is carried by an optional boolean `is_default` on the existing
+atomic `RoomInteractionFunctionAssignment` record. There is no separate registry and no list-valued
+field, and native identifiers are unchanged.
+
+| Situation | The function's default |
+|---|---|
+| One participating reference is marked `is_default` | That reference |
+| No mark, exactly one participating reference (every record saved before DL-169) | That reference: a confirmed legacy default, read without migration |
+| No mark, several participating references | None. The function needs the household's selection; nothing is guessed |
+| No participating reference, and a `not_selected` record (the default was removed) | None. The function needs attention and is never re-proposed automatically |
+
+Consumers may rely on these guarantees:
+
+- A default is written only by the household's explicit save, which confirms a sole proposed
+  candidate or records a choice.
+- Adding a participating record never moves the mark.
+- Removing the default keeps its record as `not_selected`, the state the Reconfigure Room flow
+  already gives a cleared assignment.
+- A default whose native object is missing keeps its mark and is reported, never cleaned up.
+- An older reader ignores the key. A record without the key reads as `is_default: false`.
+
+Room Interaction **never commissions a resource itself**. A reference new to a Place must be a
+commissioned member of a Devices & Capabilities group whose capability family serves the function.
+Membership is not role eligibility, and each function keeps its own rule (DL-169 §5). A Devices &
+Capabilities group stores `entity_ids`. A device family's group (Interface) stores `device_ids`
+instead.
+
 ---
 
 ## The six questions Room Configuration answers

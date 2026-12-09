@@ -29,6 +29,17 @@ Lighting merely because it turns on and off.
 
 Room Interaction functions keep their governed classification (DL-88); a household
 name for one (``function_names``) is a label beside it, never a replacement.
+
+Three interaction-surface families (DL-169) let Devices & Capabilities commission
+the resources Room Interaction draws on, each with a governed native rule:
+**Voice assistant** admits primary ``assist_satellite`` entities; **Remote** admits
+primary ``remote`` entities only (``event`` and ``button`` are too broad to imply a
+remote); **Interface** is a device family admitting only devices provided by Home
+Assistant's Companion app (``mobile_app``) or the Core Fully Kiosk Browser integration
+(``fully_kiosk``), the native integrations that represent a device running a Home
+Assistant dashboard. Arbitrary devices are never classified as interfaces or remotes.
+Membership in a family is commissioning; eligibility for a Room Interaction role is
+decided separately (``interaction.py``).
 """
 
 from __future__ import annotations
@@ -40,6 +51,7 @@ from typing import Any
 from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, brightness_supported
 from homeassistant.const import ATTR_DEVICE_CLASS, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, valid_entity_id
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
@@ -72,6 +84,14 @@ class Capability:
 
     rules: tuple[CapabilityRule, ...]
     household: bool = False
+    # A device family admits native devices, not entities (DL-169): a device whose
+    # config entries include one of these integrations.
+    device_integrations: tuple[str, ...] = ()
+
+    @property
+    def is_device_family(self) -> bool:
+        """True when the family's members are native devices."""
+        return bool(self.device_integrations)
 
 
 # Ordered as the panel lists them.
@@ -85,6 +105,9 @@ CAPABILITIES: dict[str, Capability] = {
     "weather": Capability((CapabilityRule("weather"),), household=True),
     "news": Capability((CapabilityRule("event", platform="feedreader"),), household=True),
     "calendar": Capability((CapabilityRule("calendar"),)),
+    "voice_assistant": Capability((CapabilityRule("assist_satellite"),)),
+    "remote": Capability((CapabilityRule("remote"),)),
+    "interface": Capability((), device_integrations=("mobile_app", "fully_kiosk")),
 }
 
 
@@ -99,34 +122,55 @@ class VocabularyError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class VocabularyGroup:
-    """One saved group: household name, capability, explicit native entities."""
+    """One saved group: household name, capability, explicit native resources.
+
+    ``device_ids`` holds a device family's members (DL-169). An entity group keeps its
+    exact existing shape (``entity_ids`` only); a device group stores ``device_ids``
+    only.
+    """
 
     name: str
     capability: str
     entity_ids: tuple[str, ...]
+    device_ids: tuple[str, ...] = ()
 
     @property
     def key(self) -> tuple[str, str]:
         """Identity within one Place: the household name (case-insensitive) and capability."""
         return (self.name.casefold(), self.capability)
 
+    @property
+    def targets(self) -> tuple[str, ...]:
+        """Every member, entities then devices."""
+        return self.entity_ids + self.device_ids
+
     def to_dict(self) -> dict[str, Any]:
         """The stored shape."""
-        return {
-            "name": self.name,
-            "capability": self.capability,
-            "entity_ids": list(self.entity_ids),
-        }
+        data: dict[str, Any] = {"name": self.name, "capability": self.capability}
+        if self.entity_ids or not self.device_ids:
+            data["entity_ids"] = list(self.entity_ids)
+        if self.device_ids:
+            data["device_ids"] = list(self.device_ids)
+        return data
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> VocabularyGroup:
         """Parse a stored group; raises ``KeyError``, ``TypeError`` or ``ValueError``."""
-        name, capability, entity_ids = raw["name"], raw["capability"], raw["entity_ids"]
+        name, capability = raw["name"], raw["capability"]
+        entity_ids = raw["entity_ids"] if "device_ids" not in raw else raw.get("entity_ids", [])
         if not isinstance(name, str) or not isinstance(capability, str):
             raise TypeError("Vocabulary group name and capability must be text")
         if not isinstance(entity_ids, list) or not all(isinstance(e, str) for e in entity_ids):
             raise TypeError("Vocabulary group entity_ids must be a list of text")
-        return cls(name=name, capability=capability, entity_ids=tuple(entity_ids))
+        device_ids = raw.get("device_ids", [])
+        if not isinstance(device_ids, list) or not all(isinstance(d, str) for d in device_ids):
+            raise TypeError("Vocabulary group device_ids must be a list of text")
+        return cls(
+            name=name,
+            capability=capability,
+            entity_ids=tuple(entity_ids),
+            device_ids=tuple(device_ids),
+        )
 
 
 def load_groups(data: Mapping[str, Any]) -> list[VocabularyGroup]:
@@ -207,6 +251,38 @@ def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool
     return any(_rule_matches(hass, entity_id, rule) for rule in definition.rules)
 
 
+def device_exists(hass: HomeAssistant, device_id: str) -> bool:
+    """True when Home Assistant's device registry knows the device."""
+    return dr.async_get(hass).async_get(device_id) is not None
+
+
+def device_capable(hass: HomeAssistant, device_id: str, capability: str) -> bool:
+    """True when a device family admits the device (DL-169).
+
+    The device must exist, be enabled, and be provided by one of the family's
+    integrations (its config entries' domains). Nothing else qualifies a device.
+    """
+    definition = CAPABILITIES.get(capability)
+    if definition is None or not definition.is_device_family:
+        return False
+    device = dr.async_get(hass).async_get(device_id)
+    if device is None or device.disabled_by is not None:
+        return False
+    for entry_id in device.config_entries:
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is not None and entry.domain in definition.device_integrations:
+            return True
+    return False
+
+
+def target_capable(hass: HomeAssistant, target_id: str, capability: str) -> bool:
+    """The one eligibility rule for a group member, entity or device."""
+    definition = CAPABILITIES.get(capability)
+    if definition is not None and definition.is_device_family:
+        return device_capable(hass, target_id, capability)
+    return entity_capable(hass, target_id, capability)
+
+
 def _color_modes(hass: HomeAssistant, entity_id: str) -> Any:
     """A light's supported color modes: its registry capabilities, else its state's."""
     entry = er.async_get(hass).async_get(entity_id)
@@ -235,20 +311,30 @@ def entity_operations(hass: HomeAssistant, entity_id: str, capability: str) -> l
     return operations
 
 
+def _id_list(raw: Any) -> list[str]:
+    """A submitted list of identifiers, deduplicated in order; raises if malformed."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(isinstance(e, str) for e in raw):
+        raise VocabularyError("invalid")
+    return list(dict.fromkeys(raw))
+
+
 def validate_groups(
     hass: HomeAssistant, raw_groups: Any, previous: Iterable[VocabularyGroup]
 ) -> list[VocabularyGroup]:
     """Validate a complete submitted group list; raises ``VocabularyError``.
 
     Every group needs a household name, a recognized capability, and at least one
-    entity. A newly added entity must have the capability now. An entity the group
-    already held with the same capability is kept even when it is missing or
-    unavailable, so a saved assignment is never silently removed.
+    member: entities for an entity family, devices for a device family (DL-169),
+    never the other kind. A newly added member must have the capability now. A
+    member the group already held with the same capability is kept even when it is
+    missing or unavailable, so a saved assignment is never silently removed.
     """
     if not isinstance(raw_groups, list):
         raise VocabularyError("invalid")
     kept: set[tuple[str, str]] = {
-        (group.capability, entity_id) for group in previous for entity_id in group.entity_ids
+        (group.capability, target) for group in previous for target in group.targets
     }
     groups: list[VocabularyGroup] = []
     names: set[str] = set()
@@ -257,29 +343,38 @@ def validate_groups(
             raise VocabularyError("invalid")
         name = normalize_name(raw.get("name"))
         capability = raw.get("capability")
-        entity_ids = raw.get("entity_ids")
         if not name:
             raise VocabularyError("empty_name")
         if len(name) > NAME_MAX_LENGTH:
             raise VocabularyError("name_too_long", name[:20])
         if not isinstance(capability, str) or capability not in CAPABILITIES:
             raise VocabularyError("unknown_capability", str(capability))
-        if not isinstance(entity_ids, list) or not all(isinstance(e, str) for e in entity_ids):
+        if "entity_ids" not in raw and "device_ids" not in raw:
             raise VocabularyError("invalid")
-        unique = list(dict.fromkeys(entity_ids))
-        if not unique:
+        entity_ids = _id_list(raw.get("entity_ids"))
+        device_ids = _id_list(raw.get("device_ids"))
+        device_family = CAPABILITIES[capability].is_device_family
+        if entity_ids if device_family else device_ids:
+            raise VocabularyError("ineligible", capability)
+        members = device_ids if device_family else entity_ids
+        if not members:
             raise VocabularyError("empty_group", name)
-        for entity_id in unique:
-            if not valid_entity_id(entity_id):
-                raise VocabularyError("invalid", entity_id)
-            if (capability, entity_id) not in kept and not entity_capable(
-                hass, entity_id, capability
-            ):
-                raise VocabularyError("ineligible", entity_id)
+        for target in members:
+            if not device_family and not valid_entity_id(target):
+                raise VocabularyError("invalid", target)
+            if (capability, target) not in kept and not target_capable(hass, target, capability):
+                raise VocabularyError("ineligible", target)
         if name.casefold() in names:
             raise VocabularyError("duplicate_name", name)
         names.add(name.casefold())
-        groups.append(VocabularyGroup(name=name, capability=capability, entity_ids=tuple(unique)))
+        groups.append(
+            VocabularyGroup(
+                name=name,
+                capability=capability,
+                entity_ids=tuple(entity_ids),
+                device_ids=tuple(device_ids),
+            )
+        )
     return groups
 
 

@@ -4,6 +4,7 @@
 // answer to it comes from Home Assistant, through the capability lists the backend
 // builds. Pure functions from state to escaped markup, plus draft helpers.
 
+import { combobox, iconName, mdiIcon } from "./combobox.js";
 import { html } from "./html.js";
 import { STRINGS } from "./strings.js";
 
@@ -113,11 +114,14 @@ export function groupProblem(groups) {
   return null;
 }
 
-export function vocabularyPayload(groups) {
+// A device family (Interface, DL-169) commissions devices; every other family entities.
+export function vocabularyPayload(groups, kinds = {}) {
   return groups.map((group) => ({
     name: group.name.trim(),
     capability: group.capability,
-    entity_ids: [...group.targets],
+    ...(kinds[group.capability] === "device"
+      ? { device_ids: [...group.targets] }
+      : { entity_ids: [...group.targets] }),
   }));
 }
 
@@ -178,6 +182,14 @@ export function labelChoices(place, group) {
   return (place.labels ?? []).filter((label) => used.has(label.label_id));
 }
 
+// The Label selector's options: the worthwhile Labels not already chosen as a filter.
+export function labelOptions(place, group) {
+  const chosen = group?.labels ?? [];
+  return labelChoices(place, group)
+    .filter((label) => !chosen.includes(label.label_id))
+    .map((label) => ({ id: label.label_id, label: label.name, kind: "label" }));
+}
+
 // The choices for one selector: the capability's devices and entities, this Place's by
 // default and every Area's with Show all, narrowed by any Labels chosen; a row's own
 // value is always offered, whatever the filters.
@@ -227,14 +239,18 @@ export function showAllBox(key, checked, disabled) {
   return html`<label class="show-all"><input type="checkbox" data-show-all="${key}" ${checked ? html`checked` : ""} ${disabled}> ${STRINGS.places.showAll}</label>`;
 }
 
-function targetSelect(place, groups, index, row, showAll, disabled, label) {
-  const options = groupOptions(place, groups, index, row, showAll);
-  const value = row === "new" ? "" : groups[index].targets[row];
-  const placeholder = row === "new" ? html`<option value="">${STRINGS.places.addAnother}</option>` : "";
-  return html`<select data-group-target="${index}" data-index="${row}" aria-label="${label}" ${disabled}>${placeholder}${options.map(
-    (option) =>
-      html`<option value="${option.id}" ${option.id === value ? html`selected` : ""}>${targetText(option)}</option>`,
-  )}</select>`;
+// The searchable selector's options for adding to a group (Home Assistant's own name,
+// with the entity ID as the secondary line, as Home Assistant's pickers show it).
+export function targetOptions(place, groups, index, showAll) {
+  return groupOptions(place, groups, index, "new", showAll).map((option) => ({
+    ...option,
+    secondary: option.kind === "device" ? "" : option.id,
+  }));
+}
+
+function assignedRow(place, group, index, row, title, disabled) {
+  const info = targetInfo(place, group.targets[row]);
+  return html`<li class="assigned-row">${mdiIcon(iconName(info, group.capability), 24)}<span class="assigned-text">${targetText(info)}</span><button type="button" class="secondary" data-action="remove-group-target" data-group="${index}" data-index="${row}" aria-label="${STRINGS.places.removeLabel(title, "item", row + 1)}" ${disabled}>${STRINGS.places.remove}</button></li>`;
 }
 
 function capabilityField(place, group, index, form, disabled) {
@@ -250,15 +266,32 @@ function capabilityField(place, group, index, form, disabled) {
   return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label><div class="pick-row">${select}${showAll || anyElsewhere ? showAllBox(key, showAll, disabled) : ""}</div>${empty}</div>`;
 }
 
+// Optional discovery filter (Owner decision, #226): any chosen Label matches (OR). It is
+// never saved and never changes an assignment already made.
 function labelFilter(place, group, index, disabled) {
   const labels = labelChoices(place, group);
   if (!group.capability || !labels.length) {
     return "";
   }
-  return html`<fieldset class="label-filter"><legend>${STRINGS.places.labelFilter}</legend>${labels.map(
-    (label) =>
-      html`<label class="label-chip"><input type="checkbox" data-group-label="${index}" value="${label.label_id}" ${(group.labels ?? []).includes(label.label_id) ? html`checked` : ""} ${disabled}> ${label.name}</label>`,
-  )}<p class="subject-meta">${STRINGS.places.labelFilterHint}</p></fieldset>`;
+  const chosen = (group.labels ?? []).map((id) => labels.find((label) => label.label_id === id) ?? { label_id: id, name: id });
+  const chips = chosen.length
+    ? html`<ul class="label-chips">${chosen.map(
+        (label) =>
+          html`<li class="label-chip">${mdiIcon("label-outline", 18)}<span>${label.name}</span><button type="button" class="chip-remove" data-action="remove-group-label" data-group="${index}" data-label="${label.label_id}" aria-label="${STRINGS.places.removeLabelFilter(label.name)}" ${disabled}>×</button></li>`,
+      )}</ul>`
+    : "";
+  const options = labelOptions(place, group);
+  const picker = options.length
+    ? combobox({
+        key: `gl:${index}`,
+        label: STRINGS.places.labelFilter,
+        placeholder: STRINGS.places.searchLabels,
+        options,
+        empty: STRINGS.places.noMatches,
+        disabled,
+      })
+    : "";
+  return html`<div class="label-filter"><p class="field-kind">${STRINGS.places.labelFilter}</p>${chips}${picker}<p class="subject-meta">${STRINGS.places.labelFilterHint}</p></div>`;
 }
 
 function groupEditor(place, groups, index, form, disabled) {
@@ -266,17 +299,25 @@ function groupEditor(place, groups, index, form, disabled) {
   const title = group.name.trim() || STRINGS.places.newGroup;
   const key = `group:${index}`;
   const showAll = Boolean(form.showAll?.[key]);
-  const rows = group.targets.map(
-    (_, row) =>
-      html`<div class="pick-row">${targetSelect(place, groups, index, row, false, disabled, STRINGS.places.targetLabel(title, row + 1))}<button type="button" class="secondary" data-action="remove-group-target" data-group="${index}" data-index="${row}" aria-label="${STRINGS.places.removeLabel(title, "item", row + 1)}" ${disabled}>${STRINGS.places.remove}</button></div>`,
-  );
+  const rows = group.targets.length
+    ? html`<ul class="assigned">${group.targets.map((_, row) => assignedRow(place, group, index, row, title, disabled))}</ul>`
+    : "";
   let adder;
   if (!group.capability) {
     adder = html`<p class="subject-meta">${STRINGS.places.chooseCapabilityFirst}</p>`;
   } else if (!(place.capabilities?.[group.capability] ?? []).length) {
     adder = html`<p class="subject-meta">${STRINGS.places.noSource}</p>`;
   } else if (groupOptions(place, groups, index, "new", showAll).length) {
-    adder = html`<div class="pick-row">${targetSelect(place, groups, index, "new", showAll, disabled, STRINGS.places.addTargetLabel(title))}${showAllBox(key, showAll, disabled)}</div>`;
+    const picker = combobox({
+      key: `gt:${index}`,
+      label: STRINGS.places.addTargetLabel(title),
+      placeholder: STRINGS.places.searchTargets,
+      options: targetOptions(place, groups, index, showAll),
+      capability: group.capability,
+      empty: STRINGS.places.noMatches,
+      disabled,
+    });
+    adder = html`<div class="pick-row">${picker}${showAllBox(key, showAll, disabled)}</div>`;
   } else {
     const filtered = (group.labels ?? []).length > 0;
     const message = filtered

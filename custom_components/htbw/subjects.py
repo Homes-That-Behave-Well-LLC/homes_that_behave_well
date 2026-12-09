@@ -10,6 +10,10 @@ Results are minimized (Owner decision O3). Every household user may read Place
 summaries (name, icon, floor, whether a Room is configured, and how many references
 each Interaction Function has). Only administrators receive the references
 themselves and the candidates for editing them.
+
+Room Interaction offers only commissioned resources (DL-169): a role's candidates are
+the Place's Devices & Capabilities members that meet the role's own rule, and its
+default is resolved from the stored records (``interaction``).
 """
 
 from __future__ import annotations
@@ -49,21 +53,15 @@ from .const import (
     ReferenceType,
 )
 from .foundation import reference_exists
+from .interaction import ROLE_SOURCES, interaction_detail
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
-from .room_config import (
-    CONF_INTERFACE,
-    CONF_PHYSICAL_REMOTE,
-    CONF_PHYSICAL_REMOTE_DEVICES,
-    CONF_SPOKEN_RESPONSE_OUTPUT,
-    CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES,
-    CONF_VOICE_INPUT,
-    CONF_VOICE_INPUT_DEVICES,
-    FIELD_REFERENCES,
-)
+from .room_config import FIELD_REFERENCES
 from .storage import load_assignments, room_subentries
 from .vocabulary import (
     CAPABILITIES,
     VocabularyGroup,
+    device_capable,
+    device_exists,
     entity_available,
     entity_capable,
     entity_exists,
@@ -260,27 +258,6 @@ def reference_label(hass: HomeAssistant, reference_type: ReferenceType, referenc
     return _device_label(hass, reference_id)
 
 
-# The capability each Room field's candidates are filtered to, by native entity domain
-# (spec SS4.1: voice input is "typically an assist_satellite", spoken response output
-# "typically a media_player"; a physical remote is a remote, event, or button). For a
-# device field, a device qualifies when it has an enabled entity in one of the domains.
-# None: Home Assistant reports no native capability for it (an interface is any device
-# with a native representation, SS4.1), so every device is a candidate.
-#
-# This narrows what Places offers; it never narrows what is accepted. Writes are still
-# validated by the integration's own selectors (room_config.field_selector), and every
-# current reference is always offered, so nothing Add Room accepts is lost here.
-CANDIDATE_DOMAINS: dict[str, tuple[str, ...] | None] = {
-    CONF_VOICE_INPUT: ("assist_satellite",),
-    CONF_VOICE_INPUT_DEVICES: ("assist_satellite",),
-    CONF_SPOKEN_RESPONSE_OUTPUT: ("media_player",),
-    CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES: ("media_player",),
-    CONF_INTERFACE: None,
-    CONF_PHYSICAL_REMOTE: ("remote", "event", "button"),
-    CONF_PHYSICAL_REMOTE_DEVICES: None,
-}
-
-
 def _registry_pools(
     hass: HomeAssistant, area_ids: set[str]
 ) -> tuple[dict[str, str | None], dict[str, tuple[bool, set[str]]]]:
@@ -311,50 +288,6 @@ def _registry_pools(
             area_id = device.area_id if device else None
         entities[entry.entity_id] = area_id
     return entities, device_info
-
-
-def _candidates(
-    hass: HomeAssistant, area_ids: set[str], current: dict[str, list[str]]
-) -> dict[str, list[dict[str, Any]]]:
-    """Choices for each Room field, filtered to the field's capability.
-
-    Every capable reference in Home Assistant is listed, each marked ``in_area`` (in
-    this Place's Area, or any member Area of a Merged Place); the panel shows those by
-    default and the rest under **Show all**. Current references are always included and
-    marked ``selected``, wherever they are, so saving from Places never drops one.
-    """
-    entities, devices = _registry_pools(hass, area_ids)
-    result: dict[str, list[dict[str, Any]]] = {}
-    for field, (_, reference_type) in FIELD_REFERENCES.items():
-        domains = CANDIDATE_DOMAINS[field]
-        pool: dict[str, bool]
-        if reference_type is ReferenceType.ENTITY_ID:
-            pool = {
-                entity_id: area_id in area_ids
-                for entity_id, area_id in entities.items()
-                if domains is None or entity_id.split(".", 1)[0] in domains
-            }
-        else:
-            pool = {
-                device_id: in_area
-                for device_id, (in_area, device_domains) in devices.items()
-                if domains is None or device_domains.intersection(domains)
-            }
-        selected = current.get(field, [])
-        ids = list(dict.fromkeys([*selected, *pool]))
-        options = [
-            {
-                "id": reference_id,
-                "label": reference_label(hass, reference_type, reference_id),
-                "exists": reference_exists(hass, reference_type, reference_id),
-                "selected": reference_id in selected,
-                "in_area": pool.get(reference_id, False),
-            }
-            for reference_id in ids
-        ]
-        options.sort(key=lambda o: (not o["in_area"], str(o["label"]).casefold()))
-        result[field] = options
-    return result
 
 
 def _label_members(hass: HomeAssistant) -> dict[str, set[str]]:
@@ -390,9 +323,14 @@ def _capability_candidates(
     entities, _ = _registry_pools(hass, area_ids)
     result: dict[str, list[dict[str, Any]]] = {}
     for capability, definition in CAPABILITIES.items():
+        if definition.is_device_family:
+            result[capability] = _device_candidates(hass, capability, area_ids)
+            continue
         options = [
             {
                 "id": entity_id,
+                "kind": "entity",
+                "domain": entity_id.split(".", 1)[0],
                 "label": _entity_label(hass, entity_id),
                 "in_area": area_id in area_ids,
                 "in_scope": area_id in area_ids or (definition.household and area_id is None),
@@ -411,6 +349,42 @@ def _capability_candidates(
     return result
 
 
+def _device_labels(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:
+    """The Labels that tag a device, directly or through its Area (Core's target rule)."""
+    labels = set(device.labels)
+    if device.area_id and (area := ar.async_get(hass).async_get_area(device.area_id)):
+        labels |= area.labels
+    return sorted(labels)
+
+
+def _device_candidates(
+    hass: HomeAssistant, capability: str, area_ids: set[str]
+) -> list[dict[str, Any]]:
+    """A device family's candidates: enabled devices its governed rule admits (DL-169).
+
+    Only devices whose own integration is one the family names qualify (for Interface:
+    the Home Assistant Companion App or Fully Kiosk Browser), never arbitrary devices.
+    """
+    options = [
+        {
+            "id": device.id,
+            "kind": "device",
+            "domain": None,
+            "label": _device_label(hass, device.id),
+            "in_area": device.area_id in area_ids,
+            "in_scope": device.area_id in area_ids,
+            "exists": True,
+            "available": True,
+            "operations": [],
+            "labels": _device_labels(hass, device),
+        }
+        for device in dr.async_get(hass).devices
+        if device_capable(hass, device.id, capability)
+    ]
+    options.sort(key=lambda o: (not o["in_scope"], str(o["label"]).casefold()))
+    return options
+
+
 def _labels(
     hass: HomeAssistant, capabilities: dict[str, list[dict[str, Any]]]
 ) -> list[dict[str, Any]]:
@@ -427,6 +401,19 @@ def _labels(
     return sorted(labels, key=lambda label: str(label["name"]).casefold())
 
 
+def _device_target(hass: HomeAssistant, device_id: str, capability: str) -> dict[str, Any]:
+    exists = device_exists(hass, device_id)
+    return {
+        "id": device_id,
+        "kind": "device",
+        "label": _device_label(hass, device_id),
+        "exists": exists,
+        "available": exists,
+        "operations": [],
+        "eligible": device_capable(hass, device_id, capability),
+    }
+
+
 def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list[dict[str, Any]]:
     return [
         {
@@ -435,6 +422,7 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
             "targets": [
                 {
                     "id": entity_id,
+                    "kind": "entity",
                     "label": _entity_label(hass, entity_id),
                     "exists": entity_exists(hass, entity_id),
                     "available": entity_available(hass, entity_id),
@@ -444,10 +432,53 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
                     "eligible": entity_capable(hass, entity_id, group.capability),
                 }
                 for entity_id in group.entity_ids
-            ],
+            ]
+            + [_device_target(hass, device_id, group.capability) for device_id in group.device_ids],
         }
         for group in groups
     ]
+
+
+def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
+    """Room Interaction for the panel: each role's records, default and source (DL-169).
+
+    ``records`` are the role's participating stored records, with ``is_default`` when
+    the household confirmed it; ``default`` is resolved from the records (one marked
+    reference, else the single legacy record, else none: the household chooses).
+    ``source`` names the Devices & Capabilities family and the Room fields the role
+    draws from, and the entity domains it accepts.
+    """
+    assignments = [a for holder in holders for a in holder.assignments]
+    detail = interaction_detail(assignments)
+    for function, source in ROLE_SOURCES.items():
+        records: dict[tuple[str, str], dict[str, Any]] = {}
+        for a in _participating(assignments):
+            if a.function is not function:
+                continue
+            field = next(
+                f for f, pair in FIELD_REFERENCES.items() if pair == (function, a.reference_type)
+            )
+            record = records.setdefault(
+                (field, a.reference_id),
+                {
+                    "field": field,
+                    "id": a.reference_id,
+                    "label": reference_label(hass, a.reference_type, a.reference_id),
+                    "exists": reference_exists(hass, a.reference_type, a.reference_id),
+                    "is_default": False,
+                },
+            )
+            record["is_default"] = record["is_default"] or a.is_default
+        detail[function.value].update(
+            records=list(records.values()),
+            source={
+                "capability": source.capability,
+                "entity_field": source.entity_field,
+                "device_field": source.device_field,
+                "domains": list(source.domains) if source.domains is not None else None,
+            },
+        )
+    return detail
 
 
 def _references(hass: HomeAssistant, holders: list[Holder]) -> list[dict[str, Any]]:
@@ -486,11 +517,15 @@ def _configuration(
         result.update(
             references=_references(hass, holders),
             current=current,
-            candidates=_candidates(hass, area_ids, current),
+            interaction=_interaction(hass, holders),
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
             capabilities=capabilities,
             capability_ids=list(CAPABILITIES),
+            capability_kinds={
+                capability: "device" if definition.is_device_family else "entity"
+                for capability, definition in CAPABILITIES.items()
+            },
             labels=_labels(hass, capabilities),
         )
     return result

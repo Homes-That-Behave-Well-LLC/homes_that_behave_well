@@ -223,6 +223,16 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 > as the default, and several unmarked records show *Needs attention*. It needs no migration and keeps
 > this section's atomic-record rule. It awaits schema review and is not implemented.
 
+> **DL-169 annotation (2026-12-09, Issue #226).** The default marker is accepted and implemented as
+> the optional `is_default` key. §4.1's statement that no preferred-endpoint semantics exist is
+> narrowed to this one default per function. The default is never a priority or a fallback order, and
+> every other participating record stays an independent assignment. Candidates come from the Voice
+> Assistant, Media, Interface, and Remote capability families. Each function keeps its own rule:
+> Voice Input accepts `assist_satellite`, Spoken Response accepts `media_player`, Physical Remote
+> accepts `remote`, and Interface accepts Interface-family devices only (Companion App or Fully Kiosk
+> Browser). §4.1's "any device" Interface candidate list is narrowed accordingly. Existing records
+> stay valid and are never reassigned. The contract's *Room Interaction defaults* section is normative.
+
 ---
 
 ## 6. Supported configurations

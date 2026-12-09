@@ -12,6 +12,12 @@ BehavesWell visual canon (docs/visual-canon/, Issue #202):
 - The People subject icon reuses the "account" icon from Material Design Icons
   (Templarian/MaterialDesign-SVG at commit 9e04201, https://pictogrammers.com), licensed
   under the Apache License, Version 2.0, by the Pictogrammers community.
+
+BehavesWell Core application panel (Issue #226):
+
+- custom_components/htbw/frontend/mdi.js reuses icon paths from Material Design Icons
+  (Templarian/MaterialDesign-SVG at commit 9e04201, https://pictogrammers.com), licensed
+  under the Apache License, Version 2.0, by the Pictogrammers community.
 - The BehavesWell wordmarks are outlined artwork drawn from the Barlow typeface
   (https://github.com/jpt/barlow, commit dc2940e2e04ef4ec96c07e23e0f02aefbddd343b),
   Copyright 2017 The Barlow Project Authors, licensed under the SIL Open Font License 1.1.

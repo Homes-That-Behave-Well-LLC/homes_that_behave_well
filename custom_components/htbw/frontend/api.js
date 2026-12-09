@@ -18,18 +18,19 @@ export function createArea(hass, name) {
 // Writes the existing Room subentry: create for an Area that is not a Room yet,
 // update for an existing Room. Household vocabulary (DL-163) is sent only when given.
 // Administrator only, enforced by the backend.
-export function saveRoom(hass, { exists, areaId, selections, vocabulary, functionNames }) {
+export function saveRoom(hass, { exists, areaId, selections, vocabulary, functionNames, defaults }) {
   return hass.callWS({
     type: exists ? "htbw/rooms/update" : "htbw/rooms/create",
     area_id: areaId,
     selections,
     ...(vocabulary ? { vocabulary } : {}),
     ...(functionNames ? { function_names: functionNames } : {}),
+    ...(defaults && Object.keys(defaults).length ? { defaults } : {}),
   });
 }
 
 // A Merged Place's configuration; the backend stores Area-bound items with their Area.
-export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, functionNames }) {
+export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, functionNames, defaults }) {
   return hass.callWS({
     type: "htbw/merged_places/update",
     merged_id: mergedId,
@@ -37,6 +38,7 @@ export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, 
     selections,
     vocabulary,
     function_names: functionNames,
+    ...(defaults && Object.keys(defaults).length ? { defaults } : {}),
   });
 }
 

@@ -32,6 +32,12 @@ from .conftest import household_entry, room_subentry_data
 
 SPEAKER = "media_player.den_speaker"
 SATELLITE = "assist_satellite.den_satellite"
+# Devices & Capabilities is the single commissioning interface (DL-169): Room
+# Interaction may use only what is commissioned here (or already stored).
+COMMISSIONED = [
+    {"name": "Speaker", "capability": "media", "entity_ids": [SPEAKER]},
+    {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]},
+]
 
 
 def _record(room_id: str, function: str, reference_id: str, state: str = "participating") -> dict:
@@ -154,12 +160,16 @@ async def test_area_without_a_room_offers_its_own_candidates(
     client = await hass_ws_client(hass)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": attic.id}))["result"]
     assert place["room"] is None
-    assert place["current"] == {field: [] for field in place["candidates"]}
-    spoken = {c["id"]: c["in_area"] for c in place["candidates"]["spoken_response_output"]}
+    assert all(not ids for ids in place["current"].values())
+    # Nothing is assigned, so no role has a default, a record, or anything declined.
+    for detail in place["interaction"].values():
+        assert detail["records"] == [] and detail["default"] is None
+        assert detail["declined"] is False
+    media = {c["id"]: c["in_area"] for c in place["capabilities"]["media"]}
     # The Area's own speaker by default; the Den speaker only under Show all.
-    assert spoken == {"media_player.attic_speaker": True, SPEAKER: False}
-    # Capability filtering: no speaker is offered as a remote, in or out of the Area.
-    assert place["candidates"]["physical_remote"] == []
+    assert media == {"media_player.attic_speaker": True, SPEAKER: False}
+    # Family eligibility: no speaker is offered as a remote, in or out of the Area.
+    assert place["capabilities"]["remote"] == []
 
 
 async def test_unknown_area_is_not_found(
@@ -223,10 +233,22 @@ async def test_places_carry_native_floors_and_keep_the_household_order(
     assert "floor" not in str(dict(_rooms(household)[den_area.id].data))
 
 
-# --- Capability-filtered candidates and Show all ------------------------------------
+# --- Capability families and role sources (DL-169) ----------------------------------
 
 
-async def test_candidates_are_capability_filtered_and_marked_by_area(
+def _companion_device(hass: HomeAssistant, name: str, area_id: str | None, domain: str) -> str:
+    """A synthetic device provided by the given integration domain."""
+    source = MockConfigEntry(domain=domain)
+    source.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={(domain, name)}, name=name
+    )
+    if area_id is not None:
+        dr.async_get(hass).async_update_device(device.id, area_id=area_id)
+    return device.id
+
+
+async def test_families_are_governed_and_roles_draw_from_them(
     hass: HomeAssistant,
     household: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
@@ -238,36 +260,93 @@ async def test_candidates_are_capability_filtered_and_marked_by_area(
         ("assist_satellite.kitchen_satellite", kitchen.id),
         ("light.den_lamp", den_area.id),
         ("media_player.den_hidden", den_area.id),
+        ("remote.den_tv", den_area.id),
+        ("button.den_doorbell", den_area.id),
     ):
         domain, object_id = entity_id.split(".")
         registry.async_get_or_create(domain, "synthetic", object_id, suggested_object_id=object_id)
         registry.async_update_entity(entity_id, area_id=area_id)
+        hass.states.async_set(entity_id, "on")
     registry.async_update_entity("media_player.den_hidden", hidden_by=er.RegistryEntryHider.USER)
-    den_speaker_device = _device(hass, "Den Soundbar", den_area.id, "media_player.den_soundbar")
-    den_hub = _device(hass, "Den Hub", den_area.id, "sensor.den_hub_status")
-    kitchen_tablet = _device(hass, "Kitchen Tablet", kitchen.id)
+    ipad = _companion_device(hass, "Den iPad", den_area.id, "mobile_app")
+    kiosk = _companion_device(hass, "Kitchen Wall Tablet", kitchen.id, "fully_kiosk")
+    hub = _device(hass, "Den Hub", den_area.id, "sensor.den_hub_status")
 
     client = await hass_ws_client(hass)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
-    candidates = place["candidates"]
+    capabilities = place["capabilities"]
 
-    def scoped(field: str) -> dict[str, bool]:
-        return {c["id"]: c["in_area"] for c in candidates[field]}
+    def scoped(capability: str) -> dict[str, bool]:
+        return {c["id"]: c["in_area"] for c in capabilities[capability]}
 
-    # Voice input: Assist satellites only; the Den's by default, the Kitchen's under Show all.
-    assert scoped("voice_input") == {SATELLITE: True, "assist_satellite.kitchen_satellite": False}
-    # Spoken output: media players only; a light or a hidden entity is never offered.
-    assert set(scoped("spoken_response_output")) == {SPEAKER, "media_player.den_soundbar"}
-    assert "light.den_lamp" not in str(candidates)
-    assert "media_player.den_hidden" not in str(candidates)
-    # A device qualifies through its own entities' capability.
-    assert scoped("spoken_response_output_devices") == {den_speaker_device: True}
-    assert scoped("voice_input_devices") == {}
-    # Interface: no native capability exists, so every device is a candidate.
-    assert scoped("interface") == {den_speaker_device: True, den_hub: True, kitchen_tablet: False}
-    # The current assignment comes first in "current" and is marked selected.
+    # Voice Assistant: Assist satellites only; the Den's in scope, the Kitchen's elsewhere.
+    assert scoped("voice_assistant") == {
+        SATELLITE: True,
+        "assist_satellite.kitchen_satellite": False,
+    }
+    # Remote: the remote domain only; a button or a light is never a remote.
+    assert scoped("remote") == {"remote.den_tv": True}
+    # Interface: Companion App and Fully Kiosk devices only, never an arbitrary device.
+    assert scoped("interface") == {ipad: True, kiosk: False}
+    assert hub not in str(capabilities["interface"])
+    assert {c["kind"] for c in capabilities["interface"]} == {"device"}
+    # Media is preserved: media players only; a light or hidden entity is never offered.
+    assert set(scoped("media")) == {SPEAKER}
+    assert place["capability_kinds"]["interface"] == "device"
+    assert place["capability_kinds"]["voice_assistant"] == "entity"
+    # Each role names its family and fields; membership is not role eligibility.
+    sources = {fn: detail["source"] for fn, detail in place["interaction"].items()}
+    assert sources["voice_input"]["capability"] == "voice_assistant"
+    assert sources["spoken_response_output"]["capability"] == "media"
+    assert sources["interface"] == {
+        "capability": "interface",
+        "entity_field": None,
+        "device_field": "interface",
+        "domains": None,
+    }
+    assert sources["physical_remote"]["domains"] == ["remote"]
+    # The stored speaker is the legacy single default; nothing guessed elsewhere.
+    spoken = place["interaction"]["spoken_response_output"]
+    assert spoken["default"] == {"reference_type": "entity_id", "reference_id": SPEAKER}
+    assert spoken["records"][0]["id"] == SPEAKER and spoken["records"][0]["is_default"] is False
+    assert place["interaction"]["voice_input"]["default"] is None
     assert place["current"]["spoken_response_output"] == [SPEAKER]
-    assert next(c for c in candidates["spoken_response_output"] if c["id"] == SPEAKER)["selected"]
+
+
+async def test_interface_family_rejects_arbitrary_devices_and_entities(
+    hass: HomeAssistant,
+    household: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    den_area: ar.AreaEntry,
+) -> None:
+    hub = _device(hass, "Den Hub", den_area.id, "sensor.den_hub_status")
+    ipad = _companion_device(hass, "Den iPad", den_area.id, "mobile_app")
+    before = dict(_rooms(household)[den_area.id].data)
+    client = await hass_ws_client(hass)
+    for group in (
+        {"name": "Tablet", "capability": "interface", "device_ids": [hub]},
+        {"name": "Tablet", "capability": "interface", "entity_ids": [SPEAKER]},
+        {"name": "Remote", "capability": "remote", "entity_ids": [SPEAKER]},
+        {"name": "Assistant", "capability": "voice_assistant", "device_ids": [ipad]},
+    ):
+        response = await _call(
+            client, {"type": "htbw/rooms/update", "area_id": den_area.id, "vocabulary": [group]}
+        )
+        assert response["error"]["code"] == "vocabulary_ineligible", group
+    assert dict(_rooms(household)[den_area.id].data) == before
+    ok = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": den_area.id,
+            "vocabulary": [{"name": "Tablet", "capability": "interface", "device_ids": [ipad]}],
+        },
+    )
+    assert ok["success"], ok
+    await hass.async_block_till_done()
+    assert _rooms(household)[den_area.id].data["vocabulary"] == [
+        {"name": "Tablet", "capability": "interface", "device_ids": [ipad]}
+    ]
 
 
 # --- Den regression (the primary compatibility case) ---------------------------------
@@ -324,13 +403,21 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     assert place["current"]["spoken_response_output"] == [SPEAKER, "media_player.hall_speaker"]
     assert place["current"]["interface"] == [tablet]
     assert place["current"]["physical_remote"] == ["remote.den_remote"]
-    hall_option = next(
-        c
-        for c in place["candidates"]["spoken_response_output"]
-        if c["id"] == "media_player.hall_speaker"
-    )
-    assert hall_option["selected"] and not hall_option["in_area"]
-    assert remote in {c["id"] for c in place["candidates"]["physical_remote_devices"]}
+    interaction = place["interaction"]
+    # Every single assignment is that role's confirmed default, without re-enrollment;
+    # two unmarked spoken outputs need the household's choice (nothing is guessed).
+    assert interaction["voice_input"]["default"]["reference_id"] == SATELLITE
+    assert interaction["interface"]["default"] == {
+        "reference_type": "device_id",
+        "reference_id": tablet,
+    }
+    assert interaction["physical_remote"]["default"]["reference_id"] == "remote.den_remote"
+    assert interaction["spoken_response_output"]["default"] is None
+    assert [r["id"] for r in interaction["spoken_response_output"]["records"]] == [
+        SPEAKER,
+        "media_player.hall_speaker",
+    ]
+    assert remote  # the remote's device exists; its entity is the stored record
 
     # Saving the form unchanged writes the same Room subentry with the same records.
     saved = await _call(
@@ -343,6 +430,39 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     assert list(rooms) == [den_area.id]  # no duplicate Den Room
     assert rooms[den_area.id].subentry_id == subentry_id
     assert dict(rooms[den_area.id].data) == before  # nothing lost, nothing recreated
+
+    # Saving confirms the legacy defaults and the household's spoken-output choice:
+    # marks only, on the same records, with no new record and no reassignment.
+    confirmed = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": den_area.id,
+            "selections": place["current"],
+            "defaults": {
+                "voice_input": {"field": "voice_input", "id": SATELLITE},
+                "interface": {"field": "interface", "id": tablet},
+                "spoken_response_output": {
+                    "field": "spoken_response_output",
+                    "id": "media_player.hall_speaker",
+                },
+            },
+        },
+    )
+    assert confirmed["success"], confirmed
+    await hass.async_block_till_done()
+    rooms = _rooms(entry)
+    assert list(rooms) == [den_area.id] and rooms[den_area.id].subentry_id == subentry_id
+    after = rooms[den_area.id].data[CONF_ASSIGNMENTS]
+    assert len(after) == len(before[CONF_ASSIGNMENTS])
+    for old, new in zip(before[CONF_ASSIGNMENTS], after, strict=True):
+        assert {k: v for k, v in new.items() if k != "is_default"} == old
+    marked = {a["reference_id"] for a in after if a.get("is_default")}
+    assert marked == {SATELLITE, tablet, "media_player.hall_speaker"}
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
+    spoken = place["interaction"]["spoken_response_output"]
+    assert spoken["default"]["reference_id"] == "media_player.hall_speaker"
+    assert spoken["marked"] is True
 
 
 # --- Room create and update ---------------------------------------------------------
@@ -361,6 +481,7 @@ async def test_room_created_in_places_matches_add_room_exactly(
             "type": "htbw/rooms/create",
             "area_id": places_area.id,
             "selections": {"spoken_response_output": [SPEAKER], "voice_input": [SATELLITE]},
+            "vocabulary": COMMISSIONED,
         },
     )
     assert response["success"], response
@@ -398,6 +519,7 @@ async def test_room_update_preserves_untouched_records_and_persists(
             "type": "htbw/rooms/update",
             "area_id": den_area.id,
             "selections": {"spoken_response_output": [SPEAKER], "voice_input": [SATELLITE]},
+            "vocabulary": COMMISSIONED,
         },
     )
     assert response["success"], response

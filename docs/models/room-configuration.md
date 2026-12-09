@@ -330,6 +330,22 @@ executes nothing.
   optional covers, exposure characteristics, and calibration status. Floor is read from the Place's
   native Area Floor (DL-125), not stored. Persistence is subject to contract review (§46).
 
+**Owner approval and implementation (DL-169).**
+- **Defaults.** The optional `is_default` key is accepted and implemented. One marked reference is
+  the default. With no mark, a single participating reference is the default (the Den's three
+  bindings read this way, unchanged). Several unmarked references need the household's selection.
+  Removing the default keeps its record as `not_selected`, and the function then needs a
+  replacement. The contract's *Room Interaction defaults* section is normative.
+- **Capability families.** *Voice Assistant* (`assist_satellite`), *Remote* (`remote`), and
+  *Interface* join the existing families. Interface is a **device family**: devices provided by the
+  Home Assistant Companion App (`mobile_app`) or Fully Kiosk Browser (`fully_kiosk`) only, stored as
+  a group's `device_ids`. Media is unchanged. Membership is a candidate, never a role binding.
+- **Single commissioning interface.** Room Interaction draws only on stored records and commissioned
+  members. Its four roles sit above Devices & Capabilities on the Place's Foundation perspective.
+- **Mold.** The two scales stay separate. The Asset Intelligence score drives no high-severity alert
+  or autonomous decision, is not silently removed, and needs replacement or validation. No change
+  in Slice 2.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

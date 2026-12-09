@@ -537,6 +537,15 @@ any other protected operation.
   authorization stay distinct. The Steward-eligible operations are approved in principle and take effect
   only after the prepared DL-109 amendment (§40 of the review) is accepted and implemented. A Steward
   is never a proxy for a native administrator operation.
+- **BehavesWell Steward accepted (DL-169).** DL-109 is amended (§40 of the review, accepted as
+  written). An Administrator may grant the BehavesWell Steward classification to a Home Assistant
+  User. The grant is revocable, auditable, bound to the stable User ID, and limited to the approved
+  BehavesWell-owned operations. It confers **eligibility only**: each request is still evaluated here
+  under the ceiling rule and enforced in the backend. Guest is a restricted participation
+  classification. Recognition never grants authority. The operation lists are approved. **Not yet
+  implemented:** until the grant system is separately executed and accepted, every BehavesWell write
+  stays administrator-only, and no permission is granted. The *Steward is not decided* entry above is
+  historical.
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.

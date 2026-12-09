@@ -95,6 +95,20 @@ def test_record_roundtrip_preserves_every_participation_state() -> None:
         RoomInteractionFunctionAssignment.from_dict(incomplete)
 
 
+def test_is_default_is_optional_and_backward_compatible() -> None:
+    """DL-169: a record saved before defaults reads as not marked; nothing is migrated."""
+    legacy = _record("media_player.output", ParticipationState.PARTICIPATING).to_dict()
+    assert "is_default" not in legacy  # unmarked records keep the stored shape exactly
+    assert RoomInteractionFunctionAssignment.from_dict(legacy).is_default is False
+    marked = replace(RoomInteractionFunctionAssignment.from_dict(legacy), is_default=True)
+    stored = marked.to_dict()
+    assert stored["is_default"] is True
+    assert RoomInteractionFunctionAssignment.from_dict(stored) == marked
+    for invalid in ("true", 1, None):
+        with pytest.raises(TypeError):
+            RoomInteractionFunctionAssignment.from_dict({**legacy, "is_default": invalid})
+
+
 def test_options_keep_atomic_records_and_original_timestamps() -> None:
     records = [
         _record("media_player.first", ParticipationState.PARTICIPATING),

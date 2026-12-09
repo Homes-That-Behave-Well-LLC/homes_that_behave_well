@@ -36,6 +36,9 @@ DINING_LIGHT = "light.dining_pendant"
 KITCHEN_TEMP = "sensor.kitchen_temperature"
 KITCHEN_HUMIDITY = "sensor.kitchen_humidity"
 WEATHER = "weather.home_forecast"
+# Room Interaction uses only commissioned resources (DL-169): the speakers are
+# commissioned under Devices & Capabilities as a Media group.
+MUSIC = {"name": "Music", "capability": "media", "entity_ids": [KITCHEN_SPEAKER, DINING_SPEAKER]}
 
 
 def _record(room_id: str, function: str, reference_id: str) -> dict[str, Any]:
@@ -240,8 +243,12 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
     assert place["kind"] == "merged"
     # Union of members: Kitchen's stored speaker; Dining's speaker is in-area by default.
     assert place["current"]["spoken_response_output"] == [KITCHEN_SPEAKER]
-    options = {o["id"]: o["in_area"] for o in place["candidates"]["spoken_response_output"]}
+    options = {o["id"]: o["in_area"] for o in place["capabilities"]["media"]}
     assert options == {KITCHEN_SPEAKER: True, DINING_SPEAKER: True}
+    # The Kitchen's stored speaker is its legacy default; nothing else is assigned.
+    spoken = place["interaction"]["spoken_response_output"]
+    assert spoken["default"] == {"reference_type": "entity_id", "reference_id": KITCHEN_SPEAKER}
+    assert spoken["marked"] is False
     assert {o["id"]: o["in_area"] for o in place["capabilities"]["climate"]} == {
         HALL_THERMOSTAT: False
     }
@@ -262,6 +269,7 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
                 },
                 # Show all: the Hall thermostat serves the Great Room.
                 {"name": "HVAC", "capability": "climate", "entity_ids": [HALL_THERMOSTAT]},
+                MUSIC,
             ],
         },
     )
@@ -274,10 +282,12 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
     dining_refs = [a["reference_id"] for a in rooms[dining.id].data[CONF_ASSIGNMENTS]]
     assert dining_refs == [DINING_SPEAKER]
     assert rooms[dining.id].data[CONF_VOCABULARY] == [
-        {"name": "Lights", "capability": "lighting", "entity_ids": [DINING_LIGHT]}
+        {"name": "Lights", "capability": "lighting", "entity_ids": [DINING_LIGHT]},
+        {"name": "Music", "capability": "media", "entity_ids": [DINING_SPEAKER]},
     ]
     assert rooms[kitchen.id].data[CONF_VOCABULARY] == [
-        {"name": "Lights", "capability": "lighting", "entity_ids": [KITCHEN_LIGHT]}
+        {"name": "Lights", "capability": "lighting", "entity_ids": [KITCHEN_LIGHT]},
+        {"name": "Music", "capability": "media", "entity_ids": [KITCHEN_SPEAKER]},
     ]
     # The cross-Area thermostat and the function name are held by the overlay.
     assert overlay.data[CONF_VOCABULARY] == [
@@ -289,7 +299,7 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
 
     # Counts: distinct groups plus the named function; distinct resources once each.
     (card,) = (await _call(client, {"type": "htbw/places/list"}))["result"]["merged_places"]
-    assert card["commissioning"] == {"vocabulary": 3, "resources": 5, "missing": 0}
+    assert card["commissioning"] == {"vocabulary": 4, "resources": 5, "missing": 0}
     # Re-reading shows the same union (persisted, joined by name and capability).
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     assert place["vocabulary"][0]["name"] == "Lights"
@@ -315,6 +325,7 @@ async def _configured_merge(hass: HomeAssistant, home: dict[str, Any], client: A
                     "entity_ids": [KITCHEN_LIGHT, DINING_LIGHT],
                 },
                 {"name": "HVAC", "capability": "climate", "entity_ids": [HALL_THERMOSTAT]},
+                MUSIC,
             ],
         },
     )
@@ -389,6 +400,7 @@ async def test_unmerge_restores_cards_and_preserves_every_assignment(
         assert [a["reference_id"] for a in data[CONF_ASSIGNMENTS]] == [speaker]
         assert data[CONF_VOCABULARY] == [
             {"name": "Lights", "capability": "lighting", "entity_ids": [light]},
+            {"name": "Music", "capability": "media", "entity_ids": [speaker]},
             {"name": "HVAC", "capability": "climate", "entity_ids": [HALL_THERMOSTAT]},
         ]
         assert data[CONF_FUNCTION_NAMES] == {"spoken_response_output": "Speakers"}
@@ -431,8 +443,15 @@ async def test_unmerge_to_one_member_and_member_names_are_never_overwritten(
     assert rooms[home["dining"].id].data[CONF_FUNCTION_NAMES] == {
         "spoken_response_output": "Speakers"
     }
-    assert [g["name"] for g in rooms[kitchen.id].data[CONF_VOCABULARY]] == ["Lights", "HVAC"]
-    assert [g["name"] for g in rooms[home["dining"].id].data[CONF_VOCABULARY]] == ["Lights"]
+    assert [g["name"] for g in rooms[kitchen.id].data[CONF_VOCABULARY]] == [
+        "Lights",
+        "Music",
+        "HVAC",
+    ]
+    assert [g["name"] for g in rooms[home["dining"].id].data[CONF_VOCABULARY]] == [
+        "Lights",
+        "Music",
+    ]
 
 
 async def test_failed_unmerge_leaves_everything_as_it_was(
@@ -619,6 +638,7 @@ async def test_a_missing_integration_keeps_the_saved_assignment(
     (target,) = place["vocabulary"][0]["targets"]
     assert target == {
         "id": KITCHEN_LIGHT,
+        "kind": "entity",
         "label": KITCHEN_LIGHT,
         "exists": False,
         "available": False,
@@ -678,8 +698,8 @@ async def test_non_admin_reads_merged_places_minimized_and_cannot_write(
     before = {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()}
     client = await hass_ws_client(hass, hass_read_only_access_token)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
-    assert place["commissioning"] == {"vocabulary": 3, "resources": 5, "missing": 0}
-    for key in ("vocabulary", "candidates", "capabilities", "current", "function_names"):
+    assert place["commissioning"] == {"vocabulary": 4, "resources": 5, "missing": 0}
+    for key in ("vocabulary", "interaction", "capabilities", "current", "function_names"):
         assert key not in place
     assert "references" not in place["room"]
     assert HALL_THERMOSTAT not in str(place) and KITCHEN_SPEAKER not in str(place)

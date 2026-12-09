@@ -6,7 +6,9 @@
 > [decision-ledger.md](decision-ledger.md) differ, the ledger prevails. The Owner clarifications this
 > review identified are recorded in the ledger as **DL-166**; the Owner decision reconciliation in
 > Part II (§25 – §37) is recorded as **DL-167**, and the final reconciliation in Part III
-> (§38 – §51) as **DL-168**; the DL-109 amendment in §40 is prepared, not accepted. Everything else here marked *Proposed*,
+> (§38 – §51) as **DL-168**. The Owner then accepted the §40 DL-109 amendment and approved §41 and the
+Part IV items, recorded as **DL-169**; Part IV (§52 – §55) records the Slice 2 implementation against
+them. Everything else here marked *Proposed*,
 > *Unresolved*, *Conflict*, or *Future* is **not accepted architecture**, and nothing here is
 > implemented by this record. Terminology: [../models/glossary.md](../models/glossary.md).
 
@@ -1238,6 +1240,8 @@ HTBW code at `27edfdf`.
 
 ## 40. DL-109 amendment (P-03) — exact text prepared for Owner acceptance
 
+> **Accepted as written, 2026-12-09: DL-169 §1.** The text below is unchanged.
+
 ### 40.1 The restrictions it supersedes
 
 DL-109 (#193) stands except in three exact respects:
@@ -1303,6 +1307,9 @@ that technical setup is not household acceptance, and that acceptance records us
 ---
 
 ## 41. Room Interaction default persistence — smallest compatible change (P-01)
+
+> **Approved and implemented, 2026-12-09: DL-169 §4 and §52.** The optional `MINOR_VERSION` bump was not
+> needed: the key is optional and read-compatible. Removal keeps the record as `not_selected`.
 
 **Existing contract.** Room Interaction assignments are atomic `RoomInteractionFunctionAssignment`
 records (roles spec §4.1), stored in the Room subentry. `from_dict` reads named keys only. The
@@ -1671,9 +1678,96 @@ was invented. The checks:
 
 ---
 
+## Part IV — Owner approvals and the Slice 2 implementation record (2026-12-09)
+
+The Owner approved the DL-109 amendment, operation authorization, Room Interaction defaults,
+`is_default`, the Voice Assistant, Remote, and Interface capability families, searchable selectors,
+environmental Primary Authority, and mold semantics in principle, and authorized bounded Slice 2
+implementation (Owner direction of 2026-12-09, *Owner Approval and Bounded Implementation
+Resumption*). The ledger records the approvals as **DL-169**. Part IV records how the implementation
+meets them, the security declarations for the operations it changed, and the P-09 design checkpoint.
+**Automated verification is not Owner acceptance;** Slice 2 stays **OWNER ACCEPTANCE PENDING**.
+
+---
+
+## 52. Slice 2 implementation against DL-169
+
+| DL-169 | Implementation |
+|---|---|
+| §3 Devices & Capabilities is the single commissioning interface | `websocket.py` refuses a Room Interaction reference that is new to the Place unless it is a commissioned, role-eligible member of the submitted Devices & Capabilities groups (`interaction.validate_interaction`, error `interaction_not_commissioned`). References already stored are always kept. |
+| §3 Four roles at the top; zero / one / several | The Place form opens with *Room Interaction*: one card per role, with its household name, its status (*Not configured*, *Proposed default … Saving confirms it*, *Needs attention: choose the default*, *Default: …*), and its candidates as radio choices (`places.js` `roleState`, `roleCandidates`). |
+| §3 Confirmed default preserved; adding never changes it | A marked or legacy-single default is shown as confirmed whatever new candidates appear. A save sends a default only for a choice, a removal, a proposal, or a legacy single default (`interactionPayload`). |
+| §3, §5 The Den without re-enrollment | The Den's three stored records are candidates and resolve as confirmed defaults through the legacy single-record rule. No record is copied into a vocabulary group, and nothing is migrated. |
+| §4 `is_default` | An optional boolean on the record (`models.py`), written only when true and type-checked on read. Resolution: one marked reference; else exactly one participating reference; else none (`interaction.resolve_default`). Removal makes the previous default's records `not_selected` (kept), and the role then reads as declined, never re-proposed (`apply_defaults`, `declined`). Re-choosing it reactivates the same record. |
+| §5 Capability families | `vocabulary.py`: `voice_assistant` (`assist_satellite`), `remote` (`remote`), `interface` (a device family: enabled devices with a `mobile_app` or `fully_kiosk` config entry). Device groups store `device_ids` only, and existing entity groups keep their exact stored shape. Role eligibility stays separate (`interaction.ROLE_SOURCES`). |
+| §6 Searchable selectors | `combobox.js`: one WAI-ARIA combobox and listbox for adding devices, entities, and Labels, with MDI domain icons (Apache-2.0, NOTICE). It filters in place by every word, ignoring case and accents. It supports the arrow keys, Home, End, Enter, and Escape, keeps focus while an option is tapped, and uses theme variables only. Selected resources and chosen Labels are excluded. Label chips match by OR. Area-first scope comes from the backend, and *Show all* stays per selector. Assigned resources are static rows with *Remove*. |
+| §6 Cosmetics | *Capability*, *Filter by Labels*; 2 px solid `--divider-color` borders on role and vocabulary cards with `--ha-card-border-radius`; a lighter nested Label filter panel; more spacing. |
+| §7, §8, §9 | No environmental source, Mold Index, or recovery change (§53). |
+
+**Known limitations.**
+
+- The integration's *Reconfigure Room* flow is still a second assignment path that does not require
+  commissioning. Narrowing it needs its own authorization.
+- A device family with an entity-domain rule has no members yet, so a device field is offered only for
+  Interface.
+- Device availability is reported as *exists*. Home Assistant has no device-level availability.
+
+---
+
+## 53. Operation Security Declarations for the operations Slice 2 changed (§19)
+
+No permission is granted and no write is relaxed (DL-169 §2). The DL-169 §1 Steward value is not
+implemented: every write below stays **Administrator**.
+
+| Field | `htbw/places/get` | `htbw/rooms/create` · `htbw/rooms/update` · `htbw/merged_places/update` (`#defaults`, `#vocabulary` device groups) |
+|---|---|---|
+| Resource type | Place configuration (read) | Place configuration: Room Interaction defaults, Devices & Capabilities groups |
+| Read or write | Read | Write |
+| Required effective role | Household user. Room Interaction detail (`interaction`, `capability_kinds`, `capabilities`, `current`) only for an Administrator (O3 minimization) | Administrator |
+| Required native permission | `ws_require_user(allow_system_user=False)` | `ws_require_user(allow_system_user=False)` and `require_admin` |
+| Person/Place scope | The requested Place | The requested Place's own subentries (a Merged Place's member Rooms and overlay) |
+| Operational Trust requirements | None (read) | Convenience class, Band None, Confirmation None (provisional; P-04) |
+| Backend enforcement location | `websocket.py` `ws_places_get`, `subjects.get_place(is_admin=…)` | `websocket.py` `ws_rooms_create`, `ws_rooms_update`, `ws_merged_update`; `interaction.validate_interaction`; `vocabulary.validate_groups` |
+| Audit requirement | None | Subentry change. No Change Record: DL-104 records are not implemented |
+| Automated authorization tests | `test_household_users_read_without_detail_and_cannot_set_defaults`, `test_non_admin_reads_merged_places_minimized_and_cannot_write` | The same two tests, plus `test_uncommissioned_references_are_refused_and_change_nothing` and `test_interface_family_rejects_arbitrary_devices_and_entities` |
+
+---
+
+## 54. P-09 design checkpoint (no recovery persistence implemented)
+
+The eight questions the Owner set, answered against Home Assistant 2026.11.0 Core and this repository.
+The Owner directed that this portion stop wherever a question cannot be resolved through supported APIs.
+One cannot (question 8), so the design stops here.
+
+| # | Question | Finding |
+|---|---|---|
+| 1 | Can the original subentry ID be restored? | Mechanically yes: `ConfigSubentry(subentry_id=…)` accepts it, and HTBW's undo path already re-adds the original object. It is a public constructor argument, not a documented restoration contract. |
+| 2 | Area relationships | Native, and held in the Merged Place subentry's `area_ids`; a recovery copy would hold them. Member Room subentries are separate and unaffected. |
+| 3 | Duplicate prevention | `async_add_subentry` refuses a duplicate `unique_id` (`already_configured`). |
+| 4 | Disabled-state deletion detection | The delete handler runs whatever the entry's state, and no pre-delete hook exists. Detection is possible only at the next setup, by comparing against a persisted copy. |
+| 5 | Repeated delete and recovery | Idempotent if keyed by `merged_id`. |
+| 6 | Full preservation | HTBW creates no entities for a Merged Place, so no registry links are lost. Its overlay data is complete in the subentry. |
+| 7 | Staleness | A copy goes stale through changes made while HTBW is not loaded, or outside HTBW. Mitigation: refresh on the update listener and stamp a version and time. |
+| 8 | Audit | **Unresolved.** No Change Record (DL-104) implementation exists to record recovery. |
+
+**Status:** the design checkpoint is complete, and recovery persistence is **not implemented**. It needs
+the audit question resolved and its own Owner authorization (DL-169 §9).
+
+---
+
+## 55. Part IV validation record
+
+- DL-169 is consistent across its row, annotation, and Part 3 supersession row; the historical DL-109
+  text is unchanged;
+- the room configuration contract, model, roles specification, Operational Trust model, UI patterns,
+  glossary, and register are updated;
+- automated gates are recorded in the #226 progress checkpoint, never as Owner acceptance.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)
