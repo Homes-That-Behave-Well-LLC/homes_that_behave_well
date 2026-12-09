@@ -37,7 +37,6 @@ import { mergeEligible, mergeProblem, placeCards, toggleSelection, unmergeReady 
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 import {
   addGroup,
-  adoptTarget,
   capabilityChoices,
   groupOptions,
   groupProblem,
@@ -45,8 +44,6 @@ import {
   labelOptions,
   namesPayload,
   onOffOnly,
-  openAdoption,
-  removalConflicts,
   removeGroup,
   removeGroupTarget,
   renderVocabularyEditor,
@@ -57,7 +54,9 @@ import {
   startNames,
   targetText,
   toggleGroupLabel,
+  savedKey,
   vocabularyPayload,
+  vocabularyWithout,
 } from "../../custom_components/htbw/frontend/vocabulary.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
@@ -109,6 +108,14 @@ const MERGED_LIST = ready({
   stale_rooms: [],
 });
 
+const cand = (field, id, label, exists = true) => ({ field, id, label, exists });
+
+function role(capability, extra = {}) {
+  return { candidates: [], selected: null, source: { capability }, ...extra };
+}
+
+// Room Interaction is the backend's projection of the saved vocabulary (DL-171): here two
+// commissioned speakers and no selection, so the household chooses; nothing is guessed.
 const DEN = {
   area_id: "den",
   area: { area_id: "den", name: "Den", icon: null, floor: null },
@@ -117,7 +124,7 @@ const DEN = {
   room: {
     configured: true,
     readable: true,
-    functions: FUNCTIONS(1),
+    functions: { ...FUNCTIONS(0), spoken_response_output: { count: 0, missing: 0, choose: true } },
     references: [
       { function: "spoken_response_output", reference_type: "entity_id", reference_id: "media_player.den", label: "Den speaker", exists: true },
     ],
@@ -133,35 +140,21 @@ const DEN = {
   },
   capability_kinds: { media: "entity", voice_assistant: "entity", remote: "entity", interface: "device", lighting: "entity", climate: "entity", weather: "entity", news: "entity" },
   interaction: {
-    voice_input: role("voice_assistant", "voice_input", "voice_input_devices", ["assist_satellite"]),
-    // Two stored assignments, neither marked: the household chooses; nothing is guessed.
-    spoken_response_output: role("media", "spoken_response_output", "spoken_response_output_devices", ["media_player"], {
-      records: [
-        { field: "spoken_response_output", id: "media_player.den", label: "Den speaker", exists: true, is_default: false },
-        { field: "spoken_response_output", id: "media_player.hall", label: "Hall speaker", exists: true, is_default: false },
+    voice_input: role("voice_assistant"),
+    spoken_response_output: role("media", {
+      candidates: [
+        cand("spoken_response_output", "media_player.den", "Den speaker"),
+        cand("spoken_response_output", "media_player.hall", "Hall speaker"),
       ],
     }),
-    interface: role("interface", null, "interface", null),
-    physical_remote: role("remote", "physical_remote", "physical_remote_devices", ["remote"]),
+    interface: role("interface"),
+    physical_remote: role("remote"),
   },
 };
 
-function role(capability, entityField, deviceField, domains, extra = {}) {
-  return {
-    default: null,
-    marked: false,
-    declined: false,
-    records: [],
-    source: { capability, entity_field: entityField, device_field: deviceField, domains },
-    ...extra,
-  };
-}
-
-// The Owner's Den (synthetic IDs): one stored assignment each for Voice Input, Spoken
-// Response and Interface, made before defaults existed. They resolve as confirmed
-// defaults through the legacy single-record rule, with no re-enrollment.
-const record = (field, id, label, extra = {}) => ({ field, id, label, exists: true, is_default: false, ...extra });
-const legacy = (type, id) => ({ default: { reference_type: type, reference_id: id }, marked: false });
+// The Owner's Den after recommissioning (synthetic IDs): one commissioned resource each
+// for Voice Input, Spoken Response and Interface, so each is used with no confirmation.
+const target = (id, label) => ({ id, label, exists: true, available: true });
 const OWNER_DEN = {
   ...DEN,
   room: {
@@ -180,13 +173,26 @@ const OWNER_DEN = {
     spoken_response_output: ["media_player.office_sonos"],
     interface: ["dev-ipad"],
   },
-  vocabulary: [],
+  vocabulary: [
+    { name: "Assistant", capability: "voice_assistant", targets: [target("assist_satellite.dev_voice", "Voice Assistant - DEV")] },
+    { name: "Speaker", capability: "media", targets: [target("media_player.office_sonos", "Tom's Office Sonos")] },
+    { name: "Tablet", capability: "interface", targets: [target("dev-ipad", "Tom's iPad Air")] },
+  ],
   capabilities: {},
   interaction: {
-    voice_input: { ...DEN.interaction.voice_input, ...legacy("entity_id", "assist_satellite.dev_voice"), records: [record("voice_input", "assist_satellite.dev_voice", "Voice Assistant - DEV")] },
-    spoken_response_output: { ...DEN.interaction.spoken_response_output, ...legacy("entity_id", "media_player.office_sonos"), records: [record("spoken_response_output", "media_player.office_sonos", "Tom's Office Sonos")] },
-    interface: { ...DEN.interaction.interface, ...legacy("device_id", "dev-ipad"), records: [record("interface", "dev-ipad", "Tom's iPad Air")] },
-    physical_remote: DEN.interaction.physical_remote,
+    voice_input: role("voice_assistant", {
+      candidates: [cand("voice_input", "assist_satellite.dev_voice", "Voice Assistant - DEV")],
+      selected: { field: "voice_input", id: "assist_satellite.dev_voice" },
+    }),
+    spoken_response_output: role("media", {
+      candidates: [cand("spoken_response_output", "media_player.office_sonos", "Tom's Office Sonos")],
+      selected: { field: "spoken_response_output", id: "media_player.office_sonos" },
+    }),
+    interface: role("interface", {
+      candidates: [cand("interface", "dev-ipad", "Tom's iPad Air")],
+      selected: { field: "interface", id: "dev-ipad" },
+    }),
+    physical_remote: role("remote"),
   },
 };
 
@@ -267,13 +273,17 @@ test("load failures offer a retry; loading shows status", () => {
 const WORKSPACE = Object.freeze({ areaId: "den", pending: null, error: null, saved: null, defaults: {}, environment: {}, groups: null, showAll: {} });
 const workspace = (extra = {}) => ({ ...WORKSPACE, ...extra });
 const source = (id, label, extra = {}) => ({ id, label, exists: true, available: true, value: "21.5", unit: "°C", ...extra });
+const DEN_T = source("sensor.den_temperature", "Den temperature");
+// Room Environment is the backend's projection of commissioned sources (DL-171): one
+// commissioned temperature source, which is also the native Area setting; no humidity.
 const NATIVE_ENV = {
   mode: "native",
   can_change: true,
   purposes: {
-    temperature: { authority: source("sensor.den_temperature", "Den temperature"), candidates: [source("sensor.den_temperature", "Den temperature")] },
-    humidity: { authority: null, candidates: [] },
+    temperature: { selected: DEN_T, count: 1, candidates: [{ ...DEN_T, settable: true }], native: DEN_T },
+    humidity: { selected: null, count: 0, candidates: [], native: null },
   },
+  others: {},
 };
 const SETUP_DEN = { ...OWNER_DEN, environment: NATIVE_ENV };
 const section = (view, id) => {
@@ -281,6 +291,9 @@ const section = (view, id) => {
   const end = view.indexOf("</section>", start);
   return view.slice(start, end);
 };
+// What DL-171 removed from Room Setup: it must never come back.
+const REMOVED = ["proposed, not saved", "Use this device", "Use this source", "confirm-role", "confirm-environment", "Needs commissioning", "needs commissioning", "data-action=\"adopt\"", "Add as new vocabulary"];
+const noneRemoved = (view) => REMOVED.filter((text) => view.includes(text));
 
 test("Room Setup: one heading, then Room Interaction, Room Environment, Devices & Capabilities", () => {
   const view = renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value;
@@ -295,79 +308,77 @@ test("Room Setup: one heading, then Room Interaction, Room Environment, Devices 
   const card = section(view, "interaction-title");
   assert.ok(!card.includes("What do you call") && !card.includes("data-name=") && !card.includes("Default:"));
   assert.ok(!card.includes('type="radio"') && !card.includes("remove-default"));
+  assert.deepEqual(noneRemoved(view), []);
 });
 
-test("Room Interaction: exactly four rows, role left and resource right; the Den's defaults as plain text", () => {
+test("Room Interaction: exactly four rows; one commissioned resource each is used, as plain text", () => {
   const card = section(renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value, "interaction-title");
   const rows = [...card.matchAll(/<div class="setup-row"><dt>.*?<span>([^<]+)<\/span><\/dt><dd>(.*?)<\/dd><\/div>/gs)].map((m) => [m[1], m[2]]);
   assert.deepEqual(rows.map(([name]) => name), ["Voice input", "Spoken response output", "Interface", "Physical remote"]);
-  // The Den's three bindings: one candidate each, shown by name, unchanged and unmarked.
+  // One candidate: its name, with no proposed status and no confirmation.
   assert.equal(rows[0][1], '<span class="setup-value">Voice Assistant - DEV</span>');
   assert.equal(rows[1][1], '<span class="setup-value">Tom&#39;s Office Sonos</span>');
   assert.equal(rows[2][1], '<span class="setup-value">Tom&#39;s iPad Air</span>');
+  // None: Not configured.
   assert.equal(rows[3][1], '<span class="subject-meta">Not configured</span>');
-  // Nothing changed: no Save selections.
   assert.ok(!card.includes("save-interaction"));
 });
 
-test("Den preservation: nothing is sent unless a role changed, and every reference stays", () => {
-  const { selections, defaults } = interactionChanges(OWNER_DEN, {});
-  assert.deepEqual(selections, OWNER_DEN.current, "nothing dropped, nothing added, nothing duplicated");
-  assert.deepEqual(defaults, {}, "the legacy single records are read as defaults, never rewritten");
-  assert.deepEqual(storedSelections(OWNER_DEN), OWNER_DEN.current);
-  for (const fn of ["voice_input", "spoken_response_output", "interface"]) {
-    const saved = roleState(OWNER_DEN, [], {}, fn).choice;
-    assert.equal(sameAsSaved(OWNER_DEN, fn, saved), true, `${fn}: choosing the saved one is no change`);
-  }
+test("Room Interaction: stored records alone show nothing; there is nothing to adopt or confirm", () => {
+  // The clean-slate Den: its historical records are kept, but nothing is commissioned.
+  const clean = {
+    ...OWNER_DEN,
+    vocabulary: [],
+    room: { ...OWNER_DEN.room, functions: FUNCTIONS(0) },
+    interaction: { voice_input: role("voice_assistant"), spoken_response_output: role("media"), interface: role("interface"), physical_remote: role("remote") },
+    environment: { ...NATIVE_ENV, purposes: { temperature: { selected: null, count: 0, candidates: [], native: DEN_T }, humidity: { selected: null, count: 0, candidates: [], native: null } } },
+  };
+  const view = renderPlaceFoundation(ready(clean), { isAdmin: true, form: workspace() }).value;
+  const notConfigured = [...view.matchAll(/<dd><span class="subject-meta">Not configured<\/span><\/dd>/g)].length;
+  assert.equal(notConfigured, 6, "four roles and two environmental categories");
+  assert.ok(!view.includes("Voice Assistant - DEV") && !view.includes("Den temperature"), "no legacy or native repopulation");
+  assert.deepEqual(noneRemoved(view), []);
+  assert.ok(!view.includes("save-interaction") && !view.includes("save-environment"));
+  // Saving nothing sends nothing, and every stored reference stays in the write.
+  assert.deepEqual(interactionChanges(clean, {}), { selections: clean.current, defaults: {} });
+  assert.deepEqual(storedSelections(clean), clean.current);
 });
 
-test("Room Interaction: one discovered candidate is a proposal, never saved by itself", () => {
-  const media = (ids) => [{ name: "Speakers", capability: "media", targets: ids.map((id) => ({ id, label: id === "media_player.kitchen" ? "Kitchen speaker" : "Patio speaker", exists: true, available: true })) }];
-  const blank = {
-    ...OWNER_DEN,
-    interaction: { ...OWNER_DEN.interaction, spoken_response_output: role("media", "spoken_response_output", "spoken_response_output_devices", ["media_player"]) },
-    current: { ...OWNER_DEN.current, spoken_response_output: [] },
-    vocabulary: media(["media_player.kitchen"]),
-  };
-  assert.equal(roleState(blank, startGroups(blank), {}, "spoken_response_output").status, "proposed");
-  const card = section(renderPlaceFoundation(ready(blank), { isAdmin: true, form: workspace() }).value, "interaction-title");
-  assert.match(card, /<span class="setup-value">Kitchen speaker<\/span> <span class="status">proposed, not saved<\/span><p><button type="button" class="secondary" data-action="confirm-role" data-fn="spoken_response_output" data-value="spoken_response_output\|media_player\.kitchen" >Use this device<\/button><\/p>/);
-  assert.ok(!card.includes("save-interaction"), "discovery alone shows no Save");
-  assert.deepEqual(interactionChanges(blank, {}).defaults, {}, "a proposal is never persisted silently");
-  // Confirming it is a change: Save selections appears, and only that role is sent.
-  const confirmed = { spoken_response_output: { field: "spoken_response_output", id: "media_player.kitchen" } };
-  const changed = section(renderPlaceFoundation(ready(blank), { isAdmin: true, form: workspace({ defaults: confirmed }) }).value, "interaction-title");
-  assert.match(changed, /Kitchen speaker<\/span> <span class="status">not saved yet<\/span>/);
-  assert.match(changed, /<div class="card-actions"><button type="button" class="action" data-action="save-interaction" >Save selections<\/button><\/div>/);
-  const payload = interactionChanges(blank, confirmed);
-  assert.deepEqual(payload.defaults, { spoken_response_output: { field: "spoken_response_output", id: "media_player.kitchen" } });
-  assert.deepEqual(payload.selections.spoken_response_output, ["media_player.kitchen"]);
-  assert.deepEqual(payload.selections.voice_input, ["assist_satellite.dev_voice"], "other roles are kept");
-
-  // Several candidates: a searchable selector with nothing chosen, and a prompt.
-  const two = { ...blank, vocabulary: media(["media_player.kitchen", "media_player.patio"]) };
-  const choose = section(renderPlaceFoundation(ready(two), { isAdmin: true, form: workspace() }).value, "interaction-title");
+test("Room Interaction: several candidates need the household's choice; a choice shows Save", () => {
+  assert.equal(roleState(DEN, {}, "spoken_response_output").status, "choose");
+  const choose = section(renderPlaceFoundation(ready(DEN), { isAdmin: true, form: workspace() }).value, "interaction-title");
   assert.match(choose, /<div class="combo combo-single" data-combo="role:spoken_response_output" data-selected-label="">/);
   assert.match(choose, /role="combobox"[^>]*aria-label="Spoken response output" placeholder="Choose…" data-combo-input="role:spoken_response_output" value=""/);
-  assert.match(choose, /data-value="spoken_response_output\|media_player\.patio"/);
+  assert.match(choose, /data-value="spoken_response_output\|media_player\.hall"/);
   assert.match(choose, /<p class="role-status warning">Needs attention: choose one\.<\/p>/);
   assert.ok(!choose.includes("save-interaction"));
+  // A choice is a change: Save selections appears, and only that role is sent.
+  const chosen = { spoken_response_output: { field: "spoken_response_output", id: "media_player.hall" } };
+  const changed = section(renderPlaceFoundation(ready(DEN), { isAdmin: true, form: workspace({ defaults: chosen }) }).value, "interaction-title");
+  assert.match(changed, /<p class="role-status">not saved yet<\/p>/);
+  assert.match(changed, /<div class="card-actions"><button type="button" class="action" data-action="save-interaction" >Save selections<\/button><\/div>/);
+  const payload = interactionChanges(DEN, chosen);
+  assert.deepEqual(payload.defaults, chosen);
+  assert.deepEqual(payload.selections.spoken_response_output, ["media_player.den", "media_player.hall"], "no record added for a stored reference");
+  // A choice that is not a candidate is ignored by the card.
+  assert.equal(roleState(DEN, { spoken_response_output: { field: "spoken_response_output", id: "media_player.gone" } }, "spoken_response_output").status, "choose");
 });
 
-test("Room Interaction: a confirmed default stays selected when another resource is commissioned", () => {
-  const more = {
-    ...OWNER_DEN,
-    vocabulary: [{ name: "Speakers", capability: "media", targets: [{ id: "media_player.kitchen", label: "Kitchen speaker", exists: true, available: true }] }],
-  };
-  const state = roleState(more, startGroups(more), {}, "spoken_response_output");
-  assert.equal(state.status, "confirmed");
-  assert.equal(state.choice.id, "media_player.office_sonos");
-  const card = section(renderPlaceFoundation(ready(more), { isAdmin: true, form: workspace() }).value, "interaction-title");
-  assert.match(card, /data-combo="role:spoken_response_output" data-selected-label="Tom&#39;s Office Sonos"/);
-  assert.match(card, /data-combo-input="role:spoken_response_output" value="Tom&#39;s Office Sonos"/);
-  assert.match(card, /aria-selected="true" data-combo-option="role:spoken_response_output" data-value="spoken_response_output\|media_player\.office_sonos"/);
-  assert.ok(!card.includes("save-interaction"), "a new candidate never replaces the default or asks to save");
-  assert.deepEqual(interactionChanges(more, {}).selections.spoken_response_output, ["media_player.office_sonos"], "offered, never assigned");
+test("Room Interaction: a valid selection stays selected, and choosing it again is no change", () => {
+  const selected = structuredClone(DEN);
+  selected.interaction.spoken_response_output.selected = { field: "spoken_response_output", id: "media_player.den" };
+  const state = roleState(selected, {}, "spoken_response_output");
+  assert.equal(state.status, "selected");
+  assert.equal(state.choice.id, "media_player.den");
+  const card = section(renderPlaceFoundation(ready(selected), { isAdmin: true, form: workspace() }).value, "interaction-title");
+  assert.match(card, /data-combo="role:spoken_response_output" data-selected-label="Den speaker"/);
+  assert.match(card, /aria-selected="true" data-combo-option="role:spoken_response_output" data-value="spoken_response_output\|media_player\.den"/);
+  assert.ok(!card.includes("save-interaction") && !card.includes("choose one"));
+  assert.equal(sameAsSaved(selected, "spoken_response_output", state.choice), true);
+  for (const fn of ["voice_input", "spoken_response_output", "interface"]) {
+    const saved = roleState(OWNER_DEN, {}, fn).choice;
+    assert.equal(sameAsSaved(OWNER_DEN, fn, saved), true, `${fn}: the one in use is no change`);
+  }
 });
 
 test("Room Interaction: saving, failure and success stay on the card", () => {
@@ -384,49 +395,63 @@ test("Room Interaction: saving, failure and success stay on the card", () => {
   assert.ok(!saved.includes("save-interaction"), "Save hides once saved");
 });
 
-test("Room Interaction: unavailable and removed defaults need attention, never a silent replacement", () => {
+test("Room Interaction: an unavailable resource in use is marked, never silently replaced", () => {
   const missing = structuredClone(OWNER_DEN);
-  missing.interaction.interface.records[0].exists = false;
+  missing.interaction.interface.candidates[0].exists = false;
   const card = section(renderPlaceFoundation(ready(missing), { isAdmin: true, form: workspace() }).value, "interaction-title");
   assert.match(card, /<span class="setup-value">Tom&#39;s iPad Air<\/span> <span class="status warning">unavailable<\/span>/);
-  // Saved as removed, with one commissioned candidate: offered, not chosen.
-  const declined = structuredClone(OWNER_DEN);
-  declined.interaction.interface = { ...role("interface", null, "interface", null), declined: true };
-  declined.vocabulary = [{ name: "Wall tablet", capability: "interface", targets: [{ id: "dev-tablet", label: "Wall tablet", exists: true, available: true }] }];
-  assert.equal(roleState(declined, startGroups(declined), {}, "interface").status, "removed");
-  const offered = section(renderPlaceFoundation(ready(declined), { isAdmin: true, form: workspace() }).value, "interaction-title");
-  assert.match(offered, /Wall tablet<\/span> <span class="status">proposed, not saved<\/span>/);
-  assert.deepEqual(interactionChanges(declined, {}).defaults, {});
+  const several = structuredClone(DEN);
+  several.interaction.spoken_response_output.selected = { field: "spoken_response_output", id: "media_player.hall" };
+  several.interaction.spoken_response_output.candidates[1].exists = false;
+  const choose = section(renderPlaceFoundation(ready(several), { isAdmin: true, form: workspace() }).value, "interaction-title");
+  assert.match(choose, /<p class="role-status warning">Hall speaker is unavailable in Home Assistant\. Choose a replacement\.<\/p>/);
 });
 
 test("Room Interaction: a household user sees whether each role is configured, never which resource", () => {
-  const user = renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, room: { ...OWNER_DEN.room, references: undefined } }), { isAdmin: false, form: null }).value;
+  const room = { ...OWNER_DEN.room, references: undefined, functions: { ...OWNER_DEN.room.functions, physical_remote: { count: 0, missing: 0, choose: true } } };
+  const user = renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, room }), { isAdmin: false, form: null }).value;
   const card = section(user, "interaction-title");
   assert.equal(card.split('class="setup-row"').length - 1, 4);
   assert.match(card, /<span>Voice input<\/span><\/dt><dd>Configured<\/dd>/);
-  assert.match(card, /<span>Physical remote<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span><\/dd>/);
+  assert.match(card, /<span>Physical remote<\/span><\/dt><dd><span class="warning">Needs attention: choose one\.<\/span><\/dd>/);
+  const none = renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, room: { ...room, functions: FUNCTIONS(0) } }), { isAdmin: false, form: null }).value;
+  assert.match(section(none, "interaction-title"), /<span>Voice input<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span><\/dd>/);
   assert.ok(!user.includes("assist_satellite.dev_voice") && !user.includes("Office Sonos"));
   assert.ok(!user.includes("save-") && !user.includes('data-form="vocabulary"'));
 });
 
-test("Room Environment: native Temperature and Humidity, read from the Area and never copied", () => {
+test("Room Environment: one commissioned source is used; none is Not configured", () => {
   const card = section(renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value, "environment-title");
-  // One source: its name and its current reading. None: Not configured.
   assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="setup-value">Den temperature<\/span> <span class="subject-meta">21\.5 °C<\/span><\/dd>/);
   assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span><\/dd>/);
-  assert.match(card, /this Area&#39;s own Home Assistant settings; BehavesWell reads them and keeps no copy\. Changing one updates the Area in Home Assistant\. <a href="\/config\/areas\/area\/den" data-nav>Open Area settings<\/a>/);
+  assert.match(card, /Sources come only from Devices &amp; Capabilities\. With several Temperature or Humidity sources, the one you choose is saved as this Area&#39;s own Home Assistant setting; BehavesWell keeps no copy\. <a href="\/config\/areas\/area\/den" data-nav>Open Area settings<\/a>/);
   assert.ok(!card.includes("save-environment"));
   assert.ok(!/averag|aggregat|combine/i.test(card.slice(0, card.indexOf("<details"))), "no averaging is offered");
-  // A household user: the authority read-only, with the native path explained, and no link.
+  assert.deepEqual(noneRemoved(card), []);
+  // A household user: the source in use, read-only, with no link.
   const user = section(renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, environment: { ...NATIVE_ENV, can_change: false } }), { isAdmin: false, form: null }).value, "environment-title");
   assert.match(user, /Den temperature/);
   assert.match(user, /Only a Home Assistant administrator can change them\./);
   assert.ok(!user.includes("/config/areas") && !user.includes("combobox") && !user.includes("save-environment"));
 });
 
-test("Room Environment: several sources offer a selector; adding one never replaces the authority", () => {
+test("Room Environment: a native setting is reported, never used, and never changed", () => {
+  const presence = source("sensor.den_presence_temperature", "Den presence temperature", { value: "22.1" });
+  const differs = structuredClone(NATIVE_ENV);
+  differs.purposes.temperature = { selected: presence, count: 1, candidates: [{ ...presence, settable: true }], native: DEN_T };
+  differs.purposes.humidity = { selected: source("sensor.den_humidity", "Den humidity", { value: "48", unit: "%" }), count: 1, candidates: [], native: null };
+  const card = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: differs }), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(card, /Den presence temperature<\/span> <span class="subject-meta">22\.1 °C<\/span><p class="role-status subject-meta">This Area&#39;s Home Assistant setting is Den temperature; it is not changed\.<\/p>/);
+  assert.match(card, /Den humidity<\/span> <span class="subject-meta">48 %<\/span><p class="role-status subject-meta">This Area&#39;s Home Assistant setting is not set; it is not changed\.<\/p>/);
+  assert.ok(!card.includes("save-environment"), "nothing to confirm with one source");
+  assert.deepEqual(environmentChanges({ environment: differs }, {}), {});
+});
+
+test("Room Environment: several sources offer a selector; the choice is the native setting", () => {
+  const presence = source("sensor.den_presence_temperature", "Den presence temperature", { value: "22.1" });
   const env = structuredClone(NATIVE_ENV);
-  env.purposes.temperature.candidates.push(source("sensor.den_presence_temperature", "Den presence temperature", { value: "22.1" }));
+  env.purposes.temperature.count = 2;
+  env.purposes.temperature.candidates.push({ ...presence, settable: true });
   const place = { ...SETUP_DEN, environment: env };
   assert.deepEqual(environmentOptions(env.purposes.temperature).map((o) => o.id), ["sensor.den_temperature", "sensor.den_presence_temperature"]);
   const card = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace() }).value, "environment-title");
@@ -434,8 +459,8 @@ test("Room Environment: several sources offer a selector; adding one never repla
   assert.match(card, /<span class="combo-label">Den presence temperature<\/span><span class="combo-secondary">22\.1 °C<\/span>/);
   assert.ok(!card.includes("save-environment"));
   assert.deepEqual(environmentChanges(place, {}), {});
-  assert.deepEqual(environmentChanges(place, { temperature: "sensor.den_temperature" }), {}, "the current authority is no change");
-  // A change: only that native field is sent, and Save selections appears.
+  assert.deepEqual(environmentChanges(place, { temperature: "sensor.den_temperature" }), {}, "the native setting is no change");
+  assert.deepEqual(environmentChanges(place, { temperature: "sensor.elsewhere" }), {}, "never a source that is not commissioned");
   const change = { temperature: "sensor.den_presence_temperature" };
   assert.deepEqual(environmentChanges(place, change), { temperature_entity_id: "sensor.den_presence_temperature" });
   const changed = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace({ environment: change }) }).value, "environment-title");
@@ -444,32 +469,31 @@ test("Room Environment: several sources offer a selector; adding one never repla
   const failed = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace({ environment: change, error: { card: "environment", code: "environment_invalid" } }) }).value, "environment-title");
   assert.match(failed, /role="alert" class="form-error" id="environment-feedback" tabindex="-1">Home Assistant did not accept that source for this Area\. Nothing was changed\./);
   assert.match(failed, /save-environment/, "the pending choice is kept");
+  // None chosen yet (the native setting is not one of them): the household chooses.
+  const unset = structuredClone(env);
+  unset.purposes.temperature.selected = null;
+  const prompt = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: unset }), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(prompt, /data-combo="env:temperature" data-selected-label=""/);
+  assert.match(prompt, /<p class="role-status warning">Needs attention: choose one\.<\/p>/);
 });
 
-test("Room Environment: an unset native slot with one candidate is proposed; unavailable is marked", () => {
-  const env = structuredClone(NATIVE_ENV);
-  env.purposes.humidity.candidates = [source("sensor.den_humidity", "Den humidity", { value: "48", unit: "%" })];
-  env.purposes.temperature.authority = source("sensor.den_temperature", "Den temperature", { available: false, value: "unavailable" });
-  env.purposes.temperature.candidates = [];
-  const card = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: env }), { isAdmin: true, form: workspace() }).value, "environment-title");
-  assert.match(card, /Den humidity<\/span> <span class="subject-meta">48 %<\/span> <span class="status">proposed, not saved<\/span><p><button type="button" class="secondary" data-action="confirm-environment" data-purpose="humidity" data-value="sensor\.den_humidity" >Use this source<\/button>/);
-  assert.match(card, /Den temperature<\/span> <span class="status warning">unavailable<\/span>/, "the authority is kept and marked");
-  assert.ok(!card.includes("save-environment"), "nothing is written without the household's choice");
-});
-
-test("Room Environment: a Merged Place shows each Area's source and chooses none", () => {
+test("Room Environment: a Merged Place and other categories use one source and choose none of several", () => {
   const merged = {
     mode: "merged",
     can_change: false,
     purposes: {
-      temperature: { constituents: [{ area_id: "kitchen", name: "Kitchen", authority: source("sensor.kitchen_t", "Kitchen temperature") }, { area_id: "dining", name: "Dining", authority: null }] },
-      humidity: { constituents: [{ area_id: "kitchen", name: "Kitchen", authority: null }, { area_id: "dining", name: "Dining", authority: null }] },
+      temperature: { selected: null, count: 2, candidates: [source("sensor.kitchen_t", "Kitchen temperature"), source("sensor.dining_t", "Dining temperature", { value: "23" })] },
+      humidity: { selected: source("sensor.kitchen_h", "Kitchen humidity", { value: "40", unit: "%" }), count: 1, candidates: [] },
     },
+    others: { carbon_dioxide: { selected: "sensor.kitchen_co2", candidates: [source("sensor.kitchen_co2", "Kitchen CO2", { value: "600", unit: "ppm" })] } },
   };
   const card = section(renderPlaceFoundation(ready({ ...MERGED_PLACE, environment: merged }), { isAdmin: true, form: workspace({ areaId: "merged~1" }) }).value, "environment-title");
-  assert.match(card, /<li>Kitchen: Kitchen temperature <span class="subject-meta">21\.5 °C<\/span><\/li><li>Dining: <span class="subject-meta">Not configured<\/span><\/li>/);
-  assert.match(card, /A Merged Place&#39;s Primary Authority needs a decision before one can be chosen\. No merged Area&#39;s sensor is picked on its behalf\./);
-  assert.ok(!card.includes("combobox") && !card.includes("save-environment") && !card.includes("confirm-environment"));
+  assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="subject-meta">2 sources; none is chosen yet\.<\/span><ul class="references"><li>Kitchen temperature <span class="subject-meta">21\.5 °C<\/span><\/li><li>Dining temperature <span class="subject-meta">23 °C<\/span><\/li><\/ul><\/dd>/);
+  assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="setup-value">Kitchen humidity<\/span> <span class="subject-meta">40 %<\/span><\/dd>/);
+  assert.match(card, /<span>Carbon Dioxide \(CO₂\)<\/span><\/dt><dd><span class="setup-value">Kitchen CO2<\/span> <span class="subject-meta">600 ppm<\/span><\/dd>/);
+  assert.match(card, /A Merged Place can&#39;t record a choice among several sources yet, so none is picked on its behalf\./);
+  assert.ok(!card.includes("combobox") && !card.includes("save-environment"));
+  assert.deepEqual(noneRemoved(card), []);
 });
 
 test("Room Environment: categories awaiting a decision are listed, and the mold scales stay apart", () => {
@@ -497,7 +521,7 @@ test("Room Setup stays on screen while the Place refreshes after a save", () => 
 });
 
 test("an Area without a Room: administrators set it up in place; household users are told who can", () => {
-  const attic = { ...SETUP_DEN, name: "Attic", room: null, current: storedSelections({}), vocabulary: [], interaction: { ...DEN.interaction, spoken_response_output: role("media", "spoken_response_output", "spoken_response_output_devices", ["media_player"]) } };
+  const attic = { ...SETUP_DEN, name: "Attic", room: null, current: storedSelections({}), vocabulary: [], interaction: { ...DEN.interaction, spoken_response_output: role("media") } };
   assert.equal(placeEditable(attic, true), true);
   const admin = renderPlaceFoundation(ready(attic), { isAdmin: true, form: workspace({ areaId: "attic" }) }).value;
   assert.match(admin, /No BehavesWell Setup Yet\.<\/p><p class="subject-meta">Saving Devices &amp; Capabilities makes this Place a BehavesWell Room\./);
@@ -519,26 +543,13 @@ test("removed Areas and unreadable Rooms are reported, never edited", () => {
   assert.match(renderPlaceFoundation(gone, { isAdmin: true, form: null }).value, /does not exist in Home Assistant[\s\S]*Back to Places/);
 });
 
-test("role candidates: capability membership is not role eligibility", () => {
-  const groups = [
-    { name: "Assistant", capability: "voice_assistant", targets: ["assist_satellite.kitchen"], labels: [] },
-    { name: "Tablet", capability: "interface", targets: ["dev-tablet"], labels: [] },
-    { name: "TV remote", capability: "remote", targets: ["remote.tv"], labels: [] },
-    // A Media member is never a voice input or a remote.
-    { name: "Speakers", capability: "media", targets: ["media_player.kitchen"], labels: [] },
-  ];
-  const pairs = (fn) => roleCandidates(DEN, groups, fn).map((c) => `${c.field}:${c.id}`);
-  assert.deepEqual(pairs("voice_input"), ["voice_input:assist_satellite.kitchen"]);
-  assert.deepEqual(pairs("interface"), ["interface:dev-tablet"]);
-  assert.deepEqual(pairs("physical_remote"), ["physical_remote:remote.tv"]);
-  assert.deepEqual(pairs("spoken_response_output"), [
-    "spoken_response_output:media_player.den",
-    "spoken_response_output:media_player.hall",
-    "spoken_response_output:media_player.kitchen",
-  ]);
-  // A member whose domain the role does not accept is not a candidate.
-  const odd = [{ name: "Assistant", capability: "voice_assistant", targets: ["media_player.x"], labels: [] }];
-  assert.deepEqual(roleCandidates(DEN, odd, "voice_input"), []);
+test("role candidates are the backend's commissioned projection; the card adds nothing", () => {
+  // Membership and role eligibility are decided by the backend (test_families_are_governed…);
+  // the card never adds a candidate from stored records or the draft vocabulary.
+  assert.deepEqual(roleCandidates(DEN, "spoken_response_output").map((c) => c.id), ["media_player.den", "media_player.hall"]);
+  assert.deepEqual(roleCandidates(OWNER_DEN, "physical_remote"), []);
+  assert.deepEqual(roleCandidates({ current: DEN.current }, "spoken_response_output"), [], "stored records are never candidates");
+  assert.equal(roleState({ current: DEN.current }, {}, "spoken_response_output").status, "not_configured");
 });
 
 test("selections include every field, so clearing a field clears it, and refuse unknown fields", () => {
@@ -799,8 +810,8 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
 test("vocabulary helpers: start from saved, edit without mutation, refuse empty groups", () => {
   const groups = startGroups(MERGED_PLACE);
   assert.deepEqual(groups, [
-    { name: "Lights", capability: "lighting", targets: ["light.kitchen"], labels: [] },
-    { name: "HVAC", capability: "climate", targets: ["climate.gone"], labels: [] },
+    { name: "Lights", capability: "lighting", targets: ["light.kitchen"], labels: [], saved: "lighting|lights" },
+    { name: "HVAC", capability: "climate", targets: ["climate.gone"], labels: [], saved: "climate|hvac" },
   ]);
   assert.deepEqual(startNames(MERGED_PLACE), { spoken_response_output: "Speakers" });
   const added = setGroupTarget(groups, 0, "new", "light.hall");
@@ -811,7 +822,8 @@ test("vocabulary helpers: start from saved, edit without mutation, refuse empty 
   assert.equal(setGroupTarget(added, 0, "new", ""), added);
   assert.deepEqual(removeGroupTarget(added, 0, 0)[0].targets, ["light.hall"]);
   // A different capability clears the devices chosen for the old one.
-  assert.deepEqual(setGroupCapability(groups, 0, "climate")[0], { name: "Lights", capability: "climate", targets: [], labels: [] });
+  // The saved identity is kept, so Remove Vocabulary still targets the saved group.
+  assert.deepEqual(setGroupCapability(groups, 0, "climate")[0], { name: "Lights", capability: "climate", targets: [], labels: [], saved: "lighting|lights" });
   assert.equal(setGroupCapability(groups, 0, "lighting"), groups);
   assert.equal(setGroupName(groups, 0, "Lights"), groups);
   assert.deepEqual(removeGroup(groups, 0).map((g) => g.name), ["HVAC"]);
@@ -869,58 +881,29 @@ test("capability choices are global: every available resource anywhere, never Ar
   assert.deepEqual(capabilityChoices(dark, { ...blank, capability: "lighting" }), ["lighting"]);
 });
 
-// --- Legacy adoption and removal safety (Owner decisions J and K, DL-170) -------------
+// --- Remove Vocabulary (DL-171 G, H) ----------------------------------------------------
 
-const LEGACY_DEN = {
-  ...DISCOVERY,
-  capability_ids: ["voice_assistant", "temperature", "media"],
-  capabilities: {
-    voice_assistant: [{ id: "assist_satellite.den", label: "Voice Assistant - DEV", in_scope: true, exists: true, available: true, labels: [] }],
-    temperature: [{ id: "sensor.den_temperature", label: "airQ-Den Temperature", in_scope: true, exists: true, available: true, labels: [] }],
-    media: [{ id: "media_player.office", label: "Office Sonos", in_scope: true, exists: true, available: true, labels: [] }],
-  },
-  vocabulary: [{ name: "Speakers", capability: "media", targets: [{ id: "media_player.office", label: "Office Sonos", exists: true, available: true }] }],
-  adoption: [
-    { kind: "interaction", key: "voice_input", capability: "voice_assistant", id: "assist_satellite.den", eligible: true, groups: [] },
-    { kind: "environment", key: "temperature", capability: "temperature", id: "sensor.den_temperature", eligible: true, groups: [] },
-    { kind: "interaction", key: "interface", capability: "interface", id: "device-gone", eligible: false, groups: [] },
-  ],
-  dependencies: [{ kind: "interaction", key: "spoken_response_output", capability: "media", id: "media_player.office" }],
-};
-
-test("legacy adoption: proposed with the household's explicit choices, never named for it", () => {
-  const groups = startGroups(LEGACY_DEN);
-  assert.deepEqual(openAdoption(LEGACY_DEN, groups).map((a) => a.id), ["assist_satellite.den", "sensor.den_temperature", "device-gone"]);
-  const view = renderVocabularyEditor(LEGACY_DEN, { showAll: {} }, groups, "").value;
-  assert.match(view, /<p class="field-kind">Needs commissioning<\/p>/);
-  assert.match(view, /Voice Assistant - DEV <span class="subject-meta">Voice Assistant · Room Interaction: Voice input<\/span>/);
-  assert.match(view, /data-action="adopt" data-capability="voice_assistant" data-id="assist_satellite.den" data-into="new" >Add as new vocabulary<\/button>/);
-  assert.match(view, /airQ-Den Temperature <span class="subject-meta">Temperature · Room Environment: Temperature<\/span>/);
-  // An ineligible established resource needs attention; it is not offered for adoption.
-  assert.ok(!view.includes('data-id="device-gone"'));
-  assert.match(view, /<span class="status warning">needs attention: no longer eligible<\/span>/);
-  // A new group has no name: the household must give one before it can be saved.
-  const adopted = adoptTarget(groups, "voice_assistant", "assist_satellite.den", "new");
-  assert.deepEqual(adopted.at(-1), { name: "", capability: "voice_assistant", targets: ["assist_satellite.den"], labels: [] });
-  assert.deepEqual(groupProblem(adopted), { kind: "name", n: 2 });
-  assert.equal(adoptTarget(adopted, "voice_assistant", "assist_satellite.den", "new"), adopted, "never duplicated");
-  assert.deepEqual(openAdoption(LEGACY_DEN, adopted).map((a) => a.id), ["sensor.den_temperature", "device-gone"]);
-  // Into an existing group of the same capability only.
-  const speakers = adoptTarget(groups, "media", "media_player.other", 0);
-  assert.deepEqual(speakers[0].targets, ["media_player.office", "media_player.other"]);
-  assert.equal(adoptTarget(groups, "temperature", "sensor.den_temperature", 0), groups);
-  assert.deepEqual(groups[0].targets, ["media_player.office"], "drafts are not mutated");
-});
-
-test("removal safety: a member a Room Interaction default depends on is never dropped silently", () => {
-  const groups = startGroups(LEGACY_DEN);
-  assert.deepEqual(removalConflicts(LEGACY_DEN, groups), []);
-  assert.deepEqual(removalConflicts(LEGACY_DEN, removeGroupTarget(groups, 0, 0)).map((d) => d.key), ["spoken_response_output"]);
-  assert.deepEqual(removalConflicts(LEGACY_DEN, removeGroup(groups, 0)).map((d) => d.key), ["spoken_response_output"]);
-  // Not yet commissioned: adoption, not removal, applies.
-  assert.deepEqual(removalConflicts({ ...LEGACY_DEN, vocabulary: [] }, []), []);
-  assert.equal(describeWriteError({ code: "vocabulary_in_use" }), "vocabulary_in_use");
-  assert.match(STRINGS.writeErrors.vocabulary_in_use, /Nothing was changed\./);
+test("Remove Vocabulary targets the saved group and writes the saved vocabulary without it", () => {
+  const groups = startGroups(OWNER_DEN);
+  assert.deepEqual(groups.map((g) => g.saved), ["voice_assistant|assistant", "media|speaker", "interface|tablet"]);
+  assert.equal(savedKey(OWNER_DEN.vocabulary[1]), "media|speaker");
+  // Renaming in the draft keeps the saved identity, so the right group is removed.
+  const renamed = setGroupName(groups, 1, "Office speaker");
+  assert.equal(renamed[1].saved, "media|speaker");
+  const rest = vocabularyWithout(OWNER_DEN, renamed[1].saved);
+  assert.deepEqual(vocabularyPayload(rest, OWNER_DEN.capability_kinds), [
+    { name: "Assistant", capability: "voice_assistant", entity_ids: ["assist_satellite.dev_voice"] },
+    { name: "Tablet", capability: "interface", device_ids: ["dev-ipad"] },
+  ], "built from what is saved: unsaved draft edits are not written");
+  assert.deepEqual(vocabularyPayload(vocabularyWithout({ vocabulary: [OWNER_DEN.vocabulary[0]] }, "voice_assistant|assistant")), [], "the last group can be removed");
+  // A draft group never saved has no saved identity: it is only dropped from the draft.
+  assert.equal(addGroup(groups).at(-1).saved, undefined);
+  // No adoption or removal-block controls remain in the card.
+  const view = renderVocabularyEditor(OWNER_DEN, { showAll: {} }, groups, "").value;
+  assert.deepEqual(noneRemoved(view), []);
+  assert.equal(view.split('data-action="remove-group"').length - 1, 3, "every saved group can be removed");
+  assert.equal(describeWriteError({ code: "vocabulary_in_use" }), "unknown", "the removal block is gone");
+  assert.equal(STRINGS.places.vocabularyRemoved("Speaker"), "Speaker was removed.");
 });
 
 test("Label filter: native Labels, match-any, unlabeled kept without a filter, assignments untouched", () => {
@@ -1041,23 +1024,4 @@ test("Merged Place routes are stable subjects", () => {
   assert.equal(route.valid, true);
   assert.equal(route.subjectId, "merged~1");
   assert.equal(placePath("merged~1"), "/htbw/places/merged~1");
-});
-
-test("needs commissioning: an established default no vocabulary holds is marked, never replaced", () => {
-  const voice = SETUP_DEN.interaction.voice_input;
-  const den = {
-    ...SETUP_DEN,
-    interaction: { ...SETUP_DEN.interaction, voice_input: { ...voice, records: voice.records.map((r) => ({ ...r, commissioned: false })) } },
-    environment: {
-      ...NATIVE_ENV,
-      purposes: { ...NATIVE_ENV.purposes, temperature: { ...NATIVE_ENV.purposes.temperature, authority: source("sensor.den_temperature", "Den temperature", { commissioned: false }) } },
-    },
-  };
-  const view = renderPlaceFoundation(ready(den), { isAdmin: true, form: workspace() }).value;
-  const rows = [...section(view, "interaction-title").matchAll(/<dd>(.*?)<\/dd>/gs)].map((m) => m[1]);
-  assert.equal(rows[0], '<span class="setup-value">Voice Assistant - DEV</span> <span class="status warning">needs commissioning</span>');
-  assert.equal(rows[1], '<span class="setup-value">Tom&#39;s Office Sonos</span>', "a commissioned default is unmarked");
-  assert.match(section(view, "environment-title"), /Den temperature<\/span> <span class="subject-meta">21\.5 °C<\/span> <span class="status warning">needs commissioning<\/span>/);
-  // Marking is not a change: nothing to save.
-  assert.ok(!view.includes("save-interaction") && !view.includes("save-environment"));
 });

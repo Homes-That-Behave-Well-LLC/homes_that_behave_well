@@ -125,17 +125,13 @@ export const STRINGS = Object.freeze({
       "this Place.",
     notConfigured: "Not configured",
     configured: "Configured",
-    proposedTag: "proposed, not saved",
     notSavedTag: "not saved yet",
     unavailableTag: "unavailable",
-    useThis: "Use this device",
-    useThisSource: "Use this source",
     chooseResource: "Choose…",
     saveSelections: "Save selections",
     refreshFailed: "Saved, but this page could not be refreshed.",
     roleUnavailable: (name) => `${name} is unavailable in Home Assistant. Choose a replacement.`,
     roleChooseDefault: "Needs attention: choose one.",
-    roleRemoved: "Needs attention: the default was removed. Choose a replacement.",
     searchTargets: "Search devices and entities",
     searchLabels: "Search Labels",
     noMatches: "No matches.",
@@ -146,6 +142,7 @@ export const STRINGS = Object.freeze({
     rename: "Rename",
     saving: "Saving…",
     saved: "Saved.",
+    vocabularyRemoved: (name) => `${name} was removed.`,
     noneAssigned: "None assigned",
     missingTag: "missing",
     formScope:
@@ -243,15 +240,6 @@ export const STRINGS = Object.freeze({
       "General Reasoning providers can't be chosen here yet; that needs a decision that is " +
       "still open.",
     unavailableTag: "unavailable",
-    needsCommissioning: "Needs commissioning",
-    needsCommissioningTag: "needs commissioning",
-    adoptionIntro:
-      "BehavesWell already uses these, but no vocabulary includes them yet. Add each one to " +
-      "vocabulary and save it; what uses it now keeps working and is not changed.",
-    adoptInteraction: (fn) => `Room Interaction: ${fn}`,
-    adoptEnvironment: (purpose) => `Room Environment: ${purpose}`,
-    adoptInto: (name) => `Add to ${name}`,
-    adoptNew: "Add as new vocabulary",
     attentionTag: "needs attention: no longer eligible",
     addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:
@@ -311,21 +299,25 @@ export const STRINGS = Object.freeze({
     temperature: "Temperature",
     humidity: "Humidity",
     nativeNote:
-      "Temperature and Humidity are this Area's own Home Assistant settings; BehavesWell " +
-      "reads them and keeps no copy. Changing one updates the Area in Home Assistant.",
+      "Sources come only from Devices & Capabilities. With several Temperature or Humidity " +
+      "sources, the one you choose is saved as this Area's own Home Assistant setting; " +
+      "BehavesWell keeps no copy.",
     nativeNoteUser:
       "Temperature and Humidity are this Area's own Home Assistant settings. Only a Home " +
       "Assistant administrator can change them.",
     openArea: "Open Area settings",
-    mergedUnset: "Each merged Area's own source:",
+    chooseSource: "Needs attention: choose one.",
+    nativeDiffers: (name) => `This Area's Home Assistant setting is ${name}; it is not changed.`,
+    nativeUnset: "This Area's Home Assistant setting is not set; it is not changed.",
+    severalSources: (count) => `${count} sources; none is chosen yet.`,
     mergedDecision:
-      "A Merged Place's Primary Authority needs a decision before one can be chosen. No merged " +
-      "Area's sensor is picked on its behalf.",
+      "Sources come only from Devices & Capabilities. A Merged Place can't record a choice " +
+      "among several sources yet, so none is picked on its behalf.",
     pendingTitle: (count) => `Categories awaiting a decision (${count})`,
     pendingReason:
-      "Those Home Assistant offers can be commissioned under Devices & Capabilities, but there " +
-      "is no place to record a Primary Authority for them yet, so none can be chosen here. " +
-      "Nothing is averaged or chosen automatically.",
+      "A category commissioned under Devices & Capabilities shows its source above when there " +
+      "is exactly one. There is no place to record a choice among several yet, so none is " +
+      "chosen. Nothing is averaged.",
     pending: Object.freeze({
       dew_point: "Dew Point",
       illuminance: "Illuminance",
@@ -383,9 +375,6 @@ export const STRINGS = Object.freeze({
       "changed.",
     environment_invalid:
       "Home Assistant did not accept that source for this Area. Nothing was changed.",
-    vocabulary_in_use:
-      "Something removed here is this Room's Room Interaction default or Room Environment " +
-      "source. Choose another there first, or keep it here. Nothing was changed.",
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",

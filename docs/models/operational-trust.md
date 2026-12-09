@@ -551,6 +551,10 @@ any other protected operation.
   vocabulary save that would remove a member a Room Interaction default or Room Environment source
   depends on is a backend check, not a new authority. Native Area settings change only through Home
   Assistant's own administrator-only interface. Operation Security Declarations: review §64.
+- **Vocabulary removal (DL-171).** Removing a vocabulary group is the same administrator-only,
+  backend-enforced write as creating or changing one, and no frontend-only path exists. The DL-170
+  refusal of removals that a derived summary depends on is withdrawn. Operation Security Declaration:
+  review §69.
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.

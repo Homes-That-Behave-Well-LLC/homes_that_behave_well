@@ -43,11 +43,10 @@ from .const import (
     SUBENTRY_TYPE_MERGED_ROOM,
     SUBENTRY_TYPE_ROOM,
     InteractionFunction,
-    ParticipationState,
     ReferenceType,
 )
 from .foundation import reference_exists
-from .interaction import DefaultChoice, apply_defaults
+from .interaction import DefaultChoice, apply_defaults, clear_stale_defaults
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .room_config import FIELD_REFERENCES, assignments_from_selections, current_by_field
 from .storage import merged_subentries, parse_assignments, room_subentries
@@ -128,12 +127,6 @@ def holder_data(holder: Holder) -> dict[str, Any]:
         if value or key in data:
             data[key] = value
     return data
-
-
-def _participating(holder: Holder) -> list[RoomInteractionFunctionAssignment]:
-    return [
-        a for a in holder.assignments if a.participation_state is ParticipationState.PARTICIPATING
-    ]
 
 
 # --- Merged Places ---------------------------------------------------------------------
@@ -338,26 +331,21 @@ def union_function_names(holders: list[Holder]) -> dict[str, str]:
 
 
 def commissioning_counts(hass: HomeAssistant, holders: list[Holder]) -> dict[str, int]:
-    """What the household explicitly commissioned, never Home Assistant inventory.
+    """What the household commissioned in Devices & Capabilities (DL-171 A).
 
-    ``vocabulary``: distinct saved groups, plus Room Interaction functions with a
-    household name and at least one saved assignment. ``resources``: distinct native
-    entities and devices assigned, each once however many groups hold it.
-    ``missing``: those resources Home Assistant no longer knows.
+    ``vocabulary``: distinct saved groups. ``resources``: distinct native entities and
+    devices those groups hold, each once however many groups hold it. ``missing``: those
+    resources Home Assistant no longer knows. Stored Room Interaction records and
+    household function names are historical configuration and are not counted.
     """
     resources: set[tuple[ReferenceType, str]] = set()
-    functions: set[str] = set()
     for holder in holders:
-        for assignment in _participating(holder):
-            resources.add((assignment.reference_type, assignment.reference_id))
-            functions.add(assignment.function.value)
         for group in holder.groups:
             resources.update((ReferenceType.ENTITY_ID, e) for e in group.entity_ids)
             resources.update((ReferenceType.DEVICE_ID, d) for d in group.device_ids)
-    named = {f for f in union_function_names(holders) if f in functions}
     missing = sum(1 for kind, ref in resources if not reference_exists(hass, kind, ref))
     return {
-        "vocabulary": len({g.key for g in union_groups(holders)}) + len(named),
+        "vocabulary": len({g.key for g in union_groups(holders)}),
         "resources": len(resources),
         "missing": missing,
     }
@@ -564,7 +552,10 @@ def plan_place_save(
         previous = [a for holder in holders for a in holder.assignments]
         marked = apply_defaults([h.assignments for h in result], previous, defaults)
         result = [replace(h, assignments=a) for h, a in zip(result, marked, strict=True)]
-    return result
+    # A selection never outlives its commissioning (DL-171): removing a group or member
+    # clears any marker on a reference no longer commissioned for its role.
+    cleared = clear_stale_defaults(hass, [h.assignments for h in result], groups)
+    return [replace(h, assignments=a) for h, a in zip(result, cleared, strict=True)]
 
 
 def save_place(

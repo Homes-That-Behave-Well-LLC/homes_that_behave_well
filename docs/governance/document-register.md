@@ -1372,6 +1372,19 @@ completeness (DL-170)*, with no stored schema change. `../models/room-configurat
 Historical and unchanged. No new document; no Open Decision identifier issued; no classification or
 count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, commissioning model simplification and vocabulary deletion; Owner
+direction)**: `decision-ledger.md` (Canonical governance) records **DL-171** (Owner decisions A – J), with
+an annotation above Part 1 and five Part 3 supersession rows for DL-169 §3 – §5 and DL-170 §8 – §9; the
+historical rows are unchanged. `behaveswell-core-architecture-consolidation-review.md` (Operational)
+gains Part VII (§68 – §72): the verified deletion root cause, the derived projection, an Operation
+Security Declaration, the Foundation seam question, and limitations.
+`../contracts/room-configuration-contract.md` (Canonical contract) replaces *Commissioning completeness
+(DL-170)* with *Derived projection (DL-171)*, with a provenance line and no stored schema change.
+`../models/room-configuration.md` and `../models/operational-trust.md` (Canonical) gain DL-171 notes.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-171 annotations. No new document; no Open Decision identifier issued; no
+classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

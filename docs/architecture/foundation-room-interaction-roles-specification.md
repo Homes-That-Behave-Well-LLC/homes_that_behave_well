@@ -239,6 +239,13 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 > or rewritten. A vocabulary save that would remove a member a default depends on is refused until the
 > household resolves it. The contract's *Commissioning completeness* section is normative.
 
+> **DL-171 annotation (2026-12-09, Issue #226).** *Supersedes the DL-170 annotation above.* A role
+> shows only commissioned candidates. Zero is *Not configured*, one is used with no confirmation, and
+> several need the household's selection (the `is_default` marker). A stored record no group
+> commissions is not shown, and a removal is never refused because a role uses the resource. Stored
+> records are kept, and §4's retrieval seam still returns them (review §70). The contract's *Derived
+> projection* section is normative.
+
 ---
 
 ## 6. Supported configurations

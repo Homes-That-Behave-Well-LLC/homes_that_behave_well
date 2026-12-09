@@ -10,13 +10,26 @@ import { STRINGS } from "./strings.js";
 
 // --- Draft helpers (pure; drafts are never mutated) ----------------------------------
 
+// A saved group's identity: its stored name and capability (DL-163), kept on the draft
+// so Remove Vocabulary targets the saved group even after the draft renames it.
+export function savedKey(group) {
+  return `${group.capability}|${group.name.toLocaleLowerCase()}`;
+}
+
 export function startGroups(place) {
   return (place.vocabulary ?? []).map((group) => ({
     name: group.name,
     capability: group.capability,
     targets: group.targets.map((target) => target.id),
     labels: [],
+    saved: savedKey(group),
   }));
+}
+
+// The saved vocabulary without one saved group: what Remove Vocabulary persists. It is
+// built from what is saved, never the draft, so unsaved edits elsewhere are not written.
+export function vocabularyWithout(place, key) {
+  return startGroups(place).filter((group) => group.saved !== key);
 }
 
 export function startNames(place) {
@@ -112,42 +125,6 @@ export function groupProblem(groups) {
     seen.add(key);
   }
   return null;
-}
-
-// Legacy adoption (Owner decision J, DL-170): a resource an established Room Interaction
-// default or native Room Environment source already uses, but no vocabulary commissions.
-// The household chooses where it goes: into an existing group of its capability (index)
-// or a new group ("new") with no name, which the household must give before saving. The
-// established binding is never touched; nothing is named on the household's behalf.
-export function adoptTarget(groups, capability, id, into) {
-  if (groups.some((group) => group.capability === capability && group.targets.includes(id))) {
-    return groups;
-  }
-  if (into === "new") {
-    return [...groups, { name: "", capability, targets: [id], labels: [] }];
-  }
-  const group = groups[Number(into)];
-  if (!group || group.capability !== capability) {
-    return groups;
-  }
-  return update(groups, into, () => ({ targets: [...group.targets, id] }));
-}
-
-// The proposals the draft has not yet adopted.
-export function openAdoption(place, groups) {
-  return (place.adoption ?? []).filter(
-    (item) => !groups.some((group) => group.capability === item.capability && group.targets.includes(item.id)),
-  );
-}
-
-// Removal safety (Owner decision K, DL-170): saved members that an established Room
-// Interaction default or Room Environment source depends on, missing from the draft. The
-// backend refuses the same save; this lets the card say so before sending it.
-export function removalConflicts(place, groups) {
-  const saved = (capability, id) =>
-    (place.vocabulary ?? []).some((group) => group.capability === capability && group.targets.some((t) => t.id === id));
-  const kept = (capability, id) => groups.some((group) => group.capability === capability && group.targets.includes(id));
-  return (place.dependencies ?? []).filter((d) => saved(d.capability, d.id) && !kept(d.capability, d.id));
 }
 
 // A device family (Interface, DL-169) commissions devices; every other family entities.
@@ -378,43 +355,9 @@ ${rows}${adder}${mixed}
 </fieldset>`;
 }
 
-function dependentText(item) {
-  return item.kind === "interaction"
-    ? STRINGS.places.adoptInteraction(STRINGS.functions[item.key] ?? item.key)
-    : STRINGS.places.adoptEnvironment(STRINGS.environment[item.key] ?? item.key);
-}
-
-// "Needs commissioning" (§17–§18): each established resource no vocabulary holds yet, with
-// the household's explicit ways to adopt it. An ineligible one needs attention instead.
-function adoptionList(place, groups, disabled) {
-  const open = openAdoption(place, groups);
-  if (!open.length) {
-    return "";
-  }
-  const items = open.map((item) => {
-    const info = targetInfo(place, item.id);
-    const capability = STRINGS.capabilities[item.capability] ?? item.capability;
-    const head = html`${mdiIcon(iconName(info, item.capability), 24)}<span class="assigned-text">${info.label} <span class="subject-meta">${capability} · ${dependentText(item)}</span></span>`;
-    if (!item.eligible) {
-      return html`<li class="assigned-row">${head}<span class="status warning">${STRINGS.places.attentionTag}</span></li>`;
-    }
-    const into = groups
-      .map((group, index) => ({ group, index }))
-      .filter(({ group }) => group.capability === item.capability)
-      .map(
-        ({ group, index }) =>
-          html`<button type="button" class="secondary" data-action="adopt" data-capability="${item.capability}" data-id="${item.id}" data-into="${index}" ${disabled}>${STRINGS.places.adoptInto(group.name.trim() || STRINGS.places.newGroup)}</button>`,
-      );
-    const fresh = html`<button type="button" class="secondary" data-action="adopt" data-capability="${item.capability}" data-id="${item.id}" data-into="new" ${disabled}>${STRINGS.places.adoptNew}</button>`;
-    return html`<li class="assigned-row">${head}<span class="adopt-actions">${into}${fresh}</span></li>`;
-  });
-  return html`<div class="adoption"><p class="field-kind">${STRINGS.places.needsCommissioning}</p><p class="subject-meta">${STRINGS.places.adoptionIntro}</p><ul class="assigned">${items}</ul></div>`;
-}
-
 export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>
 <p class="notice">${STRINGS.places.vocabularyIntro}</p>
-${adoptionList(place, groups, disabled)}
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
 <p><button type="button" class="secondary" data-action="add-group" ${disabled}>${STRINGS.places.addGroup}</button></p>
 <p class="subject-meta">${STRINGS.places.notChoosable}</p></section>`;

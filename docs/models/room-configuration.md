@@ -375,6 +375,16 @@ schema.*
   [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md),
   Part VI.
 
+**Commissioning model simplification (DL-171; 2026-12-09; #226).** *Supersedes the completeness
+bullet above.*
+- **Devices & Capabilities is the sole commissioning authority.** Room Interaction and Room
+  Environment are derived from the saved groups only: zero is *Not configured*, one is used, several
+  need the household's selection. There is no adoption, proposal, or confirmation.
+- **Removal.** Removing a group or member is never blocked by a summary, and it clears any selection
+  it invalidates. Native settings and historical Room records are kept as stored.
+- **Counts.** *Vocabulary* and *Devices/Entities* count saved groups and their members only.
+- See the contract's *Derived projection (DL-171)* and the review, Part VII.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

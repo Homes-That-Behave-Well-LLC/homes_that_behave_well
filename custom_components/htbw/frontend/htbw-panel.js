@@ -31,17 +31,17 @@ import {
 } from "./places.js";
 import {
   addGroup,
-  adoptTarget,
   groupProblem,
   removeGroup,
   removeGroupTarget,
-  removalConflicts,
+  savedKey,
   setGroupCapability,
   toggleGroupLabel,
   setGroupName,
   setGroupTarget,
   startGroups,
   vocabularyPayload,
+  vocabularyWithout,
 } from "./vocabulary.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
@@ -207,7 +207,6 @@ section.floor h2 { margin-top: 16px; }
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
   overflow-wrap: break-word;
 }
-.adopt-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .show-all { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; cursor: pointer; }
 .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .place-grid li { position: relative; }
@@ -666,12 +665,6 @@ class HtbwPanel extends HTMLElement {
       this._focus("#vocabulary-feedback");
       return;
     }
-    if (removalConflicts(place, groups).length) {
-      this._form = { ...this._form, error: { card: "vocabulary", code: "vocabulary_in_use" }, saved: null };
-      this._render();
-      this._focus("#vocabulary-feedback");
-      return;
-    }
     const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
     const selections = storedSelections(place);
     this._saveCard(
@@ -681,7 +674,43 @@ class HtbwPanel extends HTMLElement {
           ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
           : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
       // The saved vocabulary is now the draft's starting point; Show all starts afresh.
-      { onSaved: () => ({ groups: null, showAll: {} }) },
+      { onSaved: () => ({ groups: null, showAll: {}, removed: null }) },
+    );
+  }
+
+  // Remove Vocabulary (DL-171 G, H): a saved group is removed from Home Assistant's
+  // stored configuration at once, through the same administrator-only write as any save,
+  // and the derived summaries follow. Only a confirmed write removes it from the card; a
+  // refusal leaves it in place with the reason. A draft group never saved is just dropped.
+  _removeGroup(index) {
+    const place = this._data.state.data;
+    if (!this._form || !place || this._form.pending) {
+      return;
+    }
+    const draft = this._form.groups ?? startGroups(place);
+    const group = draft[Number(index)];
+    if (!group) {
+      return;
+    }
+    const without = (groups) => removeGroup(groups, index);
+    // Show all state is per selector; group positions shift, so it starts afresh.
+    const showAll = Object.fromEntries(Object.entries(this._form.showAll ?? {}).filter(([k]) => !k.startsWith("group:")));
+    if (!group.saved) {
+      this._editForm((form) => ({ groups: without(form.groups), showAll }));
+      this._focus(`[data-action="add-group"]`);
+      return;
+    }
+    const name = (place.vocabulary ?? []).find((g) => savedKey(g) === group.saved)?.name ?? group.name;
+    const vocabulary = vocabularyPayload(vocabularyWithout(place, group.saved), place.capability_kinds ?? {});
+    const selections = storedSelections(place);
+    this._form = { ...this._form, groups: draft };
+    this._saveCard(
+      "vocabulary",
+      (p) =>
+        p.kind === "merged"
+          ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
+          : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
+      { onSaved: (form) => ({ groups: without(form.groups ?? draft), showAll, removed: name }) },
     );
   }
 
@@ -903,10 +932,6 @@ class HtbwPanel extends HTMLElement {
         this._merge = null;
         this._render();
         this._focus(`[data-action="open-merge"]`);
-      } else if (action.dataset.action === "confirm-role") {
-        this._chooseRole(action.dataset.fn, action.dataset.value);
-      } else if (action.dataset.action === "confirm-environment") {
-        this._chooseEnvironment(action.dataset.purpose, action.dataset.value);
       } else if (action.dataset.action === "save-interaction") {
         this._saveInteraction();
       } else if (action.dataset.action === "save-environment") {
@@ -914,20 +939,8 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "add-group") {
         this._editForm((form) => ({ groups: addGroup(form.groups) }));
         this._focus(`input[data-group-name="${this._form.groups.length - 1}"]`);
-      } else if (action.dataset.action === "adopt") {
-        const { capability, id, into } = action.dataset;
-        this._editForm((form) => ({ groups: adoptTarget(form.groups, capability, id, into) }));
-        const index = into === "new" ? this._form.groups.length - 1 : Number(into);
-        this._focus(`input[data-group-name="${index}"]`);
       } else if (action.dataset.action === "remove-group") {
-        // Show all state is per selector; group positions shift, so it starts afresh.
-        this._editForm((form) => ({
-          groups: removeGroup(form.groups, action.dataset.group),
-          showAll: Object.fromEntries(
-            Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:")),
-          ),
-        }));
-        this._focus(`[data-action="add-group"]`);
+        this._removeGroup(action.dataset.group);
       } else if (action.dataset.action === "remove-group-target") {
         const { group, index } = action.dataset;
         this._editForm((form) => ({ groups: removeGroupTarget(form.groups, group, index) }));
@@ -1096,13 +1109,13 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(`[data-combo-input="role:${fn}"]`, `[data-action="save-interaction"]`);
   }
 
-  // A native Temperature or Humidity source; choosing the current authority is no change.
+  // A Temperature or Humidity source among several; choosing the native setting is no change.
   _chooseEnvironment(purpose, id) {
     const place = this._data.state.data;
-    const authority = place?.environment?.purposes?.[purpose]?.authority?.id ?? null;
+    const native = place?.environment?.purposes?.[purpose]?.native?.id ?? null;
     this._editForm((form) => {
       const environment = { ...(form.environment ?? {}) };
-      if (id === authority) {
+      if (id === native) {
         delete environment[purpose];
       } else {
         environment[purpose] = id;

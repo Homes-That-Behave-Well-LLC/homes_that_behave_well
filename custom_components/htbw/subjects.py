@@ -11,9 +11,10 @@ summaries (name, icon, floor, whether a Room is configured, and how many referen
 each Interaction Function has). Only administrators receive the references
 themselves and the candidates for editing them.
 
-Room Interaction offers only commissioned resources (DL-169): a role's candidates are
-the Place's Devices & Capabilities members that meet the role's own rule, and its
-default is resolved from the stored records (``interaction``).
+Room Interaction and Room Environment are projections of the saved Devices &
+Capabilities assignments (DL-171): a role's candidates are the Place's commissioned
+members that meet the role's own rule, and nothing else. Stored Room records are
+historical configuration; they never add a candidate.
 """
 
 from __future__ import annotations
@@ -44,21 +45,19 @@ from .commissioning import (
     union_function_names,
     union_groups,
 )
-from .completeness import adoption, commissioned, dependency_detail
 from .const import (
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
     MERGED_ID_PREFIX,
-    InteractionFunction,
     ParticipationState,
     ReferenceType,
 )
 from .environment import area_environment, merged_environment
 from .foundation import reference_exists
-from .interaction import ROLE_SOURCES, interaction_detail
+from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .room_config import FIELD_REFERENCES
-from .storage import load_assignments, room_subentries
+from .storage import room_subentries
 from .vocabulary import (
     CAPABILITIES,
     VocabularyGroup,
@@ -101,29 +100,32 @@ def _participating(
     return [a for a in assignments if a.participation_state is ParticipationState.PARTICIPATING]
 
 
-def _function_summary(
-    hass: HomeAssistant, assignments: list[RoomInteractionFunctionAssignment]
-) -> dict[str, dict[str, int]]:
-    """References and missing references per Interaction Function (no identifiers)."""
-    summary = {function.value: {"count": 0, "missing": 0} for function in InteractionFunction}
-    for assignment in _participating(assignments):
-        item = summary[assignment.function.value]
-        item["count"] += 1
-        if not reference_exists(hass, assignment.reference_type, assignment.reference_id):
-            item["missing"] += 1
+def _function_summary(hass: HomeAssistant, holders: list[Holder]) -> dict[str, dict[str, Any]]:
+    """Each role's derived state, with no identifiers (DL-171; Owner decision O3).
+
+    ``count`` is 1 when the role has a resource in use, ``missing`` when that resource
+    no longer exists, and ``choose`` when several are commissioned and none is chosen.
+    """
+    groups = union_groups(holders)
+    assignments = [a for holder in holders for a in holder.assignments]
+    summary: dict[str, dict[str, Any]] = {}
+    for function in ROLE_SOURCES:
+        candidates, selected = project_role(hass, function, groups, assignments)
+        missing = False
+        if selected is not None:
+            missing = not reference_exists(hass, FIELD_REFERENCES[selected[0]][1], selected[1])
+        summary[function.value] = {
+            "count": int(selected is not None),
+            "missing": int(missing),
+            "choose": selected is None and len(candidates) > 1,
+        }
     return summary
 
 
-def _room_summary(hass: HomeAssistant, subentry: ConfigSubentry) -> dict[str, Any]:
-    try:
-        assignments = load_assignments(subentry)
-    except KeyError, TypeError, ValueError:
+def _room_summary(hass: HomeAssistant, holders: list[Holder] | None) -> dict[str, Any]:
+    if holders is None:
         return {"configured": True, "readable": False, "functions": None}
-    return {
-        "configured": True,
-        "readable": True,
-        "functions": _function_summary(hass, assignments),
-    }
+    return {"configured": True, "readable": True, "functions": _function_summary(hass, holders)}
 
 
 def _floor(hass: HomeAssistant, floor_id: str | None) -> fr.FloorEntry | None:
@@ -217,7 +219,7 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
         places.append(
             {
                 **_place(hass, area),
-                "room": _room_summary(hass, subentry) if subentry else None,
+                "room": _room_summary(hass, holders) if subentry else None,
                 "commissioning": commissioning_counts(hass, holders) if holders else None,
                 "merged_id": merged.merged_id if merged else None,
             }
@@ -444,47 +446,31 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
 
 
 def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
-    """Room Interaction for the panel: each role's records, default and source (DL-169).
+    """Room Interaction for the panel: each role's projection (DL-171).
 
-    ``records`` are the role's participating stored records, with ``is_default`` when
-    the household confirmed it; ``default`` is resolved from the records (one marked
-    reference, else the single legacy record, else none: the household chooses).
-    ``source`` names the Devices & Capabilities family and the Room fields the role
-    draws from, and the entity domains it accepts.
+    ``candidates`` are the role's commissioned, role-eligible members; ``selected`` is
+    the one in use (the only candidate, else the household's still-valid selection,
+    else None: the household chooses). ``source`` names the Devices & Capabilities
+    family the role draws from.
     """
+    groups = union_groups(holders)
     assignments = [a for holder in holders for a in holder.assignments]
-    detail = interaction_detail(assignments)
-    # A stored record outside Devices & Capabilities is kept and marked (DL-170 J).
-    saved = commissioned(union_groups(holders))
+    detail: dict[str, Any] = {}
     for function, source in ROLE_SOURCES.items():
-        records: dict[tuple[str, str], dict[str, Any]] = {}
-        for a in _participating(assignments):
-            if a.function is not function:
-                continue
-            field = next(
-                f for f, pair in FIELD_REFERENCES.items() if pair == (function, a.reference_type)
-            )
-            record = records.setdefault(
-                (field, a.reference_id),
+        candidates, selected = project_role(hass, function, groups, assignments)
+        detail[function.value] = {
+            "candidates": [
                 {
                     "field": field,
-                    "id": a.reference_id,
-                    "label": reference_label(hass, a.reference_type, a.reference_id),
-                    "exists": reference_exists(hass, a.reference_type, a.reference_id),
-                    "is_default": False,
-                    "commissioned": a.reference_id in saved.get(source.capability, set()),
-                },
-            )
-            record["is_default"] = record["is_default"] or a.is_default
-        detail[function.value].update(
-            records=list(records.values()),
-            source={
-                "capability": source.capability,
-                "entity_field": source.entity_field,
-                "device_field": source.device_field,
-                "domains": list(source.domains) if source.domains is not None else None,
-            },
-        )
+                    "id": ref,
+                    "label": reference_label(hass, FIELD_REFERENCES[field][1], ref),
+                    "exists": reference_exists(hass, FIELD_REFERENCES[field][1], ref),
+                }
+                for field, ref in candidates
+            ],
+            "selected": {"field": selected[0], "id": selected[1]} if selected else None,
+            "source": {"capability": source.capability},
+        }
     return detail
 
 
@@ -513,9 +499,8 @@ def _configuration(
     hass: HomeAssistant, holders: list[Holder], area_ids: set[str], *, is_admin: bool
 ) -> dict[str, Any]:
     """A Place's commissioned configuration: counts for everyone, detail for admins."""
-    assignments = [a for holder in holders for a in holder.assignments]
     result: dict[str, Any] = {
-        "functions": _function_summary(hass, _unique_assignments(assignments)),
+        "functions": _function_summary(hass, holders),
         "commissioning": commissioning_counts(hass, holders),
     }
     if is_admin:
@@ -525,8 +510,6 @@ def _configuration(
             references=_references(hass, holders),
             current=current,
             interaction=_interaction(hass, holders),
-            adoption=adoption(hass, holders, union_groups(holders)),
-            dependencies=dependency_detail(hass, holders),
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
             capabilities=capabilities,
@@ -538,19 +521,6 @@ def _configuration(
             labels=_labels(hass, capabilities),
         )
     return result
-
-
-def _unique_assignments(
-    assignments: list[RoomInteractionFunctionAssignment],
-) -> list[RoomInteractionFunctionAssignment]:
-    seen: set[tuple[str, str, str, str]] = set()
-    unique = []
-    for a in assignments:
-        key = (a.function.value, a.reference_type.value, a.reference_id, a.participation_state)
-        if key not in seen:
-            seen.add(key)
-            unique.append(a)
-    return unique
 
 
 def get_place(
@@ -629,14 +599,10 @@ def _merged_place(
     merged = parse_merged(subentry)
     members, overlay = place_holders(hass, entry, merged)
     area_ids = {m["area_id"] for m in summary["members"] if m["exists"]}
-    registry = ar.async_get(hass)
     result["environment"] = merged_environment(
         hass,
-        [
-            area
-            for m in summary["members"]
-            if m["exists"] and (area := registry.async_get_area(m["area_id"])) is not None
-        ],
+        union_groups([*members, overlay]),
+        is_admin=is_admin,
         label=lambda entity_id: _entity_label(hass, entity_id),
     )
     configuration = _configuration(hass, [*members, overlay], area_ids, is_admin=is_admin)

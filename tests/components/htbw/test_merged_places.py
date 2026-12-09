@@ -168,7 +168,9 @@ async def test_merge_creates_an_overlay_and_never_a_native_area_or_room(
     assert card["floor_id"] == home["ground"].floor_id
     assert [m["name"] for m in card["members"]] == ["Kitchen", "Dining"]
     assert card["attention"] == []
-    assert card["commissioning"] == {"vocabulary": 0, "resources": 1, "missing": 0}
+    # Only Devices & Capabilities counts (DL-171): the Kitchen's stored speaker record
+    # is history, not commissioning.
+    assert card["commissioning"] == {"vocabulary": 0, "resources": 0, "missing": 0}
 
 
 @pytest.mark.parametrize(
@@ -245,10 +247,9 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
     assert place["current"]["spoken_response_output"] == [KITCHEN_SPEAKER]
     options = {o["id"]: o["in_area"] for o in place["capabilities"]["media"]}
     assert options == {KITCHEN_SPEAKER: True, DINING_SPEAKER: True}
-    # The Kitchen's stored speaker is its legacy default; nothing else is assigned.
+    # The Kitchen's stored speaker record is kept but not commissioned: no candidate.
     spoken = place["interaction"]["spoken_response_output"]
-    assert spoken["default"] == {"reference_type": "entity_id", "reference_id": KITCHEN_SPEAKER}
-    assert spoken["marked"] is False
+    assert spoken["candidates"] == [] and spoken["selected"] is None
     assert {o["id"]: o["in_area"] for o in place["capabilities"]["climate"]} == {
         HALL_THERMOSTAT: False
     }
@@ -297,14 +298,19 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
     # The thermostat's native Area is never moved.
     assert er.async_get(hass).async_get(HALL_THERMOSTAT).area_id == home["hall"].id
 
-    # Counts: distinct groups plus the named function; distinct resources once each.
+    # Counts: distinct groups; their distinct resources once each (DL-171).
     (card,) = (await _call(client, {"type": "htbw/places/list"}))["result"]["merged_places"]
-    assert card["commissioning"] == {"vocabulary": 4, "resources": 5, "missing": 0}
+    assert card["commissioning"] == {"vocabulary": 3, "resources": 5, "missing": 0}
     # Re-reading shows the same union (persisted, joined by name and capability).
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     assert place["vocabulary"][0]["name"] == "Lights"
     assert [t["id"] for t in place["vocabulary"][0]["targets"]] == [KITCHEN_LIGHT, DINING_LIGHT]
     assert place["function_names"] == {"spoken_response_output": "Speakers"}
+    # Derived from the union's vocabulary (DL-171): Music commissions both speakers, so
+    # Spoken response output needs the household's choice; nothing is guessed.
+    spoken = place["interaction"]["spoken_response_output"]
+    assert {c["id"] for c in spoken["candidates"]} == {KITCHEN_SPEAKER, DINING_SPEAKER}
+    assert spoken["selected"] is None
 
 
 async def _configured_merge(hass: HomeAssistant, home: dict[str, Any], client: Any) -> str:
@@ -550,7 +556,8 @@ async def test_vocabulary_persists_and_survives_reconfigure_and_reload(
     assert await hass.config_entries.async_reload(entry.entry_id)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": kitchen.id}))["result"]
     assert [g["name"] for g in place["vocabulary"]] == ["Temperature", "Lamps"]
-    assert place["commissioning"] == {"vocabulary": 3, "resources": 3, "missing": 0}
+    # Two groups and their two members; the stored speaker record is not counted.
+    assert place["commissioning"] == {"vocabulary": 2, "resources": 2, "missing": 0}
 
 
 @pytest.mark.parametrize(
@@ -698,7 +705,7 @@ async def test_non_admin_reads_merged_places_minimized_and_cannot_write(
     before = {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()}
     client = await hass_ws_client(hass, hass_read_only_access_token)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
-    assert place["commissioning"] == {"vocabulary": 4, "resources": 5, "missing": 0}
+    assert place["commissioning"] == {"vocabulary": 3, "resources": 5, "missing": 0}
     for key in ("vocabulary", "interaction", "capabilities", "current", "function_names"):
         assert key not in place
     assert "references" not in place["room"]

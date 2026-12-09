@@ -16,7 +16,6 @@ import {
   renderVocabularyEditor,
   renderVocabularyView,
   startGroups,
-  targetInfo,
 } from "./vocabulary.js";
 
 // The Room fields per Interaction Function, in the order the integration's
@@ -93,7 +92,6 @@ const WRITE_ERRORS = Object.freeze({
   invalid_destination: "destination_required",
   no_member: "not_found",
   vocabulary_conflict: "vocabulary_conflict",
-  vocabulary_in_use: "vocabulary_in_use",
   vocabulary_empty_name: "vocabulary_name",
   vocabulary_name_too_long: "vocabulary_name",
   vocabulary_empty_group: "vocabulary_empty_group",
@@ -346,87 +344,42 @@ export function placeName(state) {
   return state.status === "ready" ? state.data.name : null;
 }
 
-// --- Room Interaction defaults (pure, so they can be tested without a browser) -------
+// --- Room Interaction (pure, so it can be tested without a browser) ------------------
 //
-// Devices & Capabilities is the single commissioning interface (DL-169). A role's
-// candidates are the Place's stored Room Interaction records (existing assignments, kept
-// without re-enrollment) and the commissioned members of the role's family that meet the
-// role's own rule. Capability membership is not role eligibility: a Media group may hold
-// a TV the household never wants to answer it, so a candidate is only ever proposed.
+// Devices & Capabilities is the sole commissioning authority (DL-171). Room Interaction
+// is a projection the backend derives from the saved vocabulary only: each role's
+// commissioned, role-eligible candidates and the one in use. Zero: Not configured. One:
+// its name, used with no confirmation. Several: a selector, and the household chooses.
+// Stored Room records never add a candidate.
 
-const NO_DETAIL = Object.freeze({ default: null, marked: false, declined: false, records: [], source: null });
+const NO_DETAIL = Object.freeze({ candidates: [], selected: null, source: null });
 
 function detailFor(place, fn) {
   return place.interaction?.[fn] ?? NO_DETAIL;
 }
 
-export function roleCandidates(place, groups, fn) {
-  const detail = detailFor(place, fn);
-  const found = new Map();
-  for (const record of detail.records ?? []) {
-    found.set(`${record.field}|${record.id}`, {
-      field: record.field,
-      id: record.id,
-      label: record.label,
-      exists: record.exists,
-      stored: true,
-      commissioned: record.commissioned !== false,
-    });
-  }
-  const source = detail.source;
-  if (source) {
-    const kinds = place.capability_kinds ?? {};
-    for (const group of groups) {
-      if (group.capability !== source.capability) {
-        continue;
-      }
-      const device = kinds[group.capability] === "device";
-      const field = device ? source.device_field : source.entity_field;
-      if (!field) {
-        continue;
-      }
-      for (const id of group.targets) {
-        const eligible = device ? source.domains === null : !source.domains || source.domains.includes(id.split(".", 1)[0]);
-        const key = `${field}|${id}`;
-        if (eligible && !found.has(key)) {
-          const info = targetInfo(place, id);
-          found.set(key, { field, id, label: info.label, exists: info.exists, stored: false, commissioned: true });
-        }
-      }
-    }
-  }
-  return [...found.values()];
+export function roleCandidates(place, fn) {
+  return detailFor(place, fn).candidates ?? [];
 }
 
-// status: confirmed | chosen | proposed | choose | not_configured | removed | attention.
-// choices: the household's unsaved choices, { fn: { field, id } | null }.
-export function roleState(place, groups, choices, fn) {
+// status: not_configured | automatic | selected | chosen | choose.
+// choices: the household's unsaved choices, { fn: { field, id } }.
+export function roleState(place, choices, fn) {
   const detail = detailFor(place, fn);
-  const candidates = roleCandidates(place, groups, fn);
+  const candidates = roleCandidates(place, fn);
   const find = (choice) => candidates.find((c) => c.field === choice.field && c.id === choice.id) ?? null;
-  if (Object.hasOwn(choices ?? {}, fn)) {
-    const choice = choices[fn];
-    return choice === null
-      ? { status: "removed", choice: null, candidates }
-      : { status: "chosen", choice: find(choice) ?? { ...choice, label: choice.id, exists: false }, candidates };
-  }
-  if (detail.default) {
-    const record = (detail.records ?? []).find((r) => r.id === detail.default.reference_id);
-    const choice = record ? find(record) : null;
-    if (choice) {
-      return { status: "confirmed", choice, legacy: !detail.marked, candidates };
-    }
-  }
-  if (detail.declined) {
-    return { status: "removed", choice: null, candidates };
-  }
   if (!candidates.length) {
     return { status: "not_configured", choice: null, candidates };
   }
   if (candidates.length === 1) {
-    return { status: "proposed", choice: candidates[0], candidates };
+    return { status: "automatic", choice: candidates[0], candidates };
   }
-  return { status: "choose", choice: null, candidates };
+  const pending = choices?.[fn] ? find(choices[fn]) : null;
+  if (pending) {
+    return { status: "chosen", choice: pending, candidates };
+  }
+  const selected = detail.selected ? find(detail.selected) : null;
+  return selected ? { status: "selected", choice: selected, candidates } : { status: "choose", choice: null, candidates };
 }
 
 export const ROLE_FUNCTIONS = Object.freeze(FUNCTION_FIELDS.map((group) => group.function));
@@ -437,29 +390,29 @@ export function storedSelections(place) {
   return Object.fromEntries(ALL_FIELDS.map((key) => [key, [...(place.current?.[key] ?? [])]]));
 }
 
-// The Room Interaction write for the household's changed roles only (DL-169). Each changed
-// role names its new default; every other role is omitted, so its stored default is kept.
-// A role that only has a proposal sends nothing: discovery never saves a default.
+// The Room Interaction write for the household's changed roles only. A chosen candidate
+// is recorded with the existing atomic record's selection marker (DL-169); every other
+// role is omitted, so its stored selection is kept.
 export function interactionChanges(place, choices) {
   const selections = storedSelections(place);
   const defaults = {};
   for (const fn of ROLE_FUNCTIONS) {
-    if (!Object.hasOwn(choices ?? {}, fn)) {
+    const choice = choices?.[fn];
+    if (!choice) {
       continue;
     }
-    const choice = choices[fn];
-    if (choice && !selections[choice.field].includes(choice.id)) {
+    if (!selections[choice.field].includes(choice.id)) {
       selections[choice.field].push(choice.id);
     }
-    defaults[fn] = choice ? { field: choice.field, id: choice.id } : null;
+    defaults[fn] = { field: choice.field, id: choice.id };
   }
   return { selections, defaults };
 }
 
-// A choice equal to what is already saved is not a change, so it never shows Save.
+// A choice equal to the selection in use is not a change, so it never shows Save.
 export function sameAsSaved(place, fn, choice) {
-  const state = roleState(place, startGroups(place), {}, fn);
-  return state.status === "confirmed" && choice !== null && state.choice.field === choice.field && state.choice.id === choice.id;
+  const selected = detailFor(place, fn).selected;
+  return Boolean(selected) && choice !== null && selected.field === choice.field && selected.id === choice.id;
 }
 
 const ROLE_ICONS = Object.freeze({
@@ -469,8 +422,6 @@ const ROLE_ICONS = Object.freeze({
   physical_remote: "remote",
 });
 
-const ATTENTION = new Set(["choose", "removed"]);
-
 function tag(text, warning = false) {
   return html` <span class="status${warning ? " warning" : ""}">${text}</span>`;
 }
@@ -479,64 +430,42 @@ function candidateValue(candidate) {
   return `${candidate.field}|${candidate.id}`;
 }
 
-// One Room Interaction row: the role on the left, the commissioned resource on the right.
-// None: Not configured. One: its name. Several: a searchable selector (DL-169).
+// One Room Interaction row: the role on the left, the resource in use on the right.
 function roleRow(place, form, fn, { editable, disabled }) {
   const label = STRINGS.functions[fn];
-  const state = roleState(place, startGroups(place), form?.defaults ?? {}, fn);
+  const state = roleState(place, form?.defaults ?? {}, fn);
   const candidates = state.candidates;
   let value;
   let note = "";
   if (!candidates.length) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   } else if (candidates.length === 1 || !editable) {
-    const shown = state.choice ?? (candidates.length === 1 ? candidates[0] : null);
-    if (!shown) {
-      value = html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`;
-    } else {
-      const status =
-        state.status === "confirmed"
-          ? html`${shown.exists ? "" : tag(STRINGS.places.unavailableTag, true)}${shown.commissioned === false ? tag(STRINGS.places.needsCommissioningTag, true) : ""}`
-          : state.status === "chosen"
-            ? tag(STRINGS.places.notSavedTag)
-            : tag(STRINGS.places.proposedTag);
-      value = html`<span class="setup-value">${shown.label}</span>${status}`;
-      if (editable && state.status !== "confirmed" && state.status !== "chosen") {
-        note = html`<p><button type="button" class="secondary" data-action="confirm-role" data-fn="${fn}" data-value="${candidateValue(shown)}" ${disabled}>${STRINGS.places.useThis}</button></p>`;
-      }
-    }
+    const shown = state.choice;
+    value = shown
+      ? html`<span class="setup-value">${shown.label}</span>${shown.exists ? "" : tag(STRINGS.places.unavailableTag, true)}`
+      : html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`;
   } else {
-    const options = candidates.map((c) => ({
-      id: candidateValue(c),
-      label: c.label,
-      secondary: c.exists ? (c.id === c.label ? "" : c.id) : STRINGS.places.unavailableTag,
-      domain: c.id.includes(".") ? c.id.split(".", 1)[0] : null,
-    }));
     value = combobox({
       key: `role:${fn}`,
       label,
       placeholder: STRINGS.places.chooseResource,
-      options,
+      options: candidates.map((c) => ({
+        id: candidateValue(c),
+        label: c.label,
+        secondary: c.exists ? (c.id === c.label ? "" : c.id) : STRINGS.places.unavailableTag,
+        domain: c.id.includes(".") ? c.id.split(".", 1)[0] : null,
+      })),
       capability: detailFor(place, fn).source?.capability ?? null,
       empty: STRINGS.places.noMatches,
       disabled,
       selected: state.choice ? { id: candidateValue(state.choice), label: state.choice.label } : null,
     });
-    const attention = ATTENTION.has(state.status) || (state.status === "confirmed" && !state.choice.exists);
-    const uncommissioned = state.status === "confirmed" && state.choice.commissioned === false;
-    if (attention || state.status === "chosen") {
-      const text =
-        state.status === "chosen"
-          ? STRINGS.places.notSavedTag
-          : state.status === "confirmed"
-            ? STRINGS.places.roleUnavailable(state.choice.label)
-            : state.status === "removed"
-              ? STRINGS.places.roleRemoved
-              : STRINGS.places.roleChooseDefault;
-      note = html`<p class="role-status${attention ? " warning" : ""}">${text}</p>`;
-    }
-    if (uncommissioned) {
-      note = html`${note}<p class="role-status warning">${STRINGS.places.needsCommissioningTag}</p>`;
+    if (state.status === "chosen") {
+      note = html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`;
+    } else if (state.status === "choose") {
+      note = html`<p class="role-status warning">${STRINGS.places.roleChooseDefault}</p>`;
+    } else if (!state.choice.exists) {
+      note = html`<p class="role-status warning">${STRINGS.places.roleUnavailable(state.choice.label)}</p>`;
     }
   }
   return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${label}</span></dt><dd>${value}${note}</dd></div>`;
@@ -547,7 +476,9 @@ function roleSummaryRow(place, fn) {
   const summary = place.room?.functions?.[fn];
   const value = summary?.count
     ? html`${STRINGS.places.configured}${summary.missing ? tag(STRINGS.places.missing(summary.missing), true) : ""}`
-    : html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
+    : summary?.choose
+      ? html`<span class="warning">${STRINGS.places.roleChooseDefault}</span>`
+      : html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   return html`<div class="setup-row"><dt>${mdiIcon(ROLE_ICONS[fn], 20)}<span>${STRINGS.functions[fn]}</span></dt><dd>${value}</dd></div>`;
 }
 
@@ -561,7 +492,8 @@ function cardFeedback(form, card) {
     return html`<p role="alert" class="form-error" id="${card}-feedback" tabindex="-1">${text}</p>`;
   }
   if (form.saved === card) {
-    return html`<p class="success" role="status" id="${card}-feedback" tabindex="-1">${STRINGS.places.saved}</p>`;
+    const text = card === "vocabulary" && form.removed ? STRINGS.places.vocabularyRemoved(form.removed) : STRINGS.places.saved;
+    return html`<p class="success" role="status" id="${card}-feedback" tabindex="-1">${text}</p>`;
   }
   return "";
 }
@@ -575,7 +507,7 @@ function saveSelections(form, card, changed) {
 }
 
 export function interactionChanged(place, form) {
-  return Boolean(form) && Object.keys(form.defaults ?? {}).length > 0 && Boolean(place.interaction);
+  return Boolean(form) && Boolean(place.interaction) && ROLE_FUNCTIONS.some((fn) => roleState(place, form.defaults ?? {}, fn).status === "chosen");
 }
 
 function interactionCard(place, form, editable) {
@@ -589,17 +521,19 @@ function interactionCard(place, form, editable) {
 ${editable ? saveSelections(form, "interaction", interactionChanged(place, form)) : ""}${cardFeedback(form, "interaction")}</section>`;
 }
 
-// --- Room Environment (DL-62, DL-157) -------------------------------------------------
+// --- Room Environment (DL-62, DL-157, DL-171) ------------------------------------------
 //
-// Temperature and Humidity are the native Area settings: where set, that setting is the
-// Primary Authority. Changing it is Home Assistant's own Area update, which only an
-// Administrator may make. Nothing is averaged and nothing is chosen automatically.
+// A projection of the Place's commissioned sources, derived by the backend: zero is Not
+// configured, one is used, several are the household's choice. For Temperature and
+// Humidity that choice is recorded in the native Area setting, changed only through Home
+// Assistant's own Area update, which only an Administrator may make. A native setting
+// never fills a row by itself. Nothing is averaged and nothing is chosen arbitrarily.
 
 export const NATIVE_PURPOSES = Object.freeze(["temperature", "humidity"]);
 
 // Environmental Purposes (DL-60) and Asset Intelligence signals with no Primary Authority
 // record yet: listed, never silently dropped. Discovery and commissioning do not wait for
-// one (DL-170); choosing an authority for them does.
+// one (DL-170); choosing an authority among several sources does.
 export const PENDING_PURPOSES = Object.freeze([
   "dew_point",
   "illuminance",
@@ -619,9 +553,7 @@ export const PENDING_PURPOSES = Object.freeze([
 ]);
 
 export function environmentOptions(detail) {
-  const authority = detail?.authority ?? null;
-  const candidates = detail?.candidates ?? [];
-  return authority ? [authority, ...candidates.filter((c) => c.id !== authority.id)] : [...candidates];
+  return [...(detail?.candidates ?? [])];
 }
 
 // The native Area update for the household's changed purposes only.
@@ -629,8 +561,9 @@ export function environmentChanges(place, choices) {
   const changes = {};
   for (const purpose of NATIVE_PURPOSES) {
     const choice = choices?.[purpose];
-    const authority = place.environment?.purposes?.[purpose]?.authority?.id ?? null;
-    if (choice && choice !== authority) {
+    const detail = place.environment?.purposes?.[purpose];
+    const native = detail?.native?.id ?? null;
+    if (choice && choice !== native && environmentOptions(detail).some((o) => o.id === choice)) {
       changes[`${purpose}_entity_id`] = choice;
     }
   }
@@ -649,36 +582,38 @@ function reading(source) {
     : "";
 }
 
+function purposeIcon(purpose) {
+  return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";
+}
+
+// Where the source in use is not the Area's own Home Assistant setting, say so; nothing
+// is changed on the household's behalf (DL-171 §7).
+function nativeNote(detail, shown) {
+  if (!shown || !("native" in detail) || detail.native?.id === shown.id) {
+    return "";
+  }
+  const text = detail.native ? STRINGS.environment.nativeDiffers(detail.native.label) : STRINGS.environment.nativeUnset;
+  return html`<p class="role-status subject-meta">${text}</p>`;
+}
+
 function nativeRow(place, form, purpose, { editable, disabled }) {
   const detail = place.environment.purposes[purpose];
-  const authority = detail.authority;
   const options = environmentOptions(detail);
+  const count = detail.count ?? options.length;
   const pendingId = form?.environment?.[purpose] ?? null;
   const pending = pendingId ? options.find((o) => o.id === pendingId) ?? null : null;
-  const current = pending ?? authority;
+  const current = pending ?? detail.selected;
   let value;
   let note = "";
-  if (!options.length) {
+  if (!count) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
-  } else if (options.length === 1 || !editable) {
-    const shown = current ?? (editable ? options[0] : null);
-    if (!shown) {
-      value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
-    } else {
-      const status = pending
-        ? tag(STRINGS.places.notSavedTag)
-        : authority
-          ? authority.commissioned === false
-            ? tag(STRINGS.places.needsCommissioningTag, true)
-            : ""
-          : tag(STRINGS.places.proposedTag);
-      value = html`<span class="setup-value">${shown.label}</span>${reading(shown)}${status}`;
-      if (editable && !authority && !pending) {
-        note = html`<p><button type="button" class="secondary" data-action="confirm-environment" data-purpose="${purpose}" data-value="${shown.id}" ${disabled}>${STRINGS.places.useThisSource}</button></p>`;
-      }
-    }
+  } else if (count === 1 || !editable) {
+    value = current
+      ? html`<span class="setup-value">${current.label}</span>${reading(current)}`
+      : html`<span class="warning">${STRINGS.environment.chooseSource}</span>`;
+    note = nativeNote(detail, current);
   } else {
-    value = html`${combobox({
+    value = combobox({
       key: `env:${purpose}`,
       label: STRINGS.environment[purpose],
       placeholder: STRINGS.places.chooseResource,
@@ -692,18 +627,33 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
       empty: STRINGS.places.noMatches,
       disabled,
       selected: current ? { id: current.id, label: current.label } : null,
-    })}${pending ? html`<p class="role-status">${STRINGS.places.notSavedTag}</p>` : authority ? html`<p class="role-status">${reading(authority)}</p>` : ""}`;
+    });
+    note = pending
+      ? html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`
+      : current
+        ? html`<p class="role-status">${reading(current)}</p>`
+        : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   }
-  return html`<div class="setup-row"><dt>${mdiIcon(purpose === "temperature" ? "thermometer" : "water-percent", 20)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
+  return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
 }
 
-function mergedRow(place, purpose) {
-  const constituents = place.environment.purposes[purpose].constituents ?? [];
-  const items = constituents.map(
-    (c) =>
-      html`<li>${c.name}: ${c.authority ? html`${c.authority.label}${reading(c.authority)}` : html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`}</li>`,
-  );
-  return html`<div class="setup-row"><dt>${mdiIcon(purpose === "temperature" ? "thermometer" : "water-percent", 20)}<span>${STRINGS.environment[purpose]}</span></dt><dd><span class="subject-meta">${STRINGS.environment.mergedUnset}</span><ul class="references">${items}</ul></dd></div>`;
+// Categories with no Primary Authority record (other purposes; a Merged Place): one
+// commissioned source is used; several are listed and none is chosen.
+function listedRow(name, purpose, detail) {
+  const count = detail.count ?? detail.candidates?.length ?? 0;
+  let value;
+  if (!count) {
+    value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
+  } else if (detail.selected && typeof detail.selected === "object") {
+    value = html`<span class="setup-value">${detail.selected.label}</span>${reading(detail.selected)}`;
+  } else if (detail.selected) {
+    const source = (detail.candidates ?? []).find((c) => c.id === detail.selected);
+    value = html`<span class="setup-value">${source?.label ?? detail.selected}</span>${reading(source)}`;
+  } else {
+    const items = (detail.candidates ?? []).map((c) => html`<li>${c.label}${reading(c)}</li>`);
+    value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
+  }
+  return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${name}</span></dt><dd>${value}</dd></div>`;
 }
 
 export function environmentChanged(place, form) {
@@ -719,10 +669,13 @@ function environmentCard(place, form, isAdmin) {
   const merged = env.mode === "merged";
   const editable = Boolean(form) && isAdmin && env.can_change;
   const rows = NATIVE_PURPOSES.map((purpose) =>
-    merged ? mergedRow(place, purpose) : nativeRow(place, form, purpose, { editable, disabled }),
+    merged ? listedRow(STRINGS.environment[purpose], purpose, env.purposes[purpose]) : nativeRow(place, form, purpose, { editable, disabled }),
+  );
+  const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
+    listedRow(STRINGS.capabilities[purpose] ?? purpose, purpose, detail),
   );
   const native = merged
-    ? html`<p class="notice warning-box">${STRINGS.environment.mergedDecision}</p>`
+    ? html`<p class="subject-meta">${STRINGS.environment.mergedDecision}</p>`
     : isAdmin
       ? html`<p class="subject-meta">${STRINGS.environment.nativeNote} <a href="/config/areas/area/${place.area_id}" data-nav>${STRINGS.environment.openArea}</a></p>`
       : html`<p class="subject-meta">${STRINGS.environment.nativeNoteUser}</p>`;
@@ -732,7 +685,7 @@ function environmentCard(place, form, isAdmin) {
 <p class="subject-meta">${STRINGS.environment.moldNote}</p></details>`;
   return html`<section class="setup-card" aria-labelledby="environment-title"><h3 id="environment-title" class="card-title">${STRINGS.environment.title}</h3>
 <p class="card-intro">${STRINGS.environment.intro}</p>
-<dl class="setup-rows">${rows}</dl>
+<dl class="setup-rows">${rows}${others}</dl>
 ${native}
 ${editable ? saveSelections(form, "environment", environmentChanged(place, form)) : ""}${cardFeedback(form, "environment")}
 ${pending}</section>`;

@@ -831,6 +831,19 @@ equivalent and never presented identically.
 > - An ineligible resource shows *needs attention* instead.
 > - Room Interaction and Room Environment rows mark such a resource *needs commissioning* and keep it.
 > - Saving a removal that a default or source depends on stops with a message before anything is sent.
+>
+> *Revised 2026-12-09 (DL-171, #226; review Part VII). Supersedes the DL-170 list above.* The
+> **Needs commissioning** list, the adoption buttons, the *needs commissioning* marks, *proposed, not
+> saved*, *Use this device*, *Use this source*, and the removal pre-check are removed.
+>
+> - **Room Interaction and Room Environment rows.** None shows *Not configured*. One shows its name,
+>   with no button. Several show the single-value combobox, and *Save selections* appears only for a
+>   change.
+> - **A source that differs from the Area's native setting** carries a one-line note that the native
+>   setting is not changed.
+> - **Remove Vocabulary** on a saved group writes the removal at once. The group leaves the card only
+>   after Home Assistant confirms the write, with "*Name* was removed." A refusal keeps the group and
+>   shows the reason. Removing a draft group that was never saved just drops it.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered

@@ -46,7 +46,6 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .completeness import removal_conflicts
 from .const import DOMAIN, SUBENTRY_TYPE_ROOM, InteractionFunction
 from .foundation import reference_exists
 from .interaction import DefaultChoice, InteractionError, validate_interaction
@@ -74,7 +73,6 @@ ERR_ALREADY_CONFIGURED = "already_configured"
 ERR_INVALID_FORMAT = "invalid_format"
 ERR_UNSUPPORTED_REFERENCE_TYPE = "unsupported_reference_type"
 ERR_UNREADABLE_ROOM = "unreadable_room"
-ERR_VOCABULARY_IN_USE = "vocabulary_in_use"
 
 _ROOM_WRITE_SCHEMA: dict[Any, Any] = {
     probatio.Required("area_id"): str,
@@ -193,17 +191,6 @@ def _vocabulary_input(
         )
     except VocabularyError as err:
         connection.send_error(msg["id"], f"vocabulary_{err.code}", str(err))
-        return None
-    if "vocabulary" in msg and (
-        conflicts := removal_conflicts(hass, holders, union_groups(holders), groups)
-    ):
-        # A commissioned member an established relationship rests on is never removed
-        # silently (DL-170 K): the household resolves the relationship first.
-        connection.send_error(
-            msg["id"],
-            ERR_VOCABULARY_IN_USE,
-            ", ".join(f"{c.kind}:{c.key}:{c.target}" for c in conflicts),
-        )
         return None
     return groups, names
 

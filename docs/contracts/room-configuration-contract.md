@@ -107,7 +107,7 @@ field, and native identifiers are unchanged.
 | Situation | The function's default |
 |---|---|
 | One participating reference is marked `is_default` | That reference |
-| No mark, exactly one participating reference (every record saved before DL-169) | That reference: a confirmed legacy default, read without migration |
+| No mark, exactly one participating reference (every record saved before DL-169) | That reference: a confirmed legacy default, read without migration. *Superseded for Room Setup by DL-171: an unmarked record selects nothing; see* Derived projection |
 | No mark, several participating references | None. The function needs the household's selection; nothing is guessed |
 | No participating reference, and a `not_selected` record (the default was removed) | None. The function needs attention and is never re-proposed automatically |
 
@@ -127,23 +127,27 @@ Membership is not role eligibility, and each function keeps its own rule (DL-169
 Capabilities group stores `entity_ids`. A device family's group (Interface) stores `device_ids`
 instead.
 
-### Commissioning completeness (DL-170)
+### Derived projection (DL-171)
 
-No stored schema changes. These guarantees govern how the existing records are read and written:
+*This section replaces* Commissioning completeness (DL-170)*, whose adoption and removal-refusal
+guarantees DL-171 supersedes.* No stored schema changes.
 
-- **Derived summaries.** Room Interaction and Room Environment candidates come only from saved
-  Devices & Capabilities group members. An established default, or a native Area Temperature or
-  Humidity source, that no group commissions is reported as *needs commissioning*. It is still
-  honoured exactly as stored.
-- **Adoption.** Reading a Place proposes adoption for each such resource: its relationship, its
-  capability, whether it is still eligible, and the names of existing groups of that capability. A
-  proposal writes nothing and names nothing. It is adopted only when the household saves a group
-  holding it, with a name the household gives. The stored assignment and the native Area setting are
-  never rewritten, and no record is duplicated.
-- **Removal safety.** A vocabulary save that would drop a commissioned member that a Room Interaction
-  default or a native Area source depends on is refused with `vocabulary_in_use`, and nothing is
-  written. The household resolves the dependency first, by choosing another default or source, or by
-  keeping the member.
+- **Sole authority.** A Place's commissioned resources are the members of its saved Devices &
+  Capabilities groups. Room Interaction and Room Environment are derived from them only: a stored
+  `RoomInteractionFunctionAssignment` or a native Area setting never adds a candidate.
+- **Zero, one, several.** Per role or environmental category: no candidate is not configured; one
+  candidate is in use, with no record written; several need the household's selection. For a role,
+  the selection is the `is_default` marker on that reference's existing record, honoured only while
+  the reference is still a candidate. For Temperature and Humidity of a Physical Place, it is the
+  native Area setting (DL-157). Other categories and a Merged Place have no selection record (review
+  §59).
+- **Removal.** A vocabulary save may remove any group or member. It is never refused because a
+  summary uses the resource. The save clears every `is_default` marker whose reference is no longer a
+  commissioned candidate for its role. The record itself, its participation state, and every native
+  setting are kept exactly as stored.
+- **Historical records.** Stored Room Interaction records stay as they are. The Foundation retrieval
+  seam (`get_room_interaction_assignments`) still returns them, separately from the projection
+  (review §70). They are not counted as commissioning.
 
 ---
 

@@ -121,8 +121,11 @@ async def test_every_native_area_is_discovered_with_its_room_status(
     assert by_name["Kitchen"]["room"] is None
     den = by_name["Den"]["room"]
     assert den["configured"] and den["readable"]
-    assert den["functions"]["spoken_response_output"] == {"count": 1, "missing": 0}
-    assert den["functions"]["voice_input"] == {"count": 0, "missing": 0}
+    # Roles are derived from Devices & Capabilities only (DL-171): the Den's stored
+    # speaker record is kept, but with no vocabulary no role is configured.
+    not_configured = {"count": 0, "missing": 0, "choose": False}
+    assert den["functions"]["spoken_response_output"] == not_configured
+    assert den["functions"]["voice_input"] == not_configured
     assert result["stale_rooms"] == []
 
 
@@ -161,10 +164,9 @@ async def test_area_without_a_room_offers_its_own_candidates(
     place = (await _call(client, {"type": "htbw/places/get", "area_id": attic.id}))["result"]
     assert place["room"] is None
     assert all(not ids for ids in place["current"].values())
-    # Nothing is assigned, so no role has a default, a record, or anything declined.
+    # Nothing is commissioned, so no role has a candidate or a selection.
     for detail in place["interaction"].values():
-        assert detail["records"] == [] and detail["default"] is None
-        assert detail["declined"] is False
+        assert detail["candidates"] == [] and detail["selected"] is None
     media = {c["id"]: c["in_area"] for c in place["capabilities"]["media"]}
     # The Area's own speaker by default; the Den speaker only under Show all.
     assert media == {"media_player.attic_speaker": True, SPEAKER: False}
@@ -294,22 +296,18 @@ async def test_families_are_governed_and_roles_draw_from_them(
     assert set(scoped("media")) == {SPEAKER}
     assert place["capability_kinds"]["interface"] == "device"
     assert place["capability_kinds"]["voice_assistant"] == "entity"
-    # Each role names its family and fields; membership is not role eligibility.
+    # Each role names its family; membership is not role eligibility.
     sources = {fn: detail["source"] for fn, detail in place["interaction"].items()}
-    assert sources["voice_input"]["capability"] == "voice_assistant"
-    assert sources["spoken_response_output"]["capability"] == "media"
-    assert sources["interface"] == {
-        "capability": "interface",
-        "entity_field": None,
-        "device_field": "interface",
-        "domains": None,
+    assert sources == {
+        "voice_input": {"capability": "voice_assistant"},
+        "spoken_response_output": {"capability": "media"},
+        "interface": {"capability": "interface"},
+        "physical_remote": {"capability": "remote"},
     }
-    assert sources["physical_remote"]["domains"] == ["remote"]
-    # The stored speaker is the legacy single default; nothing guessed elsewhere.
+    # The stored speaker record is kept, but it is not commissioned, so it is not a
+    # candidate and nothing is selected (DL-171 C: no legacy display).
     spoken = place["interaction"]["spoken_response_output"]
-    assert spoken["default"] == {"reference_type": "entity_id", "reference_id": SPEAKER}
-    assert spoken["records"][0]["id"] == SPEAKER and spoken["records"][0]["is_default"] is False
-    assert place["interaction"]["voice_input"]["default"] is None
+    assert spoken == {"candidates": [], "selected": None, "source": {"capability": "media"}}
     assert place["current"]["spoken_response_output"] == [SPEAKER]
 
 
@@ -396,27 +394,22 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
     den = next(p for p in listed["places"] if p["area_id"] == den_area.id)
     assert den["floor_id"] == ground.floor_id
-    assert den["room"]["functions"]["spoken_response_output"] == {"count": 2, "missing": 0}
+    # No vocabulary yet: every role is derived as not configured, records or not.
+    assert den["room"]["functions"]["spoken_response_output"] == {
+        "count": 0,
+        "missing": 0,
+        "choose": False,
+    }
 
     place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
     assert place["current"]["voice_input"] == [SATELLITE]
     assert place["current"]["spoken_response_output"] == [SPEAKER, "media_player.hall_speaker"]
     assert place["current"]["interface"] == [tablet]
     assert place["current"]["physical_remote"] == ["remote.den_remote"]
-    interaction = place["interaction"]
-    # Every single assignment is that role's confirmed default, without re-enrollment;
-    # two unmarked spoken outputs need the household's choice (nothing is guessed).
-    assert interaction["voice_input"]["default"]["reference_id"] == SATELLITE
-    assert interaction["interface"]["default"] == {
-        "reference_type": "device_id",
-        "reference_id": tablet,
-    }
-    assert interaction["physical_remote"]["default"]["reference_id"] == "remote.den_remote"
-    assert interaction["spoken_response_output"]["default"] is None
-    assert [r["id"] for r in interaction["spoken_response_output"]["records"]] == [
-        SPEAKER,
-        "media_player.hall_speaker",
-    ]
+    # The stored records stay exactly as they are, but none is commissioned, so no role
+    # shows one (DL-171 C): nothing is backfilled or proposed.
+    for detail in place["interaction"].values():
+        assert detail["candidates"] == [] and detail["selected"] is None
     assert remote  # the remote's device exists; its entity is the stored record
 
     # Saving the form unchanged writes the same Room subentry with the same records.
@@ -431,8 +424,49 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     assert rooms[den_area.id].subentry_id == subentry_id
     assert dict(rooms[den_area.id].data) == before  # nothing lost, nothing recreated
 
-    # Saving confirms the legacy defaults and the household's spoken-output choice:
-    # marks only, on the same records, with no new record and no reassignment.
+    # A stored record no vocabulary commissions cannot be selected: refused, unchanged.
+    refused = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": den_area.id,
+            "selections": place["current"],
+            "defaults": {"voice_input": {"field": "voice_input", "id": SATELLITE}},
+        },
+    )
+    assert refused["error"]["code"] == "interaction_not_commissioned"
+    assert dict(_rooms(entry)[den_area.id].data) == before
+
+    # Commissioning through Devices & Capabilities is what configures a role: one
+    # assistant is used at once; two speakers need the household's choice.
+    commissioned = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": den_area.id,
+            "selections": place["current"],
+            "vocabulary": [
+                {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]},
+                {
+                    "name": "Speakers",
+                    "capability": "media",
+                    "entity_ids": [SPEAKER, "media_player.hall_speaker"],
+                },
+            ],
+        },
+    )
+    assert commissioned["success"], commissioned
+    await hass.async_block_till_done()
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
+    interaction = place["interaction"]
+    assert interaction["voice_input"]["selected"] == {"field": "voice_input", "id": SATELLITE}
+    spoken = interaction["spoken_response_output"]
+    assert [c["id"] for c in spoken["candidates"]] == [SPEAKER, "media_player.hall_speaker"]
+    assert spoken["selected"] is None  # two unmarked records: nothing is guessed
+    assert interaction["interface"]["selected"] is None  # stored, not commissioned
+    assert place["room"]["functions"]["spoken_response_output"]["choose"] is True
+
+    # The household's choice marks the existing record: no new record, no reassignment.
     confirmed = await _call(
         client,
         {
@@ -440,8 +474,6 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
             "area_id": den_area.id,
             "selections": place["current"],
             "defaults": {
-                "voice_input": {"field": "voice_input", "id": SATELLITE},
-                "interface": {"field": "interface", "id": tablet},
                 "spoken_response_output": {
                     "field": "spoken_response_output",
                     "id": "media_player.hall_speaker",
@@ -458,11 +490,12 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     for old, new in zip(before[CONF_ASSIGNMENTS], after, strict=True):
         assert {k: v for k, v in new.items() if k != "is_default"} == old
     marked = {a["reference_id"] for a in after if a.get("is_default")}
-    assert marked == {SATELLITE, tablet, "media_player.hall_speaker"}
+    assert marked == {"media_player.hall_speaker"}
     place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
-    spoken = place["interaction"]["spoken_response_output"]
-    assert spoken["default"]["reference_id"] == "media_player.hall_speaker"
-    assert spoken["marked"] is True
+    assert place["interaction"]["spoken_response_output"]["selected"] == {
+        "field": "spoken_response_output",
+        "id": "media_player.hall_speaker",
+    }
 
 
 # --- Room create and update ---------------------------------------------------------
@@ -639,7 +672,12 @@ async def test_non_admin_reads_minimized_places(
     listed = await _call(client, {"type": "htbw/places/list"})
     assert listed["success"]
     place = (await _call(client, {"type": "htbw/places/get", "area_id": den_area.id}))["result"]
-    assert place["room"]["functions"]["spoken_response_output"]["count"] == 1
+    # Derived and minimized: the stored speaker is not commissioned, so not configured.
+    assert place["room"]["functions"]["spoken_response_output"] == {
+        "count": 0,
+        "missing": 0,
+        "choose": False,
+    }
     assert "references" not in place["room"]
     assert "candidates" not in place
     assert SPEAKER not in str(place)

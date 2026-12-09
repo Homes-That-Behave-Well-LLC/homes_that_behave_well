@@ -1,21 +1,20 @@
-"""Room Interaction defaults derived from Devices & Capabilities (#226; DL-167, DL-168, DL-169).
+"""Room Interaction, derived from Devices & Capabilities (#226; DL-169, DL-171).
 
-Devices & Capabilities is the single resource-commissioning interface. Room Interaction
-never commissions a resource itself: a role's candidates are the Place's commissioned
-resources that are **eligible for that role**, plus the role's existing records, which
-were commissioned when the household saved them and are kept as they are.
+Devices & Capabilities is the sole commissioning authority (DL-171). Room Interaction
+never commissions a resource and never discovers one: a role's candidates are the
+Place's commissioned resources that are **eligible for that role**. A stored Room
+record that no group commissions is historical configuration and is never a candidate.
 
 Capability membership and role eligibility stay distinct. A resource is a candidate
 for a role only when it is a member of the role's source family in this Place **and**
 satisfies the role's own native rule (the field's domain, exactly as the Room form's
-selectors declare it). Membership alone never makes something a candidate for another
-role.
+selectors declare it).
 
-The confirmed default is the record marked ``is_default``; where no record is marked
-and the function has exactly one participating record, that record is the default
-(the legacy rule, which covers every Room saved before DL-169, including the Den).
-Several unmarked records are never resolved by guessing. Nothing here infers a binding:
-a default is written only when the household's save names it.
+Zero candidates: nothing in use. One: that one, with no confirmation and no record.
+Several: the household's selection, stored as the ``is_default`` marker on the existing
+atomic record (DL-169), when it is still a candidate; otherwise the household chooses.
+Nothing is guessed, and a marker on a reference that is no longer commissioned is
+cleared when the vocabulary is saved.
 """
 
 from __future__ import annotations
@@ -114,21 +113,6 @@ def resolve_default(
     return next(iter(distinct)) if len(distinct) == 1 else None
 
 
-def declined(
-    assignments: Iterable[RoomInteractionFunctionAssignment], function: InteractionFunction
-) -> bool:
-    """True when the household removed the function's default and chose no other.
-
-    A function with no participating record but a ``not_selected`` record was set
-    up and then explicitly cleared: it needs attention, never a new proposal.
-    """
-    items = list(assignments)
-    return not _participating(items, function) and any(
-        a.function is function and a.participation_state is ParticipationState.NOT_SELECTED
-        for a in items
-    )
-
-
 def role_eligible(hass: HomeAssistant, function: InteractionFunction, field: str, ref: str) -> bool:
     """The role's own native rule for one reference in one of its fields."""
     source = ROLE_SOURCES[function]
@@ -198,6 +182,7 @@ def validate_interaction(
         for field, pair in FIELD_REFERENCES.items()
         if pair == (a.function, a.reference_type)
     }
+    groups = list(groups)
     candidates = commissioned_candidates(hass, groups)
     for field, refs in selections.items():
         for ref in refs:
@@ -230,6 +215,11 @@ def validate_interaction(
         field_function, reference_type = FIELD_REFERENCES[name]
         if field_function is not function or chosen not in selections.get(name, []):
             raise InteractionError("invalid", f"{function.value}:{name}")
+        # A selection is made only among commissioned candidates (DL-171): a stored record
+        # no group commissions is never selected, so the save never claims a marker it
+        # would clear.
+        if (name, chosen) not in role_candidates(hass, function, groups):
+            raise InteractionError("not_commissioned", f"{function.value}:{chosen}")
         defaults[function] = (reference_type, chosen)
     return defaults
 
@@ -279,21 +269,74 @@ def apply_defaults(
     return result
 
 
-def interaction_detail(
+# A role's projection: its commissioned candidates, as (Room field, reference id).
+Candidate = tuple[str, str]
+
+
+def role_candidates(
+    hass: HomeAssistant, function: InteractionFunction, groups: Iterable[VocabularyGroup]
+) -> list[Candidate]:
+    """The role's candidates: commissioned, role-eligible members only (DL-171).
+
+    Devices & Capabilities is the sole commissioning authority. A stored Room record
+    that no group commissions is never a candidate, however it was saved.
+    """
+    source = ROLE_SOURCES[function]
+    found = commissioned_candidates(hass, groups)
+    return [
+        (field, ref)
+        for field in (source.entity_field, source.device_field)
+        if field is not None
+        for ref in found[field]
+    ]
+
+
+def project_role(
+    hass: HomeAssistant,
+    function: InteractionFunction,
+    groups: Iterable[VocabularyGroup],
     assignments: Iterable[RoomInteractionFunctionAssignment],
-) -> dict[str, dict[str, Any]]:
-    """Per function: the stored records' marks, resolved default, and declined state."""
-    items = list(assignments)
-    detail: dict[str, dict[str, Any]] = {}
-    for function in InteractionFunction:
-        default = resolve_default(items, function)
-        detail[function.value] = {
-            "default": (
-                {"reference_type": default[0].value, "reference_id": default[1]}
-                if default
-                else None
-            ),
-            "marked": any(a.is_default for a in _participating(items, function)),
-            "declined": declined(items, function),
-        }
-    return detail
+) -> tuple[list[Candidate], Candidate | None]:
+    """A role's candidates and the one in use (DL-171 zero / one / several).
+
+    None: nothing. One: that one, with no confirmation and no record needed. Several:
+    the household's explicit selection (the ``is_default`` marker) when it is still a
+    candidate; otherwise none, and the household chooses. An unmarked legacy record is
+    history, not a selection, so it never picks among candidates.
+    """
+    candidates = role_candidates(hass, function, groups)
+    if len(candidates) == 1:
+        return candidates, candidates[0]
+    marked = {
+        (_field_of(function, a.reference_type), a.reference_id)
+        for a in _participating(assignments, function)
+        if a.is_default
+    } & set(candidates)
+    if len(marked) == 1:
+        return candidates, next(iter(marked))
+    return candidates, None
+
+
+def clear_stale_defaults(
+    hass: HomeAssistant,
+    holders_assignments: list[list[RoomInteractionFunctionAssignment]],
+    groups: Iterable[VocabularyGroup],
+) -> list[list[RoomInteractionFunctionAssignment]]:
+    """Unmark every selection whose reference is no longer commissioned for its role.
+
+    Only the marker is cleared (DL-171 §12). The record itself, and its participation,
+    are historical Room configuration that other consumers may still read, so they
+    are kept exactly as stored.
+    """
+    groups = list(groups)
+    valid = {function: set(role_candidates(hass, function, groups)) for function in ROLE_SOURCES}
+    return [
+        [
+            replace(a, is_default=False)
+            if a.is_default
+            and (_field_of(a.function, a.reference_type), a.reference_id) not in valid[a.function]
+            else a
+            for a in records
+        ]
+        for records in holders_assignments
+    ]

@@ -2017,9 +2017,116 @@ purposes still does (§59, decision 1).
 
 ---
 
+## Part VII — Commissioning model simplification and vocabulary deletion (2026-12-09)
+
+After HA-DEV runtime testing in the Den and Tom's Office, the Owner directed a simplification and a
+deletion fix (Owner direction of 2026-12-09, *Slice 2 Commissioning Model Simplification and Vocabulary
+Deletion Remediation*, Issue #226). The Owner directed that decisions A – J be recorded; they are
+recorded as **DL-171**.
+
+Part VII records:
+
+- the verified deletion root cause;
+- the implementation;
+- the security declaration;
+- the one runtime-contract question this work could not decide;
+- the remaining limitations.
+
+**Automated verification is not Owner acceptance;** Slice 2 stays **REMEDIATION REQUIRED, OWNER
+ACCEPTANCE PENDING**.
+
+---
+
+## 68. Vocabulary deletion: verified root cause
+
+The direction's questions A – J, answered from the code at `c24937e`:
+
+| Question | Finding |
+|---|---|
+| A. Does Remove Vocabulary send a backend request? | **No.** `remove-group` only edited the local draft (`_editForm` with `removeGroup`). Nothing was written until *Save Vocabulary*. |
+| D. Does the frontend remove only local state? | **Yes, and the save could become unreachable.** The only *Save Vocabulary* button was inside each group's own fieldset. Removing the last group, or all of them, removed every Save button, so the deletion could not be sent. |
+| C. Does a dependency check reject deletion? | **Yes, where one applied.** DL-170 §9 refused a save that dropped a member a Room Interaction default or native Area source used (`vocabulary_in_use`). The card ran the same check first. In a Den or Office with adopted defaults, removing those groups was refused. |
+| E. Does a reload reconstruct the group? | Only because nothing was deleted. The card rebuilds its draft from the stored vocabulary, which was never changed, never from historical Room records. |
+| B, G. Backend rejection; false success? | Not the cause. With no request sent, there was no response. When a save was sent, its success came only after Home Assistant's subentry update. |
+| F, H. Stale response; wrong identifier? | Not found. The write names the Place's `area_id`, and the groups are replaced as a whole list. |
+| I, J. Reload and restart | An empty vocabulary list is written and persists; the backend's `holder_data` keeps the key. Now covered by tests (§72). |
+
+**Fix.** *Remove Vocabulary* on a saved group sends the write at once: the saved vocabulary without
+that group, through the same administrator-only `htbw/rooms/update` or `htbw/merged_places/update`
+command. Each draft group carries its saved identity (capability and stored name), so the right group
+is removed even after a rename. Unsaved edits elsewhere are not written. The group leaves the card only
+after the write succeeds; a refusal keeps it and shows why. The DL-170 refusal and the card's pre-check
+are removed (DL-171 §7).
+
+## 69. Derived projection and Operation Security Declaration
+
+| DL-171 | Implementation |
+|---|---|
+| §1 – §3 Sole authority, derived, no legacy display | `interaction.role_candidates` and `project_role`; `environment.commissioned_sources`. Candidates come only from saved group members that meet the role's or category's rule. Stored records and native settings add nothing. |
+| §4 No adoption | `completeness.py` is deleted, along with the `adoption`, `dependencies`, and `commissioned` payloads and every adoption control. |
+| §5 – §6 Zero / one / several | One candidate is `selected`, with no record written. Several: the role's `is_default` marker, if still a candidate. Temperature and Humidity: the native setting, if it is a candidate. Otherwise none, and the household chooses. A selection is refused (`interaction_not_commissioned`) unless the reference is a commissioned candidate. |
+| §7 Removal | `commissioning.plan_place_save` clears markers on references no longer commissioned (`clear_stale_defaults`). Records and participation are kept. |
+| §8 Native records | Native settings are read and reported (`native`) and never written by BehavesWell. A differing source carries a note. |
+| §9 Historical records | Stored records are kept and still returned by the Foundation seam. They are not counted: `commissioning_counts` counts saved groups and members only. |
+
+| Field | `htbw/rooms/update` and `htbw/merged_places/update` (vocabulary removal) |
+|---|---|
+| Operation | Remove a vocabulary group or member |
+| Required role | Administrator (unchanged; DL-167 §3) |
+| Native permission | `require_admin` |
+| Person/Place scope | The requested Place |
+| Operational Trust | Unchanged from §53. No refusal derived from a summary |
+| Backend enforcement | `websocket.py` (`require_admin`), `commissioning.save_place` |
+| Audit | Core's configuration subentry update. No Change Record: DL-104 is not implemented |
+| Authorization tests | `test_vocabulary_deletion_needs_an_administrator`, `test_non_admin_writes_are_rejected_and_change_nothing` |
+
+## 70. Runtime-contract question (Owner): the Foundation retrieval seam
+
+`foundation.get_room_interaction_assignments` is the specification's §4 retrieval seam for a future
+Concierge consumer. It returns a Room's participating stored records. No code in this repository or in
+Concierge calls it today: the only Concierge match is a provenance string. It is unchanged, so after
+DL-171 the seam and the Room Interaction card can differ:
+
+- A resource commissioned in Devices & Capabilities, with one candidate, is shown by the card. The
+  seam does not return it, because no record is written.
+- A historical record no group commissions is returned by the seam. The card does not show it.
+
+**Proposed amendment (not implemented; needs Owner approval).** Amend the roles specification §4 and
+the contract so that the seam answers from the DL-171 projection: the role's commissioned candidates
+and its selection. Historical records would become recovery evidence only. That changes a runtime
+contract, so this work stopped at reporting it.
+
+## 71. Remaining limitations
+
+1. **The seam divergence in §70** persists until the Owner decides.
+2. **No selection record for other categories or a Merged Place.** With several sources, they show
+   the list and choose none (review §59).
+3. **Room Interaction "removal" write.** `defaults: {fn: null}` (DL-169) remains in the backend for
+   compatibility. The card no longer sends it.
+4. **Function names.** Household function names stay stored but are no longer counted or edited in
+   Room Setup (§59, decision 4).
+5. **The DL-169 legacy rule** still lives in `resolve_default`, used by the DL-169 removal write. It
+   selects nothing in Room Setup.
+
+## 72. Part VII validation record
+
+- DL-171 is recorded with an annotation and five Part 3 supersession rows (DL-169 §3 – §5, DL-170 §8 –
+  §9). The contract's *Commissioning completeness (DL-170)* is replaced by *Derived projection
+  (DL-171)*, with a provenance line, and the DL-169 table row is annotated. The model, the roles
+  specification, Operational Trust, and the UI patterns gain dated notes. The register records them.
+- Tests cover the Owner's acceptance sequence A – J (`test_recommissioning_acceptance_sequence`) and
+  the clean-slate Den. Deletion is covered through navigation, Integration reload, and the stored
+  `core.config_entries` a restart reads (`test_removed_vocabulary_stays_removed_across_navigation_reload_and_restart`).
+  The panel's Remove Vocabulary is covered on success, refusal, the last group, and a draft group
+  (`room-setup-panel.test.mjs`).
+- The Capability Projection contract and model are Historical; no change.
+- Automated gates are recorded in the #226 progress checkpoint, never as Owner acceptance.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

@@ -1,8 +1,9 @@
-"""Room Interaction defaults from commissioned resources (#226, Slice 2; DL-169).
+"""Room Interaction derived from commissioned resources (#226, Slice 2; DL-169, DL-171).
 
-Devices & Capabilities is the single commissioning interface. Room Interaction never
-commissions a resource itself, keeps every existing assignment, and records a default
-only when the household confirms or chooses one. Synthetic Areas, entities and users.
+Devices & Capabilities is the sole commissioning authority. Room Interaction never
+commissions or discovers a resource: zero commissioned candidates is not configured,
+one is used, several need the household's choice. Stored Room records are kept as
+they are and never add a candidate. Synthetic Areas, entities and users.
 """
 
 from __future__ import annotations
@@ -108,46 +109,36 @@ async def test_uncommissioned_references_are_refused_and_change_nothing(
     assert dict(_room(entry, area.id).data) == before
 
 
-async def test_a_single_candidate_becomes_the_saved_default_and_persists(
+async def test_one_commissioned_candidate_is_used_with_no_confirmation_or_record(
     hass: HomeAssistant, den: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
     entry, area = den["entry"], den["area"]
     client = await hass_ws_client(hass)
+    before = list(_room(entry, area.id).data[CONF_ASSIGNMENTS])
     assistant = {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]}
     response = await _call(
         client,
-        _update(
-            area.id,
-            selections={"spoken_response_output": [SPEAKER], "voice_input": [SATELLITE]},
-            vocabulary=[SPEAKERS, assistant],
-            defaults={"voice_input": {"field": "voice_input", "id": SATELLITE}},
-        ),
+        _update(area.id, selections={"spoken_response_output": [SPEAKER]}, vocabulary=[assistant]),
     )
     assert response["success"], response
     await hass.async_block_till_done()
-    records = _room(entry, area.id).data[CONF_ASSIGNMENTS]
-    satellite = next(r for r in records if r["reference_id"] == SATELLITE)
-    assert satellite["is_default"] is True
-    speaker = next(r for r in records if r["reference_id"] == SPEAKER)
-    assert "is_default" not in speaker  # untouched: still the legacy single default
-    # Persistence across a reload (as after a restart).
+    # Commissioning alone configures the role: no default and no new record is written.
+    assert _room(entry, area.id).data[CONF_ASSIGNMENTS] == before
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert _room(entry, area.id).data[CONF_ASSIGNMENTS] == records
     place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
     voice = place["interaction"]["voice_input"]
-    assert voice["default"]["reference_id"] == SATELLITE and voice["marked"] is True
-    assert voice["records"] == [
-        {
-            "field": "voice_input",
-            "id": SATELLITE,
-            "label": "den satellite",
-            "exists": True,
-            "is_default": True,
-            # Commissioned under Devices & Capabilities, so no adoption is pending.
-            "commissioned": True,
-        }
-    ]
+    assert voice == {
+        "candidates": [
+            {"field": "voice_input", "id": SATELLITE, "label": "den satellite", "exists": True}
+        ],
+        "selected": {"field": "voice_input", "id": SATELLITE},
+        "source": {"capability": "voice_assistant"},
+    }
+    assert place["room"]["functions"]["voice_input"] == {"count": 1, "missing": 0, "choose": False}
+    # The stored speaker record is not commissioned: not configured, and still stored.
+    assert place["interaction"]["spoken_response_output"]["selected"] is None
+    assert place["current"]["spoken_response_output"] == [SPEAKER]
 
 
 async def test_several_candidates_need_a_choice_and_a_new_one_never_replaces_it(
@@ -169,7 +160,7 @@ async def test_several_candidates_need_a_choice_and_a_new_one_never_replaces_it(
     assert response["success"], response
     await hass.async_block_till_done()
     place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
-    assert place["interaction"]["spoken_response_output"]["default"]["reference_id"] == SPEAKER
+    assert place["interaction"]["spoken_response_output"]["selected"]["id"] == SPEAKER
     # Without a mark, two assignments would need a choice; with one, saving again
     # (no defaults sent) leaves the confirmed default exactly as it was.
     response = await _call(
@@ -206,12 +197,62 @@ async def test_several_candidates_need_a_choice_and_a_new_one_never_replaces_it(
     }
 
 
-async def test_removing_a_default_keeps_the_record_and_needs_a_replacement(
+async def test_removing_a_commissioned_candidate_recalculates_the_role(
     hass: HomeAssistant, den: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
+    """DL-171 §11 – §12: zero / one / several after removal; no stale selection."""
     entry, area = den["entry"], den["area"]
     client = await hass_ws_client(hass)
-    # Removing a default the function does not have, or dropping its record, is refused.
+    both = {"name": "Speakers", "capability": "media", "entity_ids": [SPEAKER, SECOND_SPEAKER]}
+    selections = {"spoken_response_output": [SPEAKER, SECOND_SPEAKER]}
+
+    async def role() -> dict[str, Any]:
+        place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
+        return place["interaction"]["spoken_response_output"]
+
+    response = await _call(
+        client,
+        _update(
+            area.id,
+            selections=selections,
+            vocabulary=[both],
+            defaults={"spoken_response_output": _spoken(SECOND_SPEAKER)},
+        ),
+    )
+    assert response["success"], response
+    await hass.async_block_till_done()
+    assert (await role())["selected"]["id"] == SECOND_SPEAKER
+    # Removing the selected speaker from the vocabulary: the other is used at once, and
+    # the stale marker is cleared. Both records are kept as stored history.
+    response = await _call(client, _update(area.id, selections=selections, vocabulary=[SPEAKERS]))
+    assert response["success"], response
+    await hass.async_block_till_done()
+    assert (await role())["selected"] == {"field": "spoken_response_output", "id": SPEAKER}
+    records = _room(entry, area.id).data[CONF_ASSIGNMENTS]
+    assert {r["reference_id"]: r.get("is_default", False) for r in records} == {
+        SPEAKER: False,
+        SECOND_SPEAKER: False,
+    }
+    assert {r["participation_state"] for r in records} == {"participating"}
+    # Removing the group: not configured; nothing is recreated from the stored records.
+    response = await _call(client, _update(area.id, selections=selections, vocabulary=[]))
+    assert response["success"], response
+    await hass.async_block_till_done()
+    assert await role() == {"candidates": [], "selected": None, "source": {"capability": "media"}}
+    assert len(_room(entry, area.id).data[CONF_ASSIGNMENTS]) == 2
+    # Recommissioning shows it again immediately.
+    response = await _call(client, _update(area.id, selections=selections, vocabulary=[SPEAKERS]))
+    assert response["success"], response
+    await hass.async_block_till_done()
+    assert (await role())["selected"]["id"] == SPEAKER
+
+
+async def test_explicit_default_removal_keeps_the_record(
+    hass: HomeAssistant, den: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """The DL-169 removal write still keeps its record as not_selected, never deleted."""
+    entry, area = den["entry"], den["area"]
+    client = await hass_ws_client(hass)
     for message, code in (
         (_update(area.id, selections={}, defaults={"voice_input": None}), "interaction_no_default"),
         (
@@ -225,6 +266,15 @@ async def test_removing_a_default_keeps_the_record_and_needs_a_replacement(
                 defaults={"spoken_response_output": _spoken(SECOND_SPEAKER)},
             ),
             "interaction_invalid",
+        ),
+        # A stored record no vocabulary commissions is never selected (DL-171).
+        (
+            _update(
+                area.id,
+                selections={"spoken_response_output": [SPEAKER]},
+                defaults={"spoken_response_output": _spoken(SPEAKER)},
+            ),
+            "interaction_not_commissioned",
         ),
     ):
         response = await _call(client, message)
@@ -243,17 +293,7 @@ async def test_removing_a_default_keeps_the_record_and_needs_a_replacement(
     assert record["reference_id"] == SPEAKER
     assert record["participation_state"] == "not_selected"  # kept, never deleted
     assert record["assigned_at"] == "2026-01-01T00:00:00+00:00"
-    place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
-    spoken = place["interaction"]["spoken_response_output"]
-    assert spoken["default"] is None and spoken["declined"] is True
-    assert spoken["records"] == []
-    # A later save keeps it declined; nothing is re-proposed or re-created.
-    response = await _call(client, _update(area.id, selections=place["current"]))
-    assert response["success"], response
-    await hass.async_block_till_done()
-    (record,) = _room(entry, area.id).data[CONF_ASSIGNMENTS]
-    assert record["participation_state"] == "not_selected"
-    # Choosing it again restores the same record, now marked: no duplicate.
+    # Commissioning and choosing it restores the same record, marked: no duplicate.
     response = await _call(
         client,
         _update(
@@ -270,20 +310,26 @@ async def test_removing_a_default_keeps_the_record_and_needs_a_replacement(
     assert record["is_default"] is True
 
 
-async def test_an_unavailable_default_stays_the_default_and_is_reported(
+async def test_an_unavailable_commissioned_resource_stays_in_use_and_is_reported(
     hass: HomeAssistant, den: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
     entry, area = den["entry"], den["area"]
+    client = await hass_ws_client(hass)
+    response = await _call(
+        client,
+        _update(area.id, selections={"spoken_response_output": [SPEAKER]}, vocabulary=[SPEAKERS]),
+    )
+    assert response["success"], response
+    await hass.async_block_till_done()
     before = dict(_room(entry, area.id).data)
     er.async_get(hass).async_remove(SPEAKER)
     hass.states.async_remove(SPEAKER)
     await hass.async_block_till_done()
-    client = await hass_ws_client(hass)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
     spoken = place["interaction"]["spoken_response_output"]
-    assert spoken["default"]["reference_id"] == SPEAKER
-    assert spoken["records"][0]["exists"] is False
-    # Nothing is cleaned up: saving unchanged keeps the missing default.
+    assert spoken["selected"]["id"] == SPEAKER and spoken["candidates"][0]["exists"] is False
+    assert place["room"]["functions"]["spoken_response_output"]["missing"] == 1
+    # Nothing is cleaned up: saving unchanged keeps it.
     response = await _call(client, _update(area.id, selections=place["current"]))
     assert response["success"], response
     await hass.async_block_till_done()
@@ -303,7 +349,12 @@ async def test_household_users_read_without_detail_and_cannot_set_defaults(
     for key in ("interaction", "capabilities", "capability_kinds", "current"):
         assert key not in place
     assert SPEAKER not in str(place)
-    assert place["room"]["functions"]["spoken_response_output"] == {"count": 1, "missing": 0}
+    # Derived and minimized: the stored record is not commissioned, so not configured.
+    assert place["room"]["functions"]["spoken_response_output"] == {
+        "count": 0,
+        "missing": 0,
+        "choose": False,
+    }
     for message in (
         _update(
             area.id,
@@ -359,5 +410,5 @@ async def test_device_members_count_as_commissioned_resources(
     place = (await _call(client, {"type": "htbw/places/get", "area_id": area.id}))["result"]
     (target,) = place["vocabulary"][0]["targets"]
     assert target["id"] == ipad.id and target["kind"] == "device" and target["eligible"]
-    # One vocabulary group; the speaker and the iPad are the distinct resources.
-    assert place["commissioning"] == {"vocabulary": 1, "resources": 2, "missing": 0}
+    # One vocabulary group holding the iPad; the stored speaker record is not counted.
+    assert place["commissioning"] == {"vocabulary": 1, "resources": 1, "missing": 0}

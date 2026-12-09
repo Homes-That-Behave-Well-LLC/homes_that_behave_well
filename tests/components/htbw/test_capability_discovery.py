@@ -1,8 +1,8 @@
-"""Configured-integration discovery, adoption and removal safety (#226; DL-170).
+"""Configured-integration discovery, derived summaries and vocabulary deletion (#226).
 
-A synthetic home modelled on the representative integrations: air-Q, OpenAI, Shopping
-List, Asset Intelligence, Sonos and Home Assistant Voice. Everything is synthetic;
-nothing is read from a real instance.
+DL-170 discovery and DL-171 commissioning, against a synthetic home modelled on the
+representative integrations: air-Q, OpenAI, Shopping List, Asset Intelligence, Sonos
+and Home Assistant Voice. Everything is synthetic; nothing is read from a real instance.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry, flush_store
 from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.htbw.const import CONF_ASSIGNMENTS, SUBENTRY_TYPE_ROOM
@@ -37,6 +37,7 @@ SATELLITE = "assist_satellite.voice_den"
 VOICE_BUTTON = "event.voice_den_button_press"
 VOICE_SWITCH = "switch.voice_den_mute"
 SONOS = "media_player.office_sonos"
+VOICE_SPEAKER = "media_player.voice_den_speaker"
 SONOS_LOUDNESS = "switch.office_sonos_loudness"
 CONVERSATION = "conversation.openai_conversation"
 AI_TASK = "ai_task.openai_ai_task"
@@ -146,6 +147,7 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     esphome = h.integration("esphome", "Home Assistant Voice")
     voice = h.device(esphome, "Voice Assistant - DEV", den.id)
     h.entity(esphome, SATELLITE, device_id=voice, state="idle")
+    h.entity(esphome, VOICE_SPEAKER, device_id=voice, device_class="speaker", state="idle")
     h.entity(esphome, VOICE_BUTTON, device_id=voice, device_class="button")
     h.entity(esphome, VOICE_SWITCH, device_id=voice, category=EntityCategory.CONFIG)
 
@@ -167,7 +169,7 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     h.entity(assets, AI_DIAGNOSTIC, category=EntityCategory.DIAGNOSTIC)
 
     # The household's Den predates Devices & Capabilities: two role records, and a native
-    # Area temperature source, with no vocabulary.
+    # Area temperature source, with no vocabulary (DL-171: history, not commissioning).
     h.areas.async_update(den.id, temperature_entity_id=AIRQ_T)
     entry = household_entry(
         rooms=[
@@ -218,6 +220,7 @@ async def test_inventory_covers_every_configured_integration(
     # Home Assistant Voice and Sonos.
     assert state(SATELLITE) == ("commissionable", ["voice_assistant"], None)
     assert state(SONOS) == ("commissionable", ["media"], None)
+    assert state(VOICE_SPEAKER) == ("commissionable", ["media"], None)
     assert state(VOICE_SWITCH) == ("excluded_category", [], "config")
     assert state(SONOS_LOUDNESS) == ("excluded_category", [], "config")
     assert state(VOICE_BUTTON)[0] == "unclassified"  # a button event is not a remote
@@ -276,93 +279,213 @@ async def test_capabilities_are_global_and_resources_place_first(
     assert AIRQ_DEW not in {o["id"] for o in den["capabilities"]["temperature"]}
 
 
-async def test_legacy_den_is_proposed_for_adoption_without_change(
+ASSISTANT = {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]}
+SPEAKERS = {"name": "Speakers", "capability": "media", "entity_ids": [SONOS]}
+DEN_TEMPERATURE = {"name": "Den temperature", "capability": "temperature", "entity_ids": [AIRQ_T]}
+DEN_HUMIDITY = {"name": "Den humidity", "capability": "humidity", "entity_ids": [AIRQ_RH]}
+KITCHEN_AIR = {"name": "Kitchen air", "capability": "carbon_dioxide", "entity_ids": [KITCHEN_CO2]}
+
+
+async def _get(client: Any, area_id: str) -> dict[str, Any]:
+    return (await _call(client, {"type": "htbw/places/get", "area_id": area_id}))["result"]
+
+
+async def _save(client: Any, area_id: str, vocabulary: list[dict[str, Any]]) -> dict[str, Any]:
+    place = await _get(client, area_id)
+    return await _call(
+        client,
+        {
+            "type": "htbw/rooms/update" if place["room"] else "htbw/rooms/create",
+            "area_id": area_id,
+            "selections": place["current"],
+            "vocabulary": vocabulary,
+        },
+    )
+
+
+def _summary(place: dict[str, Any]) -> dict[str, Any]:
+    """What the two summary cards show: each role's and purpose's resource, or None."""
+    roles = {fn: d["selected"] and d["selected"]["id"] for fn, d in place["interaction"].items()}
+    purposes = {
+        p: d["selected"] and d["selected"]["id"]
+        for p, d in place["environment"]["purposes"].items()
+    }
+    return {**roles, **purposes}
+
+
+NOTHING = {
+    "voice_input": None,
+    "spoken_response_output": None,
+    "interface": None,
+    "physical_remote": None,
+    "temperature": None,
+    "humidity": None,
+}
+
+
+async def test_legacy_den_shows_nothing_until_commissioned_and_keeps_its_records(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
+    """DL-171 C, D, I: no legacy display, no adoption, and history kept as stored."""
     entry, den = home["entry"], home["den"]
     stored = _room(entry, den.id)
     client = await hass_ws_client(hass)
-    place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
-    proposals = {(p["kind"], p["key"]): p for p in place["adoption"]}
-    assert set(proposals) == {
-        ("interaction", "voice_input"),
-        ("interaction", "spoken_response_output"),
-        ("environment", "temperature"),
-    }
-    assert proposals[("interaction", "voice_input")]["capability"] == "voice_assistant"
-    assert proposals[("environment", "temperature")]["id"] == AIRQ_T
-    assert all(p["eligible"] and p["groups"] == [] for p in proposals.values())
-    assert place["interaction"]["voice_input"]["records"][0]["commissioned"] is False
-    assert place["environment"]["purposes"]["temperature"]["authority"]["commissioned"] is False
-    # Reading proposes; it never writes, names, or copies anything.
+    place = await _get(client, den.id)
+    # Stored role records and the native Area temperature populate nothing by themselves.
+    assert _summary(place) == NOTHING
+    assert "adoption" not in place and "dependencies" not in place
+    assert all(not d["candidates"] for d in place["interaction"].values())
+    assert place["environment"]["purposes"]["temperature"]["native"]["id"] == AIRQ_T
+    assert place["commissioning"] == {"vocabulary": 0, "resources": 0, "missing": 0}
+    # Reading writes nothing, names nothing, and copies nothing.
     assert _room(entry, den.id) == stored
     assert "vocabulary" not in stored
 
-    # The household names the satellite: it is adopted, and the binding is untouched.
-    saved = await _call(
-        client,
-        {
-            "type": "htbw/rooms/update",
-            "area_id": den.id,
-            "selections": {"voice_input": [SATELLITE], "spoken_response_output": [SONOS]},
-            "vocabulary": [
-                {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]}
-            ],
-        },
-    )
-    assert saved["success"], saved
-    await hass.async_block_till_done()
-    place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
-    assert {(p["kind"], p["key"]) for p in place["adoption"]} == {
-        ("interaction", "spoken_response_output"),
-        ("environment", "temperature"),
-    }
-    assert place["interaction"]["voice_input"]["records"][0]["commissioned"] is True
-    assert place["interaction"]["voice_input"]["default"]["reference_id"] == SATELLITE
-    records = _room(entry, den.id)[CONF_ASSIGNMENTS]
-    assert sorted(r["reference_id"] for r in records) == [SATELLITE, SONOS]  # no duplicates
-    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AIRQ_T
 
-
-async def test_a_member_an_established_relationship_needs_is_never_removed_silently(
+async def test_recommissioning_acceptance_sequence(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
+    """The Owner's tests A – J (DL-171 §15), from a Place with no vocabulary."""
     entry, den = home["entry"], home["den"]
     client = await hass_ws_client(hass)
-    selections = {"voice_input": [SATELLITE], "spoken_response_output": [SONOS]}
-    commissioned = [
-        {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]},
-        {"name": "Den temperature", "capability": "temperature", "entity_ids": [AIRQ_T]},
+    records = _room(entry, den.id)[CONF_ASSIGNMENTS]
+
+    async def summary() -> dict[str, Any]:
+        return _summary(await _get(client, den.id))
+
+    # A – D: each commissioned resource appears with no confirmation.
+    groups = [ASSISTANT, SPEAKERS, DEN_TEMPERATURE, DEN_HUMIDITY]
+    assert (await _save(client, den.id, groups))["success"]
+    await hass.async_block_till_done()
+    assert await summary() == {
+        **NOTHING,
+        "voice_input": SATELLITE,
+        "spoken_response_output": SONOS,
+        "temperature": AIRQ_T,
+        "humidity": AIRQ_RH,
+    }
+    # E – G: removing a vocabulary removes its contribution, and is never blocked by it.
+    for removed, key in ((ASSISTANT, "voice_input"), (SPEAKERS, "spoken_response_output")):
+        groups = [g for g in groups if g is not removed]
+        response = await _save(client, den.id, groups)
+        assert response["success"], response
+        await hass.async_block_till_done()
+        assert (await summary())[key] is None
+    groups = [DEN_HUMIDITY]
+    assert (await _save(client, den.id, groups))["success"]
+    await hass.async_block_till_done()
+    assert await summary() == {**NOTHING, "humidity": AIRQ_RH}
+    # The native Area setting and the stored role records are never changed.
+    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AIRQ_T
+    assert _room(entry, den.id)[CONF_ASSIGNMENTS] == records
+    # H: recommissioning shows it again immediately.
+    assert (await _save(client, den.id, [ASSISTANT, DEN_HUMIDITY]))["success"]
+    await hass.async_block_till_done()
+    assert (await summary())["voice_input"] == SATELLITE
+    # I: two eligible speakers need the household's choice.
+    two = {**SPEAKERS, "entity_ids": [SONOS, VOICE_SPEAKER]}
+    assert (await _save(client, den.id, [ASSISTANT, two]))["success"]
+    await hass.async_block_till_done()
+    place = await _get(client, den.id)
+    spoken = place["interaction"]["spoken_response_output"]
+    assert len(spoken["candidates"]) == 2 and spoken["selected"] is None
+    assert place["room"]["functions"]["spoken_response_output"]["choose"] is True
+    # J: removing one leaves the other in use, with no confirmation.
+    assert (await _save(client, den.id, [ASSISTANT, {**SPEAKERS, "entity_ids": [VOICE_SPEAKER]}]))[
+        "success"
     ]
-    first = await _call(
-        client,
-        {
-            "type": "htbw/rooms/update",
-            "area_id": den.id,
-            "selections": selections,
-            "vocabulary": commissioned,
-        },
+    await hass.async_block_till_done()
+    assert (await summary())["spoken_response_output"] == VOICE_SPEAKER
+
+
+async def test_removed_vocabulary_stays_removed_across_navigation_reload_and_restart(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_storage: dict[str, Any],
+) -> None:
+    """DL-171 §9 – §10: the deletion is persisted, not only removed from the card."""
+    entry, den, kitchen = home["entry"], home["den"], home["kitchen"]
+    client = await hass_ws_client(hass)
+    assert (await _save(client, den.id, [ASSISTANT, SPEAKERS, DEN_TEMPERATURE]))["success"]
+    kitchen_group = KITCHEN_AIR
+    assert (await _save(client, kitchen.id, [kitchen_group]))["success"]
+    await hass.async_block_till_done()
+    records = _room(entry, den.id)[CONF_ASSIGNMENTS]
+    # Remove Vocabulary for every Den group (the clean-slate baseline the Owner sets up).
+    response = await _save(client, den.id, [])
+    assert response["success"], response
+    await hass.async_block_till_done()
+
+    def den_vocabulary() -> list[Any]:
+        return _room(entry, den.id).get("vocabulary", [])
+
+    # Navigation: a fresh read.
+    place = await _get(client, den.id)
+    assert place["vocabulary"] == [] and _summary(place) == NOTHING
+    assert place["commissioning"] == {"vocabulary": 0, "resources": 0, "missing": 0}
+    assert den_vocabulary() == []
+    # Integration reload.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert den_vocabulary() == []
+    assert (await _get(client, den.id))["vocabulary"] == []
+    # Restart: what Home Assistant writes to core.config_entries, which a restart reads.
+    await flush_store(hass.config_entries._store)
+    stored = next(
+        e
+        for e in hass_storage["core.config_entries"]["data"]["entries"]
+        if e["entry_id"] == entry.entry_id
     )
-    assert first["success"], first
+    den_saved = next(s for s in stored["subentries"] if s["unique_id"] == den.id)
+    assert den_saved["data"].get("vocabulary", []) == []
+    assert den_saved["data"][CONF_ASSIGNMENTS] == records  # historical records kept
+    # The other Place's vocabulary, native settings and devices are unchanged.
+    kitchen_saved = next(s for s in stored["subentries"] if s["unique_id"] == kitchen.id)
+    assert kitchen_saved["data"]["vocabulary"] == [kitchen_group]
+    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AIRQ_T
+    assert er.async_get(hass).async_get(SATELLITE) is not None
+
+
+async def test_removing_one_group_keeps_the_others_and_targets_the_right_place(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    entry, den, kitchen = home["entry"], home["den"], home["kitchen"]
+    client = await hass_ws_client(hass)
+    assert (await _save(client, den.id, [ASSISTANT, SPEAKERS]))["success"]
+    kitchen_group = KITCHEN_AIR
+    assert (await _save(client, kitchen.id, [kitchen_group]))["success"]
+    await hass.async_block_till_done()
+    response = await _save(client, den.id, [SPEAKERS])
+    assert response["success"], response
+    await hass.async_block_till_done()
+    assert _room(entry, den.id)["vocabulary"] == [SPEAKERS]
+    assert _room(entry, kitchen.id)["vocabulary"] == [kitchen_group]
+    assert (await _get(client, den.id))["commissioning"]["vocabulary"] == 1
+
+
+async def test_vocabulary_deletion_needs_an_administrator(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_read_only_access_token: str,
+) -> None:
+    entry, den = home["entry"], home["den"]
+    admin = await hass_ws_client(hass)
+    assert (await _save(admin, den.id, [ASSISTANT]))["success"]
     await hass.async_block_till_done()
     before = _room(entry, den.id)
-    for remaining, dependent in (
-        ([commissioned[1]], "interaction:voice_input"),
-        ([commissioned[0]], "environment:temperature"),
-    ):
-        refused = await _call(
-            client,
-            {
-                "type": "htbw/rooms/update",
-                "area_id": den.id,
-                "selections": selections,
-                "vocabulary": remaining,
-            },
-        )
-        assert refused["error"]["code"] == "vocabulary_in_use"
-        assert dependent in refused["error"]["message"]
-        assert _room(entry, den.id) == before
-    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AIRQ_T
+    user = await hass_ws_client(hass, hass_read_only_access_token)
+    refused = await _call(
+        user,
+        {"type": "htbw/rooms/update", "area_id": den.id, "selections": {}, "vocabulary": []},
+    )
+    assert refused["error"]["code"] == "unauthorized"
+    assert _room(entry, den.id) == before
+    # A household user still reads the derived, minimized summary.
+    place = await _get(user, den.id)
+    assert place["room"]["functions"]["voice_input"] == {"count": 1, "missing": 0, "choose": False}
+    assert SATELLITE not in str(place)
 
 
 def _room(entry: MockConfigEntry, area_id: str) -> dict[str, Any]:

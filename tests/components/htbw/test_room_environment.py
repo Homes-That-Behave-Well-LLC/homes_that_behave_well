@@ -1,8 +1,9 @@
-"""Room Environment in Room Setup (#226 Slice 2 remediation; DL-62, DL-157).
+"""Room Environment in Room Setup (#226 Slice 2; DL-62, DL-157, DL-171).
 
-Temperature and Humidity of a Physical Place are the native Area settings: BehavesWell
-reads them and offers commissioned candidates, never stores a copy and never writes the
-setting itself. A Merged Place chooses no constituent's sensor. Synthetic data only.
+Room Environment is derived from commissioned Devices & Capabilities sources only: zero
+is not configured, one is used, several need the household's choice. A native Area
+setting never fills a row by itself; BehavesWell never stores a copy and never writes
+it. A Merged Place chooses none among several. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -96,34 +97,87 @@ def _room_data(entry: MockConfigEntry, area_id: str) -> dict[str, Any]:
     )
 
 
-async def test_native_authority_and_commissioned_candidates(
+async def _set_vocabulary(client: Any, area_id: str, entity_ids: list[str]) -> None:
+    response = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": area_id,
+            "selections": {},
+            "vocabulary": (
+                [{"name": "Den sensors", "capability": "temperature", "entity_ids": entity_ids}]
+                if entity_ids
+                else []
+            ),
+        },
+    )
+    assert response["success"], response
+
+
+async def test_environment_derives_only_from_commissioned_sources(
     hass: HomeAssistant,
     household: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
     den: ar.AreaEntry,
 ) -> None:
     client = await hass_ws_client(hass)
-    await _commission_temperature(client, den.id)
-    await hass.async_block_till_done()
-    place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
-    env = place["environment"]
-    assert env["mode"] == "native" and env["can_change"] is True
-    temperature = env["purposes"]["temperature"]
-    assert temperature["authority"] == {
+
+    async def temperature() -> dict[str, Any]:
+        place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
+        return place["environment"]["purposes"]["temperature"]
+
+    native = {
         "id": AUTHORITY,
         "label": "den_air_temperature",
         "exists": True,
         "available": True,
         "value": "21.5",
         "unit": "°C",
-        # A native authority outside Devices & Capabilities needs commissioning (DL-170 J).
-        "commissioned": False,
     }
-    # Commissioned and available only: the offline sensor is never offered as a new choice,
-    # and the native authority is not duplicated as a candidate it never was.
-    assert [c["id"] for c in temperature["candidates"]] == [PRESENCE_T]
-    # Humidity: nothing configured natively and nothing commissioned. Not configured.
-    assert env["purposes"]["humidity"] == {"authority": None, "candidates": []}
+    # Nothing commissioned: not configured, although the native Area names a source. The
+    # native setting is reported to administrators, never used to fill the row.
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
+    env = place["environment"]
+    assert env["mode"] == "native" and env["can_change"] is True
+    assert env["purposes"]["temperature"] == {
+        "selected": None,
+        "count": 0,
+        "candidates": [],
+        "native": native,
+    }
+    assert env["purposes"]["humidity"] == {
+        "selected": None,
+        "count": 0,
+        "candidates": [],
+        "native": None,
+    }
+    assert env["others"] == {}
+    # One commissioned source: used at once, with no confirmation. It differs from the
+    # native setting, which is reported and not changed.
+    await _set_vocabulary(client, den.id, [PRESENCE_T])
+    await hass.async_block_till_done()
+    detail = await temperature()
+    assert detail["selected"]["id"] == PRESENCE_T and detail["count"] == 1
+    assert detail["native"]["id"] == AUTHORITY
+    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AUTHORITY
+    # Several: none is chosen unless the native setting is one of them; nothing averaged.
+    await _set_vocabulary(client, den.id, [PRESENCE_T, OFFLINE_T])
+    await hass.async_block_till_done()
+    detail = await temperature()
+    assert detail["selected"] is None and detail["count"] == 2
+    assert {c["id"]: c["settable"] for c in detail["candidates"]} == {
+        PRESENCE_T: True,
+        OFFLINE_T: False,  # unavailable: never offered as a new choice
+    }
+    await _set_vocabulary(client, den.id, [PRESENCE_T, AUTHORITY])
+    await hass.async_block_till_done()
+    assert (await temperature())["selected"]["id"] == AUTHORITY
+    # Removing the vocabulary: not configured again; the native setting is untouched.
+    await _set_vocabulary(client, den.id, [])
+    await hass.async_block_till_done()
+    detail = await temperature()
+    assert detail["selected"] is None and detail["count"] == 0
+    assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AUTHORITY
 
 
 async def test_adding_a_sensor_never_replaces_the_native_authority(
@@ -140,7 +194,7 @@ async def test_adding_a_sensor_never_replaces_the_native_authority(
     assert AUTHORITY not in str(_room_data(household, den.id))
 
 
-async def test_non_admin_reads_the_authority_only(
+async def test_non_admin_reads_the_source_in_use_only(
     hass: HomeAssistant,
     household: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
@@ -149,10 +203,18 @@ async def test_non_admin_reads_the_authority_only(
 ) -> None:
     client = await hass_ws_client(hass, hass_read_only_access_token)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
+    temperature = place["environment"]["purposes"]["temperature"]
+    # Not commissioned: not configured, and the native setting is not exposed here.
+    assert temperature == {"selected": None, "count": 0}
+    admin = await hass_ws_client(hass)
+    await _set_vocabulary(admin, den.id, [AUTHORITY])
+    await hass.async_block_till_done()
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": den.id}))["result"]
     env = place["environment"]
     assert env["can_change"] is False
-    assert env["purposes"]["temperature"]["authority"]["id"] == AUTHORITY
+    assert env["purposes"]["temperature"]["selected"]["id"] == AUTHORITY
     assert "candidates" not in env["purposes"]["temperature"]
+    assert "native" not in env["purposes"]["temperature"]
     assert PRESENCE_T not in str(place)
 
 
@@ -180,8 +242,11 @@ async def test_native_change_needs_an_administrator_through_home_assistant(
     )
     assert accepted["success"]
     place = (await _call(admin, {"type": "htbw/places/get", "area_id": den.id}))["result"]
-    assert place["environment"]["purposes"]["humidity"]["authority"]["id"] == HUMIDITY
-    assert place["environment"]["purposes"]["temperature"]["authority"]["id"] == AUTHORITY
+    humidity = place["environment"]["purposes"]["humidity"]
+    assert humidity["native"]["id"] == HUMIDITY
+    # A native setting alone never configures the BehavesWell row (DL-171 §7).
+    assert humidity["selected"] is None
+    assert place["environment"]["purposes"]["temperature"]["native"]["id"] == AUTHORITY
     # Core refuses a source of the wrong kind; nothing changes.
     wrong = await _call(
         admin,
@@ -217,14 +282,27 @@ async def test_merged_place_shows_each_area_and_chooses_none(
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     env = place["environment"]
     assert env["mode"] == "merged" and env["can_change"] is False
-    constituents = env["purposes"]["temperature"]["constituents"]
-    assert {(c["name"], c["authority"]["id"]) for c in constituents} == {
-        ("Kitchen", "sensor.kitchen_temperature"),
-        ("Dining", "sensor.dining_temperature"),
-    }
-    # No Merged Place authority is picked from a constituent, and nothing is averaged.
-    assert "authority" not in env["purposes"]["temperature"]
-    assert "candidates" not in env["purposes"]["temperature"]
+    # The constituents' native settings never fill the Merged Place's rows.
+    assert env["purposes"]["temperature"] == {"selected": None, "count": 0, "candidates": []}
+    temperatures = ["sensor.kitchen_temperature", "sensor.dining_temperature"]
+    saved = await _call(
+        client,
+        {
+            "type": "htbw/merged_places/update",
+            "merged_id": merged_id,
+            "selections": {},
+            "vocabulary": [
+                {"name": "Temperatures", "capability": "temperature", "entity_ids": temperatures}
+            ],
+        },
+    )
+    assert saved["success"], saved
+    await hass.async_block_till_done()
+    place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
+    temperature = place["environment"]["purposes"]["temperature"]
+    # Several: listed, none picked on the Merged Place's behalf, nothing averaged.
+    assert temperature["selected"] is None and temperature["count"] == 2
+    assert {c["id"] for c in temperature["candidates"]} == set(temperatures)
 
 
 def test_backend_never_writes_the_native_setting() -> None:
