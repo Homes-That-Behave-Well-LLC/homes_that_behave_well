@@ -16,6 +16,9 @@ export function describeError(error) {
   if (code === CONNECTION_LOST || code === "connection_lost") {
     return Object.freeze({ kind: "connection" });
   }
+  if (code === "not_found") {
+    return Object.freeze({ kind: "not_found" });
+  }
   return Object.freeze({ kind: "unknown" });
 }
 
@@ -23,10 +26,15 @@ export const APP_INFO = Object.freeze({ type: "htbw/app/info" });
 
 // Loads the panel's application information through Home Assistant's authenticated
 // websocket connection, dispatching load, then loaded or failed. Never throws.
-export async function loadAppInfo(hass, dispatch) {
+export function loadAppInfo(hass, dispatch) {
+  return loadWith(() => hass.callWS({ ...APP_INFO }), dispatch);
+}
+
+// Runs one request, dispatching load, then loaded or failed. Never throws.
+export async function loadWith(request, dispatch) {
   dispatch({ type: "load" });
   try {
-    dispatch({ type: "loaded", data: await hass.callWS({ ...APP_INFO }) });
+    dispatch({ type: "loaded", data: await request() });
   } catch (error) {
     dispatch({ type: "failed", error });
   }

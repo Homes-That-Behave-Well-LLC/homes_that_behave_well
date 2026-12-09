@@ -157,7 +157,8 @@ test("Home rows keep their existing canon icons", () => {
 });
 
 test("unbuilt destinations say so rather than presenting future functionality", () => {
-  for (const path of ["/people", "/places", "/assets", "/readiness", "/settings", "/help"]) {
+  // Places is built in Slice 2 (places.test.mjs); the rest are not yet.
+  for (const path of ["/people", "/assets", "/readiness", "/settings", "/help"]) {
     assert.match(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
 });

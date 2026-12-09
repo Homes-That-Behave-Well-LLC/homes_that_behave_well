@@ -24,7 +24,7 @@ from __future__ import annotations
 import logging
 
 from homeassistant.config_entries import ConfigSubentry
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -264,7 +264,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await async_register_panel(hass, await async_integration_version(hass))
-    entry.async_on_unload(lambda: async_remove_panel(hass))
+
+    @callback
+    def _async_remove_panel_if_disabled() -> None:
+        # A reload (every Room change reloads the entry) keeps the panel registered, so
+        # an open panel is never withdrawn mid-save; disabling or deleting removes it.
+        if entry.disabled_by is not None:
+            async_remove_panel(hass)
+
+    entry.async_on_unload(_async_remove_panel_if_disabled)
 
     return True
 
@@ -299,6 +307,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> boo
     entry.async_on_unload, so there is nothing further to tear down here.
     """
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Remove the application panel when the household entry is deleted."""
+    if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
+        async_remove_panel(hass)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

@@ -1,6 +1,7 @@
 // Views of the BehavesWell Core panel (Issue #226). Pure functions from state to
 // escaped markup, so they are testable without a browser.
 
+import { icon, subjectIcon } from "./glyphs.js";
 import { html, raw } from "./html.js";
 import { ICONS } from "./icons.js";
 import {
@@ -11,27 +12,12 @@ import {
   perspectivesFor,
   stackOrder,
 } from "./navigation.js";
+import { placeName, renderPlaceFoundation, renderPlacesList } from "./places.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
 import { STRINGS } from "./strings.js";
+import { INITIAL } from "./view-state.js";
 
-// A canon icon. Decorative beside a visible label unless a label is given.
-export function icon(name, size, label = null) {
-  const entry = ICONS[name];
-  if (!entry) {
-    throw new Error(`Unknown icon: ${name}`);
-  }
-  const accessibility = label
-    ? html`role="img" aria-label="${label}"`
-    : html`aria-hidden="true" focusable="false"`;
-  return html`<svg class="icon" viewBox="${entry.viewBox}" width="${size}" height="${size}" ${accessibility}>${raw(entry.body)}</svg>`;
-}
-
-// Subject icon at a given size: Places switches to its small optical size at 20 px and
-// below (visual identity specification §15.7).
-export function subjectIcon(destination, size) {
-  const name = destination === "places" ? (size <= 20 ? "places-small" : "places") : destination;
-  return icon(name, size);
-}
+export { icon, subjectIcon };
 
 function wordmark() {
   const entry = ICONS["wordmark-core"];
@@ -131,7 +117,7 @@ export function renderPerspectives(route) {
 }
 
 // A selected subject. The subject stays fixed above the perspective tabs.
-export function renderSubject(route, { subjectName = null } = {}) {
+export function renderSubject(route, { subjectName = null, content = null } = {}) {
   const current = currentPerspective(route);
   const name = subjectName ?? STRINGS.selectedSubject[route.destination];
   const crumbs = breadcrumbs(route, {
@@ -142,7 +128,7 @@ export function renderSubject(route, { subjectName = null } = {}) {
   return html`${renderBreadcrumbs(crumbs)}
 <div class="title-row subject">${subjectIcon(route.destination, 32)}${heading(name)}</div>
 ${renderPerspectives(route)}
-<p class="notice">${STRINGS.subjectNotAvailable}</p>`;
+${content ?? html`<p class="notice">${STRINGS.subjectNotAvailable}</p>`}`;
 }
 
 export function renderNotFound() {
@@ -158,7 +144,7 @@ export function renderError(appState) {
 <p><button type="button" class="retry" data-action="retry">${STRINGS.retry}</button></p>`;
 }
 
-export function renderMain(route, appState) {
+export function renderMain(route, appState, context = {}) {
   if (appState.status === "error") {
     return renderError(appState);
   }
@@ -177,12 +163,33 @@ export function renderMain(route, appState) {
   if (route.destination === "home") {
     return renderHome(appState);
   }
+  if (route.destination === "places") {
+    return renderPlaces(route, appState, context);
+  }
   if (route.subjectId !== null) {
     return renderSubject(route);
   }
   return renderDestination(route);
 }
 
-export function renderShell(route, appState, { narrow }) {
-  return html`<div class="shell">${renderHeader(route, { narrow })}<main>${renderMain(route, appState)}</main></div>`;
+const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
+
+function renderPlaces(route, appState, context) {
+  const data = context.data ?? INITIAL;
+  const isAdmin = Boolean(appState.data && appState.data.is_admin);
+  if (route.subjectId === null) {
+    return renderPlacesList(data, { isAdmin, addPlace: context.addPlace ?? NO_ADD_PLACE });
+  }
+  return renderSubject(route, {
+    subjectName: placeName(data),
+    content: renderPlaceFoundation(data, {
+      isAdmin,
+      form: context.form ?? null,
+      notice: context.notice ?? null,
+    }),
+  });
+}
+
+export function renderShell(route, appState, { narrow, context = {} }) {
+  return html`<div class="shell">${renderHeader(route, { narrow })}<main>${renderMain(route, appState, context)}</main></div>`;
 }

@@ -1251,6 +1251,13 @@ host) in "Local integration development", and its `.github/` row names the new C
 checked by manual banner and register review; there is no automated documentation check. No new
 document, no classification or count change, and no ADR or decision change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 2, Places; Owner authorization)**:
+`../user-guide/htbw-in-home-assistant.md` (Operational) gains the subsection *Places in the
+BehavesWell Core app* under Rooms: discovery of every Area, Room setup and editing from Places, native
+Area creation, the non-admin view, and Rooms whose Area was removed. Documentation was checked by manual
+banner and register review. No new document, no classification or count change, and no ADR or decision
+change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

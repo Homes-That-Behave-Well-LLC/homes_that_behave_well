@@ -70,12 +70,14 @@ async def test_reload_reregisters_the_panel_without_duplication(
     assert len(panels) == 1
 
 
-async def test_unload_removes_the_panel(
+async def test_unload_for_a_reload_keeps_the_panel(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
+    # Every Room change reloads the entry; an open panel is never withdrawn mid-save.
+    # Disabling or deleting the entry removes it (test_places.py).
     assert await hass.config_entries.async_unload(setup_integration.entry_id)
     await hass.async_block_till_done()
-    assert not frontend.async_panel_exists(hass, PANEL_URL_PATH)
+    assert frontend.async_panel_exists(hass, PANEL_URL_PATH)
 
 
 async def test_panel_module_is_served(

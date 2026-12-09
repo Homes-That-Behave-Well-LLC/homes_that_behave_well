@@ -253,6 +253,27 @@ To change a Room, select **Reconfigure** on it. The form has four sections — *
 **Devices** selectors. Multiple selections are independent assignments, never a priority or fallback
 order. Clearing a field removes those assignments.
 
+#### Places in the BehavesWell Core app
+
+You can also manage Rooms from **BehavesWell Core** in the Home Assistant sidebar. Open **Places**.
+
+- **Places** lists every Home Assistant Area, whether or not it is an HTBW Room. A Place *is* the
+  Area; HTBW keeps no list of Areas of its own.
+- **Select a Place** to see its Room's interaction functions under **Foundation**. An existing Room,
+  such as one added with **Add Room**, appears as it is, with nothing to migrate.
+- **Administrators** can select **Set up Room** for an Area that is not a Room yet, or **Edit** for one
+  that is. The form lists the Area's own entities and devices plus every current assignment. To assign
+  something from another Area, use **Reconfigure** on the integration page.
+- **Add Place** (administrators) creates a new Home Assistant Area by Home Assistant's own Area
+  creation, then continues straight into Room setup. A duplicate name is refused by Home Assistant,
+  and nothing is created.
+- **Other household members** can view each Place and how many assignments each function has, but not
+  the entities and devices themselves, and they cannot make changes.
+
+**Add Room** and **Reconfigure** on the integration page change the same Room data, so you can use
+either. HTBW never deletes an Area or a Room. If an Area is deleted in Home Assistant, its Room is
+kept, and Places lists it under **Rooms whose Area was removed**.
+
 ## What HTBW provides
 
 - **Room interaction configuration**: the four interaction functions per Room, stored as native Home

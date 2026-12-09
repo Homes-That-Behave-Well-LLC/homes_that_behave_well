@@ -7,10 +7,12 @@
 // 2026-12-08). Logic lives in the plain modules it imports, which are tested with
 // Node's built-in test runner (tests/frontend/).
 
+import { createArea, getPlace, listPlaces, saveRoom } from "./api.js";
+import { describeWriteError, placePath, selectionsFrom } from "./places.js";
 import { parseRoute } from "./routes.js";
-import { INITIAL, loadAppInfo, transition } from "./view-state.js";
-import { renderShell } from "./views.js";
 import { STRINGS } from "./strings.js";
+import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
+import { renderShell } from "./views.js";
 
 const STYLE = `
 :host {
@@ -99,11 +101,70 @@ nav.perspectives { margin: 8px 0 16px; border-bottom: 1px solid var(--divider-co
 .stack .layer-question { margin-top: 2px; font-weight: 500; line-height: 1.35; }
 .stack .layer-purpose { margin-top: 4px; color: var(--secondary-text-color); line-height: 1.45; }
 .notice, .version { color: var(--secondary-text-color); }
-.retry {
-  font: inherit; padding: 8px 16px; border-radius: 4px; cursor: pointer;
+.retry, .action, .secondary {
+  font: inherit; font-weight: 500; padding: 8px 16px; border-radius: 4px; cursor: pointer;
+  min-height: 40px;
+}
+.retry, .action {
   color: var(--text-primary-color, #fff); background: var(--primary-color); border: none;
 }
+.secondary {
+  color: var(--primary-color); background: none; border: 1px solid var(--divider-color);
+}
+button:disabled, input:disabled { opacity: 0.6; cursor: default; }
+.subject-list { list-style: none; margin: 16px 0; padding: 0; max-width: 640px; }
+.subject-list li { border: 1px solid var(--divider-color); border-top: none; }
+.subject-list li:first-child { border-top: 1px solid var(--divider-color); border-radius: 8px 8px 0 0; }
+.subject-list li:last-child { border-radius: 0 0 8px 8px; }
+.subject-list li:only-child { border-radius: 8px; }
+.subject-list a {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px;
+  color: inherit; text-decoration: none;
+}
+.subject-list a:hover { background: var(--secondary-background-color); }
+.subject-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: break-word; }
+.subject-name { font-size: 16px; font-weight: 500; line-height: 24px; }
+.subject-meta, .status { color: var(--secondary-text-color); font-size: 14px; }
+.warning { color: var(--warning-color, var(--primary-text-color)); font-weight: 500; }
+.warning-box {
+  padding: 8px 12px; border-left: 4px solid var(--warning-color, var(--divider-color));
+  background: var(--secondary-background-color);
+}
+.success { color: var(--success-color, var(--primary-text-color)); font-weight: 500; }
+.inline-form, .room-form { max-width: 640px; }
+.inline-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 16px; }
+.inline-form input {
+  font: inherit; padding: 8px; border-radius: 4px; max-width: 360px;
+  color: var(--primary-text-color); background: var(--card-background-color, transparent);
+  border: 1px solid var(--divider-color);
+}
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.form-error { color: var(--error-color, var(--primary-text-color)); font-weight: 500; }
+.room-form fieldset {
+  margin: 0 0 12px; padding: 8px 12px 4px; border: 1px solid var(--divider-color); border-radius: 8px;
+}
+.room-form legend { font-weight: 500; padding: 0 4px; }
+.field-kind { margin: 4px 0; color: var(--secondary-text-color); font-size: 14px; }
+.choices { list-style: none; margin: 0 0 8px; padding: 0; }
+.choices label { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; cursor: pointer; }
+.choices input { flex: none; margin: 3px 0 0; }
+.choice-text { min-width: 0; overflow-wrap: anywhere; }
+dl.functions { max-width: 640px; margin: 8px 0; }
+dl.functions > div { padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
+dl.functions dt { font-weight: 500; }
+dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.references { margin: 0; padding-left: 18px; }
 `;
+
+const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
+
+// Which data the current route needs: the Places list, one Place, or nothing.
+function dataKeyFor(route) {
+  if (!route.valid || route.destination !== "places") {
+    return null;
+  }
+  return route.subjectId === null ? "places" : `place:${route.subjectId}`;
+}
 
 // mdiMenu, used only when Home Assistant's own ha-menu-button is not available.
 const MENU_PATH = "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
@@ -124,8 +185,14 @@ class HtbwPanel extends HTMLElement {
     this._routeKey = null;
     this._state = INITIAL;
     this._rendered = false;
+    // Data for the current view, and the forms on it. Nothing is kept between views.
+    this._data = { key: null, state: INITIAL };
+    this._form = null;
+    this._addPlace = NO_ADD_PLACE;
+    this._notice = null;
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
+    this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
   }
 
   set hass(hass) {
@@ -134,6 +201,7 @@ class HtbwPanel extends HTMLElement {
     this._syncMenuButton();
     if (first) {
       this._load();
+      this._syncData();
     }
   }
 
@@ -159,6 +227,7 @@ class HtbwPanel extends HTMLElement {
     if (key !== this._routeKey) {
       const changed = this._routeKey !== null;
       this._routeKey = key;
+      this._syncData({ render: false });
       this._render({ focusMain: changed });
     }
   }
@@ -188,13 +257,135 @@ class HtbwPanel extends HTMLElement {
     this._render();
   }
 
+  _currentRoute() {
+    return parseRoute(this._route ? this._route.path : "");
+  }
+
+  // Starts loading when the route needs data it does not have. A different view
+  // discards the previous view's data and forms, never the stored records.
+  _syncData({ render = true } = {}) {
+    const key = dataKeyFor(this._currentRoute());
+    if (key !== this._data.key) {
+      const keepForm = this._form && key === `place:${this._form.areaId}`;
+      this._data = { key, state: INITIAL };
+      this._form = keepForm ? this._form : null;
+      this._addPlace = NO_ADD_PLACE;
+      this._notice = null;
+    } else if (this._data.state.status !== "idle") {
+      return; // Already loading or loaded for this view.
+    }
+    // The route can arrive before hass: load as soon as both are present.
+    if (key !== null && this._hass) {
+      this._loadData();
+    } else if (render) {
+      this._render();
+    }
+  }
+
+  _loadData() {
+    const key = this._data.key;
+    if (key === null || !this._hass) {
+      return Promise.resolve();
+    }
+    const request =
+      key === "places"
+        ? () => listPlaces(this._hass)
+        : () => getPlace(this._hass, key.slice("place:".length));
+    return loadWith(request, (event) => {
+      if (this._data.key !== key) {
+        return; // The user has moved on; this result belongs to another view.
+      }
+      this._data = { key, state: transition(this._data.state, event) };
+      this._render();
+    });
+  }
+
+  async _submitAddPlace(form) {
+    const name = form.elements.name.value.trim();
+    if (!name) {
+      this._addPlace = { open: true, pending: false, error: "empty", name };
+      this._render();
+      return;
+    }
+    const key = this._data.key;
+    this._addPlace = { open: true, pending: true, error: null, name };
+    this._render();
+    try {
+      const area = await createArea(this._hass, name);
+      if (this._data.key !== key) {
+        return; // Created; the user has moved on, so do not move them again.
+      }
+      this._addPlace = NO_ADD_PLACE;
+      // Continue straight into Room setup for the new Area (DL-149 Tier 1 continuation).
+      this._form = { areaId: area.area_id, pending: false, error: null, draft: null };
+      navigate(placePath(area.area_id, "foundation"));
+    } catch (error) {
+      if (this._data.key === key) {
+        this._addPlace = { open: true, pending: false, error: describeWriteError(error), name };
+        this._render();
+      }
+    }
+  }
+
+  async _submitRoom(form) {
+    const key = this._data.key;
+    const place = this._data.state.data;
+    if (!this._form || !place) {
+      return;
+    }
+    const draft = [...form.querySelectorAll("input[data-field]:checked")].map((input) => [
+      input.dataset.field,
+      input.value,
+    ]);
+    this._form = { ...this._form, pending: true, error: null, draft };
+    this._render();
+    try {
+      await saveRoom(this._hass, {
+        exists: Boolean(place.room),
+        areaId: place.area_id,
+        selections: selectionsFrom(draft),
+      });
+      if (this._data.key !== key) {
+        return; // Saved; the user has moved on.
+      }
+      this._form = null;
+      this._notice = "saved";
+      await this._loadData();
+    } catch (error) {
+      if (this._data.key === key && this._form) {
+        this._form = { ...this._form, pending: false, error: describeWriteError(error) };
+        this._render();
+      }
+    }
+  }
+
+  _onSubmit(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) {
+      return;
+    }
+    event.preventDefault();
+    if (form.dataset.form === "add-place") {
+      this._submitAddPlace(form);
+    } else if (form.dataset.form === "room") {
+      this._submitRoom(form);
+    }
+  }
+
   _render({ focusMain = false } = {}) {
     if (!this.isConnected) {
       return;
     }
-    const route = parseRoute(this._route ? this._route.path : "");
+    const route = this._currentRoute();
+    const context = {
+      data: this._data.state,
+      form: this._form,
+      addPlace: this._addPlace,
+      notice: this._notice,
+    };
     this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style>` + renderShell(route, this._state, { narrow: this._narrow }).value;
+      `<style>${STYLE}</style>` +
+      renderShell(route, this._state, { narrow: this._narrow, context }).value;
     this._rendered = true;
     this._syncMenuButton();
     if (focusMain) {
@@ -261,6 +452,23 @@ class HtbwPanel extends HTMLElement {
         this._setMenuOpen(action.getAttribute("aria-expanded") !== "true");
       } else if (action.dataset.action === "retry") {
         this._load();
+      } else if (action.dataset.action === "reload-data") {
+        this._loadData();
+      } else if (action.dataset.action === "open-add-place") {
+        this._addPlace = { ...NO_ADD_PLACE, open: true };
+        this._render();
+        this.shadowRoot.getElementById("place-name")?.focus();
+      } else if (action.dataset.action === "cancel-add-place") {
+        this._addPlace = NO_ADD_PLACE;
+        this._render();
+      } else if (action.dataset.action === "open-room-form") {
+        const place = this._data.state.data;
+        this._notice = null;
+        this._form = { areaId: place.area_id, pending: false, error: null, draft: null };
+        this._render();
+      } else if (action.dataset.action === "cancel-room-form") {
+        this._form = null;
+        this._render();
       }
       return;
     }

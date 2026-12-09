@@ -10,7 +10,6 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigSubentry
 
 from custom_components.htbw.config_flow import (
-    _assignments_from_user_input,
     _build_initial_schema,
     _build_options_schema,
 )
@@ -24,6 +23,9 @@ from custom_components.htbw.const import (
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
 from custom_components.htbw.foundation import get_room_interaction_assignments
 from custom_components.htbw.models import HTBWRuntimeData, RoomInteractionFunctionAssignment
+from custom_components.htbw.room_config import (
+    assignments_from_selections as _assignments_from_user_input,
+)
 
 
 def _record(reference: str, state: ParticipationState) -> RoomInteractionFunctionAssignment:

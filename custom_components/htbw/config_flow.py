@@ -21,9 +21,7 @@ consistent with "do not make optional functions block initial setup."
 
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import replace
 from typing import Any
 
 import probatio
@@ -60,8 +58,6 @@ from .const import (
     VOICE_IDENTITY_CAPABILITY_ID,
     ExternalStorageOutcome,
     InteractionFunction,
-    ParticipationState,
-    ReferenceType,
 )
 from .external_storage import (
     CapabilityNotEmptyError,
@@ -69,47 +65,29 @@ from .external_storage import (
     discover_share_candidates_sync,
     is_media_path_sync,
 )
-from .models import RoomInteractionFunctionAssignment
 from .repairs_support import async_project_voice_identity_disable_issue
+from .room_config import (
+    CONF_SPOKEN_RESPONSE_OUTPUT,
+    CONF_VOICE_INPUT,
+    FIELD_REFERENCES,
+    assignments_from_selections,
+    current_by_field,
+    field_selector,
+    unsupported_assignments,
+)
 from .storage import load_assignments, room_subentries, room_subentry_data
 from .voice_evidence import voice_identity_enabled
 
 CONF_CONFIRM = "confirm"
-
-CONF_VOICE_INPUT = InteractionFunction.VOICE_INPUT.value
-CONF_SPOKEN_RESPONSE_OUTPUT = InteractionFunction.SPOKEN_RESPONSE_OUTPUT.value
-CONF_INTERFACE = InteractionFunction.INTERFACE.value
-CONF_PHYSICAL_REMOTE = InteractionFunction.PHYSICAL_REMOTE.value
-CONF_VOICE_INPUT_DEVICES = "voice_input_devices"
-CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES = "spoken_response_output_devices"
-CONF_PHYSICAL_REMOTE_DEVICES = "physical_remote_devices"
-
-_FIELD_REFERENCES = {
-    CONF_VOICE_INPUT: (InteractionFunction.VOICE_INPUT, ReferenceType.ENTITY_ID),
-    CONF_SPOKEN_RESPONSE_OUTPUT: (
-        InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
-        ReferenceType.ENTITY_ID,
-    ),
-    CONF_INTERFACE: (InteractionFunction.INTERFACE, ReferenceType.DEVICE_ID),
-    CONF_PHYSICAL_REMOTE: (InteractionFunction.PHYSICAL_REMOTE, ReferenceType.ENTITY_ID),
-    CONF_VOICE_INPUT_DEVICES: (InteractionFunction.VOICE_INPUT, ReferenceType.DEVICE_ID),
-    CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES: (
-        InteractionFunction.SPOKEN_RESPONSE_OUTPUT,
-        ReferenceType.DEVICE_ID,
-    ),
-    CONF_PHYSICAL_REMOTE_DEVICES: (InteractionFunction.PHYSICAL_REMOTE, ReferenceType.DEVICE_ID),
-}
 
 
 def _build_initial_schema() -> probatio.Schema:
     return probatio.Schema(
         {
             probatio.Required("area_id"): selector.AreaSelector(selector.AreaSelectorConfig()),
-            probatio.Optional(CONF_VOICE_INPUT): selector.EntitySelector(
-                selector.EntitySelectorConfig(multiple=True)
-            ),
-            probatio.Optional(CONF_SPOKEN_RESPONSE_OUTPUT): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="media_player", multiple=True)
+            probatio.Optional(CONF_VOICE_INPUT): field_selector(CONF_VOICE_INPUT),
+            probatio.Optional(CONF_SPOKEN_RESPONSE_OUTPUT): field_selector(
+                CONF_SPOKEN_RESPONSE_OUTPUT
             ),
         }
     )
@@ -119,35 +97,9 @@ def _build_options_schema(current: dict[str, list[str]]) -> probatio.Schema:
     fields = probatio.Schema(
         {
             probatio.Optional(
-                CONF_VOICE_INPUT,
-                description={"suggested_value": current.get(CONF_VOICE_INPUT)},
-            ): selector.EntitySelector(selector.EntitySelectorConfig(multiple=True)),
-            probatio.Optional(
-                CONF_SPOKEN_RESPONSE_OUTPUT,
-                description={"suggested_value": current.get(CONF_SPOKEN_RESPONSE_OUTPUT)},
-            ): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="media_player", multiple=True)
-            ),
-            probatio.Optional(
-                CONF_INTERFACE,
-                description={"suggested_value": current.get(CONF_INTERFACE)},
-            ): selector.DeviceSelector(selector.DeviceSelectorConfig(multiple=True)),
-            probatio.Optional(
-                CONF_PHYSICAL_REMOTE,
-                description={"suggested_value": current.get(CONF_PHYSICAL_REMOTE)},
-            ): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain=["remote", "event", "button"], multiple=True)
-            ),
-            **{
-                probatio.Optional(
-                    key, description={"suggested_value": current.get(key)}
-                ): selector.DeviceSelector(selector.DeviceSelectorConfig(multiple=True))
-                for key in (
-                    CONF_VOICE_INPUT_DEVICES,
-                    CONF_SPOKEN_RESPONSE_OUTPUT_DEVICES,
-                    CONF_PHYSICAL_REMOTE_DEVICES,
-                )
-            },
+                field, description={"suggested_value": current.get(field)}
+            ): field_selector(field)
+            for field in FIELD_REFERENCES
         }
     )
     return probatio.Schema(
@@ -157,7 +109,7 @@ def _build_options_schema(current: dict[str, list[str]]) -> probatio.Schema:
                     {
                         key: value
                         for key, value in fields.schema.items()
-                        if _FIELD_REFERENCES[key.schema][0] is function
+                        if FIELD_REFERENCES[key.schema][0] is function
                     }
                 ),
                 {"collapsed": False},
@@ -165,55 +117,6 @@ def _build_options_schema(current: dict[str, list[str]]) -> probatio.Schema:
             for function in InteractionFunction
         }
     )
-
-
-def _assignments_from_user_input(
-    room_id: str,
-    user_input: dict[str, Any],
-    current: list[RoomInteractionFunctionAssignment] | None = None,
-) -> list[RoomInteractionFunctionAssignment]:
-    """Build assignment records from selector output.
-
-    Only functions the resident actually selected a reference for become
-    records -- an omitted/cleared function is simply absent, never a
-    silently-inferred assignment (spec SS5 "no silent assignment"; SS6).
-    """
-    previous: dict[
-        tuple[InteractionFunction, ReferenceType, str], list[RoomInteractionFunctionAssignment]
-    ] = defaultdict(list)
-    for assignment in current or []:
-        previous[(assignment.function, assignment.reference_type, assignment.reference_id)].append(
-            assignment
-        )
-    assignments: list[RoomInteractionFunctionAssignment] = []
-    selected: set[tuple[InteractionFunction, ReferenceType, str]] = set()
-    for field, (function, reference_type) in _FIELD_REFERENCES.items():
-        for reference_id in dict.fromkeys(user_input.get(field, [])):
-            key = (function, reference_type, reference_id)
-            selected.add(key)
-            old_records = previous.get(key, [])
-            assignment = RoomInteractionFunctionAssignment(
-                room_id=room_id,
-                function=function,
-                reference_type=reference_type,
-                reference_id=reference_id,
-            )
-            if old_records:
-                assignments.extend(
-                    old
-                    if old.participation_state is ParticipationState.PARTICIPATING
-                    else replace(assignment, assigned_at=old.assigned_at)
-                    for old in old_records
-                )
-            else:
-                assignments.append(assignment)
-    assignments.extend(
-        a
-        for a in current or []
-        if a.participation_state is not ParticipationState.PARTICIPATING
-        and (a.function, a.reference_type, a.reference_id) not in selected
-    )
-    return assignments
 
 
 def _retention_schema(default: str | None = None) -> probatio.Schema:
@@ -306,21 +209,6 @@ def _discovery_connection(discovery_info: HassioServiceInfo) -> dict[str, Any] |
         CONF_PORT: port_number,
         CONF_API_SECRET: secret,
         CONF_APP_SLUG: discovery_info.slug,
-    }
-
-
-def _current_by_field(
-    assignments: list[RoomInteractionFunctionAssignment],
-) -> dict[str, list[str]]:
-    return {
-        field: [
-            a.reference_id
-            for a in assignments
-            if a.function is function
-            and a.reference_type is reference_type
-            and a.participation_state is ParticipationState.PARTICIPATING
-        ]
-        for field, (function, reference_type) in _FIELD_REFERENCES.items()
     }
 
 
@@ -566,7 +454,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             if area_entry is None:
                 errors["area_id"] = "area_not_found"
             else:
-                assignments = _assignments_from_user_input(area_id, user_input)
+                assignments = assignments_from_selections(area_id, user_input)
                 return self.async_create_entry(
                     title=area_entry.name,
                     data=room_subentry_data(area_id, assignments),
@@ -586,25 +474,22 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         room_id = subentry.data[CONF_ROOM_ID]
         current_assignments = load_assignments(subentry)
         errors: dict[str, str] = {}
-        for assignment in current_assignments:
-            if assignment.participation_state is not ParticipationState.PARTICIPATING:
-                continue
-            if (assignment.function, assignment.reference_type) not in _FIELD_REFERENCES.values():
-                errors["base"] = "unsupported_reference_type"
+        if unsupported_assignments(current_assignments):
+            errors["base"] = "unsupported_reference_type"
 
         if user_input is not None and not errors:
             # Sections change only the form payload, not the persisted assignment shape.
             selections = {
                 field: user_input.get(function.value, {}).get(field, [])
-                for field, (function, _) in _FIELD_REFERENCES.items()
+                for field, (function, _) in FIELD_REFERENCES.items()
             }
-            assignments = _assignments_from_user_input(room_id, selections, current_assignments)
+            assignments = assignments_from_selections(room_id, selections, current_assignments)
             return self.async_update_and_abort(
                 entry, subentry, data=room_subentry_data(room_id, assignments)
             )
 
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=_build_options_schema(_current_by_field(current_assignments)),
+            data_schema=_build_options_schema(current_by_field(current_assignments)),
             errors=errors,
         )

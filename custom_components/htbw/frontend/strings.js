@@ -82,8 +82,82 @@ export const STRINGS = Object.freeze({
   errors: Object.freeze({
     unauthorized: "Your Home Assistant account cannot use BehavesWell Core.",
     connection: "The connection to Home Assistant was lost. Check the connection, then try again.",
+    not_found: "This page's subject no longer exists in Home Assistant.",
     unknown:
       "Something went wrong. Try again; if it keeps happening, check the Home Assistant log.",
   }),
   versionLabel: "Version",
+  places: Object.freeze({
+    intro:
+      "Places are your Home Assistant Areas. Choose one to see how it takes part in " +
+      "BehavesWell Core.",
+    empty: "There are no Areas in Home Assistant yet.",
+    emptyAdmin: "Add a Place to create your first Area.",
+    roomConfigured: "BehavesWell Room",
+    noRoom: "No BehavesWell Room yet",
+    references: (count) => (count === 1 ? "1 assignment" : `${count} assignments`),
+    missing: (count) => `${count} missing`,
+    unreadable: "Room configuration cannot be read",
+    staleTitle: "Rooms whose Area was removed",
+    staleIntro:
+      "These Rooms' configuration is kept. Restore the Area in Home Assistant, or remove " +
+      "the Room from the BehavesWell Core integration page.",
+    addPlace: "Add Place",
+    addPlaceName: "Name of the new Area",
+    create: "Create",
+    creating: "Creating…",
+    cancel: "Cancel",
+    nameRequired: "Enter a name for the Area.",
+    openExisting: (name) => `Open ${name}`,
+    roomTitle: "Room interaction functions",
+    roomIntro:
+      "The Home Assistant entities and devices assigned to each interaction function in " +
+      "this Place. Multiple selections are independent assignments, not a priority or " +
+      "fallback order.",
+    notRoom: "This Place is not set up as a BehavesWell Room yet.",
+    notRoomUser: "An administrator can set it up.",
+    setUpRoom: "Set up Room",
+    editRoom: "Edit",
+    save: "Save",
+    saving: "Saving…",
+    saved: "Saved.",
+    noneAssigned: "None assigned",
+    noneInArea: "None in this Area.",
+    missingTag: "missing",
+    entities: "Entities",
+    devices: "Devices",
+    formScope:
+      "Listed: this Area's entities and devices, and every current assignment. To assign " +
+      "something from another Area, use Reconfigure on the BehavesWell Core integration page.",
+    unreadableRoom:
+      "This Room's stored configuration cannot be read. It has not been changed. Check the " +
+      "BehavesWell Core integration page.",
+    staleArea:
+      "This Area no longer exists in Home Assistant. Its BehavesWell Room configuration is kept " +
+      "unchanged.",
+    placeGone: "This Place does not exist in Home Assistant.",
+    backToPlaces: "Back to Places",
+  }),
+  functions: Object.freeze({
+    voice_input: "Voice input",
+    spoken_response_output: "Spoken response output",
+    interface: "Interface",
+    physical_remote: "Physical remote",
+  }),
+  writeErrors: Object.freeze({
+    unauthorized: "Only a Home Assistant administrator can do this. Nothing was changed.",
+    duplicate: "An Area with this name already exists. Nothing was created.",
+    already_configured: "This Place is already a BehavesWell Room. Nothing was changed.",
+    not_found: "This Place no longer exists in Home Assistant. Nothing was changed.",
+    invalid: "One of the selections is not valid. Nothing was changed.",
+    unsupported:
+      "This Room has an assignment this form cannot edit. Nothing was changed. Use the " +
+      "BehavesWell Core integration page.",
+    unreadable:
+      "This Room's stored configuration cannot be read. Nothing was changed. Check the " +
+      "BehavesWell Core integration page.",
+    not_loaded: "BehavesWell Core is not running. Nothing was changed.",
+    connection: "The connection to Home Assistant was lost. Check the connection, then try again.",
+    unknown: "Something went wrong and nothing was changed. Try again.",
+  }),
 });
