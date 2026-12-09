@@ -504,6 +504,22 @@ Continuity own the shape and scope of the configuration records they each alread
 Trust alone decides, per mutation, whether a requested change may proceed — exactly as it decides for
 any other protected operation.
 
+**BehavesWell Core authorization doctrine (DL-166, 2026-12-09, #226).**
+- **Native authority.** Home Assistant is authoritative for People, Users, Person–User links, and
+  administrator status.
+- **Recognition is not authority.** Person recognition never grants authenticated commissioning
+  authority. BehavesWell never performs a native administrator operation for a non-administrator
+  through the integration's own identity.
+- **Enforcement.** Backend enforcement is mandatory; hiding a control is not security.
+- **Declarations.** Every operation declares its authorization requirements per operation, never per
+  screen. Today every BehavesWell write is administrator-only, and stays so until a new model is
+  accepted and implemented.
+- **No new role.** DL-166 creates no role. A proposed Administrator, Steward, Household Member, and
+  Guest model must reconcile with this section. Under DL-109 a trusted configuration role is a DL-71
+  Role/Authority Class, and each mutation is still evaluated here. That model, and the operation-level
+  matrix, are Owner decision packages (P-03, P-04) in
+  [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md).
+
 ### The Required Identity Band
 
 

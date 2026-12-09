@@ -105,3 +105,18 @@ Before future implementation work:
 - verify architecture amendment path reviewed
 - verify authority order followed
 - verify governance traceability maintained
+## Operation Security Declaration (DL-166, Issue #226)
+
+Before merging any BehavesWell operation (UI action, backend command, WebSocket handler, configuration
+mutation, provider access, automation authorization, Asset relationship, Person or Place
+configuration):
+
+- verify the operation has its own Operation Security Declaration, never one shared by a whole screen
+  ([../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md) §19)
+- verify the declaration names the operation identifier, resource type, read/write classification,
+  required effective role, required native Home Assistant permission, Person/Place scope, Operational
+  Trust requirements, backend enforcement location, and audit requirement
+- verify enforcement is in the backend, never only by hiding a control
+- verify automated tests prove refusal for each insufficient role and for system users
+- verify no native administrator operation is performed for a non-administrator through the
+  integration's own identity

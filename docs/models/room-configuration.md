@@ -248,16 +248,17 @@ then the state's. General Reasoning providers have no entry: they remain governe
 vocabulary group is not a Primary Authority designation (**DL-62**), and it never competes with a native
 Area temperature or humidity source (**DL-157**).
 
-**Dynamic discovery (DL-164).** The card asks for the *HA Capability* first, then *What do you call this?*.
+**Dynamic discovery (DL-164).** The card asks for the *HA Capability* (labelled *Capability* under DL-166)
+first, then *What do you call this?*.
 The capability selector offers only capabilities with at least one eligible configured resource in the
 default scope. Its own Show All widens that to every Area, including resources with no Area. Each resource
 selector's Show All works the same way. The capability list and the resource lists come from the same
 candidate lists, so a capability is offered only where a resource can fulfil it. Show All never removes
 compatibility checks and never changes an assignment.
 
-**Labels (DL-164).** An optional *Filter by HA Labels* narrows the resource selectors to resources that
-carry any chosen Label. A Label matches what Home Assistant's own target resolution matches: the
-entities it tags, the entities of devices it tags, and those in Areas it tags. Labels come from Home
+**Labels (DL-164).** An optional *Filter by HA Labels* (labelled *Filter by Labels* under DL-166) narrows
+the resource selectors to resources that carry any chosen Label. A Label matches what Home Assistant's own
+target resolution matches: the entities it tags, the entities of devices it tags, and those in Areas it tags. Labels come from Home
 Assistant's Label registry. Places never writes a Label, never saves the filter, and never lets a Label
 change an assignment or decide eligibility.
 
@@ -280,6 +281,24 @@ A member with no reported operation is skipped and reported, never guessed at. T
 Lighting. It is implemented as a pure function (`custom_components/htbw/operations.py`) for the future
 Concierge runtime, which owns execution, Operational Trust authorization, and the result report. Slice 2
 executes nothing.
+
+**Commissioning direction (DL-166).**
+- **One assignment interface.** Devices & Capabilities is the household-facing assignment interface. A
+  resource is commissioned once, and its relationship is reused by every consumer that applies, with no
+  competing assignment registry. The card's fields are labelled *Capability* and *Filter by Labels*,
+  replacing DL-164's wording above.
+- **Room Interaction defaults.** The four functions stay at the top of Place Foundation. A confirmed
+  Room Interaction default is never silently changed by adding a resource. An unavailable default is
+  kept and marked as needing attention. Removing a default requires a governed replacement, and
+  another resource is never silently selected. Existing bindings, such as the Den's, are kept as they
+  are.
+- **Windows.** A window is a physical feature of a Place and may have no cover. Its orientation and
+  exposure characteristics belong to the Room Environment Standard below (DL-60).
+- **Not yet decided.** How Room Interaction candidates derive from Devices & Capabilities, whether an
+  environmental vocabulary group sets a Primary Authority, and the window and solar-exposure model are
+  prepared as Owner decision packages in
+  [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
+  and are not part of this model yet.
 
 ### Selecting participating objects
 

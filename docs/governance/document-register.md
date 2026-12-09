@@ -295,6 +295,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `home-assistant-quality.md` | Operational | **New** (2026-11-08) — this repository's Marketplace, app-store, dual-distribution, and rule-by-rule Quality Scale evidence. **Creates no authority**; "Gold" there is HTBW self-assessment, not an official Home Assistant rating |
 | `concierge-v2-roadmap-coverage-review.md` | Historical | Archive — roadmap record |
 | `final-roadmap-closure-review.md` | Historical | Archive — closure record |
+| `behaveswell-core-architecture-consolidation-review.md` | Operational | **New** (2026-12-09, Issue #226) — BehavesWell Core architecture consolidation and security governance review: requirement classification, Asset Intelligence parity matrix, authorization audit, Operation Security Declaration standard, traceability, issue impact, and Owner decision packages P-01 – P-10. **Creates no authority**; the Owner clarifications it identified are **DL-166**, and nothing else in it is accepted |
 
 ---
 
@@ -1307,6 +1308,18 @@ operations text. `../user-guide/htbw-in-home-assistant.md` (Operational) explain
 lamp plugs and what happens to unavailable or no-longer-eligible items. Documentation was checked by manual
 banner and register review. No new document; no classification or count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, architecture consolidation and security governance; Owner direction)**:
+`behaveswell-core-architecture-consolidation-review.md` (Operational) is **new**: the classification,
+parity, authorization-audit, traceability, issue-impact, and decision-package record. `decision-ledger.md`
+(Canonical governance) records **DL-166**, with an annotation above Part 1, a Part 3 row replacing DL-164's
+card wording, and a Notes section. `../models/room-configuration.md` (Canonical model) and
+`../models/operational-trust.md` (Canonical model) gain DL-166 notes.
+`../architecture/foundation-room-interaction-roles-specification.md` and `../patterns/ui-patterns.md`
+(Active — subordinate) gain DL-166 annotations. `../development/implementation-checklist.md` (Operational)
+gains the Operation Security Declaration checklist. No Open Decision identifier was issued. Documentation
+was checked by manual banner, register, and ledger review and an ad-hoc relative-link check. Operational
+count +1; no other classification change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
@@ -1317,8 +1330,8 @@ banner and register review. No new document; no classification or count change; 
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
-| Operational | 18 |
-| **Total classified** | **231** |
+| Operational | 19 |
+| **Total classified** | **232** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 

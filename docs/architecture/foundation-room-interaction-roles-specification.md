@@ -191,6 +191,22 @@ specified originally; the latter two added by Issue #196 to complete DL-88's fou
 | No product-specific modes | The setup experience must not introduce separate "ReSpeaker mode," "Sonos mode," "microphone-array mode," "kiosk mode," or "Voice Assistant mode" constructs. The underlying governed model is capability/participation/assignment-based; a presentation-layer convenience (for example, a single setup screen offering "use this device for both" as a shortcut) may exist **only** as a UI convenience over the same underlying independent assignments — never as a distinct data model. |
 | All-absent is valid | A Room with none of the four functions configured is a valid, ordinary configuration state, not an error or an incomplete-configuration warning. |
 
+> **DL-166 annotation (2026-12-09, Issue #226).** The Owner directed that the four functions stay at
+> the top of Place Foundation and take their candidates from Devices & Capabilities commissioning.
+> DL-166 records the following, all consistent with this section:
+>
+> - a confirmed default is never silently changed by adding another resource;
+> - an unavailable default is kept and marked as needing attention;
+> - removing a default requires a governed replacement decision;
+> - existing bindings, such as the Den's, are kept unchanged.
+>
+> **No silent assignment** still holds. Three questions are an Owner decision package (P-01 in
+> [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)):
+> how candidates derive from Devices & Capabilities, whether a single candidate becomes the default
+> without an explicit save, and how a default is stored when several records exist for one function.
+> §4.1's statement that no priority or preferred-endpoint semantics exist therefore stands until that
+> decision.
+
 ---
 
 ## 6. Supported configurations

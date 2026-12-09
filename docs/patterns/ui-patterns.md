@@ -763,6 +763,15 @@ equivalent and never presented identically.
 > The panel therefore uses plain HTML selectors and checkboxes styled with Home Assistant theme variables.
 > Native filtering and validation run on the backend: the registries, Core's Label target expansion, and
 > Core's light brightness support. No frontend framework and no npm dependency is introduced.
+>
+> *Recorded 2026-12-09 under **DL-166** (Owner direction; #226).* The card's fields are labelled
+> *Capability* and *Filter by Labels*. Vocabulary cards carry a solid, approximately 2 px border that
+> follows the theme and keeps the existing card hierarchy. The Owner wants searchable, Home
+> Assistant-consistent selectors for devices, entities, and Labels. The feasibility analysis covers
+> unsupported `ha-*` pickers, native flow selectors, and one in-house accessible combobox. It is in
+> [../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
+> §5, with the accessibility and light/dark theme requirements. The approach is an Owner decision
+> (P-10), and nothing is implemented yet.
 
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered
