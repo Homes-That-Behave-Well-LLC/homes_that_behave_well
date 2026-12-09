@@ -1281,6 +1281,24 @@ selector-scoped Show all, Devices & Capabilities, Merge Places, and Unmerge Plac
 checked by manual banner and register review. No new document; no classification or count change; no
 ADR change.
 
+**Updated 2026-12-08 (continued; Issue #226 Slice 2, capability discovery and Lighting operations; Owner
+decisions)**: `decision-ledger.md` (Canonical governance) records **DL-164**: dynamic capability discovery,
+Label filtering, mixed-domain Lighting membership, and the Lighting operation mapping. It is an Owner
+decision of 2026-12-08 on Issue #226, with an annotation above Part 1 and a Notes section. It has no Part 3
+row because it replaces no accepted text; it resolves DL-163's News deferral.
+`../models/room-configuration.md` (Canonical model) extends its *Places, Merged Places, and household
+vocabulary* subsection with the following:
+- the capability table, with discovery scope;
+- dynamic discovery;
+- Labels;
+- supported operations;
+- the Lighting operation mapping.
+`../models/contextual-vocabulary.md` (Canonical model) gains a DL-164 note under *Groups stay in HTBW*.
+`../patterns/ui-patterns.md` (Active — subordinate) gains a DL-164 note under §34 recording the native
+selector finding. `../user-guide/htbw-in-home-assistant.md` (Operational) describes the new card order, the
+dynamic capability list, Labels, and on/off members. Documentation was checked by manual banner and
+register review. No new document; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

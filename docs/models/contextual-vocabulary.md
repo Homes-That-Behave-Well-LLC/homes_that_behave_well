@@ -256,6 +256,12 @@ published object catalog, or a durable target list merely because it can be addr
 > Room Configuration in the Room or Merged Place subentry. The capability comes from Home Assistant, never
 > from the word. See [room-configuration.md](room-configuration.md), *Places, Merged Places, and household
 > vocabulary*.
+>
+> *Extended 2026-12-08 by **DL-164** (Owner decision; #226).* A Lighting group may mix dimmable lights with
+> on/off switches. One request maps onto each member through a fixed, Lighting-only operation mapping,
+> never improvised at runtime. A level dims what can dim and turns on/off members on, and 0% turns all off.
+> A generic *On* forces no level, so **DL-69** above is unchanged. Home Assistant Labels may narrow
+> discovery while commissioning, but they never decide a group's membership.
 
 A term resolving to a group is a Room Configuration mapping. **HTBW does not write the group term as
 an alias onto every member.** Native targets are referenced, not copied.

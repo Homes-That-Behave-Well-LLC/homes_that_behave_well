@@ -8,11 +8,18 @@ list lives in the Room (or Merged Place) subentry's data under ``vocabulary``, b
 the Room's assignments, and nowhere else.
 
 Capability eligibility comes only from Home Assistant: an entity's domain and, where a
-capability needs one, its device class. A friendly name is never consulted, and the
-vocabulary word never implies a capability. Each capability below maps one of the
-Room capabilities DL-161 enumerates, or a DL-60 Environmental Purpose, onto the native
-domain/device class that already expresses it. A capability with no native eligibility
-rule (news sources, General Reasoning providers) is deliberately absent.
+capability needs one, its device class or providing integration (the registry
+``platform``). A friendly name is never consulted, and the vocabulary word never
+implies a capability. Each capability below maps one of the Room capabilities DL-161
+enumerates, or a DL-60 Environmental Purpose, onto the native metadata that already
+expresses it. General Reasoning providers are deliberately absent (DL-93).
+
+A capability may admit more than one domain (DL-164): Lighting admits ``light``
+entities and on/off ``switch`` entities (a smart plug powering a lamp). Admitting a
+switch is never a claim that it is a light: the household assigns it explicitly, and
+its supported operations (``entity_operations``) say only "on/off". A switch Core's
+own ``switch_as_x`` re-exposes as a light is hidden by Core and so offered once, as
+the light.
 
 Room Interaction functions keep their governed classification (DL-88); a household
 name for one (``function_names``) is a label beside it, never a replacement.
@@ -24,6 +31,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES, brightness_supported
 from homeassistant.const import ATTR_DEVICE_CLASS, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import entity_registry as er
@@ -32,25 +40,45 @@ from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
 
 NAME_MAX_LENGTH = 100
 
+# Supported operations reported for an assigned resource (DL-164). Only Lighting's are
+# modelled; other capabilities report none rather than guess.
+OPERATION_ON_OFF = "on_off"
+OPERATION_BRIGHTNESS = "brightness"
+
 
 @dataclass(frozen=True, slots=True)
 class CapabilityRule:
-    """Native eligibility for one capability: an entity domain, and a device class."""
+    """Native eligibility: an entity domain, and optionally a device class or platform."""
 
     domain: str
     device_class: str | None = None
+    platform: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Capability:
+    """The rules admitting an entity, and whether it is household-wide information.
+
+    A household-wide capability (DL-164) offers resources with no Area in a Place's
+    default discovery scope, beside the Place's own; **Show all** still adds every
+    other Area's.
+    """
+
+    rules: tuple[CapabilityRule, ...]
+    household: bool = False
 
 
 # Ordered as the panel lists them.
-CAPABILITIES: dict[str, CapabilityRule] = {
-    "lighting": CapabilityRule("light"),
-    "covers": CapabilityRule("cover"),
-    "climate": CapabilityRule("climate"),
-    "media": CapabilityRule("media_player"),
-    "temperature": CapabilityRule("sensor", "temperature"),
-    "humidity": CapabilityRule("sensor", "humidity"),
-    "weather": CapabilityRule("weather"),
-    "calendar": CapabilityRule("calendar"),
+CAPABILITIES: dict[str, Capability] = {
+    "lighting": Capability((CapabilityRule("light"), CapabilityRule("switch"))),
+    "covers": Capability((CapabilityRule("cover"),)),
+    "climate": Capability((CapabilityRule("climate"),)),
+    "media": Capability((CapabilityRule("media_player"),)),
+    "temperature": Capability((CapabilityRule("sensor", "temperature"),)),
+    "humidity": Capability((CapabilityRule("sensor", "humidity"),)),
+    "weather": Capability((CapabilityRule("weather"),), household=True),
+    "news": Capability((CapabilityRule("event", platform="feedreader"),), household=True),
+    "calendar": Capability((CapabilityRule("calendar"),)),
 }
 
 
@@ -141,14 +169,50 @@ def entity_available(hass: HomeAssistant, entity_id: str) -> bool:
     return state is not None and state.state != STATE_UNAVAILABLE
 
 
+def _rule_matches(hass: HomeAssistant, entity_id: str, rule: CapabilityRule) -> bool:
+    if entity_id.split(".", 1)[0] != rule.domain:
+        return False
+    if rule.device_class is not None and entity_device_class(hass, entity_id) != rule.device_class:
+        return False
+    if rule.platform is not None:
+        entry = er.async_get(hass).async_get(entity_id)
+        return entry is not None and entry.platform == rule.platform
+    return True
+
+
 def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool:
     """True when Home Assistant reports the entity has the capability."""
-    rule = CAPABILITIES.get(capability)
-    if rule is None or entity_id.split(".", 1)[0] != rule.domain:
+    definition = CAPABILITIES.get(capability)
+    if definition is None or not entity_exists(hass, entity_id):
         return False
-    if not entity_exists(hass, entity_id):
-        return False
-    return rule.device_class is None or entity_device_class(hass, entity_id) == rule.device_class
+    return any(_rule_matches(hass, entity_id, rule) for rule in definition.rules)
+
+
+def _color_modes(hass: HomeAssistant, entity_id: str) -> Any:
+    """A light's supported color modes: its registry capabilities, else its state's."""
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is not None and entry.capabilities:
+        modes = entry.capabilities.get(ATTR_SUPPORTED_COLOR_MODES)
+        if modes:
+            return modes
+    state = hass.states.get(entity_id)
+    return state.attributes.get(ATTR_SUPPORTED_COLOR_MODES) if state is not None else None
+
+
+def entity_operations(hass: HomeAssistant, entity_id: str, capability: str) -> list[str]:
+    """The operations Home Assistant reports the resource supports for the capability.
+
+    Lighting only (DL-164): a light or switch turns on and off; a light whose supported
+    color modes include a brightness mode (Core's ``brightness_supported``) also takes
+    a level. A resource Home Assistant no longer has, or another capability, reports
+    none, so nothing is ever claimed that Home Assistant has not reported.
+    """
+    if capability != "lighting" or not entity_capable(hass, entity_id, capability):
+        return []
+    operations = [OPERATION_ON_OFF]
+    if entity_id.startswith("light.") and brightness_supported(_color_modes(hass, entity_id)):
+        operations.append(OPERATION_BRIGHTNESS)
+    return operations
 
 
 def validate_groups(

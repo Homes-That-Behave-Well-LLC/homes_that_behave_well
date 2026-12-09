@@ -757,6 +757,13 @@ Home Assistant-native selector filtering/validation where supported. Distinguish
 **incomplete**, **unusual but permitted**, **unavailable**, and **degraded** — these are never
 equivalent and never presented identically.
 
+> *Applied 2026-12-08 under **DL-164** (Owner decision; #226).* "Where supported" was checked for the
+> BehavesWell Core custom panel. Home Assistant's frontend guidance states that no `ha-*` element is a
+> supported API for custom UI, and that a picker or form field should be built or bundled by the custom UI.
+> The panel therefore uses plain HTML selectors and checkboxes styled with Home Assistant theme variables.
+> Native filtering and validation run on the backend: the registries, Core's Label target expansion, and
+> Core's light brightness support. No frontend framework and no npm dependency is introduced.
+
 Every default is a product decision, never invented for UI convenience. Where useful, classify a
 default's provenance as: Home Assistant/platform default; HTBW architectural default; discovered
 household value; or intentionally unset. **Privacy, authorization, autonomy, identity, communication,

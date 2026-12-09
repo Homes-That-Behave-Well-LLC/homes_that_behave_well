@@ -205,8 +205,21 @@ export const STRINGS = Object.freeze({
       "Name what your household calls things, then choose the Home Assistant devices and " +
       "entities that answer to that name.",
     vocabularyNone: "No vocabulary yet.",
-    capability: "Capability",
+    capability: "HA Capability",
     chooseCapability: "Choose…",
+    whatCalledThis: "What do you call this?",
+    noCapabilitiesHere: "Nothing here offers a capability yet. Turn on Show all to list others.",
+    noCapabilities: "No configured Home Assistant integration offers a capability here.",
+    labelFilter: "Filter by HA Labels",
+    labelFilterHint:
+      "Optional. Shows devices and entities with any chosen Label. It only narrows the list " +
+      "below; it is not saved and never changes what is already assigned.",
+    noneWithLabels: "Nothing else here has a chosen Label. Clear a Label or turn on Show all.",
+    onOffTag: "on/off only",
+    onOffDisclosure:
+      "Some of these turn only on and off. Asked for a level, they turn on (or off at 0%); " +
+      "dimmable lights take the level.",
+    saveVocabulary: "Save Vocabulary",
     assigned: "Assigned devices/entities",
     addGroup: "Add vocabulary",
     removeGroup: "Remove vocabulary",
@@ -224,8 +237,8 @@ export const STRINGS = Object.freeze({
       duplicate: (n) => `Vocabulary ${n}: another entry already uses this name.`,
     }),
     notChoosable:
-      "News sources and General Reasoning providers can't be chosen here yet; they need " +
-      "decisions that are still open.",
+      "General Reasoning providers can't be chosen here yet; that needs a decision that is " +
+      "still open.",
     unavailableTag: "unavailable",
     targetLabel: (group, n) => `${group} item ${n}`,
     addTargetLabel: (group) => `Add to ${group}`,
@@ -246,6 +259,7 @@ export const STRINGS = Object.freeze({
     temperature: "Temperature",
     humidity: "Humidity",
     weather: "Weather",
+    news: "News",
     calendar: "Calendar",
   }),
   functions: Object.freeze({

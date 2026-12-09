@@ -622,6 +622,8 @@ async def test_a_missing_integration_keeps_the_saved_assignment(
         "label": KITCHEN_LIGHT,
         "exists": False,
         "available": False,
+        # Home Assistant reports no operation for a resource it no longer has.
+        "operations": [],
     }
     assert place["commissioning"]["missing"] == 1
     assert KITCHEN_LIGHT not in {o["id"] for o in place["capabilities"]["lighting"]}

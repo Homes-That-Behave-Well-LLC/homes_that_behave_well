@@ -22,6 +22,8 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
+from homeassistant.helpers import label_registry as lr
+from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
 from .commissioning import (
     Holder,
@@ -65,6 +67,7 @@ from .vocabulary import (
     entity_available,
     entity_capable,
     entity_exists,
+    entity_operations,
 )
 
 HOUSEHOLD_ENTRY_VERSION = 2
@@ -280,11 +283,12 @@ CANDIDATE_DOMAINS: dict[str, tuple[str, ...] | None] = {
 
 def _registry_pools(
     hass: HomeAssistant, area_ids: set[str]
-) -> tuple[dict[str, bool], dict[str, tuple[bool, set[str]]]]:
-    """Enabled, visible entities and enabled devices, with whether each is in the Areas.
+) -> tuple[dict[str, str | None], dict[str, tuple[bool, set[str]]]]:
+    """Enabled, visible entities with their Area, and enabled devices.
 
-    Entities: ``entity_id -> in_area`` (the entity's own Area, else its device's Area,
-    Home Assistant's own rule). Devices: ``device_id -> (in_area, entity domains)``.
+    Entities: ``entity_id -> area_id`` (the entity's own Area, else its device's Area,
+    Home Assistant's own rule; ``None`` when neither has one). Devices:
+    ``device_id -> (in_area, entity domains)``.
     """
     devices = dr.async_get(hass)
     device_info: dict[str, tuple[bool, set[str]]] = {
@@ -292,7 +296,7 @@ def _registry_pools(
         for device in devices.devices
         if device.disabled_by is None
     }
-    entities: dict[str, bool] = {}
+    entities: dict[str, str | None] = {}
     for entry in er.async_get(hass).entities.values():
         if entry.disabled_by is not None:
             continue
@@ -305,7 +309,7 @@ def _registry_pools(
         if area_id is None and entry.device_id is not None:
             device = devices.async_get(entry.device_id)
             area_id = device.area_id if device else None
-        entities[entry.entity_id] = area_id in area_ids
+        entities[entry.entity_id] = area_id
     return entities, device_info
 
 
@@ -326,8 +330,8 @@ def _candidates(
         pool: dict[str, bool]
         if reference_type is ReferenceType.ENTITY_ID:
             pool = {
-                entity_id: in_area
-                for entity_id, in_area in entities.items()
+                entity_id: area_id in area_ids
+                for entity_id, area_id in entities.items()
                 if domains is None or entity_id.split(".", 1)[0] in domains
             }
         else:
@@ -353,31 +357,74 @@ def _candidates(
     return result
 
 
-def _capability_candidates(
-    hass: HomeAssistant, area_ids: set[str]
-) -> dict[str, list[dict[str, Any]]]:
-    """Every enabled, visible entity Home Assistant reports for each capability (DL-163).
+def _label_members(hass: HomeAssistant) -> dict[str, set[str]]:
+    """Each Home Assistant Label's entities, expanded exactly as Core expands a target.
 
-    Marked ``in_area`` for this Place's Area(s); **Show all** reveals the rest. An empty
-    list means no installed and configured integration provides the capability.
+    Core's own target resolution (``helpers.target``) includes an entity a Label tags
+    directly, the entities of a device it tags, and those in an Area it tags. Reusing
+    it keeps the panel's Label filter identical to what the Label means everywhere
+    else in Home Assistant. The Label registry stays the only source; nothing is kept.
+    """
+    members: dict[str, set[str]] = {}
+    for label in lr.async_get(hass).async_list_labels():
+        selected = async_extract_referenced_entity_ids(
+            hass, TargetSelection({"label_id": [label.label_id]})
+        )
+        members[label.label_id] = selected.referenced | selected.indirectly_referenced
+    return members
+
+
+def _capability_candidates(
+    hass: HomeAssistant, area_ids: set[str], label_members: dict[str, set[str]]
+) -> dict[str, list[dict[str, Any]]]:
+    """Every enabled, visible entity Home Assistant reports for each capability.
+
+    The one eligibility model (DL-163, DL-164) for both the capability selector and the
+    resource selectors: a capability is offered only where it has a candidate, and a
+    candidate is offered only for a capability it has. ``in_scope`` marks the default
+    discovery scope: this Place's Area(s), plus resources with no Area for household-
+    wide information; **Show all** adds the rest. ``labels`` lists the Home Assistant
+    Labels that tag the resource, for the optional Label filter. An empty list means
+    no installed and configured integration provides the capability.
     """
     entities, _ = _registry_pools(hass, area_ids)
     result: dict[str, list[dict[str, Any]]] = {}
-    for capability in CAPABILITIES:
+    for capability, definition in CAPABILITIES.items():
         options = [
             {
                 "id": entity_id,
                 "label": _entity_label(hass, entity_id),
-                "in_area": in_area,
+                "in_area": area_id in area_ids,
+                "in_scope": area_id in area_ids or (definition.household and area_id is None),
                 "exists": True,
                 "available": entity_available(hass, entity_id),
+                "operations": entity_operations(hass, entity_id, capability),
+                "labels": sorted(
+                    label_id for label_id, members in label_members.items() if entity_id in members
+                ),
             }
-            for entity_id, in_area in entities.items()
+            for entity_id, area_id in entities.items()
             if entity_capable(hass, entity_id, capability)
         ]
-        options.sort(key=lambda o: (not o["in_area"], str(o["label"]).casefold()))
+        options.sort(key=lambda o: (not o["in_scope"], str(o["label"]).casefold()))
         result[capability] = options
     return result
+
+
+def _labels(
+    hass: HomeAssistant, capabilities: dict[str, list[dict[str, Any]]]
+) -> list[dict[str, Any]]:
+    """The Home Assistant Labels tagging at least one candidate, by name."""
+    used = {
+        label_id for options in capabilities.values() for o in options for label_id in o["labels"]
+    }
+    registry = lr.async_get(hass)
+    labels = [
+        {"label_id": label.label_id, "name": label.name, "color": label.color, "icon": label.icon}
+        for label in registry.async_list_labels()
+        if label.label_id in used
+    ]
+    return sorted(labels, key=lambda label: str(label["name"]).casefold())
 
 
 def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> list[dict[str, Any]]:
@@ -391,6 +438,7 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
                     "label": _entity_label(hass, entity_id),
                     "exists": entity_exists(hass, entity_id),
                     "available": entity_available(hass, entity_id),
+                    "operations": entity_operations(hass, entity_id, group.capability),
                 }
                 for entity_id in group.entity_ids
             ],
@@ -431,14 +479,16 @@ def _configuration(
     }
     if is_admin:
         current = union_current(holders)
+        capabilities = _capability_candidates(hass, area_ids, _label_members(hass))
         result.update(
             references=_references(hass, holders),
             current=current,
             candidates=_candidates(hass, area_ids, current),
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
-            capabilities=_capability_candidates(hass, area_ids),
+            capabilities=capabilities,
             capability_ids=list(CAPABILITIES),
+            labels=_labels(hass, capabilities),
         )
     return result
 

@@ -14,6 +14,7 @@ export function startGroups(place) {
     name: group.name,
     capability: group.capability,
     targets: group.targets.map((target) => target.id),
+    labels: [],
   }));
 }
 
@@ -22,7 +23,7 @@ export function startNames(place) {
 }
 
 export function addGroup(groups) {
-  return [...groups, { name: "", capability: "", targets: [] }];
+  return [...groups, { name: "", capability: "", targets: [], labels: [] }];
 }
 
 export function removeGroup(groups, index) {
@@ -38,13 +39,24 @@ export function setGroupName(groups, index, name) {
   return groups[Number(index)]?.name === name ? groups : update(groups, index, () => ({ name }));
 }
 
-// A new capability clears the group's devices: they were chosen for the old one.
+// A new capability clears the group's devices and Label filter: both were for the old one.
 export function setGroupCapability(groups, index, capability) {
   const group = groups[Number(index)];
   if (!group || group.capability === capability) {
     return groups;
   }
-  return update(groups, index, () => ({ capability, targets: [] }));
+  return update(groups, index, () => ({ capability, targets: [], labels: [] }));
+}
+
+// The Label filter narrows discovery only (Owner decision, #226): it is never saved and
+// never touches an assignment already made.
+export function toggleGroupLabel(groups, index, labelId, on) {
+  const group = groups[Number(index)];
+  if (!group || (group.labels ?? []).includes(labelId) === on) {
+    return groups;
+  }
+  const labels = on ? [...(group.labels ?? []), labelId] : (group.labels ?? []).filter((id) => id !== labelId);
+  return update(groups, index, () => ({ labels }));
 }
 
 // row "new" adds a device or entity; a number replaces that row. No-ops return the
@@ -131,21 +143,58 @@ export function targetInfo(place, id) {
   return { id, label: id, exists: false, available: false, in_area: false };
 }
 
+// In the default discovery scope: this Place's Area(s), plus Arealess household-wide
+// information (the backend decides; older payloads only say in_area).
+function inScope(option) {
+  return option.in_scope ?? option.in_area;
+}
+
+// Match-any: with Labels selected, a resource any of them tags; with none, everything.
+function labelMatch(option, labels) {
+  return !labels?.length || (option.labels ?? []).some((id) => labels.includes(id));
+}
+
+// The capabilities this group may choose: those with a device or entity in scope (every
+// Area's with the capability Show all), and always the group's own. The same candidate
+// lists drive the resource selectors, so one eligibility model serves both.
+export function capabilityChoices(place, group, showAll) {
+  const ids = place.capability_ids ?? Object.keys(place.capabilities ?? {});
+  return ids.filter((id) => {
+    const options = place.capabilities?.[id] ?? [];
+    return id === group?.capability || options.some((option) => showAll || inScope(option));
+  });
+}
+
+// The Labels worth offering for a group: those tagging one of its capability's candidates.
+export function labelChoices(place, group) {
+  const used = new Set((place.capabilities?.[group?.capability] ?? []).flatMap((option) => option.labels ?? []));
+  return (place.labels ?? []).filter((label) => used.has(label.label_id));
+}
+
 // The choices for one selector: the capability's devices and entities, this Place's by
-// default and every Area's with Show all; a row's own value is always offered.
+// default and every Area's with Show all, narrowed by any Labels chosen; a row's own
+// value is always offered, whatever the filters.
 export function groupOptions(place, groups, index, row, showAll) {
   const group = groups[Number(index)];
   if (!group || !group.capability) {
     return [];
   }
   const own = row === "new" ? null : group.targets[Number(row)];
+  const filters = row === "new" ? group.labels : [];
   const options = (place.capabilities?.[group.capability] ?? []).filter(
-    (option) => option.id === own || (!group.targets.includes(option.id) && (showAll || option.in_area)),
+    (option) =>
+      option.id === own ||
+      (!group.targets.includes(option.id) && (showAll || inScope(option)) && labelMatch(option, filters)),
   );
   if (own && !options.some((option) => option.id === own)) {
     options.unshift(targetInfo(place, own));
   }
   return options;
+}
+
+// On/off-only members of a Lighting group (DL-164): Home Assistant reports no brightness.
+export function onOffOnly(info) {
+  return Array.isArray(info.operations) && info.operations.length > 0 && !info.operations.includes("brightness");
 }
 
 // --- Rendering -----------------------------------------------------------------------
@@ -154,7 +203,14 @@ export function targetText(info) {
   if (!info.exists) {
     return `${info.label} (${STRINGS.places.missingTag})`;
   }
-  return info.available === false ? `${info.label} (${STRINGS.places.unavailableTag})` : info.label;
+  const tags = [];
+  if (onOffOnly(info)) {
+    tags.push(STRINGS.places.onOffTag);
+  }
+  if (info.available === false) {
+    tags.push(STRINGS.places.unavailableTag);
+  }
+  return tags.length ? `${info.label} (${tags.join(", ")})` : info.label;
 }
 
 export function showAllBox(key, checked, disabled) {
@@ -171,12 +227,35 @@ function targetSelect(place, groups, index, row, showAll, disabled, label) {
   )}</select>`;
 }
 
+function capabilityField(place, group, index, form, disabled) {
+  const key = `cap:${index}`;
+  const showAll = Boolean(form.showAll?.[key]);
+  const choices = capabilityChoices(place, group, showAll);
+  const anyElsewhere = capabilityChoices(place, group, true).length > choices.length;
+  const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${STRINGS.places.chooseCapability}</option>${choices.map(
+    (capability) =>
+      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${STRINGS.capabilities[capability] ?? capability}</option>`,
+  )}</select>`;
+  const empty = choices.length ? "" : html`<p class="subject-meta">${showAll ? STRINGS.places.noCapabilities : STRINGS.places.noCapabilitiesHere}</p>`;
+  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label><div class="pick-row">${select}${showAll || anyElsewhere ? showAllBox(key, showAll, disabled) : ""}</div>${empty}</div>`;
+}
+
+function labelFilter(place, group, index, disabled) {
+  const labels = labelChoices(place, group);
+  if (!group.capability || !labels.length) {
+    return "";
+  }
+  return html`<fieldset class="label-filter"><legend>${STRINGS.places.labelFilter}</legend>${labels.map(
+    (label) =>
+      html`<label class="label-chip"><input type="checkbox" data-group-label="${index}" value="${label.label_id}" ${(group.labels ?? []).includes(label.label_id) ? html`checked` : ""} ${disabled}> ${label.name}</label>`,
+  )}<p class="subject-meta">${STRINGS.places.labelFilterHint}</p></fieldset>`;
+}
+
 function groupEditor(place, groups, index, form, disabled) {
   const group = groups[index];
   const title = group.name.trim() || STRINGS.places.newGroup;
   const key = `group:${index}`;
   const showAll = Boolean(form.showAll?.[key]);
-  const capabilities = place.capability_ids ?? Object.keys(place.capabilities ?? {});
   const rows = group.targets.map(
     (_, row) =>
       html`<div class="pick-row">${targetSelect(place, groups, index, row, false, disabled, STRINGS.places.targetLabel(title, row + 1))}<button type="button" class="secondary" data-action="remove-group-target" data-group="${index}" data-index="${row}" aria-label="${STRINGS.places.removeLabel(title, "item", row + 1)}" ${disabled}>${STRINGS.places.remove}</button></div>`,
@@ -189,17 +268,27 @@ function groupEditor(place, groups, index, form, disabled) {
   } else if (groupOptions(place, groups, index, "new", showAll).length) {
     adder = html`<div class="pick-row">${targetSelect(place, groups, index, "new", showAll, disabled, STRINGS.places.addTargetLabel(title))}${showAllBox(key, showAll, disabled)}</div>`;
   } else {
-    adder = html`<div class="pick-row"><p class="subject-meta">${showAll ? STRINGS.places.noMoreSources : group.targets.length ? STRINGS.places.noMoreHere : STRINGS.places.noneHere}</p>${showAll ? "" : showAllBox(key, showAll, disabled)}</div>`;
+    const filtered = (group.labels ?? []).length > 0;
+    const message = filtered
+      ? STRINGS.places.noneWithLabels
+      : showAll
+        ? STRINGS.places.noMoreSources
+        : group.targets.length
+          ? STRINGS.places.noMoreHere
+          : STRINGS.places.noneHere;
+    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${showAll ? "" : showAllBox(key, showAll, disabled)}</div>`;
   }
+  const mixed =
+    group.capability === "lighting" && group.targets.some((id) => onOffOnly(targetInfo(place, id)))
+      ? html`<p class="notice">${STRINGS.places.onOffDisclosure}</p>`
+      : "";
   return html`<fieldset class="group"><legend>${title}</legend>
-<div class="field-row"><label for="group-name-${index}">${STRINGS.places.whatCalled}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
-<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label><select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${STRINGS.places.chooseCapability}</option>${capabilities.map(
-    (capability) =>
-      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${STRINGS.capabilities[capability] ?? capability}</option>`,
-  )}</select></div>
+${capabilityField(place, group, index, form, disabled)}
+<div class="field-row"><label for="group-name-${index}">${STRINGS.places.whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
+${labelFilter(place, group, index, disabled)}
 <p class="field-kind">${STRINGS.places.assigned}</p>
-${rows}${adder}
-<p><button type="button" class="secondary" data-action="remove-group" data-group="${index}" aria-label="${STRINGS.places.removeGroupLabel(title)}" ${disabled}>${STRINGS.places.removeGroup}</button></p>
+${rows}${adder}${mixed}
+<p class="group-actions"><button type="submit" class="action" ${disabled}>${STRINGS.places.saveVocabulary}</button><button type="button" class="secondary" data-action="remove-group" data-group="${index}" aria-label="${STRINGS.places.removeGroupLabel(title)}" ${disabled}>${STRINGS.places.removeGroup}</button></p>
 </fieldset>`;
 }
 

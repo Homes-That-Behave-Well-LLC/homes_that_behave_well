@@ -192,7 +192,7 @@ membership neither constrains nor is constrained by Merged Room membership.
 > If a member later moves Floor in Home Assistant, the Merged Place is reported as needing attention and
 > is never dissolved automatically.
 
-### Places, Merged Places, and household vocabulary (DL-162, DL-163)
+### Places, Merged Places, and household vocabulary (DL-162, DL-163, DL-164)
 
 **Every native Area is a Place.** A Place needs no Room configuration to appear. Room configuration is
 created only when the household commissions and saves it, never because an Area appears or joins a
@@ -215,7 +215,7 @@ operation is validated first and applied as one unit, and a failure changes noth
 
 **A vocabulary group** consists of:
 
-- *What do you call it?*: a household name, unique within the Place;
+- *What do you call this?*: a household name, unique within the Place;
 - one capability;
 - at least one explicitly assigned native entity.
 
@@ -226,20 +226,53 @@ Reconfigure Room.
 
 Capability eligibility is read from Home Assistant only, as this implementation mapping shows:
 
-| Capability | Native eligibility |
-|---|---|
-| Lighting | `light` entities |
-| Shades and covers | `cover` entities |
-| Climate (HVAC) | `climate` entities |
-| Media | `media_player` entities |
-| Temperature | `sensor` entities with device class `temperature` |
-| Humidity | `sensor` entities with device class `humidity` |
-| Weather | `weather` entities |
-| Calendar | `calendar` entities |
+| Capability | Native eligibility | Default discovery scope |
+|---|---|---|
+| Lighting | `light` entities; on/off `switch` entities (DL-164) | The Place's Area(s) |
+| Shades and covers | `cover` entities | The Place's Area(s) |
+| Climate (HVAC) | `climate` entities | The Place's Area(s) |
+| Media | `media_player` entities | The Place's Area(s) |
+| Temperature | `sensor` entities with device class `temperature` | The Place's Area(s) |
+| Humidity | `sensor` entities with device class `humidity` | The Place's Area(s) |
+| Weather | `weather` entities | The Place's Area(s), and resources with no Area |
+| News | `event` entities provided by Core's `feedreader` integration (DL-164) | The Place's Area(s), and resources with no Area |
+| Calendar | `calendar` entities | The Place's Area(s) |
 
-News sources and General Reasoning providers have no entry. News needs a governed source definition first,
-and General Reasoning remains governed by **DL-93**. A vocabulary group is not a Primary Authority
-designation (**DL-62**).
+The effective device class is the registry's user setting, then the integration's original device class,
+then the state's. General Reasoning providers have no entry: they remain governed by **DL-93**. A
+vocabulary group is not a Primary Authority designation (**DL-62**), and it never competes with a native
+Area temperature or humidity source (**DL-157**).
+
+**Dynamic discovery (DL-164).** The card asks for the *HA Capability* first, then *What do you call this?*.
+The capability selector offers only capabilities with at least one eligible configured resource in the
+default scope. Its own Show All widens that to every Area, including resources with no Area. Each resource
+selector's Show All works the same way. The capability list and the resource lists come from the same
+candidate lists, so a capability is offered only where a resource can fulfil it. Show All never removes
+compatibility checks and never changes an assignment.
+
+**Labels (DL-164).** An optional *Filter by HA Labels* narrows the resource selectors to resources that
+carry any chosen Label. A Label matches what Home Assistant's own target resolution matches: the
+entities it tags, the entities of devices it tags, and those in Areas it tags. Labels come from Home
+Assistant's Label registry. Places never writes a Label, never saves the filter, and never lets a Label
+change an assignment or decide eligibility.
+
+**Supported operations (DL-164).** Each candidate and assignment carries the operations Home Assistant
+reports for it. Only Lighting's are modelled: `on_off` for every light and switch, plus `brightness` for a
+light whose supported color modes include a brightness mode. A switch in a Lighting group is on/off only,
+and the card says so. No operation is stored: operations are read from Home Assistant each time.
+
+**Lighting operation mapping (DL-164).** One request to a Lighting group maps onto each member as follows:
+
+| Request | Member that supports brightness | On/off-only member |
+|---|---|---|
+| On | Turn on, with no level forced (DL-69) | Turn on |
+| Off, or 0% | Turn off | Turn off |
+| 1% to 100% | Turn on at that level | Turn on |
+
+A member with no reported operation is skipped and reported, never guessed at. The mapping applies only to
+Lighting. It is implemented as a pure function (`custom_components/htbw/operations.py`) for the future
+Concierge runtime, which owns execution, Operational Trust authorization, and the result report. Slice 2
+executes nothing.
 
 ### Selecting participating objects
 

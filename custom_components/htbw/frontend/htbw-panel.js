@@ -34,6 +34,7 @@ import {
   removeGroup,
   removeGroupTarget,
   setGroupCapability,
+  toggleGroupLabel,
   setGroupName,
   setGroupTarget,
   startGroups,
@@ -235,6 +236,19 @@ section.floor h2 { margin-top: 16px; }
   background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
 }
 .merge-form input { flex: none; width: 100%; }
+.field-row .pick-row { flex: 1 1 260px; margin: 0; }
+.field-row .show-all input, .label-chip input {
+  flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0;
+}
+.label-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.label-filter legend { font-size: 14px; }
+.label-filter .subject-meta { flex-basis: 100%; margin: 0; }
+.label-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--divider-color); border-radius: 18px; font-size: 14px; cursor: pointer;
+}
+.label-chip:has(input:checked) { border-color: var(--primary-color); }
+.group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.vocabulary { max-width: 640px; }
 .room-form fieldset.group { border-style: dashed; }
 .member-list { margin: 0 0 8px; }
@@ -700,7 +714,9 @@ class HtbwPanel extends HTMLElement {
         // Show all state is per selector; group positions shift, so it starts afresh.
         this._editForm((form) => ({
           groups: removeGroup(form.groups, action.dataset.group),
-          showAll: Object.fromEntries(Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:"))),
+          showAll: Object.fromEntries(
+            Object.entries(form.showAll ?? {}).filter(([k]) => !k.startsWith("group:") && !k.startsWith("cap:")),
+          ),
         }));
         this._focus(`[data-action="add-group"]`);
       } else if (action.dataset.action === "remove-group-target") {
@@ -804,6 +820,11 @@ class HtbwPanel extends HTMLElement {
       const index = target.dataset.groupCapability;
       this._editForm((form) => ({ groups: setGroupCapability(form.groups, index, target.value) }));
       this._focus(`select[data-group-capability="${index}"]`);
+    } else if (target.matches("input[data-group-label]")) {
+      const index = target.dataset.groupLabel;
+      const labelId = target.value;
+      this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, index, labelId, target.checked) }));
+      this._focus(`input[data-group-label="${index}"][value="${CSS.escape(labelId)}"]`);
     } else if (target.matches("select[data-group-target]")) {
       const { groupTarget: group, index: row } = target.dataset;
       const value = target.value;

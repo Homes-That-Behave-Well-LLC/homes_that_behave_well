@@ -277,14 +277,21 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
-- **Devices & Capabilities**: select **Add vocabulary**, type what your household calls something (for
-  example, "Lamps" or "HVAC"), choose a capability, then choose the devices and entities. The
-  capabilities are Lighting, Shades and covers, Climate (HVAC), Media, Temperature, Humidity, Weather,
-  and Calendar. Only items that Home Assistant reports with that capability are offered, never items
-  matched by name. If nothing has the capability, the list says no compatible source is configured. An
-  entry needs a name, a capability, and at least one item. An item from another Area, such as a hallway
-  thermostat serving the Den, stays in its own Area in Home Assistant. If an item later disappears from
-  Home Assistant, it stays assigned and is marked **missing**. News sources and General Reasoning
+- **Devices & Capabilities**: select **Add vocabulary**, choose an **HA Capability**, type **What do you
+  call this?** (for example, "Lamps" or "HVAC"), then choose the devices and entities and select **Save
+  Vocabulary**. The capability list shows only what Home Assistant actually offers in this Place.
+  **Show all** beside it lists capabilities found anywhere in Home Assistant. The capabilities are Lighting,
+  Shades and covers, Climate (HVAC), Media, Temperature, Humidity, Weather, News (from Home Assistant's
+  Feedreader integration) and Calendar. Weather and News sources with no Area are offered in every Place.
+  Only items that Home Assistant reports with that capability are offered, never items matched by name.
+  Lighting also offers on/off switches, such as a smart plug powering a lamp. You decide whether a
+  switch belongs, and it is marked **on/off only**. In a group that mixes them, a level such as 50% dims the
+  dimmable lights and turns the on/off ones on, and 0% turns everything off. **Filter by HA Labels**
+  (optional) narrows the list to items with any of the Labels you tick. Labels are managed in Home
+  Assistant. The filter is not saved and never changes what is already assigned. An entry needs a name, a
+  capability, and at least one item. An item from another Area, such as a hallway thermostat serving the
+  Den, stays in its own Area in Home Assistant. If an item later disappears from Home Assistant, it stays
+  assigned and is marked **missing**; if it is unavailable, it is marked **unavailable**. General Reasoning
   providers cannot be chosen yet.
 - **Merge Places** (administrators) combines Areas on the same Floor into one **Merged Place**, such as
   a kitchen and dining room you treat as one room. Select **Merge Places**, then tick the Places. The
