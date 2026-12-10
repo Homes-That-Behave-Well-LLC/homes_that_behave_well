@@ -2265,6 +2265,194 @@ not by the Quality Scale.
 
 ---
 
+## Part IX — Native Area and Person dialog feasibility (2026-12-09)
+
+The Owner directed a read-only investigation (*Native Home Assistant Dialog Feasibility and Supported
+API Investigation*, Issue #226, 2026-12-09). It asks whether Add Place and Edit Place can open Home
+Assistant's native Area dialog and return to BehavesWell (Option A), or whether one Home
+Assistant-styled modal inside BehavesWell should be used (Option B), compared with the current
+navigation (Option C). It asks the same for People. **Nothing here is implemented or decided;** the
+recommendations are *Proposed* and await the Owner. Slice 2 stays **PARTIAL OWNER RUNTIME PASS,
+OVERALL ACCEPTANCE PENDING**.
+
+**Owner-approved clarification, recorded for a later bounded change (not implemented):** remove the
+pencil from the Places listing cards, each card opening its BehavesWell Place setup; keep the pencil
+beside the Place name inside the selected Place, where it edits the native Area properties.
+
+---
+
+## 78. Sources
+
+- **Versions.** HA-DEV runs 2026.12.1, whose `frontend` manifest pins `home-assistant-frontend==20261125.5`.
+  Frontend findings were read at tag `20261125.5`; Core findings at tag `2026.12.1`.
+- **Documentation.**
+  - *Custom panels* documents only the `hass`, `narrow`, `route` and `panel` properties, and the
+    `embed_iframe` and `require_admin` options. It documents no dialog, event or navigation API.
+  - *Custom UI* states that Home Assistant's internal elements are unsupported and can change.
+  - The Design System component pages describe components for Home Assistant's own frontend.
+- **Core source.**
+  - `components/config/area_registry.py` and `helpers/area_registry.py`.
+  - `components/person/__init__.py` and `helpers/collection.py`.
+  - `components/image_upload/__init__.py` and `image_upload/media_source.py`.
+- **Frontend source.**
+  - `dialogs/make-dialog-manager.ts` and `panels/custom/ha-panel-custom.ts`.
+  - Areas: `show-dialog-area-registry-detail.ts`, `dialog-area-registry-detail.ts`,
+    `ha-config-areas.ts`, `ha-config-areas-dashboard.ts` and `ha-config-area-page.ts`.
+  - People: `ha-config-person.ts` and `dialog-person-detail.ts`.
+  - Pictures: `components/ha-picture-upload.ts` and `data/image_upload.ts`.
+  - Layout and types: `layouts/hass-tabs-subpage.ts` and `types.ts`.
+- **Governing decisions.**
+  - **DL-149** (`../architecture/adr-htbw-first-provisioning-through-supported-native-hand-off.md`):
+    a custom panel may create Areas and Persons directly through the admin-gated WebSocket commands
+    (Tier 1), and BehavesWell never requests or manages Home Assistant users or credentials (§6, §13).
+  - **DL-172**, the Design System authority.
+
+## 79. Option A — direct native dialog invocation
+
+| Question | Finding | Classification |
+|---|---|---|
+| Documented API to open a native dialog from a custom panel | None. The custom-panel documentation names no dialog or event API. | Not documented |
+| Mechanism in source | The app root listens for a `show-dialog` DOM event with `dialogTag`, `dialogImport` and `dialogParams`. A light-DOM custom panel (`embed_iframe: false`, as BehavesWell uses) could fire it. | Internal only |
+| Loading the dialog | `dialogImport` is required unless the dialog is already cached in that browser session. The import function is a hashed, internal frontend chunk that a custom panel cannot reference. The dialog therefore opens only if the household has already opened it in this session. | Not reliably usable |
+| Parameters | `entry`, `suggestedName`, `createEntry` and `updateEntry`. Unversioned and internal; the development branch already adds an occupancy sensor absent from 2026.12.1. | Internal only |
+| Create Area / Update Area for an ID | Possible only through the internal event above. The Areas router has no route or query that opens either dialog (`dashboard`, `area/<id>` only). | Unsupported |
+| Create Person | No route; opened only by the page's button. | Unsupported |
+| Update Person for an ID | Route `/config/person/edit/<person_id>` opens the native Person dialog when the People page loads. Used by Home Assistant's own links, but undocumented. | Internal route, stable in practice |
+| Return to BehavesWell | Via `show-dialog`: the dialog stacks on the BehavesWell route and closing returns to it. Via the person route: the household stays on the People page. | — |
+| Authorization | Unchanged: Home Assistant's own commands enforce `require_admin`. | — |
+
+**Finding:** Option A is not a supported contract. Its only path that returns to BehavesWell depends
+on an internal event, an internal dialog tag and an internal lazy-load function, and fails silently when
+the dialog has not been loaded. It is excluded under DL-30 and DL-172 ("do not invent an unsupported
+dialog API").
+
+## 80. Option B — supported registry APIs and field matrix
+
+**Area registry** (all WebSocket commands, called with the household's own `hass.callWS`):
+
+| Command | Authorization | Notes |
+|---|---|---|
+| `config/area_registry/list` | Any authenticated user | The `hass.areas` and `hass.floors` registries are also on the `hass` object |
+| `config/area_registry/create` | `require_admin` | `name` required; returns the entry, including `area_id`. Duplicate name → `invalid_info` |
+| `config/area_registry/update` | `require_admin` | Only keys sent are passed on. `async_update` defaults every field to `Undefined`, so **omitted fields are left unchanged** |
+| `config/area_registry/delete` | `require_admin` | Out of scope for the modal unless the Owner asks |
+| `area_registry_updated` event | Already subscribed (DL-172) | Actions `create`, `update`, `remove`, `reorder` |
+
+| Field | Read | Write | Native component | Smallest supported equivalent | Validation |
+|---|---|---|---|---|---|
+| Name | `hass.areas` | `name` | `ha-input` | Native `<input>`, Design System styling | Required, trimmed; duplicate → `invalid_info` |
+| Icon | `icon` | `icon` (null clears) | `ha-icon-picker` (searchable) | See §82 | `mdi:` string |
+| Floor | `floor_id`, `hass.floors` | `floor_id` (null clears) | `ha-floor-picker` | The existing BehavesWell combobox (DL-172 picker) | Existing floor ID |
+| Labels | `labels`; `config/label_registry/list` | `labels` (unknown IDs dropped by Core) | `ha-labels-picker` | The combobox with removable chips | Existing label IDs |
+| Aliases | `aliases` | `aliases` (Core strips blanks) | `ha-aliases-editor` | A list of text inputs with remove buttons | Strings |
+| Picture | `picture` | `picture` (null clears) | `ha-picture-upload` | See §81 | URL string |
+| Temperature and humidity sensors (an occupancy sensor exists only on the development branch) | — | — | `ha-entity-picker` (edit only) | **Omitted.** Not sent, so they are preserved | — |
+
+**Person** (`helpers/collection.py`, prefix `person/`):
+
+| Command | Authorization | Fields |
+|---|---|---|
+| `person/list` | Any authenticated user | Storage persons; YAML persons returned separately as read-only |
+| `person/create` | `require_admin` | `name` required; `user_id`; `device_trackers`; `picture` |
+| `person/update` | `require_admin` | The same fields; only the keys sent are passed on |
+| `person/delete` | `require_admin` | Native dialog also deletes the linked user |
+
+The native Person dialog does more than these four fields:
+
+- **Allow login:** it creates a new Home Assistant user, or links an existing one.
+- **User settings:** username, password (owner only), *local access only* and *administrator*.
+- **Deletion:** deleting a person also deletes the linked user.
+
+All of these are auth-component operations. **DL-149 §6 and §13 forbid BehavesWell from requesting,
+triggering or managing Home Assistant users or credentials, and limit BehavesWell creation to
+person-only (`user_id` omitted).** A BehavesWell Person modal therefore could not reach field parity
+without changing an accepted ADR.
+
+## 81. Picture and media lifecycle
+
+| Step | Supported mechanism | Status |
+|---|---|---|
+| Upload a new image | `POST /api/image/upload` (multipart field `file`; PNG, JPEG or GIF; 10 MB). Requires an authenticated session but not an administrator. Reached through `hass.fetchWithAuth`, which is on the `hass` type. Returns `{id, name, content_type, filesize, uploaded_at}`. | Core view, used by the frontend; not on a documentation page |
+| Store on the Area | Write `picture` = `/api/image/serve/<id>/512x512`, the value the native dialog stores | Same value as native |
+| Preview | `<img>` of that URL; the serve view is public (`requires_auth = False`) | Supported |
+| Select an existing image | Media-source browse of `media-source://image_upload`. Children carry the image `id` and a `/api/image/serve/<id>/256x256` thumbnail. | Core media source; the browse command's authorization is **not verified** |
+| Replace | Upload or select again, then write the new URL | Supported |
+| Clear | Write `picture: null` | Supported |
+| Persist across restart | Area registry storage holds the URL; `image_upload` storage holds the file under `config/image/<id>/` | Core-managed; BehavesWell touches no storage file |
+| Crop | Native uses Home Assistant's internal image-cropper dialog | **No supported equivalent.** Would need a cropping library (a new dependency) or upload without cropping |
+
+**Finding:** upload, store, preview, replace, clear and restart persistence are achievable with
+supported Core endpoints. *Select an existing image* needs the browse command's authorization verified
+before it is claimed. Cropping is not available without a new dependency. The full lifecycle has not
+been exercised on HA-DEV, so **no picture support is claimed**.
+
+## 82. Label, Floor, Icon and Alias controls
+
+- **Floor and Labels.** These reuse the DL-172 combobox (search, keyboard, touch, theme tokens), single
+  for Floor and multiple with removable chips for Labels.
+  - Creating a new Floor or Label inline is native behaviour (`config/floor_registry/create`,
+    `config/label_registry/create`, both admin). It is excluded unless the Owner asks.
+- **Aliases.** A repeated text input with a remove button and an *Add alias* action.
+- **Icon.** The native searchable picker relies on Home Assistant's internal icon index and element.
+  - The smallest supported option is a text field taking `mdi:` names, with a live preview.
+  - Searchable selection needs either the internal `ha-icon-picker` (unsupported) or a shipped MDI
+    name index, a large static asset to keep in step with MDI releases.
+  - This is an Owner decision (§84).
+
+## 83. Comparison and recommendation
+
+| Criterion | A — native dialog | B — BehavesWell modal | C — native page navigation |
+|---|---|---|---|
+| Experience | Best when it works | Matches the intended flow; stays in BehavesWell | Two extra steps; household stranded |
+| Supported APIs | No (internal event and tag) | Yes (admin WebSocket commands, DL-149 Tier 1) | Yes |
+| Field completeness, Area | Full | Name, icon, Floor, Labels, aliases, picture; sensors preserved but not editable | Full |
+| Picture | Full | Upload, preview, replace, clear; no crop; media selection pending verification | Full |
+| Native identity | Preserved | Preserved; `area_id` returned directly | Preserved |
+| Authorization | HA-enforced | HA-enforced; no BehavesWell proxy | HA-enforced |
+| Return navigation | Only when the dialog was already loaded | Inherent | None |
+| Accessibility | Native | BehavesWell must provide it: focus trap, Escape, labelled dialog | Native |
+| Maintenance risk | High; can break silently in any release | Moderate; only versioned Core commands | Low |
+| Version compatibility | Unversioned | Core WebSocket commands, stable since Areas gained these fields | Stable |
+| Gold / Platinum | Unsupported dependency | Consistent; adds UI the guide must document | Consistent |
+| Complexity | Low code, high fragility | Moderate: one modal, picture upload, three pickers | None |
+
+**Places — recommend Option B, with Option C kept as the fallback.**
+
+- **Fit with existing decisions.** It is DL-149's accepted Tier 1 mechanism, applied to update as well
+  as create. It keeps Home Assistant as the only Area registry and preserves the sensor preferences by
+  omission.
+- **Return to Places.** Returning is inherent, which is the Owner's stated experience.
+- **Fallback.** An *Open in Home Assistant* link inside the modal keeps everything the modal omits
+  reachable: sensors, cropping and inline Floor or Label creation.
+
+**People — recommend Option C, improved, not Option B.**
+
+- **Why not a modal.** Native Person editing includes login and user management, which DL-149 forbids
+  BehavesWell from performing. A partial modal would split one native experience in two.
+- **Edit Person.** The pencil can open `/config/person/edit/<person_id>`, which opens the native
+  dialog directly. This is an undocumented internal route, so it falls back to the People page.
+- **Add Person.** Uses the People page.
+- **Returning.** It stays manual.
+- **Timing.** This is for Slice 3; nothing is implemented now.
+
+## 84. Owner decisions
+
+1. **Places approach:** Option B (recommended), A (not recommended, unsupported) or C (current).
+2. **Edit route scope:** may Option B *update* existing Areas? DL-149 traces *create*. Update uses the
+   same command family and authorization, but the Owner should confirm it as within DL-149 or record it.
+3. **Icon control:** text and preview (smallest), a shipped searchable MDI index, or keep icon editing
+   native through *Open in Home Assistant*.
+4. **Picture:** accept upload without cropping, add a cropping dependency, or keep pictures native-only.
+   If media selection is wanted, it is gated on verifying the browse command's authorization.
+5. **Inline Floor and Label creation:** in or out of the modal.
+6. **Area deletion:** in the modal, or native only.
+7. **People:** Option C improved (recommended), or a person-only modal of name, picture and device
+   trackers with login left native (needs no ADR change), or a full modal (needs a DL-149 amendment;
+   not recommended).
+8. **Listing pencil removal** (recorded above): confirm it ships with the Places change.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, and their Notes)

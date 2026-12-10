@@ -1400,6 +1400,13 @@ subordinate) is annotated. `../user-guide/htbw-in-home-assistant.md` (Operationa
 section and Known limitations. No new document; no Open Decision identifier issued; no classification or
 count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, native Area and Person dialog feasibility; Owner direction, read-only
+investigation)**: `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part IX
+(§78 – §84): Option A/B/C findings for native Area and Person dialogs, supported registry and picture
+APIs, recommendations marked *Proposed*, the Owner decisions, and the Owner-approved Places listing pencil
+clarification recorded for a later change. No ledger entry; no new document; no Open Decision identifier
+issued; no classification or count change; no ADR change; no code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
