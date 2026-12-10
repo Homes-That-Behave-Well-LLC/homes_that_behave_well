@@ -339,7 +339,7 @@ test("Places actions share Home Assistant's button shape; emphasis and actions a
 });
 
 test("the outlined variant inherits .button geometry and the toolbar wraps on narrow screens", () => {
-  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const rule = (selector) => {
     const start = css.indexOf(`\n${selector} {`);
     return start < 0 ? null : css.slice(start + selector.length + 3, css.indexOf("}", start));
