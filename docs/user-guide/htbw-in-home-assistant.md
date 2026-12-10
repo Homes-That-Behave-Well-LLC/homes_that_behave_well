@@ -277,19 +277,21 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   is already assigned. Home Assistant reports no capability for interface hardware, so every device is
   offered for **Interface**. Existing assignments are always kept, including ones from another Area.
   Saving an unchanged form changes nothing.
-- **Devices & Capabilities**: select **Add vocabulary**, choose an **HA Capability**, type **What do you
-  call this?** (for example, "Lamps" or "HVAC"), then choose the devices and entities and select **Save
-  Vocabulary**. The capability list shows only what Home Assistant actually offers in this Place.
-  **Show all** beside it lists capabilities found anywhere in Home Assistant. The capabilities are Lighting,
-  Shades and covers, Climate (HVAC), Media, Temperature, Humidity, Weather, News (from Home Assistant's
-  Feedreader integration) and Calendar. Weather and News sources with no Area are offered in every Place.
+- **Devices & Capabilities**: select **Add vocabulary**, choose a **Capability**, type **What do you
+  call this?** (for example, "Lamps" or "HVAC"), then choose the devices and entities and select
+  **Save** at the bottom right of that card. Each card saves on its own: **Save** stays gray until the
+  card has a complete change, and saving one card keeps your unsaved edits in the others. **Delete**
+  (in red, beside Save) removes the whole entry at once. Each assigned item shows its Device and Area;
+  its gray **X** clears it from the card and its drop-down arrow replaces it, and neither is kept until
+  you select **Save**. The capability list, in alphabetical order, shows every capability Home Assistant
+  offers anywhere; each item list starts with this Place's items, and its **Show all** adds the rest.
   Only items that Home Assistant reports with that capability are offered, never items matched by name.
   Lighting offers Home Assistant lights only. Device settings, such as a speaker's Loudness or a voice
   assistant's Mute, are never offered. To use a smart plug that powers a lamp, open the plug's entity
   settings in Home Assistant and set **Show as** to **Light**. It then appears as an **on/off only**
   light. In a group that mixes them, a level such as 50% dims the dimmable lights and turns the on/off ones
   on, and 0% turns everything off. Unavailable items are not offered for new choices. Items already
-  assigned are kept and marked **unavailable** or **needs attention**. **Filter by HA Labels**
+  assigned are kept and marked **unavailable** or **needs attention**. **Filter by Labels**
   (optional) narrows the list to items with any of the Labels you tick. Labels are managed in Home
   Assistant. The filter is not saved and never changes what is already assigned. An entry needs a name, a
   capability, and at least one item. An item from another Area, such as a hallway thermostat serving the
@@ -307,9 +309,11 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   function is copied to each Place that has no name of its own. You choose where each remaining item
   goes: one Place, or every Place. Nothing changes until you confirm, and nothing changes if the unmerge
   cannot be completed.
-- **Add Place** (administrators) creates a new Home Assistant Area by Home Assistant's own Area
-  creation, then continues straight into Room setup. A duplicate name is refused by Home Assistant,
-  and nothing is created.
+- **Add Place** (administrators) opens Home Assistant's own **Floors & areas** settings, where
+  **Create area** sets the name, icon, Floor, Labels, picture, and other Area settings. The **pencil**
+  beside an Area's name, on its card or at the top of its page, opens that Area in Home Assistant to
+  edit it. Back in Places, changes show automatically. Merged Places have no pencil: rename them in
+  Room Setup. If Room Setup has unsaved changes, you are asked before leaving.
 - **Other household members** can view each Place and its counts, but not the names, entities, or
   devices themselves, and they cannot make changes.
 
@@ -382,6 +386,8 @@ The App supports **amd64** and **aarch64** systems only.
 - The App is built on your device; prebuilt images are not published yet.
 - A stored assignment with a reference type the form cannot edit blocks that Room's reconfigure
   form with an explanation instead of silently dropping it.
+- **Add Place** and the Place pencil open Home Assistant's own Area pages rather than its Area dialog
+  directly: Home Assistant offers no supported way for an integration's panel to open that dialog.
 - The Integration is not in the Marketplace catalog yet; add it from its link.
 - There are no GitHub releases yet, so the Marketplace shows a commit instead of a version number,
   and it cannot hold the Integration back from an older Home Assistant.

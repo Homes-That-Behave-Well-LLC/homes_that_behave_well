@@ -31,6 +31,45 @@ They ensure all interfaces are:
 
 The user interface must feel native to Home Assistant while delivering a more disciplined and predictable experience.
 
+## Home Assistant Design System authority (DL-172)
+
+> *Added 2026-12-09 (Owner direction, Issue #226; DL-172 §1 – §2). Permanent; applies to every
+> BehavesWell Core change.*
+
+**Standard A: Home Assistant's official Design System is the primary visual and interaction
+authority.** **Standard B: Gold is the minimum release gate; Platinum is the engineering north star**
+([../governance/home-assistant-distribution-and-quality-standard.md](../governance/home-assistant-distribution-and-quality-standard.md)
+§6 – §6.1). Every UI change considers both. For each control changed:
+
+1. Find the corresponding component at `contributors.home-assistant.io/design/components/` and read its
+   intended use, specifications, interaction, and accessibility notes.
+2. Prefer a supported native mechanism: Home Assistant's own pages and dialogs, reached by its
+   frontend navigation, rather than a BehavesWell copy of native fields.
+3. Home Assistant states that `ha-*` elements are not a supported public API for custom UI
+   (`contributors.home-assistant.io/frontend/custom-ui/`). Where reuse is unsupported, build the smallest
+   equivalent to the documented specification, with Home Assistant theme variables and semantic tokens
+   (fallbacks to the long-standing variables), so light, dark, and custom themes apply.
+4. Introduce no frontend framework, npm toolchain, or undocumented dependency without Owner approval.
+5. Record any deliberate deviation in this document.
+
+**Conventions in use (Places, #226):**
+
+| Need | Home Assistant reference | BehavesWell Core |
+|---|---|---|
+| Primary action | Button, `accent` appearance (pill, loud fill) | `.button.accent`: Save; *Add Place* with a white plus |
+| Soft add action | Button, `filled` appearance | `.button.filled.pill-add`: *Add vocabulary* with a blue plus |
+| Destructive action | Button, `danger` variant, never brand color | `.button.plain.danger`: red *Delete* |
+| Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
+| Disabled | Disabled colors; skipped by Tab | Native disabled `<button>`, disabled tokens, gray |
+| Icon action | 40px icon button with an accessible name | `.icon-button`: pencil, clear (X), drop-down |
+| Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox |
+| Area create/edit | Floors & areas page; Area page pencil | Navigation to the native pages (no documented dialog API) |
+
+**Documented deviations.** Plain buttons styled to the Button specification, not `ha-button`
+(unsupported for custom UI). The native Area dialogs are reached through their pages, one step later than
+in Home Assistant's own settings. A destructive *Delete* on a vocabulary card persists at once without a
+confirmation dialog, preserving the Owner-validated DL-171 behaviour.
+
 ---
 
 ## Foundational Rule
@@ -589,6 +628,11 @@ This path remains the foundation for deterministic local-first resolution.
 
 The people path must use Home Assistant person entities as the starting point.
 
+> *Slice 3 requirement (DL-172 §7, 2026-12-09; not implemented).* Add Person and Edit Person follow Home
+> Assistant's native Person management: the native Add Person experience, the native pencil for
+> editing, and supported navigation where direct invocation is unsupported. No Person field is
+> duplicated.
+
 People setup configures:
 
 - BLE proximity device links such as iPhone and watch sources
@@ -844,6 +888,11 @@ equivalent and never presented identically.
 > - **Remove Vocabulary** on a saved group writes the removal at once. The group leaves the card only
 >   after Home Assistant confirms the write, with "*Name* was removed." A refusal keeps the group and
 >   shows the reason. Removing a draft group that was never saved just drops it.
+> - **Native conventions (DL-172).** Each vocabulary card is its own form with Home Assistant's footer:
+>   red *Delete*, then a rounded *Save*, bottom right. Save stays visible: gray and disabled until a
+>   valid unsaved change, blue then, disabled while saving. Assigned resources use the native picker
+>   (icon, name, Device · Area, gray X, drop-down). *Add vocabulary* is a light-blue pill. *Add Place*
+>   and the pencil open Home Assistant's own Area pages. See "Home Assistant Design System authority".
 > - **Capability list order** (Owner direction, 2026-12-09, #226). *Choose…* comes first, then
 >   capabilities alphabetically by their shown name: locale-aware, case-insensitive, with numbers in
 >   numeric order (PM1, PM2.5, PM10). The same order applies in every Place. Identifiers, the current

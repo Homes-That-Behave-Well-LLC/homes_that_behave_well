@@ -12,7 +12,7 @@ import {
   perspectivesFor,
   stackOrder,
 } from "./navigation.js";
-import { placeName, renderPlaceFoundation, renderPlacesList } from "./places.js";
+import { placeEditAction, placeName, renderPlaceFoundation, renderPlacesList } from "./places.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
@@ -117,7 +117,8 @@ export function renderPerspectives(route) {
 }
 
 // A selected subject. The subject stays fixed above the perspective tabs.
-export function renderSubject(route, { subjectName = null, content = null } = {}) {
+// ``action`` is an optional native control beside the name, such as the Place pencil.
+export function renderSubject(route, { subjectName = null, content = null, action = "" } = {}) {
   const current = currentPerspective(route);
   const name = subjectName ?? STRINGS.selectedSubject[route.destination];
   const crumbs = breadcrumbs(route, {
@@ -126,7 +127,7 @@ export function renderSubject(route, { subjectName = null, content = null } = {}
     perspectiveLabel: current ? layerLabel(current.key) : null,
   });
   return html`${renderBreadcrumbs(crumbs)}
-<div class="title-row subject">${subjectIcon(route.destination, 32)}${heading(name)}</div>
+<div class="title-row subject">${subjectIcon(route.destination, 32)}${heading(name)}${action}</div>
 ${renderPerspectives(route)}
 ${content ?? html`<p class="notice">${STRINGS.subjectNotAvailable}</p>`}`;
 }
@@ -172,21 +173,19 @@ export function renderMain(route, appState, context = {}) {
   return renderDestination(route);
 }
 
-const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
-
 function renderPlaces(route, appState, context) {
   const data = context.data ?? INITIAL;
   const isAdmin = Boolean(appState.data && appState.data.is_admin);
   if (route.subjectId === null) {
     return renderPlacesList(data, {
       isAdmin,
-      addPlace: context.addPlace ?? NO_ADD_PLACE,
       merge: context.merge ?? null,
       notice: context.notice ?? null,
     });
   }
   return renderSubject(route, {
     subjectName: placeName(data),
+    action: placeEditAction(data, isAdmin),
     content: renderPlaceFoundation(data, {
       isAdmin,
       form: context.form ?? null,

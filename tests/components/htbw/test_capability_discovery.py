@@ -279,6 +279,35 @@ async def test_capabilities_are_global_and_resources_place_first(
     assert AIRQ_DEW not in {o["id"] for o in den["capabilities"]["temperature"]}
 
 
+async def test_resources_carry_device_and_area_names_for_display_only(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """DL-172: each resource shows its native Device and Area, as Home Assistant's own
+    pickers do. Display only: eligibility, scope and saved vocabulary are unchanged."""
+    client = await hass_ws_client(hass)
+    kitchen = await _get(client, home["kitchen"].id)
+    co2 = {o["id"]: o for o in kitchen["capabilities"]["carbon_dioxide"]}
+    assert (co2[KITCHEN_CO2]["device_name"], co2[KITCHEN_CO2]["area_name"]) == (
+        "airQ-Kitchen",
+        "Kitchen",
+    )
+    # The Area is the device's when the entity has none (Core's rule), even out of scope.
+    assert (co2[AIRQ_CO2]["device_name"], co2[AIRQ_CO2]["area_name"]) == ("airQ-Den", "Den")
+    assert co2[AIRQ_CO2]["in_scope"] is False
+    # No device and no Area: both absent, never invented.
+    todo = {o["id"]: o for o in kitchen["capabilities"]["todo"]}
+    assert (todo[SHOPPING]["device_name"], todo[SHOPPING]["area_name"]) == (None, None)
+    # Saved vocabulary members carry the same context.
+    assert (await _save(client, home["den"].id, [SPEAKERS]))["success"]
+    den = await _get(client, home["den"].id)
+    target = den["vocabulary"][0]["targets"][0]
+    assert (target["id"], target["device_name"], target["area_name"]) == (
+        SONOS,
+        "Office Sonos",
+        "Den",
+    )
+
+
 ASSISTANT = {"name": "Assistant", "capability": "voice_assistant", "entity_ids": [SATELLITE]}
 SPEAKERS = {"name": "Speakers", "capability": "media", "entity_ids": [SONOS]}
 DEN_TEMPERATURE = {"name": "Den temperature", "capability": "temperature", "entity_ids": [AIRQ_T]}

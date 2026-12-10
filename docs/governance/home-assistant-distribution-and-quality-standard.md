@@ -133,6 +133,9 @@ Home Assistant integration or App passes this gate (Owner direction, 2026-11-08)
 3. List the Bronze, Silver, and Gold rules the issue touches, including rules currently EXEMPT that the
    change could make applicable.
 4. Design with current Home Assistant-native patterns (P21), citing a Core integration that uses them.
+   For any panel or other UI change, also apply Home Assistant's Design System as the UI authority
+   (DL-172 §1; "Home Assistant Design System authority" in
+   [../patterns/ui-patterns.md](../patterns/ui-patterns.md)).
 5. Identify what the change requires in tests, translations, diagnostics, Repairs, documentation,
    lifecycle behavior, failure and recovery behavior, security and privacy behavior, and performance
    behavior.

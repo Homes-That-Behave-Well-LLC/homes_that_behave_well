@@ -9,11 +9,8 @@ export function getPlace(hass, areaId) {
   return hass.callWS({ type: "htbw/places/get", area_id: areaId });
 }
 
-// Home Assistant's own Area creation (DL-149 Tier 1). Home Assistant requires an
-// administrator and rejects a duplicate name; BehavesWell Core creates no Areas itself.
-export function createArea(hass, name) {
-  return hass.callWS({ type: "config/area_registry/create", name });
-}
+// Areas are created and edited only in Home Assistant's own Area settings (DL-172):
+// Add Place and the pencil navigate there, so this module sends no Area creation.
 
 // Writes the existing Room subentry: create for an Area that is not a Room yet,
 // update for an existing Room. Household vocabulary (DL-163) is sent only when given.

@@ -256,6 +256,31 @@ def _device_label(hass: HomeAssistant, device_id: str) -> str:
     return device.name_by_user or device.name or device_id
 
 
+def _area_name(hass: HomeAssistant, area_id: str | None) -> str | None:
+    area = ar.async_get(hass).async_get_area(area_id) if area_id else None
+    return area.name if area is not None else None
+
+
+def _entity_context(hass: HomeAssistant, entity_id: str) -> dict[str, str | None]:
+    """The native Device and Area names shown beside a resource, as Home Assistant's
+    pickers show them. Display only: the Area is the entity's own, else its device's
+    (Core's rule); nothing here changes eligibility or scope."""
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is None:
+        return {"device_name": None, "area_name": None}
+    device = dr.async_get(hass).async_get(entry.device_id) if entry.device_id else None
+    area_id = entry.area_id or (device.area_id if device is not None else None)
+    return {
+        "device_name": (device.name_by_user or device.name) if device is not None else None,
+        "area_name": _area_name(hass, area_id),
+    }
+
+
+def _device_context(hass: HomeAssistant, device_id: str) -> dict[str, str | None]:
+    device = dr.async_get(hass).async_get(device_id)
+    return {"device_name": None, "area_name": _area_name(hass, device.area_id if device else None)}
+
+
 def reference_label(hass: HomeAssistant, reference_type: ReferenceType, reference_id: str) -> str:
     if reference_type is ReferenceType.ENTITY_ID:
         return _entity_label(hass, reference_id)
@@ -346,6 +371,7 @@ def _capability_candidates(
                 "labels": sorted(
                     label_id for label_id, members in label_members.items() if entity_id in members
                 ),
+                **_entity_context(hass, entity_id),
             }
             for entity_id, area_id in entities.items()
             if entity_capable(hass, entity_id, capability)
@@ -383,6 +409,7 @@ def _device_candidates(
             "available": True,
             "operations": [],
             "labels": _device_labels(hass, device),
+            **_device_context(hass, device.id),
         }
         for device in dr.async_get(hass).devices
         if device_capable(hass, device.id, capability)
@@ -417,6 +444,7 @@ def _device_target(hass: HomeAssistant, device_id: str, capability: str) -> dict
         "available": exists,
         "operations": [],
         "eligible": device_capable(hass, device_id, capability),
+        **_device_context(hass, device_id),
     }
 
 
@@ -436,6 +464,7 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
                     # Kept, never removed, when no longer eligible (for example a switch
                     # saved before the DL-164 correction); the panel marks it.
                     "eligible": entity_capable(hass, entity_id, group.capability),
+                    **_entity_context(hass, entity_id),
                 }
                 for entity_id in group.entity_ids
             ]

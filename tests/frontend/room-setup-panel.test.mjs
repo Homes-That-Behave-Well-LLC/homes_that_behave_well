@@ -48,8 +48,39 @@ globalThis.customElements = {
     Panel = constructor;
   },
 };
-globalThis.history = { pushState: () => navigations++ };
-globalThis.window = { dispatchEvent: () => {} };
+let lastPath = null;
+globalThis.history = { pushState: (_state, _title, path) => (navigations++, (lastPath = path)) };
+let confirmAnswer = true;
+let confirmations = 0;
+globalThis.window = { dispatchEvent: () => {}, confirm: () => (confirmations++, confirmAnswer) };
+globalThis.CSS = { escape: (value) => String(value) };
+// A minimal element for click events: closest() over its own attributes only.
+globalThis.Element = class {
+  constructor(attributes = {}) {
+    this.attributes = attributes;
+    this.dataset = Object.fromEntries(
+      Object.entries(attributes)
+        .filter(([name]) => name.startsWith("data-"))
+        .map(([name, value]) => [name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()), value]),
+    );
+  }
+  getAttribute(name) {
+    return this.attributes[name] ?? null;
+  }
+  closest(selector) {
+    const tag = selector.match(/^(\w+)?/)[1];
+    const attrs = [...selector.matchAll(/\[([\w-]+)\]/g)].map((m) => m[1]);
+    const classes = [...selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    const own = (this.attributes.class ?? "").split(" ");
+    const ok =
+      (!tag || this.attributes.tag === tag) &&
+      attrs.every((a) => a in this.attributes) &&
+      classes.every((c) => own.includes(c));
+    return ok ? this : null;
+  }
+};
+const click = (panel, attributes) =>
+  panel._onClick({ target: new Element(attributes), button: 0, defaultPrevented: false, preventDefault() {} });
 
 await import(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url).href);
 
@@ -166,12 +197,12 @@ test("Room Setup opens as a workspace for an administrator", async () => {
   assert.match(html(), /id="interaction-title"[\s\S]*id="environment-title"[\s\S]*id="vocabulary-title"/);
 });
 
-test("Save Vocabulary stays on the Place's Room Setup and keeps the other cards' input", async () => {
+test("A vocabulary card's Save stays on the Place's Room Setup and keeps the other cards' input", async () => {
   const { ha, panel, html } = await openDen();
   // Unsaved input in two other cards, and a new vocabulary entry.
   panel._chooseEnvironment("temperature", "sensor.den_t2");
   panel._editForm(() => ({ groups: [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp"], labels: [] }] }));
-  panel._submitVocabulary(FORM);
+  panel._saveGroup(0, FORM);
   await settle();
   const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
   assert.deepEqual(write.selections, CURRENT, "every stored reference is sent unchanged");
@@ -183,8 +214,8 @@ test("Save Vocabulary stays on the Place's Room Setup and keeps the other cards'
   assert.equal(panel._form.groups, null, "the draft now starts from what was saved");
   assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "the Environment choice is kept");
   assert.match(html(), /Room Setup/);
-  assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Saved\./);
-  assert.match(html(), /<legend>Lamps<\/legend>/, "the saved vocabulary is shown");
+  assert.match(html(), /id="group-0-feedback" tabindex="-1">Saved\./);
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/, "the saved vocabulary is shown");
   assert.match(html(), /data-action="save-environment"/, "the other card still offers its own Save");
   assert.ok(!html().includes(`class="place-grid"`), "never the Places card list");
 });
@@ -192,7 +223,7 @@ test("Save Vocabulary stays on the Place's Room Setup and keeps the other cards'
 test("a refresh during the integration reload keeps Room Setup on screen", async () => {
   const { panel, html } = await openDen({ failRefresh: 1 });
   panel._editForm(() => ({ groups: [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp"], labels: [] }] }));
-  panel._submitVocabulary(FORM);
+  panel._saveGroup(0, FORM);
   await settle();
   assert.equal(panel._data.key, "place:den");
   assert.match(html(), /Saved, but this page could not be refreshed\./);
@@ -204,11 +235,12 @@ test("a failed save keeps the household's input and stays on Room Setup", async 
   const { ha, panel, html } = await openDen({ failWrite: { code: "unauthorized" } });
   const draft = [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp"], labels: [] }];
   panel._editForm(() => ({ groups: draft }));
-  panel._submitVocabulary(FORM);
+  panel._saveGroup(0, FORM);
   await settle();
   assert.deepEqual(panel._form.groups, draft, "nothing typed is lost");
   assert.equal(panel._form.pending, null);
-  assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Only a Home Assistant administrator can do this\. Nothing was changed\./);
+  assert.match(html(), /id="group-0-feedback" tabindex="-1">Only a Home Assistant administrator can do this\. Nothing was changed\./);
+  assert.match(html(), /data-save-group="0" >Save<\/button>/, "Save stays actionable after a failure");
   assert.equal(ha.calls.filter((c) => c.type === "htbw/places/get").length, 1, "no reload of a page that did not change");
   assert.equal(navigations, 0);
 });
@@ -236,18 +268,18 @@ test("Room Interaction and Room Environment save only their own changes, then hi
 
 test("Remove Vocabulary writes the deletion at once, then removes the group and stays", async () => {
   const { ha, panel, html } = await openDen({ vocabulary: [...LAMPS, SPEAKERS] });
-  assert.match(html(), /<legend>Lamps<\/legend>[\s\S]*<legend>Speakers<\/legend>/);
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>[\s\S]*<h4 class="group-title" id="group-title-\d">Speakers<\/h4>/);
   panel._removeGroup(0);
   assert.equal(panel._form.pending, "vocabulary", "the write is in flight; the group is still shown");
-  assert.match(html(), /<legend>Lamps<\/legend>/);
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/);
   await settle();
   const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
   assert.deepEqual(write.vocabulary, [{ name: "Speakers", capability: "media", entity_ids: ["media_player.office_sonos"] }], "the right group, from what is saved");
   assert.deepEqual(write.selections, CURRENT, "every stored reference is kept");
   assert.equal(write.area_id, "den", "the selected Place");
   assert.ok(!("defaults" in write), "no Room Interaction write");
-  assert.ok(!html().includes("<legend>Lamps</legend>"), "removed after the write succeeded");
-  assert.match(html(), /<legend>Speakers<\/legend>/, "the other group stays");
+  assert.ok(!html().includes('>Lamps</h4>'), "removed after the write succeeded");
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Speakers<\/h4>/, "the other group stays");
   assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Lamps was removed\./);
   assert.equal(navigations, 0);
   assert.equal(panel._data.key, "place:den");
@@ -262,7 +294,7 @@ test("Removing the last group is persisted too", async () => {
   const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
   assert.deepEqual(write.vocabulary, [], "an empty vocabulary is written, not skipped");
   assert.deepEqual(ha.place.vocabulary, []);
-  assert.ok(!html().includes("<legend>Lamps</legend>"));
+  assert.ok(!html().includes('>Lamps</h4>'));
 });
 
 test("A refused removal keeps the group and shows the reason; never a false success", async () => {
@@ -270,7 +302,7 @@ test("A refused removal keeps the group and shows the reason; never a false succ
   panel._removeGroup(0);
   await settle();
   assert.ok(ha.calls.some((c) => c.type === "htbw/rooms/update"), "the backend was asked");
-  assert.match(html(), /<legend>Lamps<\/legend>/, "still shown: nothing was removed");
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/, "still shown: nothing was removed");
   assert.ok(!html().includes("was removed"));
   assert.match(html(), /id="vocabulary-feedback" tabindex="-1">Only a Home Assistant administrator can do this\. Nothing was changed\./);
 });
@@ -281,6 +313,131 @@ test("A draft group never saved is dropped without a write", async () => {
   panel._removeGroup(1);
   await settle();
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
-  assert.match(html(), /<legend>Lamps<\/legend>/);
+  assert.match(html(), /<h4 class="group-title" id="group-title-\d">Lamps<\/h4>/);
   assert.ok(!html().includes("New vocabulary"));
+});
+
+// --- Home Assistant conventions in Room Setup (DL-172) ------------------------------------
+
+test("Save is disabled while saving and comes back gray after a successful save", async () => {
+  const { panel, html } = await openDen({ vocabulary: LAMPS });
+  assert.match(html(), /data-save-group="0" disabled>Save<\/button>/, "unchanged: gray and disabled");
+  panel._chooseOption("gr:0:0", "light.den_lamp"); // choosing the same resource is no change
+  assert.match(html(), /data-save-group="0" disabled>Save<\/button>/);
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }] }));
+  assert.match(html(), /data-save-group="0" >Save<\/button>/, "a valid change: blue and enabled");
+  panel._saveGroup(0, FORM);
+  assert.equal(panel._form.pending, "group-0");
+  assert.match(html(), /data-save-group="0" disabled aria-busy="true">Saving…<\/button>/, "disabled during persistence");
+  // A second press while saving sends nothing more.
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.equal(panel._form.pending, null);
+  assert.match(html(), /id="group-0-feedback" tabindex="-1">Saved\./, "success only after Home Assistant stored it");
+  assert.match(html(), /data-save-group="0" disabled>Save<\/button>/, "back to gray: the saved state is the new baseline");
+});
+
+test("Save never sends an unchanged or invalid card", async () => {
+  const { ha, panel } = await openDen({ vocabulary: LAMPS });
+  panel._saveGroup(0, FORM);
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "" }] }));
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
+});
+
+test("one card's Save persists only that card; another card's unsaved edit is kept", async () => {
+  const { ha, panel, html } = await openDen({ vocabulary: [...LAMPS, SPEAKERS] });
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }, { ...form.groups[1], name: "TV" }] }));
+  panel._saveGroup(0, FORM);
+  await settle();
+  const write = ha.calls.find((c) => c.type === "htbw/rooms/update");
+  assert.deepEqual(write.vocabulary.map((g) => g.name), ["Lights", "Speakers"], "card 1's rename is not sent");
+  assert.equal(panel._form.groups[1].name, "TV", "card 1 keeps its unsaved edit");
+  assert.match(html(), /data-save-group="1" >Save<\/button>/, "and its Save stays available");
+  assert.equal(navigations, 0);
+});
+
+test("the gray X clears one resource from the pending card only; Save persists it", async () => {
+  const two = [{ name: "Lamps", capability: "lighting", targets: [{ id: "light.den_lamp", label: "Den lamp", exists: true, available: true }, { id: "light.den_plug", label: "Lamp plug", exists: true, available: true }] }];
+  const { ha, panel, html } = await openDen({ vocabulary: two });
+  assert.match(html(), /aria-label="Clear Lamp plug"/);
+  click(panel, { tag: "button", "data-action": "remove-group-target", "data-group": "0", "data-index": "1" });
+  assert.deepEqual(panel._form.groups[0].targets, ["light.den_lamp"]);
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"), "nothing is written until Save");
+  assert.ok(!ha.calls.some((c) => c.type.startsWith("config/")), "the Home Assistant resource is never touched");
+  assert.match(html(), /data-save-group="0" >Save<\/button>/);
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.deepEqual(ha.calls.find((c) => c.type === "htbw/rooms/update").vocabulary, [{ name: "Lamps", capability: "lighting", entity_ids: ["light.den_lamp"] }]);
+});
+
+test("the drop-down replaces a resource in the pending card; Save persists it", async () => {
+  const { ha, panel } = await openDen({ vocabulary: LAMPS });
+  panel.shadowRoot.html = "";
+  panel._chooseOption("gr:0:0", "light.den_plug");
+  assert.deepEqual(panel._form.groups[0].targets, ["light.den_plug"]);
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"), "pending until Save");
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.deepEqual(ha.calls.find((c) => c.type === "htbw/rooms/update").vocabulary[0].entity_ids, ["light.den_plug"]);
+});
+
+test("Add vocabulary adds one unsaved card, keeps other edits, and never navigates", async () => {
+  const { ha, panel, html } = await openDen({ vocabulary: LAMPS });
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  click(panel, { tag: "button", class: "button filled pill-add", "data-action": "add-group" });
+  assert.equal(panel._form.groups.length, 2);
+  assert.deepEqual(panel._form.groups[1], { name: "", capability: "", targets: [], labels: [] });
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "other cards' input is kept");
+  assert.match(html(), /id="group-title-1">New vocabulary<\/h4>/);
+  assert.match(html(), /data-save-group="1" disabled>Save<\/button>/, "a new card starts disabled");
+  assert.equal(navigations, 0);
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
+});
+
+test("the pencil asks before leaving unsaved Room Setup input; otherwise it simply navigates", async () => {
+  const { panel } = await openDen({ vocabulary: LAMPS });
+  const pencil = { tag: "a", "data-nav": "", href: "/config/areas/area/den", class: "icon-button edit-place" };
+  const before = navigations;
+  click(panel, pencil);
+  assert.equal(confirmations, 0, "nothing unsaved: no question");
+  assert.equal(lastPath, "/config/areas/area/den", "the native Area page");
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }] }));
+  confirmAnswer = false;
+  click(panel, pencil);
+  assert.equal(confirmations, 1);
+  assert.equal(navigations, before + 1, "cancelled: the household stays with its edits");
+  assert.equal(panel._form.groups[0].name, "Lights");
+  confirmAnswer = true;
+  click(panel, pencil);
+  assert.equal(navigations, before + 2);
+  // Moving within BehavesWell keeps the workspace as before, without a question.
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  assert.equal(confirmations, 2);
+});
+
+test("native Area and Floor changes refresh the open Place, keeping unsaved input", async () => {
+  const ha = connection({ vocabulary: LAMPS });
+  const listeners = {};
+  ha.hass.connection = {
+    subscribeEvents: async (callback, type) => ((listeners[type] = callback), () => {}),
+  };
+  const panel = new Panel();
+  panel.route = { prefix: "/htbw", path: "/places/den/foundation" };
+  panel.hass = ha.hass;
+  await settle();
+  assert.deepEqual(Object.keys(listeners).sort(), ["area_registry_updated", "floor_registry_updated"]);
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  const reads = ha.calls.filter((c) => c.type === "htbw/places/get").length;
+  ha.place.name = "Family Room"; // renamed in Home Assistant's own Area editor
+  listeners.area_registry_updated({});
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await settle();
+  assert.equal(ha.calls.filter((c) => c.type === "htbw/places/get").length, reads + 1, "read again once");
+  assert.equal(panel._data.state.data.name, "Family Room");
+  assert.equal(panel._data.key, "place:den", "the same native Area identifier");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "unsaved input is kept");
+  assert.ok(!ha.calls.some((c) => c.type.startsWith("config/area_registry")), "nothing is written");
+  panel.disconnectedCallback();
 });

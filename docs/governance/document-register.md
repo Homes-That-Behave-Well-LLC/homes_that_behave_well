@@ -1385,6 +1385,21 @@ Security Declaration, the Foundation seam question, and limitations.
 (Active — subordinate) gain DL-171 annotations. No new document; no Open Decision identifier issued; no
 classification or count change; no ADR change.
 
+**Updated 2026-12-09 (Issue #226, Home Assistant native UI conformity and Gold/Platinum governance;
+Owner direction)**: `decision-ledger.md` (Canonical governance) records **DL-172** (Standard A: Home
+Assistant's Design System is the UI authority; Standard B: Gold gate, Platinum north star; native Area
+creation and editing; vocabulary card footer; resource pickers; Add vocabulary; People parity for Slice
+3), with an annotation and no supersession (DL-149 mandates no tier). `../../AGENTS.md` (Operational)
+names both standards under "Before any work". `../patterns/ui-patterns.md` (Active — subordinate) gains
+"Home Assistant Design System authority", a DL-172 note, and the Slice 3 People requirement.
+`home-assistant-distribution-and-quality-standard.md` §6.1 and `../development/implementation-checklist.md`
+(Operational) cross-reference Standard A. `home-assistant-quality.md` (Operational) records the change
+assessment. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part VIII
+(§73 – §77). `../architecture/htbw-framework-aligned-ux-and-information-architecture.md` (Active —
+subordinate) is annotated. `../user-guide/htbw-in-home-assistant.md` (Operational) updates the Places
+section and Known limitations. No new document; no Open Decision identifier issued; no classification or
+count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

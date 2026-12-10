@@ -652,6 +652,9 @@ async def test_a_missing_integration_keeps_the_saved_assignment(
         # Home Assistant reports no operation for a resource it no longer has.
         "operations": [],
         "eligible": False,
+        # No Device or Area context for a resource Home Assistant no longer has (DL-172).
+        "device_name": None,
+        "area_name": None,
     }
     assert place["commissioning"]["missing"] == 1
     assert KITCHEN_LIGHT not in {o["id"] for o in place["capabilities"]["lighting"]}

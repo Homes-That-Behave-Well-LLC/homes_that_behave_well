@@ -92,7 +92,7 @@ export const STRINGS = Object.freeze({
       "Places are your Home Assistant Areas, and any you have merged. Choose one to see how " +
       "it takes part in BehavesWell Core.",
     empty: "There are no Areas in Home Assistant yet.",
-    emptyAdmin: "Add a Place to create your first Area.",
+    emptyAdmin: "Add a Place to create your first Area in Home Assistant.",
     roomConfigured: "BehavesWell Room",
     // Owner-approved commissioning status (#226, 2026-12-08); not an error.
     noRoom: "No BehavesWell Setup Yet",
@@ -108,13 +108,13 @@ export const STRINGS = Object.freeze({
     staleIntro:
       "These Rooms' configuration is kept. Restore the Area in Home Assistant, or remove " +
       "the Room from the BehavesWell Core integration page.",
+    // Native Area management (DL-172): Home Assistant's own Areas settings create and edit
+    // Areas; BehavesWell has no Area form of its own.
     addPlace: "Add Place",
-    addPlaceName: "Name of the new Area",
-    create: "Create",
-    creating: "Creating…",
+    addPlaceLabel: "Add Place in Home Assistant Areas settings",
+    editPlaceLabel: (name) => `Edit ${name} in Home Assistant Areas settings`,
+    leaveUnsaved: "Room Setup has unsaved changes. Leave this page and discard them?",
     cancel: "Cancel",
-    nameRequired: "Enter a name for the Area.",
-    openExisting: (name) => `Open ${name}`,
     setupTitle: "Room Setup",
     setupIntro:
       "Configure how this Place participates in BehavesWell Core, including its interaction " +
@@ -156,8 +156,6 @@ export const STRINGS = Object.freeze({
     mergedName: "Name of this Merged Place",
     showAll: "Show all",
     addAnother: "Add another…",
-    remove: "Remove",
-    removeLabel: (fn, item, n) => `Remove ${fn.toLowerCase()} ${item} ${n}`,
     noAssignments: "No assignments yet",
     unassigned: "Unassigned",
     toolbar: "Places actions",
@@ -219,11 +217,13 @@ export const STRINGS = Object.freeze({
     onOffDisclosure:
       "Some of these turn only on and off. Asked for a level, they turn on (or off at 0%); " +
       "dimmable lights take the level.",
-    saveVocabulary: "Save Vocabulary",
+    save: "Save",
+    delete: "Delete",
     assigned: "Assigned devices/entities",
     addGroup: "Add vocabulary",
-    removeGroup: "Remove vocabulary",
-    removeGroupLabel: (name) => `Remove ${name}`,
+    deleteGroupLabel: (name) => `Delete vocabulary ${name}`,
+    clearTarget: (name) => `Clear ${name}`,
+    replaceTarget: (name) => `Replace ${name}`,
     newGroup: "New vocabulary",
     noSource: "No compatible source is configured in Home Assistant.",
     noneHere: "Nothing with this capability here. Turn on Show all to list others.",

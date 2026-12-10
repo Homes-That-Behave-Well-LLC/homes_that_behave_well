@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  createArea,
   createMergedPlace,
   getPlace,
   getUnmergePlan,
@@ -19,9 +18,11 @@ import {
   describeWriteError,
   environmentChanges,
   environmentOptions,
-  existingPlaceNamed,
   groupByFloor,
   interactionChanges,
+  nativeAreaPath,
+  NATIVE_AREAS_PATH,
+  placeEditAction,
   placeEditable,
   placePath,
   renderPlaceFoundation,
@@ -32,11 +33,19 @@ import {
   sameAsSaved,
   selectionsFrom,
   storedSelections,
+  workspaceDirty,
 } from "../../custom_components/htbw/frontend/places.js";
 import { mergeEligible, mergeProblem, placeCards, toggleSelection, unmergeReady } from "../../custom_components/htbw/frontend/merge.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 import {
   addGroup,
+  afterGroupSaved,
+  cardProblem,
+  groupDirty,
+  groupSaveReady,
+  resourceContext,
+  targetOptions,
+  vocabularyWith,
   capabilityChoices,
   groupOptions,
   groupProblem,
@@ -233,7 +242,10 @@ test("only Home Assistant's own image paths or https pictures are shown", () => 
 test("the toolbar: Merge Places and Add Place; Unmerge Place only when a Merged Place exists", () => {
   const view = renderPlacesList(LIST, { isAdmin: true, addPlace: CLOSED }).value;
   assert.match(view, /<div class="toolbar" role="toolbar" aria-label="Places actions">/);
-  assert.match(view, /data-action="open-merge" >Merge Places<\/button><button type="button" class="action" data-action="open-add-place" >Add Place/);
+  // Home Assistant's blue rounded + Add button (DL-172): an accent pill with a plus icon,
+  // navigating to the native Areas page; no BehavesWell Area form.
+  assert.match(view, /data-action="open-merge" >Merge Places<\/button><a class="button accent" href="\/config\/areas\/dashboard" data-nav data-add-place aria-label="Add Place in Home Assistant Areas settings"><svg class="mdi"[^>]*><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"><\/path><\/svg><span>Add Place<\/span><\/a>/);
+  assert.equal(NATIVE_AREAS_PATH, "/config/areas/dashboard");
   assert.ok(!view.includes("open-unmerge"));
   const withMerged = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED }).value;
   assert.match(withMerged, /data-action="open-unmerge" >Unmerge Place<\/button><button type="button" class="secondary" data-action="open-merge"/);
@@ -243,23 +255,61 @@ test("the toolbar: Merge Places and Add Place; Unmerge Place only when a Merged 
 test("an empty Home Assistant shows a clear empty state", () => {
   const empty = ready({ floors: [], places: [], stale_rooms: [] });
   assert.match(renderPlacesList(empty, { isAdmin: false, addPlace: CLOSED }).value, /There are no Areas in Home Assistant yet\.<\/p>/);
-  assert.match(renderPlacesList(empty, { isAdmin: true, addPlace: CLOSED }).value, /Add a Place to create your first Area/);
+  assert.match(renderPlacesList(empty, { isAdmin: true, addPlace: CLOSED }).value, /Add a Place to create your first Area in Home Assistant\./);
 });
 
-test("Add Place is offered only to administrators", () => {
-  assert.ok(!renderPlacesList(LIST, { isAdmin: false, addPlace: CLOSED }).value.includes("open-add-place"));
-  assert.match(renderPlacesList(LIST, { isAdmin: true, addPlace: CLOSED }).value, /data-action="open-add-place"/);
+test("Add Place is offered only to administrators, and hidden while merging", () => {
+  assert.ok(!renderPlacesList(LIST, { isAdmin: false }).value.includes("data-add-place"));
+  assert.match(renderPlacesList(LIST, { isAdmin: true }).value, /data-add-place/);
+  const merging = renderPlacesList(LIST, { isAdmin: true, merge: { mode: "merge", selected: [], name: "", pending: false, error: null } }).value;
+  assert.ok(!merging.includes("data-add-place"), "one mode at a time");
 });
 
-test("the Add Place form: pending disables it; a duplicate offers the existing Area", () => {
-  const pending = renderPlacesList(LIST, { isAdmin: true, addPlace: { open: true, pending: true, error: null, name: "Den" } }).value;
-  assert.match(pending, /value="Den" disabled/);
-  assert.match(pending, /Creating…/);
-  const duplicate = renderPlacesList(LIST, { isAdmin: true, addPlace: { open: true, pending: false, error: "duplicate", name: " den " } }).value;
-  assert.match(duplicate, /role="alert" class="form-error">An Area with this name already exists/);
-  assert.match(duplicate, /href="\/htbw\/places\/den" data-nav>Open Den/);
-  const empty = renderPlacesList(LIST, { isAdmin: true, addPlace: { open: true, pending: false, error: "empty", name: "" } }).value;
-  assert.match(empty, /Enter a name for the Area/);
+test("no BehavesWell Area form: native Home Assistant Area management only (DL-172)", () => {
+  // Whatever an older caller passes, no name field or Create button is rendered.
+  const view = renderPlacesList(LIST, { isAdmin: true, addPlace: { open: true, pending: false, error: null, name: "Den" } }).value;
+  assert.ok(!view.includes('data-form="add-place"') && !view.includes('id="place-name"'));
+  assert.ok(!("createArea" in STRINGS.places) && !("addPlaceName" in STRINGS.places));
+});
+
+test("the native pencil: on each Area card beside its name, and in the Place header", () => {
+  const view = renderPlacesList(LIST, { isAdmin: true }).value;
+  // Outside the card's link (no nested controls), to the Area's own native page.
+  assert.match(view, /<li class="area editable"><a class="icon-button edit-place" href="\/config\/areas\/area\/kitchen" data-nav aria-label="Edit Kitchen in Home Assistant Areas settings" title="Edit Kitchen in Home Assistant Areas settings"><svg class="mdi"[^>]*><path fill="currentColor" d="M20\.71,7\.04[^"]*"><\/path><\/svg><\/a><a class="place-card" href="\/htbw\/places\/kitchen" data-nav>/);
+  // Over a picture, the pencil sits below it, still beside the name.
+  assert.match(view, /<li class="area editable"><a class="icon-button edit-place over-picture" href="\/config\/areas\/area\/den"/);
+  // The native Area identifier is the key, encoded for the URL.
+  assert.equal(nativeAreaPath("tom_s office"), "/config/areas/area/tom_s%20office");
+  // Not for household users.
+  assert.ok(!renderPlacesList(LIST, { isAdmin: false }).value.includes("edit-place"));
+  // The header pencil: an existing Area only, administrators only.
+  assert.match(placeEditAction(ready(DEN), true).value, /href="\/config\/areas\/area\/den" data-nav aria-label="Edit Den in Home Assistant Areas settings"/);
+  assert.equal(placeEditAction(ready(DEN), false), "");
+  assert.equal(placeEditAction(ready({ ...DEN, stale: true }), true), "");
+  assert.equal(placeEditAction(INITIAL, true), "");
+});
+
+test("Merged Places never offer native Area editing", () => {
+  const view = renderPlacesList(MERGED_LIST, { isAdmin: true }).value;
+  const merged = view.match(/<li class="merged[^"]*">[\s\S]*?<\/li>/)[0];
+  assert.ok(!merged.includes("edit-place") && !merged.includes("/config/areas/area/"));
+  assert.equal(placeEditAction(ready({ ...DEN, kind: "merged", area_id: "merged_1" }), true), "");
+  // In merge or unmerge mode the cards are for choosing, so no pencil is shown.
+  const merging = renderPlacesList(MERGED_LIST, { isAdmin: true, merge: { mode: "merge", selected: [], name: "", pending: false, error: null } }).value;
+  assert.ok(!merging.includes("edit-place"));
+});
+
+test("native Floor and picture changes show on refresh: grouping and image follow the Area", () => {
+  const moved = ready({
+    ...LIST.data,
+    places: LIST.data.places.map((p) => (p.area_id === "den" ? { ...p, name: "Family Room", floor_id: "upper", floor: "Upper", picture: "/api/image/serve/den2/512x512" } : p)),
+  });
+  const view = renderPlacesList(moved, { isAdmin: true }).value;
+  const upper = view.match(/<h2 id="floor-\d+">Upper<\/h2>[\s\S]*?<\/section>/)[0];
+  assert.match(upper, /href="\/htbw\/places\/den"/, "the same Area identifier, now under its new Floor");
+  assert.match(upper, /<span class="subject-name">Family Room<\/span>/, "the new name");
+  assert.match(upper, /<img src="\/api\/image\/serve\/den2\/512x512" alt="" loading="lazy">/, "the new picture");
+  assert.ok(!view.includes("den/512x512"), "the old picture is gone");
 });
 
 test("load failures offer a retry; loading shows status", () => {
@@ -525,7 +575,8 @@ test("an Area without a Room: administrators set it up in place; household users
   assert.equal(placeEditable(attic, true), true);
   const admin = renderPlaceFoundation(ready(attic), { isAdmin: true, form: workspace({ areaId: "attic" }) }).value;
   assert.match(admin, /No BehavesWell Setup Yet\.<\/p><p class="subject-meta">Saving Devices &amp; Capabilities makes this Place a BehavesWell Room\./);
-  assert.match(admin, /data-form="vocabulary"/);
+  // Devices & Capabilities opens with Home Assistant's light-blue + Add vocabulary pill.
+  assert.match(admin, /data-action="add-group" ><svg class="mdi"[^>]*>[\s\S]*?<\/svg><span>Add vocabulary<\/span><\/button>/);
   const user = renderPlaceFoundation(ready({ ...attic, interaction: undefined }), { isAdmin: false, form: null }).value;
   assert.match(user, /No BehavesWell Setup Yet\.<\/p><p class="subject-meta">An administrator can set it up\./);
   assert.ok(!user.includes('id="interaction-title"'));
@@ -571,22 +622,18 @@ test("write errors map to known kinds and never echo Home Assistant's message", 
   assert.equal(describeWriteError({ code: "not_found" }), "not_found");
   assert.equal(describeWriteError({ code: 3 }), "connection");
   assert.equal(describeWriteError(new Error("x")), "unknown");
-  assert.equal(existingPlaceNamed(LIST.data.places, "KITCHEN ").area_id, "kitchen");
-  assert.equal(existingPlaceNamed(LIST.data.places, "Garage"), null);
 });
 
-test("the API calls Home Assistant's own Area creation and the BehavesWell commands", async () => {
+test("the API calls the BehavesWell commands; it never creates an Area itself", async () => {
   const calls = [];
   const hass = { callWS: async (message) => (calls.push(message), {}) };
   await listPlaces(hass);
   await getPlace(hass, "den");
-  await createArea(hass, "Sunroom");
   await saveRoom(hass, { exists: false, areaId: "sunroom", selections: {} });
   await saveRoom(hass, { exists: true, areaId: "den", selections: { interface: [] } });
   assert.deepEqual(calls, [
     { type: "htbw/places/list" },
     { type: "htbw/places/get", area_id: "den" },
-    { type: "config/area_registry/create", name: "Sunroom" },
     { type: "htbw/rooms/create", area_id: "sunroom", selections: {} },
     { type: "htbw/rooms/update", area_id: "den", selections: { interface: [] } },
   ]);
@@ -597,6 +644,9 @@ test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable
   const view = renderMain(parseRoute("/places/den"), ADMIN, context).value;
   assert.match(view, /<a href="\/htbw\/places" data-nav>Places<\/a><\/li><li><span aria-current="page">Den<\/span>/);
   assert.match(view, /id="main-heading" tabindex="-1">Den</);
+  // The native pencil beside the Place name, for an administrator only.
+  assert.match(view, /id="main-heading" tabindex="-1">Den<\/h1><a class="icon-button edit-place" href="\/config\/areas\/area\/den" data-nav/);
+  assert.ok(!renderMain(parseRoute("/places/den"), USER, context).value.includes("edit-place"));
   assert.match(view, /href="\/htbw\/places\/den\/foundation" data-nav aria-current="page"/);
   assert.match(view, /Layer 0/);
   const withPerspective = renderMain(parseRoute("/places/den/foundation"), ADMIN, context).value;
@@ -609,8 +659,8 @@ test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable
 
 test("the Places list renders through the main view for both roles", () => {
   const context = { data: LIST, form: null, addPlace: CLOSED, notice: null };
-  assert.match(renderMain(parseRoute("/places"), ADMIN, context).value, /open-add-place/);
-  assert.ok(!renderMain(parseRoute("/places"), USER, context).value.includes("open-add-place"));
+  assert.match(renderMain(parseRoute("/places"), ADMIN, context).value, /data-add-place/);
+  assert.ok(!renderMain(parseRoute("/places"), USER, context).value.includes("data-add-place"));
   assert.match(renderMain(parseRoute("/places"), USER, {}).value, /role="status"/);
 });
 
@@ -768,31 +818,34 @@ test("the Merged Place workspace: its own rename, and the union scope note", () 
 test("vocabulary editor: global capability, what you call this, devices, and a selector-scoped Show all", () => {
   const form = { ...WORKSPACE, areaId: "merged~1" };
   const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form, notice: null }).value;
-  assert.match(view, /<form class="room-form setup-card" data-form="vocabulary" novalidate>\n<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">Devices &amp; Capabilities<\/h3>/);
-  // The card reads in the Owner's order: Capability, then what the household calls it.
-  assert.match(view, /<legend>Lights<\/legend>\n<div class="field-row"><label for="group-capability-0">Capability<\/label><select[\s\S]*?<\/select><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
+  assert.match(view, /<div class="room-form setup-card">\n<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">Devices &amp; Capabilities<\/h3>/);
+  // Each vocabulary card is its own form (DL-172), read in the Owner's order: Capability,
+  // then what the household calls it.
+  assert.match(view, /<form class="group" data-form="group" data-group="0" novalidate aria-labelledby="group-title-0"><h4 class="group-title" id="group-title-0">Lights<\/h4>\n<div class="field-row"><label for="group-capability-0">Capability<\/label><select[\s\S]*?<\/select><\/div>\n<div class="field-row"><label for="group-name-0">What do you call this\?<\/label><input id="group-name-0" type="text" autocomplete="off" data-group-name="0" value="Lights"/);
   // The Capability dropdown is global (Owner decisions B and C, DL-170): Climate's only
   // thermostat is outside the merged Areas, yet it is offered, and there is no Show all
   // beside the dropdown. Weather has nothing anywhere: never offered.
   assert.match(view, /<select id="group-capability-0" data-group-capability="0" ><option value="">Choose…<\/option><option value="climate" >Climate \(HVAC\)<\/option><option value="lighting" selected>Lighting<\/option><\/select><\/div>/);
   assert.ok(!view.includes('data-show-all="cap:'));
   assert.ok(!view.includes('value="weather"'));
-  assert.match(view, /<button type="submit" class="action" >Save Vocabulary<\/button>/);
+  // Home Assistant's card footer: red Delete, then Save; unchanged, so Save is gray and disabled.
+  assert.match(view, /<div class="card-footer"><button type="button" class="button plain danger" data-action="remove-group" data-group="0" aria-label="Delete vocabulary Lights" >Delete<\/button><button type="submit" class="button accent" data-save-group="0" disabled>Save<\/button><\/div>\n<\/form>/);
   assert.match(view, /<p class="field-kind">Assigned devices\/entities<\/p>/);
-  // The in-area light is assigned; nothing else here, so that selector offers Show all.
-  assert.match(view, /<li class="assigned-row"><svg class="mdi"[^>]*><path fill="currentColor" d="M12,2A7[^"]*"><\/path><\/svg><span class="assigned-text">Kitchen ceiling<\/span><button type="button" class="secondary" data-action="remove-group-target" data-group="0" data-index="0" aria-label="Remove lights item 1" >Remove<\/button><\/li>/);
+  // The in-area light is assigned, shown as Home Assistant's picker: icon, name, a gray X
+  // to clear it, and the drop-down arrow to replace it. Nothing else here: Show all.
+  assert.match(view, /<li class="assigned-row"><div class="combo combo-single combo-picker" data-combo="gr:0:0" data-selected-label="Kitchen ceiling">\n<span class="combo-field picker-field"><svg class="mdi"[^>]*><path fill="currentColor" d="M12,2A7[^"]*"><\/path><\/svg><span class="picker-text"><input type="text" role="combobox"[^>]*aria-label="Replace Kitchen ceiling"[^>]*value="Kitchen ceiling" ><\/span><button type="button" class="icon-button picker-clear" data-action="remove-group-target" data-group="0" data-index="0" aria-label="Clear Kitchen ceiling" ><svg class="mdi"[^>]*><path fill="currentColor" d="M19,6\.41[^"]*"><\/path><\/svg><\/button><button type="button" class="icon-button picker-open" data-action="open-combo" data-combo-key="gr:0:0" tabindex="-1" aria-label="Replace Kitchen ceiling" ><svg class="mdi"[^>]*><path fill="currentColor" d="M7,10L12,15L17,10H7Z"><\/path><\/svg><\/button><\/span>/);
   assert.match(view, /Nothing else with this capability here\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="group:0"/);
   // A missing assignment stays visible and marked; it is never silently removed.
-  assert.match(view, /<span class="assigned-text">climate\.gone \(missing\)<\/span>/);
+  assert.match(view, /data-selected-label="climate\.gone">[\s\S]*?<span class="picker-context">missing<\/span>/);
   // The Hall thermostat is outside the merged Areas: only that selector's Show all offers it.
   assert.match(view, /here\. Turn on Show all to list others\.<\/p><label class="show-all"><input type="checkbox" data-show-all="group:1"/);
-  assert.match(view, /data-action="add-group" >Add vocabulary<\/button>/);
+  assert.match(view, /<button type="button" class="button filled pill-add" data-action="add-group" ><svg class="mdi"[^>]*><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"><\/path><\/svg><span>Add vocabulary<\/span><\/button>/);
   assert.match(view, /General Reasoning providers can&#39;t be chosen here yet/);
 
   const all = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, showAll: { "group:0": true } }, notice: null }).value;
   // The only other light is unavailable: Show all widens the Area scope, but an
   // unavailable resource is never offered as a new choice (Owner decision, #226).
-  assert.match(all, /aria-label="Remove lights item 1" >Remove<\/button><\/li><\/ul><div class="pick-row"><p class="subject-meta">Nothing else with this capability\.<\/p>/);
+  assert.match(all, /aria-label="Replace Kitchen ceiling" ><svg[\s\S]*?<\/button><\/span>\n<ul class="combo-list"[\s\S]*?<\/ul>\n<\/div><\/li><\/ul><div class="pick-row"><p class="subject-meta">Nothing else with this capability\.<\/p>/);
   assert.ok(!all.includes('value="light.hall"'));
 
   const weather = renderPlaceFoundation(ready(MERGED_PLACE), {
@@ -802,7 +855,7 @@ test("vocabulary editor: global capability, what you call this, devices, and a s
   const blank = renderPlaceFoundation(ready(MERGED_PLACE), {
     isAdmin: true, form: { ...form, groups: [{ name: "", capability: "", targets: [] }], error: { card: "vocabulary", code: "group:name:1" } }, notice: null,
   }).value;
-  assert.match(blank, /<legend>New vocabulary<\/legend>/);
+  assert.match(blank, /<h4 class="group-title" id="group-title-0">New vocabulary<\/h4>/);
   assert.match(blank, /Choose a capability to list its devices and entities\./);
   assert.match(blank, /role="alert" class="form-error" id="vocabulary-feedback" tabindex="-1">Vocabulary 1: enter what you call it\./);
 });
@@ -900,6 +953,91 @@ test("the Capability list is alphabetical by shown name; Choose... first; select
   assert.match(select, /<option value="pm25" selected>PM2\.5<\/option>/);
 });
 
+// --- Vocabulary cards: Home Assistant Save/Delete conventions (DL-172) -------------------
+
+const SAVED_PLACE = {
+  ...DEN,
+  vocabulary: [
+    { name: "Lamps", capability: "lighting", targets: [{ id: "light.den_lamp", label: "Den lamp", exists: true, available: true }] },
+    { name: "Speakers", capability: "media", targets: [{ id: "media_player.den", label: "Den TV", exists: true, available: true }] },
+  ],
+};
+
+test("card dirty state counts persisted fields only; filters and Show all never do", () => {
+  const groups = startGroups(SAVED_PLACE);
+  assert.equal(groupDirty(SAVED_PLACE, groups[0]), false);
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], labels: ["lamps"] }), false, "Label filter is discovery only");
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], name: "Lamps " }), false, "surrounding spaces are not a change");
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], name: "Lights" }), true);
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], capability: "media", targets: [] }), true);
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], targets: [] }), true);
+  assert.equal(groupDirty(SAVED_PLACE, { ...groups[0], targets: ["light.den_plug"] }), true);
+  // An unchanged existing card: Save stays disabled.
+  assert.equal(groupSaveReady(SAVED_PLACE, groups, 0), false);
+  // A valid change enables it; an invalid one does not (cleared to nothing: use Delete).
+  assert.equal(groupSaveReady(SAVED_PLACE, [{ ...groups[0], targets: ["light.den_lamp", "light.den_plug"] }, groups[1]], 0), true);
+  assert.equal(groupSaveReady(SAVED_PLACE, [{ ...groups[0], targets: [] }, groups[1]], 0), false);
+  assert.equal(cardProblem(SAVED_PLACE, [{ ...groups[0], targets: [] }], 0), "targets");
+});
+
+test("a new card stays disabled until it has a name, a capability and a resource", () => {
+  const groups = addGroup(startGroups(SAVED_PLACE));
+  const at = groups.length - 1;
+  const step = (change) => groups.map((g, i) => (i === at ? { ...g, ...change } : g));
+  assert.equal(groupSaveReady(SAVED_PLACE, groups, at), false, "empty and untouched");
+  assert.equal(cardProblem(SAVED_PLACE, step({ capability: "lighting" }), at), "name");
+  assert.equal(groupSaveReady(SAVED_PLACE, step({ name: "Desk", capability: "lighting" }), at), false);
+  assert.equal(groupSaveReady(SAVED_PLACE, step({ name: "Desk", capability: "lighting", targets: ["light.den_plug"] }), at), true);
+  // A name another saved vocabulary here already uses is refused before sending.
+  const taken = step({ name: " lamps ", capability: "lighting", targets: ["light.den_plug"] });
+  assert.equal(cardProblem(SAVED_PLACE, taken, at), "duplicate");
+  assert.equal(groupSaveReady(SAVED_PLACE, taken, at), false);
+  // Renaming a card to its own saved name is not a duplicate.
+  assert.equal(cardProblem(SAVED_PLACE, startGroups(SAVED_PLACE), 0), null);
+});
+
+test("saving one card sends only its change; other cards keep their unsaved edits", () => {
+  const groups = startGroups(SAVED_PLACE);
+  const edited = [{ ...groups[0], targets: ["light.den_lamp", "light.den_plug"] }, { ...groups[1], name: "TV (unsaved)" }];
+  // Card 0 replaces its saved group in place; card 1's unsaved rename is not sent.
+  assert.deepEqual(vocabularyPayload(vocabularyWith(SAVED_PLACE, edited[0])), [
+    { name: "Lamps", capability: "lighting", entity_ids: ["light.den_lamp", "light.den_plug"] },
+    { name: "Speakers", capability: "media", entity_ids: ["media_player.den"] },
+  ]);
+  // A new card is added after the saved ones.
+  const fresh = { name: "Desk", capability: "lighting", targets: ["light.den_strip"], labels: [] };
+  assert.deepEqual(vocabularyPayload(vocabularyWith(SAVED_PLACE, fresh)).map((g) => g.name), ["Lamps", "Speakers", "Desk"]);
+  // After card 0 saves, card 1's edit is still there.
+  const stored = { ...SAVED_PLACE, vocabulary: [{ ...SAVED_PLACE.vocabulary[0], targets: [{ id: "light.den_lamp" }, { id: "light.den_plug" }] }, SAVED_PLACE.vocabulary[1]] };
+  const after = afterGroupSaved(stored, edited, 0);
+  assert.equal(after[1].name, "TV (unsaved)");
+  assert.equal(groupDirty(stored, after[0]), false, "the saved card is its own new baseline");
+  // With nothing left unsaved, the draft starts again from what is stored.
+  assert.equal(afterGroupSaved(stored, [edited[0], groups[1]], 0), null);
+});
+
+test("resources show their Device and Area, as Home Assistant's pickers do", () => {
+  const lamp = { id: "light.den_lamp", kind: "entity", domain: "light", label: "Den lamp", in_scope: true, exists: true, available: true, labels: [], device_name: "Lamp plug", area_name: "Den" };
+  assert.equal(resourceContext(lamp), "Lamp plug · Den");
+  assert.equal(resourceContext({ ...lamp, device_name: "Den lamp" }), "Den", "a device named like the resource is not repeated");
+  assert.equal(resourceContext({ ...lamp, available: false }), "unavailable · Lamp plug · Den");
+  assert.equal(resourceContext({ id: "light.gone", label: "light.gone", exists: false }), "missing");
+  const place = { ...DISCOVERY, capabilities: { ...DISCOVERY.capabilities, lighting: [lamp] } };
+  const options = targetOptions(place, [{ name: "L", capability: "lighting", targets: [], labels: [] }], 0, false);
+  assert.equal(options[0].secondary, "Lamp plug · Den");
+});
+
+test("leaving Room Setup with unsaved input is detected; saved state is not", () => {
+  const form = workspace();
+  assert.equal(workspaceDirty(SAVED_PLACE, form), false);
+  assert.equal(workspaceDirty(SAVED_PLACE, { ...form, groups: startGroups(SAVED_PLACE) }), false, "an untouched draft");
+  assert.equal(workspaceDirty(SAVED_PLACE, { ...form, groups: [{ ...startGroups(SAVED_PLACE)[0], labels: ["lamps"] }] }), false, "filters only");
+  assert.equal(workspaceDirty(SAVED_PLACE, { ...form, groups: [{ ...startGroups(SAVED_PLACE)[0], name: "Lights" }] }), true);
+  assert.equal(workspaceDirty(SAVED_PLACE, { ...form, environment: { temperature: "sensor.x" } }), true);
+  assert.equal(workspaceDirty(SAVED_PLACE, { ...form, defaults: { voice_input: { field: "voice_input", id: "x" } } }), true);
+  assert.equal(workspaceDirty(SAVED_PLACE, null), false);
+});
+
 // --- Remove Vocabulary (DL-171 G, H) ----------------------------------------------------
 
 test("Remove Vocabulary targets the saved group and writes the saved vocabulary without it", () => {
@@ -976,8 +1114,13 @@ test("eligibility: Add another offers only available, unassigned, eligible resou
   assert.ok(ids(groupOptions(place, groups, 0, 1, false)).includes("switch.den_sonos_loudness"));
   const form = { areaId: DEN.area_id, pending: false, error: null, showAll: {}, groups };
   const view = renderPlaceFoundation(ready(place), { isAdmin: true, form, notice: null }).value;
-  assert.match(view, /<span class="assigned-text">Desk lamp \(unavailable\)<\/span>/);
-  assert.match(view, /<span class="assigned-text">Den Sonos Loudness \(needs attention: no longer eligible\)<\/span>/);
+  assert.match(view, /data-selected-label="Desk lamp">[\s\S]*?<span class="picker-context">unavailable<\/span>/);
+  assert.match(view, /data-selected-label="Den Sonos Loudness">[\s\S]*?<span class="picker-context">needs attention: no longer eligible<\/span>/);
+  // Replacing a row offers the eligible, available choices plus the row's own value; the
+  // other assigned row is never offered (existing assignment exclusion).
+  const replace = view.match(/<div class="combo combo-single combo-picker" data-combo="gr:0:0"[\s\S]*?<\/ul>\n<\/div>/)[0];
+  assert.deepEqual([...replace.matchAll(/data-value="([^"]+)"/g)].map((m) => m[1]), ["light.den_lamp", "light.den_plug", "light.den_strip", "light.den_desk"]);
+  assert.match(replace, /data-value="light\.den_desk"[^>]*aria-selected|aria-selected="true" data-combo-option="gr:0:0" data-value="light\.den_desk"/);
   // The searchable selector offers the same eligible, available, unassigned resources.
   const picker = view.match(/<div class="combo" data-combo="gt:0">[\s\S]*?<\/ul>\n<\/div>/)[0];
   assert.deepEqual([...picker.matchAll(/data-value="([^"]+)"/g)].map((m) => m[1]), ["light.den_lamp", "light.den_plug", "light.den_strip"]);
@@ -999,9 +1142,10 @@ test("the vocabulary card: Label chips, on/off-only disclosure, and its own Save
   assert.ok(!view.includes('data-combo="gl:0"'));
   assert.deepEqual(labelOptions(DISCOVERY, { capability: "lighting", labels: [] }).map((l) => l.id), ["lamps"]);
   assert.match(view, /it is not saved and never changes what is already assigned/);
-  assert.match(view, /<span class="assigned-text">Lamp plug \(on\/off only\)<\/span>/);
+  assert.match(view, /data-selected-label="Lamp plug">[\s\S]*?<span class="picker-context">on\/off only<\/span>/);
   assert.match(view, /Some of these turn only on and off\. Asked for a level, they turn on \(or off at 0%\); dimmable lights take the level\./);
-  assert.match(view, /<button type="submit" class="action" >Save Vocabulary<\/button>/);
+  // A new, complete card is a valid unsaved change: Save is blue and enabled.
+  assert.match(view, /<button type="submit" class="button accent" data-save-group="0" >Save<\/button>/);
   // Nothing else in scope has the chosen Label: say so, and offer Show all.
   assert.match(view, /Nothing else here has a chosen Label\. Clear a Label or turn on Show all\./);
   // A dimmable-only group discloses nothing.

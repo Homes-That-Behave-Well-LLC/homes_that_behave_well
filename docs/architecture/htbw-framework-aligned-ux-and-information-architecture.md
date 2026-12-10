@@ -29,6 +29,13 @@ This document is architecture and documentation only. It is:
 > "HTBW" in this document is pre-DL-153 shorthand. See
 > [adr-behaveswell-framework-foundation-core-edition-and-context-identity.md](adr-behaveswell-framework-foundation-core-edition-and-context-identity.md).
 
+> **Annotated 2026-12-09 with DL-172 (Issue #226).** Home Assistant's official Design System is the
+> visual and interaction authority for every surface this document describes, and native subjects
+> (Areas, Floors, People) are created and edited through Home Assistant's own experience, never a
+> BehavesWell copy of their fields. Gold is the minimum release gate and Platinum the north star.
+> Conventions: [../patterns/ui-patterns.md](../patterns/ui-patterns.md), "Home Assistant Design System
+> authority". The information architecture here is unchanged.
+
 Where the direction requested of this document conflicted with accepted architecture, the conflict is
 surfaced rather than silently resolved (§4, §14).
 

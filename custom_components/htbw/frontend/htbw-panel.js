@@ -8,7 +8,6 @@
 // Node's built-in test runner (tests/frontend/).
 
 import {
-  createArea,
   createMergedPlace,
   getPlace,
   getUnmergePlan,
@@ -25,13 +24,14 @@ import {
   environmentChanges,
   interactionChanges,
   placeEditable,
-  placePath,
   sameAsSaved,
   storedSelections,
+  workspaceDirty,
 } from "./places.js";
 import {
   addGroup,
-  groupProblem,
+  afterGroupSaved,
+  groupSaveReady,
   removeGroup,
   removeGroupTarget,
   savedKey,
@@ -41,6 +41,7 @@ import {
   setGroupTarget,
   startGroups,
   vocabularyPayload,
+  vocabularyWith,
   vocabularyWithout,
 } from "./vocabulary.js";
 import { parseRoute } from "./routes.js";
@@ -333,17 +334,89 @@ section.vocabulary { max-width: 720px; }
   border-radius: 4px; color: var(--primary-text-color);
   background: var(--card-background-color, transparent); border: 1px solid var(--divider-color);
 }
+/* Home Assistant Design System conventions (DL-172; contributors.home-assistant.io/design):
+   pill buttons (accent: loud fill; filled: soft fill; plain: no fill), the danger variant
+   for destructive actions, 40px icon buttons, and Home Assistant's semantic color tokens
+   with the long-standing theme variables as fallbacks, so light, dark and custom themes
+   all apply. ha-* elements are not a supported public API for custom panels, so these
+   are plain buttons styled to the documented specs. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ha-space-1, 4px);
+  box-sizing: border-box; min-height: 40px; padding: 0 var(--ha-space-4, 16px);
+  border: 1px solid transparent; border-radius: var(--ha-border-radius-pill, 9999px);
+  font: inherit; font-size: 14px; font-weight: 500; line-height: 1; text-decoration: none;
+  cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.button .mdi { color: inherit; }
+.button:has(.mdi) { padding-left: var(--ha-space-3, 12px); }
+.button.accent {
+  color: var(--ha-color-on-primary-loud, var(--text-primary-color, #fff));
+  background: var(--ha-color-fill-primary-loud-resting, var(--primary-color));
+}
+.button.accent:hover:not(:disabled) { background: var(--ha-color-fill-primary-loud-hover, var(--dark-primary-color, var(--primary-color))); }
+.button.filled {
+  color: var(--ha-color-on-primary-normal, var(--primary-color));
+  background: var(--ha-color-fill-primary-normal-resting, rgba(var(--rgb-primary-color, 3, 169, 244), 0.15));
+}
+.button.filled:hover:not(:disabled) { background: var(--ha-color-fill-primary-normal-hover, rgba(var(--rgb-primary-color, 3, 169, 244), 0.24)); }
+.button.plain { background: none; color: var(--ha-color-on-primary-quiet, var(--primary-color)); }
+.button.plain.danger { color: var(--ha-color-on-danger-quiet, var(--error-color, #db4437)); }
+.button.plain.danger:hover:not(:disabled) { background: var(--ha-color-fill-danger-quiet-hover, rgba(219, 68, 55, 0.1)); }
+.button:disabled {
+  opacity: 1; cursor: default;
+  color: var(--ha-color-on-disabled-loud, var(--disabled-text-color, #8c8c8c));
+  background: var(--ha-color-fill-disabled-loud-resting, var(--disabled-color, rgba(128, 128, 128, 0.2)));
+}
+.button.plain:disabled { background: none; }
+.button:focus-visible, .icon-button:focus-visible {
+  outline: 2px solid var(--ha-color-focus, var(--primary-color)); outline-offset: 2px;
+}
+.icon-button {
+  display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+  width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--secondary-text-color); background: none; cursor: pointer; text-decoration: none;
+}
+.icon-button .mdi { color: inherit; }
+.icon-button:hover:not(:disabled) { background: var(--ha-color-fill-neutral-quiet-hover, var(--secondary-background-color)); color: var(--primary-text-color); }
+.title-row.subject .edit-place { margin-left: var(--ha-space-1, 4px); }
+.place-grid li.editable .card-body { padding-right: 52px; }
+.place-grid .edit-place {
+  position: absolute; z-index: 1; right: 6px; top: calc(96px + 4px);
+  background: var(--card-background-color, var(--primary-background-color));
+}
+.place-grid .edit-place.over-picture { top: calc(128px + 4px); }
+/* A vocabulary card: Home Assistant's card footer with Delete then Save at the right. */
+.room-form form.group {
+  margin: 0 0 16px; padding: 12px 16px 8px; border: 2px solid var(--divider-color);
+  border-radius: var(--ha-card-border-radius, 12px); background: var(--card-background-color, transparent);
+}
+.group-title { margin: 0 0 8px; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+.card-footer {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--ha-space-2, 8px);
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--divider-color);
+}
+.card-hint { margin: 4px 0 0; }
+.pill-add { margin-top: 4px; }
+/* An assigned resource, as Home Assistant's pickers show it. */
+.combo-picker .picker-field { gap: 12px; min-height: 56px; padding: 4px 4px 4px 12px; }
+.picker-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; padding: 6px 0; }
+.picker-text input { padding: 0; }
+.picker-context { color: var(--secondary-text-color); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.assigned-row { border: 0; padding: 0; display: block; min-height: 0; }
+.assigned-row .combo { max-width: 100%; }
+@media (max-width: 600px) {
+  .title-row .toolbar { margin-left: 0; width: 100%; }
+}
 `;
 
 function normalizeQuery(query) {
   return normalize(query).split(/\s+/).filter(Boolean);
 }
 
-const NO_ADD_PLACE = Object.freeze({ open: false, pending: false, error: null, name: "" });
-
 // Which data the current route needs: the Places list, one Place, or nothing.
 // The Room Setup workspace for one Place: each card's unsaved input and save state.
-// pending/saved name a card ("interaction", "environment", "vocabulary", "name");
+// pending/saved name a card ("interaction", "environment", "vocabulary" for a deletion,
+// "group-<n>" for one vocabulary card's Save, "name");
 // groups is null until Devices & Capabilities is edited (then it is the draft).
 function newWorkspace(place) {
   return {
@@ -375,6 +448,12 @@ function dataKeyFor(route) {
 // mdiMenu, used only when Home Assistant's own ha-menu-button is not available.
 const MENU_PATH = "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
 
+// Native registry changes that a Places view shows: an Area's name, icon, picture or
+// Floor, edited in Home Assistant's own Area editor (DL-172). Both events are on Core's
+// subscription allowlist, so any panel user may follow them; they carry no data.
+const REGISTRY_EVENTS = Object.freeze(["area_registry_updated", "floor_registry_updated"]);
+const REFRESH_DELAY_MS = 250;
+
 function navigate(path) {
   // Home Assistant's navigation convention: push the URL, then announce the change.
   history.pushState(null, "", path);
@@ -394,9 +473,10 @@ class HtbwPanel extends HTMLElement {
     // Data for the current view, and the forms on it. Nothing is kept between views.
     this._data = { key: null, state: INITIAL };
     this._form = null;
-    this._addPlace = NO_ADD_PLACE;
     this._merge = null;
     this._notice = null;
+    this._unsubscribe = [];
+    this._refreshTimer = null;
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -419,6 +499,7 @@ class HtbwPanel extends HTMLElement {
     if (first) {
       this._load();
       this._syncData();
+      this._subscribeRegistries();
     }
   }
 
@@ -462,7 +543,45 @@ class HtbwPanel extends HTMLElement {
   }
 
   connectedCallback() {
+    // Back from Home Assistant's own Area pages: read the current view again (keeping
+    // any unsaved Room Setup input) and follow native registry changes while shown.
+    if (this._hass && this._data.state.status === "ready") {
+      this._loadData();
+    }
+    this._subscribeRegistries();
     this._render();
+  }
+
+  disconnectedCallback() {
+    for (const unsubscribe of this._unsubscribe) {
+      Promise.resolve(unsubscribe)
+        .then((stop) => (typeof stop === "function" ? stop() : undefined))
+        .catch(() => {});
+    }
+    this._unsubscribe = [];
+    clearTimeout(this._refreshTimer);
+  }
+
+  // Native Area and Floor changes refresh the Places list or the selected Place, so a
+  // name, icon, picture or Floor edited in Home Assistant shows without a reload. The
+  // native Area identifier is the key throughout; nothing is copied.
+  _subscribeRegistries() {
+    const connection = this._hass?.connection;
+    if (this._unsubscribe.length || typeof connection?.subscribeEvents !== "function") {
+      return;
+    }
+    this._unsubscribe = REGISTRY_EVENTS.map((type) =>
+      connection.subscribeEvents(() => this._registryChanged(), type).catch(() => null),
+    );
+  }
+
+  _registryChanged() {
+    clearTimeout(this._refreshTimer);
+    this._refreshTimer = setTimeout(() => {
+      if (this._data.key !== null && this._data.state.status !== "loading") {
+        this._loadData();
+      }
+    }, REFRESH_DELAY_MS);
   }
 
   _load() {
@@ -486,7 +605,6 @@ class HtbwPanel extends HTMLElement {
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
       this._form = keepForm ? this._form : null;
-      this._addPlace = NO_ADD_PLACE;
       this._merge = null;
       this._notice = null;
     } else if (this._data.state.status !== "idle") {
@@ -516,33 +634,6 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: transition(this._data.state, event) };
       this._render();
     });
-  }
-
-  async _submitAddPlace(form) {
-    const name = form.elements.name.value.trim();
-    if (!name) {
-      this._addPlace = { open: true, pending: false, error: "empty", name };
-      this._render();
-      return;
-    }
-    const key = this._data.key;
-    this._addPlace = { open: true, pending: true, error: null, name };
-    this._render();
-    try {
-      const area = await createArea(this._hass, name);
-      if (this._data.key !== key) {
-        return; // Created; the user has moved on, so do not move them again.
-      }
-      this._addPlace = NO_ADD_PLACE;
-      // Continue straight into Room Setup for the new Area (DL-149 Tier 1 continuation);
-      // its workspace opens as soon as the Place loads.
-      navigate(placePath(area.area_id, "foundation"));
-    } catch (error) {
-      if (this._data.key === key) {
-        this._addPlace = { open: true, pending: false, error: describeWriteError(error), name };
-        this._render();
-      }
-    }
   }
 
   // --- Room Setup (#226) ------------------------------------------------------------------
@@ -651,31 +742,50 @@ class HtbwPanel extends HTMLElement {
     });
   }
 
-  _submitVocabulary(form) {
+  // One vocabulary card's Save (DL-172): writes the saved vocabulary with only this
+  // card's change, through the same administrator-only command as before. Save is enabled
+  // only for a valid unsaved change; it is checked again here. Success comes only after
+  // Home Assistant has stored it; a failure keeps the card's edits and says why.
+  _saveGroup(index, form) {
     const place = this._data.state.data;
     if (!this._form || !place || this._form.pending) {
       return;
     }
-    this._syncTextFields(form);
+    if (form) {
+      this._syncTextFields(form);
+    }
     const groups = this._form.groups ?? startGroups(place);
-    const problem = groupProblem(groups);
-    if (problem) {
-      this._form = { ...this._form, error: { card: "vocabulary", code: `group:${problem.kind}:${problem.n}` }, saved: null };
-      this._render();
-      this._focus("#vocabulary-feedback");
+    const group = groups[Number(index)];
+    if (!group || !groupSaveReady(place, groups, index)) {
       return;
     }
-    const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
+    const card = `group-${Number(index)}`;
+    const vocabulary = vocabularyPayload(vocabularyWith(place, group), place.capability_kinds ?? {});
     const selections = storedSelections(place);
+    this._form = { ...this._form, groups };
     this._saveCard(
-      "vocabulary",
+      card,
       (p) =>
         p.kind === "merged"
           ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
           : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
-      // The saved vocabulary is now the draft's starting point; Show all starts afresh.
-      { onSaved: () => ({ groups: null, showAll: {}, removed: null }) },
+      { onSaved: (current) => ({ groups: afterGroupSaved(this._data.state.data, current.groups ?? groups, index), removed: null }) },
     );
+  }
+
+  // While typing a name, only this card's Save button follows it; the page is not
+  // redrawn, so focus and the caret stay where they are.
+  _syncGroupSave(input) {
+    const place = this._data.state.data;
+    if (!this._form || !place) {
+      return;
+    }
+    const index = input.dataset.groupName;
+    const groups = setGroupName(this._form.groups ?? startGroups(place), index, input.value);
+    const button = this.shadowRoot.querySelector(`[data-save-group="${CSS.escape(index)}"]`);
+    if (button) {
+      button.disabled = Boolean(this._form.pending) || !groupSaveReady(place, groups, index);
+    }
   }
 
   // Remove Vocabulary (DL-171 G, H): a saved group is removed from Home Assistant's
@@ -809,10 +919,8 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     event.preventDefault();
-    if (form.dataset.form === "add-place") {
-      this._submitAddPlace(form);
-    } else if (form.dataset.form === "vocabulary") {
-      this._submitVocabulary(form);
+    if (form.dataset.form === "group") {
+      this._saveGroup(form.dataset.group, form);
     } else if (form.dataset.form === "merged-name") {
       this._submitMergedName(form);
     } else if (form.dataset.form === "merge") {
@@ -831,7 +939,6 @@ class HtbwPanel extends HTMLElement {
     const context = {
       data: this._data.state,
       form: this._form,
-      addPlace: this._addPlace,
       merge: this._merge,
       notice: this._notice,
     };
@@ -913,13 +1020,9 @@ class HtbwPanel extends HTMLElement {
         this._load();
       } else if (action.dataset.action === "reload-data") {
         this._loadData();
-      } else if (action.dataset.action === "open-add-place") {
-        this._addPlace = { ...NO_ADD_PLACE, open: true };
-        this._render();
-        this.shadowRoot.getElementById("place-name")?.focus();
-      } else if (action.dataset.action === "cancel-add-place") {
-        this._addPlace = NO_ADD_PLACE;
-        this._render();
+      } else if (action.dataset.action === "open-combo") {
+        // The picker's drop-down arrow: open the choices to replace this resource.
+        this._focus(`input[data-combo-input="${CSS.escape(action.dataset.comboKey)}"]`);
       } else if (action.dataset.action === "open-merge" || action.dataset.action === "open-unmerge") {
         this._notice = null;
         this._merge =
@@ -942,14 +1045,22 @@ class HtbwPanel extends HTMLElement {
       } else if (action.dataset.action === "remove-group") {
         this._removeGroup(action.dataset.group);
       } else if (action.dataset.action === "remove-group-target") {
-        const { group, index } = action.dataset;
-        this._editForm((form) => ({ groups: removeGroupTarget(form.groups, group, index) }));
-        this._focus(`input[data-combo-input="gt:${group}"]`);
+        // The gray X: clears one resource from this card's unsaved draft only.
+        if (this._form && !this._form.pending) {
+          const { group, index } = action.dataset;
+          this._editForm((form) => ({ groups: removeGroupTarget(form.groups, group, index), saved: null }));
+          this._focusQuietly(`input[data-combo-input="gr:${group}:${index}"]`, `input[data-combo-input="gt:${group}"]`);
+        }
       } else if (action.dataset.action === "remove-group-label") {
         const { group, label } = action.dataset;
         this._editForm((form) => ({ groups: toggleGroupLabel(form.groups, group, label, false) }));
         this._focus(`input[data-combo-input="gl:${group}"]`);
       }
+      return;
+    }
+    const field = target ? target.closest(".picker-field") : null;
+    if (field && !target.closest("button")) {
+      field.querySelector("input")?.focus();
       return;
     }
     const link = target ? target.closest("a[data-nav]") : null;
@@ -960,7 +1071,15 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     event.preventDefault();
-    navigate(link.getAttribute("href"));
+    const href = link.getAttribute("href");
+    // Leaving for Home Assistant's own pages (the Area editor) never silently discards
+    // unsaved Room Setup input: the household is asked first.
+    if (!href.startsWith(this._panelPrefix()) && workspaceDirty(this._data.state.data, this._form)) {
+      if (typeof window.confirm === "function" && !window.confirm(STRINGS.places.leaveUnsaved)) {
+        return;
+      }
+    }
+    navigate(href);
   }
 
   _onChange(event) {
@@ -1126,7 +1245,13 @@ class HtbwPanel extends HTMLElement {
   }
 
   _chooseOption(key, value) {
-    const [kind, index] = key.split(":");
+    const [kind, index, row] = key.split(":");
+    if (kind === "gr") {
+      // Replace one assigned resource in this card's draft; Save persists it.
+      this._editForm((form) => ({ groups: setGroupTarget(form.groups, index, row, value), saved: null }));
+      this._focusQuietly(`input[data-combo-input="${CSS.escape(key)}"]`, `[data-save-group="${index}"]`);
+      return;
+    }
     if (kind === "role") {
       this._chooseRole(index, value);
       return;
@@ -1150,8 +1275,16 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  _panelPrefix() {
+    return `${this._route?.prefix ?? "/htbw"}/`;
+  }
+
   _onInput(event) {
     const target = event.target;
+    if (target instanceof Element && target.matches("input[data-group-name]")) {
+      this._syncGroupSave(target);
+      return;
+    }
     if (!(target instanceof Element) || !target.matches("[data-combo-input]")) {
       return;
     }

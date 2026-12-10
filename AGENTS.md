@@ -21,6 +21,11 @@ for every issue from them; never rely on another agent's conversational memory o
   that uses the pattern.
 - **Gold quality gate:** section 6.1 of
   [docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md).
+  Gold is the minimum release gate; Platinum is the engineering north star (DL-155, DL-172 §2). Never
+  claim either without evidence against the official rules.
+- **Home Assistant native UI** (DL-172 §1): Home Assistant's official Design System is the UI authority.
+  Before changing any panel control, follow "Home Assistant Design System authority" in
+  [docs/patterns/ui-patterns.md](docs/patterns/ui-patterns.md).
 - **Sequencing and lifecycle:** [docs/governance/architecture-backlog-execution-standard.md](docs/governance/architecture-backlog-execution-standard.md).
 - **Contribution rules:** [CONTRIBUTING.md](CONTRIBUTING.md), including synthetic data only and
   document banners and register entries for every Markdown change

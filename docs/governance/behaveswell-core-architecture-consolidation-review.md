@@ -2124,9 +2124,150 @@ contract, so this work stopped at reporting it.
 
 ---
 
+## Part VIII — Home Assistant native UI conformity and Gold/Platinum governance (2026-12-09)
+
+The Owner directed that Home Assistant's Design System be the UI authority and that Gold and Platinum
+be permanent engineering standards. The direction also covered bringing the existing Places controls
+into conformity with Home Assistant (Owner direction of 2026-12-09, *Home Assistant Native UI
+Conformity, Existing Places UI Remediation, and Gold/Platinum Engineering Governance*, Issue #226). The
+decision is recorded as **DL-172**.
+
+**Automated verification is not Owner acceptance;** Slice 2 stays **PARTIAL OWNER RUNTIME PASS,
+OVERALL ACCEPTANCE PENDING**.
+
+---
+
+## 73. Sources and version differences
+
+Read on 2026-12-09:
+
+- the Design System components index, and its Button page;
+- Custom UI;
+- Custom panels;
+- the hass object reference;
+- Theming;
+- the Integration Quality Scale and its rules (all at `contributors.home-assistant.io`, to which
+  `developers.home-assistant.io` and `design.home-assistant.io` now redirect).
+
+**Versions:**
+
+- HA-DEV runs **2026.12.1** (`.HA_VERSION`).
+- The WSL test harness has **2026.11.0**.
+- The documentation is current upstream.
+
+**What both versions share:** the subscription allowlist used here includes `area_registry_updated`
+and `floor_registry_updated` (2026.11.0 source, `auth/permissions/events.py`). The native pages
+`/config/areas/dashboard` and `/config/areas/area/<id>` are those the panel already opened under
+DL-157.
+
+**No material difference was found** that affects this change.
+
+**Findings that shaped the design:**
+
+- **No supported way to open native dialogs.** The panel documentation describes no API for opening
+  Home Assistant's dialogs or navigating from a panel.
+- **`ha-*` elements are not a public API.** Custom UI states that "nothing in the frontend repository
+  lists `ha-*` elements as supported", and that they "can break without warning".
+
+## 74. Places UI conformity review
+
+| Control | Before | Home Assistant reference | Reuse mechanism | Correction | Accessibility |
+|---|---|---|---|---|---|
+| Add Place | Square button opening a name-only BehavesWell form (`config/area_registry/create`) | Button, accent; Floors & areas *Create area* dialog | Navigation to `/config/areas/dashboard` (My Home Assistant `areas`, DL-149 §9) | Accent pill with a white plus; the BehavesWell form and `createArea` are removed | Link with an accessible name that includes its text; focus ring |
+| Edit Place | None | Area page pencil (`mdi:pencil`) and Area editor | Navigation to `/config/areas/area/<id>` | 40px pencil beside the name on Area cards and in the Place header; never on Merged Places; admin only | `aria-label` *Edit <Place> in Home Assistant Areas settings*; outside the card link |
+| Place cards | Whole-card link | Card | Unchanged | Pencil added; refresh on native Area and Floor changes | No nested interactive elements |
+| Vocabulary cards | One form; *Save Vocabulary* and *Remove vocabulary* inside each fieldset | Card; `ha-dialog-footer` | Plain markup to spec | Each card is its own form with red *Delete* then *Save* at the bottom right | Card titled by `h4` via `aria-labelledby`; hint linked to Save by `aria-describedby` |
+| Save | Always enabled; validated on submit | Button, accent; disabled state | Native disabled `<button>` | Gray and disabled until a valid unsaved change; *Saving…* with `aria-busy` | A disabled Save is skipped by Tab |
+| Delete | Secondary button | Button, danger variant | Plain button, danger color | Red text; behaviour unchanged (DL-171 §7) | `aria-label` *Delete vocabulary <name>* |
+| Assigned resources | Row with text and a *Remove* button | Entity picker (Related Sensors) | The existing WAI-ARIA combobox | Icon, name, Device · Area, gray X (clear), drop-down arrow (replace); pending until Save | Arrow keys, Enter and Escape in the field; X reachable by Tab; 40px targets |
+| Add vocabulary | Rectangular secondary button | Button, filled (Add Alias) | Plain markup to spec | Light-blue pill with a blue plus | Focus ring |
+| Room Interaction / Environment selectors | Combobox | Entity picker | Unchanged | None (layout preserved) | Unchanged |
+
+## 75. Operation Security Declarations
+
+**No backend write changes.** Save and Delete keep their declarations from §53 and §69. Native Area
+creation and editing are Home Assistant's own operations, under Home Assistant's own administrator
+authority; the pencil and *Add Place* are shown only to administrators. Hiding them is presentation
+only; Home Assistant enforces the authority.
+
+| Field | `htbw/places/get` (Device and Area names added) |
+|---|---|
+| Operation | Read a Place's configuration detail |
+| Classification | Read |
+| Required role | Administrator for candidates and vocabulary detail; others receive counts only (unchanged) |
+| Native permission | Home Assistant's websocket authentication; `is_admin` decides the detail |
+| Scope | The requested Place |
+| Data added | The native Device and Area *names* of resources already listed. They are display only and already visible in Home Assistant |
+| Backend enforcement | `subjects._configuration` (`is_admin`) |
+| Audit | None (read) |
+| Tests | `test_resources_carry_device_and_area_names_for_display_only`, and the existing non-administrator tests in `test_places.py` |
+
+| Field | Registry subscription (`area_registry_updated`, `floor_registry_updated`) |
+|---|---|
+| Operation | Refresh the current view when Home Assistant reports a change |
+| Classification | Read, event subscription |
+| Required role | Any panel user (both events are on Core's subscription allowlist; they carry no data) |
+| Backend enforcement | Home Assistant Core |
+| Effect | Re-reads through the existing `htbw/places/*` commands; nothing is written |
+
+## 76. Change-specific Quality Scale assessment
+
+| Rule | Status for this change | Evidence |
+|---|---|---|
+| Gold `docs-supported-functions`, `docs-known-limitations` | Satisfied | The user guide's Places section and Known limitations are updated in this change |
+| Gold `exception-translations` | Not applicable | No new backend error; panel strings stay in `strings.js`, as before |
+| Gold `devices`, `entity-*`, `dynamic-devices`, `stale-devices`, `icon-translations` | Not applicable | No entity or device added (`PLATFORMS = []`) |
+| Gold `repair-issues`, `diagnostics`, `reconfiguration-flow` | Unchanged | No new failure the household can fix; diagnostics unchanged; the Reconfigure flow is unchanged |
+| Silver `test-coverage` | Satisfied for changed behaviour | 13 new Node tests and 1 pytest; existing tests updated without removing what they check |
+| Bronze `config-flow`, `runtime-data`; Silver `config-entry-unloading` | Unchanged | No lifecycle change; the subscription is released on `disconnectedCallback` |
+| Platinum `strict-typing` | Satisfied | New typed helpers; strict mypy passes |
+| Platinum `async-dependency`, `inject-websession` | Not applicable | No library or web session involved |
+
+**Overall:** no regression is introduced. This change claims no new tier. The repository's
+self-assessment stands as recorded in
+[home-assistant-quality.md](home-assistant-quality.md).
+
+**Platinum-aligned choices:**
+
+- The panel follows native pages instead of copying Area fields.
+- Theme tokens are used, with fallbacks.
+- No dependency is added.
+
+**Gap found:** Platinum has no rule for panel UI. Native-UI conformity is governed by DL-172 instead,
+not by the Quality Scale.
+
+## 77. People parity, limitations, and validation record
+
+**People (Slice 3; not implemented).** Add Person and Edit Person follow the same pattern (DL-172 §7):
+
+- Home Assistant's native Person management, reached through `config/person` or My Home Assistant
+  `people`;
+- the native pencil for editing;
+- no duplicated Person field.
+
+**Limitations:**
+
+1. **The native Area dialog opens one step later.** *Add Place* and the pencil land on Home Assistant's
+   Area pages. The household then selects *Create area*, or the page's pencil. No documented API opens
+   the dialog directly.
+2. **Returning is manual.** After native creation or editing, the household comes back through the
+   sidebar. Places refreshes from registry events and on re-attach. Unlike the removed Tier 1 form, a
+   new Area does not open Room Setup on its own.
+3. **Some visuals are not machine-verified.** Light and dark themes, narrow width, focus indicators,
+   and horizontal overflow are covered by the CSS rules and tests above. Screen rendering is for the
+   Owner's HA-DEV validation.
+4. **Delete persists at once, without a confirmation dialog.** This preserves the validated DL-171
+   behaviour, and is recorded as a deviation in the UI patterns.
+5. **Not in scope here:** the Kitchen Sonos in Merged Place discovery, and HA-DEV Sonos availability.
+   Both are separate investigations.
+
+**Validation record.** Gates are recorded in the #226 progress checkpoint.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

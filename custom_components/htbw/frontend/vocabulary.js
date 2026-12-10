@@ -32,6 +32,78 @@ export function vocabularyWithout(place, key) {
   return startGroups(place).filter((group) => group.saved !== key);
 }
 
+// --- Card-level state (DL-172): each vocabulary card saves on its own -------------------
+
+const EMPTY_GROUP = Object.freeze({ name: "", capability: "", targets: [] });
+
+// What a card was when last saved: its saved group, or empty for a new card.
+export function groupBaseline(place, group) {
+  if (!group?.saved) {
+    return EMPTY_GROUP;
+  }
+  return startGroups(place).find((saved) => saved.saved === group.saved) ?? EMPTY_GROUP;
+}
+
+// Persisted fields only: the capability, what the household calls it, and its assigned
+// devices and entities. Label filters and Show all narrow discovery and are never saved,
+// so they never make a card unsaved.
+export function groupDirty(place, group) {
+  const base = groupBaseline(place, group);
+  return (
+    group.name.trim() !== base.name.trim() ||
+    group.capability !== base.capability ||
+    group.targets.length !== base.targets.length ||
+    group.targets.some((id, row) => id !== base.targets[row])
+  );
+}
+
+// The first thing this card needs before it can be saved, or null: a name, a capability,
+// at least one device or entity, and a name no other saved vocabulary here uses.
+export function cardProblem(place, groups, index) {
+  const group = groups[Number(index)];
+  if (!group) {
+    return null;
+  }
+  if (!group.name.trim()) {
+    return "name";
+  }
+  if (!group.capability) {
+    return "capability";
+  }
+  if (!group.targets.length) {
+    return "targets";
+  }
+  const key = group.name.trim().toLocaleLowerCase();
+  const taken = startGroups(place).some((saved) => saved.saved !== group.saved && saved.name.trim().toLocaleLowerCase() === key);
+  return taken ? "duplicate" : null;
+}
+
+// Save is offered (blue) only for a valid, unsaved change.
+export function groupSaveReady(place, groups, index) {
+  const group = groups[Number(index)];
+  return Boolean(group) && groupDirty(place, group) && cardProblem(place, groups, index) === null;
+}
+
+// What saving one card persists: the saved vocabulary with only this card's change (in
+// its saved position, or added for a new card). Other cards' unsaved edits are not sent.
+export function vocabularyWith(place, group) {
+  const saved = startGroups(place);
+  const draft = { ...group, saved: group.saved };
+  const at = group.saved ? saved.findIndex((entry) => entry.saved === group.saved) : -1;
+  return at < 0 ? [...saved, draft] : saved.map((entry, index) => (index === at ? draft : entry));
+}
+
+// After one card saves: it now matches what is saved; every other card keeps its edits.
+// When no card has an unsaved change left, the draft starts again from what is saved.
+export function afterGroupSaved(place, groups, index) {
+  const next = groups.map((group, position) =>
+    position === Number(index) ? { ...group, saved: savedKey({ ...group, name: group.name.trim() }) } : group,
+  );
+  const saved = startGroups(place);
+  const clean = next.length === saved.length && next.every((group) => group.saved && !groupDirty(place, group));
+  return clean ? null : next;
+}
+
 export function startNames(place) {
   return { ...(place.function_names ?? {}) };
 }
@@ -262,6 +334,27 @@ export function targetText(info) {
   return tags.length ? `${info.label} (${tags.join(", ")})` : info.label;
 }
 
+// The Device and Area a resource belongs to, as Home Assistant's pickers show them
+// beside its name; any attention tag comes first.
+export function resourceContext(info) {
+  const tags = [];
+  if (info.exists === false) {
+    tags.push(STRINGS.places.missingTag);
+  } else {
+    if (info.eligible === false) {
+      tags.push(STRINGS.places.attentionTag);
+    }
+    if (onOffOnly(info)) {
+      tags.push(STRINGS.places.onOffTag);
+    }
+    if (info.available === false) {
+      tags.push(STRINGS.places.unavailableTag);
+    }
+  }
+  const device = info.device_name && info.device_name !== info.label ? info.device_name : null;
+  return [...tags, device, info.area_name].filter(Boolean).join(" · ");
+}
+
 export function showAllBox(key, checked, disabled) {
   return html`<label class="show-all"><input type="checkbox" data-show-all="${key}" ${checked ? html`checked` : ""} ${disabled}> ${STRINGS.places.showAll}</label>`;
 }
@@ -269,15 +362,35 @@ export function showAllBox(key, checked, disabled) {
 // The searchable selector's options for adding to a group (Home Assistant's own name,
 // with the entity ID as the secondary line, as Home Assistant's pickers show it).
 export function targetOptions(place, groups, index, showAll) {
-  return groupOptions(place, groups, index, "new", showAll).map((option) => ({
-    ...option,
-    secondary: option.kind === "device" ? "" : option.id,
-  }));
+  return groupOptions(place, groups, index, "new", showAll).map(pickerOption);
 }
 
-function assignedRow(place, group, index, row, title, disabled) {
+// A selector option: Home Assistant's name, with its Device and Area (else the entity ID)
+// as the secondary line. The entity ID stays searchable either way.
+function pickerOption(option) {
+  return { ...option, secondary: resourceContext(option) || (option.kind === "device" ? "" : option.id) };
+}
+
+// One assigned resource, as Home Assistant's own pickers show it: icon, name, its Device
+// and Area, a gray X that clears it from this card, and the arrow that opens the same
+// eligible choices to replace it. Both change only this card's unsaved draft; nothing is
+// written until Save, and the Home Assistant resource itself is never touched.
+function assignedRow(place, groups, index, row, showAll, disabled) {
+  const group = groups[index];
   const info = targetInfo(place, group.targets[row]);
-  return html`<li class="assigned-row">${mdiIcon(iconName(info, group.capability), 24)}<span class="assigned-text">${targetText(info)}</span><button type="button" class="secondary" data-action="remove-group-target" data-group="${index}" data-index="${row}" aria-label="${STRINGS.places.removeLabel(title, "item", row + 1)}" ${disabled}>${STRINGS.places.remove}</button></li>`;
+  return html`<li class="assigned-row">${combobox({
+    key: `gr:${index}:${row}`,
+    label: STRINGS.places.replaceTarget(info.label),
+    placeholder: STRINGS.places.searchTargets,
+    options: groupOptions(place, groups, index, row, showAll).map(pickerOption),
+    capability: group.capability,
+    empty: STRINGS.places.noMatches,
+    disabled,
+    selected: { id: info.id, label: info.label },
+    icon: iconName(info, group.capability),
+    context: resourceContext(info),
+    clear: { label: STRINGS.places.clearTarget(info.label), action: "remove-group-target", group: index, row },
+  })}</li>`;
 }
 
 function capabilityField(place, group, index, disabled) {
@@ -324,7 +437,7 @@ function groupEditor(place, groups, index, form, disabled) {
   const key = `group:${index}`;
   const showAll = Boolean(form.showAll?.[key]);
   const rows = group.targets.length
-    ? html`<ul class="assigned">${group.targets.map((_, row) => assignedRow(place, group, index, row, title, disabled))}</ul>`
+    ? html`<ul class="assigned">${group.targets.map((_, row) => assignedRow(place, groups, index, row, showAll, disabled))}</ul>`
     : "";
   let adder;
   if (!group.capability) {
@@ -357,21 +470,44 @@ function groupEditor(place, groups, index, form, disabled) {
     group.capability === "lighting" && group.targets.some((id) => onOffOnly(targetInfo(place, id)))
       ? html`<p class="notice">${STRINGS.places.onOffDisclosure}</p>`
       : "";
-  return html`<fieldset class="group"><legend>${title}</legend>
+  return html`<form class="group" data-form="group" data-group="${index}" novalidate aria-labelledby="group-title-${index}"><h4 class="group-title" id="group-title-${index}">${title}</h4>
 ${capabilityField(place, group, index, disabled)}
 <div class="field-row"><label for="group-name-${index}">${STRINGS.places.whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
 ${labelFilter(place, group, index, disabled)}
 <p class="field-kind">${STRINGS.places.assigned}</p>
 ${rows}${adder}${mixed}
-<p class="group-actions"><button type="submit" class="action" ${disabled}>${STRINGS.places.saveVocabulary}</button><button type="button" class="secondary" data-action="remove-group" data-group="${index}" aria-label="${STRINGS.places.removeGroupLabel(title)}" ${disabled}>${STRINGS.places.removeGroup}</button></p>
-</fieldset>`;
+${groupFooter(place, groups, index, form, title, disabled)}
+</form>`;
+}
+
+// Home Assistant's card footer (DL-172): red Delete, then Save, at the bottom right. Save
+// is always shown: gray and disabled until this card has a valid unsaved change, blue
+// then, and disabled while any write is in flight. Delete removes the whole group.
+function groupFooter(place, groups, index, form, title, disabled) {
+  const group = groups[index];
+  const dirty = groupDirty(place, group);
+  const problem = dirty ? cardProblem(place, groups, index) : null;
+  const ready = dirty && problem === null && !form.pending;
+  const saving = form.pending === `group-${index}`;
+  const hint = problem ? html`<p class="subject-meta card-hint" id="group-hint-${index}">${STRINGS.places.groupProblem[problem](index + 1)}</p>` : "";
+  return html`${hint}${cardFeedbackFor(form, `group-${index}`)}<div class="card-footer"><button type="button" class="button plain danger" data-action="remove-group" data-group="${index}" aria-label="${STRINGS.places.deleteGroupLabel(title)}" ${disabled}>${STRINGS.places.delete}</button><button type="submit" class="button accent" data-save-group="${index}" ${ready ? "" : html`disabled`}${saving ? html` aria-busy="true"` : ""}${problem ? html` aria-describedby="group-hint-${index}"` : ""}>${saving ? STRINGS.places.saving : STRINGS.places.save}</button></div>`;
+}
+
+function cardFeedbackFor(form, card) {
+  if (form.error && form.error.card === card) {
+    return html`<p role="alert" class="form-error" id="${card}-feedback" tabindex="-1">${STRINGS.writeErrors[form.error.code] ?? STRINGS.writeErrors.unknown}</p>`;
+  }
+  if (form.saved === card) {
+    return html`<p class="success" role="status" id="${card}-feedback" tabindex="-1">${STRINGS.places.saved}</p>`;
+  }
+  return "";
 }
 
 export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>
 <p class="notice">${STRINGS.places.vocabularyIntro}</p>
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
-<p><button type="button" class="secondary" data-action="add-group" ${disabled}>${STRINGS.places.addGroup}</button></p>
+<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${STRINGS.places.addGroup}</span></button></p>
 <p class="subject-meta">${STRINGS.places.notChoosable}</p></section>`;
 }
 

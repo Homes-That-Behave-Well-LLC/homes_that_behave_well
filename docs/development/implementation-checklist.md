@@ -105,6 +105,21 @@ Before future implementation work:
 - verify architecture amendment path reviewed
 - verify authority order followed
 - verify governance traceability maintained
+## Home Assistant Native UI and Gold/Platinum (DL-172, Issue #226)
+
+Before merging any BehavesWell Core change:
+
+- verify each changed UI control names its Home Assistant Design System reference, and any deviation is
+  recorded ([../patterns/ui-patterns.md](../patterns/ui-patterns.md), "Home Assistant Design System
+  authority")
+- verify no `ha-*` element, framework, npm toolchain, or undocumented frontend dependency was added
+  without Owner approval
+- verify native Home Assistant fields (Area, Person, Floor) are reached through Home Assistant's own
+  experience, never duplicated
+- verify light and dark themes, narrow width, keyboard focus, and touch targets for changed controls
+- verify the change-specific Quality Scale assessment lists affected rules as satisfied, partially
+  satisfied, not satisfied, not applicable, or evidence unavailable, and claims nothing without evidence
+
 ## Operation Security Declaration (DL-166, Issue #226)
 
 Before merging any BehavesWell operation (UI action, backend command, WebSocket handler, configuration

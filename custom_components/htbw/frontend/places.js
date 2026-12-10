@@ -13,10 +13,38 @@ import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import {
+  groupDirty,
   renderVocabularyEditor,
   renderVocabularyView,
   startGroups,
 } from "./vocabulary.js";
+
+// Home Assistant's own Area management (DL-172). No documented API opens Home Assistant's
+// Area dialogs from a custom panel, so Add Place and the pencil navigate to the native
+// pages, with the frontend's own navigation: the Floors & areas page (where *Create
+// area* opens the full native dialog: name, icon, Floor, Labels, picture, aliases, and
+// sensors) and an Area's own page (whose pencil opens Home Assistant's Area editor). The
+// Areas page is My Home Assistant's documented ``areas`` destination (DL-149 §9).
+export const NATIVE_AREAS_PATH = "/config/areas/dashboard";
+
+export function nativeAreaPath(areaId) {
+  return `/config/areas/area/${encodeURIComponent(areaId)}`;
+}
+
+// The native pencil (mdi:pencil): only an administrator, only for an Area that exists;
+// never a Merged Place, which is BehavesWell's own overlay with its own governed workflow.
+function editAreaLink(areaId, name, extraClass = "") {
+  return html`<a class="icon-button edit-place${extraClass}" href="${nativeAreaPath(areaId)}" data-nav aria-label="${STRINGS.places.editPlaceLabel(name)}" title="${STRINGS.places.editPlaceLabel(name)}">${mdiIcon("pencil", 20)}</a>`;
+}
+
+// The selected Place header's pencil, beside its name; "" when it does not apply.
+export function placeEditAction(state, isAdmin) {
+  const place = state?.data;
+  if (!isAdmin || !place || place.kind === "merged" || place.stale) {
+    return "";
+  }
+  return editAreaLink(place.area_id, place.name);
+}
 
 // The Room fields per Interaction Function, in the order the integration's
 // Reconfigure form shows them (room_config.FIELD_REFERENCES).
@@ -113,11 +141,6 @@ export function describeWriteError(error) {
   return WRITE_ERRORS[code] ?? "unknown";
 }
 
-export function existingPlaceNamed(places, name) {
-  const wanted = String(name).trim().toLocaleLowerCase();
-  return places.find((place) => place.name.trim().toLocaleLowerCase() === wanted) ?? null;
-}
-
 function retryBlock(state) {
   const kind = state.error ? state.error.kind : "unknown";
   return html`<p role="alert">${STRINGS.errors[kind]}</p>
@@ -174,7 +197,7 @@ function memberLine(card) {
 }
 
 // pick: null, or { kind: "merge" | "unmerge", checked } for a selection checkbox.
-function placeCard(card, pick = null) {
+function placeCard(card, pick = null, isAdmin = false) {
   const picture = safePicture(card.picture);
   const media = picture
     ? html`<img src="${picture}" alt="" loading="lazy">`
@@ -183,33 +206,24 @@ function placeCard(card, pick = null) {
   const box = pick
     ? html`<label class="card-pick"><input type="checkbox" ${attribute}="${card.area_id}" ${pick.checked ? html`checked` : ""}><span class="visually-hidden">${STRINGS.places.selectPlace(card.name)}</span></label>`
     : "";
-  return html`<li class="${card.kind === "merged" ? "merged" : "area"}${pick ? " pickable" : ""}">${box}<a class="place-card" href="${placePath(card.area_id)}" data-nav>
+  // The pencil sits beside the Area name, outside the card's own link (no nested controls).
+  const edit = isAdmin && card.kind === "area" && !pick ? editAreaLink(card.area_id, card.name, picture ? " over-picture" : "") : "";
+  return html`<li class="${card.kind === "merged" ? "merged" : "area"}${pick ? " pickable" : ""}${edit ? " editable" : ""}">${box}${edit}<a class="place-card" href="${placePath(card.area_id)}" data-nav>
 <span class="card-media${picture ? " has-picture" : ""}">${media}</span>
 <span class="card-body"><span class="subject-name">${card.name}</span>${card.kind === "merged" ? memberLine(card) : ""}<span class="subject-meta">${card.floor ?? STRINGS.places.unassigned}</span>${commissioningStatus(card)}</span>
 </a></li>`;
 }
 
-function addPlaceForm(addPlace, places) {
-  const existing = addPlace.error === "duplicate" ? existingPlaceNamed(places, addPlace.name) : null;
-  return html`<form class="inline-form" data-form="add-place" novalidate>
-  <label for="place-name">${STRINGS.places.addPlaceName}</label>
-  <input id="place-name" name="name" type="text" autocomplete="off" value="${addPlace.name}" ${addPlace.pending ? html`disabled` : ""} required>
-  <div class="form-actions">
-    <button type="submit" class="action" ${addPlace.pending ? html`disabled` : ""}>${addPlace.pending ? STRINGS.places.creating : STRINGS.places.create}</button>
-    <button type="button" class="secondary" data-action="cancel-add-place" ${addPlace.pending ? html`disabled` : ""}>${STRINGS.places.cancel}</button>
-  </div>
-  ${addPlace.error ? html`<p role="alert" class="form-error">${addPlace.error === "empty" ? STRINGS.places.nameRequired : STRINGS.writeErrors[addPlace.error]}</p>` : ""}
-  ${existing ? html`<p><a href="${placePath(existing.area_id)}" data-nav>${STRINGS.places.openExisting(existing.name)}</a></p>` : ""}
-</form>`;
-}
-
 // The Places toolbar: Unmerge Place (only when a Merged Place exists), Merge Places,
-// Add Place. One mode at a time.
-function toolbar(addPlace, merge, hasMerged) {
-  const busy = addPlace.open || Boolean(merge);
-  const disabled = busy ? html`disabled` : "";
+// and Home Assistant's blue rounded + Add button, which opens the native Areas page
+// (DL-172). One mode at a time; Add Place is hidden while merging.
+function toolbar(merge, hasMerged) {
+  const disabled = merge ? html`disabled` : "";
+  const add = merge
+    ? ""
+    : html`<a class="button accent" href="${NATIVE_AREAS_PATH}" data-nav data-add-place aria-label="${STRINGS.places.addPlaceLabel}">${mdiIcon("plus", 18)}<span>${STRINGS.places.addPlace}</span></a>`;
   return html`<div class="toolbar" role="toolbar" aria-label="${STRINGS.places.toolbar}">
-${hasMerged ? html`<button type="button" class="secondary" data-action="open-unmerge" ${disabled}>${STRINGS.places.unmergePlace}</button>` : ""}<button type="button" class="secondary" data-action="open-merge" ${disabled}>${STRINGS.places.mergePlaces}</button><button type="button" class="action" data-action="open-add-place" ${disabled}>${STRINGS.places.addPlace}</button>
+${hasMerged ? html`<button type="button" class="secondary" data-action="open-unmerge" ${disabled}>${STRINGS.places.unmergePlace}</button>` : ""}<button type="button" class="secondary" data-action="open-merge" ${disabled}>${STRINGS.places.mergePlaces}</button>${add}
 </div>`;
 }
 
@@ -304,11 +318,11 @@ function listNotice(notice) {
   return html`<p class="success" role="status">${text}</p>`;
 }
 
-export function renderPlacesList(state, { isAdmin, addPlace, merge = null, notice = null }) {
+export function renderPlacesList(state, { isAdmin, merge = null, notice = null }) {
   const heading = html`${subjectIcon("places", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.places}</h1>`;
   const ready = state.status === "ready";
   const hasMerged = ready && (state.data.merged_places ?? []).length > 0;
-  const title = html`<div class="title-row">${heading}${isAdmin && ready ? toolbar(addPlace, merge, hasMerged) : ""}</div>
+  const title = html`<div class="title-row">${heading}${isAdmin && ready ? toolbar(merge, hasMerged) : ""}</div>
 <p>${STRINGS.places.intro}</p>`;
   if (state.status === "error") {
     return html`${title}${retryBlock(state)}`;
@@ -324,7 +338,7 @@ export function renderPlacesList(state, { isAdmin, addPlace, merge = null, notic
     ? groups.map(
         (group, index) =>
           html`<section class="floor" aria-labelledby="floor-${index}"><h2 id="floor-${index}">${group.name}</h2>
-<ul class="place-grid">${group.places.map((card) => placeCard(card, pickFor(card, active, eligible)))}</ul></section>`,
+<ul class="place-grid">${group.places.map((card) => placeCard(card, pickFor(card, active, eligible), isAdmin && !active))}</ul></section>`,
       )
     : html`<p class="notice">${STRINGS.places.empty}${isAdmin ? html` ${STRINGS.places.emptyAdmin}` : ""}</p>`;
   const staleBlock = stale.length
@@ -336,7 +350,7 @@ export function renderPlacesList(state, { isAdmin, addPlace, merge = null, notic
       )}</ul></section>`
     : "";
   const modeForm = active ? (active.mode === "merge" ? mergeForm(active) : unmergeForm(active)) : "";
-  return html`${title}${listNotice(notice)}${isAdmin && addPlace.open ? addPlaceForm(addPlace, places) : ""}${modeForm}${list}${staleBlock}`;
+  return html`${title}${listNotice(notice)}${modeForm}${list}${staleBlock}`;
 }
 
 // The subject name for breadcrumbs and the title, once the Place has loaded.
@@ -697,11 +711,12 @@ function devicesCard(place, form, isAdmin) {
   if (form) {
     const disabled = form.pending ? html`disabled` : "";
     const groups = form.groups ?? startGroups(place);
-    return html`<form class="room-form setup-card" data-form="vocabulary" novalidate>
+    // Each vocabulary card is its own form with its own Save (DL-172).
+    return html`<div class="room-form setup-card">
 ${renderVocabularyEditor(place, form, groups, disabled)}
 <p class="subject-meta">${place.kind === "merged" ? STRINGS.places.formScopeMerged : STRINGS.places.formScope}</p>
 ${form.pending === "vocabulary" ? html`<p class="subject-meta" role="status">${STRINGS.places.saving}</p>` : ""}${cardFeedback(form, "vocabulary")}
-</form>`;
+</div>`;
   }
   const view = renderVocabularyView(place, isAdmin);
   return view ? html`<div class="setup-card">${view}</div>` : "";
@@ -736,6 +751,20 @@ function countsLine(place) {
     return "";
   }
   return html`<p class="subject-meta">${STRINGS.places.vocabularyCount(counts.vocabulary)} · ${STRINGS.places.resourceCount(counts.resources)}${counts.missing ? html` · <span class="warning">${STRINGS.places.attention(counts.missing)}</span>` : ""}</p>`;
+}
+
+// Whether Room Setup holds input that leaving the page would discard: a vocabulary card
+// with an unsaved change, a chosen Room Interaction or Environment source, or a new name.
+export function workspaceDirty(place, form) {
+  if (!place || !form) {
+    return false;
+  }
+  return (
+    (form.groups ?? []).some((group) => groupDirty(place, group)) ||
+    Object.keys(form.defaults ?? {}).length > 0 ||
+    Object.keys(form.environment ?? {}).length > 0 ||
+    (form.name !== undefined && String(form.name).trim() !== place.name)
+  );
 }
 
 // Whether an administrator can work on this Place in Room Setup.

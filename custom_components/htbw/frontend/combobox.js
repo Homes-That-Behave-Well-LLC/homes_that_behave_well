@@ -101,13 +101,23 @@ export function nextActive(visibleIds, current, key) {
 // ``selected`` ({ id, label } or null) makes it a single-value selector: the field shows
 // the selected name, focusing it lists every option, and leaving it without choosing
 // restores the name. Without it, the field is an empty search that adds what is chosen.
-export function combobox({ key, label, placeholder, options, capability = null, empty, disabled = "", selected }) {
+//
+// A resource picker (DL-172) adds what Home Assistant's own pickers show for a chosen
+// resource: ``icon`` (its icon in place of the arrow at the start), ``context`` (its
+// Device and Area under the name), and ``clear`` ({ label, action, group, row }: a gray X
+// that clears it), with the drop-down arrow at the end opening the choices to replace it.
+export function combobox({ key, label, placeholder, options, capability = null, empty, disabled = "", selected, icon = null, context = "", clear = null }) {
   const safe = key.replace(/[^a-z0-9-]/gi, "-");
   const listId = `combo-${safe}-list`;
   const single = selected !== undefined;
   const shown = selected ? selected.label : "";
-  return html`<div class="combo${single ? " combo-single" : ""}" data-combo="${key}"${single ? html` data-selected-label="${shown}"` : ""}>
-<span class="combo-field">${mdiIcon(single ? "menu-down" : "magnify", 20)}<input type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="${listId}" aria-label="${label}" placeholder="${placeholder}" data-combo-input="${key}"${single ? html` value="${shown}"` : ""} ${disabled}></span>
+  const picker = single && icon !== null;
+  const input = html`<input type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="${listId}" aria-label="${label}" placeholder="${placeholder}" data-combo-input="${key}"${single ? html` value="${shown}"` : ""} ${disabled}>`;
+  const field = picker
+    ? html`<span class="combo-field picker-field">${mdiIcon(icon, 24)}<span class="picker-text">${input}${context ? html`<span class="picker-context">${context}</span>` : ""}</span>${clear ? html`<button type="button" class="icon-button picker-clear" data-action="${clear.action}" data-group="${clear.group}" data-index="${clear.row}" aria-label="${clear.label}" ${disabled}>${mdiIcon("close", 20)}</button>` : ""}<button type="button" class="icon-button picker-open" data-action="open-combo" data-combo-key="${key}" tabindex="-1" aria-label="${label}" ${disabled}>${mdiIcon("menu-down", 24)}</button></span>`
+    : html`<span class="combo-field">${mdiIcon(single ? "menu-down" : "magnify", 20)}${input}</span>`;
+  return html`<div class="combo${single ? " combo-single" : ""}${picker ? " combo-picker" : ""}" data-combo="${key}"${single ? html` data-selected-label="${shown}"` : ""}>
+${field}
 <ul class="combo-list" role="listbox" id="${listId}" aria-label="${label}" hidden>${options.map(
     (option, index) =>
       html`<li role="option" id="combo-${safe}-${index}" aria-selected="${single && selected && selected.id === option.id ? "true" : "false"}" data-combo-option="${key}" data-value="${option.id}" data-search="${searchText(option)}">${mdiIcon(iconName(option, capability), 24)}<span class="combo-text"><span class="combo-label">${option.label}</span>${option.secondary ? html`<span class="combo-secondary">${option.secondary}</span>` : ""}</span></li>`,

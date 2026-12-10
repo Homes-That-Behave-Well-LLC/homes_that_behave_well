@@ -194,6 +194,14 @@ entity, device, and action rules not applicable.
 When HTBW later adds entities, devices, or actions, every rule marked EXEMPT because of their absence
 must be re-assessed in that change.
 
+> **Change assessment 2026-12-09 (DL-172, #226; Places UI conformity).** A frontend change plus
+> display-only Device and Area names on resource candidates. No entity, device, action, platform,
+> config flow, or Repair is added or changed, so no EXEMPT row becomes applicable and every row above is
+> unchanged. `docs-supported-functions` and `docs-known-limitations`: the user guide's Places section is
+> updated in the same change. `strict-typing` (Platinum): the new backend helpers are typed and strict
+> mypy passes. Test coverage: frontend and backend tests added for every changed behaviour. Detail:
+> consolidation review Part VIII.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,
