@@ -1,6 +1,7 @@
 // The Places workspace (Issue #226, Slice 2). Pure views and helpers; no browser.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -22,6 +23,8 @@ import {
   interactionChanges,
   placeEditAction,
   placeEditable,
+  placeHeaderIcon,
+  placeMedia,
   placePath,
   renderPlaceFoundation,
   renderPlacesList,
@@ -65,6 +68,7 @@ import {
   vocabularyPayload,
   vocabularyWithout,
 } from "../../custom_components/htbw/frontend/vocabulary.js";
+import { AREA_ICONS } from "../../custom_components/htbw/frontend/area-icons.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
@@ -246,7 +250,7 @@ test("the toolbar: Merge Places and Add Place; Unmerge Place only when a Merged 
   assert.ok(!view.includes("/config/areas"), "no navigation to Home Assistant's Areas pages");
   assert.ok(!view.includes("open-unmerge"));
   const withMerged = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED }).value;
-  assert.match(withMerged, /data-action="open-unmerge" >Unmerge Place<\/button><button type="button" class="secondary" data-action="open-merge"/);
+  assert.match(withMerged, /data-action="open-unmerge" >Unmerge Place<\/button><button type="button" class="button outlined" data-action="open-merge"/);
   assert.ok(!renderPlacesList(MERGED_LIST, { isAdmin: false, addPlace: CLOSED }).value.includes("toolbar"));
 });
 
@@ -312,6 +316,133 @@ test("native Floor and picture changes show on refresh: grouping and image follo
   assert.match(upper, /<span class="subject-name">Family Room<\/span>/, "the new name");
   assert.match(upper, /<img src="\/api\/image\/serve\/den2\/512x512" alt="" loading="lazy">/, "the new picture");
   assert.ok(!view.includes("den/512x512"), "the old picture is gone");
+});
+
+test("Places actions share Home Assistant's button shape; emphasis and actions are unchanged", () => {
+  // Owner clarification (2026-12-10): one geometry (.button: pill radius, 40 px height,
+  // padding, type, focus, hover, disabled); Unmerge and Merge outlined, Add Place accent.
+  const view = renderPlacesList(MERGED_LIST, { isAdmin: true }).value;
+  const toolbar = view.match(/<div class="toolbar"[\s\S]*?<\/div>/)[0];
+  const buttons = [...toolbar.matchAll(/<button type="button" class="([^"]+)" data-action="([^"]+)"/g)].map((m) => [m[2], m[1]]);
+  assert.deepEqual(buttons, [
+    ["open-unmerge", "button outlined"],
+    ["open-merge", "button outlined"],
+    ["add-place", "button accent"],
+  ]);
+  assert.ok(!toolbar.includes('class="secondary"'), "no rectangular legacy button in the toolbar");
+  assert.match(toolbar, /data-action="add-place"[^>]*><svg class="mdi"/, "Add Place keeps its plus icon");
+  // While merging both secondary actions stay outlined and disabled; Add Place is hidden.
+  const merging = renderPlacesList(MERGED_LIST, { isAdmin: true, merge: { mode: "merge", selected: [], name: "", pending: false, error: null } }).value;
+  const busy = merging.match(/<div class="toolbar"[\s\S]*?<\/div>/)[0];
+  assert.match(busy, /class="button outlined" data-action="open-unmerge" disabled>/);
+  assert.match(busy, /class="button outlined" data-action="open-merge" disabled>/);
+});
+
+test("the outlined variant inherits .button geometry and the toolbar wraps on narrow screens", () => {
+  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8");
+  const rule = (selector) => {
+    const start = css.indexOf(`\n${selector} {`);
+    return start < 0 ? null : css.slice(start + selector.length + 3, css.indexOf("}", start));
+  };
+  const base = rule(".button");
+  assert.match(base, /border-radius: var\(--ha-border-radius-pill, 9999px\)/);
+  assert.match(base, /min-height: 40px; padding: 0 var\(--ha-space-4, 16px\)/);
+  // Outlined and accent change only color, fill and border color, never shape or size.
+  for (const variant of [".button.outlined", ".button.accent"]) {
+    const own = rule(variant);
+    assert.ok(own, variant);
+    assert.ok(!/radius|height|padding|font/.test(own), `${variant} keeps .button geometry`);
+  }
+  assert.match(rule(".button.outlined"), /border-color: var\(--ha-color-border-neutral-quiet, var\(--divider-color\)\)/);
+  assert.match(css, /\.button\.plain:disabled, \.button\.outlined:disabled \{ background: none; \}/);
+  assert.match(css, /\.button:focus-visible, \.icon-button:focus-visible \{/);
+  assert.match(css, /@media \(max-width: 600px\) \{\n {2}\.title-row \{ flex-wrap: wrap; \}\n {2}\.title-row \.toolbar \{ margin-left: 0; width: 100%; \}/);
+});
+
+const SOFA = AREA_ICONS.find((icon) => icon.name === "sofa-single").path;
+const text = (markup) => String(markup?.value ?? markup);
+const areaIconOf = (markup) => text(markup).match(/<svg class="mdi area-icon"[^>]*><path fill="currentColor" d="([^"]+)"><\/path><\/svg>/)?.[1] ?? null;
+const genericPlaces = (markup) => /<svg class="icon"/.test(text(markup)) && !text(markup).includes("area-icon");
+const placeView = (place) => renderMain(parseRoute("/places/den"), ADMIN, { data: ready(place), form: null, addPlace: CLOSED, notice: null }).value;
+
+test("Place cards: native picture first, then the native Area icon, then the generic Places icon", () => {
+  const places = ready({
+    ...LIST.data,
+    places: [
+      { ...LIST.data.places[0], icon: "mdi:sofa-single" }, // picture and icon: the picture
+      { ...LIST.data.places[1], icon: "mdi:sofa-single" }, // icon only: the icon
+      LIST.data.places[2], // neither: the generic icon
+    ],
+  });
+  const view = renderPlacesList(places, { isAdmin: true }).value;
+  const card = (id) => view.match(new RegExp(`<li class="area"><a class="place-card" href="/htbw/places/${id}"[\\s\\S]*?</li>`))[0];
+  assert.match(card("den"), /<span class="card-media has-picture"><img src="\/api\/image\/serve\/den\/512x512" alt="" loading="lazy"><\/span>/);
+  assert.equal(areaIconOf(card("den")), null, "the picture takes precedence over the icon");
+  assert.equal(areaIconOf(card("kitchen")), SOFA, "Home Assistant's own icon, by its identifier");
+  assert.ok(!genericPlaces(card("kitchen")), "no BehavesWell branding over a native icon");
+  assert.ok(genericPlaces(card("loft")), "the generic icon only when the Area has neither");
+  // The icon is decorative beside the visible name.
+  assert.match(card("kitchen"), /<svg class="mdi area-icon" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">/);
+});
+
+test("Place icons come only from the Area's own icon field, never inferred", () => {
+  // A name, Floor or room type that suggests an icon changes nothing.
+  assert.ok(genericPlaces(placeMedia({ kind: "area", name: "Bedroom", icon: null, picture: null }, 40).markup));
+  // Another icon set, a malformed value, or a prototype key is not drawn; the fallback shows.
+  for (const icon of ["hass:sofa", "sofa", "mdi:", "mdi:constructor", "mdi:__proto__", 42]) {
+    assert.ok(genericPlaces(placeMedia({ kind: "area", icon, picture: null }, 40).markup), String(icon));
+  }
+  // A valid native icon outside what the panel ships is never rewritten; the card shows
+  // the generic icon and the Area keeps its own identifier (nothing is written).
+  const card = { kind: "area", icon: "mdi:unicorn-variant", picture: null };
+  assert.ok(genericPlaces(placeMedia(card, 40).markup));
+  assert.equal(card.icon, "mdi:unicorn-variant");
+  // Icons from the catalog or the panel's own set both draw.
+  assert.ok(areaIconOf(placeMedia({ kind: "area", icon: "mdi:bed-king", picture: null }, 40).markup.value));
+  assert.ok(areaIconOf(placeMedia({ kind: "area", icon: "mdi:pencil", picture: null }, 40).markup.value));
+});
+
+test("the selected Place header shows the native Area icon, else the generic icon", () => {
+  const den = { ...SETUP_DEN, area: { ...SETUP_DEN.area, icon: "mdi:sofa-single" } };
+  const view = placeView(den);
+  const title = view.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0];
+  assert.equal(areaIconOf(title), SOFA, "Den's own sofa icon beside its name");
+  assert.ok(!title.includes('<svg class="icon"'), "not the Places branding icon");
+  assert.match(title, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/, "name and pencil kept");
+  assert.match(view, /<nav class="breadcrumbs"/, "breadcrumb kept");
+  assert.match(view, /<nav class="perspectives"/, "Foundation navigation kept");
+  // No icon, a stale Room, or nothing loaded: the generic Places icon.
+  const plain = placeView(SETUP_DEN);
+  assert.ok(genericPlaces(plain.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0]));
+  assert.equal(placeHeaderIcon(ready({ ...den, stale: true })), "");
+  assert.equal(placeHeaderIcon(INITIAL), "");
+});
+
+test("a native icon change shows after refresh in the card and the header, on the same Place", () => {
+  const before = ready({ ...LIST.data, places: LIST.data.places.map((p) => (p.area_id === "kitchen" ? { ...p, icon: "mdi:sofa" } : p)) });
+  const after = ready({ ...LIST.data, places: LIST.data.places.map((p) => (p.area_id === "kitchen" ? { ...p, icon: "mdi:sofa-single" } : p)) });
+  const kitchen = (state) => renderPlacesList(state, { isAdmin: true }).value.match(/href="\/htbw\/places\/kitchen"[\s\S]*?<\/li>/)[0];
+  assert.notEqual(areaIconOf(kitchen(before)), SOFA);
+  assert.equal(areaIconOf(kitchen(after)), SOFA);
+  // Header: the re-read Place carries the new icon; the route is unchanged.
+  const header = (icon) => placeView({ ...SETUP_DEN, area: { ...SETUP_DEN.area, icon } });
+  assert.equal(areaIconOf(header("mdi:sofa-single")), SOFA);
+  assert.match(header("mdi:bed"), /data-area-id="den"/);
+  assert.notEqual(areaIconOf(header("mdi:bed")), SOFA);
+});
+
+test("Merged Places keep the generic Places icon and never borrow a member's picture or icon", () => {
+  const withIcons = ready({
+    ...MERGED_LIST.data,
+    places: MERGED_LIST.data.places.map((p) => (p.merged_id ? { ...p, icon: "mdi:sofa-single", picture: "/api/image/serve/k/512x512" } : p)),
+  });
+  const view = renderPlacesList(withIcons, { isAdmin: true }).value;
+  const merged = view.match(/<li class="merged[^"]*">[\s\S]*?<\/li>/)[0];
+  assert.ok(genericPlaces(merged));
+  assert.ok(!merged.includes("<img"), "no constituent picture");
+  // Even a Merged Place object carrying an icon or picture keeps the generic icon.
+  assert.ok(genericPlaces(placeMedia({ kind: "merged", icon: "mdi:sofa", picture: "/api/image/serve/x/512x512" }, 40).markup));
+  assert.equal(placeHeaderIcon(ready({ ...DEN, kind: "merged", area: { icon: "mdi:sofa" } })), "");
 });
 
 test("load failures offer a retry; loading shows status", () => {

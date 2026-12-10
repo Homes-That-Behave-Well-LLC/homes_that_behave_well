@@ -134,6 +134,10 @@ Before merging any change to the Create/Update Area modal or its callers:
 - verify the icon catalog stays bounded and regenerated only by `scripts/mdi_icons/build_area_icons.py`
   (`tests/test_area_icons.py`)
 - verify listing cards carry no pencil and Merged Places never show one
+- verify Place cards and the selected Place header show the native Area picture or icon before the generic
+  Places icon, never an inferred icon, and Merged Places keep the generic icon (DL-174)
+- verify the Places toolbar buttons share `.button` geometry: secondary outlined, *Add Place* accent
+  (DL-174)
 
 ## Operation Security Declaration (DL-166, Issue #226)
 

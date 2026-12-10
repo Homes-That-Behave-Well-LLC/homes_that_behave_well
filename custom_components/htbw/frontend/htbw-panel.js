@@ -204,6 +204,7 @@ section.floor h2 { margin-top: 16px; }
   background: var(--secondary-background-color); color: var(--secondary-text-color);
 }
 .card-media.has-picture { display: block; height: 128px; }
+.card-media .area-icon, .title-row .area-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
 .card-media img { width: 100%; height: 128px; object-fit: cover; display: block; }
 .card-body {
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
@@ -360,6 +361,11 @@ section.vocabulary { max-width: 720px; }
   background: var(--ha-color-fill-primary-normal-resting, rgba(var(--rgb-primary-color, 3, 169, 244), 0.15));
 }
 .button.filled:hover:not(:disabled) { background: var(--ha-color-fill-primary-normal-hover, rgba(var(--rgb-primary-color, 3, 169, 244), 0.24)); }
+.button.outlined {
+  color: var(--ha-color-on-primary-normal, var(--primary-color)); background: none;
+  border-color: var(--ha-color-border-neutral-quiet, var(--divider-color));
+}
+.button.outlined:hover:not(:disabled) { background: var(--ha-color-fill-primary-quiet-hover, rgba(var(--rgb-primary-color, 3, 169, 244), 0.08)); }
 .button.plain { background: none; color: var(--ha-color-on-primary-quiet, var(--primary-color)); }
 .button.plain.danger { color: var(--ha-color-on-danger-quiet, var(--error-color, #db4437)); }
 .button.plain.danger:hover:not(:disabled) { background: var(--ha-color-fill-danger-quiet-hover, rgba(219, 68, 55, 0.1)); }
@@ -368,7 +374,7 @@ section.vocabulary { max-width: 720px; }
   color: var(--ha-color-on-disabled-loud, var(--disabled-text-color, #8c8c8c));
   background: var(--ha-color-fill-disabled-loud-resting, var(--disabled-color, rgba(128, 128, 128, 0.2)));
 }
-.button.plain:disabled { background: none; }
+.button.plain:disabled, .button.outlined:disabled { background: none; }
 .button:focus-visible, .icon-button:focus-visible {
   outline: 2px solid var(--ha-color-focus, var(--primary-color)); outline-offset: 2px;
 }
@@ -401,6 +407,7 @@ section.vocabulary { max-width: 720px; }
 .assigned-row { border: 0; padding: 0; display: block; min-height: 0; }
 .assigned-row .combo { max-width: 100%; }
 @media (max-width: 600px) {
+  .title-row { flex-wrap: wrap; }
   .title-row .toolbar { margin-left: 0; width: 100%; }
 }
 `;

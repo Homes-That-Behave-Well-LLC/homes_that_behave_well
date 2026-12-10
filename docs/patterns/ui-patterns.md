@@ -57,6 +57,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Need | Home Assistant reference | BehavesWell Core |
 |---|---|---|
 | Primary action | Button, `accent` appearance (pill, loud fill) | `.button.accent`: Save; *Add Place* with a white plus |
+| Secondary action | Button, `outlined` appearance | `.button.outlined`: *Unmerge Place*, *Merge Places* (same geometry as *Add Place*, DL-174) |
 | Soft add action | Button, `filled` appearance | `.button.filled.pill-add`: *Add vocabulary* with a blue plus |
 | Destructive action | Button, `danger` variant, never brand color | `.button.plain.danger`: red *Delete* |
 | Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
@@ -66,6 +67,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Area create/edit | *Create area* / *Update area* dialogs | BehavesWell's Create/Update Area modal (DL-173), writing Home Assistant's Area registry |
 | Label selection | Labels picker with *Add new label…* | Searchable chips with icons and colors; *Add new label…* creates a native Label in the modal |
 | Icon selection | Icon picker | Searchable picker over a bounded icon catalog; saves `mdi:` identifiers |
+| Place image | Area card: picture, else Area icon | Native picture, else native Area icon, else the generic Places icon; header shows the native icon (DL-174) |
 
 **Documented deviations.** Plain buttons styled to the Button specification, not `ha-button`
 (unsupported for custom UI). A destructive *Delete* on a vocabulary card persists at once without a
@@ -100,11 +102,20 @@ modal (`frontend/area-dialog.js`, logic in `area-form.js`, markup in `area-dialo
 - **Picture.** Upload (PNG, JPEG, GIF, up to 10 MB), preview, replace and clear; stored as Home
   Assistant's own `/api/image/serve/<id>/512x512` reference.
 
+**Native Place representation (DL-174, 2026-12-10).** A Place card shows the Area's native picture,
+else its native icon, else the generic Places icon; the selected Place header shows the native icon,
+else the generic icon (`placeMedia`, `placeHeaderIcon` in `places.js`; `frontend/area-icon.js`). The
+icon is decorative beside the visible name. Merged Places keep the generic icon and never borrow a
+member's picture or icon. Icons are drawn from what the panel ships (the bounded Area catalog and the
+panel's own icons); an Area icon outside both keeps its native identifier but shows the generic icon,
+because `ha-icon` is not a supported API for custom panels. The Places toolbar buttons share `.button`
+geometry: *Unmerge Place* and *Merge Places* outlined, *Add Place* accent.
+
 **Deviations from Home Assistant's dialog.**
 
 | Home Assistant dialog | Modal | Reason |
 |---|---|---|
-| Icon picker over every Material Design icon | A searchable, bounded catalog of 151 icons (Home Assistant's Area icon suggestions plus common icons); an icon outside it is kept and shown by name | The full picker is internal frontend code; an unbounded copy is excluded. Maintained by `scripts/mdi_icons/build_area_icons.py` from a pinned Material Design Icons release, guarded by `tests/test_area_icons.py` |
+| Icon picker over every Material Design icon | A searchable, bounded catalog of 154 icons (Home Assistant's Area icon suggestions plus common icons); an icon outside it is kept and shown by name | The full picker is internal frontend code; an unbounded copy is excluded. Maintained by `scripts/mdi_icons/build_area_icons.py` from a pinned Material Design Icons release, guarded by `tests/test_area_icons.py` |
 | Picture cropping; choosing an existing image | Upload without cropping; no media-library selection | DL-173 §7 |
 | Related sensors; Delete; inline Floor creation; AI suggestions | Not shown | DL-173 §8; the native page still offers them |
 | A Label icon or Floor icon outside the catalog | Shown with a generic icon | The panel can draw only icons it ships |

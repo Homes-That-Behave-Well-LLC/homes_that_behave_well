@@ -1423,6 +1423,16 @@ checklist section and a change assessment. `behaveswell-core-architecture-consol
 annotated. `../user-guide/htbw-in-home-assistant.md` (Operational) updates Places and Known limitations.
 No new document; no Open Decision identifier issued; no classification or count change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, native Area icons and Places button consistency; Owner clarification)**:
+`decision-ledger.md` (Canonical governance) records **DL-174** (native Area pictures and icons take
+precedence over BehavesWell branding in Place cards and headers; Merged Places keep the generic icon;
+one Home Assistant button geometry for the Places toolbar), with no supersession.
+`../patterns/ui-patterns.md` and `../architecture/htbw-framework-aligned-ux-and-information-architecture.md`
+(Active — subordinate) gain DL-174 notes. `../development/implementation-checklist.md`,
+`home-assistant-quality.md`, and `../user-guide/htbw-in-home-assistant.md` (Operational) are updated.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XI (§91 – §94). No new
+document; no Open Decision identifier issued; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

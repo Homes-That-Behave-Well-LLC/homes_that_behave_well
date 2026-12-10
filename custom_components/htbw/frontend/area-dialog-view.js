@@ -4,6 +4,7 @@
 // Cancel and the primary action. Controls are plain HTML styled to Home Assistant's
 // Design System (DL-172): its ha-* elements are not a supported API for custom panels.
 
+import { iconPath, svg } from "./area-icon.js";
 import { AREA_ICONS } from "./area-icons.js";
 import {
   LABEL_COLORS,
@@ -17,22 +18,12 @@ import {
   mdiName,
   safePictureUrl,
 } from "./area-form.js";
-import { html, raw } from "./html.js";
+import { html } from "./html.js";
 import { MDI } from "./mdi.js";
 import { STRINGS } from "./strings.js";
 
 const S = STRINGS.areaDialog;
-const CATALOG = new Map(AREA_ICONS.map((icon) => [icon.name, icon.path]));
-
-// An icon by its Home Assistant name ("mdi:sofa"); null when the panel cannot draw it.
-export function iconPath(icon) {
-  const name = mdiName(icon);
-  return name ? (CATALOG.get(name) ?? MDI[name] ?? null) : null;
-}
-
-export function svg(path, size = 24, extraClass = "") {
-  return html`<svg class="mdi${extraClass}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${raw(path)}"></path></svg>`;
-}
+export { iconPath, svg };
 
 function iconOrFallback(icon, fallback, size = 24) {
   return svg(iconPath(icon) ?? MDI[fallback] ?? MDI.devices, size);

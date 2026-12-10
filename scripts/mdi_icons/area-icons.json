@@ -110,6 +110,12 @@
       "road",
       "gate"
     ],
+    "car-2-plus": [
+      "garage",
+      "carport",
+      "cars",
+      "parking"
+    ],
     "car-electric": [
       "electric car",
       "ev"
@@ -199,6 +205,12 @@
       "entry",
       "foyer"
     ],
+    "doorbell-video": [
+      "doorbell",
+      "front door",
+      "entrance",
+      "porch"
+    ],
     "fan": [
       "fan",
       "air"
@@ -230,6 +242,12 @@
       "yard",
       "outdoor",
       "plants"
+    ],
+    "food": [
+      "kitchen",
+      "dining",
+      "food",
+      "pantry"
     ],
     "fridge": [
       "kitchen",

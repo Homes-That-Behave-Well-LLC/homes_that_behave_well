@@ -6,6 +6,7 @@
 // member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
+import { areaIcon } from "./area-icon.js";
 import { combobox, mdiIcon } from "./combobox.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
@@ -185,13 +186,35 @@ function memberLine(card) {
   return html`<span class="subject-meta">${STRINGS.places.mergedTag} · ${STRINGS.places.memberList(names)}</span>${attention}`;
 }
 
+// A Place's own image (Owner clarification, 2026-12-10): a native Area's picture, else
+// its native icon, else the generic Places icon. Both come from Home Assistant's Area
+// registry, never inferred. A Merged Place is BehavesWell's overlay, not an Area, so it
+// keeps the generic icon and never borrows a member's picture or icon.
+export function placeMedia(card, size) {
+  if (card?.kind === "merged") {
+    return { picture: null, markup: subjectIcon("places", size) };
+  }
+  const picture = safePicture(card?.picture);
+  if (picture) {
+    return { picture, markup: html`<img src="${picture}" alt="" loading="lazy">` };
+  }
+  return { picture: null, markup: areaIcon(card?.icon, size) || subjectIcon("places", size) };
+}
+
+// The selected Place header's icon: the native Area's own icon when it has one the panel
+// can draw; "" otherwise, so the header keeps its generic Places icon.
+export function placeHeaderIcon(state) {
+  const place = state?.data;
+  if (!place || place.kind === "merged" || place.stale) {
+    return "";
+  }
+  return areaIcon(place.area?.icon, 32);
+}
+
 // pick: null, or { kind: "merge" | "unmerge", checked } for a selection checkbox.
 // A card has one action: opening that Place's BehavesWell setup (Owner decision, DL-173).
 function placeCard(card, pick = null) {
-  const picture = safePicture(card.picture);
-  const media = picture
-    ? html`<img src="${picture}" alt="" loading="lazy">`
-    : subjectIcon("places", 40);
+  const { picture, markup: media } = placeMedia(card, 40);
   const attribute = pick && pick.kind === "unmerge" ? "data-unmerge" : "data-merge-area";
   const box = pick
     ? html`<label class="card-pick"><input type="checkbox" ${attribute}="${card.area_id}" ${pick.checked ? html`checked` : ""}><span class="visually-hidden">${STRINGS.places.selectPlace(card.name)}</span></label>`
@@ -204,14 +227,16 @@ function placeCard(card, pick = null) {
 
 // The Places toolbar: Unmerge Place (only when a Merged Place exists), Merge Places,
 // and Home Assistant's blue rounded + Add button, which opens the Create area modal
-// (DL-173). One mode at a time; Add Place is hidden while merging.
+// (DL-173). All three share Home Assistant's button shape (Owner clarification,
+// 2026-12-10): Unmerge and Merge outlined, Add Place the primary accent. One mode at a
+// time; Add Place is hidden while merging.
 function toolbar(merge, hasMerged) {
   const disabled = merge ? html`disabled` : "";
   const add = merge
     ? ""
     : html`<button type="button" class="button accent" data-action="add-place" aria-label="${STRINGS.places.addPlaceLabel}">${mdiIcon("plus", 18)}<span>${STRINGS.places.addPlace}</span></button>`;
   return html`<div class="toolbar" role="toolbar" aria-label="${STRINGS.places.toolbar}">
-${hasMerged ? html`<button type="button" class="secondary" data-action="open-unmerge" ${disabled}>${STRINGS.places.unmergePlace}</button>` : ""}<button type="button" class="secondary" data-action="open-merge" ${disabled}>${STRINGS.places.mergePlaces}</button>${add}
+${hasMerged ? html`<button type="button" class="button outlined" data-action="open-unmerge" ${disabled}>${STRINGS.places.unmergePlace}</button>` : ""}<button type="button" class="button outlined" data-action="open-merge" ${disabled}>${STRINGS.places.mergePlaces}</button>${add}
 </div>`;
 }
 

@@ -211,6 +211,13 @@ must be re-assessed in that change.
 > and cancel flows, plus a pytest guarding the bounded icon catalog. No tier is claimed. Detail:
 > consolidation review Part X.
 
+> **Change assessment 2026-12-10 (DL-174, #226; native Area icons and Places buttons).** Frontend only:
+> Place cards and headers show the native Area picture or icon already returned by `htbw/places/*`, and
+> the Places toolbar buttons share one geometry. No backend, entity, device, action, or Repair change;
+> every row above is unchanged. `docs-supported-functions` and `docs-known-limitations`: the user guide
+> is updated. Test coverage: Node tests for precedence, Merged Place fallback, header, refresh, and button
+> geometry. No tier is claimed. Detail: consolidation review Part XI.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

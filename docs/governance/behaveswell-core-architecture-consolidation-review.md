@@ -2619,9 +2619,64 @@ element. **Gap:** the Quality Scale has no panel-UI rule; DL-172 and DL-173 gove
 
 ---
 
+## Part XI — Native Area icons and Places button consistency (2026-12-10)
+
+After validating the Create/Update Area modal on HA-DEV (Owner runtime pass for Create area and Update
+area), the Owner reported two visual discrepancies and clarified the rule (Owner direction of
+2026-12-10, *Places Action Button Consistency and Native Home Assistant Area Icon Fidelity*, Issue
+#226), recorded as **DL-174**. Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**.
+
+## 91. Root causes
+
+- **Buttons.** *Unmerge Place* and *Merge Places* used the legacy `.secondary` class (4 px radius,
+  8 px × 16 px padding, `opacity` disabled state), while *Add Place* used `.button.accent` (pill radius,
+  40 px height, Design System tokens). Two button systems were mixed in one toolbar.
+- **Area icons.** The backend already returns each Area's native `icon` (`subjects._place`, in
+  `htbw/places/list` cards and `htbw/places/get` `area`). The frontend ignored it: `placeCard` fell back
+  to `subjectIcon("places")` whenever there was no picture, and `renderSubject` always drew
+  `subjectIcon(route.destination)`. No backend change was needed.
+
+## 92. Changes
+
+- `frontend/area-icon.js` (new): `iconPath` and `areaIcon`, drawing an Area's `mdi:` identifier from the
+  bounded Area catalog or the panel's own icons. Moved from `area-dialog-view.js`, which now imports
+  it. A non-`mdi:` value, a malformed value, or an inherited object key draws nothing.
+- `places.js`: `placeMedia` (picture, else native icon, else generic; Merged Places always generic)
+  and `placeHeaderIcon`; the toolbar's *Unmerge Place* and *Merge Places* use `.button outlined`.
+- `views.js`: `renderSubject` accepts a `subjectIcon` override, used by the Place header.
+- `htbw-panel.js`: `.button.outlined` (color, transparent fill, neutral border; geometry inherited from
+  `.button`), its disabled state, the native icon color, and `flex-wrap` on the title row below 600 px
+  so the toolbar takes its own line (the existing rule's `width: 100%` had no effect without it).
+- `scripts/mdi_icons/area-icons.json`: `car-2-plus`, `doorbell-video` and `food` added (154 icons), so
+  every icon on HA-DEV's Areas is drawable.
+
+Refresh needs no change: saving in the modal and Home Assistant's `area_registry_updated` event already
+re-read `htbw/places/*`, which returns the live icon and picture. Nothing is cached.
+
+## 93. Operation Security Declarations and Quality
+
+No operation is added or changed; §75 and §88 stand. The change is presentation only, over data
+already returned to every panel user (household users already received `icon` and `picture`). Quality:
+no rule changes status (see `home-assistant-quality.md`, change assessment of 2026-12-10, DL-174).
+
+## 94. Limitations and validation record
+
+1. **Icons outside what the panel ships** show the generic Places icon. The native identifier is
+   kept and never rewritten. Drawing any icon would need either Home Assistant's `ha-icon` (an
+   undocumented `ha-*` element, excluded by DL-172 §1 without Owner approval) or an unbounded icon copy
+   (excluded by DL-173 §6). All 19 icons in use on HA-DEV's Areas are drawable.
+2. **The app's primary navigation bar** overflows horizontally at 360 px. This predates this change
+   and is not Places content; the Places toolbar and cards do not overflow.
+3. **Not runtime-verified.** Light, dark and 360 px layouts were checked in a headless browser against a
+   scripted `hass`; HA-DEV runtime validation is the Owner's.
+
+**Validation record.** Gates are recorded in the #226 progress checkpoint.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

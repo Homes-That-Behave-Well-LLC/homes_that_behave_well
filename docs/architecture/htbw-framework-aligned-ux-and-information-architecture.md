@@ -40,6 +40,10 @@ This document is architecture and documentation only. It is:
 > open its own Area dialog from a panel, so Area creation and editing use BehavesWell's Create/Update Area
 > modal, which writes Home Assistant's Area registry directly and keeps the household in Places. This
 > supersedes, for Areas only, the navigation described under DL-172. People are unchanged (DL-149).
+>
+> **Annotated 2026-12-10 with DL-174 (Issue #226).** Native Place representations show Home Assistant's own
+> Area picture, else its icon, before any BehavesWell branding; Merged Places keep the generic Places
+> icon. Places action buttons share one Home Assistant button geometry.
 
 Where the direction requested of this document conflicted with accepted architecture, the conflict is
 surfaced rather than silently resolved (§4, §14).

@@ -313,6 +313,9 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   Floor (or none), Labels, a picture, and aliases. **Create** saves it as a Home Assistant Area, and it
   appears under its Floor. In the Labels field, **Add new label…** creates a Label in Home Assistant
   and selects it, keeping what you already entered.
+- Each Place shows its Home Assistant picture, or else its Area icon; a Place with neither, and every
+  Merged Place, shows the Places icon. The Area icon also appears beside the Place's name at the top of
+  its page, and changes there as soon as you save it.
 - The **pencil** beside a Place's name at the top of its page opens **Update area**, with its Area ID
   and current settings. **Save** changes only what you changed; the Area's Temperature and Humidity
   sources are kept. Your place in Room Setup, and any unsaved Room Setup changes, are kept. Cards in the
@@ -395,7 +398,8 @@ The App supports **amd64** and **aarch64** systems only.
   than every icon (an Area's existing icon is always kept), pictures cannot be cropped or chosen from
   the media library, and Area deletion, related sensors, and new Floors stay on Home Assistant's
   **Floors & areas** page. A picture uploaded and then cancelled stays in Home Assistant's image store,
-  as it does in Home Assistant's own dialog.
+  as it does in Home Assistant's own dialog. An Area icon outside those common icons is kept, but
+  Places shows the Places icon for it.
 - The Integration is not in the Marketplace catalog yet; add it from its link.
 - There are no GitHub releases yet, so the Marketplace shows a commit instead of a version number,
   and it cannot hold the Integration back from an older Home Assistant.
