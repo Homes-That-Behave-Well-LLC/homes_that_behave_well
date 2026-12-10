@@ -3021,7 +3021,7 @@ DL-175 the implementation stops here; DL-176 is not approval for it.
 | K. Performance | E(1): Home Assistant's own cached icon-translation fetch per domain; E(2): none; E(3): one backend lookup per candidate list |
 | L. Gold/Platinum | No Quality Scale rule covers panel UI; recorded against Platinum maintainability as for DL-176 |
 | M. Required tests | Explicit icon; integration icon; device-class icon; domain fallback; no metadata; unavailable state; multifunction device; identifier preserved; light and dark; narrow; renderer unregistered, late, never; existing selection behaviour (eligibility, Area filtering, Show All, Label filtering, selected-resource exclusion, gray X, dropdown arrow, keyboard, touch) unchanged; no vocabulary persistence change; `ha-*` scope scan |
-| N. Owner approval | **Pending.** Nothing is implemented until the Owner approves one option for this use case |
+| N. Owner approval | **Approved: E(1)** (Owner, 2026-12-10; DL-177, Part XV). Before that approval nothing was implemented |
 | O. Scope | Resource-picker options and assigned-resource rows only; no picker redesign, eligibility, persistence or other icon consumer |
 | P. Renewed approval | Any other surface, element or lookup; a material change to the relied-on element |
 
@@ -3035,9 +3035,103 @@ DL-175 the implementation stops here; DL-176 is not approval for it.
 
 ---
 
+## Part XV — Native entity icons in the Devices & Capabilities selectors (2026-12-10)
+
+The Owner approved §109 **Option E(1)** as a new, individually approved DL-175 deviation (Owner direction
+of 2026-12-10, *Native Resource-Picker Icon Fidelity and Explicit DL-175 Deviation Approval*, Issue
+#226), recorded as **DL-177**; its scope is in the UI patterns ("Approved deviation: native entity icons
+through `ha-state-icon`"). DL-176 is unchanged and does not cover this use case. Slice 2 stays **PARTIAL
+OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**.
+
+## 111. `ha-state-icon` data contract (frontend `20261125.5`, HA-DEV)
+
+HA-DEV runs Core 2026.12.1 with frontend `20261125.5`; the element was read at that tag
+(`src/components/ha-state-icon.ts`, `src/common/decorators/consume.ts`, `src/state/context-mixin.ts`,
+`src/data/context/index.ts`, `src/data/icons.ts`) and in HA-DEV's served chunks.
+
+- **Required:** `stateObj`, the entity's Home Assistant state object. Without it the element draws
+  nothing (unless `icon` is given, which BehavesWell never sets). An entity ID alone is not enough.
+- **Read by the element itself:** four Lit contexts (`formattersContext`, `configContext`,
+  `connectionContext`, `entitiesContext`), requested with bubbling, composed `context-request` events
+  and provided by Home Assistant's root element (`contextMixin`). The panel is registered with
+  `embed_iframe=False`, so its shadow root is inside that tree.
+- **Not required:** `hass`, domain, device class or integration metadata as separate inputs; the element
+  takes them from the state object and the entity-registry context.
+- **Resolution:** `icon` property, else the entity registry's `icon` (`entitiesContext`), else the state
+  object's `icon` attribute; otherwise `entityIcon()` (translation key with the integration's icons,
+  built-in state rules, device-class and domain icons, through `frontend/get_icons` and Home Assistant's
+  own cache). Without the contexts it draws Home Assistant's domain fallback.
+- **Registration:** not in Home Assistant's core or app bundles; a lazy chunk loaded by some Home
+  Assistant pages (in HA-DEV's app bundle, the Map panel; other chunks that show entity icons also load
+  it), not by the sidebar or a custom panel.
+
+## 112. Implementation
+
+- **Adapter** (`frontend/entity-icon.js`, the only code that writes `ha-state-icon`):
+  - `entityIdOf()` accepts Home Assistant entity IDs (`domain.object_id`) only; devices and Labels never
+    reach the element.
+  - `entityIcon(option, size, fallback)` returns a decorative `span.entity-icon` (`aria-hidden`,
+    `--mdc-icon-size`) holding `<ha-state-icon data-entity-id="…">` and the fallback; no icon, state or
+    domain is written.
+  - `hydrateEntityIcons(root, states)` gives each element the very object in `hass.states` (set only
+    when changed), marks the wrapper `data-native`, and takes the object away when Home Assistant no
+    longer has one. A value set before registration is handed over again through the element's setter.
+  - `ENTITY_ICON_STYLE`: `ha-state-icon` is shown only with `data-native` and once `:defined`; the
+    fallback is hidden only then. Both share one grid cell, so the row never shifts.
+  - `watchEntityIconRenderer()` (once per page, one `whenDefined` and one cleared 15 s timer; one
+    `console.info` if Home Assistant has not registered it) and `whenEntityIconRenderer()` (one promise
+    per panel; re-hydrates once on registration).
+- **Surfaces:** `combobox.js` gains `resourceIcons` / `iconOption` and `resourceIcon()` (the adapter with
+  today's bundled icon as fallback); only `vocabulary.js` opts in, for the assigned-resource rows and
+  the add selector. Room Interaction, Room Environment and Label selectors keep bundled icons.
+- **Panel:** includes `ENTITY_ICON_STYLE`; hydrates after every render and every `hass` update.
+- **Unchanged:** the backend and its candidate projection, eligibility, classification, Area filtering,
+  Show all, Label filtering, selected-resource exclusion, availability filtering, search, keyboard,
+  touch, gray X, drop-down arrow, Save, deletion, persistence, the DL-176 adapter and surfaces.
+
+## 113. Evidence
+
+Headless Edge with this change's frontend files, a scripted `hass` (synthetic entities: a light, a
+switch with an explicit icon, an unavailable light, two sensors of one multifunction device by device
+class, and a removed light), and a stand-in `ha-state-icon` that draws what it received, registered
+one second after first render:
+
+| Case | Before registration | After registration |
+|---|---|---|
+| Assigned light, switch with explicit icon, sensors | bundled icon shown, `ha-state-icon` hidden | `ha-state-icon` shown with Home Assistant's own state object (identity checked), fallback hidden |
+| Unavailable light | bundled icon | `ha-state-icon` with the real `unavailable` state object |
+| Removed light (no state object) | bundled bulb | bundled bulb (no `data-native`) |
+| State change (switch turned on) | — | the new object is handed over; unchanged objects are not re-set |
+| Never registered | bundled icons remain | unchanged |
+
+Light, dark and narrow layouts were checked in screenshots: the icon cell is 24 px in both states; the
+page's horizontal overflow at narrow width is the same with and without native icons (the primary
+navigation, already known). Icon precedence, translation-key and device-class icons are Home Assistant's
+own (§111) and are exercised by passing its state object unchanged; Home Assistant's real element on
+HA-DEV is the Owner's runtime validation.
+
+## 114. Compatibility, quality and limitations
+
+- **Fresh load:** on a load straight into BehavesWell, Home Assistant has not loaded `ha-state-icon`,
+  so the bundled icons remain until a Home Assistant page that loads it (the Map panel is verified from
+  source; which other pages do is for the Owner's runtime check) has been opened in that browser
+  session; the panel then upgrades in place. Loading it
+  ourselves would need Home Assistant's private loaders or bundle names, which DL-177 excludes.
+- **Risks:** the tag, `stateObj`, the four contexts, the lazy registration and the icon-translation
+  service are internal; a change leaves the bundled fallback. Checked at every frontend release
+  (boundary standing obligation).
+- **Performance:** one element per rendered option (each selector lists its eligible resources, as
+  before); state updates set only changed objects; Home Assistant caches icon translations.
+- **Quality Scale:** no rule covers custom panel UI; recorded against Platinum maintainability
+  (`home-assistant-quality.md`, DL-177 assessment). No tier is claimed.
+
+**Validation record.** Gates, CI and deployment are recorded in the #226 checkpoint.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

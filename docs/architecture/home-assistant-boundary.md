@@ -2236,6 +2236,20 @@ Recorded 2026-12-01 as a factual correction of attribution only. **R12, R13, and
 > before the implementation is expanded or replaced. Baseline: Core 2026.12.1, frontend `20261125.5`
 > (review Part XII §96, Part XIII).
 
+## Standing re-verification obligation: native entity icons (DL-177)
+
+> **Added 2026-12-10 (Owner-approved DL-175 exception, Issue #226).** BehavesWell Core shows each entity's
+> own icon in the Devices & Capabilities resource selectors with Home Assistant's internal
+> `ha-state-icon` element ([../patterns/ui-patterns.md](../patterns/ui-patterns.md), "Approved deviation:
+> native entity icons through `ha-state-icon`"). Every re-verification of a supported Home Assistant
+> frontend release must check and record: how and when `ha-state-icon` is registered; that `stateObj`
+> is still its required property and the context dependencies are unchanged; native icon precedence
+> (explicit, integration, translation-key, device-class, domain); state-object handling (unavailable,
+> unknown, missing); fresh-load behaviour; the adapter (`frontend/entity-icon.js`) and its fallback; no
+> new frontend errors; no commissioning regression. A material change needs renewed Owner approval
+> before the adapter is replaced or expanded. Baseline: Core 2026.12.1, frontend `20261125.5` (review
+> §111).
+
 ## Home Assistant 2026.12 re-verification
 
 > **This section is additive.** It does not replace, amend, or invalidate the reviews above. It records

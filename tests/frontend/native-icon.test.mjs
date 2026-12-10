@@ -169,10 +169,14 @@ test("ha-icon appears only in the adapter; no other undocumented ha-* element, l
     }
     // Element use only: a tag, createElement, or a registry lookup. The only other ha-*
     // element in use predates DL-176: Home Assistant's menu button, with a plain fallback.
+    // DL-177 separately approves ha-state-icon, written only by its own adapter.
     const uses = /<(ha-[a-z-]+)|createElement\(\s*["'](ha-[a-z-]+)|customElements\.(?:get|whenDefined)\(\s*["'](ha-[a-z-]+)/g;
     for (const match of source.matchAll(uses)) {
       const tag = match[1] ?? match[2] ?? match[3];
-      const approved = tag === "ha-menu-button" || (tag === NATIVE_ICON_TAG && name === "area-icon.js");
+      const approved =
+        tag === "ha-menu-button" ||
+        (tag === NATIVE_ICON_TAG && name === "area-icon.js") ||
+        (tag === "ha-state-icon" && name === "entity-icon.js");
       if (!approved) {
         offenders.push(`${name}: ${tag}`);
       }

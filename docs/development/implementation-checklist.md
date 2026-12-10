@@ -124,6 +124,10 @@ Before implementing, and again before merging, any change:
   DL-176 surfaces, and that no other `ha-*` element, private loader, cache or icon file is used
   (`tests/frontend/native-icon.test.mjs`); for a Home Assistant frontend release, run the DL-176
   re-verification
+- verify `ha-state-icon` is written only by `frontend/entity-icon.js`, opted into only by the two
+  DL-177 Devices & Capabilities surfaces, given only Home Assistant's own state object, and that no
+  private icon-translation API, icon file or loader is used (`tests/frontend/entity-icon.test.mjs`); for
+  a Home Assistant frontend release, run the DL-177 re-verification
 
 ## Home Assistant Native UI and Gold/Platinum (DL-172, Issue #226)
 

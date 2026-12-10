@@ -67,7 +67,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
 | Disabled | Disabled colors; skipped by Tab | Native disabled `<button>`, disabled tokens, gray |
 | Icon action | 40px icon button with an accessible name | `.icon-button`: pencil, clear (X), drop-down |
-| Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox. The icon is a bundled domain icon, not the entity's own Home Assistant icon; its remediation awaits the Owner (review §109) |
+| Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox. In Devices & Capabilities the icon is the entity's own Home Assistant icon through `ha-state-icon` (DL-177), with the bundled domain icon as fallback; other selectors keep bundled icons |
 | Area create/edit | *Create area* / *Update area* dialogs | BehavesWell's Create/Update Area modal (DL-173), writing Home Assistant's Area registry |
 | Label selection | Labels picker with *Add new label…* | Searchable chips with icons and colors; *Add new label…* creates a native Label in the modal |
 | Icon selection | Icon picker | Searchable picker over a bounded icon catalog; saves `mdi:` identifiers |
@@ -144,7 +144,35 @@ Place* accent.
   catalog's role, or a material change to `ha-icon` or the adapter.
 - **Owner runtime acceptance:** PASS on HA-DEV for commit `69124d7` (2026-12-10; ledger note after the
   DL-175 annotation, review §105). The scope above is unchanged; resource-picker icons remain outside it
-  and their decision package (review §109) awaits the Owner.
+  (they are DL-177, below).
+
+#### Approved deviation: native entity icons through `ha-state-icon` (DL-177)
+
+> *Owner approval 2026-12-10 of review §109, Option E(1), under the Native-First Deviation Approval Gate
+> (DL-175). A separate approval from DL-176. This record is the deviation's scope; nothing beyond it is
+> approved.*
+
+- **Surfaces (only these):** in Devices & Capabilities, the searchable device/entity candidate dropdowns
+  and the assigned-resource rows of each vocabulary card. Room Interaction, Room Environment and Label
+  selectors keep bundled icons.
+- **One adapter:** `frontend/entity-icon.js` is the only code that writes `ha-state-icon`. It writes the
+  element with the entity ID beside the selector's existing bundled icon; the panel hands it the
+  entity's own state object from `hass.states` after each redraw and `hass` update. Home Assistant
+  resolves the icon (explicit, integration, translation-key, device-class, then domain icon); BehavesWell
+  sets no icon and infers nothing from names or capabilities.
+- **Fallback:** the bundled icon while `ha-state-icon` is not registered, and whenever Home Assistant has
+  no state object (removed, disabled or not yet loaded entities); devices keep the generic device icon.
+  Selection is never blocked or changed.
+- **Fresh load:** the browser upgrades the element when Home Assistant registers it. Home Assistant loads
+  it with some of its own pages only, so a load straight into BehavesWell keeps the bundled icons until
+  such a page has been opened; one information message is logged.
+- **Per-release obligation:** registration, required properties, precedence, state-object handling,
+  fresh load, fallback, no frontend errors, no commissioning regression; recorded with the boundary
+  re-verification.
+- **Renewed approval** for any other surface or consumer, any other `ha-*` element, private
+  icon-translation APIs, icon bundles or loaders, a new icon catalog, a general compatibility
+  framework, any change to resource classification, selection or persistence, or a material change to
+  `ha-state-icon` or the adapter.
 
 **Deviations from Home Assistant's dialog.**
 

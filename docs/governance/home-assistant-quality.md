@@ -233,6 +233,16 @@ must be re-assessed in that change.
 > internals, carried as a per-release verification obligation (Platinum maintainability), with tests
 > for every required case (consolidation review Part XIII). No tier is claimed.
 
+> **Change assessment 2026-12-10 (DL-177, #226; native entity icons in resource selectors).** Frontend
+> only: the Devices & Capabilities resource selectors show each entity's own icon through Home
+> Assistant's internal `ha-state-icon` under a separate Owner-approved DL-175 exception; the bundled
+> icon remains the fallback. No entity, device, action, backend, permission, or Repair change; every row
+> above is unchanged. The Quality Scale has no rule for custom panel UI, so no rule changes status. The
+> deviation is necessary because no supported interface resolves entity icons for a custom panel; it
+> adds a second dependency on frontend internals (registration, `stateObj`, four contexts), carried as a
+> per-release verification obligation (Platinum maintainability). Test evidence and the remaining
+> fresh-load gap are in consolidation review Part XV. No tier is claimed.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

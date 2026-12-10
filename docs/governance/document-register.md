@@ -1466,6 +1466,17 @@ package (Owner approval pending; nothing implemented). `../patterns/ui-patterns.
 subordinate) records the acceptance and the picker icon gap. No new document; no Open Decision identifier
 issued; no classification or count change; no ADR change; no code change.
 
+**Updated 2026-12-10 (Issue #226, native entity icons in the Devices & Capabilities selectors; Owner
+approval of §109 Option E(1))**: `decision-ledger.md` (Canonical governance) records **DL-177**, a
+separate scoped DL-175 exception (`ha-state-icon`; two surfaces; one adapter; fallback, fresh-load,
+testing, maintenance and renewal conditions). `../patterns/ui-patterns.md` (Active — subordinate)
+records the approved deviation. `../architecture/home-assistant-boundary.md` (Canonical) gains the
+standing per-release re-verification obligation. `home-assistant-quality.md`,
+`../development/implementation-checklist.md`, and `../user-guide/htbw-in-home-assistant.md`
+(Operational) are updated. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XV (§111 – §114) and
+marks §109 approved. No new document; no Open Decision identifier issued; no classification or count
+change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

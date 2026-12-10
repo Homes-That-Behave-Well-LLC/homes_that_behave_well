@@ -401,6 +401,11 @@ The App supports **amd64** and **aarch64** systems only.
   as it does in Home Assistant's own dialog. The icon list offers common icons as suggestions; an Area
   already using any other Home Assistant icon keeps it, and Places shows it. Just after Home Assistant
   starts in your browser, an icon can briefly show a stand-in before Home Assistant's own icon appears.
+- In **Devices & Capabilities**, each device or entity choice shows the entity's own Home Assistant icon.
+  If you open BehavesWell directly (for example by reloading its page), Home Assistant may not have
+  loaded its entity icons yet, so a simpler stand-in icon shows until you have visited another Home
+  Assistant page that shows entity icons, such as the **Map**. Devices always show a general device
+  icon.
 - The Integration is not in the Marketplace catalog yet; add it from its link.
 - There are no GitHub releases yet, so the Marketplace shows a commit instead of a version number,
   and it cannot hold the Integration back from an older Home Assistant.

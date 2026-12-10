@@ -388,6 +388,8 @@ function assignedRow(place, groups, index, row, showAll, disabled) {
     disabled,
     selected: { id: info.id, label: info.label },
     icon: iconName(info, group.capability),
+    resourceIcons: true,
+    iconOption: info,
     context: resourceContext(info),
     clear: { label: STRINGS.places.clearTarget(info.label), action: "remove-group-target", group: index, row },
   })}</li>`;
@@ -453,6 +455,7 @@ function groupEditor(place, groups, index, form, disabled) {
       capability: group.capability,
       empty: STRINGS.places.noMatches,
       disabled,
+      resourceIcons: true,
     });
     adder = html`<div class="pick-row">${picker}${showAllBox(key, showAll, disabled)}</div>`;
   } else {

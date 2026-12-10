@@ -18,6 +18,7 @@ import {
   updateAreaEnvironment,
 } from "./api.js";
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
+import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
@@ -207,6 +208,8 @@ section.floor h2 { margin-top: 16px; }
 .card-media.has-picture { display: block; height: 128px; }
 .card-media .native-icon, .title-row .native-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
 ${NATIVE_ICON_STYLE}
+${ENTITY_ICON_STYLE}
+.combo .entity-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
 .card-media img { width: 100%; height: 128px; object-fit: cover; display: block; }
 .card-body {
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
@@ -475,6 +478,7 @@ class HtbwPanel extends HTMLElement {
     this._routeKey = null;
     this._state = INITIAL;
     this._rendered = false;
+    this._entityIconsReady = null;
     // Data for the current view, and the forms on it. Nothing is kept between views.
     this._data = { key: null, state: INITIAL };
     this._form = null;
@@ -505,6 +509,7 @@ class HtbwPanel extends HTMLElement {
     const first = this._hass === null;
     this._hass = hass;
     this._syncMenuButton();
+    this._syncEntityIcons();
     if (first) {
       this._load();
       this._syncData();
@@ -560,6 +565,8 @@ class HtbwPanel extends HTMLElement {
     this._subscribeRegistries();
     if (typeof document !== "undefined") {
       watchNativeRenderer();
+      watchEntityIconRenderer();
+      this._entityIconsReady ??= whenEntityIconRenderer(() => this._syncEntityIcons());
     }
     this._render();
   }
@@ -963,11 +970,20 @@ class HtbwPanel extends HTMLElement {
     }
     this._rendered = true;
     this._syncMenuButton();
+    this._syncEntityIcons();
     if (focusMain) {
       const mainHeading = this.shadowRoot.getElementById("main-heading");
       if (mainHeading) {
         mainHeading.focus();
       }
+    }
+  }
+
+  // Devices & Capabilities resource icons (DL-177): hand each ha-state-icon its entity's
+  // current Home Assistant state object, after every redraw and every hass update.
+  _syncEntityIcons() {
+    if (this._rendered && this.shadowRoot) {
+      hydrateEntityIcons(this.shadowRoot, this._hass?.states);
     }
   }
 
