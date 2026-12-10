@@ -218,6 +218,13 @@ must be re-assessed in that change.
 > is updated. Test coverage: Node tests for precedence, Merged Place fallback, header, refresh, and button
 > geometry. No tier is claimed. Detail: consolidation review Part XI.
 
+> **Governance note 2026-12-10 (DL-175, #226).** The Native-First Deviation Approval Gate
+> ([home-assistant-distribution-and-quality-standard.md](home-assistant-distribution-and-quality-standard.md)
+> §6.2) is a BehavesWell requirement **in addition to** the official Quality Scale; it changes no row
+> above. Open item: native Area icons outside the panel's bundled icons are not drawn (a known defect,
+> not an approved deviation); its remediation awaits the Owner's decision (consolidation review Part
+> XII).
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

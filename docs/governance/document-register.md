@@ -1433,6 +1433,19 @@ one Home Assistant button geometry for the Places toolbar), with no supersession
 `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XI (§91 – §94). No new
 document; no Open Decision identifier issued; no classification or count change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, Native-First Deviation Approval Gate and native icon architecture
+review; Owner directive)**: `decision-ledger.md` (Canonical governance) records **DL-175** (every material
+deviation from native Home Assistant standards needs explicit, use-case-specific Owner approval; Home
+Assistant's icons are the foundation), with an annotation amending DL-172 §1 in part.
+`home-assistant-distribution-and-quality-standard.md` (Operational) gains §6.2, the single authoritative
+statement of the gate, its Native-First assessment and deviation record. `../../AGENTS.md`,
+`../development/implementation-checklist.md`, `home-assistant-quality.md`, and
+`../../.github/ISSUE_TEMPLATE/feature_or_architecture.yml` (Operational) refer to it.
+`../patterns/ui-patterns.md` (Active — subordinate) and `../architecture/home-assistant-boundary.md`
+(Canonical) gain DL-175 notes. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains
+Part XII (§95 – §100), the icon decision package. No new document; no Open Decision identifier issued; no
+classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

@@ -23,6 +23,13 @@ for every issue from them; never rely on another agent's conversational memory o
   [docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md).
   Gold is the minimum release gate; Platinum is the engineering north star (DL-155, DL-172 §2). Never
   claim either without evidence against the official rules.
+- **Native-First Deviation Approval Gate** (DL-175; Owner directive): native Home Assistant
+  development standards are the default. Before implementing, identify the native mechanism and record
+  the Native-First assessment. **Any material deviation needs explicit Owner approval for that
+  individual use case before it is implemented**; never infer approval from earlier work, tests, CI, or
+  deployment. If no supported interface exists, stop and return a deviation record. The gate is stated
+  once, in §6.2 of
+  [docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md).
 - **Home Assistant native UI** (DL-172 §1): Home Assistant's official Design System is the UI authority.
   Before changing any panel control, follow "Home Assistant Design System authority" in
   [docs/patterns/ui-patterns.md](docs/patterns/ui-patterns.md).

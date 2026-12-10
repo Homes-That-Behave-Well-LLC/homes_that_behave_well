@@ -28,8 +28,22 @@ body:
   - type: textarea
     id: home-assistant-first
     attributes:
-      label: Home Assistant first
-      description: Does Home Assistant already provide this, fully or partly? Link the official documentation.
+      label: Native-First assessment
+      description: >-
+        Does Home Assistant already provide this, fully or partly? Link the official documentation.
+        Any material deviation from native Home Assistant standards needs the Owner's explicit
+        approval for this use case before implementation (DL-175; the Native-First Deviation
+        Approval Gate, docs/governance/home-assistant-distribution-and-quality-standard.md §6.2).
+      value: |
+        Native HA mechanism:
+        Supported API (verified / explicitly unavailable):
+        Deviation required (yes / no):
+        Deviation record:
+        Owner approval:
+        Quality Scale impact:
+        Security impact:
+        Test evidence:
+        Runtime acceptance: Owner-controlled
   - type: textarea
     id: out-of-scope
     attributes:

@@ -46,11 +46,15 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 2. Prefer a supported native mechanism: Home Assistant's own pages and dialogs, reached by its
    frontend navigation, rather than a BehavesWell copy of native fields.
 3. Home Assistant states that `ha-*` elements are not a supported public API for custom UI
-   (`contributors.home-assistant.io/frontend/custom-ui/`). Where reuse is unsupported, build the smallest
-   equivalent to the documented specification, with Home Assistant theme variables and semantic tokens
-   (fallbacks to the long-standing variables), so light, dark, and custom themes apply.
+   (`contributors.home-assistant.io/frontend/custom-ui/`). Where reuse is unsupported, stop: a
+   BehavesWell equivalent is a material deviation needing the Owner's explicit approval for that use case
+   (Native-First Deviation Approval Gate, DL-175,
+   [../governance/home-assistant-distribution-and-quality-standard.md](../governance/home-assistant-distribution-and-quality-standard.md)
+   §6.2). An approved equivalent follows the documented specification, with Home Assistant theme
+   variables and semantic tokens (fallbacks to the long-standing variables), so light, dark, and custom
+   themes apply.
 4. Introduce no frontend framework, npm toolchain, or undocumented dependency without Owner approval.
-5. Record any deliberate deviation in this document.
+5. Record each approved deviation, with its approval and scope, in this document.
 
 **Conventions in use (Places, #226):**
 
@@ -110,6 +114,11 @@ member's picture or icon. Icons are drawn from what the panel ships (the bounded
 panel's own icons); an Area icon outside both keeps its native identifier but shows the generic icon,
 because `ha-icon` is not a supported API for custom panels. The Places toolbar buttons share `.button`
 geometry: *Unmerge Place* and *Merge Places* outlined, *Add Place* accent.
+
+> *DL-175 (2026-12-10).* Drawing native icons only from icons the panel ships is **not** an
+> Owner-approved deviation: Home Assistant's icons are the foundation, and the curated picker catalog
+> must not limit which native icons are displayed. Native icon rendering is pending the Owner's decision
+> on review Part XII; until then the behaviour above is unchanged and recorded as a known defect.
 
 **Deviations from Home Assistant's dialog.**
 

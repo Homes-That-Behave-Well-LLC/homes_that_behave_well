@@ -166,6 +166,66 @@ Home Assistant integration or App passes this gate (Owner direction, 2026-11-08)
 
 Gold is claimed only when every applicable prerequisite through Gold has evidence.
 
+### 6.2 Native-First Deviation Approval Gate — mandatory for every implementation
+
+*Owner directive, 2026-12-10 (**DL-175**, Issue #226). This section is the single authoritative statement
+of the gate; other documents refer to it and do not restate it.* It applies to every engineering agent
+and every change in this repository, in addition to the official Quality Scale (§6, §6.1), which it does
+not replace.
+
+**Rule.** Native Home Assistant architecture, supported APIs, existing registries, established
+components, and documented interaction patterns are the default. **Any material deviation requires
+explicit Owner approval for that individual use case, before it is implemented.** When a native
+mechanism cannot be used through a supported interface, stop at that decision boundary and return a
+deviation record (below) for Owner decision. Do not substitute a competing implementation because the
+native mechanism is undocumented, hard to reach, or inconvenient.
+
+**Approval is use-case specific.** Approval of one deviation does not authorize another; approval for
+one component does not authorize a general replacement; approval for one Home Assistant version does not
+establish lasting compatibility. Approval is never inferred from earlier implementation, passing tests,
+green CI, a successful deployment, Owner acceptance of unrelated behaviour, or similarity to another
+approved deviation. A new material use case needs a new Owner decision. No agent records a deviation as
+accepted without the Owner's explicit authorization.
+
+**Material deviations include** (representative, not exhaustive): replacing a native component with a
+custom implementation; a competing registry; duplicating native configuration; undocumented frontend
+APIs or `ha-*` elements; compatibility adapters; replacing native selectors; reimplementing native icon
+rendering; alternate persistence models; bypassing native authorization; a new UI framework; changing
+native lifecycle behaviour.
+
+**Before implementation**, identify the corresponding native Home Assistant architecture, API, registry,
+component, or established pattern, and classify each interface relied on as one of: *supported public
+interface*; *documented internal implementation*; *undocumented internal implementation*; *supported
+third-party dependency*; *BehavesWell-specific implementation*. Only the first, and an approved
+third-party dependency, need no deviation record.
+
+**Native-First assessment** (required in every implementation issue and completion report):
+
+| Field | Required content |
+|---|---|
+| Native HA mechanism | Identified and reviewed, with the official documentation and source consulted |
+| Supported API | Verified, or explicitly unavailable |
+| Deviation required | Yes / No |
+| Deviation record | Reference, if Yes |
+| Owner approval | Required before implementation; quote it with its source when given |
+| Quality Scale impact | Reviewed (§6.1) |
+| Security impact | Reviewed |
+| Test evidence | Required |
+| Runtime acceptance | Owner-controlled |
+
+An issue does not pass implementation governance while a material deviation remains unapproved.
+
+**Deviation record** (one per use case; kept in the issue's architecture review, referenced from the
+Decision Ledger when approved):
+
+A. Requirement. B. Native Home Assistant mechanism. C. Official documentation and source evidence.
+D. Why the native implementation cannot satisfy the requirement. E. Supported alternatives investigated.
+F. Proposed deviation. G. Functional differences. H. Security implications. I. Compatibility
+implications. J. Maintenance obligations. K. Performance implications. L. Gold/Platinum implications.
+M. Required tests. N. Owner approval status (*Pending* until the Owner decides). O. Exact scope of
+approval. P. Conditions requiring renewed approval (for example a Home Assistant release that changes
+the relied-on interface, or a new use case).
+
 ## 7. Documentation
 
 Write for the household administrator. Cover what the component does; prerequisites; installation

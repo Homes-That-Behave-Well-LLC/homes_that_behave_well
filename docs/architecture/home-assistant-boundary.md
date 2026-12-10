@@ -38,6 +38,13 @@ An HTBW extension is justified **only** when Home Assistant cannot practically r
 information. The justification belongs in an ADR or in
 [../governance/decision-ledger.md](../governance/decision-ledger.md).
 
+> **DL-175 (2026-12-10, Owner directive).** Every material deviation from native Home Assistant
+> development standards (architecture, supported APIs, registries, components, interaction patterns)
+> needs explicit Owner approval for the individual use case before implementation. The procedure is the
+> Native-First Deviation Approval Gate in
+> [../governance/home-assistant-distribution-and-quality-standard.md](../governance/home-assistant-distribution-and-quality-standard.md)
+> §6.2.
+
 ### Current-state acquisition and refresh (DL-59)
 
 Verified against official Home Assistant developer documentation:

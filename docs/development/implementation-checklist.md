@@ -105,6 +105,22 @@ Before future implementation work:
 - verify architecture amendment path reviewed
 - verify authority order followed
 - verify governance traceability maintained
+## Native-First Deviation Approval Gate (DL-175, Issue #226)
+
+Before implementing, and again before merging, any change:
+
+- verify the issue records the Native-First assessment from
+  [../governance/home-assistant-distribution-and-quality-standard.md](../governance/home-assistant-distribution-and-quality-standard.md)
+  §6.2 (native mechanism, supported API, deviation required, deviation record, Owner approval, Quality
+  Scale impact, security impact, test evidence, runtime acceptance)
+- verify every interface relied on is classified (supported public, documented internal, undocumented
+  internal, supported third-party, BehavesWell-specific)
+- verify every material deviation has a deviation record (A – P) and the Owner's explicit approval for
+  that use case, quoted with its source; otherwise stop: the issue does not pass implementation
+  governance
+- verify no approval is inferred from earlier implementation, tests, CI, deployment, unrelated
+  acceptance, or a similar approved deviation
+
 ## Home Assistant Native UI and Gold/Platinum (DL-172, Issue #226)
 
 Before merging any BehavesWell Core change:
