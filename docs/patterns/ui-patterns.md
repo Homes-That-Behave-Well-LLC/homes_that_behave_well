@@ -110,24 +110,46 @@ modal (`frontend/area-dialog.js`, logic in `area-form.js`, markup in `area-dialo
 else its native icon, else the generic Places icon; the selected Place header shows the native icon,
 else the generic icon (`placeMedia`, `placeHeaderIcon` in `places.js`; `frontend/area-icon.js`). The
 icon is decorative beside the visible name. Merged Places keep the generic icon and never borrow a
-member's picture or icon. Icons are drawn from what the panel ships (the bounded Area catalog and the
-panel's own icons); an Area icon outside both keeps its native identifier but shows the generic icon,
-because `ha-icon` is not a supported API for custom panels. The Places toolbar buttons share `.button`
-geometry: *Unmerge Place* and *Merge Places* outlined, *Add Place* accent.
+member's picture or icon. Native icons are drawn by Home Assistant's own renderer under the approved
+exception below, so every native identifier displays; the curated catalog only suggests icons. The
+Places toolbar buttons share `.button` geometry: *Unmerge Place* and *Merge Places* outlined, *Add
+Place* accent.
 
-> *DL-175 (2026-12-10).* Drawing native icons only from icons the panel ships is **not** an
-> Owner-approved deviation: Home Assistant's icons are the foundation, and the curated picker catalog
-> must not limit which native icons are displayed. Native icon rendering is pending the Owner's decision
-> on review Part XII; until then the behaviour above is unchanged and recorded as a known defect.
+#### Approved deviation: native icon display through `ha-icon` (DL-176)
+
+> *Owner approval 2026-12-10 of review Part XII §97 – §99, Option D + Option B1, under the Native-First
+> Deviation Approval Gate (DL-175). This record is the deviation's scope; nothing beyond it is
+> approved.*
+
+- **Surfaces (only these):** native Area icons on Place cards and in the selected Place header; in the
+  Create/Update Area modal, the Area's icon field, existing native Label icons (options and chips) and
+  existing native Floor icons (field and options). A new Label's icon field and the icon suggestions are
+  selection, drawn from the curated catalog.
+- **One adapter:** `nativeIcon()` in `frontend/area-icon.js` is the only code that writes `ha-icon`.
+  It validates the identifier (`prefix:name`), writes `<ha-icon icon="…">` beside an interim icon
+  (bundled where the panel ships it, else the caller's fallback), and `NATIVE_ICON_STYLE` shows the
+  interim only while `ha-icon` is not `:defined`. The browser upgrades `ha-icon` when Home Assistant
+  registers it, so fresh loads recover with no polling, retry, listener or reload.
+  `watchNativeRenderer()` waits once (`customElements.whenDefined`, one cleared timer) and reports a
+  renderer that never arrives in the browser console, once.
+- **Fallback:** picture; native icon; interim bundled icon while unregistered; the generic Places icon
+  when no icon is configured, the identifier is invalid (reported once), or the renderer never
+  registers. A well-formed identifier Home Assistant itself cannot draw is left blank by `ha-icon`, as on
+  Home Assistant's own pages.
+- **Per-release obligation:** for every supported Home Assistant frontend release, verify `ha-icon`
+  registration, native `mdi:` rendering, fresh-load behaviour, the adapter, the fallback, and no new
+  frontend errors; record it with the boundary re-verification.
+- **Renewed approval** for any other surface or consumer (resource pickers included), any other `ha-*`
+  element, private loaders, caches or icon files, a general compatibility framework, a change to the
+  catalog's role, or a material change to `ha-icon` or the adapter.
 
 **Deviations from Home Assistant's dialog.**
 
 | Home Assistant dialog | Modal | Reason |
 |---|---|---|
-| Icon picker over every Material Design icon | A searchable, bounded catalog of 154 icons (Home Assistant's Area icon suggestions plus common icons); an icon outside it is kept and shown by name | The full picker is internal frontend code; an unbounded copy is excluded. Maintained by `scripts/mdi_icons/build_area_icons.py` from a pinned Material Design Icons release, guarded by `tests/test_area_icons.py` |
+| Icon picker over every Material Design icon | A searchable, bounded catalog of 154 suggested icons (Home Assistant's Area icon suggestions plus common icons); an existing icon outside it is kept and drawn by Home Assistant's renderer (DL-176) | The full picker is internal frontend code; an unbounded copy is excluded. Maintained by `scripts/mdi_icons/build_area_icons.py` from a pinned Material Design Icons release, guarded by `tests/test_area_icons.py` |
 | Picture cropping; choosing an existing image | Upload without cropping; no media-library selection | DL-173 §7 |
 | Related sensors; Delete; inline Floor creation; AI suggestions | Not shown | DL-173 §8; the native page still offers them |
-| A Label icon or Floor icon outside the catalog | Shown with a generic icon | The panel can draw only icons it ships |
 | Label color picker with swatches | A list of Home Assistant's named colors with a swatch | Smallest equivalent; custom hex colors already on a Label are kept and shown |
 
 ---

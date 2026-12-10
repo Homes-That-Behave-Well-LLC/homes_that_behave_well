@@ -361,8 +361,12 @@ test("the outlined variant inherits .button geometry and the toolbar wraps on na
 
 const SOFA = AREA_ICONS.find((icon) => icon.name === "sofa-single").path;
 const text = (markup) => String(markup?.value ?? markup);
-const areaIconOf = (markup) => text(markup).match(/<svg class="mdi area-icon"[^>]*><path fill="currentColor" d="([^"]+)"><\/path><\/svg>/)?.[1] ?? null;
-const genericPlaces = (markup) => /<svg class="icon"/.test(text(markup)) && !text(markup).includes("area-icon");
+// The identifier drawn by Home Assistant's own ha-icon (DL-176), or null.
+const nativeOf = (markup) => text(markup).match(/<span class="native-icon" data-icon="([^"]+)"[^>]*><ha-icon icon="\1"><\/ha-icon>/)?.[1] ?? null;
+// The interim icon shown until ha-icon is registered: a bundled path, or null.
+const interimPath = (markup) => text(markup).match(/<span class="native-fallback"><svg class="mdi"[^>]*><path fill="currentColor" d="([^"]+)"><\/path><\/svg><\/span>/)?.[1] ?? null;
+const hasGenericGlyph = (markup) => /<svg class="icon"/.test(text(markup));
+const genericOnly = (markup) => hasGenericGlyph(markup) && !text(markup).includes("<ha-icon");
 const placeView = (place) => renderMain(parseRoute("/places/den"), ADMIN, { data: ready(place), form: null, addPlace: CLOSED, notice: null }).value;
 
 test("Place cards: native picture first, then the native Area icon, then the generic Places icon", () => {
@@ -377,43 +381,56 @@ test("Place cards: native picture first, then the native Area icon, then the gen
   const view = renderPlacesList(places, { isAdmin: true }).value;
   const card = (id) => view.match(new RegExp(`<li class="area"><a class="place-card" href="/htbw/places/${id}"[\\s\\S]*?</li>`))[0];
   assert.match(card("den"), /<span class="card-media has-picture"><img src="\/api\/image\/serve\/den\/512x512" alt="" loading="lazy"><\/span>/);
-  assert.equal(areaIconOf(card("den")), null, "the picture takes precedence over the icon");
-  assert.equal(areaIconOf(card("kitchen")), SOFA, "Home Assistant's own icon, by its identifier");
-  assert.ok(!genericPlaces(card("kitchen")), "no BehavesWell branding over a native icon");
-  assert.ok(genericPlaces(card("loft")), "the generic icon only when the Area has neither");
-  // The icon is decorative beside the visible name.
-  assert.match(card("kitchen"), /<svg class="mdi area-icon" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">/);
+  assert.equal(nativeOf(card("den")), null, "the picture takes precedence over the icon");
+  assert.equal(nativeOf(card("kitchen")), "mdi:sofa-single", "Home Assistant's own icon, by its identifier");
+  assert.equal(interimPath(card("kitchen")), SOFA, "the bundled sofa until ha-icon is registered");
+  assert.ok(!hasGenericGlyph(card("kitchen")), "no BehavesWell branding over a native icon");
+  assert.ok(genericOnly(card("loft")), "the generic icon only when the Area has neither");
+  // The icon is decorative beside the visible name, at the card's size.
+  assert.match(card("kitchen"), /<span class="native-icon" data-icon="mdi:sofa-single" style="--mdc-icon-size: 40px; width: 40px; height: 40px" aria-hidden="true">/);
+});
+
+test("a native icon outside the curated catalog is drawn by Home Assistant, never replaced", () => {
+  // Owner decision (DL-175, DL-176): the picker's suggestions never limit display.
+  const card = { kind: "area", icon: "mdi:unicorn-variant", picture: null };
+  const { markup } = placeMedia(card, 40);
+  assert.equal(nativeOf(markup), "mdi:unicorn-variant", "rendered by its own identifier");
+  assert.equal(interimPath(markup), null, "the panel does not ship it");
+  // The generic glyph is only the interim, hidden by CSS once ha-icon is registered.
+  assert.match(text(markup), /<ha-icon icon="mdi:unicorn-variant"><\/ha-icon><span class="native-fallback"><svg class="icon"/);
+  assert.equal(card.icon, "mdi:unicorn-variant", "the Area keeps its identifier; nothing is written");
+  // Other Home Assistant icon sets are passed through as they are.
+  assert.equal(nativeOf(placeMedia({ kind: "area", icon: "hass:sofa", picture: null }, 40).markup), "hass:sofa");
 });
 
 test("Place icons come only from the Area's own icon field, never inferred", () => {
   // A name, Floor or room type that suggests an icon changes nothing.
-  assert.ok(genericPlaces(placeMedia({ kind: "area", name: "Bedroom", icon: null, picture: null }, 40).markup));
-  // Another icon set, a malformed value, or a prototype key is not drawn; the fallback shows.
-  for (const icon of ["hass:sofa", "sofa", "mdi:", "mdi:constructor", "mdi:__proto__", 42]) {
-    assert.ok(genericPlaces(placeMedia({ kind: "area", icon, picture: null }, 40).markup), String(icon));
+  assert.ok(genericOnly(placeMedia({ kind: "area", name: "Bedroom", icon: null, picture: null }, 40).markup));
+  // Values that are not icon identifiers draw the generic icon and never reach ha-icon.
+  for (const icon of ["sofa", "mdi:", ":sofa", "mdi:__proto__", "mdi:sofa\"><script>", "mdi:so fa", 42, ""]) {
+    assert.ok(genericOnly(placeMedia({ kind: "area", icon, picture: null }, 40).markup), String(icon));
   }
-  // A valid native icon outside what the panel ships is never rewritten; the card shows
-  // the generic icon and the Area keeps its own identifier (nothing is written).
-  const card = { kind: "area", icon: "mdi:unicorn-variant", picture: null };
-  assert.ok(genericPlaces(placeMedia(card, 40).markup));
-  assert.equal(card.icon, "mdi:unicorn-variant");
-  // Icons from the catalog or the panel's own set both draw.
-  assert.ok(areaIconOf(placeMedia({ kind: "area", icon: "mdi:bed-king", picture: null }, 40).markup.value));
-  assert.ok(areaIconOf(placeMedia({ kind: "area", icon: "mdi:pencil", picture: null }, 40).markup.value));
+  // Icons in the catalog or the panel's own set have a bundled interim icon.
+  assert.ok(interimPath(placeMedia({ kind: "area", icon: "mdi:bed-king", picture: null }, 40).markup));
+  assert.ok(interimPath(placeMedia({ kind: "area", icon: "mdi:pencil", picture: null }, 40).markup));
 });
 
 test("the selected Place header shows the native Area icon, else the generic icon", () => {
   const den = { ...SETUP_DEN, area: { ...SETUP_DEN.area, icon: "mdi:sofa-single" } };
   const view = placeView(den);
   const title = view.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0];
-  assert.equal(areaIconOf(title), SOFA, "Den's own sofa icon beside its name");
-  assert.ok(!title.includes('<svg class="icon"'), "not the Places branding icon");
+  assert.equal(nativeOf(title), "mdi:sofa-single", "Den's own sofa icon beside its name");
+  assert.equal(interimPath(title), SOFA);
+  assert.ok(!hasGenericGlyph(title), "not the Places branding icon");
   assert.match(title, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/, "name and pencil kept");
   assert.match(view, /<nav class="breadcrumbs"/, "breadcrumb kept");
   assert.match(view, /<nav class="perspectives"/, "Foundation navigation kept");
+  // An icon outside the catalog: ha-icon, with the generic glyph only as the interim.
+  const outside = placeView({ ...SETUP_DEN, area: { ...SETUP_DEN.area, icon: "mdi:unicorn-variant" } });
+  assert.equal(nativeOf(outside.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0]), "mdi:unicorn-variant");
   // No icon, a stale Room, or nothing loaded: the generic Places icon.
   const plain = placeView(SETUP_DEN);
-  assert.ok(genericPlaces(plain.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0]));
+  assert.ok(genericOnly(plain.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0]));
   assert.equal(placeHeaderIcon(ready({ ...den, stale: true })), "");
   assert.equal(placeHeaderIcon(INITIAL), "");
 });
@@ -422,13 +439,13 @@ test("a native icon change shows after refresh in the card and the header, on th
   const before = ready({ ...LIST.data, places: LIST.data.places.map((p) => (p.area_id === "kitchen" ? { ...p, icon: "mdi:sofa" } : p)) });
   const after = ready({ ...LIST.data, places: LIST.data.places.map((p) => (p.area_id === "kitchen" ? { ...p, icon: "mdi:sofa-single" } : p)) });
   const kitchen = (state) => renderPlacesList(state, { isAdmin: true }).value.match(/href="\/htbw\/places\/kitchen"[\s\S]*?<\/li>/)[0];
-  assert.notEqual(areaIconOf(kitchen(before)), SOFA);
-  assert.equal(areaIconOf(kitchen(after)), SOFA);
+  assert.equal(nativeOf(kitchen(before)), "mdi:sofa");
+  assert.equal(nativeOf(kitchen(after)), "mdi:sofa-single");
   // Header: the re-read Place carries the new icon; the route is unchanged.
   const header = (icon) => placeView({ ...SETUP_DEN, area: { ...SETUP_DEN.area, icon } });
-  assert.equal(areaIconOf(header("mdi:sofa-single")), SOFA);
+  assert.equal(nativeOf(header("mdi:sofa-single")), "mdi:sofa-single");
   assert.match(header("mdi:bed"), /data-area-id="den"/);
-  assert.notEqual(areaIconOf(header("mdi:bed")), SOFA);
+  assert.equal(nativeOf(header("mdi:bed")), "mdi:bed");
 });
 
 test("Merged Places keep the generic Places icon and never borrow a member's picture or icon", () => {
@@ -438,10 +455,10 @@ test("Merged Places keep the generic Places icon and never borrow a member's pic
   });
   const view = renderPlacesList(withIcons, { isAdmin: true }).value;
   const merged = view.match(/<li class="merged[^"]*">[\s\S]*?<\/li>/)[0];
-  assert.ok(genericPlaces(merged));
+  assert.ok(genericOnly(merged));
   assert.ok(!merged.includes("<img"), "no constituent picture");
   // Even a Merged Place object carrying an icon or picture keeps the generic icon.
-  assert.ok(genericPlaces(placeMedia({ kind: "merged", icon: "mdi:sofa", picture: "/api/image/serve/x/512x512" }, 40).markup));
+  assert.ok(genericOnly(placeMedia({ kind: "merged", icon: "mdi:sofa", picture: "/api/image/serve/x/512x512" }, 40).markup));
   assert.equal(placeHeaderIcon(ready({ ...DEN, kind: "merged", area: { icon: "mdi:sofa" } })), "");
 });
 

@@ -17,6 +17,7 @@ import {
   unmergePlace,
   updateAreaEnvironment,
 } from "./api.js";
+import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
@@ -204,7 +205,8 @@ section.floor h2 { margin-top: 16px; }
   background: var(--secondary-background-color); color: var(--secondary-text-color);
 }
 .card-media.has-picture { display: block; height: 128px; }
-.card-media .area-icon, .title-row .area-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
+.card-media .native-icon, .title-row .native-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
+${NATIVE_ICON_STYLE}
 .card-media img { width: 100%; height: 128px; object-fit: cover; display: block; }
 .card-body {
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;
@@ -556,6 +558,9 @@ class HtbwPanel extends HTMLElement {
       this._loadData();
     }
     this._subscribeRegistries();
+    if (typeof document !== "undefined") {
+      watchNativeRenderer();
+    }
     this._render();
   }
 

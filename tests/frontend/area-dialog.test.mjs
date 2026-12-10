@@ -222,18 +222,57 @@ test("Update area: the read-only native Area ID, prefilled values, and Save disa
 test("the Label list shows icons, colors and descriptions, with Add new label… at the bottom", () => {
   const markup = view.labelOptionsMarkup(LABELS, ["guest"], "").map((item) => String(item)).join("");
   assert.ok(!markup.includes('data-option="guest"'), "chosen labels are not offered again");
-  assert.match(markup, /data-option="quiet"[^>]*><svg[\s\S]*?Quiet<span class="option-secondary">Rest<\/span><\/span><span class="swatch" style="background:var\(--indigo-color\)">/);
+  // The Label's own native icon, drawn by Home Assistant's ha-icon (DL-176).
+  assert.match(markup, /data-option="quiet"[^>]*><span class="native-icon" data-icon="mdi:bed"[^>]*><ha-icon icon="mdi:bed"><\/ha-icon>[\s\S]*?Quiet<span class="option-secondary">Rest<\/span><\/span><span class="swatch" style="background:var\(--indigo-color\)">/);
   assert.match(markup, /class="add-option" data-option="__add__" aria-selected="false">[\s\S]*Add new label…<\/span><\/li>$/);
   const none = view.labelOptionsMarkup(LABELS, [], "zzz").map(String).join("");
   assert.match(none, /No labels match\.[\s\S]*Add new label…/);
 });
 
-test("an icon outside the catalog is kept as it is and shown by its identifier", async () => {
+test("an existing Area icon outside the curated suggestions is kept and drawn natively", async () => {
+  // DL-175, DL-176: the suggestions never limit display; the identifier is never changed.
   const ha = homeAssistant();
   const dialog = new HtbwAreaDialog();
   await dialog.open({ hass: ha.hass, mode: "update", areaId: "den" });
   dialog.setField("icon", "mdi:custom-thing");
-  assert.match(dialog.markup(), /value="mdi:custom-thing \(kept as it is\)"/);
+  const markup = dialog.markup();
+  assert.match(markup, /<span class="native-icon" data-icon="mdi:custom-thing"[^>]*><ha-icon icon="mdi:custom-thing"><\/ha-icon><span class="native-fallback"><svg class="mdi quiet"/);
+  assert.match(markup, /value="custom-thing"/);
+  assert.equal(dialog.state.form.icon, "mdi:custom-thing");
+  // A value that is not an icon identifier is still kept as it is, and never sent to ha-icon.
+  dialog.setField("icon", "not an icon");
+  assert.match(dialog.markup(), /value="not an icon \(kept as it is\)"/);
+  assert.ok(!dialog.markup().includes('<ha-icon icon="not an icon"'));
+  // Rendering wrote nothing: only the three registry reads were sent.
+  assert.deepEqual(ha.calls.map((c) => c.type), ["config/area_registry/list", "config/floor_registry/list", "config/label_registry/list"]);
+});
+
+test("the modal draws existing Area, Label and Floor icons natively; suggestions stay curated", async () => {
+  const ha = homeAssistant();
+  const dialog = new HtbwAreaDialog();
+  await dialog.open({ hass: ha.hass, mode: "update", areaId: "den" });
+  const markup = dialog.markup();
+  // The Area's icon field, the chosen Label chip, and the Floor field.
+  assert.match(markup, /<span class="native-icon" data-icon="mdi:sofa"[^>]*><ha-icon icon="mdi:sofa">/);
+  assert.match(markup, /<li class="chip"[^>]*><span class="native-icon" data-icon="mdi:bed" style="--mdc-icon-size: 18px;/);
+  assert.match(markup, /<span class="native-icon" data-icon="mdi:home-floor-0"[^>]*><ha-icon icon="mdi:home-floor-0">/, "Home Assistant's level default");
+  // A Floor's own icon, even outside the catalog, is drawn natively.
+  assert.equal(view.floorIcon({ level: 0, icon: "mdi:stairs-box" }), "mdi:stairs-box");
+  assert.match(view.floorOptionsMarkup([{ floor_id: "x", name: "X", level: 2, icon: "mdi:stairs-box" }], null).map(String).join(""), /<ha-icon icon="mdi:stairs-box">/);
+  // A Label without an icon keeps the bundled Label icon, without ha-icon.
+  const guest = view.labelOptionsMarkup(LABELS, [], "guest").map(String).join("");
+  assert.ok(!guest.includes("<ha-icon"));
+  // Suggestions come from the curated catalog, drawn from it, never through ha-icon.
+  const suggestions = view.iconOptions("bed").map(String).join("");
+  assert.ok(suggestions.includes('data-option="mdi:bed-king"') && !suggestions.includes("<ha-icon"));
+  // A new Label's icon is chosen from the suggestions, so its field is drawn from the catalog.
+  dialog._openLabelView("Pets");
+  dialog.setLabelField("icon", "mdi:bed");
+  const labelView = dialog.markup();
+  const field = labelView.slice(labelView.indexOf('data-picker="label-icon"'));
+  assert.ok(field.length > 0 && !field.slice(0, field.indexOf("</ul>")).includes("<ha-icon"));
+  // The modal's own styles carry the native icon rules.
+  assert.match(view.DIALOG_STYLE, /\.native-icon > ha-icon:not\(:defined\) \{ display: none; \}/);
 });
 
 // --- Element flows ----------------------------------------------------------------------

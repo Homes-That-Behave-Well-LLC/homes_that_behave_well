@@ -4,7 +4,7 @@
 // Cancel and the primary action. Controls are plain HTML styled to Home Assistant's
 // Design System (DL-172): its ha-* elements are not a supported API for custom panels.
 
-import { iconPath, svg } from "./area-icon.js";
+import { NATIVE_ICON_STYLE, iconIdentifier, iconPath, nativeIcon, svg } from "./area-icon.js";
 import { AREA_ICONS } from "./area-icons.js";
 import {
   LABEL_COLORS,
@@ -25,13 +25,15 @@ import { STRINGS } from "./strings.js";
 const S = STRINGS.areaDialog;
 export { iconPath, svg };
 
+// An existing native Label or Floor icon (DL-176), else the given bundled icon.
 function iconOrFallback(icon, fallback, size = 24) {
-  return svg(iconPath(icon) ?? MDI[fallback] ?? MDI.devices, size);
+  const generic = svg(MDI[fallback] ?? MDI.devices, size);
+  return nativeIcon(icon, size, generic) || generic;
 }
 
-// Home Assistant's default Floor icon follows its level.
+// The Floor's own icon; without one, Home Assistant's default follows its level.
 export function floorIcon(floor) {
-  if (floor?.icon && iconPath(floor.icon)) {
+  if (iconIdentifier(floor?.icon)) {
     return floor.icon;
   }
   const level = floor?.level;
@@ -103,10 +105,20 @@ function picker({ key, label, value = "", placeholder, leading, trailing = "", d
 </div>`;
 }
 
+// The Area's icon field shows its current native icon (DL-176), whatever it is; the
+// suggestions below it come from the curated catalog. A new Label's icon is chosen from
+// the suggestions only, so it is drawn from the catalog.
 function iconPicker(key, icon, label, disabled) {
+  const search = svg(MDI.magnify, 24, " quiet");
+  const identifier = iconIdentifier(icon);
+  const shown = icon ? (identifier ? (mdiName(identifier) ?? identifier) : S.iconOther(icon)) : "";
   const known = iconPath(icon);
-  const shown = icon ? (known ? mdiName(icon) : S.iconOther(icon)) : "";
-  const leading = icon && known ? svg(known) : svg(MDI.magnify, 24, " quiet");
+  let leading = search;
+  if (key === "icon" && identifier) {
+    leading = nativeIcon(identifier, 24, search);
+  } else if (known) {
+    leading = svg(known);
+  }
   const clear = icon
     ? html`<button type="button" class="icon-button" data-dlg="clear-icon" data-key="${key}" aria-label="${S.iconClear}" ${disabled}>${svg(MDI.close, 20)}</button>`
     : "";
@@ -278,7 +290,7 @@ select.text-input { padding: 0 12px; appearance: auto; }
 .list-empty { padding: 8px 16px; font-size: 14px; color: var(--secondary-text-color); }
 .option-text { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .option-secondary { font-size: 12px; color: var(--secondary-text-color); }
-.mdi { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
+.mdi, .native-icon { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
 .mdi.quiet { opacity: 0.7; }
 .swatch { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--divider-color); }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; }
@@ -287,7 +299,7 @@ select.text-input { padding: 0 12px; appearance: auto; }
   border-radius: var(--ha-border-radius-md, 8px); border: 1px solid var(--chip-color, var(--divider-color));
   background: color-mix(in srgb, var(--chip-color, transparent) 18%, transparent);
 }
-.chip .mdi { color: var(--chip-color, var(--secondary-text-color)); }
+.chip .mdi, .chip .native-icon { color: var(--chip-color, var(--secondary-text-color)); }
 .chip-x { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--secondary-text-color); cursor: pointer; }
 .chip-x:hover, .chip-x:focus-visible { background: var(--divider-color); color: var(--primary-text-color); }
 .picture { display: flex; flex-direction: column; gap: 8px; }
@@ -326,4 +338,5 @@ button:focus-visible, summary:focus-visible, .upload:focus-visible { outline: 2p
 @media (max-width: 450px), (max-height: 500px) {
   dialog { margin: 0; inset: 0; width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
 }
+${NATIVE_ICON_STYLE}
 `;

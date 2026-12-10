@@ -120,6 +120,10 @@ Before implementing, and again before merging, any change:
   governance
 - verify no approval is inferred from earlier implementation, tests, CI, deployment, unrelated
   acceptance, or a similar approved deviation
+- verify `ha-icon` is written only by `nativeIcon()` in `frontend/area-icon.js`, only on the five
+  DL-176 surfaces, and that no other `ha-*` element, private loader, cache or icon file is used
+  (`tests/frontend/native-icon.test.mjs`); for a Home Assistant frontend release, run the DL-176
+  re-verification
 
 ## Home Assistant Native UI and Gold/Platinum (DL-172, Issue #226)
 

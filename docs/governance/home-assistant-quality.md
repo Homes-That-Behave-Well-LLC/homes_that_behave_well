@@ -225,6 +225,14 @@ must be re-assessed in that change.
 > not an approved deviation); its remediation awaits the Owner's decision (consolidation review Part
 > XII).
 
+> **Change assessment 2026-12-10 (DL-176, #226; native icon display).** Frontend only: native Area,
+> Label and Floor icon identifiers on five Places surfaces are drawn by Home Assistant's `ha-icon`
+> under an Owner-approved DL-175 exception, which resolves the open item above. No entity, device,
+> action, backend, or Repair change; every row above is unchanged. The Quality Scale has no rule for
+> custom panel UI, so no rule changes status; the exception is a recorded dependency on frontend
+> internals, carried as a per-release verification obligation (Platinum maintainability), with tests
+> for every required case (consolidation review Part XIII). No tier is claimed.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

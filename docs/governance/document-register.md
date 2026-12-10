@@ -1446,6 +1446,17 @@ statement of the gate, its Native-First assessment and deviation record. `../../
 Part XII (§95 – §100), the icon decision package. No new document; no Open Decision identifier issued; no
 classification or count change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, native icon display through `ha-icon`; Owner approval of Part XII
+Option D + B1)**: `decision-ledger.md` (Canonical governance) records **DL-176**, the scoped DL-175
+exception (five Places surfaces; one adapter; fallback; testing, maintenance and renewal conditions).
+`../patterns/ui-patterns.md` (Active — subordinate) records the approved deviation.
+`../architecture/home-assistant-boundary.md` (Canonical) gains the standing per-release re-verification
+obligation. `home-assistant-quality.md`, `../development/implementation-checklist.md`, and
+`../user-guide/htbw-in-home-assistant.md` (Operational) are updated.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XIII (§101 – §104),
+including the resource-picker icon review and its pending deviation record. No new document; no Open
+Decision identifier issued; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

@@ -2224,6 +2224,18 @@ Recorded 2026-12-01 as a factual correction of attribution only. **R12, R13, and
 
 ---
 
+## Standing re-verification obligation: native icon display (DL-176)
+
+> **Added 2026-12-10 (Owner-approved DL-175 exception, Issue #226).** BehavesWell Core draws native icon
+> identifiers with Home Assistant's internal `ha-icon` element on five Places surfaces only
+> ([../patterns/ui-patterns.md](../patterns/ui-patterns.md), "Approved deviation: native icon display
+> through `ha-icon`"). Every re-verification of a supported Home Assistant frontend release must check
+> and record: `ha-icon` is still registered (and through what), native `mdi:` identifiers still render,
+> a fresh browser load still upgrades the interim icons, the adapter (`frontend/area-icon.js`) and its
+> fallback still behave, and no new frontend errors appear. A material change needs renewed Owner review
+> before the implementation is expanded or replaced. Baseline: Core 2026.12.1, frontend `20261125.5`
+> (review Part XII §96, Part XIII).
+
 ## Home Assistant 2026.12 re-verification
 
 > **This section is additive.** It does not replace, amend, or invalidate the reviews above. It records

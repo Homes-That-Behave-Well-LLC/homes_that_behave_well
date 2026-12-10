@@ -6,7 +6,7 @@
 // member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
-import { areaIcon } from "./area-icon.js";
+import { nativeIcon } from "./area-icon.js";
 import { combobox, mdiIcon } from "./combobox.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
@@ -186,9 +186,10 @@ function memberLine(card) {
   return html`<span class="subject-meta">${STRINGS.places.mergedTag} · ${STRINGS.places.memberList(names)}</span>${attention}`;
 }
 
-// A Place's own image (Owner clarification, 2026-12-10): a native Area's picture, else
-// its native icon, else the generic Places icon. Both come from Home Assistant's Area
-// registry, never inferred. A Merged Place is BehavesWell's overlay, not an Area, so it
+// A Place's own image (DL-174): a native Area's picture, else its native icon (drawn by
+// Home Assistant's own renderer, DL-176), else the generic Places icon. Both come from
+// Home Assistant's Area registry, never inferred; the curated picker catalog does not
+// limit which icon is shown. A Merged Place is BehavesWell's overlay, not an Area, so it
 // keeps the generic icon and never borrows a member's picture or icon.
 export function placeMedia(card, size) {
   if (card?.kind === "merged") {
@@ -198,17 +199,18 @@ export function placeMedia(card, size) {
   if (picture) {
     return { picture, markup: html`<img src="${picture}" alt="" loading="lazy">` };
   }
-  return { picture: null, markup: areaIcon(card?.icon, size) || subjectIcon("places", size) };
+  const generic = subjectIcon("places", size);
+  return { picture: null, markup: nativeIcon(card?.icon, size, generic) || generic };
 }
 
-// The selected Place header's icon: the native Area's own icon when it has one the panel
-// can draw; "" otherwise, so the header keeps its generic Places icon.
+// The selected Place header's icon: the native Area's own icon when it has one; ""
+// otherwise, so the header keeps its generic Places icon.
 export function placeHeaderIcon(state) {
   const place = state?.data;
   if (!place || place.kind === "merged" || place.stale) {
     return "";
   }
-  return areaIcon(place.area?.icon, 32);
+  return nativeIcon(place.area?.icon, 32, subjectIcon("places", 32));
 }
 
 // pick: null, or { kind: "merge" | "unmerge", checked } for a selection checkbox.

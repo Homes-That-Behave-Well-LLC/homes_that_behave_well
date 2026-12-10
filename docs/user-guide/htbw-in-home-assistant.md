@@ -398,8 +398,9 @@ The App supports **amd64** and **aarch64** systems only.
   than every icon (an Area's existing icon is always kept), pictures cannot be cropped or chosen from
   the media library, and Area deletion, related sensors, and new Floors stay on Home Assistant's
   **Floors & areas** page. A picture uploaded and then cancelled stays in Home Assistant's image store,
-  as it does in Home Assistant's own dialog. An Area icon outside those common icons is kept, but
-  Places shows the Places icon for it.
+  as it does in Home Assistant's own dialog. The icon list offers common icons as suggestions; an Area
+  already using any other Home Assistant icon keeps it, and Places shows it. Just after Home Assistant
+  starts in your browser, an icon can briefly show a stand-in before Home Assistant's own icon appears.
 - The Integration is not in the Marketplace catalog yet; add it from its link.
 - There are no GitHub releases yet, so the Marketplace shows a commit instead of a version number,
   and it cannot hold the Integration back from an older Home Assistant.
