@@ -1411,6 +1411,18 @@ issued; no classification or count change; no ADR change; no code change.
 §85, a source and HA-DEV bundle trace of the native Area dialog, its loading, and compatibility risks, and
 corrects §81 (`fetchWithAuth` is documented). No other change.
 
+**Updated 2026-12-10 (Issue #226, Create/Update Area modal; Owner approval of Option B)**:
+`decision-ledger.md` (Canonical governance) records **DL-173** (one BehavesWell Create/Update Area modal
+writing Home Assistant's registries; supersedes DL-172 §3 in part for Areas; DL-149 and DL-157 unchanged;
+People parity recorded for Slice 3), with an annotation. `../patterns/ui-patterns.md` (Active —
+subordinate) gains "Create/Update Area modal (DL-173)" and its deviations.
+`../development/implementation-checklist.md` and `home-assistant-quality.md` (Operational) gain a
+checklist section and a change assessment. `behaveswell-core-architecture-consolidation-review.md`
+(Operational) gains Part X (§86 – §90).
+`../architecture/htbw-framework-aligned-ux-and-information-architecture.md` (Active — subordinate) is
+annotated. `../user-guide/htbw-in-home-assistant.md` (Operational) updates Places and Known limitations.
+No new document; no Open Decision identifier issued; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

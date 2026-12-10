@@ -202,6 +202,15 @@ must be re-assessed in that change.
 > mypy passes. Test coverage: frontend and backend tests added for every changed behaviour. Detail:
 > consolidation review Part VIII.
 
+> **Change assessment 2026-12-10 (DL-173, #226; Create/Update Area modal).** A frontend-only change: a
+> panel modal that writes Home Assistant's own Area and Label registries and uploads pictures through
+> Core's `image_upload`, under Core's administrator checks. No entity, device, action, platform, config
+> flow, Repair, or backend Python is added or changed, so every row above is unchanged.
+> `docs-supported-functions` and `docs-known-limitations`: the user guide is updated in the same change.
+> Test coverage: Node tests for the form logic, markup, and the create, update, Label, picture, refusal
+> and cancel flows, plus a pytest guarding the bounded icon catalog. No tier is claimed. Detail:
+> consolidation review Part X.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

@@ -36,6 +36,11 @@ This document is architecture and documentation only. It is:
 > Conventions: [../patterns/ui-patterns.md](../patterns/ui-patterns.md), "Home Assistant Design System
 > authority". The information architecture here is unchanged.
 
+> **Annotated 2026-12-10 with DL-173 (Issue #226).** For Places, Home Assistant offers no supported way to
+> open its own Area dialog from a panel, so Area creation and editing use BehavesWell's Create/Update Area
+> modal, which writes Home Assistant's Area registry directly and keeps the household in Places. This
+> supersedes, for Areas only, the navigation described under DL-172. People are unchanged (DL-149).
+
 Where the direction requested of this document conflicted with accepted architecture, the conflict is
 surfaced rather than silently resolved (§4, §14).
 

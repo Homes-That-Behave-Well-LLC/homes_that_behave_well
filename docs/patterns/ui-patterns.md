@@ -63,12 +63,52 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Disabled | Disabled colors; skipped by Tab | Native disabled `<button>`, disabled tokens, gray |
 | Icon action | 40px icon button with an accessible name | `.icon-button`: pencil, clear (X), drop-down |
 | Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox |
-| Area create/edit | Floors & areas page; Area page pencil | Navigation to the native pages (no documented dialog API) |
+| Area create/edit | *Create area* / *Update area* dialogs | BehavesWell's Create/Update Area modal (DL-173), writing Home Assistant's Area registry |
+| Label selection | Labels picker with *Add new label…* | Searchable chips with icons and colors; *Add new label…* creates a native Label in the modal |
+| Icon selection | Icon picker | Searchable picker over a bounded icon catalog; saves `mdi:` identifiers |
 
 **Documented deviations.** Plain buttons styled to the Button specification, not `ha-button`
-(unsupported for custom UI). The native Area dialogs are reached through their pages, one step later than
-in Home Assistant's own settings. A destructive *Delete* on a vocabulary card persists at once without a
-confirmation dialog, preserving the Owner-validated DL-171 behaviour.
+(unsupported for custom UI). A destructive *Delete* on a vocabulary card persists at once without a
+confirmation dialog, preserving the Owner-validated DL-171 behaviour. The Create/Update Area modal's
+deviations are listed in its own section below.
+
+### Create/Update Area modal (DL-173)
+
+> *Added 2026-12-10 (Owner approval of Option B, Issue #226; DL-173). Supersedes the DL-172 navigation to
+> Home Assistant's Area pages.*
+
+Home Assistant's own Area dialogs cannot be opened reliably from a custom panel through supported APIs
+(review Part IX, §85), so *Add Place* and the pencil beside a selected Place's name open one BehavesWell
+modal (`frontend/area-dialog.js`, logic in `area-form.js`, markup in `area-dialog-view.js`).
+
+- **Authority.** Reads `config/area_registry/list`, `config/floor_registry/list` and
+  `config/label_registry/list`; writes only `config/area_registry/create` and `/update`,
+  `config/label_registry/create`, and `POST /api/image/upload`, all with the household's own session.
+  Home Assistant enforces the administrator requirement. Nothing is stored by BehavesWell.
+- **Update sends only changed fields.** Omitted fields, including the Temperature and Humidity sources
+  (DL-157), are never sent and so never change.
+- **Layout.** Title and close button; picture; Name, Icon, Floor, Labels; Aliases; footer *Cancel*
+  then *Create* or *Save*. *Update area* shows the read-only Area ID. Full screen below 450 px.
+- **Behaviour.** A native `<dialog>` shown modally: the page behind is inert, focus starts on Name and
+  stays inside, Escape closes an open list first, and closing with unsaved input asks first. Create
+  needs a valid name (not empty, not another Area's); Save needs a valid change. A refusal keeps the
+  modal open with every value and Home Assistant's reason. Closing returns focus to the control that
+  opened it.
+- **Labels.** Search, multiple selection, icon and color chips with remove buttons, and *Add new label…*
+  at the bottom, which opens the Label fields (name, icon, color, description) inside the modal,
+  creates the Label in Home Assistant, selects it, and returns to the same Area edits.
+- **Picture.** Upload (PNG, JPEG, GIF, up to 10 MB), preview, replace and clear; stored as Home
+  Assistant's own `/api/image/serve/<id>/512x512` reference.
+
+**Deviations from Home Assistant's dialog.**
+
+| Home Assistant dialog | Modal | Reason |
+|---|---|---|
+| Icon picker over every Material Design icon | A searchable, bounded catalog of 151 icons (Home Assistant's Area icon suggestions plus common icons); an icon outside it is kept and shown by name | The full picker is internal frontend code; an unbounded copy is excluded. Maintained by `scripts/mdi_icons/build_area_icons.py` from a pinned Material Design Icons release, guarded by `tests/test_area_icons.py` |
+| Picture cropping; choosing an existing image | Upload without cropping; no media-library selection | DL-173 §7 |
+| Related sensors; Delete; inline Floor creation; AI suggestions | Not shown | DL-173 §8; the native page still offers them |
+| A Label icon or Floor icon outside the catalog | Shown with a generic icon | The panel can draw only icons it ships |
+| Label color picker with swatches | A list of Home Assistant's named colors with a swatch | Smallest equivalent; custom hex colors already on a Label are kept and shown |
 
 ---
 
@@ -632,6 +672,11 @@ The people path must use Home Assistant person entities as the starting point.
 > Assistant's native Person management: the native Add Person experience, the native pencil for
 > editing, and supported navigation where direct invocation is unsupported. No Person field is
 > duplicated.
+>
+> *DL-173 §11 (2026-12-10; future, not implemented).* People should receive the same seamless
+> commissioning as Places where supported. Person and User management have different native
+> authorization boundaries: DL-149 is preserved, and no BehavesWell Person modal creates or manages Home
+> Assistant users without a separately approved governance amendment.
 
 People setup configures:
 
@@ -892,7 +937,8 @@ equivalent and never presented identically.
 >   red *Delete*, then a rounded *Save*, bottom right. Save stays visible: gray and disabled until a
 >   valid unsaved change, blue then, disabled while saving. Assigned resources use the native picker
 >   (icon, name, Device · Area, gray X, drop-down). *Add vocabulary* is a light-blue pill. *Add Place*
->   and the pencil open Home Assistant's own Area pages. See "Home Assistant Design System authority".
+>   and the pencil beside a selected Place's name open the Create/Update Area modal (DL-173); listing
+>   cards have no pencil. See "Home Assistant Design System authority".
 > - **Capability list order** (Owner direction, 2026-12-09, #226). *Choose…* comes first, then
 >   capabilities alphabetically by their shown name: locale-aware, case-insensitive, with numbers in
 >   numeric order (PM1, PM2.5, PM10). The same order applies in every Place. Identifiers, the current

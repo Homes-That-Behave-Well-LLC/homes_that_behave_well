@@ -19,23 +19,11 @@ import {
   startGroups,
 } from "./vocabulary.js";
 
-// Home Assistant's own Area management (DL-172). No documented API opens Home Assistant's
-// Area dialogs from a custom panel, so Add Place and the pencil navigate to the native
-// pages, with the frontend's own navigation: the Floors & areas page (where *Create
-// area* opens the full native dialog: name, icon, Floor, Labels, picture, aliases, and
-// sensors) and an Area's own page (whose pencil opens Home Assistant's Area editor). The
-// Areas page is My Home Assistant's documented ``areas`` destination (DL-149 §9).
-export const NATIVE_AREAS_PATH = "/config/areas/dashboard";
-
-export function nativeAreaPath(areaId) {
-  return `/config/areas/area/${encodeURIComponent(areaId)}`;
-}
-
-// The native pencil (mdi:pencil): only an administrator, only for an Area that exists;
-// never a Merged Place, which is BehavesWell's own overlay with its own governed workflow.
-function editAreaLink(areaId, name, extraClass = "") {
-  return html`<a class="icon-button edit-place${extraClass}" href="${nativeAreaPath(areaId)}" data-nav aria-label="${STRINGS.places.editPlaceLabel(name)}" title="${STRINGS.places.editPlaceLabel(name)}">${mdiIcon("pencil", 20)}</a>`;
-}
+// Native Area editing (DL-173): Add Place and the pencil beside a selected Place's name
+// open BehavesWell's Create/Update Area modal (area-dialog.js), which writes Home
+// Assistant's own Area registry and keeps the household here. Only an administrator sees
+// either control, and Home Assistant enforces it. A Merged Place is BehavesWell's own
+// overlay with its own governed workflow, so it never has the native Area pencil.
 
 // The selected Place header's pencil, beside its name; "" when it does not apply.
 export function placeEditAction(state, isAdmin) {
@@ -43,7 +31,8 @@ export function placeEditAction(state, isAdmin) {
   if (!isAdmin || !place || place.kind === "merged" || place.stale) {
     return "";
   }
-  return editAreaLink(place.area_id, place.name);
+  const label = STRINGS.places.editPlaceLabel(place.name);
+  return html`<button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="${place.area_id}" aria-label="${label}" title="${label}">${mdiIcon("pencil", 20)}</button>`;
 }
 
 // The Room fields per Interaction Function, in the order the integration's
@@ -197,7 +186,8 @@ function memberLine(card) {
 }
 
 // pick: null, or { kind: "merge" | "unmerge", checked } for a selection checkbox.
-function placeCard(card, pick = null, isAdmin = false) {
+// A card has one action: opening that Place's BehavesWell setup (Owner decision, DL-173).
+function placeCard(card, pick = null) {
   const picture = safePicture(card.picture);
   const media = picture
     ? html`<img src="${picture}" alt="" loading="lazy">`
@@ -206,22 +196,20 @@ function placeCard(card, pick = null, isAdmin = false) {
   const box = pick
     ? html`<label class="card-pick"><input type="checkbox" ${attribute}="${card.area_id}" ${pick.checked ? html`checked` : ""}><span class="visually-hidden">${STRINGS.places.selectPlace(card.name)}</span></label>`
     : "";
-  // The pencil sits beside the Area name, outside the card's own link (no nested controls).
-  const edit = isAdmin && card.kind === "area" && !pick ? editAreaLink(card.area_id, card.name, picture ? " over-picture" : "") : "";
-  return html`<li class="${card.kind === "merged" ? "merged" : "area"}${pick ? " pickable" : ""}${edit ? " editable" : ""}">${box}${edit}<a class="place-card" href="${placePath(card.area_id)}" data-nav>
+  return html`<li class="${card.kind === "merged" ? "merged" : "area"}${pick ? " pickable" : ""}">${box}<a class="place-card" href="${placePath(card.area_id)}" data-nav>
 <span class="card-media${picture ? " has-picture" : ""}">${media}</span>
 <span class="card-body"><span class="subject-name">${card.name}</span>${card.kind === "merged" ? memberLine(card) : ""}<span class="subject-meta">${card.floor ?? STRINGS.places.unassigned}</span>${commissioningStatus(card)}</span>
 </a></li>`;
 }
 
 // The Places toolbar: Unmerge Place (only when a Merged Place exists), Merge Places,
-// and Home Assistant's blue rounded + Add button, which opens the native Areas page
-// (DL-172). One mode at a time; Add Place is hidden while merging.
+// and Home Assistant's blue rounded + Add button, which opens the Create area modal
+// (DL-173). One mode at a time; Add Place is hidden while merging.
 function toolbar(merge, hasMerged) {
   const disabled = merge ? html`disabled` : "";
   const add = merge
     ? ""
-    : html`<a class="button accent" href="${NATIVE_AREAS_PATH}" data-nav data-add-place aria-label="${STRINGS.places.addPlaceLabel}">${mdiIcon("plus", 18)}<span>${STRINGS.places.addPlace}</span></a>`;
+    : html`<button type="button" class="button accent" data-action="add-place" aria-label="${STRINGS.places.addPlaceLabel}">${mdiIcon("plus", 18)}<span>${STRINGS.places.addPlace}</span></button>`;
   return html`<div class="toolbar" role="toolbar" aria-label="${STRINGS.places.toolbar}">
 ${hasMerged ? html`<button type="button" class="secondary" data-action="open-unmerge" ${disabled}>${STRINGS.places.unmergePlace}</button>` : ""}<button type="button" class="secondary" data-action="open-merge" ${disabled}>${STRINGS.places.mergePlaces}</button>${add}
 </div>`;
@@ -314,7 +302,12 @@ function listNotice(notice) {
   if (!notice || typeof notice !== "object") {
     return "";
   }
-  const text = notice.kind === "merged" ? STRINGS.places.merged(notice.name) : STRINGS.places.unmerged(notice.name);
+  const text =
+    notice.kind === "created"
+      ? STRINGS.areaDialog.created(notice.name)
+      : notice.kind === "merged"
+        ? STRINGS.places.merged(notice.name)
+        : STRINGS.places.unmerged(notice.name);
   return html`<p class="success" role="status">${text}</p>`;
 }
 
@@ -338,7 +331,7 @@ export function renderPlacesList(state, { isAdmin, merge = null, notice = null }
     ? groups.map(
         (group, index) =>
           html`<section class="floor" aria-labelledby="floor-${index}"><h2 id="floor-${index}">${group.name}</h2>
-<ul class="place-grid">${group.places.map((card) => placeCard(card, pickFor(card, active, eligible), isAdmin && !active))}</ul></section>`,
+<ul class="place-grid">${group.places.map((card) => placeCard(card, pickFor(card, active, eligible)))}</ul></section>`,
       )
     : html`<p class="notice">${STRINGS.places.empty}${isAdmin ? html` ${STRINGS.places.emptyAdmin}` : ""}</p>`;
   const staleBlock = stale.length

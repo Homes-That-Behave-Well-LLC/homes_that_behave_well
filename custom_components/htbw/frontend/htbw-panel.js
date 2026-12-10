@@ -17,6 +17,7 @@ import {
   unmergePlace,
   updateAreaEnvironment,
 } from "./api.js";
+import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
 import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import {
@@ -379,12 +380,7 @@ section.vocabulary { max-width: 720px; }
 .icon-button .mdi { color: inherit; }
 .icon-button:hover:not(:disabled) { background: var(--ha-color-fill-neutral-quiet-hover, var(--secondary-background-color)); color: var(--primary-text-color); }
 .title-row.subject .edit-place { margin-left: var(--ha-space-1, 4px); }
-.place-grid li.editable .card-body { padding-right: 52px; }
-.place-grid .edit-place {
-  position: absolute; z-index: 1; right: 6px; top: calc(96px + 4px);
-  background: var(--card-background-color, var(--primary-background-color));
-}
-.place-grid .edit-place.over-picture { top: calc(128px + 4px); }
+.app-root { display: contents; }
 /* A vocabulary card: Home Assistant's card footer with Delete then Save at the right. */
 .room-form form.group {
   margin: 0 0 16px; padding: 12px 16px 8px; border: 2px solid var(--divider-color);
@@ -449,7 +445,7 @@ function dataKeyFor(route) {
 const MENU_PATH = "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
 
 // Native registry changes that a Places view shows: an Area's name, icon, picture or
-// Floor, edited in Home Assistant's own Area editor (DL-172). Both events are on Core's
+// Floor, edited in the Create/Update Area modal (DL-173) or in Home Assistant itself. Both events are on Core's
 // subscription allowlist, so any panel user may follow them; they carry no data.
 const REGISTRY_EVENTS = Object.freeze(["area_registry_updated", "floor_registry_updated"]);
 const REFRESH_DELAY_MS = 250;
@@ -477,6 +473,10 @@ class HtbwPanel extends HTMLElement {
     this._notice = null;
     this._unsubscribe = [];
     this._refreshTimer = null;
+    // The rendered view, and the Area modal beside it (never redrawn with the view).
+    this._app = undefined;
+    this._areaDialog = null;
+    this._areaOpener = null;
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -543,8 +543,8 @@ class HtbwPanel extends HTMLElement {
   }
 
   connectedCallback() {
-    // Back from Home Assistant's own Area pages: read the current view again (keeping
-    // any unsaved Room Setup input) and follow native registry changes while shown.
+    // Shown again (for example after another Home Assistant page): read the current view
+    // again, keeping any unsaved Room Setup input, and follow native registry changes.
     if (this._hass && this._data.state.status === "ready") {
       this._loadData();
     }
@@ -942,9 +942,13 @@ class HtbwPanel extends HTMLElement {
       merge: this._merge,
       notice: this._notice,
     };
-    this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style>` +
-      renderShell(route, this._state, { narrow: this._narrow, context }).value;
+    const markup = renderShell(route, this._state, { narrow: this._narrow, context }).value;
+    this._mount();
+    if (this._app) {
+      this._app.innerHTML = markup;
+    } else {
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style>${markup}`;
+    }
     this._rendered = true;
     this._syncMenuButton();
     if (focusMain) {
@@ -952,6 +956,62 @@ class HtbwPanel extends HTMLElement {
       if (mainHeading) {
         mainHeading.focus();
       }
+    }
+  }
+
+  // The view renders into its own container, so the Area modal beside it keeps its state
+  // across every redraw. (Without a DOM, as in the unit tests, the view is the whole root.)
+  _mount() {
+    if (this._app !== undefined) {
+      return;
+    }
+    if (typeof document === "undefined" || typeof this.shadowRoot.append !== "function") {
+      this._app = null;
+      return;
+    }
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    this._app = document.createElement("div");
+    this._app.className = "app-root";
+    this.shadowRoot.append(style, this._app);
+  }
+
+  // --- Create/Update Area (DL-173) --------------------------------------------------------
+  //
+  // Add Place and the Place header's pencil open one modal inside BehavesWell Core; the
+  // household never leaves the current view. The modal writes Home Assistant's own Area
+  // registry (administrator only, enforced by Home Assistant); the panel then reads the
+  // view again, keeping the selected Place and any unsaved Room Setup input.
+
+  _openAreaDialog(mode, areaId = null) {
+    if (!this._isAdmin() || typeof document === "undefined") {
+      return;
+    }
+    defineAreaDialog();
+    if (!this._areaDialog) {
+      this._areaDialog = document.createElement(AREA_DIALOG_TAG);
+      this._areaDialog.addEventListener("htbw-area-saved", (event) => this._areaSaved(event.detail));
+      this._areaDialog.addEventListener("htbw-area-dialog-closed", () => this._areaDialogClosed());
+      this.shadowRoot.append(this._areaDialog);
+    }
+    this._areaOpener = mode === "create" ? '[data-action="add-place"]' : '[data-action="edit-area"]';
+    this._areaDialog.open({ hass: this._hass, mode, areaId });
+  }
+
+  // Home Assistant has confirmed the write. A new Area appears under its Floor in Places;
+  // an edited Area's name, icon, picture and Floor show on the same Place.
+  _areaSaved({ mode, name }) {
+    if (mode === "create" && this._data.key === "places") {
+      this._notice = { kind: "created", name };
+    }
+    return this._loadData();
+  }
+
+  _areaDialogClosed() {
+    const opener = this._areaOpener;
+    this._areaOpener = null;
+    if (opener) {
+      setTimeout(() => this._focus(opener), 0);
     }
   }
 
@@ -1020,6 +1080,10 @@ class HtbwPanel extends HTMLElement {
         this._load();
       } else if (action.dataset.action === "reload-data") {
         this._loadData();
+      } else if (action.dataset.action === "add-place") {
+        this._openAreaDialog("create");
+      } else if (action.dataset.action === "edit-area") {
+        this._openAreaDialog("update", action.dataset.areaId);
       } else if (action.dataset.action === "open-combo") {
         // The picker's drop-down arrow: open the choices to replace this resource.
         this._focus(`input[data-combo-input="${CSS.escape(action.dataset.comboKey)}"]`);
@@ -1072,8 +1136,8 @@ class HtbwPanel extends HTMLElement {
     }
     event.preventDefault();
     const href = link.getAttribute("href");
-    // Leaving for Home Assistant's own pages (the Area editor) never silently discards
-    // unsaved Room Setup input: the household is asked first.
+    // Leaving for another Home Assistant page never silently discards unsaved Room Setup
+    // input: the household is asked first.
     if (!href.startsWith(this._panelPrefix()) && workspaceDirty(this._data.state.data, this._form)) {
       if (typeof window.confirm === "function" && !window.confirm(STRINGS.places.leaveUnsaved)) {
         return;

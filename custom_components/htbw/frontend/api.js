@@ -9,8 +9,63 @@ export function getPlace(hass, areaId) {
   return hass.callWS({ type: "htbw/places/get", area_id: areaId });
 }
 
-// Areas are created and edited only in Home Assistant's own Area settings (DL-172):
-// Add Place and the pencil navigate there, so this module sends no Area creation.
+// --- Native Area, Floor and Label registries (DL-149 Tier 1, DL-173) --------------------
+// The Create/Update Area modal reads and writes Home Assistant's own registries with the
+// household's own session: listing is open to any signed-in user; creating and updating
+// require an administrator, which Home Assistant enforces (require_admin). BehavesWell
+// keeps no copy of any of it.
+
+export function listAreaRegistry(hass) {
+  return hass.callWS({ type: "config/area_registry/list" });
+}
+
+export function listFloorRegistry(hass) {
+  return hass.callWS({ type: "config/floor_registry/list" });
+}
+
+export function listLabelRegistry(hass) {
+  return hass.callWS({ type: "config/label_registry/list" });
+}
+
+// Resolves with the new native Area, including its area_id.
+export function createArea(hass, fields) {
+  return hass.callWS({ type: "config/area_registry/create", ...fields });
+}
+
+// ``changes`` holds only the changed fields; Home Assistant leaves the rest unchanged.
+export function updateArea(hass, areaId, changes) {
+  return hass.callWS({ type: "config/area_registry/update", area_id: areaId, ...changes });
+}
+
+// Resolves with the new native Label, including its label_id.
+export function createLabel(hass, fields) {
+  return hass.callWS({ type: "config/label_registry/create", ...fields });
+}
+
+// Home Assistant's image upload (the image_upload integration, as its own Area dialog
+// uses): POST /api/image/upload with the file, through hass.fetchWithAuth (the hass
+// object reference). Resolves with the stored image, including its id. Rejects with
+// { code: "picture_too_large" } for Home Assistant's 413, else { code: "picture_failed" }.
+export async function uploadPicture(hass, file) {
+  const body = new FormData();
+  body.append("file", file);
+  let response;
+  try {
+    response = await hass.fetchWithAuth("/api/image/upload", { method: "POST", body });
+  } catch {
+    throw { code: "network" };
+  }
+  if (response.status === 413) {
+    throw { code: "picture_too_large" };
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw { code: "unauthorized" };
+  }
+  if (!response.ok) {
+    throw { code: "picture_failed" };
+  }
+  return response.json();
+}
 
 // Writes the existing Room subentry: create for an Area that is not a Room yet,
 // update for an existing Room. Household vocabulary (DL-163) is sent only when given.
@@ -44,7 +99,7 @@ export function saveMergedPlace(hass, { mergedId, name, selections, vocabulary, 
 // only through Home Assistant's own Area update, which requires an Administrator.
 // BehavesWell keeps no copy; ``changes`` holds only the changed fields.
 export function updateAreaEnvironment(hass, areaId, changes) {
-  return hass.callWS({ type: "config/area_registry/update", area_id: areaId, ...changes });
+  return updateArea(hass, areaId, changes);
 }
 
 // Merge Places and Unmerge Place (DL-162). The backend enforces every merge rule.

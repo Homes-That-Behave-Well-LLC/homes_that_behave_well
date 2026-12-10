@@ -396,25 +396,48 @@ test("Add vocabulary adds one unsaved card, keeps other edits, and never navigat
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
 });
 
-test("the pencil asks before leaving unsaved Room Setup input; otherwise it simply navigates", async () => {
+test("the Place header pencil opens the Update area modal in place: no navigation, no question (DL-173)", async () => {
   const { panel } = await openDen({ vocabulary: LAMPS });
-  const pencil = { tag: "a", "data-nav": "", href: "/config/areas/area/den", class: "icon-button edit-place" };
-  const before = navigations;
-  click(panel, pencil);
-  assert.equal(confirmations, 0, "nothing unsaved: no question");
-  assert.equal(lastPath, "/config/areas/area/den", "the native Area page");
+  const opened = [];
+  panel._openAreaDialog = (mode, areaId) => opened.push([mode, areaId]);
   panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }] }));
-  confirmAnswer = false;
-  click(panel, pencil);
-  assert.equal(confirmations, 1);
-  assert.equal(navigations, before + 1, "cancelled: the household stays with its edits");
-  assert.equal(panel._form.groups[0].name, "Lights");
-  confirmAnswer = true;
-  click(panel, pencil);
-  assert.equal(navigations, before + 2);
+  const before = navigations;
+  const asked = confirmations;
+  click(panel, { tag: "button", class: "icon-button edit-place", "data-action": "edit-area", "data-area-id": "den" });
+  assert.deepEqual(opened, [["update", "den"]]);
+  assert.equal(navigations, before, "the household stays on the Place");
+  assert.equal(confirmations, asked, "nothing is discarded, so nothing is asked");
+  assert.equal(panel._form.groups[0].name, "Lights", "unsaved Room Setup input is kept");
   // Moving within BehavesWell keeps the workspace as before, without a question.
   click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
-  assert.equal(confirmations, 2);
+  assert.equal(confirmations, asked);
+});
+
+test("after the modal saves an Area, the same Place is read again with its unsaved input kept", async () => {
+  const { ha, panel } = await openDen({ vocabulary: LAMPS });
+  const before = navigations;
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  const reads = ha.calls.filter((c) => c.type === "htbw/places/get").length;
+  ha.place.name = "Family Room"; // what Home Assistant now holds for this Area
+  await panel._areaSaved({ mode: "update", areaId: "den", name: "Family Room" });
+  await settle();
+  assert.equal(ha.calls.filter((c) => c.type === "htbw/places/get").length, reads + 1);
+  assert.equal(panel._data.key, "place:den", "the same native Area identifier");
+  assert.equal(panel._data.state.data.name, "Family Room");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "unsaved input is kept");
+  assert.equal(panel._notice, null, "no list notice on a Place");
+  assert.equal(navigations, before);
+});
+
+test("Add Place opens the Create area modal in place; administrators only", async () => {
+  const { panel } = await openDen();
+  const before = navigations;
+  const opened = [];
+  const original = panel._openAreaDialog.bind(panel);
+  panel._openAreaDialog = (mode, areaId = null) => (opened.push([mode, areaId]), original(mode, areaId));
+  click(panel, { tag: "button", class: "button accent", "data-action": "add-place" });
+  assert.deepEqual(opened, [["create", null]]);
+  assert.equal(navigations, before);
 });
 
 test("native Area and Floor changes refresh the open Place, keeping unsaved input", async () => {

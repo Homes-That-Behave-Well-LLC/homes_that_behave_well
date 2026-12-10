@@ -309,11 +309,15 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   function is copied to each Place that has no name of its own. You choose where each remaining item
   goes: one Place, or every Place. Nothing changes until you confirm, and nothing changes if the unmerge
   cannot be completed.
-- **Add Place** (administrators) opens Home Assistant's own **Floors & areas** settings, where
-  **Create area** sets the name, icon, Floor, Labels, picture, and other Area settings. The **pencil**
-  beside an Area's name, on its card or at the top of its page, opens that Area in Home Assistant to
-  edit it. Back in Places, changes show automatically. Merged Places have no pencil: rename them in
-  Room Setup. If Room Setup has unsaved changes, you are asked before leaving.
+- **Add Place** (administrators) opens **Create area** without leaving Places: a name, an icon, a
+  Floor (or none), Labels, a picture, and aliases. **Create** saves it as a Home Assistant Area, and it
+  appears under its Floor. In the Labels field, **Add new label…** creates a Label in Home Assistant
+  and selects it, keeping what you already entered.
+- The **pencil** beside a Place's name at the top of its page opens **Update area**, with its Area ID
+  and current settings. **Save** changes only what you changed; the Area's Temperature and Humidity
+  sources are kept. Your place in Room Setup, and any unsaved Room Setup changes, are kept. Cards in the
+  list have no pencil, and Merged Places have none: rename them in Room Setup. If Home Assistant refuses
+  a change, the reason is shown and nothing you entered is lost.
 - **Other household members** can view each Place and its counts, but not the names, entities, or
   devices themselves, and they cannot make changes.
 
@@ -386,8 +390,12 @@ The App supports **amd64** and **aarch64** systems only.
 - The App is built on your device; prebuilt images are not published yet.
 - A stored assignment with a reference type the form cannot edit blocks that Room's reconfigure
   form with an explanation instead of silently dropping it.
-- **Add Place** and the Place pencil open Home Assistant's own Area pages rather than its Area dialog
-  directly: Home Assistant offers no supported way for an integration's panel to open that dialog.
+- **Create area** and **Update area** are BehavesWell's own dialog, because Home Assistant offers no
+  supported way for an integration's panel to open its own. It offers about 150 common icons rather
+  than every icon (an Area's existing icon is always kept), pictures cannot be cropped or chosen from
+  the media library, and Area deletion, related sensors, and new Floors stay on Home Assistant's
+  **Floors & areas** page. A picture uploaded and then cancelled stays in Home Assistant's image store,
+  as it does in Home Assistant's own dialog.
 - The Integration is not in the Marketplace catalog yet; add it from its link.
 - There are no GitHub releases yet, so the Marketplace shows a commit instead of a version number,
   and it cannot hold the Integration back from an older Home Assistant.

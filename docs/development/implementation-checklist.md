@@ -120,6 +120,21 @@ Before merging any BehavesWell Core change:
 - verify the change-specific Quality Scale assessment lists affected rules as satisfied, partially
   satisfied, not satisfied, not applicable, or evidence unavailable, and claims nothing without evidence
 
+## Create/Update Area modal (DL-173, Issue #226)
+
+Before merging any change to the Create/Update Area modal or its callers:
+
+- verify it reads and writes only Home Assistant's Area, Floor and Label registries and
+  `/api/image/upload`, with the household's own session, and stores nothing in BehavesWell
+- verify an update sends only changed fields, and never the Temperature or Humidity source (DL-157)
+- verify no Delete Area, inline Floor creation, private dialog hook, or version-specific frontend import
+  is added
+- verify refusals keep the modal open with every pending value, and success is reported only after Home
+  Assistant confirms
+- verify the icon catalog stays bounded and regenerated only by `scripts/mdi_icons/build_area_icons.py`
+  (`tests/test_area_icons.py`)
+- verify listing cards carry no pencil and Merged Places never show one
+
 ## Operation Security Declaration (DL-166, Issue #226)
 
 Before merging any BehavesWell operation (UI action, backend command, WebSocket handler, configuration

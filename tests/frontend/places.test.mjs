@@ -20,8 +20,6 @@ import {
   environmentOptions,
   groupByFloor,
   interactionChanges,
-  nativeAreaPath,
-  NATIVE_AREAS_PATH,
   placeEditAction,
   placeEditable,
   placePath,
@@ -242,10 +240,10 @@ test("only Home Assistant's own image paths or https pictures are shown", () => 
 test("the toolbar: Merge Places and Add Place; Unmerge Place only when a Merged Place exists", () => {
   const view = renderPlacesList(LIST, { isAdmin: true, addPlace: CLOSED }).value;
   assert.match(view, /<div class="toolbar" role="toolbar" aria-label="Places actions">/);
-  // Home Assistant's blue rounded + Add button (DL-172): an accent pill with a plus icon,
-  // navigating to the native Areas page; no BehavesWell Area form.
-  assert.match(view, /data-action="open-merge" >Merge Places<\/button><a class="button accent" href="\/config\/areas\/dashboard" data-nav data-add-place aria-label="Add Place in Home Assistant Areas settings"><svg class="mdi"[^>]*><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"><\/path><\/svg><span>Add Place<\/span><\/a>/);
-  assert.equal(NATIVE_AREAS_PATH, "/config/areas/dashboard");
+  // Home Assistant's blue rounded + Add button: an accent pill with a plus icon that opens
+  // the Create area modal in place (DL-173); it never navigates.
+  assert.match(view, /data-action="open-merge" >Merge Places<\/button><button type="button" class="button accent" data-action="add-place" aria-label="Add Place: create a Home Assistant area"><svg class="mdi"[^>]*><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"><\/path><\/svg><span>Add Place<\/span><\/button>/);
+  assert.ok(!view.includes("/config/areas"), "no navigation to Home Assistant's Areas pages");
   assert.ok(!view.includes("open-unmerge"));
   const withMerged = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED }).value;
   assert.match(withMerged, /data-action="open-unmerge" >Unmerge Place<\/button><button type="button" class="secondary" data-action="open-merge"/);
@@ -259,31 +257,35 @@ test("an empty Home Assistant shows a clear empty state", () => {
 });
 
 test("Add Place is offered only to administrators, and hidden while merging", () => {
-  assert.ok(!renderPlacesList(LIST, { isAdmin: false }).value.includes("data-add-place"));
-  assert.match(renderPlacesList(LIST, { isAdmin: true }).value, /data-add-place/);
+  assert.ok(!renderPlacesList(LIST, { isAdmin: false }).value.includes('data-action="add-place"'));
+  assert.match(renderPlacesList(LIST, { isAdmin: true }).value, /data-action="add-place"/);
   const merging = renderPlacesList(LIST, { isAdmin: true, merge: { mode: "merge", selected: [], name: "", pending: false, error: null } }).value;
-  assert.ok(!merging.includes("data-add-place"), "one mode at a time");
+  assert.ok(!merging.includes('data-action="add-place"'), "one mode at a time");
 });
 
-test("no BehavesWell Area form: native Home Assistant Area management only (DL-172)", () => {
-  // Whatever an older caller passes, no name field or Create button is rendered.
+test("no inline Area form on the page: Areas are created in the Create area modal (DL-173)", () => {
+  // Whatever an older caller passes, no name field or Create button is rendered in the page.
   const view = renderPlacesList(LIST, { isAdmin: true, addPlace: { open: true, pending: false, error: null, name: "Den" } }).value;
   assert.ok(!view.includes('data-form="add-place"') && !view.includes('id="place-name"'));
   assert.ok(!("createArea" in STRINGS.places) && !("addPlaceName" in STRINGS.places));
 });
 
-test("the native pencil: on each Area card beside its name, and in the Place header", () => {
+test("listing cards have one action and no pencil; the pencil is only in the Place header (DL-173)", () => {
+  // Owner decision: each card only opens that Place's BehavesWell setup.
+  for (const isAdmin of [true, false]) {
+    const view = renderPlacesList(LIST, { isAdmin }).value;
+    assert.ok(!view.includes("edit-place") && !view.includes("edit-area"), "no pencil on any card");
+    assert.match(view, /<li class="area"><a class="place-card" href="\/htbw\/places\/kitchen" data-nav>/);
+  }
+  // Pictures, names, Floors and commissioning counts stay on the card.
   const view = renderPlacesList(LIST, { isAdmin: true }).value;
-  // Outside the card's link (no nested controls), to the Area's own native page.
-  assert.match(view, /<li class="area editable"><a class="icon-button edit-place" href="\/config\/areas\/area\/kitchen" data-nav aria-label="Edit Kitchen in Home Assistant Areas settings" title="Edit Kitchen in Home Assistant Areas settings"><svg class="mdi"[^>]*><path fill="currentColor" d="M20\.71,7\.04[^"]*"><\/path><\/svg><\/a><a class="place-card" href="\/htbw\/places\/kitchen" data-nav>/);
-  // Over a picture, the pencil sits below it, still beside the name.
-  assert.match(view, /<li class="area editable"><a class="icon-button edit-place over-picture" href="\/config\/areas\/area\/den"/);
-  // The native Area identifier is the key, encoded for the URL.
-  assert.equal(nativeAreaPath("tom_s office"), "/config/areas/area/tom_s%20office");
-  // Not for household users.
-  assert.ok(!renderPlacesList(LIST, { isAdmin: false }).value.includes("edit-place"));
-  // The header pencil: an existing Area only, administrators only.
-  assert.match(placeEditAction(ready(DEN), true).value, /href="\/config\/areas\/area\/den" data-nav aria-label="Edit Den in Home Assistant Areas settings"/);
+  assert.match(view, /<li class="area"><a class="place-card" href="\/htbw\/places\/den" data-nav>\n<span class="card-media has-picture"><img src="/);
+  // The header pencil opens the Update area modal for this native Area: administrators
+  // only, an existing Area only.
+  assert.match(
+    placeEditAction(ready(DEN), true).value,
+    /^<button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den" aria-label="Edit area Den" title="Edit area Den"><svg class="mdi"[^>]*><path fill="currentColor" d="M20\.71,7\.04[^"]*"><\/path><\/svg><\/button>$/,
+  );
   assert.equal(placeEditAction(ready(DEN), false), "");
   assert.equal(placeEditAction(ready({ ...DEN, stale: true }), true), "");
   assert.equal(placeEditAction(INITIAL, true), "");
@@ -292,7 +294,7 @@ test("the native pencil: on each Area card beside its name, and in the Place hea
 test("Merged Places never offer native Area editing", () => {
   const view = renderPlacesList(MERGED_LIST, { isAdmin: true }).value;
   const merged = view.match(/<li class="merged[^"]*">[\s\S]*?<\/li>/)[0];
-  assert.ok(!merged.includes("edit-place") && !merged.includes("/config/areas/area/"));
+  assert.ok(!merged.includes("edit-place") && !merged.includes("edit-area") && !merged.includes("/config/areas/area/"));
   assert.equal(placeEditAction(ready({ ...DEN, kind: "merged", area_id: "merged_1" }), true), "");
   // In merge or unmerge mode the cards are for choosing, so no pencil is shown.
   const merging = renderPlacesList(MERGED_LIST, { isAdmin: true, merge: { mode: "merge", selected: [], name: "", pending: false, error: null } }).value;
@@ -645,7 +647,7 @@ test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable
   assert.match(view, /<a href="\/htbw\/places" data-nav>Places<\/a><\/li><li><span aria-current="page">Den<\/span>/);
   assert.match(view, /id="main-heading" tabindex="-1">Den</);
   // The native pencil beside the Place name, for an administrator only.
-  assert.match(view, /id="main-heading" tabindex="-1">Den<\/h1><a class="icon-button edit-place" href="\/config\/areas\/area\/den" data-nav/);
+  assert.match(view, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/);
   assert.ok(!renderMain(parseRoute("/places/den"), USER, context).value.includes("edit-place"));
   assert.match(view, /href="\/htbw\/places\/den\/foundation" data-nav aria-current="page"/);
   assert.match(view, /Layer 0/);
@@ -659,8 +661,8 @@ test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable
 
 test("the Places list renders through the main view for both roles", () => {
   const context = { data: LIST, form: null, addPlace: CLOSED, notice: null };
-  assert.match(renderMain(parseRoute("/places"), ADMIN, context).value, /data-add-place/);
-  assert.ok(!renderMain(parseRoute("/places"), USER, context).value.includes("data-add-place"));
+  assert.match(renderMain(parseRoute("/places"), ADMIN, context).value, /data-action="add-place"/);
+  assert.ok(!renderMain(parseRoute("/places"), USER, context).value.includes('data-action="add-place"'));
   assert.match(renderMain(parseRoute("/places"), USER, {}).value, /role="status"/);
 });
 

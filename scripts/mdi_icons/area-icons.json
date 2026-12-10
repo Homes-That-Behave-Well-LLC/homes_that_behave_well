@@ -1,0 +1,749 @@
+{
+  "_comment": "Curated, bounded Area and Label icon catalog for the BehavesWell Area modal (DL-173). Home Assistant's own Area icon suggestions (frontend 20261125.5, src/data/area_icon_suggestions.ts ROOM_ICONS) plus common general icons, each with English search keywords. Regenerate area-icons.js with build_area_icons.py after editing.",
+  "source": {
+    "repository": "Templarian/MaterialDesign-SVG",
+    "commit": "9e04201d4557e729822fb57f62a316c3dea1d4a8",
+    "version": "7.4.47",
+    "license": "Apache-2.0"
+  },
+  "icons": {
+    "account": [
+      "person",
+      "account"
+    ],
+    "account-group": [
+      "people",
+      "family"
+    ],
+    "air-conditioner": [
+      "air conditioning",
+      "cooling"
+    ],
+    "archive": [
+      "storage",
+      "closet",
+      "pantry"
+    ],
+    "baby-carriage": [
+      "baby",
+      "nursery"
+    ],
+    "balcony": [
+      "terrace",
+      "patio",
+      "balcony",
+      "deck",
+      "porch"
+    ],
+    "bathtub": [
+      "bathroom",
+      "bath",
+      "shower"
+    ],
+    "battery": [
+      "battery",
+      "energy"
+    ],
+    "bed": [
+      "bedroom",
+      "bed",
+      "sleep"
+    ],
+    "bed-double": [
+      "bedroom",
+      "bed",
+      "sleep"
+    ],
+    "bed-king": [
+      "bedroom",
+      "bed",
+      "sleep"
+    ],
+    "beer": [
+      "bar",
+      "drinks"
+    ],
+    "bell": [
+      "bell",
+      "notification"
+    ],
+    "billiards": [
+      "game room",
+      "games",
+      "play"
+    ],
+    "book-open-variant": [
+      "library",
+      "books",
+      "reading"
+    ],
+    "bookmark": [
+      "bookmark"
+    ],
+    "bookshelf": [
+      "office",
+      "study",
+      "work",
+      "library",
+      "books",
+      "reading"
+    ],
+    "bottle-wine": [
+      "bar",
+      "drinks"
+    ],
+    "bunk-bed": [
+      "kids room",
+      "nursery",
+      "children",
+      "playroom"
+    ],
+    "candle": [
+      "prayer room",
+      "meditation",
+      "quiet"
+    ],
+    "car": [
+      "garage",
+      "car",
+      "driveway",
+      "road",
+      "gate"
+    ],
+    "car-electric": [
+      "electric car",
+      "ev"
+    ],
+    "cards-playing": [
+      "game room",
+      "games",
+      "play"
+    ],
+    "cat": [
+      "cat",
+      "pet"
+    ],
+    "cctv": [
+      "camera",
+      "security"
+    ],
+    "ceiling-light": [
+      "light",
+      "ceiling"
+    ],
+    "chair-rolling": [
+      "office",
+      "study",
+      "work"
+    ],
+    "chef-hat": [
+      "kitchen",
+      "cooking"
+    ],
+    "coach-lamp": [
+      "terrace",
+      "patio",
+      "balcony",
+      "deck",
+      "porch"
+    ],
+    "coat-rack": [
+      "hallway",
+      "hall",
+      "entrance",
+      "entry",
+      "foyer"
+    ],
+    "coffee-maker": [
+      "kitchen",
+      "cooking"
+    ],
+    "countertop": [
+      "kitchen",
+      "cooking"
+    ],
+    "cradle": [
+      "kids room",
+      "nursery",
+      "children",
+      "playroom"
+    ],
+    "desk": [
+      "office",
+      "study",
+      "work"
+    ],
+    "dice-multiple": [
+      "game room",
+      "games",
+      "play"
+    ],
+    "dog": [
+      "dog",
+      "pet"
+    ],
+    "door": [
+      "hallway",
+      "hall",
+      "entrance",
+      "entry",
+      "foyer"
+    ],
+    "door-closed": [
+      "door"
+    ],
+    "door-open": [
+      "hallway",
+      "hall",
+      "entrance",
+      "entry",
+      "foyer"
+    ],
+    "fan": [
+      "fan",
+      "air"
+    ],
+    "fireplace": [
+      "living room",
+      "lounge",
+      "family room"
+    ],
+    "flag": [
+      "flag"
+    ],
+    "flash": [
+      "utility room",
+      "boiler",
+      "mechanical"
+    ],
+    "floor-lamp": [
+      "living room",
+      "lounge",
+      "family room"
+    ],
+    "floor-plan": [
+      "floor plan",
+      "layout"
+    ],
+    "flower": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "fridge": [
+      "kitchen",
+      "cooking"
+    ],
+    "gamepad-variant": [
+      "game room",
+      "games",
+      "play"
+    ],
+    "garage": [
+      "garage",
+      "car"
+    ],
+    "garage-variant": [
+      "garage",
+      "car"
+    ],
+    "gate": [
+      "driveway",
+      "road",
+      "gate"
+    ],
+    "glass-cocktail": [
+      "bar",
+      "drinks"
+    ],
+    "glass-mug-variant": [
+      "bar",
+      "drinks"
+    ],
+    "glass-wine": [
+      "dining room",
+      "dining",
+      "eat"
+    ],
+    "grass": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "greenhouse": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "grill": [
+      "terrace",
+      "patio",
+      "balcony",
+      "deck",
+      "porch",
+      "outdoor kitchen",
+      "grill",
+      "bbq"
+    ],
+    "grill-outline": [
+      "outdoor kitchen",
+      "grill",
+      "bbq"
+    ],
+    "guitar-acoustic": [
+      "music room",
+      "music",
+      "instrument"
+    ],
+    "hair-dryer": [
+      "bathroom",
+      "bath",
+      "shower"
+    ],
+    "hammer-wrench": [
+      "workshop",
+      "tools",
+      "shed"
+    ],
+    "hands-pray": [
+      "prayer room",
+      "meditation",
+      "quiet"
+    ],
+    "hanger": [
+      "laundry",
+      "utility",
+      "dressing room",
+      "wardrobe",
+      "clothes"
+    ],
+    "heart": [
+      "heart",
+      "favorite"
+    ],
+    "heat-pump": [
+      "utility room",
+      "boiler",
+      "mechanical"
+    ],
+    "home": [
+      "home",
+      "house"
+    ],
+    "home-floor-0": [
+      "ground floor"
+    ],
+    "home-floor-1": [
+      "first floor"
+    ],
+    "home-floor-2": [
+      "second floor"
+    ],
+    "home-floor-3": [
+      "third floor"
+    ],
+    "home-floor-negative-1": [
+      "basement",
+      "cellar"
+    ],
+    "home-outline": [
+      "home",
+      "house"
+    ],
+    "home-roof": [
+      "attic",
+      "loft"
+    ],
+    "home-variant": [
+      "home",
+      "house"
+    ],
+    "hot-tub": [
+      "sauna",
+      "spa",
+      "steam"
+    ],
+    "iron": [
+      "laundry",
+      "utility"
+    ],
+    "key": [
+      "hallway",
+      "hall",
+      "entrance",
+      "entry",
+      "foyer"
+    ],
+    "label": [
+      "label",
+      "tag"
+    ],
+    "label-outline": [
+      "label",
+      "tag"
+    ],
+    "lamp": [
+      "bedroom",
+      "bed",
+      "sleep"
+    ],
+    "laptop": [
+      "office",
+      "study",
+      "work"
+    ],
+    "leaf": [
+      "eco",
+      "plant"
+    ],
+    "library": [
+      "library",
+      "books",
+      "reading"
+    ],
+    "lightbulb": [
+      "light"
+    ],
+    "lock": [
+      "lock",
+      "security"
+    ],
+    "meditation": [
+      "prayer room",
+      "meditation",
+      "quiet"
+    ],
+    "monitor": [
+      "office",
+      "study",
+      "work"
+    ],
+    "movie-open": [
+      "media room",
+      "theater",
+      "cinema",
+      "tv"
+    ],
+    "music": [
+      "music room",
+      "music",
+      "instrument"
+    ],
+    "package-variant-closed": [
+      "attic",
+      "loft",
+      "storage",
+      "closet",
+      "pantry"
+    ],
+    "paper-roll": [
+      "toilet",
+      "wc",
+      "restroom",
+      "powder room"
+    ],
+    "patio-heater": [
+      "terrace",
+      "patio",
+      "balcony",
+      "deck",
+      "porch"
+    ],
+    "paw": [
+      "pet",
+      "animal"
+    ],
+    "piano": [
+      "music room",
+      "music",
+      "instrument"
+    ],
+    "pizza": [
+      "outdoor kitchen",
+      "grill",
+      "bbq"
+    ],
+    "pool": [
+      "pool",
+      "swimming"
+    ],
+    "pot-steam": [
+      "kitchen",
+      "cooking"
+    ],
+    "power-plug": [
+      "power",
+      "plug"
+    ],
+    "projector": [
+      "media room",
+      "theater",
+      "cinema",
+      "tv"
+    ],
+    "radiator": [
+      "heating",
+      "radiator"
+    ],
+    "road-variant": [
+      "driveway",
+      "road",
+      "gate"
+    ],
+    "robot-vacuum": [
+      "vacuum",
+      "cleaning"
+    ],
+    "router-network": [
+      "server room",
+      "network",
+      "rack"
+    ],
+    "safe": [
+      "safe room",
+      "security"
+    ],
+    "saw-blade": [
+      "workshop",
+      "tools",
+      "shed"
+    ],
+    "server": [
+      "server room",
+      "network",
+      "rack"
+    ],
+    "server-network": [
+      "utility room",
+      "boiler",
+      "mechanical",
+      "server room",
+      "network",
+      "rack"
+    ],
+    "shield-home": [
+      "safe room",
+      "security"
+    ],
+    "shield-lock": [
+      "safe room",
+      "security"
+    ],
+    "shoe-heel": [
+      "dressing room",
+      "wardrobe",
+      "clothes"
+    ],
+    "shower": [
+      "bathroom",
+      "bath",
+      "shower"
+    ],
+    "shower-head": [
+      "bathroom",
+      "bath",
+      "shower"
+    ],
+    "silverware-fork-knife": [
+      "dining room",
+      "dining",
+      "eat"
+    ],
+    "sofa": [
+      "living room",
+      "lounge",
+      "family room"
+    ],
+    "sofa-single": [
+      "living room",
+      "lounge",
+      "family room"
+    ],
+    "solar-power": [
+      "solar",
+      "energy"
+    ],
+    "spa": [
+      "sauna",
+      "spa",
+      "steam"
+    ],
+    "sprout": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "stairs": [
+      "stairs",
+      "staircase",
+      "landing"
+    ],
+    "stairs-down": [
+      "stairs",
+      "staircase",
+      "landing",
+      "basement",
+      "cellar"
+    ],
+    "stairs-up": [
+      "stairs",
+      "staircase",
+      "landing"
+    ],
+    "star": [
+      "star",
+      "favorite"
+    ],
+    "stove": [
+      "kitchen",
+      "cooking"
+    ],
+    "swim": [
+      "pool",
+      "swimming"
+    ],
+    "table-chair": [
+      "dining room",
+      "dining",
+      "eat"
+    ],
+    "table-furniture": [
+      "dining room",
+      "dining",
+      "eat"
+    ],
+    "tag": [
+      "tag",
+      "label"
+    ],
+    "tag-outline": [
+      "tag",
+      "label"
+    ],
+    "teddy-bear": [
+      "kids room",
+      "nursery",
+      "children",
+      "playroom"
+    ],
+    "television": [
+      "living room",
+      "lounge",
+      "family room",
+      "media room",
+      "theater",
+      "cinema",
+      "tv"
+    ],
+    "theater": [
+      "media room",
+      "theater",
+      "cinema",
+      "tv"
+    ],
+    "thermometer": [
+      "temperature"
+    ],
+    "thermometer-high": [
+      "sauna",
+      "spa",
+      "steam"
+    ],
+    "toilet": [
+      "toilet",
+      "wc",
+      "restroom",
+      "powder room"
+    ],
+    "toolbox": [
+      "workshop",
+      "tools",
+      "shed"
+    ],
+    "tools": [
+      "garage",
+      "car",
+      "workshop",
+      "tools",
+      "shed"
+    ],
+    "toothbrush": [
+      "bathroom",
+      "bath",
+      "shower"
+    ],
+    "toy-brick": [
+      "kids room",
+      "nursery",
+      "children",
+      "playroom"
+    ],
+    "tree": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "tshirt-crew": [
+      "dressing room",
+      "wardrobe",
+      "clothes"
+    ],
+    "tumble-dryer": [
+      "laundry",
+      "utility"
+    ],
+    "umbrella-outline": [
+      "terrace",
+      "patio",
+      "balcony",
+      "deck",
+      "porch"
+    ],
+    "wardrobe": [
+      "dressing room",
+      "wardrobe",
+      "clothes"
+    ],
+    "warehouse": [
+      "storage",
+      "closet",
+      "pantry"
+    ],
+    "washing-machine": [
+      "laundry",
+      "utility"
+    ],
+    "water": [
+      "water"
+    ],
+    "water-boiler": [
+      "basement",
+      "cellar",
+      "utility room",
+      "boiler",
+      "mechanical"
+    ],
+    "watering-can": [
+      "garden",
+      "yard",
+      "outdoor",
+      "plants"
+    ],
+    "weather-night": [
+      "night",
+      "moon"
+    ],
+    "weather-sunny": [
+      "sun",
+      "day"
+    ],
+    "window-closed-variant": [
+      "window"
+    ]
+  }
+}
