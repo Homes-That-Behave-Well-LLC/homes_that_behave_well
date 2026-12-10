@@ -2372,7 +2372,7 @@ without changing an accepted ADR.
 
 | Step | Supported mechanism | Status |
 |---|---|---|
-| Upload a new image | `POST /api/image/upload` (multipart field `file`; PNG, JPEG or GIF; 10 MB). Requires an authenticated session but not an administrator. Reached through `hass.fetchWithAuth`, which is on the `hass` type. Returns `{id, name, content_type, filesize, uploaded_at}`. | Core view, used by the frontend; not on a documentation page |
+| Upload a new image | `POST /api/image/upload` (multipart field `file`; PNG, JPEG or GIF; 10 MB). Requires an authenticated session but not an administrator. Reached through `hass.fetchWithAuth`, which the *hass object* reference documents (see §85). Returns `{id, name, content_type, filesize, uploaded_at}`. | Core view, used by the frontend; the upload path itself is not on a documentation page |
 | Store on the Area | Write `picture` = `/api/image/serve/<id>/512x512`, the value the native dialog stores | Same value as native |
 | Preview | `<img>` of that URL; the serve view is public (`requires_auth = False`) | Supported |
 | Select an existing image | Media-source browse of `media-source://image_upload`. Children carry the image `id` and a `/api/image/serve/<id>/256x256` thumbnail. | Core media source; the browse command's authorization is **not verified** |
@@ -2450,6 +2450,78 @@ been exercised on HA-DEV, so **no picture support is claimed**.
    trackers with login left native (needs no ADR change), or a full modal (needs a DL-149 amendment;
    not recommended).
 8. **Listing pencil removal** (recorded above): confirm it ships with the Places change.
+
+## 85. Addendum (2026-12-10): native Area dialog trace and loading
+
+The Owner asked for a trace of the four native Area files through dialog creation, display, saving and
+closing. The question was whether BehavesWell can open the same dialog reliably, including when it has
+not been loaded, and whether a supported mechanism can load it. Source was read at frontend tag
+`20261125.5`, and compared against the bundle HA-DEV actually serves. **Nothing was implemented.**
+
+**Trace.**
+
+| Step | Add Area | Edit Area |
+|---|---|---|
+| Trigger | `ha-config-areas-dashboard.ts`: the *Add* drop-down (`ha-dropdown` `@wa-select`) → `_handleCreateAction` → `_createArea()` → `_openAreaDialog()` | Dashboard card pencil → `_openAreaDetails(ev)`; `ha-config-area-page.ts`: pencil or menu → `_showSettings` → `_openDialog(entry)` |
+| Parameters | `showAreaRegistryDetailDialog(this, {entry: undefined, createEntry: v => createAreaRegistryEntry(hass, v)})` | `{entry, updateEntry: v => updateAreaRegistryEntry(hass.callWS, area_id, v)}` |
+| Dispatch | `show-dialog-area-registry-detail.ts`: `fireEvent(element, "show-dialog", {dialogTag: "dialog-area-registry-detail", dialogImport: loadAreaRegistryDetailDialog, dialogParams})`, where `loadAreaRegistryDetailDialog = () => import("./dialog-area-registry-detail")` | Same |
+| Creation | `make-dialog-manager.ts` `showDialog()`: the dialog is imported only when `!(dialogTag in LOADED)`. `LOADED` is private to that module and filled only by `showDialog()` itself. The element is then created with `document.createElement`, given `hass` with `provideHass`, and appended to the app root's shadow root. By default the manager also pushes a history entry, so Back closes the dialog | Same |
+| Display | `dialog-area-registry-detail.ts` `showDialog(params)` copies the entry into its own state and sets `_open`; it renders `ha-dialog` with *Create area* or *Update area* | Same; the sensor pickers and *Delete* appear only when editing |
+| Saving | `_updateEntry()` calls `params.createEntry(values)` with name, picture, icon, Floor, labels, aliases and sensors, then `closeDialog()`. Errors stay in the dialog (`ha-alert`) | `params.updateEntry(values)`. *Delete* calls `deleteAreaRegistryEntry` **directly**, not through a parameter |
+| Closing | `ha-dialog` `@closed` → `_dialogClosed()` → `fireEvent(this, "dialog-closed")`. The manager then removes its history entry and restores focus | Same |
+| Preloading | Both pages call `loadAreaRegistryDetailDialog()` in `firstUpdated`. This **defines** the element but does **not** fill `LOADED` | Same |
+
+**HA-DEV (2026.12.1) check.** HA-DEV serves `home-assistant-frontend` `20261125.5`, found in its
+`app` and `core` bundles. The dialog is defined in one lazy chunk, `9484.<hash>.js`, which matches the
+source: no occupancy field. Ten other chunks each contain a copy of the `show-dialog` helper. Their
+`dialogImport` loads **24 build-specific chunks** through the bundler's internal runtime (`a.e(...)`),
+then module `96181`. Chunk numbers, hashes and module numbers change with every frontend build, and
+the modern and legacy builds differ.
+
+**Can BehavesWell open it?**
+
+- **Supported:** no.
+  - The custom panel, Custom UI and *hass object* documentation name no `show-dialog` event, dialog
+    registry or loader.
+  - The Custom UI page says `ha-*` elements are not supported and "can change in any release".
+  - The documented card helpers (`window.loadCardHelpers()`) open only the generic alert,
+    confirmation, prompt and code dialogs. The documentation says they are available once the
+    *dashboard* panel is loaded, so they are not guaranteed in a custom panel.
+- **Technically possible, only conditionally.**
+  - **How:** a light-DOM custom panel can fire `show-dialog` itself, but it cannot reference
+    Home Assistant's import function. It would have to supply its own, which works only when
+    `customElements.get("dialog-area-registry-detail")` is already defined. That is the case only after
+    the household has opened the Floors & areas page or an Area page in the same tab since loading.
+  - **On a fresh load it cannot work, and attempting it is unsafe:**
+    - An import function that waits for the element stays pending. It then opens the dialog,
+      with BehavesWell's parameters, when the household later visits the Areas page.
+    - A rejecting one leaves a pushed history entry and an open-dialog record behind. Its rejection
+      reaches the frontend's stale-build handler, whose behaviour here is not verified.
+  - **Forced loading:** briefly navigating to the Areas page would force the load, but that is a
+    workaround, not a mechanism.
+- **Hard-coding the HA-DEV chunk path** would tie BehavesWell to one frontend build. It is rejected.
+
+**Compatibility risks of any reuse.** All of these are internal and can change without notice:
+
+- the tag name;
+- the parameter shape (`createEntry`, `updateEntry`, `suggestedName`);
+- the `LOADED` and history semantics;
+- the dialog's own fields (the development branch already adds an occupancy sensor);
+- the ongoing move of dialogs to the newer `params` model;
+- chunk layout.
+
+*Delete* inside the dialog also bypasses any BehavesWell callback.
+
+**Documentation correction.** The *hass object* reference documents `callWS`, `fetchWithAuth`, the
+`areas` and `floors` registries, and `user.is_admin`. This strengthens §80 – §81: Option B uses only
+documented `hass` members plus Core's admin-gated commands.
+
+**Recommendation unchanged (§83).** Reusing the native Area dialog is technically possible only when the
+dialog happens to be loaded already, and it is not supported. It is not recommended, consistent with
+DL-30 and DL-172. If the Owner nonetheless wants it, the only defensible form is a guarded fast path:
+open the dialog only when the element is already defined, never supply a waiting or rejecting import,
+and otherwise fall back to Option C. It would have to be recorded as an unsupported dependency with a
+per-release check. **Option B remains the recommendation for Places.**
 
 ---
 

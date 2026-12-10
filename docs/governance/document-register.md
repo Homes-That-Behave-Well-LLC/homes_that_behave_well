@@ -1407,6 +1407,10 @@ APIs, recommendations marked *Proposed*, the Owner decisions, and the Owner-appr
 clarification recorded for a later change. No ledger entry; no new document; no Open Decision identifier
 issued; no classification or count change; no ADR change; no code change.
 
+**Updated 2026-12-10 (Issue #226, native Area dialog trace; Owner direction, read-only)**: the same review gains
+§85, a source and HA-DEV bundle trace of the native Area dialog, its loading, and compatibility risks, and
+corrects §81 (`fetchWithAuth` is documented). No other change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
