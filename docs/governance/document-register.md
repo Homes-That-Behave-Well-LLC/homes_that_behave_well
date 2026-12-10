@@ -1457,6 +1457,15 @@ obligation. `home-assistant-quality.md`, `../development/implementation-checklis
 including the resource-picker icon review and its pending deviation record. No new document; no Open
 Decision identifier issued; no classification or count change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, DL-176 Owner runtime acceptance; resource-picker icon decision
+package)**: `decision-ledger.md` (Canonical governance) records the Owner's runtime acceptance of DL-176
+(commit `69124d7`) in a note after the DL-175 annotation. `behaveswell-core-architecture-consolidation-review.md`
+(Operational) gains Part XIV (§105 – §110): the acceptance quotation, the resource-picker icon root
+cause, Home Assistant's icon precedence, supported and unsupported mechanisms, and the DL-175 decision
+package (Owner approval pending; nothing implemented). `../patterns/ui-patterns.md` (Active —
+subordinate) records the acceptance and the picker icon gap. No new document; no Open Decision identifier
+issued; no classification or count change; no ADR change; no code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

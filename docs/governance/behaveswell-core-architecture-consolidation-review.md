@@ -2899,7 +2899,7 @@ browser's own mechanism, so no BehavesWell timer, listener, or retry drives reco
 | K. Performance | E(1) one icon-translation fetch per domain (Home Assistant's cache); E(2) none |
 | L. Gold/Platinum | No Quality Scale rule; a further dependency on internals |
 | M. Required tests | Explicit, translated and absent icons; fallback; no metadata mutation; scope of `ha-*` use |
-| N. Owner approval | **Pending** (not requested for implementation in this assignment) |
+| N. Owner approval | **Pending**; superseded by the §109 decision package |
 | O. Scope | Resource pickers only |
 | P. Renewed approval | Any change to the relied-on element or lookup |
 
@@ -2914,7 +2914,124 @@ browser's own mechanism, so no BehavesWell timer, listener, or retry drives reco
   real element on HA-DEV is the Owner's runtime validation. A well-formed identifier Home Assistant
   cannot draw is blank, as on Home Assistant's own pages.
 
-**Validation record.** Gates and deployment are recorded in the #226 checkpoint.
+**Validation record.** Gates and deployment are recorded in the #226 checkpoint. The Owner's runtime
+acceptance of this implementation is recorded in §105.
+
+---
+
+## Part XIV — DL-176 Owner runtime acceptance and the resource-picker icon decision package (2026-12-10)
+
+Owner direction of 2026-12-10, *Record Owner Acceptance of Native Icon Rendering and Advance to
+Resource-Picker Icon Fidelity* (Issue #226). Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL
+ACCEPTANCE PENDING**. Nothing in this Part changes code; the resource-picker remediation stops at the
+DL-175 gate.
+
+## 105. Owner runtime acceptance of DL-176 (commit `69124d7`)
+
+The Owner's statement, quoted from that direction (§1, *Owner Runtime Acceptance*):
+
+> "I have personally tested the native icon implementation in HA-DEV.
+> OWNER RUNTIME ACCEPTANCE: PASS.
+> The implementation meets the intended native icon behavior.
+> Validated:
+> 1. Native Home Assistant Area icons render correctly in Place cards.
+> 2. Native Area icons render correctly in selected Place headers.
+> 3. Native icons outside the curated BehavesWell suggestions display correctly.
+> 4. The Create/Update Area modal displays the appropriate native icons.
+> 5. Fresh browser loading works.
+> 6. Merged Places retain their governed BehavesWell Places icon.
+> 7. No icon-rendering problems were observed during the Owner's testing.
+> This is Owner-observed runtime evidence, not merely automated test evidence."
+
+Recorded against commit `69124d7f6aa2e8cf6275d58bc2e4dad9ec9a0c66`, **DL-176** and Issue #226. The Owner
+directed: "Do not reopen the accepted implementation without a verified defect or compatibility issue."
+This closes the §104 limitation that Home Assistant's real `ha-icon` on HA-DEV awaited the Owner's
+validation. DL-176's scope is unchanged: the five surfaces, the one adapter, fresh-load recovery, the
+fallback, curated suggestions, additive BehavesWell icons, and the per-release obligation
+(`../architecture/home-assistant-boundary.md`). This acceptance is not acceptance of Slice 2 and does not
+widen DL-176.
+
+## 106. Resource-picker icons: root cause
+
+- **Backend.** `custom_components/htbw/subjects.py` `_capability_candidates` sends each entity candidate
+  as `domain` (the `entity_id` prefix) and `label`; `_device_candidates` sends `domain: None`. No icon
+  metadata leaves the backend.
+- **Frontend.** `frontend/combobox.js` `iconName(option, capability)` returns `DOMAIN_ICONS[domain]`,
+  else `CAPABILITY_ICONS[capability]`, else `devices`; `mdiIcon()` draws it from the bundled `mdi.js`
+  paths. Used for picker options (`combobox.js`) and assigned resources (`vocabulary.js`
+  `icon: iconName(info, group.capability)`).
+- **Effect.** An explicit household icon, an integration's icon, and Home Assistant's translated
+  defaults (by translation key, device class and state) are all ignored; every switch is a light bulb.
+  Friendly names are not used for icons, and that stays so.
+- **HA-DEV impact** (read-only count of `core.entity_registry` on HA-DEV, 2026-12-10; light, switch,
+  cover, climate, media_player, weather, calendar, assist_satellite, event, sensor, todo): 546 entries;
+  0 with a household `icon`; 85 with an integration `original_icon` (18 distinct identifiers, for example
+  `mdi:speaker`, `mdi:counter`, `mdi:home-thermometer-outline`); 400 with a `translation_key`; 212 with a
+  device class. Most native icons on this home therefore come from icon translations, not from an
+  explicit identifier.
+
+## 107. Home Assistant's precedence
+
+Home Assistant frontend `20261125.5`, `src/data/icons.ts` and `src/components/ha-state-icon.ts`, with
+Core 2026.12.1 `helpers/entity_registry.py` and `helpers/icon.py`:
+
+| Tier | Source | Where Home Assistant resolves it |
+|---|---|---|
+| 1. Explicit entity icon | Entity registry `icon` (set by the household) | `ha-state-icon` override, then `entityIcon` |
+| 2. Integration-provided icon | The entity's `icon` state attribute (an integration's `_attr_icon`, stored as registry `original_icon`); otherwise the integration's `icons.json` entry for the entity's `translation_key` and state | `ha-state-icon` override; `getEntityIcon` via `frontend/get_icons` (platform) |
+| 3. Device-class default | Home Assistant's built-in state rules (`stateIcon`), then the domain's `icons.json` entry for the device class and state | `getEntityIcon` via `frontend/get_icons` (component) |
+| 4. Generic domain fallback | The domain's `icons.json` default (`_`), then `domainIcon` | `getEntityIcon`, `domainIcon` |
+
+A higher tier always wins; a type-based icon never replaces an explicit one. Devices have no icon field
+(Home Assistant's device picker shows the integration's brand image, not a Material Design icon), so
+the generic device icon for device candidates, multifunction devices included, stays as it is.
+
+## 108. Supported and unsupported mechanisms
+
+| Mechanism | Status | Use |
+|---|---|---|
+| Entity registry `icon`, `original_icon`, `translation_key`, device class (`er.async_get`) | Supported Core data | Tier 1 – 2 identifiers, and the keys tiers 2 – 4 need |
+| `icon` state attribute (`hass.states`) | Supported Core data | Tier 2 identifier |
+| `homeassistant.helpers.icon.async_get_icons` | Internal: not in Home Assistant's developer documentation for consumers; serves the frontend's `frontend/get_icons` | Would give tiers 2 – 4 from icon translations |
+| `frontend/get_icons` WebSocket command | Internal to the frontend | Same |
+| Built-in state rules (`stateIcon`) | Frontend code, no interface | Part of tier 3 |
+| `ha-state-icon` | Internal element; consumes four frontend contexts (formatters, config, connection, entities) | Resolves and draws all four tiers exactly |
+| `ha-icon` | Internal element, approved only for the five DL-176 surfaces | Draws any identifier |
+| Bundled paths (`mdi.js`, `area-icons.js`) | Supported (BehavesWell's own) | Draws only icons the panel ships; extending them for this would be a new icon catalog, which the direction excludes |
+
+**Conclusion.** Supported data can name tier 1 – 2 icons, but nothing supported can draw an arbitrary
+identifier in a picker (that needs `ha-icon` beyond DL-176, or `ha-state-icon`), and tiers 2 – 4 from
+icon translations need Home Assistant's internal lookup. No fully supported approach exists, so under
+DL-175 the implementation stops here; DL-176 is not approval for it.
+
+## 109. Decision package (supersedes the §103 record)
+
+| | |
+|---|---|
+| A. Requirement | Resource-picker options and assigned resources show each entity's own Home Assistant icon, in Home Assistant's precedence (§107); the picker is otherwise unchanged |
+| B. Native mechanism | `ha-state-icon` (Home Assistant's entity icon resolver and renderer) |
+| C. Evidence | §106 – §108; sources at frontend `20261125.5` and Core 2026.12.1 |
+| D. Why native cannot be used as supported | No supported interface resolves or draws entity icons in a custom panel; `ha-*` elements are unsupported (Custom UI documentation, review §96) |
+| E. Alternatives | **(1)** `ha-state-icon` given the entity's state object, behind the DL-176 pattern (one adapter; the current domain icon as interim while unregistered). **(2)** Extend DL-176's `ha-icon` adapter to resource pickers; the backend adds `icon`, then `original_icon` / state `icon`, to each candidate; the domain table stays for entities without one. **(3)** As (2), plus the backend resolves tiers 2 – 4 through `helpers.icon.async_get_icons`. **(4)** Keep the domain table and approve it as the deviation |
+| F. Recommendation | **E(1)**: the only option that matches Home Assistant on every tier (state-dependent icons included) without copying its rules or data; it is the same kind of dependency DL-176 accepted. E(2) is the fallback choice if the Owner prefers not to add a second element: exact for 85 of 546 entities on HA-DEV, approximate for the rest. E(3) re-implements frontend resolution (the `stateIcon` rules stay missing) on an internal helper, so it is not recommended |
+| G. Functional differences | E(1) exact; E(2) exact for tiers 1 – 2 only; E(3) close, minus state rules; E(4) approximate |
+| H. Security | Display only; no write; registry icon fields and state objects are already available to the panel's administrators and users through `hass` |
+| I. Compatibility | E(1): the `ha-state-icon` tag and `stateObj` property, its four Lit contexts reaching the panel's shadow root, its registration (not yet verified as loaded before the panel; the interim icon covers that), and `frontend/get_icons`. E(2): DL-176's `ha-icon` risks on two more surfaces. E(3): E(2) plus an internal Core helper |
+| J. Maintenance | DL-176's per-release obligation extended to the new surface (and, for E(1), to `ha-state-icon`) |
+| K. Performance | E(1): Home Assistant's own cached icon-translation fetch per domain; E(2): none; E(3): one backend lookup per candidate list |
+| L. Gold/Platinum | No Quality Scale rule covers panel UI; recorded against Platinum maintainability as for DL-176 |
+| M. Required tests | Explicit icon; integration icon; device-class icon; domain fallback; no metadata; unavailable state; multifunction device; identifier preserved; light and dark; narrow; renderer unregistered, late, never; existing selection behaviour (eligibility, Area filtering, Show All, Label filtering, selected-resource exclusion, gray X, dropdown arrow, keyboard, touch) unchanged; no vocabulary persistence change; `ha-*` scope scan |
+| N. Owner approval | **Pending.** Nothing is implemented until the Owner approves one option for this use case |
+| O. Scope | Resource-picker options and assigned-resource rows only; no picker redesign, eligibility, persistence or other icon consumer |
+| P. Renewed approval | Any other surface, element or lookup; a material change to the relied-on element |
+
+## 110. Limitations and validation record
+
+- E(1)'s context and registration behaviour inside the panel is read from source, not exercised; an
+  approved implementation verifies it first and keeps the domain icon as the interim.
+- The HA-DEV counts are one home's registry and are evidence of impact, not of correctness.
+- No code changed, so nothing was deployed. Gates and CI for this documentation commit are recorded in the
+  #226 checkpoint.
 
 ---
 

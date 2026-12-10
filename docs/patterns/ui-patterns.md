@@ -67,7 +67,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
 | Disabled | Disabled colors; skipped by Tab | Native disabled `<button>`, disabled tokens, gray |
 | Icon action | 40px icon button with an accessible name | `.icon-button`: pencil, clear (X), drop-down |
-| Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox |
+| Resource picker | Entity picker | Icon, name, Device · Area, gray X, drop-down arrow; WAI-ARIA combobox. The icon is a bundled domain icon, not the entity's own Home Assistant icon; its remediation awaits the Owner (review §109) |
 | Area create/edit | *Create area* / *Update area* dialogs | BehavesWell's Create/Update Area modal (DL-173), writing Home Assistant's Area registry |
 | Label selection | Labels picker with *Add new label…* | Searchable chips with icons and colors; *Add new label…* creates a native Label in the modal |
 | Icon selection | Icon picker | Searchable picker over a bounded icon catalog; saves `mdi:` identifiers |
@@ -142,6 +142,9 @@ Place* accent.
 - **Renewed approval** for any other surface or consumer (resource pickers included), any other `ha-*`
   element, private loaders, caches or icon files, a general compatibility framework, a change to the
   catalog's role, or a material change to `ha-icon` or the adapter.
+- **Owner runtime acceptance:** PASS on HA-DEV for commit `69124d7` (2026-12-10; ledger note after the
+  DL-175 annotation, review §105). The scope above is unchanged; resource-picker icons remain outside it
+  and their decision package (review §109) awaits the Owner.
 
 **Deviations from Home Assistant's dialog.**
 
