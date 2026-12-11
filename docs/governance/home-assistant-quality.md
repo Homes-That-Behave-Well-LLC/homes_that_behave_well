@@ -243,6 +243,16 @@ must be re-assessed in that change.
 > per-release verification obligation (Platinum maintainability). Test evidence and the remaining
 > fresh-load gap are in consolidation review Part XV. No tier is claimed.
 
+> **Change assessment 2026-12-10 (DL-178, #226; native environmental-source icons in Room Environment).**
+> Frontend only: each Room Environment row shows its selected source's icon through the same DL-177
+> adapter, with the category's bundled icon as fallback. No entity, device, action, backend, permission,
+> calculation, persistence or Repair change; every row above is unchanged, and no Quality Scale rule
+> changes status. The internal dependency is the same one DL-177 recorded, now on one more surface;
+> the per-release verification obligation (Platinum maintainability) covers it. The Asset Intelligence
+> icon gap needs no Quality Scale change here: it belongs to the owning integration's entity icons
+> (`icon-translations`, an Asset Intelligence or future HTBW Asset Device concern; review §117 – §118).
+> Test evidence: consolidation review Part XVI. No tier is claimed.
+
 > **Addendum 2026-12-01 (DL-158, Owner decision; #217).** The accepted target asset architecture
 > (Model B) makes HTBW create one **HTBW-owned Asset Device** per governed Asset, with Asset-derived
 > Entities (for example At Risk) on it. When that ships, at least `devices`, `dynamic-devices`,

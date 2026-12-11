@@ -209,7 +209,7 @@ section.floor h2 { margin-top: 16px; }
 .card-media .native-icon, .title-row .native-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
 ${NATIVE_ICON_STYLE}
 ${ENTITY_ICON_STYLE}
-.combo .entity-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
+.combo .entity-icon, .setup-row dt .entity-icon { color: var(--state-icon-color, var(--secondary-text-color)); }
 .card-media img { width: 100%; height: 128px; object-fit: cover; display: block; }
 .card-body {
   display: flex; flex-direction: column; gap: 2px; padding: 12px; min-width: 0;

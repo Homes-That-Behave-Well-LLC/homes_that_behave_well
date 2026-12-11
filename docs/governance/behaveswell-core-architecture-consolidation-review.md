@@ -3129,9 +3129,109 @@ HA-DEV is the Owner's runtime validation.
 
 ---
 
+## Part XVI — Owner runtime result, Room Environment source icons, and Asset icon fidelity (2026-12-10)
+
+Owner direction of 2026-12-10, *Record Owner Runtime Acceptance, Implement Native Room Environment Icons,
+and Investigate Asset Intelligence Icon Fidelity* (Issue #226). Recorded as the ledger note *DL-177 Owner
+runtime result* and **DL-178**. Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**.
+
+## 115. Owner runtime result
+
+After HA-DEV testing of the Devices & Capabilities resource-picker implementation (commit `f791959`) and
+related commissioning UI, the Owner reported: "Everything else tests correctly." Recorded as **PASS FOR
+TESTED FUNCTIONALITY**: the previously validated Places functionality and resource-picker interaction
+(search, selection, gray X, drop-down replacement, Area filtering, Show All, Label filtering, Save,
+Delete, persistence) are preserved and not reopened without a verified defect. It is not acceptance of
+untested functionality or of Slice 2.
+
+## 116. Room Environment source icons (DL-178)
+
+**Gap.** Home Assistant's Sensors view shows each measurement entity's own icon (temperature, humidity,
+dew point, CO₂, CO, formaldehyde, noise, pressure, ozone, particulates, mold indicators); each Room
+Environment row showed a bundled category icon (thermometer, water-percent, else a generic icon).
+
+**Implementation** (`frontend/places.js`, no backend change):
+
+- `sourceIcon(purpose, source)` returns the DL-177 adapter's `entityIcon({ id }, 20, fallback)` for the
+  source in use, with the row's existing bundled icon as the fallback; no source means the bundled icon.
+- The source in use is the one the card already shows: a Physical Place's Temperature or Humidity row
+  uses the pending choice, else the backend's `selected` (one commissioned source, or the native Area
+  setting among several); other categories and a Merged Place use the single commissioned source. Several
+  with none chosen, and *Not configured*, keep the bundled icon.
+- The panel's existing hydration (after every render and `hass` update, once on registration) hands
+  the element the entity's own state object; nothing new listens, waits or retries. The panel CSS gives
+  the icon the row's existing icon colour.
+- Unchanged: the source selector (its options keep bundled icons), source selection, values, units,
+  native-setting notes, the backend projection, formulas, persistence and layout.
+
+**Evidence.**
+
+| Case | Result |
+|---|---|
+| Temperature, humidity, CO₂, noise (explicit icon), PM2.5 sources | each row carries `ha-state-icon` for its own source; Home Assistant's state object is passed unchanged (identity) |
+| Pending choice among several Temperature sources | the row icon follows the chosen source before it is saved |
+| Several sources, none chosen; *Not configured*; Merged Place with several | bundled category icon only |
+| Unavailable source | real `unavailable` state object; Home Assistant draws it |
+| Removed source (no state object) | bundled icon |
+| Fresh load, late and never registration | the DL-177 adapter's behaviour (bundled icon until registration; upgrade in place) |
+| Duplicates and listeners | one native icon and one fallback per row, sharing one cell; `places.js` adds no listener, timer or registry access |
+
+Headless Edge with a stand-in `ha-state-icon` registered one second after first render confirmed the
+switch from bundled to native icon on every row with a state object, the bundled icon on a removed
+source, identity of the state object, and no console messages. Light, dark and narrow layouts were
+checked: the icon cell keeps the row's 20 px icon geometry, and the narrow-width horizontal overflow is
+the primary navigation's, unchanged (§113). Home Assistant's real element is the Owner's runtime check.
+
+## 117. Asset Intelligence icon investigation
+
+Read in the `asset_intelligence` repository (commit `07ddb86`), read-only:
+
+| Question | Finding |
+|---|---|
+| A. Where the Asset icon is stored | Nowhere. Asset records hold no icon field; the icon is computed in Asset Intelligence's panel script (`frontend/panel_v5.js`, `_getAssetIcon(assetType, labels)`) each time a card is drawn |
+| B. Explicit Asset property | No |
+| C. Derived from Asset Type | Yes: substring rules on the free-text Asset Type (painting or the `artwork` device label → `mdi:image`; piano or instrument → `mdi:piano`; drawing → `mdi:draw`; sculpture → `mdi:shape`; otherwise `mdi:package-variant`) |
+| D. Associated with a native entity | No. The Asset's own entity (`AssetRecordEntity`, a sensor on the Asset's device) has a fixed `_attr_icon = "mdi:archive"` for every Asset |
+| E. Exposed through a supported Home Assistant interface | No. The Asset Type is exposed (the record entity's `asset_type` attribute and the device registry `model`), but the icon rule exists only in the panel script |
+| F. Obtainable through BehavesWell's Asset capability | Only the entity's own icon: the Assets capability lists Asset Intelligence sensors on Asset devices (DL-170 G), and DL-177 shows the icon Home Assistant resolves for them, `mdi:archive` (or an icon the household set on that entity) |
+| G. Stable Asset identifier | Preserved: entity unique ID `asset_intelligence_<asset_id>`, device identifier `(asset_intelligence, asset_id)`, `asset_id` attribute |
+| H. Requires private storage | Reproducing the icon would need either Asset Intelligence's panel rule (private code) or a copy of it; no storage read helps, because no icon is stored |
+| I. Authority boundary | The owning integration's entity icon (DL-178 §7). HTBW never requires Asset Intelligence (product disposition ADR); the future HTBW Asset Device (DL-158 Model B) owns its own Asset-derived entities and their icon translations |
+| J. Display without duplicate metadata | Only if the owner exposes the icon on its entity; a BehavesWell copy of the rule would be an invented type-to-icon table and duplicate metadata, which the direction forbids |
+
+## 118. Asset icon decision package (Owner decision pending; nothing implemented)
+
+No fully supported interface exposes the Asset icon today, so remediation is **not authorized** under
+the current direction. Options:
+
+1. **Asset Intelligence exposes the icon on its Asset entity** through Home Assistant's supported entity
+   icon (an `icon` property from an explicit Asset icon, or icon translations keyed on the Asset Type).
+   BehavesWell needs no change: DL-177 already displays the entity's resolved icon on the Devices &
+   Capabilities surfaces. Requires work and a product decision in the Asset Intelligence repository
+   (it changes that product's own entity icons). **Recommended** as the smallest native path.
+2. **Wait for HTBW Asset absorption** (DL-158 Model B), where HTBW's own Asset Device entities carry
+   governed icon translations. No interim change.
+3. **Household sets an icon on each Asset entity in Home Assistant** (native, no code). DL-177 already
+   shows it. An interim household workaround, not the owning integration's authority.
+
+Rejected: a BehavesWell Asset Type-to-icon table; reading Asset Intelligence storage or panel code at
+runtime; a duplicate Asset registry or migrated records.
+
+## 119. Compatibility, quality and limitations
+
+- The internal dependency is DL-177's, now on one more surface; its per-release obligation covers Room
+  Environment (boundary contract). The fresh-load limitation of §114 applies unchanged.
+- The Room Environment source selector's options keep bundled icons (not in DL-178's scope).
+- Quality Scale: no rule changes status (`home-assistant-quality.md`, DL-178 assessment). No tier is
+  claimed.
+
+**Validation record.** Gates, CI and deployment are recorded in the #226 checkpoint.
+
+---
+
 ## Related documents
 
-- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, and their Notes)
+- [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, and their Notes)
 - [open-decision-issue-index.md](open-decision-issue-index.md)
 - [../models/room-configuration.md](../models/room-configuration.md)
 - [../models/operational-trust.md](../models/operational-trust.md)

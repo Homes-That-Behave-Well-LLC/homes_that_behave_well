@@ -8,6 +8,7 @@
 
 import { nativeIcon } from "./area-icon.js";
 import { combobox, mdiIcon } from "./combobox.js";
+import { entityIcon } from "./entity-icon.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
@@ -620,6 +621,15 @@ function purposeIcon(purpose) {
   return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";
 }
 
+// The row's icon is the icon of the source in use, drawn by Home Assistant from that
+// entity's own state object through the DL-177 adapter (Room Environment extension,
+// Owner-approved 2026-12-10). No source in use (none, or several with none chosen) keeps
+// the category's bundled icon, which is also the fallback until Home Assistant draws it.
+function sourceIcon(purpose, source) {
+  const fallback = mdiIcon(purposeIcon(purpose), 20);
+  return source?.id ? entityIcon({ id: source.id }, 20, fallback) : fallback;
+}
+
 // Where the source in use is not the Area's own Home Assistant setting, say so; nothing
 // is changed on the household's behalf (DL-171 §7).
 function nativeNote(detail, shown) {
@@ -668,7 +678,7 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
         ? html`<p class="role-status">${reading(current)}</p>`
         : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   }
-  return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
 }
 
 // Categories with no Primary Authority record (other purposes; a Merged Place): one
@@ -676,18 +686,21 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
 function listedRow(name, purpose, detail) {
   const count = detail.count ?? detail.candidates?.length ?? 0;
   let value;
+  let shown = null;
   if (!count) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
   } else if (detail.selected && typeof detail.selected === "object") {
+    shown = detail.selected;
     value = html`<span class="setup-value">${detail.selected.label}</span>${reading(detail.selected)}`;
   } else if (detail.selected) {
     const source = (detail.candidates ?? []).find((c) => c.id === detail.selected);
+    shown = { id: detail.selected };
     value = html`<span class="setup-value">${source?.label ?? detail.selected}</span>${reading(source)}`;
   } else {
     const items = (detail.candidates ?? []).map((c) => html`<li>${c.label}${reading(c)}</li>`);
     value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
   }
-  return html`<div class="setup-row"><dt>${mdiIcon(purposeIcon(purpose), 20)}<span>${name}</span></dt><dd>${value}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, shown)}<span>${name}</span></dt><dd>${value}</dd></div>`;
 }
 
 export function environmentChanged(place, form) {

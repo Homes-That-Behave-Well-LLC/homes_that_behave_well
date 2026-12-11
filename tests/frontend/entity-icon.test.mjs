@@ -320,7 +320,7 @@ test("Devices & Capabilities cards: candidate and assigned rows use native icons
   assert.deepEqual(nativeIds(tablet), []);
 });
 
-test("ha-state-icon is written only by its adapter, used only by the two approved surfaces", () => {
+test("ha-state-icon is written only by its adapter, used only by the approved surfaces", () => {
   const sources = readdirSync(FRONTEND).filter((name) => name.endsWith(".js"));
   for (const name of sources) {
     const source = readFileSync(new URL(name, FRONTEND), "utf8");
@@ -333,7 +333,9 @@ test("ha-state-icon is written only by its adapter, used only by the two approve
     assert.equal(optIns, name === "vocabulary.js" ? 2 : 0, `${name}: resource icons opted in outside Devices & Capabilities`);
   }
   const imports = sources.filter((name) => /from "\.\/entity-icon\.js"/.test(readFileSync(new URL(name, FRONTEND), "utf8")));
-  assert.deepEqual(imports.sort(), ["combobox.js", "htbw-panel.js"]);
+  // places.js: the Room Environment extension (selected-source icons) only.
+  assert.deepEqual(imports.sort(), ["combobox.js", "htbw-panel.js", "places.js"]);
+  assert.match(readFileSync(new URL("places.js", FRONTEND), "utf8"), /import \{ entityIcon \} from "\.\/entity-icon\.js";/);
   // The DL-176 adapter is untouched by this approval.
   assert.ok(!readFileSync(new URL("area-icon.js", FRONTEND), "utf8").includes("state-icon"));
 });

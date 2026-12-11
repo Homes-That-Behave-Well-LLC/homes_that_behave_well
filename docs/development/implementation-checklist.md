@@ -125,9 +125,12 @@ Before implementing, and again before merging, any change:
   (`tests/frontend/native-icon.test.mjs`); for a Home Assistant frontend release, run the DL-176
   re-verification
 - verify `ha-state-icon` is written only by `frontend/entity-icon.js`, opted into only by the two
-  DL-177 Devices & Capabilities surfaces, given only Home Assistant's own state object, and that no
+  DL-177 Devices & Capabilities surfaces and called from `places.js` only for the DL-178 Room
+  Environment selected-source icon, given only Home Assistant's own state object, and that no
   private icon-translation API, icon file or loader is used (`tests/frontend/entity-icon.test.mjs`); for
   a Home Assistant frontend release, run the DL-177 re-verification
+- verify every resource icon comes from its authoritative source (DL-178 §7): no icon inferred from a
+  name, category or Asset Type, no type-to-icon table, and no duplicate icon metadata
 
 ## Home Assistant Native UI and Gold/Platinum (DL-172, Issue #226)
 

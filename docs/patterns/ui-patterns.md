@@ -153,8 +153,10 @@ Place* accent.
 > approved.*
 
 - **Surfaces (only these):** in Devices & Capabilities, the searchable device/entity candidate dropdowns
-  and the assigned-resource rows of each vocabulary card. Room Interaction, Room Environment and Label
-  selectors keep bundled icons.
+  and the assigned-resource rows of each vocabulary card; and, by the separate extension **DL-178**, the
+  row icon of each Room Environment category, which is the icon of its selected commissioned source
+  (none, or several with none chosen: the category's bundled icon). Room Interaction, the Room
+  Environment source selector's options, and Label selectors keep bundled icons.
 - **One adapter:** `frontend/entity-icon.js` is the only code that writes `ha-state-icon`. It writes the
   element with the entity ID beside the selector's existing bundled icon; the panel hands it the
   entity's own state object from `hass.states` after each redraw and `hass` update. Home Assistant
@@ -173,6 +175,13 @@ Place* accent.
   icon-translation APIs, icon bundles or loaders, a new icon catalog, a general compatibility
   framework, any change to resource classification, selection or persistence, or a material change to
   `ha-state-icon` or the adapter.
+- **Owner runtime result:** PASS FOR TESTED FUNCTIONALITY on HA-DEV for commit `f791959` (2026-12-10;
+  ledger note after the DL-176 acceptance note). Not acceptance of untested functionality or of Slice 2.
+- **Icon authority (DL-178 §7):** a resource's icon is owned by its authoritative source: Home
+  Assistant's resolved entity icon, the native Area icon, or an owning integration's explicit Asset icon
+  exposed through a governed supported interface; otherwise a governed fallback. BehavesWell icons are
+  additive and never compete. Asset Intelligence Asset icons are not yet exposed that way (review §117 –
+  §118; Owner decision pending), so Assets show the icon Home Assistant resolves for the Asset entity.
 
 **Deviations from Home Assistant's dialog.**
 

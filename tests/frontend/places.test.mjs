@@ -69,6 +69,8 @@ import {
   vocabularyWithout,
 } from "../../custom_components/htbw/frontend/vocabulary.js";
 import { AREA_ICONS } from "../../custom_components/htbw/frontend/area-icons.js";
+import { mdiIcon } from "../../custom_components/htbw/frontend/combobox.js";
+import { hydrateEntityIcons } from "../../custom_components/htbw/frontend/entity-icon.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
@@ -704,6 +706,122 @@ test("Room Environment: categories awaiting a decision are listed, and the mold 
     assert.ok(card.includes(`<li>${name}</li>`), name);
   }
   assert.match(card, /mold-free index \(higher is better, such as air-Q&#39;s\) and Asset Intelligence&#39;s calculated mold risk \(higher is worse\) are different scales, kept separate and never combined\./);
+});
+
+// --- Room Environment native source icons (DL-177 Room Environment extension) ----------
+
+// Each row's icon: the entity whose ha-state-icon it carries (null: bundled icon only).
+const envRows = (card) =>
+  [...card.matchAll(/<div class="setup-row"><dt>(.*?)<span>([^<]+)<\/span><\/dt>/gs)].map(([, icon, name]) => ({
+    name,
+    entity: icon.match(/<ha-state-icon data-entity-id="([^"]+)"><\/ha-state-icon>/)?.[1] ?? null,
+    icons: icon.split("<ha-state-icon").length - 1,
+    fallbacks: icon.split('class="entity-fallback"').length - 1,
+    icon,
+  }));
+const envCard = (environment, form = workspace(), place = SETUP_DEN) =>
+  section(renderPlaceFoundation(ready({ ...place, environment }), { isAdmin: true, form }).value, "environment-title");
+const AIR = {
+  mode: "native",
+  can_change: true,
+  purposes: {
+    temperature: { selected: source("sensor.den_air_temperature", "Den air temperature"), count: 1, candidates: [{ ...source("sensor.den_air_temperature", "Den air temperature"), settable: true }], native: null },
+    humidity: { selected: source("sensor.den_air_humidity", "Den air humidity", { value: "48", unit: "%" }), count: 1, candidates: [], native: null },
+  },
+  others: {
+    carbon_dioxide: { selected: "sensor.den_air_co2", candidates: [source("sensor.den_air_co2", "Den air CO2", { value: "640", unit: "ppm" })] },
+    noise: { selected: "sensor.den_air_noise", candidates: [source("sensor.den_air_noise", "Den air noise", { value: "38", unit: "dB" })] },
+    pm25: { selected: "sensor.den_air_pm25", candidates: [source("sensor.den_air_pm25", "Den air PM2.5", { value: "4", unit: "µg/m³" })] },
+  },
+};
+
+test("Room Environment: each row shows the native icon of its selected source, beside the bundled fallback", () => {
+  const rows = envRows(envCard(AIR));
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.entity]),
+    [
+      ["Temperature", "sensor.den_air_temperature"],
+      ["Humidity", "sensor.den_air_humidity"],
+      [STRINGS.capabilities.carbon_dioxide, "sensor.den_air_co2"],
+      [STRINGS.capabilities.noise, "sensor.den_air_noise"],
+      [STRINGS.capabilities.pm25, "sensor.den_air_pm25"],
+    ],
+  );
+  for (const row of rows) {
+    // One native icon and one fallback per row, sharing one cell: never two visible icons.
+    assert.equal(row.icons, 1, row.name);
+    assert.equal(row.fallbacks, 1, row.name);
+    assert.ok(!/ icon=|stateobj|domain=/i.test(row.icon), "nothing about the icon itself is written");
+  }
+  // The fallback is the row's existing bundled icon, at the existing size.
+  assert.ok(rows[0].icon.includes(`<span class="entity-fallback">${String(mdiIcon("thermometer", 20))}</span>`));
+  assert.ok(rows[1].icon.includes(`<span class="entity-fallback">${String(mdiIcon("water-percent", 20))}</span>`));
+  assert.ok(rows[2].icon.includes(`<span class="entity-fallback">${String(mdiIcon("devices", 20))}</span>`));
+  assert.match(rows[0].icon, /--mdc-icon-size: 20px/);
+  // Names, values and units are unchanged.
+  const card = envCard(AIR);
+  assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="setup-value">Den air humidity<\/span> <span class="subject-meta">48 %<\/span>/);
+  assert.match(card, /<span class="setup-value">Den air PM2\.5<\/span> <span class="subject-meta">4 µg\/m³<\/span>/);
+});
+
+test("Room Environment: Home Assistant's own state objects reach each row's icon; none means the fallback", () => {
+  const card = envCard(AIR);
+  const ids = envRows(card).map((r) => r.entity);
+  const states = {
+    "sensor.den_air_temperature": { entity_id: "sensor.den_air_temperature", state: "21.5", attributes: { device_class: "temperature" } },
+    "sensor.den_air_humidity": { entity_id: "sensor.den_air_humidity", state: "48", attributes: { device_class: "humidity" } },
+    "sensor.den_air_co2": { entity_id: "sensor.den_air_co2", state: "unavailable", attributes: { device_class: "carbon_dioxide" } },
+    "sensor.den_air_noise": { entity_id: "sensor.den_air_noise", state: "unknown", attributes: { icon: "mdi:ear-hearing" } },
+    // sensor.den_air_pm25: no state object (removed or not loaded yet).
+  };
+  const wrappers = ids.map(() => new Set());
+  const elements = ids.map((id, i) => ({ dataset: { entityId: id }, parentElement: { setAttribute: (n) => wrappers[i].add(n), removeAttribute: (n) => wrappers[i].delete(n) } }));
+  assert.equal(hydrateEntityIcons({ querySelectorAll: () => elements }, states), 4);
+  elements.forEach((element, i) => assert.equal(element.stateObj, states[ids[i]], ids[i]));
+  assert.equal(elements[2].stateObj.state, "unavailable", "unavailable keeps its real state");
+  assert.equal(elements[3].stateObj.attributes.icon, "mdi:ear-hearing", "an explicit icon stays for Home Assistant to prefer");
+  assert.ok(!wrappers[4].has("data-native"), "no state object: the bundled icon stays");
+  assert.ok(wrappers.slice(0, 4).every((w) => w.has("data-native")));
+});
+
+test("Room Environment: the icon follows the selected source; several with none chosen keep the bundled icon", () => {
+  const presence = source("sensor.den_presence_temperature", "Den presence temperature", { value: "22.1" });
+  const env = structuredClone(NATIVE_ENV);
+  env.purposes.temperature.count = 2;
+  env.purposes.temperature.candidates.push({ ...presence, settable: true });
+  const icon = (card) => envRows(card).find((r) => r.name === "Temperature");
+  // The native setting chosen: its icon.
+  assert.equal(icon(envCard(env)).entity, "sensor.den_temperature");
+  // A pending choice: the chosen source's icon, before it is saved.
+  assert.equal(icon(envCard(env, workspace({ environment: { temperature: "sensor.den_presence_temperature" } }))).entity, "sensor.den_presence_temperature");
+  // None chosen: the bundled thermometer only.
+  const unset = structuredClone(env);
+  unset.purposes.temperature.selected = null;
+  const none = icon(envCard(unset));
+  assert.equal(none.entity, null);
+  assert.equal(none.icon, String(mdiIcon("thermometer", 20)));
+  // The selector itself is unchanged: bundled icons, no ha-state-icon in its options.
+  const selector = envCard(env).slice(envCard(env).indexOf('data-combo="env:temperature"'));
+  assert.ok(!selector.slice(0, selector.indexOf("</div>")).includes("ha-state-icon"));
+  // Not configured, and a Merged Place with several sources: bundled icons only.
+  assert.equal(envRows(envCard(NATIVE_ENV)).find((r) => r.name === "Humidity").entity, null);
+  const merged = { mode: "merged", can_change: false, purposes: { temperature: { selected: null, count: 2, candidates: [source("sensor.kitchen_t", "K"), source("sensor.dining_t", "D")] }, humidity: { selected: source("sensor.kitchen_h", "Kitchen humidity"), count: 1, candidates: [] } }, others: {} };
+  const mergedRows = envRows(envCard(merged, workspace({ areaId: "merged~1" }), MERGED_PLACE));
+  assert.deepEqual(mergedRows.map((r) => r.entity), [null, "sensor.kitchen_h"]);
+  // A household user sees the source in use, so its icon too.
+  const user = section(renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, environment: { ...AIR, can_change: false } }), { isAdmin: false, form: null }).value, "environment-title");
+  assert.equal(envRows(user)[0].entity, "sensor.den_air_temperature");
+});
+
+test("Room Environment icons add no listeners, timers, mappings or private icon access", () => {
+  const places = readFileSync(new URL("../../custom_components/htbw/frontend/places.js", import.meta.url), "utf8");
+  assert.ok(!/addEventListener|setTimeout|setInterval|whenDefined|customElements/.test(places));
+  // One call site: the selected source's ID, with the existing bundled icon as fallback.
+  assert.equal(places.match(/entityIcon\(/g).length, 1);
+  assert.match(places, /return source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
+  // No category-to-icon table was added: the bundled icons are the three existing ones.
+  const purposeIcon = places.slice(places.indexOf("function purposeIcon"), places.indexOf("function sourceIcon"));
+  assert.ok(purposeIcon.includes('return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";'));
 });
 
 test("Room Setup stays on screen while the Place refreshes after a save", () => {

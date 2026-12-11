@@ -1477,6 +1477,18 @@ standing per-release re-verification obligation. `home-assistant-quality.md`,
 marks §109 approved. No new document; no Open Decision identifier issued; no classification or count
 change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, Owner runtime result for the resource-picker icons; Room Environment
+source icons; Asset Intelligence icon investigation)**: `decision-ledger.md` (Canonical governance)
+records the Owner's bounded runtime result for DL-177 (PASS FOR TESTED FUNCTIONALITY, commit `f791959`)
+in a note, the DL-178 annotation, and **DL-178** (DL-177 extended to Room Environment selected-source
+icons; icon authority standard). `../patterns/ui-patterns.md` (Active — subordinate) records the
+extension and the icon authority standard. `../architecture/home-assistant-boundary.md` (Canonical)
+extends the DL-177 per-release obligation to Room Environment. `home-assistant-quality.md` and
+`../development/implementation-checklist.md` (Operational) are updated.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XVI (§115 – §119),
+including the Asset icon investigation and its decision package (Owner decision pending). No new
+document; no Open Decision identifier issued; no classification or count change; no ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
