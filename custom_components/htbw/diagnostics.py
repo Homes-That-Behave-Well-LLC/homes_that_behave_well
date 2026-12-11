@@ -25,6 +25,7 @@ from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, DOMAIN, ParticipationState
 from .external_storage import ExternalStorageManager
 from .foundation import reference_exists
 from .models import HTBWConfigEntry
+from .recovery import recovery_for
 from .storage import load_assignments, room_subentries
 from .voice_enrollment import household_enrollment_blocker
 from .voice_evidence import (
@@ -145,6 +146,12 @@ async def async_get_config_entry_diagnostics(
                 "voice_evidence": _voice_evidence_diagnostics(entry),
                 "external_storage": _external_storage_diagnostics(entry),
             },
+            # Counts and event kinds only: no identifiers, names or configuration.
+            "merged_place_recovery": (
+                recovery.diagnostics()
+                if (recovery := recovery_for(hass, entry.entry_id)) is not None
+                else {"loaded": False}
+            ),
             "rooms": rooms_diag,
         },
         TO_REDACT,

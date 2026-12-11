@@ -278,6 +278,23 @@ the ordinary path (DL-62)*.
 | A Merged Room's constituent is unavailable | The Room remains the Room; report reduced capability and coverage |
 | Configuration is unreadable | Fail closed. Consumers treat the Room as `unconfigured`, not as unrestricted. |
 
+### Merged Place recovery after unexpected deletion (DL-179)
+
+A Merged Place's configuration subentry remains its only authority. Home Assistant allows an
+administrator to delete it from the Integration page with no veto, so Room Configuration guarantees:
+
+| Guarantee | Statement |
+|---|---|
+| Evidence exists before loss | A recovery-only copy of each Merged Place is kept from its creation and updated after every governed change. It is never read for ordinary behaviour |
+| Loss is reported, never hidden | A Merged Place removed without a governed Unmerge is reported through Home Assistant Repairs, on the Integration |
+| No silent restoration or removal | Restoring it, or permanently removing its evidence, happens only after an administrator's explicit choice. Ignoring the report changes nothing |
+| Restoration is exact or nothing | The same identity, name, Areas and configuration, verified against the copy. Different Areas or names are never substituted; a mismatch or refusal keeps the evidence |
+| Unmerge is not deletion | A governed Unmerge distributes configuration as before and raises no recovery report |
+
+**Not guaranteed:** recovery of a Merged Place deleted before protection began (DL-179 §7); recovery of an
+individual Place's own configuration after native Room subentry deletion (DL-179 §5, future); a complete
+Change Record of recovery (*Configuration history* below; the recovery event history is interim).
+
 ---
 
 ## Privacy constraints

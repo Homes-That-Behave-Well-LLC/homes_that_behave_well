@@ -391,6 +391,13 @@ governed unmerge (DL-166 §4). A durable recovery record, a Repairs fix flow and
 proposed in the consolidation review, Part XIX (§129 – §136). Until the Owner decides, the subentry is
 the only record of a Merged Place, and nothing here changes how it is stored.
 
+**Merged Place recovery implemented (DL-179; 2026-12-11; #226).** *Supersedes the proposal note above.*
+The Owner approved the Configuration Recovery Foundation, first for Merged Places. The subentry stays the
+only authority. A recovery-only copy (a Home Assistant `Store`) is updated after every governed change and
+checked at every setup. A Merged Place deleted without a governed Unmerge is reported in Repairs, where an
+administrator chooses **Restore** (exact and verified) or **Remove permanently**. Individual Place recovery
+is a future requirement. See the review, Part XX.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

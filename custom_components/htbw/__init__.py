@@ -47,6 +47,7 @@ from .const import (
 from .external_storage import async_setup_external_storage
 from .models import HTBWConfigEntry, HTBWRuntimeData, RoomInteractionFunctionAssignment
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
+from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health
 from .storage import legacy_room_payload, load_assignments, room_subentries
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
@@ -213,6 +214,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     await runtime_data.voice_evidence.async_reconcile_storage_selection()
 
     await async_check_assignment_health(hass, entry)
+    # Merged Place recovery evidence (Owner M-1 - M-8): refreshed from the live
+    # subentries, and a Merged Place deleted without a governed Unmerge, including while
+    # this entry was disabled, is reported through Repairs. Nothing is restored here.
+    await async_get_recovery(hass, entry).async_reconcile(entry)
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],
@@ -310,9 +315,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> boo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Remove the application panel when the household entry is deleted."""
+    """Remove the panel and the recovery evidence when the household entry is deleted.
+
+    Deleting the Integration is a deliberate administrator action that Home Assistant
+    confirms itself, and it removes every Room and Merged Place subentry with it. Its
+    recovery evidence has nothing left to restore into, so it is not kept (Owner M-6).
+    """
     if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
         async_remove_panel(hass)
+        await async_remove_recovery(hass, entry)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

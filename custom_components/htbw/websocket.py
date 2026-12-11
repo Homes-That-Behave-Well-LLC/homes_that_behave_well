@@ -15,6 +15,7 @@ configuration to member Rooms and removes the Merged Place's own subentry.
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from types import MappingProxyType
 from typing import Any
 
@@ -51,6 +52,7 @@ from .foundation import reference_exists
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
+from .recovery import RecoveryEvent, recovery_for
 from .room_config import unsupported_assignments, validate_selections
 from .subjects import get_place, household_entry, list_places, room_for_area
 from .subjects import reference_label as unmerge_label
@@ -321,6 +323,18 @@ def ws_rooms_update(
 # --- Merged Places (DL-162) -------------------------------------------------------------
 
 
+async def _async_protect(hass: HomeAssistant, entry: HTBWConfigEntry, merged_id: str) -> bool:
+    """Record a committed Merged Place change as recovery evidence; True once verified.
+
+    Called straight after the commit, before any await, so the record and the subentry
+    change together. A change is reported as protected only when the write is confirmed.
+    """
+    if (recovery := recovery_for(hass, entry.entry_id)) is None:
+        return False
+    recovery.track_id(entry, merged_id)
+    return await recovery.async_commit(entry)
+
+
 def _merged(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> tuple[HTBWConfigEntry, MergedPlace, list[Holder], Holder] | None:
@@ -355,8 +369,8 @@ def _merged(
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
-@callback
-def ws_merged_create(
+@websocket_api.async_response
+async def ws_merged_create(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Create a Merged Place from eligible Areas; the backend enforces every rule."""
@@ -368,7 +382,8 @@ def ws_merged_create(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
-    connection.send_result(msg["id"], {"merged_id": merged_id})
+    protected = await _async_protect(hass, entry, merged_id)
+    connection.send_result(msg["id"], {"merged_id": merged_id, "recovery_protected": protected})
 
 
 @websocket_api.websocket_command(
@@ -381,8 +396,8 @@ def ws_merged_create(
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
-@callback
-def ws_merged_update(
+@websocket_api.async_response
+async def ws_merged_update(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Save a Merged Place's configuration, distributed to its member Rooms (DL-162)."""
@@ -415,7 +430,10 @@ def ws_merged_update(
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
-    connection.send_result(msg["id"], {"merged_id": merged.merged_id})
+    protected = await _async_protect(hass, entry, merged.merged_id)
+    connection.send_result(
+        msg["id"], {"merged_id": merged.merged_id, "recovery_protected": protected}
+    )
 
 
 @websocket_api.websocket_command(
@@ -473,19 +491,35 @@ def ws_merged_unmerge_plan(
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
-@callback
-def ws_merged_unmerge(
+@websocket_api.async_response
+async def ws_merged_unmerge(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Dissolve a Merged Place losslessly, as one unit; or change nothing."""
+    """Dissolve a Merged Place losslessly, as one unit; or change nothing.
+
+    A governed Unmerge is not a deletion: the Merged Place's recovery record is released
+    in the same step, before its subentry is removed, and put back if nothing changed.
+    """
     if (found := _merged(hass, connection, msg)) is None:
         return
     entry, merged, _, _ = found
-    try:
-        unmerge(hass, entry, merged, msg["destinations"])
-    except CommissioningError as err:
-        _send_commissioning_error(connection, msg, err)
-        return
+    recovery = recovery_for(hass, entry.entry_id)
+    with recovery.governed(merged.merged_id) if recovery else nullcontext():
+        released = recovery.release(merged.merged_id) if recovery else None
+        try:
+            unmerge(hass, entry, merged, msg["destinations"])
+        except CommissioningError as err:
+            if recovery:
+                recovery.reinstate(merged.merged_id, released)
+            _send_commissioning_error(connection, msg, err)
+            return
+        except Exception:
+            if recovery:
+                recovery.reinstate(merged.merged_id, released)
+            raise
+    if recovery:
+        recovery.store.event(RecoveryEvent.SNAPSHOT_RELEASED, merged.merged_id, "unmerge")
+        await recovery.async_commit(entry)
     connection.send_result(msg["id"], {"area_ids": list(merged.area_ids)})
 
 

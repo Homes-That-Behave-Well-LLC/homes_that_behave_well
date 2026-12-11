@@ -1518,6 +1518,18 @@ Gold/Platinum assessments, the remaining Slice 2 matrix and Owner decisions M-1 
 dated pointers marked as proposal only. No new document; no Open Decision identifier issued; no
 classification or count change; no ADR, contract or runtime code change.
 
+**Updated 2026-12-11 (Issue #226, DL-179: Configuration Recovery Foundation and Merged Place recovery)**:
+`decision-ledger.md` (Canonical governance) adds **DL-179** (Owner decisions M-1 – M-8) and marks the
+earlier Part XIX note as decided. `../contracts/room-configuration-contract.md` (Canonical) gains the
+*Merged Place recovery after unexpected deletion* guarantees. `../models/room-configuration.md` and
+`../models/operational-trust.md` (Canonical) gain dated DL-179 notes (configuration recovery is not
+authorization recovery). `../architecture/home-assistant-boundary.md` (Canonical) gains the DL-179
+re-verification obligation. `behaveswell-core-architecture-consolidation-review.md` (Operational) gains
+Part XX (§138 – §149). `home-assistant-quality.md`, `../development/implementation-checklist.md` and
+`../user-guide/htbw-in-home-assistant.md` record the implementation, its checks and the household
+experience. No new document; no Open Decision identifier issued; no classification or count change; no
+ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

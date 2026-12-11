@@ -218,6 +218,52 @@
     "voice_identity_disable_failed": {
       "title": "Turning off Voice Identity did not complete",
       "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Biometric evidence is only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that the App did not confirm. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
+    },
+    "merged_place_deleted": {
+      "title": "Merged Place {name} was deleted",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Merged Place {name} was deleted",
+            "description": "**{name}** was deleted from the BehavesWell Core integration settings without being unmerged. Its Areas ({areas}) are unchanged in Home Assistant and now appear as separate Places, and the settings saved in each Area's own Place were not affected.\n\nA recovery copy holds what belonged only to the Merged Place: its name and Areas, {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names.\n\nNothing changes until you choose.",
+            "menu_options": {
+              "restore": "Restore {name}",
+              "remove": "Remove permanently"
+            }
+          },
+          "restore": {
+            "title": "Restore {name}",
+            "description": "Restoring makes {areas} one Place again, named {name}, with the configuration in the recovery copy: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair.\n\nTo give these items to the separate Areas instead, restore first, then use **Unmerge** in BehavesWell."
+          },
+          "remove": {
+            "title": "Remove {name} permanently",
+            "description": "This permanently deletes the recovery copy of **{name}**: its name, its Areas ({areas}), {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names that belonged only to the Merged Place. It cannot be restored afterwards.\n\nNative Areas, other Merged Places and the settings saved in each Area's own Place are kept. To keep these items, cancel, restore, and then use **Unmerge** in BehavesWell.",
+            "data": {
+              "confirm": "I understand that this recovery copy will be deleted permanently"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to remove the recovery copy, or close this dialog to keep it."
+        },
+        "abort": {
+          "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",
+          "already_resolved": "This Merged Place no longer needs recovery.",
+          "restore_areas_missing": "{name} cannot be restored: one of its Areas ({areas}) no longer exists in Home Assistant. BehavesWell does not substitute another Area. The recovery copy is kept; you can remove it permanently, or recreate the Merged Place yourself.",
+          "restore_floor": "{name} cannot be restored: its Areas ({areas}) are no longer all on one Floor. Move them back to the same Floor in Home Assistant and try again. The recovery copy is kept.",
+          "restore_already_merged": "{name} cannot be restored: one of its Areas ({areas}) now belongs to another Merged Place. Unmerge that Place first, then try again. The recovery copy is kept.",
+          "restore_name_taken": "{name} cannot be restored: another Merged Place now uses that name. BehavesWell does not rename it for you. Rename the other Place, then try again. The recovery copy is kept.",
+          "restore_already_active": "{name} is already active, so nothing was restored and no duplicate was created.",
+          "restore_record_invalid": "The recovery copy of {name} is not complete or not valid, so it cannot be restored safely. It is kept; you can remove it permanently.",
+          "restore_failed": "{name} could not be restored. Nothing was changed, and the recovery copy and this repair are kept. Try again, or check the Home Assistant log.",
+          "verification_failed": "{name} was re-added but did not match the recovery copy, so it was taken out again. Nothing else was changed; the recovery copy and this repair are kept.",
+          "storage_failed": "The recovery copy could not be updated, so it was not removed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "merged_place_recovery_unavailable": {
+      "title": "Merged Place recovery is not protected",
+      "description": "BehavesWell Core could not read or save the recovery copies of your Merged Places, so a Merged Place deleted from the integration settings might not be recoverable. Your Places and their settings are not affected. Check the Home Assistant log for a storage error; protection resumes once a copy is saved successfully."
     }
   }
 }

@@ -166,20 +166,25 @@ Before merging any change to the Create/Update Area modal or its callers:
 - verify the Places toolbar buttons share `.button` geometry: secondary outlined, *Add Place* accent
   (DL-174)
 
-## Merged Place deletion recovery (P-09, proposed; Issue #226)
+## Configuration recovery (DL-179, Issue #226)
 
-The design in
-[../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
-Part XIX (§129 – §136) is a proposal. Before implementing any part of it:
+Merged Place recovery is implemented (review Part XX); the P-09 proposal (Part XIX) is historical.
+Before merging any change to Merged Places, Room subentries, their persistence, or `recovery.py` /
+`repairs.py`:
 
-- verify the Owner's decisions M-1 – M-8 are recorded, quoted with their source; never infer them from
-  this proposal, from the DL-168 §9 direction, or from the accepted Merge/Unmerge lifecycle
-- verify the active `merged_room` subentry stays the only authority in normal operation, and the recovery
-  record is never read for ordinary behaviour
-- verify nothing is restored, discarded or distributed without a completed Repairs fix-flow choice
+- verify the active subentry stays the only authority and the recovery record is never read for
+  ordinary behaviour (Places, discovery, Room Interaction, Room Environment)
+- verify every governed Merged Place write updates the evidence right after its commit and reports
+  `recovery_protected` from a confirmed (read-back) write
+- verify any new code path that removes or re-adds a Merged Place subentry runs inside
+  `MergedPlaceRecovery.governed`, so a mid-change reload is not misread as a deletion
+- verify nothing is restored, discarded or distributed without a completed Repairs fix-flow choice, and
+  that a failed or mismatched restore keeps the evidence and the issue
 - verify no pre-delete hook, private storage access, or subentry ID reuse is relied on
-- verify the §132 acceptance criteria each have a harness test, and that Owner runtime acceptance is
-  recorded separately from automated results
+- verify records copy only the Merged Place subentry, and logs and diagnostics carry no identifiers,
+  names, configuration or secrets
+- verify individual Place, Person and Asset recovery are not added without their own Owner approval
+  (DL-179 §5, §8, §9); configuration recovery never restores authorization
 
 ## Operation Security Declaration (DL-166, Issue #226)
 

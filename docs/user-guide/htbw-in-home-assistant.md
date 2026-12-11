@@ -309,6 +309,14 @@ You can also manage Rooms from **BehavesWell Core** in the Home Assistant sideba
   function is copied to each Place that has no name of its own. You choose where each remaining item
   goes: one Place, or every Place. Nothing changes until you confirm, and nothing changes if the unmerge
   cannot be completed.
+- **If a Merged Place is deleted** from **Settings** > **Devices & services** > **BehavesWell Core**
+  instead of being unmerged, BehavesWell keeps a recovery copy, and **Settings** > **System** >
+  **Repairs** shows *Merged Place … was deleted*. Open it to see its Areas and what can be restored, then
+  choose **Restore** (the same Merged Place, checked against the copy) or **Remove permanently** (after
+  you tick a confirmation). Nothing happens until you choose, and ignoring the repair keeps the copy. A
+  restore is refused, with the reason, if an Area was deleted, moved to another Floor, or is now in
+  another Merged Place, or if another Merged Place took the name. Merged Places deleted before this
+  protection was installed cannot be restored.
 - **Add Place** (administrators) opens **Create area** without leaving Places: a name, an icon, a
   Floor (or none), Labels, a picture, and aliases. **Create** saves it as a Home Assistant Area, and it
   appears under its Floor. In the Labels field, **Add new label…** creates a Label in Home Assistant
@@ -459,7 +467,8 @@ secrets, or unredacted household identifiers.
 **Integration**
 
 1. Under **Settings** > **Devices & services**, open **BehavesWell Core** and delete the household entry. This
-   removes its Rooms. Your entities, devices, and Areas are untouched.
+   removes its Rooms, Merged Places, and their configuration, including the Merged Place recovery copies.
+   Your entities, devices, and Areas are untouched.
 2. In the Marketplace, open **BehavesWell Core** and select **Remove**. Restart Home Assistant when the
    Marketplace asks.
 

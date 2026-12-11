@@ -2343,6 +2343,21 @@ Re-checked against the final release. Earlier wording above is kept as written.
 
 ---
 
+## Configuration recovery (DL-179)
+
+> **Added 2026-12-11 (Issue #226).** BehavesWell Core keeps recovery evidence for Merged Places with
+> supported interfaces only: `homeassistant.helpers.storage.Store` (key `htbw.merged_place_recovery`),
+> `ConfigEntries.async_add_subentry`, the issue registry, and a Repairs fix flow (`repairs.py`). Core
+> precedents: `person` and `zone` (Store), `esphome` (fix-flow menu). No private hook, no direct
+> `.storage` access, and no subentry ID reuse. Every re-verification of a supported Home Assistant release
+> must check and record: whether subentry deletion is still unvetoable with no pre-delete hook (a
+> supported hook would warrant review); that issues linked to a removed subentry are still cleared (the
+> recovery issue is linked to the entry only); that `Store.async_save` still logs rather than raises a
+> failed write (BehavesWell confirms by reading back); that update-listener tasks still start eagerly (a
+> governed change marks its Merged Place so a mid-change reload does not misread it); and that the
+> Repairs fix-flow views remain administrator-only. Baseline: Core 2026.11.0 (test harness) and
+> 2026.12.2 (HA-DEV) (review §129, §140).
+
 ## Related documents
 
 - [principles.md](principles.md)

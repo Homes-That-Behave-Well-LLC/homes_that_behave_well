@@ -555,6 +555,12 @@ any other protected operation.
   backend-enforced write as creating or changing one, and no frontend-only path exists. The DL-170
   refusal of removals that a derived summary depends on is withdrawn. Operation Security Declaration:
   review §69.
+- **Configuration recovery (DL-179).** Restoring a deleted Merged Place, or permanently removing its
+  recovery evidence, is an administrator-only Repairs choice (Home Assistant's own administrator check),
+  never automatic and never performed through the integration's own identity for anyone else.
+  **Configuration recovery is not authorization recovery:** a restore re-establishes configuration only;
+  any permission, credential, provider access, consent or native User privilege is re-obtained through
+  its own governed path. This binds future Person extension recovery (DL-179 §9).
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.
