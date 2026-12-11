@@ -5,6 +5,8 @@ Synthetic users and Persons only.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from homeassistant.components import frontend
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -21,11 +23,13 @@ from custom_components.htbw.authorization import (
 )
 from custom_components.htbw.const import DOMAIN
 from custom_components.htbw.panel import (
+    FRONTEND_DIR,
     PANEL_ELEMENT,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL_PATH,
     STATIC_URL,
+    frontend_fingerprint,
 )
 from custom_components.htbw.websocket import COMMAND_APP_INFO
 
@@ -47,7 +51,6 @@ def _set_person(hass: HomeAssistant, slug: str, user_id: str | None) -> None:
 async def test_household_entry_adds_one_sidebar_panel(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
-    version = (await async_get_integration(hass, DOMAIN)).version
     panel = _panel(hass)
     assert panel.sidebar_title == PANEL_TITLE == "BehavesWell Core"
     assert panel.sidebar_icon == PANEL_ICON == "mdi:layers-triple"
@@ -55,7 +58,8 @@ async def test_household_entry_adds_one_sidebar_panel(
     assert panel.component_name == "custom"
     custom = panel.config["_panel_custom"]
     assert custom["name"] == PANEL_ELEMENT
-    assert custom["module_url"] == f"{STATIC_URL}/htbw-panel.js?v={version}"
+    fingerprint = frontend_fingerprint(FRONTEND_DIR)
+    assert custom["module_url"] == f"{STATIC_URL}/{fingerprint}/htbw-panel.js"
     assert custom["embed_iframe"] is False
     assert "js_url" not in custom
 
@@ -84,9 +88,29 @@ async def test_panel_module_is_served(
     hass: HomeAssistant, setup_integration: MockConfigEntry, hass_client: ClientSessionGenerator
 ) -> None:
     client = await hass_client()
-    response = await client.get(f"{STATIC_URL}/htbw-panel.js")
+    module_url = _panel(hass).config["_panel_custom"]["module_url"]
+    response = await client.get(module_url)
     assert response.status == 200
     assert 'customElements.define("htbw-panel"' in await response.text()
+    # The modules it imports resolve beside it, under the same fingerprint.
+    places = await client.get(module_url.replace("htbw-panel.js", "places.js"))
+    assert places.status == 200
+    # The unfingerprinted path is not served, so no browser can reuse a module from it.
+    assert (await client.get(f"{STATIC_URL}/places.js")).status == 404
+
+
+def test_the_fingerprint_follows_every_frontend_file(tmp_path: Path) -> None:
+    # Owner-observed defect (#226, 2026-12-11): the browser kept a cached places.js
+    # because its URL never changed. Any changed, added or renamed file changes the URL.
+    (tmp_path / "htbw-panel.js").write_text("panel", encoding="utf-8")
+    (tmp_path / "places.js").write_text('class="action"', encoding="utf-8")
+    before = frontend_fingerprint(tmp_path)
+    assert before == frontend_fingerprint(tmp_path)
+    (tmp_path / "places.js").write_text('class="button accent"', encoding="utf-8")
+    changed = frontend_fingerprint(tmp_path)
+    assert changed != before
+    (tmp_path / "places.js").rename(tmp_path / "merge.js")
+    assert frontend_fingerprint(tmp_path) not in {before, changed}
 
 
 # --- htbw/app/info ------------------------------------------------------------

@@ -14,6 +14,7 @@ re-registers it without duplication.
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from homeassistant.components import frontend, panel_custom
@@ -29,20 +30,44 @@ PANEL_TITLE = "BehavesWell Core"
 PANEL_ICON = "mdi:layers-triple"
 PANEL_ELEMENT = "htbw-panel"
 PANEL_MODULE = "htbw-panel.js"
-_STATIC_REGISTERED = f"{DOMAIN}_static_registered"
+_FINGERPRINT = f"{DOMAIN}_frontend_fingerprint"
+
+
+def frontend_fingerprint(directory: Path) -> str:
+    """Return a digest of every frontend file's path and content."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in directory.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(directory).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def frontend_url(hass: HomeAssistant) -> str:
+    """Return the fingerprinted URL that the panel's modules are served from."""
+    return f"{STATIC_URL}/{hass.data[_FINGERPRINT]}"
 
 
 async def async_register_static_frontend(hass: HomeAssistant) -> None:
-    """Serve the panel's modules. Revalidated on load, so an update is never stale."""
-    if hass.data.get(_STATIC_REGISTERED):
+    """Serve the panel's modules under a content fingerprint.
+
+    Home Assistant's own frontend uses fingerprinted asset URLs. Static files carry no
+    Cache-Control header, so a browser may reuse a cached module without asking. Only
+    the panel's entry module is named in the panel config, and the modules it imports
+    resolve relative to it. With the fingerprint in the path, every changed frontend gets
+    new module URLs at the next Home Assistant start, and no stale module is reused.
+    (Owner-observed defect, #226, 2026-12-11.)
+    """
+    if hass.data.get(_FINGERPRINT):
         return
+    fingerprint = await hass.async_add_executor_job(frontend_fingerprint, FRONTEND_DIR)
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
+        [StaticPathConfig(f"{STATIC_URL}/{fingerprint}", str(FRONTEND_DIR), cache_headers=False)]
     )
-    hass.data[_STATIC_REGISTERED] = True
+    hass.data[_FINGERPRINT] = fingerprint
 
 
-async def async_register_panel(hass: HomeAssistant, version: str) -> None:
+async def async_register_panel(hass: HomeAssistant) -> None:
     """Add BehavesWell Core to Home Assistant's sidebar."""
     if frontend.async_panel_exists(hass, PANEL_URL_PATH):
         return
@@ -52,7 +77,7 @@ async def async_register_panel(hass: HomeAssistant, version: str) -> None:
         webcomponent_name=PANEL_ELEMENT,
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
-        module_url=f"{STATIC_URL}/{PANEL_MODULE}?v={version}",
+        module_url=f"{frontend_url(hass)}/{PANEL_MODULE}",
         embed_iframe=False,
         require_admin=False,
     )

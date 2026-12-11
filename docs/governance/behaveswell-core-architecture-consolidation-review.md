@@ -3993,6 +3993,87 @@ non-persistent issues, and setting up again from the stored data.
 
 ---
 
+## Part XXI — Merge/Unmerge form buttons and frontend delivery (2026-12-11)
+
+A Slice 2 UI defect. It needs no new decision: DL-172 and DL-173 already govern the buttons. The Owner
+reported normal Unmerge as a runtime PASS: *"Public Space successfully unmerged into Living Room,
+Dining Room, and Kitchen, with the expected resource assignments preserved."* That PASS is separate
+from unexpected-deletion recovery (Part XX), which is still pending. Slice 2 stays **PARTIAL OWNER
+RUNTIME PASS, OVERALL ACCEPTANCE PENDING**.
+
+## 150. Owner-observed failure
+
+After `41d2141` was deployed and HA-DEV was restarted, the Owner's four screenshots showed rectangular
+buttons in four places:
+
+- the Merge Places form's *Cancel*, initially;
+- *Create Merged Place* and *Cancel*, when ready;
+- the Unmerge Place form's *Cancel*, initially;
+- *Unmerge* and *Cancel*, at confirmation.
+
+## 151. Verified root cause
+
+There were two independent causes.
+
+1. **Merge form not corrected.** `41d2141` changed only the Unmerge form. The Merge form still used
+   the legacy `.action` and `.secondary` classes (4px radius).
+2. **The browser kept stale modules.**
+   - HA-DEV served exactly the validated `places.js` (SHA-256 match).
+   - Rendered in a real browser (headless Edge), `41d2141` draws the Unmerge buttons as 9999px pills.
+   - The Owner's rectangular Unmerge buttons match how `675a8a1` renders. The browser therefore ran
+     an older, cached `places.js`.
+   - The static path was registered with `cache_headers=False`, so responses carry no Cache-Control
+     header. A browser may then reuse a cached module without asking the server (heuristic freshness).
+   - Only the panel's entry module carried `?v=<manifest version>`, and that version does not change
+     between commits. The modules it imports keep fixed URLs.
+   - Restarting Home Assistant does not clear a browser cache.
+
+   No CSS rule, selector specificity, theme variable or re-render overrode the classes.
+
+## 152. Correction
+
+- **Merge form (`places.js`).** *Create Merged Place* is now `button accent` and *Cancel* is
+  `button plain`. This is the pair the Unmerge form and the Create/Update Area modal use. Labels,
+  order, types, disabled states and `data-action` are unchanged.
+- **Plain-button hover (`htbw-panel.js`).** The panel adds the modal's own
+  `.button.plain:hover:not(:disabled)` rule. Until now, plain buttons in the panel had no hover fill.
+- **Fingerprinted delivery (`panel.py`).** Modules are served under
+  `/htbw_static/<fingerprint>/`. The fingerprint is a digest of every frontend file's path and content.
+  The panel's `module_url` is `/htbw_static/<fingerprint>/htbw-panel.js`, and imported modules resolve
+  under the same fingerprint. A changed frontend therefore has new URLs from the next Home Assistant
+  start. This is the fingerprinted-asset pattern of Home Assistant's own frontend. It uses only the
+  supported `StaticPathConfig` and `panel_custom` APIs; it is not a deviation (DL-175).
+- **Unchanged:** Merge and Unmerge behaviour, validation, authorization, persistence, recovery and
+  Repairs.
+
+**Limit.** The fingerprint is computed once per Home Assistant run. A frontend deployed without a
+restart keeps the previous URLs until the next start.
+
+## 153. Verification
+
+- **Simulated browser.** The real panel ran in headless Edge with a scripted `hass` and synthetic data.
+  It covered every form state:
+  - Merge: initial, one Area, too few, valid, name missing, creating, failure, cancelled;
+  - Unmerge: initial, plan loading, plan failed, destinations unresolved, ready, unmerging, failure,
+    focus.
+
+  Every form button computed a 9999px radius, 40px height, 16px horizontal padding and 14px / 500
+  type, in light and dark. These are the same values as the Area modal's *Cancel* and *Create*. While
+  pending, buttons are disabled with disabled colours; focus draws a solid outline. Screenshots were
+  inspected: light, dark, 390px narrow, before and after. In the same harness, `41d2141` and `675a8a1`
+  reproduce the Owner's rectangular buttons. This is simulated verification, not HA-DEV runtime
+  acceptance.
+- **Automated.** One Node test covers every state of both forms. It checks the variant, label, type and
+  disabled state of each button. It also checks the CSS cascade: no form-scoped button rule, only the
+  legacy classes use a 4px radius, geometry and hover match the modal, and colours come from theme
+  variables. A mutation that restores `.secondary` fails it. Panel tests cover the fingerprinted URL,
+  module serving, the unfingerprinted path returning 404, and fingerprint sensitivity.
+- **Remaining.** Owner HA-DEV visual acceptance, after the next Home Assistant start. Other legacy
+  `.action`/`.secondary` uses are outside this assignment and unchanged: *Save selections*, *Rename*,
+  and the refresh *Retry*.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

@@ -165,6 +165,10 @@ Before merging any change to the Create/Update Area modal or its callers:
   Places icon, never an inferred icon, and Merged Places keep the generic icon (DL-174)
 - verify the Places toolbar buttons share `.button` geometry: secondary outlined, *Add Place* accent
   (DL-174)
+- verify Merge and Unmerge form actions use `.button.accent` / `.button.plain` in every state, with no
+  legacy `.action`/`.secondary` (review Part XXI)
+- verify a visual change in a real browser (computed radius, height, padding), not only class names,
+  and remember the panel's modules are fingerprinted per Home Assistant start (`panel.py`)
 
 ## Configuration recovery (DL-179, Issue #226)
 

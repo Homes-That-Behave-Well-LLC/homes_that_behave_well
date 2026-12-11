@@ -51,7 +51,7 @@ from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health
 from .storage import legacy_room_payload, load_assignments, room_subentries
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
-from .websocket import async_integration_version, async_register_websocket_commands
+from .websocket import async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -268,7 +268,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
-    await async_register_panel(hass, await async_integration_version(hass))
+    await async_register_panel(hass)
 
     @callback
     def _async_remove_panel_if_disabled() -> None:

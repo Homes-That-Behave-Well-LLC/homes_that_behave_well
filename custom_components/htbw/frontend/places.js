@@ -243,6 +243,7 @@ ${hasMerged ? html`<button type="button" class="button outlined" data-action="op
 </div>`;
 }
 
+// Home Assistant button styling (DL-172; the DL-173 modal's pair): accent Create, plain Cancel.
 function mergeForm(merge) {
   const disabled = merge.pending ? html`disabled` : "";
   const ready = merge.selected.length >= 2;
@@ -257,8 +258,8 @@ function mergeForm(merge) {
 ${ready ? html`<label for="merge-name">${STRINGS.places.mergeName}</label>
 <input id="merge-name" name="name" type="text" autocomplete="off" data-merge-name value="${merge.name}" ${disabled} required>` : ""}
 <div class="form-actions">
-  ${ready ? html`<button type="submit" class="action" ${disabled}>${merge.pending ? STRINGS.places.creatingMerged : STRINGS.places.createMerged}</button>` : ""}
-  <button type="button" class="secondary" data-action="cancel-merge" ${disabled}>${STRINGS.places.cancel}</button>
+  ${ready ? html`<button type="submit" class="button accent" ${disabled}>${merge.pending ? STRINGS.places.creatingMerged : STRINGS.places.createMerged}</button>` : ""}
+  <button type="button" class="button plain" data-action="cancel-merge" ${disabled}>${STRINGS.places.cancel}</button>
 </div>
 ${problem ? html`<p role="alert" class="form-error">${problem}</p>` : ""}
 </form>`;

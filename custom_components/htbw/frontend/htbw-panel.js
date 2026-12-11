@@ -372,6 +372,7 @@ section.vocabulary { max-width: 720px; }
 }
 .button.outlined:hover:not(:disabled) { background: var(--ha-color-fill-primary-quiet-hover, rgba(var(--rgb-primary-color, 3, 169, 244), 0.08)); }
 .button.plain { background: none; color: var(--ha-color-on-primary-quiet, var(--primary-color)); }
+.button.plain:hover:not(:disabled) { background: var(--ha-color-fill-primary-quiet-hover, rgba(var(--rgb-primary-color, 3, 169, 244), 0.08)); }
 .button.plain.danger { color: var(--ha-color-on-danger-quiet, var(--error-color, #db4437)); }
 .button.plain.danger:hover:not(:disabled) { background: var(--ha-color-fill-danger-quiet-hover, rgba(219, 68, 55, 0.1)); }
 .button:disabled {

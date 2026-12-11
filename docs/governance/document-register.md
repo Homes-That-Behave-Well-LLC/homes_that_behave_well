@@ -1530,6 +1530,14 @@ Part XX (§138 – §149). `home-assistant-quality.md`, `../development/implemen
 experience. No new document; no Open Decision identifier issued; no classification or count change; no
 ADR change.
 
+**Updated 2026-12-11 (Issue #226, Merge/Unmerge form buttons and frontend delivery)**:
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXI (§150 – §153). It
+records the Owner-observed rectangular buttons, the verified root cause (the Merge form was not
+corrected, and the browser reused unfingerprinted modules), the correction and the visual evidence.
+`../patterns/ui-patterns.md` adds the form-actions row to the DL-172 conventions table.
+`../development/implementation-checklist.md` adds two checks. No new document; no decision; no
+classification or count change; no ADR or contract change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

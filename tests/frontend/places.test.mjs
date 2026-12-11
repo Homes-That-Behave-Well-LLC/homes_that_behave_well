@@ -980,7 +980,7 @@ test("merge mode: checkboxes only on eligible Areas, never on a Merged Place; na
   assert.match(view, /data-action="open-merge" disabled/);
   const two = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...merge, selected: ["hall", "pantry"], error: "name" } }).value;
   assert.match(two, /<label for="merge-name">Name the Merged Place<\/label>/);
-  assert.match(two, /<button type="submit" class="action" >Create Merged Place<\/button>/);
+  assert.match(two, /<button type="submit" class="button accent" >Create Merged Place<\/button>/);
   assert.match(two, /data-action="cancel-merge"/);
   assert.match(two, /role="alert" class="form-error">Enter a name for the Merged Place\./);
   const refused = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...merge, selected: ["hall", "pantry"], error: "floor_mismatch" } }).value;
@@ -1028,37 +1028,83 @@ test("unmerge mode: checkboxes only on Merged Places; every ambiguous item needs
   assert.match(done, /role="status">Great Room was dissolved\. Its Places are separate again\./);
 });
 
-test("the Unmerge confirmation uses Home Assistant's button styling in every state (DL-172)", () => {
-  // Owner (2026-12-11): the Unmerge and Cancel buttons were rectangular. They now share the
-  // Create/Update Area modal's pair: accent Unmerge, plain Cancel, pill .button geometry.
+test("Merge and Unmerge form actions use Home Assistant's button styling in every state (DL-172)", () => {
+  // Owner-observed defect (#226, 2026-12-11): the Merge and Unmerge form buttons were
+  // rectangular. Each form uses the Create/Update Area modal's pair (DL-173): accent
+  // confirm, plain Cancel, both with .button's pill geometry.
+  const list = (merge) => renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge }).value;
+  const formOf = (merge) => list(merge).match(/<form class="inline-form merge-form" data-form="(?:merge|unmerge)"[\s\S]*?<\/form>/)[0];
+  const actionsOf = (merge) => formOf(merge).match(/<div class="form-actions">([\s\S]*?)<\/div>/)[1];
+  const buttons = (merge) => [...actionsOf(merge).matchAll(/<button type="(\w+)" class="([^"]*)"[^>]*?( disabled)?>([^<]*)<\/button>/g)].map((m) => ({ type: m[1], cls: m[2], disabled: Boolean(m[3]), label: m[4] }));
+  const merging = { mode: "merge", selected: [], name: "", pending: false, error: null };
+  const two = { ...merging, selected: ["hall", "pantry"], name: "Snug" };
   const open = { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
   const placed = { ...open, selected: "merged~1", plan: ready(PLAN), destinations: { "g|climate|climate.hall|hvac": "all" } };
-  const states = {
-    intro: open,
-    loading: { ...open, selected: "merged~1", plan: transition(INITIAL, { type: "load" }) },
-    unplaced: { ...placed, destinations: {} },
-    ready: placed,
-    pending: { ...placed, pending: true },
-  };
-  const formOf = (merge) => renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge }).value.match(/<form class="inline-form merge-form" data-form="unmerge"[\s\S]*?<\/form>/)[0];
-  for (const [name, merge] of Object.entries(states)) {
-    const form = formOf(merge);
-    const actions = form.match(/<div class="form-actions">[\s\S]*?<\/div>/)[0];
-    assert.ok(!/class="(action|secondary)"/.test(actions), `${name}: no rectangular legacy button`);
-    const busy = merge.pending ? "disabled" : "";
-    assert.match(actions, new RegExp(`<button type="button" class="button plain" data-action="cancel-merge" ${busy}>Cancel</button>`), `${name}: plain Cancel`);
+  const failed = transition(transition(INITIAL, { type: "load" }), { type: "failed", error: { code: "home_assistant_error" } });
+  const cancel = (disabled = false) => ({ type: "button", cls: "button plain", disabled, label: "Cancel" });
+  const cases = [
+    ["merge: initial", merging, [cancel()]],
+    ["merge: one Area (too few)", { ...merging, selected: ["hall"] }, [cancel()]],
+    ["merge: too few submitted", { ...merging, selected: ["hall"], error: "too_few" }, [cancel()]],
+    ["merge: valid selection", two, [{ type: "submit", cls: "button accent", disabled: false, label: "Create Merged Place" }, cancel()]],
+    ["merge: name missing", { ...two, name: "", error: "name" }, [{ type: "submit", cls: "button accent", disabled: false, label: "Create Merged Place" }, cancel()]],
+    ["merge: creating", { ...two, pending: true }, [{ type: "submit", cls: "button accent", disabled: true, label: "Creating…" }, cancel(true)]],
+    ["merge: failure", { ...two, error: "floor_mismatch" }, [{ type: "submit", cls: "button accent", disabled: false, label: "Create Merged Place" }, cancel()]],
+    ["unmerge: initial", open, [cancel()]],
+    ["unmerge: loading the plan", { ...open, selected: "merged~1", plan: transition(INITIAL, { type: "load" }) }, [cancel()]],
+    ["unmerge: plan failed", { ...open, selected: "merged~1", plan: failed }, [cancel()]],
+    ["unmerge: destinations unresolved", { ...placed, destinations: {} }, [cancel()]],
+    ["unmerge: ready", placed, [{ type: "submit", cls: "button accent", disabled: false, label: "Unmerge" }, cancel()]],
+    ["unmerge: unmerging", { ...placed, pending: true }, [{ type: "submit", cls: "button accent", disabled: true, label: "Unmerging…" }, cancel(true)]],
+    ["unmerge: failure", { ...placed, error: "home_assistant_error" }, [{ type: "submit", cls: "button accent", disabled: false, label: "Unmerge" }, cancel()]],
+  ];
+  for (const [name, merge, expected] of cases) {
+    assert.ok(!/class="(action|secondary|retry)"/.test(formOf(merge)), `${name}: no rectangular legacy button`);
+    assert.deepEqual(buttons(merge), expected, name);
   }
-  // The confirmation appears only once every item is placed; its text and type are unchanged.
-  assert.ok(!formOf(states.unplaced).includes('class="button accent"'));
-  assert.match(formOf(states.ready), /<button type="submit" class="button accent" >Unmerge<\/button>\s*<button type="button" class="button plain" data-action="cancel-merge" >Cancel<\/button>/);
-  assert.match(formOf(states.pending), /<button type="submit" class="button accent" disabled>Unmerging…<\/button>/);
-  // The two variants keep .button's pill geometry and change only colour.
+  // Cancel keeps its action; validation and eligibility are unchanged.
+  assert.match(actionsOf(merging), /data-action="cancel-merge"/);
+  assert.match(formOf({ ...two, name: "", error: "name" }), /role="alert" class="form-error">Enter a name for the Merged Place\./);
+  assert.match(formOf({ ...placed, error: "home_assistant_error" }), /role="alert" class="form-error">/);
+
+  // The rendered shape comes from the cascade, so check it, not only the class names.
   const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const modal = readFileSync(new URL("../../custom_components/htbw/frontend/area-dialog-view.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const rule = (source, selector) => {
+    const start = source.indexOf(`\n${selector} {`);
+    return start < 0 ? null : source.slice(start + selector.length + 3, source.indexOf("}", start));
+  };
+  const declarations = (body) => Object.fromEntries(body.split(";").map((d) => d.trim()).filter(Boolean).map((d) => [d.slice(0, d.indexOf(":")).trim(), d.slice(d.indexOf(":") + 1).trim()]));
+  // Only the legacy classes set a 4px radius on a button, and no form button uses them.
+  const radii = [...css.matchAll(/\n([^\n{}]+) \{[^}]*border-radius: 4px/g)].map((m) => m[1]);
+  assert.deepEqual(radii.filter((s) => /button|\.action|\.secondary|\.retry/.test(s)), [".retry, .action, .secondary"]);
+  // No rule reaches a form button through the form or its action row.
+  assert.ok(!/(?:\.form-actions|\.merge-form|\.inline-form)[^{]*button[^{]*\{/.test(css), "no form-scoped button rule");
+  // Same shape, height, padding and type as the accepted Area modal's buttons.
+  const panelButton = declarations(rule(css, ".button"));
+  const modalButton = declarations(rule(modal, ".button"));
+  assert.equal(panelButton["border-radius"], "var(--ha-border-radius-pill, 9999px)");
+  assert.equal(panelButton["border-radius"], modalButton["border-radius"]);
+  assert.equal(panelButton["min-height"], modalButton["min-height"]);
+  assert.equal(panelButton["font-size"], modalButton["font-size"]);
+  assert.equal(panelButton["font-weight"], modalButton["font-weight"]);
+  assert.equal(panelButton.padding, "0 var(--ha-space-4, 16px)");
+  assert.equal(modalButton.padding, "0 16px");
+  // Accent and plain change only colour; hover, disabled and focus follow the modal.
   for (const selector of [".button.accent", ".button.plain"]) {
-    const start = css.indexOf(`\n${selector} {`);
-    assert.ok(start >= 0, selector);
-    assert.ok(!/radius|height|padding|font/.test(css.slice(start, css.indexOf("}", start))), `${selector} keeps .button geometry`);
+    assert.ok(!/radius|height|padding|font/.test(rule(css, selector)), `${selector} keeps .button geometry`);
   }
+  assert.equal(rule(css, ".button.plain:hover:not(:disabled)"), rule(modal, ".button.plain:hover:not(:disabled)"));
+  assert.equal(rule(css, ".button.accent:hover:not(:disabled)"), rule(modal, ".button.accent:hover:not(:disabled)"));
+  assert.match(rule(css, ".button:disabled"), /color: var\(--ha-color-on-disabled-loud, var\(--disabled-text-color, #8c8c8c\)\);/);
+  assert.match(css, /\.button\.plain:disabled, \.button\.outlined:disabled \{ background: none; \}/);
+  assert.match(css, /\.button:focus-visible, \.icon-button:focus-visible \{\n {2}outline: 2px solid var\(--ha-color-focus, var\(--primary-color\)\);/);
+  // Light, dark and custom themes: colours come only from theme variables.
+  for (const selector of [".button.accent", ".button.plain", ".button.plain:hover:not(:disabled)"]) {
+    assert.ok(!/#[0-9a-f]{3,6}\b(?![^(]*\))/i.test(rule(css, selector).replace(/var\([^;]*\)/g, "")), `${selector}: theme variables only`);
+  }
+  // Narrow screens: the action row wraps and the buttons keep their own size.
+  assert.equal(rule(css, ".form-actions"), " display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; ");
 });
 
 const MERGED_PLACE = {
