@@ -464,3 +464,220 @@ test("native Area and Floor changes refresh the open Place, keeping unsaved inpu
   assert.ok(!ha.calls.some((c) => c.type.startsWith("config/area_registry")), "nothing is written");
   panel.disconnectedCallback();
 });
+
+// --- Merged Place Save state (#226 Owner-observed defect A) ----------------------------
+//
+// A Merged Place reads its vocabulary back as the backend's union of its members'
+// groups: resources grouped by member Area (Living Room, Dining Room, Kitchen), not in
+// the order the household added them. Save must still return to gray once stored.
+
+const MEMBERS = ["living", "dining", "kitchen"];
+const SHADES = {
+  "cover.living_shade_1": "living",
+  "cover.living_shade_2": "living",
+  "cover.dining_shade_1": "dining",
+  "cover.kitchen_shade": "kitchen",
+};
+const shade = (id) => ({ id, label: id, exists: true, available: true });
+const byMember = (ids) => [...ids].sort((a, b) => MEMBERS.indexOf(SHADES[a] ?? "kitchen") - MEMBERS.indexOf(SHADES[b] ?? "kitchen"));
+
+function greatRoom(vocabulary) {
+  return {
+    ...den(vocabulary),
+    kind: "merged",
+    area_id: "merged~1",
+    area: null,
+    name: "Great Room",
+    merged: {
+      merged_id: "merged~1", name: "Great Room", readable: true, floor_id: "second", floor: "Second Floor",
+      members: MEMBERS.map((area_id) => ({ area_id, name: area_id, exists: true })), attention: [],
+      commissioning: { vocabulary: vocabulary.length, resources: 0, missing: 0 },
+    },
+    capability_kinds: { covers: "entity", lighting: "entity", media: "entity", interface: "device" },
+    capability_ids: ["covers", "lighting"],
+    capabilities: {
+      ...den(vocabulary).capabilities,
+      covers: Object.keys(SHADES).map((id) => ({ ...shade(id), in_area: true, in_scope: true })),
+    },
+  };
+}
+
+function mergedConnection({ targets, failWrite = null } = {}) {
+  const store = (ids) => [{ name: "Shades", capability: "covers", targets: byMember(ids).map(shade) }];
+  const state = { place: greatRoom(store(targets)), calls: [] };
+  state.hass = {
+    callWS: async (msg) => {
+      state.calls.push(msg);
+      if (msg.type === "htbw/app/info") {
+        return { version: "test", is_admin: true, person_id: null };
+      }
+      if (msg.type === "htbw/places/get") {
+        return structuredClone(state.place);
+      }
+      if (msg.type === "htbw/merged_places/update") {
+        if (failWrite) {
+          throw failWrite;
+        }
+        const group = msg.vocabulary.find((g) => g.name === "Shades");
+        state.place = greatRoom(group ? store(group.entity_ids) : []);
+        return { merged_id: "merged~1" };
+      }
+      throw new Error(`unexpected ${msg.type}`);
+    },
+  };
+  return state;
+}
+
+async function openGreatRoom(options) {
+  const ha = mergedConnection(options);
+  const panel = new Panel();
+  panel.route = { prefix: "/htbw", path: "/places/merged~1/foundation" };
+  panel.hass = ha.hass;
+  await settle();
+  return { ha, panel, html: () => panel.shadowRoot.html };
+}
+
+const GRAY = /data-save-group="0" disabled>Save<\/button>/;
+const BLUE = /data-save-group="0" >Save<\/button>/;
+
+async function saveShades(panel, html) {
+  assert.match(html(), BLUE, "an unsaved change: blue");
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.match(html(), /id="group-0-feedback" tabindex="-1">Saved\./);
+}
+
+test("Merged Place: Remove, Add, Replace and several Adds each return Save to gray", async () => {
+  const { ha, panel, html } = await openGreatRoom({ targets: ["cover.living_shade_1", "cover.dining_shade_1", "cover.kitchen_shade"] });
+  assert.equal(panel._data.state.data.kind, "merged");
+  assert.match(html(), GRAY);
+  // Remove two (the Owner's passing case).
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], targets: ["cover.kitchen_shade"] }] }));
+  await saveShades(panel, html);
+  assert.match(html(), GRAY);
+  // Add one that belongs to an earlier member Area (the Owner's failing case): stored
+  // first, added last.
+  panel._chooseOption("gt:0", "cover.living_shade_1");
+  assert.deepEqual(panel._form.groups[0].targets, ["cover.kitchen_shade", "cover.living_shade_1"]);
+  await saveShades(panel, html);
+  assert.deepEqual(ha.place.vocabulary[0].targets.map((t) => t.id), ["cover.living_shade_1", "cover.kitchen_shade"], "stored grouped by member");
+  assert.match(html(), GRAY, "Saved and gray: nothing unsaved remains");
+  assert.equal(panel._form.groups, null, "the draft starts again from what is stored");
+  // Replace one.
+  panel._chooseOption("gr:0:1", "cover.dining_shade_1");
+  await saveShades(panel, html);
+  assert.match(html(), GRAY);
+  // Add several in a row, then one Save.
+  for (const id of ["cover.living_shade_2", "cover.kitchen_shade"]) {
+    panel._chooseOption("gt:0", id);
+  }
+  await saveShades(panel, html);
+  assert.match(html(), GRAY);
+  assert.deepEqual(new Set(ha.place.vocabulary[0].targets.map((t) => t.id)).size, 4, "no duplicates");
+  // A fresh read (navigation or reload) shows the same stored assignment, unsaved-free.
+  await panel._loadData();
+  assert.match(html(), GRAY);
+});
+
+test("Individual Place: Add, Remove and multiple Adds return Save to gray", async () => {
+  const two = [{ name: "Lamps", capability: "lighting", targets: [shade("light.den_lamp")] }];
+  const { panel, html } = await openDen({ vocabulary: two });
+  panel._chooseOption("gt:0", "light.den_plug");
+  panel._chooseOption("gt:0", "light.den_desk");
+  await saveShades(panel, html);
+  assert.match(html(), GRAY);
+  click(panel, { tag: "button", "data-action": "remove-group-target", "data-group": "0", "data-index": "0" });
+  await saveShades(panel, html);
+  assert.match(html(), GRAY);
+});
+
+test("Merged Place: a failed save keeps the pending Add and its blue Save", async () => {
+  const { panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"], failWrite: { code: "unauthorized" } });
+  panel._chooseOption("gt:0", "cover.living_shade_1");
+  panel._saveGroup(0, FORM);
+  await settle();
+  assert.deepEqual(panel._form.groups[0].targets, ["cover.kitchen_shade", "cover.living_shade_1"]);
+  assert.match(html(), BLUE);
+});
+
+test("Merged Place: an edit made while saving stays unsaved, and Save stays blue", async () => {
+  const { panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  panel._chooseOption("gt:0", "cover.living_shade_1");
+  panel._saveGroup(0, FORM);
+  // A newer change to the same card while the write is in flight.
+  panel._form = { ...panel._form, groups: [{ ...panel._form.groups[0], targets: [...panel._form.groups[0].targets, "cover.dining_shade_1"] }] };
+  await settle();
+  assert.deepEqual(new Set(panel._form.groups[0].targets), new Set(["cover.kitchen_shade", "cover.living_shade_1", "cover.dining_shade_1"]));
+  assert.match(html(), BLUE, "the newer change is still unsaved");
+});
+
+// --- Sequential resource selection (#226 Owner-observed defect B) -----------------------
+//
+// After a choice, focus stays in the card's search field with its list closed. A click
+// on that already-focused field must open the list (no focusin follows), and so must the
+// picker's drop-down arrow. Stand-ins for one combobox's input, list and options.
+
+function comboStandIn(panel, key, ids) {
+  const attrs = (o) => ({ set: (n, v) => (o[n] = v), remove: (n) => delete o[n] });
+  const options = ids.map((id, i) => {
+    const a = {};
+    return { id: `o${i}`, hidden: false, dataset: { search: id }, classList: { toggle() {} }, setAttribute: attrs(a).set, scrollIntoView() {} };
+  });
+  const empty = { hidden: true };
+  const list = { hidden: true, querySelectorAll: () => options, querySelector: () => empty };
+  const inputAttrs = {};
+  const root = { dataset: { combo: key }, querySelector: (s) => (s === "[data-combo-input]" ? input : list) };
+  const input = Object.assign(new Element({ "data-combo-input": key }), {
+    value: "",
+    disabled: false,
+    focused: 0,
+    dataset: { comboInput: key },
+    closest: (s) => (s === "[data-combo]" ? root : s === "[data-combo-input]" ? input : null),
+    focus() {
+      this.focused += 1;
+      panel.shadowRoot.activeElement = input;
+    },
+    setAttribute: (n, v) => (inputAttrs[n] = v),
+    getAttribute: (n) => inputAttrs[n] ?? null,
+    removeAttribute: (n) => delete inputAttrs[n],
+  });
+  panel.shadowRoot.querySelector = (selector) => (selector.includes(key) ? input : null);
+  return { input, list, inputAttrs };
+}
+
+test("three resources in a row: one click on the focused field opens each next list", async () => {
+  const two = [{ name: "Lamps", capability: "lighting", targets: [] }];
+  const { panel } = await openDen({ vocabulary: [] });
+  panel._editForm(() => ({ groups: [{ ...two[0], labels: [] }] }));
+  const { input, list, inputAttrs } = comboStandIn(panel, "gt:0", ["light.a", "light.b", "light.c"]);
+  for (const id of ["light.a", "light.b", "light.c"]) {
+    // Choosing keeps focus in the field and closes the list.
+    panel._chooseOption("gt:0", id);
+    assert.equal(panel.shadowRoot.activeElement, input);
+    assert.equal(list.hidden, true, "closed after a choice");
+    // One click on the already-focused field opens it.
+    panel._onClick({ target: input, button: 0, defaultPrevented: false, preventDefault() {} });
+    assert.equal(list.hidden, false, `the list opens on one click after choosing ${id}`);
+    assert.equal(inputAttrs["aria-expanded"], "true");
+  }
+  assert.deepEqual(panel._form.groups[0].targets, ["light.a", "light.b", "light.c"], "each once, in order");
+  // A second click on an open list leaves it open (no toggling, no stale state).
+  panel._onClick({ target: input, button: 0, defaultPrevented: false, preventDefault() {} });
+  assert.equal(list.hidden, false);
+});
+
+test("the drop-down arrow opens an already-focused picker; a disabled or unfocused field does not", async () => {
+  const { panel } = await openDen({ vocabulary: LAMPS });
+  const { input, list } = comboStandIn(panel, "gr:0:0", ["light.den_lamp", "light.den_plug"]);
+  input.focus();
+  click(panel, { tag: "button", "data-action": "open-combo", "data-combo-key": "gr:0:0" });
+  assert.equal(list.hidden, false, "the arrow opens the choices");
+  list.hidden = true;
+  panel.shadowRoot.activeElement = null;
+  panel._openComboField(input);
+  assert.equal(list.hidden, true, "an unfocused field opens through focusin, not here");
+  input.disabled = true;
+  panel.shadowRoot.activeElement = input;
+  panel._openComboField(input);
+  assert.equal(list.hidden, true, "a disabled field never opens");
+});

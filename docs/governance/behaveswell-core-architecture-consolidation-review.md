@@ -3331,6 +3331,96 @@ there was no deployment.
 
 ---
 
+## Part XVIII — Consolidated Owner runtime evidence and two commissioning UI corrections (2026-12-10)
+
+Owner direction of 2026-12-10, *Consolidate Owner Runtime Acceptance Evidence and Correct Two
+Commissioning UI Defects* (Issue #226). Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL ACCEPTANCE
+PENDING**.
+
+## 124. Consolidated Owner runtime evidence
+
+The full record, with each item's status (Owner accepted, automated verified, remediation required,
+governance pending), is Issue #226 comment 7610163925. In summary, the Owner reported runtime PASS for:
+
+- **Accepted:** the application shell (Slice 1, formal); global capability discovery; the Create/Update
+  Area modal; the Merged Place Merge → Commission → Unmerge → Re-merge lifecycle, excluding the native
+  Integration deletion/recovery path.
+- **Accepted for tested behaviour:** Devices & Capabilities; Room Interaction; Room Environment; the
+  native icons under DL-176, DL-177 and DL-178; Places UI conformity.
+
+The Owner decided that native Area deletion stays in Home Assistant's own Area management (ledger note).
+The Kitchen Sonos discrepancy (§121) was resolved through Home Assistant / Music Assistant Area
+configuration. After the Owner's correction, the Media selector offered Kitchen Sonos, Living Room Sonos
+and Living Room Sonos Beam without Show All; no BehavesWell change was needed.
+
+## 125. Defect A: a Merged Place Save stayed blue after adding a resource
+
+**Observed (Owner).** After removing two Shades and saving, Save went gray. After adding one Shade and
+saving, *Saved.* showed but Save stayed blue. The save itself succeeded.
+
+**Root cause (verified).** `groupDirty()` compared a card's assigned resources with the stored ones
+position by position. A Merged Place's vocabulary is read back as the backend's union of its members'
+groups (`commissioning.union_groups`): resources come back grouped by member Area, in member order, not
+in the order the household added them. An added resource belonging to an earlier member Area is stored
+earlier than it sits in the draft, so the comparison still saw a change. A removal keeps the relative
+order, which is why Remove passed. The backend stored exactly what was sent. The backend test now pins
+the stored member order (`test_merged_discovery.py`: saved Living, Kitchen, Dining → read Living,
+Dining, Kitchen).
+
+**Correction** (`frontend/vocabulary.js`, frontend only; no persistence change):
+
+- `groupDirty()` compares assigned resources as a set (same members, same count). The household cannot
+  order them, so order is never a change.
+- `afterGroupSaved()` gives the saved card Home Assistant's stored order once it matches. A change made
+  to that card while saving stays unsaved, and other cards keep their edits as before.
+- Dirty state is still cleared only after the backend confirms the write and the Place is read again.
+
+## 126. Defect B: the next resource selector needed a second click
+
+**Observed (Owner).** After choosing a resource, the next search field had focus, but clicking it did
+not open the list until focus left and returned.
+
+**Root cause (verified).** The list opened only on `focusin` and on typing. After a choice
+(`_chooseOption`, kind `gt`), the panel focuses the card's search field and closes its list. A click
+on an already-focused field fires no `focusin`, so nothing opened. The picker's drop-down arrow and a
+click elsewhere in a picker field only focused the input, with the same gap when it already had focus.
+Reproduced in headless Edge with the real panel: before the fix, `openAfterOneClick=false` at every
+step; after it, `true`, with keyboard selection unchanged and no console messages.
+
+**Correction** (`frontend/htbw-panel.js`): `_openComboField()` opens a focused field's closed list,
+filtered by what the field shows. A click on a search field, a click in a picker field and the
+drop-down arrow call it. An open list is left open; a disabled or unfocused field is not opened (focus
+does that). No timers, polling or new component; search, keyboard, touch, eligibility, scope, Show
+All, Labels and selected-resource exclusion are unchanged.
+
+## 127. Regression evidence and remaining Slice 2 gaps
+
+- **Frontend** (`tests/frontend/room-setup-panel.test.mjs`):
+  - Merged Place Remove, Add (earlier member), Replace and several Adds each return Save to gray, and
+    a fresh read stays gray.
+  - Individual Place Add, multiple Adds and Remove return Save to gray.
+  - A failed save keeps the pending Add with a blue Save.
+  - An edit made while saving stays unsaved.
+  - Three resources in a row, each opened with one click on the focused field.
+  - The drop-down arrow opens an already-focused picker; disabled and unfocused fields do not open.
+  - The defect tests fail against the previous frontend files and pass with the corrections.
+- **Backend** (`tests/components/htbw/test_merged_discovery.py`): a three-Area save, unmerge, and
+  re-merge with the combined vocabulary, each resource once.
+- **Remaining, not accepted by these tests:**
+  - Merged Place deletion and recovery through native Integration configuration (P-09).
+  - Environmental Primary Authority for several sources and Merged Places (§59).
+  - Non-admin authorization runtime review.
+  - A full keyboard and screen-reader review.
+  - The narrow-width primary-navigation overflow.
+  - Persistence after an actual HA-DEV restart.
+  - Duplicate Area name and failure recovery checks.
+  - The remaining governance decisions.
+  - The formal Slice 2 acceptance review (§122).
+
+**Validation record.** Gates, CI and deployment are recorded in the #226 checkpoint.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, and their Notes)

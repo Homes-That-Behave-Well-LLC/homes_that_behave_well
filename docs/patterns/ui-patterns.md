@@ -978,6 +978,12 @@ equivalent and never presented identically.
 > - the default scope is the Place's Area(s), with *Show all* per selector;
 > - assigned resources are static rows with *Remove*, unaffected by filters.
 >
+> *Corrected 2026-12-10 (#226, Owner-observed defects; review Part XVIII).* One click on a search field,
+> its picker field or its drop-down arrow opens the list even when the field already has focus, so
+> several resources can be chosen in a row. A card's Save compares assigned resources as a set: order
+> is not a change, because the household cannot order them and a Merged Place reads them back grouped
+> by member Area.
+>
 > Cards use 2 px solid theme-divider borders and Home Assistant's card radius, and the nested Label
 > filter is a lighter panel. Room Interaction appears first: one card per role, with its status and
 > its candidates as radio choices.

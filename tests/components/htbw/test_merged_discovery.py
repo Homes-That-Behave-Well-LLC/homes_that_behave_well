@@ -248,6 +248,16 @@ async def test_selection_persists_and_unmerge_keeps_each_members_resources(
     assert DINING_SPEAKER in {t["id"] for g in dining["vocabulary"] for t in g["targets"]}
     # After unmerge each Place is back to its own Area's scope.
     assert {i for i, s in _scope(kitchen, "media").items() if s} == {KITCHEN_SONOS}
+    # Re-merging the same Areas shows the combined vocabulary again, each resource once.
+    again = await _get(client, await _merge(client, home))
+    combined = {g["name"]: [t["id"] for t in g["targets"]] for g in again["vocabulary"]}
+    assert sorted(combined["Speakers"]) == sorted(speakers["entity_ids"])
+    assert combined["Lights"] == [KITCHEN_LIGHT]
+    assert all(len(ids) == len(set(ids)) for ids in combined.values())
+    # The stored order follows the members, not the order saved; the panel treats both as
+    # the same assignment (the Merged Place Save defect, #226).
+    assert speakers["entity_ids"] == [LIVING_SONOS, KITCHEN_SONOS, DINING_SPEAKER]
+    assert combined["Speakers"] == [LIVING_SONOS, DINING_SPEAKER, KITCHEN_SONOS]
 
 
 async def test_merge_stays_same_floor_and_administrator_only(

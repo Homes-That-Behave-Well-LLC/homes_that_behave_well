@@ -1499,6 +1499,14 @@ remaining Slice 2 acceptance inventory, and the Asset deferral; §118 is marked 
 `../patterns/ui-patterns.md` (Active — subordinate) records both. No new document; no Open Decision
 identifier issued; no classification or count change; no ADR change; no runtime code change.
 
+**Updated 2026-12-10 (Issue #226, consolidated Owner runtime evidence; Merged Place Save and sequential
+selector corrections)**: `decision-ledger.md` (Canonical governance) records the Owner's decision that
+native Area deletion stays in Home Assistant's own Area management, in a note.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XVIII (§124 – §127).
+`../patterns/ui-patterns.md` (Active — subordinate) records the corrected combobox opening and Save
+comparison. No new document; no Open Decision identifier issued; no classification or count change; no
+ADR change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

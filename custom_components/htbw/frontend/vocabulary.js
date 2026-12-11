@@ -44,6 +44,13 @@ export function groupBaseline(place, group) {
   return startGroups(place).find((saved) => saved.saved === group.saved) ?? EMPTY_GROUP;
 }
 
+// The same assigned devices and entities, in any order. The household cannot order them,
+// and a Merged Place reads them back grouped by member Area (the backend's union of its
+// members' vocabulary), so order is never a change (#226, Merged Place Save defect).
+function sameTargets(a, b) {
+  return a.length === b.length && new Set([...a, ...b]).size === new Set(a).size;
+}
+
 // Persisted fields only: the capability, what the household calls it, and its assigned
 // devices and entities. Label filters and Show all narrow discovery and are never saved,
 // so they never make a card unsaved.
@@ -52,8 +59,7 @@ export function groupDirty(place, group) {
   return (
     group.name.trim() !== base.name.trim() ||
     group.capability !== base.capability ||
-    group.targets.length !== base.targets.length ||
-    group.targets.some((id, row) => id !== base.targets[row])
+    !sameTargets(group.targets, base.targets)
   );
 }
 
@@ -93,12 +99,17 @@ export function vocabularyWith(place, group) {
   return at < 0 ? [...saved, draft] : saved.map((entry, index) => (index === at ? draft : entry));
 }
 
-// After one card saves: it now matches what is saved; every other card keeps its edits.
+// After one card saves: it now matches what is saved, in the order Home Assistant stored
+// it; every other card keeps its edits, and so does this one if it changed while saving.
 // When no card has an unsaved change left, the draft starts again from what is saved.
 export function afterGroupSaved(place, groups, index) {
-  const next = groups.map((group, position) =>
-    position === Number(index) ? { ...group, saved: savedKey({ ...group, name: group.name.trim() }) } : group,
-  );
+  const next = groups.map((group, position) => {
+    if (position !== Number(index)) {
+      return group;
+    }
+    const saved = { ...group, saved: savedKey({ ...group, name: group.name.trim() }) };
+    return groupDirty(place, saved) ? saved : { ...saved, targets: groupBaseline(place, saved).targets };
+  });
   const saved = startGroups(place);
   const clean = next.length === saved.length && next.every((group) => group.saved && !groupDirty(place, group));
   return clean ? null : next;

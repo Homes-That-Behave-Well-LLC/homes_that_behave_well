@@ -1100,6 +1100,13 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
+    // A click on a search field opens its choices even when it already has focus (after a
+    // choice, focus stays in the field with the list closed, so no focusin follows).
+    const comboInput = target ? target.closest("[data-combo-input]") : null;
+    if (comboInput) {
+      this._openComboField(comboInput);
+      return;
+    }
     const action = target ? target.closest("[data-action]") : null;
     if (action) {
       if (action.dataset.action === "toggle-menu") {
@@ -1114,7 +1121,11 @@ class HtbwPanel extends HTMLElement {
         this._openAreaDialog("update", action.dataset.areaId);
       } else if (action.dataset.action === "open-combo") {
         // The picker's drop-down arrow: open the choices to replace this resource.
-        this._focus(`input[data-combo-input="${CSS.escape(action.dataset.comboKey)}"]`);
+        const input = this.shadowRoot.querySelector(`input[data-combo-input="${CSS.escape(action.dataset.comboKey)}"]`);
+        if (input) {
+          input.focus();
+          this._openComboField(input);
+        }
       } else if (action.dataset.action === "open-merge" || action.dataset.action === "open-unmerge") {
         this._notice = null;
         this._merge =
@@ -1152,7 +1163,11 @@ class HtbwPanel extends HTMLElement {
     }
     const field = target ? target.closest(".picker-field") : null;
     if (field && !target.closest("button")) {
-      field.querySelector("input")?.focus();
+      const input = field.querySelector("input");
+      if (input) {
+        input.focus();
+        this._openComboField(input);
+      }
       return;
     }
     const link = target ? target.closest("a[data-nav]") : null;
@@ -1398,6 +1413,17 @@ class HtbwPanel extends HTMLElement {
       this._filterCombo(combo);
       this._openCombo(combo, true);
     }
+  }
+
+  // Opens a focused search field's closed list, filtered by what it shows; an open list
+  // is left as it is. Disabled fields never open.
+  _openComboField(input) {
+    const combo = this._combo(input);
+    if (!combo || input.disabled || !combo.list.hidden || this.shadowRoot.activeElement !== input) {
+      return;
+    }
+    this._filterCombo(combo);
+    this._openCombo(combo, true);
   }
 
   _onFocusOut(event) {
