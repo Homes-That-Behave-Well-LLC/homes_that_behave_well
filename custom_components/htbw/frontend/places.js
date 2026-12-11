@@ -278,9 +278,10 @@ function unmergeItemLabel(item) {
 
 function unmergeForm(merge) {
   const disabled = merge.pending ? html`disabled` : "";
+  // Home Assistant button styling (DL-172; the DL-173 modal's pair): accent confirm, plain Cancel.
   const actions = (confirm) => html`<div class="form-actions">
-  ${confirm ? html`<button type="submit" class="action" ${disabled}>${merge.pending ? STRINGS.places.unmerging : STRINGS.places.unmergeConfirm}</button>` : ""}
-  <button type="button" class="secondary" data-action="cancel-merge" ${disabled}>${STRINGS.places.cancel}</button>
+  ${confirm ? html`<button type="submit" class="button accent" ${disabled}>${merge.pending ? STRINGS.places.unmerging : STRINGS.places.unmergeConfirm}</button>` : ""}
+  <button type="button" class="button plain" data-action="cancel-merge" ${disabled}>${STRINGS.places.cancel}</button>
 </div>`;
   const error = merge.error ? html`<p role="alert" class="form-error">${merge.error === "missing" ? STRINGS.places.unmergeMissing : STRINGS.writeErrors[merge.error]}</p>` : "";
   const head = html`<h2 id="unmerge-title">${STRINGS.places.unmergePlace}</h2>`;

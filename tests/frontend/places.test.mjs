@@ -1021,11 +1021,44 @@ test("unmerge mode: checkboxes only on Merged Places; every ambiguous item needs
   assert.equal(unmergeReady(PLAN, placed.destinations), true);
   const confirm = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: placed }).value;
   assert.match(confirm, /<option value="all" selected>Every Place/);
-  assert.match(confirm, /<button type="submit" class="action" >Unmerge<\/button>/);
+  assert.match(confirm, /<button type="submit" class="button accent" >Unmerge<\/button>/);
   const loading = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge: { ...chosen, plan: transition(INITIAL, { type: "load" }) } }).value;
   assert.match(loading, /role="status">Loading…/);
   const done = renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, notice: { kind: "unmerged", name: "Great Room" } }).value;
   assert.match(done, /role="status">Great Room was dissolved\. Its Places are separate again\./);
+});
+
+test("the Unmerge confirmation uses Home Assistant's button styling in every state (DL-172)", () => {
+  // Owner (2026-12-11): the Unmerge and Cancel buttons were rectangular. They now share the
+  // Create/Update Area modal's pair: accent Unmerge, plain Cancel, pill .button geometry.
+  const open = { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
+  const placed = { ...open, selected: "merged~1", plan: ready(PLAN), destinations: { "g|climate|climate.hall|hvac": "all" } };
+  const states = {
+    intro: open,
+    loading: { ...open, selected: "merged~1", plan: transition(INITIAL, { type: "load" }) },
+    unplaced: { ...placed, destinations: {} },
+    ready: placed,
+    pending: { ...placed, pending: true },
+  };
+  const formOf = (merge) => renderPlacesList(MERGED_LIST, { isAdmin: true, addPlace: CLOSED, merge }).value.match(/<form class="inline-form merge-form" data-form="unmerge"[\s\S]*?<\/form>/)[0];
+  for (const [name, merge] of Object.entries(states)) {
+    const form = formOf(merge);
+    const actions = form.match(/<div class="form-actions">[\s\S]*?<\/div>/)[0];
+    assert.ok(!/class="(action|secondary)"/.test(actions), `${name}: no rectangular legacy button`);
+    const busy = merge.pending ? "disabled" : "";
+    assert.match(actions, new RegExp(`<button type="button" class="button plain" data-action="cancel-merge" ${busy}>Cancel</button>`), `${name}: plain Cancel`);
+  }
+  // The confirmation appears only once every item is placed; its text and type are unchanged.
+  assert.ok(!formOf(states.unplaced).includes('class="button accent"'));
+  assert.match(formOf(states.ready), /<button type="submit" class="button accent" >Unmerge<\/button>\s*<button type="button" class="button plain" data-action="cancel-merge" >Cancel<\/button>/);
+  assert.match(formOf(states.pending), /<button type="submit" class="button accent" disabled>Unmerging…<\/button>/);
+  // The two variants keep .button's pill geometry and change only colour.
+  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  for (const selector of [".button.accent", ".button.plain"]) {
+    const start = css.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, selector);
+    assert.ok(!/radius|height|padding|font/.test(css.slice(start, css.indexOf("}", start))), `${selector} keeps .button geometry`);
+  }
 });
 
 const MERGED_PLACE = {
