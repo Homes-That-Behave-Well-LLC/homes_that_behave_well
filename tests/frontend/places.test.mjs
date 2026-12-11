@@ -73,7 +73,7 @@ import { mdiIcon } from "../../custom_components/htbw/frontend/combobox.js";
 import { hydrateEntityIcons } from "../../custom_components/htbw/frontend/entity-icon.js";
 import { STRINGS } from "../../custom_components/htbw/frontend/strings.js";
 import { loadWith, transition, INITIAL } from "../../custom_components/htbw/frontend/view-state.js";
-import { renderMain } from "../../custom_components/htbw/frontend/views.js";
+import { renderError, renderMain } from "../../custom_components/htbw/frontend/views.js";
 
 const ready = (data) => Object.freeze({ status: "ready", data, error: null });
 const ADMIN = ready({ version: "0.3.0", is_admin: true, person_id: null });
@@ -558,7 +558,7 @@ test("Room Interaction: several candidates need the household's choice; a choice
   const chosen = { spoken_response_output: { field: "spoken_response_output", id: "media_player.hall" } };
   const changed = section(renderPlaceFoundation(ready(DEN), { isAdmin: true, form: workspace({ defaults: chosen }) }).value, "interaction-title");
   assert.match(changed, /<p class="role-status">not saved yet<\/p>/);
-  assert.match(changed, /<div class="card-actions"><button type="button" class="action" data-action="save-interaction" >Save selections<\/button><\/div>/);
+  assert.match(changed, /<div class="card-actions"><button type="button" class="button accent" data-action="save-interaction" >Save selections<\/button><\/div>/);
   const payload = interactionChanges(DEN, chosen);
   assert.deepEqual(payload.defaults, chosen);
   assert.deepEqual(payload.selections.spoken_response_output, ["media_player.den", "media_player.hall"], "no record added for a stored reference");
@@ -832,7 +832,7 @@ test("Room Setup stays on screen while the Place refreshes after a save", () => 
   assert.ok(!view.includes('class="loading"'), "the workspace never collapses to a spinner");
   const failed = Object.freeze({ status: "error", data: SETUP_DEN, error: { kind: "connection" } });
   const kept = renderPlaceFoundation(failed, { isAdmin: true, form: workspace() }).value;
-  assert.match(kept, /Saved, but this page could not be refreshed\. <button type="button" class="secondary" data-action="reload-data">/);
+  assert.match(kept, /Saved, but this page could not be refreshed\. <button type="button" class="button plain" data-action="reload-data">/);
   assert.match(kept, /id="vocabulary-title"/);
   // First load still shows loading; a deleted Place still says so.
   assert.match(renderPlaceFoundation(transition(INITIAL, { type: "load" }), { isAdmin: true, form: null }).value, /role="status"/);
@@ -1075,9 +1075,9 @@ test("Merge and Unmerge form actions use Home Assistant's button styling in ever
     return start < 0 ? null : source.slice(start + selector.length + 3, source.indexOf("}", start));
   };
   const declarations = (body) => Object.fromEntries(body.split(";").map((d) => d.trim()).filter(Boolean).map((d) => [d.slice(0, d.indexOf(":")).trim(), d.slice(d.indexOf(":") + 1).trim()]));
-  // Only the legacy classes set a 4px radius on a button, and no form button uses them.
+  // No rule gives a button a 4px radius: the legacy rectangular rule is gone (review §158).
   const radii = [...css.matchAll(/\n([^\n{}]+) \{[^}]*border-radius: 4px/g)].map((m) => m[1]);
-  assert.deepEqual(radii.filter((s) => /button|\.action|\.secondary|\.retry/.test(s)), [".retry, .action, .secondary"]);
+  assert.deepEqual(radii.filter((s) => /button|\.action|\.secondary|\.retry/.test(s)), []);
   // No rule reaches a form button through the form or its action row.
   assert.ok(!/(?:\.form-actions|\.merge-form|\.inline-form)[^{]*button[^{]*\{/.test(css), "no form-scoped button rule");
   // Same shape, height, padding and type as the accepted Area modal's buttons.
@@ -1535,4 +1535,58 @@ test("Merged Place routes are stable subjects", () => {
   assert.equal(route.valid, true);
   assert.equal(route.subjectId, "merged~1");
   assert.equal(placePath("merged~1"), "/htbw/places/merged~1");
+});
+
+test("the last legacy buttons use Home Assistant's button styling in every state (DL-172, review §158)", () => {
+  // Owner-authorized 2026-12-11: Save selections accent, Rename outlined, the refresh
+  // Retry plain, and both load-error Retry buttons accent. Labels, actions, disabled and
+  // saving states are unchanged. The legacy rectangular rule is gone.
+  const buttons = (markup) => [...String(markup).matchAll(/<button type="(\w+)" class="([^"]*)"( data-action="([^"]*)")?[^>]*?( disabled)?>([^<]*)<\/button>/g)]
+    .map((m) => ({ type: m[1], cls: m[2], action: m[4] ?? null, disabled: Boolean(m[5]), label: m[6] }));
+  const legacy = /class="(action|secondary|retry)"/;
+  const chosen = { spoken_response_output: { field: "spoken_response_output", id: "media_player.hall" } };
+  const interaction = (form) => section(renderPlaceFoundation(ready(DEN), { isAdmin: true, form: workspace(form) }).value, "interaction-title");
+  const save = (form) => buttons(interaction(form)).filter((b) => b.action === "save-interaction");
+  // Save selections: hidden until a change; enabled; disabled while any card saves; "Saving…"; kept after a failure.
+  assert.deepEqual(save({}), []);
+  assert.deepEqual(save({ defaults: chosen }), [{ type: "button", cls: "button accent", action: "save-interaction", disabled: false, label: "Save selections" }]);
+  assert.deepEqual(save({ defaults: chosen, pending: "interaction" }), [{ type: "button", cls: "button accent", action: "save-interaction", disabled: true, label: "Saving…" }]);
+  assert.deepEqual(save({ defaults: chosen, pending: "vocabulary" }), [{ type: "button", cls: "button accent", action: "save-interaction", disabled: true, label: "Save selections" }]);
+  assert.deepEqual(save({ defaults: chosen, error: { card: "interaction", code: "home_assistant_error" } }), [{ type: "button", cls: "button accent", action: "save-interaction", disabled: false, label: "Save selections" }]);
+  // Room Environment uses the same Save selections.
+  const env = structuredClone(NATIVE_ENV);
+  env.purposes.temperature.count = 2;
+  env.purposes.temperature.candidates.push({ ...source("sensor.den_presence_temperature", "Den presence temperature"), settable: true });
+  const environment = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: env }), { isAdmin: true, form: workspace({ environment: { temperature: "sensor.den_presence_temperature" } }) }).value, "environment-title");
+  assert.deepEqual(buttons(environment).filter((b) => b.action === "save-environment").map((b) => b.cls), ["button accent"]);
+  // Rename: outlined in every state; validation and its message unchanged.
+  const form = { ...WORKSPACE, areaId: "merged~1" };
+  const rename = (extra) => {
+    const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, ...extra } }).value;
+    return { view, button: buttons(view.match(/<form class="inline-form merged-name"[\s\S]*?<\/form>/)[0]).filter((b) => b.type === "submit") };
+  };
+  assert.deepEqual(rename({}).button, [{ type: "submit", cls: "button outlined", action: null, disabled: false, label: "Rename" }]);
+  assert.deepEqual(rename({ pending: "name" }).button, [{ type: "submit", cls: "button outlined", action: null, disabled: true, label: "Saving…" }]);
+  const refused = rename({ error: { card: "name", code: "name_taken" } });
+  assert.deepEqual(refused.button.map((b) => b.cls), ["button outlined"]);
+  assert.match(refused.view, /id="name-feedback" tabindex="-1">Another Merged Place already has this name/);
+  // The refresh Retry: plain, inside the alert, same action.
+  const kept = renderPlaceFoundation(Object.freeze({ status: "error", data: SETUP_DEN, error: { kind: "connection" } }), { isAdmin: true, form: workspace() }).value;
+  const alert = kept.match(/<p class="notice warning-box" role="alert">[\s\S]*?<\/p>/)[0];
+  assert.deepEqual(buttons(alert), [{ type: "button", cls: "button plain", action: "reload-data", disabled: false, label: "Try again" }]);
+  // The Places load-error Retry and the application error Retry: accent, same actions; loading has none.
+  const failed = transition(transition(INITIAL, { type: "load" }), { type: "failed", error: { code: 3 } });
+  assert.deepEqual(buttons(renderPlacesList(failed, { isAdmin: true, addPlace: CLOSED }).value), [{ type: "button", cls: "button accent", action: "reload-data", disabled: false, label: "Try again" }]);
+  assert.deepEqual(buttons(renderError({ status: "error", data: null, error: { kind: "connection" } }).value), [{ type: "button", cls: "button accent", action: "retry", disabled: false, label: "Try again" }]);
+  assert.deepEqual(buttons(renderPlacesList(transition(INITIAL, { type: "load" }), { isAdmin: true, addPlace: CLOSED }).value).filter((b) => b.action === "reload-data"), []);
+  // No rendering branch keeps a legacy class, and the panel no longer styles one.
+  for (const markup of [interaction({ defaults: chosen }), interaction({ defaults: chosen, pending: "interaction" }), environment, rename({}).view, rename({ pending: "name" }).view, kept, renderPlacesList(failed, { isAdmin: true, addPlace: CLOSED }).value, renderError({ status: "error", data: null, error: { kind: "connection" } }).value]) {
+    assert.ok(!legacy.test(markup));
+  }
+  const frontend = new URL("../../custom_components/htbw/frontend/", import.meta.url);
+  for (const file of ["places.js", "views.js", "htbw-panel.js"]) {
+    const source = readFileSync(new URL(file, frontend), "utf8");
+    assert.ok(!legacy.test(source), `${file}: no legacy button class`);
+    assert.ok(!/\n\.(retry|action|secondary)\b[^{]*\{/.test(source.replace(/\r\n/g, "\n")), `${file}: no legacy button rule`);
+  }
 });

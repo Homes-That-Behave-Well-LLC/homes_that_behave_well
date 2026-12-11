@@ -140,7 +140,7 @@ entity, device, and action rules not applicable.
 | docs-conditions | EXEMPT | No conditions; stated. |
 | docs-high-level-description | PASS | User guide, "What HTBW is". |
 | docs-installation-instructions | PASS | User guide, "Prerequisites", "Install the Integration". |
-| docs-removal-instructions | PASS | User guide, "Remove HTBW". DL-179: the section states that removing the entry also deletes its Merged Place recovery evidence. |
+| docs-removal-instructions | PASS | User guide, "Remove HTBW". DL-179: the section states that removing the entry also deletes its Merged Place recovery evidence (M-6 Option A, Owner decision 2026-12-11; deleting one Merged Place keeps it). |
 | docs-triggers | EXEMPT | No triggers; stated. |
 | entity-event-setup | EXEMPT | No entities. |
 | entity-unique-id | EXEMPT | No entities. |

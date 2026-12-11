@@ -2357,6 +2357,14 @@ Re-checked against the final release. Earlier wording above is kept as written.
 > governed change marks its Merged Place so a mid-change reload does not misread it); and that the
 > Repairs fix-flow views remain administrator-only. Baseline: Core 2026.11.0 (test harness) and
 > 2026.12.2 (HA-DEV) (review §129, §140).
+>
+> **Integration removal (DL-179 M-6, Option A, Owner decision 2026-12-11).** Deliberately removing
+> the whole BehavesWell Core Integration removes its Integration-owned configuration and its recovery
+> evidence. This happens in `async_remove_entry`, Home Assistant's documented cleanup point, after
+> Home Assistant's own confirmation. No removal-interception mechanism is used. Deleting one Merged
+> Place is different: its evidence is kept for Repairs. Re-verification must also confirm that
+> `async_remove_entry` is still called once on entry removal, and that issues linked to the removed
+> entry are still cleared (review §161).
 
 ## Related documents
 

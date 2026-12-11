@@ -4230,6 +4230,100 @@ Supersedes §135; its history stands. Status terms: **Owner accepted**, **Automa
 
 ---
 
+## Part XXIII — M-6 decided; the last legacy buttons (2026-12-11)
+
+The Owner approved M-6 Option A. This part records the review of the existing removal code and
+corrects the one gap it found. It also completes the §158 button corrections. Slice 2 stays **PARTIAL
+OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**. Issue #226 stays open, and Slice 3 has not started.
+
+## 161. M-6 Option A: decision and implementation review
+
+**Decision.** In the Owner direction *Approve M-6 Integration Removal Policy, Complete Remaining Places
+Button Conformity, and Advance Slice 2 Acceptance* (2026-12-11), the Owner stated: "I approve M-6
+Option A. When the household intentionally removes the entire BehavesWell Core Integration, its
+Integration-owned recovery records must also be removed." It is recorded in a dated ledger note and in
+DL-179 §6.
+
+| Case | Recovery evidence |
+|---|---|
+| Unexpected Merged Place deletion | Preserved for Repairs (unchanged) |
+| Normal Unmerge | Retired (unchanged) |
+| Complete Integration removal | Removed through `async_remove_entry` (supported lifecycle; no interception) |
+
+**Review of `675a8a1`:**
+
+- **What already met the policy.** `async_remove_entry` runs only for the household entry. It
+  removes the panel and calls `async_remove_recovery`. Core then clears every issue linked to the
+  removed entry (`IssueRegistry.async_clear_config_entry`, Core 2026.11.0). The existing test
+  `test_deleting_the_integration_deletes_its_recovery_evidence` passes.
+- **Verified defect.** The old `async_remove_section` deleted only this entry's section, and only after
+  a successful read:
+  - if the store could not be read (unexpected shape, or a newer schema after a downgrade), it
+    returned at once and left the whole file on disk;
+  - a section left by an earlier household entry was kept.
+
+  Either way, household recovery data outlived an intentional removal, which Option A rules out.
+  The new test `test_integration_removal_leaves_no_recovery_evidence_of_any_kind` failed in both cases
+  against the old code.
+- **Correction (bounded).** `RecoveryStore.async_remove_all` deletes the whole store through
+  `Store.async_remove`, readable or not. This is safe because only one household entry can exist
+  (fixed `unique_id`), so everything in the store belongs to the Integration being removed.
+  Unchanged:
+  - normal operation still never overwrites an unreadable store;
+  - the schema, snapshots, detection, Repairs, Restore, Remove permanently and Unmerge.
+- **Comment correction.** The `async_remove_entry` docstring no longer says "(Owner M-6)" for
+  behaviour that predated the decision. It now cites DL-179 M-6 Option A (Owner, 2026-12-11) and
+  notes the earlier status.
+- **Limit.** If Core's own `Store` finds a file it cannot decode, Core moves it aside as
+  `.corrupt.<timestamp>`. That file is Core's, outside the supported `Store` interface, and is not
+  touched. No direct `.storage` access is added.
+
+## 162. Remaining legacy buttons corrected (DL-172)
+
+| Control | Before | After | States verified |
+|---|---|---|---|
+| *Save selections* (Room Interaction, Room Environment) | `.action` | `.button.accent` | hidden when clean; enabled; disabled while any card saves; *Saving…*; after failure; focus |
+| *Rename* (Merged Place) | `.secondary` | `.button.outlined` | initial; *Saving…* disabled; after the `name_taken` refusal; focus |
+| *Try again* in "Saved, but this page could not be refreshed" | `.secondary` | `.button.plain` | after a save whose refresh failed; focus |
+| *Try again*, Places load error | `.retry` | `.button.accent` | error; focus; none while loading |
+| *Try again*, application error | `.retry` | `.button.accent` | error; focus |
+
+- **Unchanged:** labels, actions (`save-interaction`, `save-environment`, `merged-name` submit,
+  `reload-data`, `retry`), dirty-state logic, authorization and persistence.
+- **CSS:** the legacy `.retry, .action, .secondary` rule is deleted. No class in the frontend uses it.
+- **Simulated browser (headless Edge, not HA-DEV acceptance).** The real panel ran with a scripted
+  `hass` and the unit-test fixtures. It drove the real flows: save, failure, re-save, failed refresh,
+  rename, rename refusal, and both error views.
+  - Every control computed a 9999px radius, 40px height, 16px padding and 14px / 500 type, in light
+    and dark. These are the Area modal's values.
+  - Disabled controls used the disabled colours; focus drew a solid outline.
+  - Screenshots were inspected: light, dark and 390px narrow.
+  - Hover is covered by the CSS parity test (§153), not by a screenshot.
+- **Tests:**
+  - a new Node test checks the variant, label, action and disabled state of each control in every
+    state;
+  - no rendering branch or source file keeps a legacy class, and no legacy CSS rule remains;
+  - the two assertions that pinned the old classes, and §153's cascade check, were updated to the new
+    variants.
+
+**Frontend lifecycle.** Unchanged (§155). These changes reach the browser only after HA-DEV restarts.
+The README deployment section now says so.
+
+## 163. Remaining Slice 2 acceptance matrix
+
+The §159 matrix stands with these changes:
+
+- **B (M-6):** Owner decided, Option A; the defect is corrected. Status: **Automated verified**.
+  Complete Integration removal is not to be tested on HA-DEV.
+- **Legacy button row:** **Implemented** (§162). Owner HA-DEV visual check pending.
+- **A (P-09 runtime):** still **Implemented but untested**. The §156 checklist is unchanged.
+
+Every other gate is unchanged: environmental authority (§59.1, §59.2), non-admin, keyboard and screen
+reader, narrow navigation overflow, restart persistence, duplicate Area name, failure recovery,
+governance decisions, and the formal review.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

@@ -195,7 +195,9 @@ Before merging any change to Merged Places, Room subentries, their persistence, 
 - verify Owner runtime acceptance follows the review §156 checkpoints. They use disposable Merged Places
   only, one checkpoint at a time, and are run by the Owner; agents perform no deletion, restore or
   removal on the Owner's behalf
-- verify Integration-removal behaviour is not changed before the Owner decides M-6 (review §157)
+- verify Integration removal still deletes the whole recovery store, readable or not (DL-179 M-6,
+  Option A, Owner decision 2026-12-11; review §161), while deleting one Merged Place keeps its
+  evidence and a normal Unmerge retires it; no removal-interception mechanism is added
 
 ## Operation Security Declaration (DL-166, Issue #226)
 

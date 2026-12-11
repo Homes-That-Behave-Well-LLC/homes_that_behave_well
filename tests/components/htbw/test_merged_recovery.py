@@ -740,6 +740,34 @@ async def test_deleting_the_integration_deletes_its_recovery_evidence(
     assert DATA_RECOVERY not in hass.data or entry.entry_id not in hass.data[DATA_RECOVERY]
 
 
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"entries": ["not", "ours"]},
+        {"entries": {"an-earlier-household-entry": {"records": {"merged~old": {}}, "events": []}}},
+    ],
+    ids=["unreadable", "an earlier entry's section"],
+)
+async def test_integration_removal_leaves_no_recovery_evidence_of_any_kind(
+    hass: HomeAssistant, home: dict[str, Any], data: dict[str, Any]
+) -> None:
+    """M-6 Option A (Owner, 2026-12-11). Only one household entry can exist, so every
+    record in the store belongs to the Integration being removed. That includes one
+    the store cannot read and one left by an earlier household entry."""
+    entry = home["entry"]
+    home["storage"][STORAGE_KEY] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": STORAGE_KEY,
+        "data": data,
+    }
+    await _restart(hass, entry)
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert STORAGE_KEY not in home["storage"]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_UNPROTECTED) is None
+
+
 async def test_fix_flow_refuses_unknown_issues_and_unloaded_entries(
     hass: HomeAssistant,
     home: dict[str, Any],

@@ -135,7 +135,7 @@ export function describeWriteError(error) {
 function retryBlock(state) {
   const kind = state.error ? state.error.kind : "unknown";
   return html`<p role="alert">${STRINGS.errors[kind]}</p>
-<p><button type="button" class="retry" data-action="reload-data">${STRINGS.retry}</button></p>`;
+<p><button type="button" class="button accent" data-action="reload-data">${STRINGS.retry}</button></p>`;
 }
 
 function loading() {
@@ -540,7 +540,7 @@ function saveSelections(form, card, changed) {
     return "";
   }
   const pending = form.pending === card;
-  return html`<div class="card-actions"><button type="button" class="action" data-action="save-${card}" ${form.pending ? html`disabled` : ""}>${pending ? STRINGS.places.saving : STRINGS.places.saveSelections}</button></div>`;
+  return html`<div class="card-actions"><button type="button" class="button accent" data-action="save-${card}" ${form.pending ? html`disabled` : ""}>${pending ? STRINGS.places.saving : STRINGS.places.saveSelections}</button></div>`;
 }
 
 export function interactionChanged(place, form) {
@@ -760,7 +760,7 @@ ${form.pending === "vocabulary" ? html`<p class="subject-meta" role="status">${S
 function mergedNameForm(place, form) {
   const disabled = form.pending ? html`disabled` : "";
   return html`<form class="inline-form merged-name" data-form="merged-name" novalidate><div class="field-row"><label for="merged-name">${STRINGS.places.mergedName}</label><input id="merged-name" type="text" autocomplete="off" data-merged-name value="${form.name ?? place.name}" ${disabled}></div>
-<div class="form-actions"><button type="submit" class="secondary" ${disabled}>${form.pending === "name" ? STRINGS.places.saving : STRINGS.places.rename}</button></div>${cardFeedback(form, "name")}</form>`;
+<div class="form-actions"><button type="submit" class="button outlined" ${disabled}>${form.pending === "name" ? STRINGS.places.saving : STRINGS.places.rename}</button></div>${cardFeedback(form, "name")}</form>`;
 }
 
 // "group:<kind>:<n>" errors come from checking the draft before it is sent.
@@ -830,7 +830,7 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice = null }) {
   const place = state.data;
   const refreshFailed =
     state.status === "error"
-      ? html`<p class="notice warning-box" role="alert">${STRINGS.places.refreshFailed} <button type="button" class="secondary" data-action="reload-data">${STRINGS.retry}</button></p>`
+      ? html`<p class="notice warning-box" role="alert">${STRINGS.places.refreshFailed} <button type="button" class="button plain" data-action="reload-data">${STRINGS.retry}</button></p>`
       : "";
   const intro = place.kind === "merged" ? mergedHeader(place) : "";
   const header = html`${intro}<h2 class="setup-title">${STRINGS.places.setupTitle}</h2><p class="card-intro">${STRINGS.places.setupIntro}</p>${refreshFailed}`;

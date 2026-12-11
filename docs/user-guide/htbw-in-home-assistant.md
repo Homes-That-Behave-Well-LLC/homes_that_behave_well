@@ -468,7 +468,9 @@ secrets, or unredacted household identifiers.
 
 1. Under **Settings** > **Devices & services**, open **BehavesWell Core** and delete the household entry. This
    removes its Rooms, Merged Places, and their configuration, including the Merged Place recovery copies.
-   Your entities, devices, and Areas are untouched.
+   Your entities, devices, and Areas are untouched. This is different from deleting one Merged Place.
+   When you delete one Merged Place, BehavesWell keeps its recovery copy and offers to restore it in
+   **Repairs**. When you remove the whole Integration, nothing is kept to restore.
 2. In the Marketplace, open **BehavesWell Core** and select **Remove**. Restart Home Assistant when the
    Marketplace asks.
 

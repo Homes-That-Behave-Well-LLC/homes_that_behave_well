@@ -410,7 +410,11 @@ equivalent `H:`-based deployment path. Source and destination cannot be
 overridden. It compares every deployed runtime file's SHA256 with the checked
 Windows source bytes; Git's CRLF checkout conversion is not a content change.
 Deploy only `custom_components\htbw` to `H:\custom_components\htbw`, verify all
-deployed file hashes, then stop. Passing automated tests and matching files do not
+deployed file hashes, then stop. Deployment neither restarts Home Assistant nor invalidates browser
+caches. Deployed Python code takes effect at the next Home Assistant restart. So do frontend changes:
+the panel's modules are served under a content fingerprint computed once per Home Assistant start
+(`panel.py`). Restart HA-DEV before runtime validation of any deployed change. Passing automated tests
+and matching files do not
 establish Reference Home runtime or household acceptance; that remains a separate
 owner validation.
 

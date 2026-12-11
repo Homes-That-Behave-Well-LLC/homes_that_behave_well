@@ -139,16 +139,6 @@ nav.perspectives { margin: 8px 0 16px; border-bottom: 1px solid var(--divider-co
 .stack .layer-question { margin-top: 2px; font-weight: 500; line-height: 1.35; }
 .stack .layer-purpose { margin-top: 4px; color: var(--secondary-text-color); line-height: 1.45; }
 .notice, .version { color: var(--secondary-text-color); }
-.retry, .action, .secondary {
-  font: inherit; font-weight: 500; padding: 8px 16px; border-radius: 4px; cursor: pointer;
-  min-height: 40px;
-}
-.retry, .action {
-  color: var(--text-primary-color, #fff); background: var(--primary-color); border: none;
-}
-.secondary {
-  color: var(--primary-color); background: none; border: 1px solid var(--divider-color);
-}
 button:disabled, input:disabled { opacity: 0.6; cursor: default; }
 .subject-list { list-style: none; margin: 16px 0; padding: 0; max-width: 640px; }
 .subject-list li { border: 1px solid var(--divider-color); border-top: none; }

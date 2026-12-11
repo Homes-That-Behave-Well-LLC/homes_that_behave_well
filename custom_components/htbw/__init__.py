@@ -319,7 +319,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> Non
 
     Deleting the Integration is a deliberate administrator action that Home Assistant
     confirms itself, and it removes every Room and Merged Place subentry with it. Its
-    recovery evidence has nothing left to restore into, so it is not kept (Owner M-6).
+    recovery evidence has nothing left to restore into, so it is not kept: DL-179 M-6,
+    Option A, approved by the Owner on 2026-12-11. Before that approval this behaviour was
+    the outcome of the M-6 lifecycle review only. Deleting one Merged Place is different:
+    its evidence is kept for Repairs.
     """
     if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
         async_remove_panel(hass)

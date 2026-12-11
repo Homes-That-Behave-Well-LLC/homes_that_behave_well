@@ -560,7 +560,10 @@ any other protected operation.
   never automatic and never performed through the integration's own identity for anyone else.
   **Configuration recovery is not authorization recovery:** a restore re-establishes configuration only;
   any permission, credential, provider access, consent or native User privilege is re-obtained through
-  its own governed path. This binds future Person extension recovery (DL-179 §9).
+  its own governed path. This binds future Person extension recovery (DL-179 §9). Deliberately
+  removing the whole Integration removes its recovery evidence too (DL-179 M-6, Option A, Owner
+  decision 2026-12-11). No household recovery data is kept after that removal; deleting one Merged Place
+  keeps its evidence for Repairs.
 - **Window Stewardship modes (DL-167).** *Observe* (the default), *Recommend*, and *Authorized
   Automation* are household-facing names for the Explicit, Assisted, and Autonomous levels of the
   autonomy model. No competing model exists.

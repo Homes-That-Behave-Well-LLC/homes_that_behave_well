@@ -152,7 +152,7 @@ export function renderError(appState) {
   const kind = appState.error ? appState.error.kind : "unknown";
   return html`${heading(STRINGS.errorTitle)}
 <p role="alert">${STRINGS.errors[kind]}</p>
-<p><button type="button" class="retry" data-action="retry">${STRINGS.retry}</button></p>`;
+<p><button type="button" class="button accent" data-action="retry">${STRINGS.retry}</button></p>`;
 }
 
 export function renderMain(route, appState, context = {}) {

@@ -1554,6 +1554,23 @@ plan; M-6; Slice 2 gates)**:
 No new document; no Open Decision identifier issued; no classification or count change; no ADR,
 contract or runtime code change.
 
+**Updated 2026-12-11 (Issue #226, DL-179 M-6 Option A; remaining Places buttons)**:
+
+- `decision-ledger.md` (Canonical governance) records the Owner's M-6 Option A decision in a dated
+  note and in DL-179 §6. The earlier lifecycle-review text is kept as history.
+- `../architecture/home-assistant-boundary.md` and `../models/operational-trust.md` (Canonical) gain
+  the Integration-removal rule.
+- `home-assistant-quality.md` (docs-removal-instructions evidence) is updated.
+- `../user-guide/htbw-in-home-assistant.md` explains that removing the whole Integration differs
+  from deleting one Merged Place.
+- `../development/implementation-checklist.md` replaces the pending-M-6 check.
+- `../patterns/ui-patterns.md` records the five corrected buttons.
+- `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXIII
+  (§161 – §163).
+- `../../README.md` states when a Home Assistant restart is needed after deployment.
+
+No new document; no new decision row; no classification or count change; no ADR or contract change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

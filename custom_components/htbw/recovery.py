@@ -222,16 +222,15 @@ class RecoveryStore:
             _LOGGER.error("BehavesWell Core could not confirm its recovery records were saved")
         return self.verified
 
-    async def async_remove_section(self) -> None:
-        """Remove this entry's section; delete the file when nothing else is in it."""
-        if not self.loaded and not await self.async_load():
-            return
-        self.records, self.events = {}, []
-        if self._others:
-            payload = _normalized({"entries": self._others})
-            await self._store.async_save(payload)
-        else:
-            await self._store.async_remove()
+    async def async_remove_all(self) -> None:
+        """Delete the whole store, readable or not (Integration removal only, M-6).
+
+        Only one household entry can exist, so everything in the store belongs to the
+        Integration being removed, including an unreadable store or a section an
+        earlier household entry left behind.
+        """
+        self.records, self.events, self._others = {}, [], {}
+        await self._store.async_remove()
         self.loaded = self.verified = False
 
 
@@ -596,8 +595,13 @@ def async_get_recovery(hass: HomeAssistant, entry: HTBWConfigEntry) -> MergedPla
 
 
 async def async_remove_recovery(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """The household deleted the Integration: delete its recovery evidence too (M-6)."""
+    """The household deleted the Integration: delete its recovery evidence too.
+
+    DL-179 M-6, Option A (Owner decision, 2026-12-11). Deliberately removing the whole
+    Integration removes the recovery evidence it owns. That is different from deleting
+    one Merged Place, whose evidence is kept for Repairs.
+    """
     recovery = hass.data.get(DATA_RECOVERY, {}).pop(entry.entry_id, None)
     store = recovery.store if recovery else RecoveryStore(hass, STORAGE_KEY, entry.entry_id)
-    await store.async_remove_section()
+    await store.async_remove_all()
     ir.async_delete_issue(hass, DOMAIN, ISSUE_UNPROTECTED)
