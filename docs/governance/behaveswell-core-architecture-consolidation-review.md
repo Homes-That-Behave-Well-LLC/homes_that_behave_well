@@ -3199,7 +3199,7 @@ Read in the `asset_intelligence` repository (commit `07ddb86`), read-only:
 | I. Authority boundary | The owning integration's entity icon (DL-178 §7). HTBW never requires Asset Intelligence (product disposition ADR); the future HTBW Asset Device (DL-158 Model B) owns its own Asset-derived entities and their icon translations |
 | J. Display without duplicate metadata | Only if the owner exposes the icon on its entity; a BehavesWell copy of the rule would be an invented type-to-icon table and duplicate metadata, which the direction forbids |
 
-## 118. Asset icon decision package (Owner decision pending; nothing implemented)
+## 118. Asset icon decision package (deferred by the Owner to Asset absorption, §123; nothing implemented)
 
 No fully supported interface exposes the Asset icon today, so remediation is **not authorized** under
 the current direction. Options:
@@ -3226,6 +3226,108 @@ runtime; a duplicate Asset registry or migrated records.
   claimed.
 
 **Validation record.** Gates, CI and deployment are recorded in the #226 checkpoint.
+
+---
+
+## Part XVII — Room Environment acceptance, Merged Place resource discovery, and the Slice 2 acceptance inventory (2026-12-10)
+
+Owner direction of 2026-12-10, *Record Room Environment Owner Acceptance, Resolve Merged Place Resource
+Discovery, and Reconcile Remaining Slice 2 Acceptance* (Issue #226). Slice 2 stays **PARTIAL OWNER
+RUNTIME PASS, OVERALL ACCEPTANCE PENDING**.
+
+## 120. DL-178 Owner runtime acceptance
+
+The Owner tested the Room Environment native icons in HA-DEV: "OWNER RUNTIME ACCEPTANCE: PASS. The
+implementation meets the intended native Home Assistant icon behavior." Verified: Temperature,
+Humidity, Dew Point, Carbon Dioxide, Carbon Monoxide, VOC, Formaldehyde, Ozone, Nitrogen Dioxide, PM1,
+PM2.5, PM10, Noise, Pressure, and the air-Q Mold-Free Index each show their source's own icon. The
+two-column presentation stays satisfactory. Recorded against commit `f730c1f` and DL-178 (ledger note).
+It is not acceptance of untested functionality.
+
+## 121. Merged Place resource discovery: the Kitchen speaker
+
+**Observation (Owner).** In a Second-Floor Merged Place of Living Room, Dining Room and Kitchen, Media
+vocabulary *Speakers*, Show All unchecked, the selector offered *Living Room Sonos* and *Living Room
+Sonos Beam*; the Kitchen Sonos was missing. The Merged Place was since unmerged, so its stored
+`area_ids` and vocabulary could not be inspected afterwards.
+
+**Evidence.** HA-DEV registries were read without changes (`core.area_registry`, `core.floor_registry`,
+`core.device_registry`, `core.entity_registry`; `core.config_entries` by domain, title and state only).
+Live state is not persisted to storage, and no authenticated HA-DEV API session is available to this
+agent.
+
+| Question | Finding |
+|---|---|
+| A. Kitchen Sonos exists | Yes: `media_player.kitchen_sonos` (platform `sonos`), device *Kitchen Sonos*. A second entity, `media_player.kitchen_sonos_2` (platform `music_assistant`), has a device with no Area |
+| B. Enabled | Yes: entity and device enabled, not hidden, no entity category; the Sonos entry is not disabled |
+| C. Available | **Unverified.** Live state is not readable from storage |
+| D. Qualifies for Media | Yes: a primary `media_player` entity in the entity registry (the Media rule has no other condition) |
+| E. Effective Area | Kitchen, from its device; the entity has no Area of its own |
+| F. Entity Area overrides device Area | No override. In Core 2026.12 an entity may hold its own Area only when it has its own name; this main entity has none |
+| G. Merged Place holds all three Area IDs | Unverifiable after unmerge. All three Areas exist (`living_room`, `dining_room`, `kitchen`) on `second_floor`, and the backend takes the scope from the stored members that exist |
+| H. Backend union | Yes: `_merged_place` passes every existing member Area to `_capability_candidates`, which marks `in_scope` by the entity's Area, else its device's (`_registry_pools`) |
+| I. Frontend narrowing | Only by Show all, availability, selected Labels and the group's own members (`groupOptions` in `vocabulary.js`); never by Area name or integration |
+| J. Selected-resource exclusion | Removes it from new choices only if it was already in the group; it then shows as an assigned row, not missing |
+| K. Other filters | A Label filter cannot explain it: the *speaker* device Label tags all three Sonos devices alike. Availability can: an unavailable resource is never offered as a new choice (Owner decision, #226), with or without Show all |
+| L. Show all reveals it | If unavailable, no (by design); if the scope were wrong, yes. That is the discriminating runtime check |
+| M. Other capability families | Not reproduced in tests: Lighting and Carbon Dioxide follow the same union |
+
+The two speakers offered match exactly the Living Room devices tagged *speaker*. *AppleTV-Living Room*
+and the Music Assistant copies, also in Living Room and with no Label, were not offered. That pattern
+fits either the *Speaker* Label filter being selected, or those entities being unavailable at the time.
+Neither excludes the Kitchen Sonos unless it was itself unavailable or already in the group.
+
+**Root cause: UNKNOWN, with no BehavesWell defect found.** The code path is verified correct against
+HA-DEV's exact configuration: a main entity with no own Area, on a device in a member Area. The most
+likely cause is that `media_player.kitchen_sonos` was unavailable when observed. Next read-only check
+(Owner, HA-DEV): open Developer Tools › States for `media_player.kitchen_sonos` and note its state. Then
+recreate the Merged Place and the Media selector, with and without Show All. If Show All does not offer
+it either, availability is confirmed; if Show All offers it, scope is wrong, which would be a defect.
+If it is unavailable, the household correction is the speaker's own connectivity (Sonos app or network);
+no Area change is needed.
+
+**Regression tests added** (no code change):
+
+- `tests/components/htbw/test_merged_discovery.py`, against the Home Assistant harness:
+  - the three-Area union for Media, Lighting and Carbon Dioxide;
+  - device-Area fallback and entity-Area precedence (named entities);
+  - available and unavailable members;
+  - no-Area copies offered only under Show all;
+  - no duplicates, stable identifiers and Labels;
+  - persisted selection, then unmerge;
+  - individual Place scope;
+  - the same-Floor refusal;
+  - non-administrator refusal and minimized reads.
+- `tests/frontend/merged-discovery.test.mjs`: the panel's union offer without Show all, Show all
+  widening, an unavailable member never offered, Label filtering, and selected-member exclusion.
+
+## 122. Remaining Slice 2 acceptance inventory
+
+An inventory only; it authorizes nothing. "Owner runtime" lists what the Owner has recorded; automated
+results are not acceptance.
+
+| Item | Requirement | Governing source | Current implementation | Automated verification | Owner runtime evidence | Remaining gap | Recommended next action |
+|---|---|---|---|---|---|---|---|
+| A | Merged Place configuration preserved through Merge and Unmerge | DL-125, DL-159, DL-162; #226 criterion "Room create and edit … preserved" | Merge distributes Area-bound items to member Rooms and holds the rest in the overlay; Unmerge distributes by destination | `test_merged_places.py` (distribution, unmerge preservation, ambiguous destinations); `test_merged_discovery.py` | Merge creation, Unmerge and same-Floor restrictions passed | Unmerge of a *commissioned* Merged Place (vocabulary, environment) not recorded as Owner-tested | Owner: commission a Merged Place, unmerge, check each member's Devices & Capabilities |
+| B | Merged Place deletion and recovery safety | DL-162 residual; DL-166 §4; review §16, §34, §47, §54 (P-09) | Governed Unmerge is lossless; deleting the subentry from the integration page bypasses it (R-37) | Unmerge tests only | None | **Open Owner decision P-09** (recovery record is a persistence change; not authorized) | Owner decision on P-09 |
+| C | Environmental Primary Authority for multiple sources and Merged Places | DL-62, DL-157, DL-171; review §59 | Physical Place Temperature/Humidity: native Area setting. Other categories and Merged Places: one source used, several listed, none chosen | `test_room_environment.py`; Room Environment frontend tests | Derived Room Environment and native icons passed | **Open Owner decisions** (review §59.1, §59.2): stored Primary Authority record; Merged Place authority | Owner decision; persistence change not authorized |
+| D | Native Area creation/edit lifecycle | DL-149, DL-173, DL-174, DL-176 | Create/Update Area modal through native commands | Modal and native icon tests | Modal and native Area icons accepted | Duplicate-name rejection and failed-creation recovery not recorded as Owner-tested (#226 criteria) | Owner: create a duplicate Area name; check the native rejection is shown |
+| E | Non-admin read and write authorization | #226 criterion; DL-109, DL-169; boundary | Writes admin-only in the backend; reads minimized | Authorization tests (vocabulary, merge, inventory, environment) | None recorded with a non-admin user | Owner runtime with a non-admin account | Owner: log in as a household user; read Places; confirm no write controls or candidates |
+| F | Responsive layout and accessibility | ui-patterns §29 – §38, §40; DL-172 | Responsive cards; WAI-ARIA combobox | Markup tests; harness screenshots (light, dark, narrow) | Light/dark/narrow seen in icon checks | Known narrow-width horizontal overflow from the primary navigation (§113); no keyboard-only or screen-reader pass recorded; §40 gate not signed off | Bounded remediation of the navigation overflow, then a §40 gate review |
+| G | Persistence after navigation, reload and restart | DL-171 §9 – §10; #226 criterion | Subentry storage through Core | `test_removed_vocabulary_stays_removed_across_navigation_reload_and_restart` and others | Vocabulary persistence and deletion passed | Restart not recorded as Owner-observed | Owner: after the next planned HA-DEV restart, recheck one Place |
+| H | Remaining governance decisions | Review §27 (P-01 – P-10), §59, §118 | — | — | — | Open: P-06 geometry; P-07; P-09; §59 environmental authority; mold (§59.3). Asset icons deferred (§123) | Owner decisions, one at a time |
+| I | #226 Slice 2 criterion: every Area discovered; Den's existing Room settings exposed without migration | #226 acceptance criteria | Places lists every Area and Merged Place; Den read in place | Places tests | Application shell, discovery and Den commissioning passed | Formal Slice 2 sign-off; §40 gate; Gold-gate items | After A – G, an Owner Slice 2 acceptance review |
+
+## 123. Asset icon fidelity: deferred (Owner direction)
+
+The Owner directed: "Defer Asset icon fidelity to the governed Asset absorption work." Recorded future
+requirement: BehavesWell Assets must support an explicit, native-compatible icon identifier through
+their governed Asset representation, preserving stable Asset identity and creating no duplicate Asset
+registry. No temporary Asset Type icon mapping is implemented in BehavesWell Core; Asset Intelligence is
+not modified; this is not a Slice 2 implementation requirement. §118's options 1 and 3 are not pursued.
+
+**Validation record.** Gates and CI are recorded in the #226 checkpoint. No runtime file changed, so
+there was no deployment.
 
 ---
 

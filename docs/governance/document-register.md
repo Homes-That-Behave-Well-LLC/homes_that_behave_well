@@ -1489,6 +1489,16 @@ extends the DL-177 per-release obligation to Room Environment. `home-assistant-q
 including the Asset icon investigation and its decision package (Owner decision pending). No new
 document; no Open Decision identifier issued; no classification or count change; no ADR change.
 
+**Updated 2026-12-10 (Issue #226, DL-178 Owner runtime acceptance; Merged Place resource discovery;
+Slice 2 acceptance inventory)**: `decision-ledger.md` (Canonical governance) records the Owner's
+runtime acceptance of DL-178 (commit `f730c1f`) and the Owner's deferral of Asset icon fidelity to the
+governed Asset absorption work, with its future requirement, in notes after the DL-178 annotation.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XVII (§120 – §123):
+the acceptance, the Kitchen speaker investigation (root cause UNKNOWN; no BehavesWell defect found), the
+remaining Slice 2 acceptance inventory, and the Asset deferral; §118 is marked deferred.
+`../patterns/ui-patterns.md` (Active — subordinate) records both. No new document; no Open Decision
+identifier issued; no classification or count change; no ADR change; no runtime code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

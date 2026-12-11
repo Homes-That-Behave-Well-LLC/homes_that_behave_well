@@ -181,7 +181,11 @@ Place* accent.
   Assistant's resolved entity icon, the native Area icon, or an owning integration's explicit Asset icon
   exposed through a governed supported interface; otherwise a governed fallback. BehavesWell icons are
   additive and never compete. Asset Intelligence Asset icons are not yet exposed that way (review §117 –
-  §118; Owner decision pending), so Assets show the icon Home Assistant resolves for the Asset entity.
+  §118), so Assets show the icon Home Assistant resolves for the Asset entity. The Owner deferred Asset
+  icon fidelity to the governed Asset absorption work (2026-12-10; review §123): BehavesWell Assets must
+  then carry an explicit, native-compatible icon identifier; no interim Asset Type icon mapping.
+- **Room Environment Owner runtime acceptance (DL-178):** PASS on HA-DEV for commit `f730c1f`
+  (2026-12-10; ledger note after the DL-178 annotation).
 
 **Deviations from Home Assistant's dialog.**
 
