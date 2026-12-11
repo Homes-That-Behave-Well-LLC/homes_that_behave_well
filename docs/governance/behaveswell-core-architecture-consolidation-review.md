@@ -4074,6 +4074,162 @@ restart keeps the previous URLs until the next start.
 
 ---
 
+## Part XXII — Button conformity acceptance, P-09 runtime validation plan, M-6, Slice 2 gates (2026-12-11)
+
+This part records the Owner's acceptance and prepares the next validation. Nothing in it is
+implemented, deployed or decided by the agent. Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL
+ACCEPTANCE PENDING**. Issue #226 stays open.
+
+## 154. Owner runtime PASS: Merge/Unmerge button conformity (`6c42926`)
+
+The Owner direction *Record Owner Acceptance of Merge/Unmerge Button Conformity and Advance Slice 2
+Recovery and Acceptance Validation* (2026-12-11) records the result. After restarting HA-DEV and
+inspecting the controls, the Owner stated: "All of the buttons are the correct shape now." That
+direction records **OWNER RUNTIME ACCEPTANCE: PASS** for commit
+`6c429267c8b70a49fce393cae13e297b81c78fce` (Part XXI).
+
+| Control | Status |
+|---|---|
+| Merge Places: initial *Cancel*; *Create Merged Place*; *Cancel* after selecting Areas | **Owner accepted** (rounded, DL-172) |
+| Unmerge Place: initial *Cancel*; *Unmerge*; *Cancel* in the confirmation | **Owner accepted** (rounded, DL-172) |
+| Pending, failure, loading and focus states of both forms; light/dark/narrow | **Automated verified** (§153: Node state test, headless Edge computed styles); not separately Owner-observed |
+| Content-fingerprinted panel modules (`panel.py`) | **Automated verified** (panel tests). The Owner's restart and the correct shapes are consistent with it, but it was not observed separately |
+| Merge and Unmerge behaviour, authorization and persistence | Unchanged by `6c42926`. Earlier Owner PASS results stand (§124, §128, and the Unmerge PASS in Part XXI) |
+
+Preserved and not to be reopened without a verified defect:
+
+- `.button.accent` confirm and `.button.plain` *Cancel*;
+- the labels, the order, and the actions.
+
+**Not accepted by this PASS:** any untested state, unexpected-deletion recovery (P-09), and Slice 2 as
+a whole.
+
+## 155. Frontend fingerprint lifecycle (accurate statement)
+
+- **When it is computed.** The fingerprint is a digest of every frontend file. It is computed once per
+  Home Assistant run, when the Integration first sets up, and the static path is registered under it.
+- **What does not change it.** Reloading the entry, or copying new frontend files with
+  `deploy-to-ha.ps1`, leaves the fingerprint and the URLs unchanged until Home Assistant next starts.
+- **So, for a frontend-only deployment:** the household sees it reliably only after a Home Assistant
+  restart. A browser may still reuse modules it already holds before then.
+- **What stays.** The mechanism stays: supported `StaticPathConfig` and `panel_custom` only, no other
+  caching system, and no return to unversioned URLs.
+
+Part XXI §152, `panel.py` and the implementation checklist state this correctly.
+
+## 156. P-09 Owner runtime checklist (prepared; not run by the agent)
+
+Use one **disposable** Merged Place built from two non-critical Areas on the same Floor (for example,
+two test Areas), with one small vocabulary group. Run each checkpoint separately, and stop after each
+one to record the result. The agent performs no deletion, restore or removal.
+
+- **Native deletion** means: **Settings** > **Devices & services** > **BehavesWell Core**, then delete
+  the Merged Place's entry under the household entry.
+- **Repairs** is **Settings** > **System** > **Repairs**.
+
+| Checkpoint | Steps | Expected result |
+|---|---|---|
+| **A. Normal operation** | Merge the two Areas; add one vocabulary group (one resource); **Save**. **Unmerge**, choosing a destination for each item | Each Area keeps its own assignments; the chosen items go where chosen; **no** *Merged Place … was deleted* repair appears |
+| **B. Unexpected native deletion** | Merge the same Areas again and save one group. Delete the Merged Place natively (above), **not** with Unmerge | The two Areas appear as individual Places. Repairs shows *Merged Place … was deleted*, naming the Merged Place, its Areas and the counts to be restored. No Area changes in Home Assistant |
+| **C. Restoration** | Open the repair. Check the name and Areas. Choose **Restore**, then confirm | The Merged Place returns with its name, its Areas and the saved group. Each resource appears once (no duplicates). The repair clears. Rerun only if the name or Areas were changed: the restore is then refused with a reason, and the repair stays |
+| **D. Restart persistence** | Repeat B (new deletion). **Do not** restore. Restart HA-DEV | After the restart, the same repair is shown again with the same details. The copy is intact: opening the repair shows the same counts |
+| **E. Remove permanently** | Open the repair from D. Choose **Remove permanently**. Try to submit without ticking the confirmation, then tick it | Without the tick, nothing is removed. With it, the repair clears. Other Places and Merged Places are unchanged, and the Areas are unchanged in Home Assistant |
+| **F. Disabled Integration** (only when the Owner is ready) | Merge again and save. Disable BehavesWell Core. Delete the Merged Place natively if Home Assistant still offers the deletion while the entry is disabled, then re-enable | After re-enabling, the repair appears as in B. If Home Assistant does not offer the deletion while disabled, record F as *not applicable on HA-DEV* |
+
+After E or F, either Unmerge the disposable Merged Place or leave the Areas individual. Do not test
+complete Integration removal (§157).
+
+**Automated evidence already present:** the 22 tests of §148, including disabled-Integration deletion,
+restart, Restore checks and Remove permanently. They are not runtime acceptance.
+
+## 157. M-6: Integration removal, decision summary (Owner decision required)
+
+**Current behaviour** (`675a8a1`, §145): deleting the household entry runs `async_remove_entry`, which
+deletes that entry's recovery evidence. The M-6 direction was conditional ("review the Integration
+removal lifecycle first"). This behaviour has **not** been accepted by the Owner.
+
+The `async_remove_entry` docstring in `__init__.py` cites "(Owner M-6)". That wording overstates the
+status. It should be corrected the next time that file is changed, or recorded once the Owner decides.
+This part does not change code.
+
+| | **Option A: removal deletes the evidence** (current) | **Option B: keep the evidence after removal** |
+|---|---|---|
+| Supported lifecycle | `async_remove_entry` is Home Assistant's documented cleanup point for data an entry owns. Core calls it once, after unloading, while it deletes the entry and **all its subentries**. There is no supported pre-removal veto or hook | The evidence would outlive its entry in a Store file that no entry owns. A new household entry gets a new `entry_id`, and no subentry can be restored into the deleted entry. Restoring would need a new, governed *import into a new entry* path |
+| Household consequence | Deleting BehavesWell Core removes every Room and Merged Place and their recovery copies; Areas, devices and entities stay. HA's own confirmation dialog warns about devices and entities; the user guide's *Remove HTBW* states the rest | A reinstalled Integration could, after a separate restore feature, bring Merged Places back. Without that feature, the kept data is inert |
+| Privacy | No household configuration is left behind after a deliberate removal | Household configuration (names, Areas, resource assignments) is kept indefinitely on disk after the household removed the Integration. This needs a retention period, a disclosure, and a way to purge it |
+| Recovery | Accidental deletion of the **whole Integration** is not recoverable by BehavesWell. Home Assistant backups remain the recovery path | It protects against accidental Integration deletion, but only after the restore path and retention policy are built |
+| Maintenance | None beyond the current code | A retention policy, a purge, an import flow and their tests, and a new lifecycle exception to justify under DL-175 |
+
+**Recommendation: Option A.**
+
+- A deliberate, Home Assistant-confirmed removal of the whole Integration is the household's choice.
+- Keeping configuration after it conflicts with data minimization and needs a new governed feature.
+- Home Assistant backups already cover whole-Integration loss.
+- If accepted, record it as the M-6 Owner decision and correct the docstring wording; no behaviour
+  change is needed.
+- If the Owner chooses B, it is a separate bounded assignment. Until a retention policy exists, it
+  should not be implemented.
+
+## 158. Remaining legacy button styles (read-only review; nothing changed)
+
+The Merge/Unmerge correction left five controls on the legacy `.retry`/`.action`/`.secondary` rule. That
+rule gives a 4px radius and differs from DL-172.
+
+| Control | Where | Current | Recommended variant | Why |
+|---|---|---|---|---|
+| *Save selections* (Room Interaction, Room Environment) | `places.js` `saveSelections` | `.action` | `.button.accent` | The card's primary save. It matches the vocabulary card's Save and the modal's confirm |
+| *Rename* (Merged Place name) | `places.js` `mergedNameForm` | `.secondary` (submit) | `.button.outlined` | Always shown, not tied to unsaved changes. Outlined keeps today's weight with Home Assistant's shape, as the toolbar's outlined buttons do |
+| Refresh *Retry* ("Saved, but this page could not be refreshed") | `places.js` Place view | `.secondary` | `.button.plain` | A text action inside an alert, like the dismiss/plain role |
+| Places load-error *Retry* | `places.js` `retryBlock` | `.retry` | `.button.accent` | The only, primary recovery action on an error page |
+| Application error *Retry* | `views.js` `renderError` | `.retry` | `.button.accent` | As above |
+
+**Smallest correction:**
+
+- Change those five class attributes.
+- Delete the then-unused `.retry, .action, .secondary` CSS rules.
+- Make no label, order or behaviour change.
+
+**Tests:**
+
+- Update the two assertions that pin the old classes (`places.test.mjs`: *Save selections* and the
+  refresh *Retry*).
+- Add one test that renders the Place view (Interaction/Environment changed, rename, refresh failure),
+  the Places load error and the application error, and finds no `class="(action|secondary|retry)"`.
+- Assert the legacy CSS rule is gone.
+- Run one headless Edge computed-style check, as in §153.
+
+Implementing this needs a separate Owner authorization.
+
+## 159. Remaining Slice 2 acceptance matrix
+
+Supersedes §135; its history stands. Status terms: **Owner accepted**, **Automated verified**,
+**Implemented but untested** (by the Owner), **Remediation required**, **Governance pending**.
+
+| # | Gate | Governing requirement | Current implementation | Automated evidence | Owner runtime evidence | Status and remaining gap | Implementation required | Owner approval required | Recommended next action |
+|---|---|---|---|---|---|---|---|---|---|
+| A | P-09 recovery runtime | DL-179 (M-1 – M-8); review Part XX | Store-backed recovery record; Repairs Restore / Remove permanently (`675a8a1`) | 22 recovery tests (§148) | Normal Unmerge PASS ("Public Space"), which is regression evidence only | **Implemented but untested** (native deletion, restore, restart, removal, disabled) | No | Owner runs §156 | Owner: §156 checkpoints A → E, one at a time; F when ready |
+| B | M-6 Integration removal | DL-179 M-6 (conditional) | Evidence deleted with the entry (§145) | `test_deleting_the_integration_deletes_its_recovery_evidence` | None (not to be tested now) | **Governance pending** | Only under Option B | Yes (§157) | Owner decision: Option A (recommended) or B |
+| C | Environmental Primary Authority, several sources | DL-62, DL-157, DL-171; §59.1 | Native Area setting for Temperature/Humidity; others show one source or list several | `test_room_environment.py`; frontend | Derived Room Environment PASS | **Governance pending**: no stored Primary Authority record | Yes, after the decision | Yes (§59.1) | Owner decision on §59.1 |
+| D | Environmental authority, Merged Places | DL-157; §59.2 | Derived; none chosen; `can_change` false | Room Environment tests | As C | **Governance pending** | Yes, after the decision | Yes (§59.2) | Owner decision on §59.2 |
+| E | Non-admin authorization at runtime | #226; DL-109, DL-169 | Writes admin-only in the backend; reads minimized | Authorization tests | None | **Automated verified**; Owner pass missing | No | No | Owner: sign in as a household user; open Places and a Place; confirm no write controls |
+| F | Keyboard and screen reader | ui-patterns §40; DL-172 | WAI-ARIA combobox; native-style buttons with focus rings | Markup/keyboard tests; headless focus check (§153) | Mouse workflows PASS | **Automated verified** in part; no keyboard-only or screen-reader pass; §40 not signed off | Possibly, after the review | No, unless a deviation is found | Owner or agent-assisted §40 review |
+| G | Narrow-width navigation overflow | ui-patterns; §113 | Known horizontal overflow of the primary navigation | Narrow screenshots show it | None | **Remediation required** | Yes (bounded) | Authorization to implement | Authorize a bounded remediation |
+| H | Persistence after a real HA-DEV restart | DL-171 §9 – §10; #226 | Subentry storage through Core | Harness restart tests | HA-DEV was restarted for §154, but persistence after it was not reported | **Automated verified**; Owner observation missing | No | No | Owner: recheck one Place and one Merged Place after the restart (can join §156 D) |
+| I | Duplicate Area-name rejection | #226; DL-173 | The native refusal is shown in the modal | Modal refusal tests | None | **Automated verified** | No | No | Owner: create an Area with an existing name |
+| J | Area create/update failure recovery | #226; DL-173 | The modal stays open with pending values | Modal tests | Create and update PASS | **Automated verified**; failure path not Owner-observed | No | No | Owner: with I, confirm the entered values are kept |
+| K | Remaining governance decisions | §27, §59, §118 | — | — | — | **Governance pending**: P-06 geometry; P-07 lighting baseline; §59.1 – §59.5; M-6. P-09 decided (DL-179). Asset icons deferred (§123) | Depends | Yes, one at a time | Owner decisions |
+| L | Formal Slice 2 Owner acceptance review | #226 | — | — | Partial PASS (§124, §128, §154, Part XXI Unmerge) | **Governance pending** | — | Yes (the Owner's acceptance) | After A – K are resolved or deferred by the Owner |
+| — | Legacy button styles (§158) | DL-172 | Five legacy controls | — | — | **Remediation required** (small) | Yes | Authorization to implement | Optional bounded assignment |
+
+## 160. Part XXII validation record
+
+- The Owner PASS is recorded here, in a ledger note (2026-12-11), and in Issue #226.
+- No runtime code, ADR, contract, ledger row or stored schema changed. Nothing was deployed.
+- No runtime verification is claimed by the agent. Documentation checks and CI are in the #226
+  checkpoint.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

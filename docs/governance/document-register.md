@@ -1538,6 +1538,22 @@ corrected, and the browser reused unfingerprinted modules), the correction and t
 `../development/implementation-checklist.md` adds two checks. No new document; no decision; no
 classification or count change; no ADR or contract change.
 
+**Updated 2026-12-11 (Issue #226, Owner runtime PASS for Merge/Unmerge button conformity; P-09 runtime
+plan; M-6; Slice 2 gates)**:
+
+- `decision-ledger.md` (Canonical governance) gains a dated note recording the Owner's PASS for
+  `6c42926`; no decision row changes.
+- `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXII (§154 – §160):
+  - the acceptance record and the fingerprint lifecycle;
+  - the P-09 Owner runtime checklist;
+  - the M-6 decision summary (Option A recommended; not decided);
+  - the read-only legacy-button review;
+  - the Slice 2 acceptance matrix, which supersedes §135.
+- `../patterns/ui-patterns.md` and `../development/implementation-checklist.md` gain dated pointers.
+
+No new document; no Open Decision identifier issued; no classification or count change; no ADR,
+contract or runtime code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

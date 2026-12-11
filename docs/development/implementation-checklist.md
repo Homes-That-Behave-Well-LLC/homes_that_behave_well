@@ -169,6 +169,9 @@ Before merging any change to the Create/Update Area modal or its callers:
   legacy `.action`/`.secondary` (review Part XXI)
 - verify a visual change in a real browser (computed radius, height, padding), not only class names,
   and remember the panel's modules are fingerprinted per Home Assistant start (`panel.py`)
+- verify a frontend-only deployment is reported as visible only after the next Home Assistant restart.
+  The fingerprint does not change on deploy or entry reload (review §155). Keep the fingerprinted URLs;
+  add no other caching mechanism
 
 ## Configuration recovery (DL-179, Issue #226)
 
@@ -189,6 +192,10 @@ Before merging any change to Merged Places, Room subentries, their persistence, 
   names, configuration or secrets
 - verify individual Place, Person and Asset recovery are not added without their own Owner approval
   (DL-179 §5, §8, §9); configuration recovery never restores authorization
+- verify Owner runtime acceptance follows the review §156 checkpoints. They use disposable Merged Places
+  only, one checkpoint at a time, and are run by the Owner; agents perform no deletion, restore or
+  removal on the Owner's behalf
+- verify Integration-removal behaviour is not changed before the Owner decides M-6 (review §157)
 
 ## Operation Security Declaration (DL-166, Issue #226)
 

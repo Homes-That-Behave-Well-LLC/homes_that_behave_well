@@ -62,7 +62,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 |---|---|---|
 | Primary action | Button, `accent` appearance (pill, loud fill) | `.button.accent`: Save; *Add Place* with a white plus |
 | Secondary action | Button, `outlined` appearance | `.button.outlined`: *Unmerge Place*, *Merge Places* (same geometry as *Add Place*, DL-174) |
-| Form actions | Dialog footer pair: `accent` confirm, `plain` dismiss | Merge and Unmerge forms: *Create Merged Place* / *Unmerge* `.button.accent`, *Cancel* `.button.plain`, in every state (review Part XXI) |
+| Form actions | Dialog footer pair: `accent` confirm, `plain` dismiss | Merge and Unmerge forms: *Create Merged Place* / *Unmerge* `.button.accent`, *Cancel* `.button.plain`, in every state (review Part XXI; Owner runtime PASS, §154). *Save selections*, *Rename* and the *Retry* buttons still use the legacy rectangular rule (review §158, remediation not yet authorized) |
 | Soft add action | Button, `filled` appearance | `.button.filled.pill-add`: *Add vocabulary* with a blue plus |
 | Destructive action | Button, `danger` variant, never brand color | `.button.plain.danger`: red *Delete* |
 | Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
