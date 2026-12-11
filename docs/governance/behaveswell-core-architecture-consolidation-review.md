@@ -3421,6 +3421,305 @@ All, Labels and selected-resource exclusion are unchanged.
 
 ---
 
+## Part XIX — Owner runtime PASS for the a337fb4 corrections; P-09 recovery decision package; Slice 2 gate reconciliation (2026-12-11)
+
+Owner direction of 2026-12-11, *Record Owner Runtime Acceptance, Complete P-09 Merged Place Recovery
+Decision Package, and Reconcile Remaining Slice 2 Acceptance Gates* (Issue #226). This is a governance and
+architecture review only. No application code, storage, Repairs flow, HA-DEV configuration or deployment
+changed.
+
+- §128 records the Owner's statement.
+- §129 – §137 are **Proposed**: they record no Owner decision and authorize no implementation.
+
+Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**. Slice 3 has not started.
+
+## 128. Owner runtime PASS: Merged Place Save and sequential selection
+
+The Owner tested both corrections from commit `a337fb41abffa2970f395851694dd18fe22fa9bd` (§125, §126) in
+HA-DEV and stated: "OWNER RUNTIME ACCEPTANCE: PASS."
+
+- **Defect A (Merged Place Save).** The Owner verified that:
+  - adding a resource succeeds;
+  - the green *Saved* confirmation appears;
+  - Save returns to gray and disabled;
+  - removing resources and saving also returns Save to gray.
+
+  "The prior dirty-state defect is resolved for the tested workflow."
+- **Defect B (sequential selection).** The Owner verified that:
+  - after selecting a resource, the next selector opens with one click;
+  - no manual blur is required;
+  - the household no longer needs to click elsewhere and return.
+
+  "The prior sequential-selection defect is resolved for the tested workflow."
+
+These are Owner-observed HA-DEV runtime results, recorded against commit `a337fb4`, Issue #226 and the
+ledger note of 2026-12-11. They accept the tested workflows only.
+
+The Owner's statement does not cover:
+- Replace through the drop-down arrow;
+- several Adds saved at once;
+- a reload after saving;
+- touch selection;
+- keyboard-only selection.
+
+Those parts of the §127 checklist stay automated evidence only. Every result consolidated in §124
+stands.
+
+## 129. P-09: what native Merged Place deletion does
+
+**Evidence basis:**
+- Repository `a337fb4`.
+- Home Assistant Core 2026.11.0: the official test-harness source, read only.
+- Core tag 2026.12.2, the HA-DEV version: `homeassistant/config_entries.py`,
+  `homeassistant/components/config/config_entries.py` and `homeassistant/helpers/issue_registry.py`.
+
+**What changed since §34 and §54:**
+- Core 2026.12 also deletes issue-registry issues linked to a removed subentry
+  (`issue_reg.async_clear_config_subentry`).
+- `async_create_issue` accepts `config_subentry_id`.
+
+No pre-delete or veto hook was added. Nothing in the source reviewed suggests one is planned.
+
+| # | Question | Finding |
+|---|---|---|
+| A | What is observable after native deletion? | **The call chain:**<br>• `config_entries/subentries/delete` (`require_admin`) calls `ConfigEntries.async_remove_subentry` without asking the integration.<br>• `_async_update_entry` clears the subentry's device, entity and (2026.12) issue registry links.<br>• `_async_save_and_notify` then schedules each update listener as a task and a delayed save (`SAVE_DELAY` 1 s). 2026.12 also dispatches `ConfigEntryChange.UPDATED`.<br><br>**What BehavesWell sees:** its update listener reloads the entry, so the deletion is observable **only afterwards, and only while the entry is loaded**. Update listeners are registered with `async_on_unload`, so a disabled or failed entry runs no BehavesWell code.<br><br>**What does not exist:** an integration callback for subentry removal. |
+| B | What is lost? | **The whole `merged_room` subentry:**<br>• its title (the household's name);<br>• `area_ids` (membership, in order);<br>• `unique_id` (the Merged Place identity, `merged~<hex>`);<br>• the overlay-held `assignments` (Room Interaction records and their default marks);<br>• `vocabulary` groups;<br>• `function_names`.<br><br>**What goes to the overlay:** `plan_place_save` stores a new item in the member Room of its native Area and uses the overlay only when no member Area owns it, for example a no-Area resource or one chosen under *Show all* from another Area. The overlay holds every household function name of the Merged Place.<br><br>**No registry links are lost:** BehavesWell creates no devices or entities for a Merged Place. |
+| C | What survives independently? | Everything in the member Rooms' own `room` subentries:<br>• Area-bound vocabulary groups;<br>• Room Interaction records and default marks;<br>• each member's function names.<br><br>Native Areas, Floors, devices, entities and Labels are untouched. |
+| D | Room Interaction and Room Environment effects | **Room Interaction:** overlay-held records and default marks are lost. The member Areas become individual Places at once (`merged_by_area` no longer lists them) and show their own records.<br><br>**Room Environment:** a Merged Place's environment is derived from its groups (`merged_environment`). No environmental authority is stored for a Merged Place (§59.2 is open), so only overlay-held sources are lost. A Physical Place's Temperature and Humidity authority is the native Area setting, which is unaffected. No window record exists. |
+| E | Constituent relationships to reconstruct | Membership (`area_ids`, whose order sets the union order), the identity, and the name. The member Areas are free immediately, so before any recovery they can join another Merged Place, which a restore must detect. |
+| F | Can the original subentry ID be restored? | **Mechanically:** `ConfigSubentry.subentry_id` is a dataclass field defaulting to `ulid_now`, and HTBW's undo path re-adds the original object.<br><br>**But:** re-adding after deletion is **not a documented restoration contract**. Not needed (G); not proposed. |
+| G | Which references need remapping? | **None.** Identity is `unique_id`:<br>• `parse_merged`, the holders, the WebSocket commands and the panel all use the merged ID;<br>• no stored data references a Merged Place's subentry ID. At `a337fb4` it appears only in `commissioning._apply` (transient undo) and in diagnostics, which redact it.<br><br>A restore re-adds the original `unique_id` with a new Core-generated subentry ID, and `async_add_subentry` refuses a duplicate `unique_id`. |
+| H | Can a recovery record exist before deletion? | **Yes.** It is refreshed from the live subentries at every setup, and every governed change reloads the entry (`_async_update_listener`), so the record exists before any deletion can happen. |
+| I | Where should it live? | **Recommended:** a Storage helper (`homeassistant.helpers.storage.Store`, DL-151 decision tree: a growing structured governed record). **Alternative:** entry options, which DL-151 reserves for policy. See §130. |
+| J | Its supported storage lifecycle | `Store` provides:<br>• versioned JSON (`version`, `minor_version`, a migrate function);<br>• `atomic_writes=True`;<br>• delayed saves flushed at shutdown;<br>• `async_remove`.<br><br>It survives restart. Core precedents: `person` and `zone`. |
+| K | How is stale evidence detected? | Each record stores a fingerprint (SHA-256 of the subentry's canonical title, type, `unique_id` and data). At setup:<br>• a matching live subentry means the record is current;<br>• a differing one means the record is refreshed, because the live subentry is authoritative;<br>• an absent one means a suspected deletion.<br><br>**Changes made outside BehavesWell:** nothing can change a `merged_room` subentry, because it has no subentry flow and reconfigure is unsupported. Core deletion is the only external change. |
+| L | How are duplicate recoveries prevented? | Four safeguards:<br>• one record and one Repairs issue per merged ID;<br>• Core's duplicate-`unique_id` refusal;<br>• a pre-restore check of exclusive membership;<br>• an idempotent fix flow: if the `unique_id` is already live, the flow ends as already restored. |
+| M | Deletion while the Integration is disabled | **What happens:** the delete handler checks no entry state, so the deletion succeeds and no BehavesWell code runs.<br><br>**With the record:** it stays on disk and the deletion is detected at the next setup, after enabling.<br><br>**Without the record:** the configuration is unrecoverable (§34 D).<br><br>**Not covered:** deleting the whole HTBW entry, a deliberate integration removal (§130, rule 7). |
+| N | After a restart | **With a record:** the record is on disk. The Repairs issue is non-persistent and is raised again from the record at every setup (DL-65: Repairs projects HTBW's state).<br><br>**If the restart comes before Core's delayed save:** the deletion was never persisted, the subentry is still present, and no issue is raised. That is correct. |
+| O | How is recovery audited? | **Unresolved by architecture** (§54 question 8 unchanged): no DL-104 Change Record implementation exists. Interim proposal in §130 (bounded record-local events plus logging); Owner decision M-3. |
+| P | Household authorization | **How:** a Repairs fix flow, which is administrator-only in Core (`require_admin(permission=POLICY_EDIT)`) like the native delete. An explicit menu choice is followed by a confirmation step.<br><br>**To verify before implementation:** whether the fix flow can identify the acting user for the audit event. |
+| Q | How is recovery verified? | After the restore and reload, the live subentry's title, type, `unique_id` and data are compared with the record's fingerprint, and the DL-162 membership rules are re-checked. The issue clears only on a match. |
+| R | If recovery fails partway | **Failure before anything is added:** a restore is one `async_add_subentry` call. If it raises, nothing is added, the record stays *missing*, the issue stays, and a `restore_failed` event is kept.<br><br>**Verification fails after the add:** the issue stays and reports it, and the record is never deleted.<br><br>**A Store write fails:** it is logged, and the live subentry still governs. |
+
+**Native Room subentry deletion (new finding).** A `room` subentry can be deleted from the same
+Integration page (`RoomSubentryFlow` is a supported subentry type), and that discards the Place's
+vocabulary and Room Interaction records the same way. DL-166 §4 ("no supported removal path may silently
+discard commissioning configuration") covers it. Whether P-09 also covers Room subentries is Owner
+decision M-5. It is not assumed here.
+
+## 130. Proposed durable recovery record and storage contract (not approved; not implemented)
+
+**Authority.** Recovery authority is separated from normal authority:
+
+| State | Authority |
+|---|---|
+| Normal operation | The active `merged_room` subentry (DL-162) |
+| Recovery | The record: evidence for a *proposed* restoration only |
+| Restored | The new active subentry again |
+
+The record is **never read for ordinary behaviour**: no Place listing, panel query, discovery or Room
+Interaction read uses it. It is not a configuration registry.
+
+**Proposed contract** (a new persistence contract under DL-168 §9 and DL-169 §9; needs Owner approval,
+decision M-2):
+
+- **Storage and ownership.** A `Store` with key `htbw.merged_place_recovery` (file
+  `.storage/htbw.merged_place_recovery`), `version` 1, `minor_version` 1, `atomic_writes=True`. It is
+  owned by the household HTBW entry; the file names its `entry_id`.
+- **Identity.** One record per merged ID (the subentry `unique_id`), never per subentry ID.
+- **Schema:**
+
+  ```json
+  {
+    "entry_id": "<household config entry id>",
+    "places": {
+      "merged~<hex>": {
+        "state": "tracking",
+        "subentry": {
+          "subentry_type": "merged_room",
+          "unique_id": "merged~<hex>",
+          "title": "<household name>",
+          "data": { "area_ids": ["<area>", "<area>"], "assignments": [], "vocabulary": [], "function_names": {} }
+        },
+        "last_subentry_id": "<ulid>",
+        "fingerprint": "sha256:<hex>",
+        "recorded_at": "<ISO-8601 UTC>",
+        "missing_since": null,
+        "events": [{ "at": "<ISO-8601 UTC>", "kind": "detected", "detail": "<code>" }]
+      }
+    }
+  }
+  ```
+
+  - `state` is `tracking` or `missing`.
+  - `data` is an exact copy of the subentry's data.
+  - `events` is bounded to the most recent 20, of the kinds `detected`, `restored`, `restore_failed`,
+    `verification_failed` and `discarded`.
+- **Atomicity.** Each file write is atomic. The config entries file and the Store cannot be written
+  together, so correctness comes from reconciliation at setup (§129 K), not from a joint write.
+- **Update triggers.** At every setup, each live Merged Place is refreshed. A governed Unmerge
+  **removes its record before** applying the unmerge:
+  - if the unmerge then fails and rolls back, the next setup recreates the record from the live
+    subentry;
+  - a governed unmerge therefore never looks like a deletion.
+- **Recovery trigger.** A record exists while its merged ID has no live subentry. The record becomes
+  `missing` (with `missing_since` and a `detected` event), and the Repairs issue is raised.
+- **Retention.**
+  - A `tracking` record lives as long as its subentry.
+  - A `missing` record lives until the household decides; it never expires, because recovery must be
+    lossless.
+  - Ignoring the issue in Repairs keeps the record.
+- **Cleanup.**
+  - **Restore:** returns the record to `tracking`.
+  - **Remove permanently:** deletes the record. The audit trail is subject to M-3.
+  - **Deleting the HTBW entry:** `async_remove_entry` removes the Store (M-6).
+- **Migration.** A new store, with no change to subentry data. The first setup after the upgrade builds
+  the records from the existing subentries. **A Merged Place deleted before the upgrade is not
+  recoverable** (M-7).
+- **Audit (interim, M-3).** The bounded `events` list, plus a log line for detection, decision and
+  outcome. The record would serve as the DL-104 Change Record source once one exists. It is not a
+  substitute for one.
+- **Diagnostics.** Record count and states only; IDs redacted.
+- **Failure handling.** If the Store cannot load, BehavesWell still sets up (the subentries govern). It
+  logs the failure and raises no deletion issue, because it cannot prove a deletion. It never guesses.
+
+## 131. Proposed Repairs workflow
+
+- **The issue.**
+  - Domain `htbw`, issue ID `merged_place_deleted_<hash of merged ID>`.
+  - Linked to the household `config_entry_id` only. The deleted subentry cannot be linked, and Core
+    2026.12 deletes subentry-linked issues.
+  - `is_fixable=True`, `is_persistent=False` (raised again from the record), severity `warning`.
+  - Placeholders: the Place name, its member Area names, and the number of recoverable items.
+- **Fix flow.** A `repairs.py` platform (`async_create_fix_flow`) returns a `RepairsFlow` whose first
+  step is a menu (Core precedent: `esphome/repairs.py`, `async_show_menu`).
+  1. **Explanation**, for example: "*Great Room* was removed from the BehavesWell integration settings.
+     Its Areas (Living Room, Dining Room, Kitchen) are unchanged and now appear as separate Places.
+     Settings stored in each Area's own Place were not affected. A recovery copy holds the Merged
+     Place's name, its Areas, and 3 resource assignments and household names that belonged only to the
+     Merged Place." Choices: **Restore Merged Place** or **Remove permanently**.
+  2. **Restore.**
+     - It first re-checks the DL-162 rules: every Area still exists, they share one Floor, none belongs
+       to another Merged Place, and the name is free.
+     - If they pass, a confirmation states the consequences: the Areas become one Place again, and the
+       recovered items return.
+     - It then calls `async_add_subentry` with the original `unique_id` and verifies the result (§129 Q).
+     - If a rule fails, the flow ends with the reason. Evidence and issue stay, so the household can fix
+       the cause and retry.
+  3. **Remove permanently.** A confirmation lists exactly what is lost (the overlay-held items, and the
+     name and membership), then deletes the record. The Areas' own settings are kept. To keep the
+     overlay items in member Places, the flow advises **Restore** and then the governed **Unmerge**.
+- **Recommended boundary.** Repairs restores or finally removes. **Distribution stays in the accepted
+  BehavesWell Unmerge** (DL-162 destinations, never guessed), so no second unmerge interface is built
+  (M-4).
+- **Nothing happens without a choice.** No path restores, discards or distributes automatically.
+  Ignoring the issue in Repairs is not removal.
+
+## 132. Proposed P-09 acceptance criteria (none passes; nothing is implemented)
+
+| # | Criterion | Proposed verification |
+|---|---|---|
+| 1 | Normal Merge and Unmerge unchanged | Existing `test_merged_places.py` and `test_merged_discovery.py` pass unchanged; a governed unmerge leaves no record and raises no issue |
+| 2 | Evidence exists before deletion | After create and after each save, the record matches the live subentry (fingerprint) |
+| 3 | Deletion detected | `async_remove_subentry` while loaded: after the reload, the record is `missing` and one fixable issue exists |
+| 4 | Commissioned vocabulary survives | Member Room subentries are byte-identical before and after deletion; overlay groups are in the record |
+| 5 | Area relationships survive | The record's `area_ids` equal the deleted subentry's, in order |
+| 6 | Native Area records unchanged | The Area, Floor, device and entity registries are equal before and after deletion and recovery |
+| 7 | Explicit authorization | No restore or removal without a completed fix-flow choice; the issue persists across reloads until then |
+| 8 | Restoration recreates the logical Place | Restored title, type, `unique_id` and data equal the record; the Place lists with its union vocabulary as before |
+| 9 | No duplicate Merged Places | A second restore, or a restore while the ID is live, adds nothing |
+| 10 | No duplicate vocabulary | After restoring, each resource appears once per group (the union check) |
+| 11 | Survives restart | Delete, restart the harness entry from stored state, and the issue reappears from the record |
+| 12 | Survives reload | Delete, reload, and the record and issue remain |
+| 13 | Disabled-Integration deletion | Disable, delete the subentry, enable, and it is detected at setup. Owner HA-DEV check |
+| 14 | Failed recovery keeps evidence | A refused restore (Area now merged elsewhere, or Floor changed) keeps the record and issue, with a `restore_failed` event |
+| 15 | Recovery is verifiable | A mismatch after restoring keeps the issue with `verification_failed` |
+| 16 | Final removal is deliberate and audited | Removal requires the confirmation step and leaves the M-3 audit trail |
+| 17 | No Production change | HA-DEV only; Production unchanged (#224) |
+
+Each needs an automated test in the official harness and, where marked, Owner runtime acceptance in
+HA-DEV. The M-5 scope, if approved, adds the same criteria for Room subentries.
+
+## 133. Native-First deviation assessment (DL-175 §6.2)
+
+| Need | Mechanism | Interface class | Deviation |
+|---|---|---|---|
+| Merged Place representation | Config subentry (unchanged, DL-162) | Supported public | None |
+| Recovery evidence | `homeassistant.helpers.storage.Store` | Supported public helper (Core `person`, `zone`) | None against Home Assistant. A **repository persistence change** needing Owner approval (DL-168 §9) |
+| Household explanation and choice | Issue registry and a Repairs fix flow | Supported public (Core `esphome`, `hassio`) | None |
+| Restore | `ConfigEntries.async_add_subentry` with the original `unique_id` | Supported public | None |
+| Original subentry ID reuse | `ConfigSubentry(subentry_id=…)` | Undocumented as a restoration contract | **Not proposed** |
+| Pre-delete veto or interception | None exists | — | **Not attempted.** Detection after deletion is the supported boundary |
+
+No unsupported lifecycle hook, private storage access, unsupported frontend API, competing configuration
+registry, or alternative to Repairs is proposed. The design judgement the Owner must still make is
+whether a non-authoritative copy of configuration in a Store meets "no competing live configuration
+registry" (M-1). The rules in §130 that keep it a copy:
+
+- never read for behaviour;
+- refreshed only from the live subentry;
+- never restored without a choice.
+
+## 134. Gold/Platinum implications (no compliance claimed)
+
+| Rule (tier) | Effect if P-09 is implemented | Evidence needed |
+|---|---|---|
+| repair-issues (Gold) | Adds an actionable, fixable issue for a standing loss; nothing transient | Harness tests for raise, re-raise and clear |
+| diagnostics (Gold) | Adds a recovery-record summary, redacted | Diagnostics test |
+| config-entry-unloading (Silver) | Unchanged; no new listener outside `async_on_unload` | Existing tests |
+| docs-removal-instructions (Bronze) | The user guide must say removing HTBW removes the recovery store (M-6) | Doc update |
+| stale-devices (Gold) | Still exempt; no devices | — |
+| test-coverage (Silver; 100 % as Platinum north star) | The new Store and Repairs modules need full branch coverage | Harness coverage (not re-measurable in WSL today: pytest-cov absent) |
+| strict-typing (Platinum) | A typed `Store[RecoveryData]`; strict mypy | mypy gate |
+| runtime-data (Bronze) | The record cache in `entry.runtime_data` | Tests |
+
+Configuration lifecycle, reload, removal, recovery, error handling and security are covered by §129 –
+§132: admin-only flows, no new WebSocket write, and Production untouched.
+
+## 135. Remaining Slice 2 acceptance matrix
+
+Supersedes §122 and §127's status lists; their history stands.
+
+| # | Gate | Governing requirement | Current implementation | Automated evidence | Owner runtime evidence | Remaining gap | Implementation required | Owner approval required | Recommended next action |
+|---|---|---|---|---|---|---|---|---|---|
+| P-09 | Merged Place deletion and recovery | DL-162; DL-166 §4; DL-168 §9 | Unmerge lossless; native delete bypasses it | Unmerge and rollback tests only | Lifecycle excluding native delete (§124) | No recovery record or Repairs flow | Yes (§130, §131) | Yes: M-1 – M-7 | Owner decisions on this package |
+| A | Environmental Primary Authority, several sources | DL-62, DL-157, DL-171; §59.1 | Native Area setting for Temperature and Humidity; other categories show one source or list several | `test_room_environment.py`; frontend | Derived Room Environment and native icons PASS | No stored Primary Authority record or schema | Yes | Yes (§59.1; persistence change) | Owner decision on §59.1 |
+| B | Environmental authority, Merged Places | DL-157; §59.2 | Derived; one used, several listed, none chosen; `can_change` false | Room Environment tests | As A | No Merged Place authority or storage | Yes | Yes (§59.2) | Owner decision on §59.2 (could share the §130 decisions) |
+| C | Non-admin authorization at runtime | #226; DL-109, DL-169 | Writes admin-only in the backend; reads minimized | Authorization tests | None | A household-user runtime pass | No (verification) | No | Owner: sign in as a non-admin; read Places; confirm no write controls |
+| D | Keyboard and screen reader | ui-patterns §40; DL-172 | WAI-ARIA combobox; native-style controls | Markup and keyboard tests; headless Edge | Mouse workflows PASS | No keyboard-only or screen-reader pass; §40 not signed off | Possibly, after the review | No, unless a deviation is found | Owner or agent-assisted §40 review |
+| E | Narrow-width primary navigation | ui-patterns; §113 | Known horizontal overflow | Narrow screenshots show it | None | Overflow defect | Yes (bounded UI fix) | Authorization to implement | Authorize a bounded remediation |
+| F | Persistence after a real HA-DEV restart | DL-171 §9 – §10; #226 | Subentry storage through Core | Harness restart tests | Navigation and reload PASS | No observed restart | No | No | Owner: after the next planned restart, recheck one Place and one Merged Place |
+| G | Duplicate Area-name rejection | #226; DL-173 | Native command refusal shown in the modal | Modal refusal tests | None | Owner check | No | No | Owner: create an Area with an existing name |
+| H | Area create/update failure recovery | #226; DL-173 | Modal stays open with pending values | Modal tests | Create and update PASS | Failure path not Owner-observed | No | No | Owner: force a refusal (duplicate name) and confirm values are kept |
+| I | Remaining governance decisions | §27, §59, §118 | — | — | — | P-06 geometry; P-07 lighting baseline; P-09; §59.1 – §59.3; §59.4 function names; §59.5 Reconfigure Room | Depends | Yes, one at a time | Owner decisions |
+| J | Formal Slice 2 Owner acceptance review | #226 | — | — | Partial PASS (§124, §128) | All of the above | — | Yes (the Owner's acceptance) | After P-09 and A – I are resolved or deferred by the Owner |
+
+Issue #226 keeps its full scope (Slices 1 – 3). It is not closed when Slice 2 is eventually accepted.
+The approved People commissioning direction stays for Slice 3.
+
+## 136. Owner decisions required
+
+| # | Decision | Recommendation |
+|---|---|---|
+| M-1 | Adopt a durable recovery record for P-09, or accept native deletion as a documented limitation | Adopt it. A Repairs issue alone cannot recover deleted data (DL-168 §9) |
+| M-2 | Approve the §130 storage contract: a Store `htbw.merged_place_recovery`, its schema, triggers and retention. The alternative is entry options | Store (DL-151 tree; options stay policy) |
+| M-3 | Audit before a DL-104 Change Record exists: bounded record-local events plus logs (interim), or implement the minimal Change Record first | Interim events, recorded as a known gap against the contract's *Configuration history* |
+| M-4 | Repairs offers Restore and Remove permanently; distribution stays in the governed Unmerge after a restore | Approve |
+| M-5 | Scope: also protect native deletion of individual Place `room` subentries (same DL-166 §4 gap), or limit P-09 to Merged Places and record the Room case separately | Include Room subentries in the same record and flow. The Owner decides |
+| M-6 | Remove the recovery store when the HTBW entry itself is deleted | Approve (Home Assistant removal convention) |
+| M-7 | Acknowledge that Merged Places deleted before implementation are not recoverable | Acknowledge |
+| M-8 | Authorize P-09 implementation as a separate bounded assignment after M-1 – M-7 | Owner's call |
+
+## 137. Part XIX validation record
+
+- The Owner runtime PASS is recorded here, in the ledger note of 2026-12-11, and in Issue #226.
+- No ADR, contract, ledger row, stored schema or runtime file changed.
+- The room configuration model and the implementation checklist gain dated pointers to this proposal,
+  marked not accepted.
+- Documentation checks and CI are recorded in the #226 checkpoint. No runtime verification is claimed.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, and their Notes)

@@ -1507,6 +1507,17 @@ native Area deletion stays in Home Assistant's own Area management, in a note.
 comparison. No new document; no Open Decision identifier issued; no classification or count change; no
 ADR change.
 
+**Updated 2026-12-11 (Issue #226, Owner runtime PASS for the Merged Place Save and sequential selector
+corrections; P-09 recovery decision package; Slice 2 gate reconciliation)**: `decision-ledger.md`
+(Canonical governance) records the Owner's runtime PASS for commit `a337fb4` in a note.
+`behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XIX (§128 – §137): the
+Owner statement, the P-09 lifecycle findings against Core 2026.11.0 and 2026.12.2, a proposed recovery
+record, storage contract and Repairs workflow, proposed acceptance criteria, the Native-First and
+Gold/Platinum assessments, the remaining Slice 2 matrix and Owner decisions M-1 – M-8, none accepted.
+`../models/room-configuration.md` (Canonical) and `../development/implementation-checklist.md` gain
+dated pointers marked as proposal only. No new document; no Open Decision identifier issued; no
+classification or count change; no ADR, contract or runtime code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

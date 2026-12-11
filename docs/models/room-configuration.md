@@ -385,6 +385,12 @@ bullet above.*
 - **Counts.** *Vocabulary* and *Devices/Entities* count saved groups and their members only.
 - See the contract's *Derived projection (DL-171)* and the review, Part VII.
 
+**Merged Place deletion recovery (P-09; 2026-12-11; #226).** *Proposal only; not accepted and not
+implemented.* Native deletion of a Merged Place subentry from the Integration page still bypasses the
+governed unmerge (DL-166 §4). A durable recovery record, a Repairs fix flow and acceptance criteria are
+proposed in the consolidation review, Part XIX (§129 – §136). Until the Owner decides, the subentry is
+the only record of a Merged Place, and nothing here changes how it is stored.
+
 ### Selecting participating objects
 
 The configuration experience distinguishes **available** native objects from **participating** ones.

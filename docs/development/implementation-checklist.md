@@ -166,6 +166,21 @@ Before merging any change to the Create/Update Area modal or its callers:
 - verify the Places toolbar buttons share `.button` geometry: secondary outlined, *Add Place* accent
   (DL-174)
 
+## Merged Place deletion recovery (P-09, proposed; Issue #226)
+
+The design in
+[../governance/behaveswell-core-architecture-consolidation-review.md](../governance/behaveswell-core-architecture-consolidation-review.md)
+Part XIX (§129 – §136) is a proposal. Before implementing any part of it:
+
+- verify the Owner's decisions M-1 – M-8 are recorded, quoted with their source; never infer them from
+  this proposal, from the DL-168 §9 direction, or from the accepted Merge/Unmerge lifecycle
+- verify the active `merged_room` subentry stays the only authority in normal operation, and the recovery
+  record is never read for ordinary behaviour
+- verify nothing is restored, discarded or distributed without a completed Repairs fix-flow choice
+- verify no pre-delete hook, private storage access, or subentry ID reuse is relied on
+- verify the §132 acceptance criteria each have a harness test, and that Owner runtime acceptance is
+  recorded separately from automated results
+
 ## Operation Security Declaration (DL-166, Issue #226)
 
 Before merging any BehavesWell operation (UI action, backend command, WebSocket handler, configuration
