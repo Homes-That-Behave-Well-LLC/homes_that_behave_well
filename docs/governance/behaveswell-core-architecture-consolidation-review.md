@@ -4324,6 +4324,220 @@ governance decisions, and the formal review.
 
 ---
 
+## Part XXIV — P-09 Owner runtime PASS; native Room configuration; product branding (2026-12-11)
+
+This part records the Owner's P-09 results and three bounded read-only investigations. Nothing in it
+is implemented, decided or deployed:
+- the native Room configuration on the Integration page (§166);
+- BehavesWell Core branding (§167);
+- Voice Evidence App branding (§168).
+
+Slice 2 stays **PARTIAL OWNER RUNTIME PASS, OVERALL ACCEPTANCE PENDING**. Issue #226 stays open, and
+Slice 3 has not started.
+
+**Grounding (verified 2026-12-11).**
+- **Repository:** HEAD `cf983d309de514c7f527706f8b93fe82590116b3` on `main`, with a clean working tree.
+- **HA-DEV:** `.HA_VERSION` 2026.12.2. The deployed `places.js` and `htbw-panel.js` hashes match
+  HEAD.
+- **Local reference:** the Home Assistant package in the local test environment is 2026.11.0. Frontend
+  behaviour was read from `home-assistant/frontend` `dev`.
+
+## 164. P-09 Owner runtime evidence (Owner-observed, HA-DEV)
+
+The Owner ran review §156 on HA-DEV, using the real Merged Place **Bathrooms** (Powder Room and Guest
+Bathroom). The agent performed no deletion, restore or removal.
+
+| Checkpoint | Owner-observed result | Status |
+|---|---|---|
+| **A. Normal Merge/Unmerge** | Commissioned resources stayed with their native Areas. Repairs showed nothing, so a normal Unmerge produced no false recovery warning | **Owner runtime PASS** |
+| **B. Unexpected native deletion** | Bathrooms was deleted from the Integration page and disappeared. Repairs showed *Merged Place Bathrooms was deleted*, naming Bathrooms, Powder Room and Guest Bathroom: one vocabulary group, three assigned resources, zero Room Interaction assignments, zero household names. The two choices were **Restore Bathrooms** and **Remove permanently**. Nothing was restored automatically | **Owner runtime PASS** |
+| **C. Restoration** | **Restore** brought Bathrooms back as a Merged Place of both Areas, with one group and three resources. The Temperature vocabulary returned with its three original assignments (airQ-Den, airQ-Kitchen and airQ-PrimeBed Temperature), which are cross-Area resources commissioned with *Show all*. *Save* was gray and disabled, there were no duplicates, and the issue disappeared | **Owner runtime PASS** |
+| **C, after a restart** | After an HA-DEV restart, the restored Bathrooms was still available | **Owner runtime PASS** |
+| **D. Unresolved recovery after a restart** | Bathrooms was deleted again and HA-DEV restarted without restoring. The same Repairs issue was still shown | **Owner runtime PASS** |
+| **E. Remove permanently** | The issue disappeared and did not return during the Owner's observation. Powder Room and Guest Bathroom stayed separate native Areas, and nothing was restored | **Owner runtime PASS** for the tested behaviour |
+| **E. Refusal without the confirmation tick** | Not separately reported | **Automated evidence only** |
+| **F. Disabled Integration** | The Owner chose not to run it. This is not a failure | **Automated evidence only** |
+
+**Deployed baseline under test:** `cf983d3`, which includes the P-09 foundation `675a8a1` and the M-6
+correction (§161). Recorded in a dated ledger note.
+
+## 165. Formal P-09 acceptance review (agent recommendation)
+
+**Governing criteria.** DL-179 (M-1 – M-8) states the *implementation* requirements. §156 is the
+Owner runtime plan the agent prepared. It is not a decision, and no record makes every §156 row a
+mandatory Owner gate. Each DL-179 requirement against its evidence:
+
+| DL-179 requirement | Evidence | Kind |
+|---|---|---|
+| M-1 / M-2: durable, recovery-only record; established at creation; preserved through restart | §164 B, C-after-restart, D | Owner runtime |
+| M-4: Repairs issue names the Place, its Areas and the restorable configuration; two explicit choices; nothing automatic | §164 B | Owner runtime |
+| M-4 Restore: valid record, same Floor, verified result, no duplicates, issue cleared only after verification | §164 C, including cross-Area resources | Owner runtime |
+| M-4 Remove permanently: removes only that record; preserves Areas; resolves the issue | §164 E | Owner runtime |
+| M-4 Remove permanently: requires explicit confirmation | Fix-flow tests (§148) | Automated only |
+| M-4: governed Unmerge raises no issue | §164 A | Owner runtime |
+| M-2 / M-4: disabled-Integration detection, failed writes, failed or partial restore, unreadable store | 22 recovery tests (§148), §161 | Automated only |
+| M-6 Option A: complete Integration removal | §161 tests; not to be tested on HA-DEV | Automated only |
+| M-7: no historical coverage claimed | Documentation | Not runtime-testable |
+
+**Recommendation: PASS.** Every behaviour a household meets in ordinary recovery has Owner runtime
+evidence. The remaining items are failure-path and destructive cases, and the Owner has directed that
+they stay automated evidence. No mandatory Owner gate remains open, so the agent recommends that the
+Owner formally accept P-09. Only the Owner can record that acceptance. Until then the status is
+**Owner runtime PASS (core lifecycle); formal acceptance recommended**. This changes Slice 2 gate A;
+it does not accept Slice 2.
+
+## 166. Package A — Native Room configuration on the Integration page
+
+**What the Owner sees.** **Settings › Devices & services › BehavesWell Core** shows:
+- the household entry **HTBW**;
+- one row per Room subentry (Den, Dining Room, Kitchen, Living Room, Tom's Office), each with a
+  configure cog and a delete menu;
+- one row per Merged Place subentry, with only a delete menu;
+- the actions **Add hub** and **Add Room**.
+
+**Findings:**
+
+| Question | Finding (source) |
+|---|---|
+| A. Why do Room subentries exist? | They *are* the Room Configuration persistence. Issue #162 Owner decision B and DL-151 chose them ("One native config subentry per HTBW Room: the Room Configuration authority", `config_flow.py` docstring; `storage.py`). the ledger note on the application experience mechanism (2026-12-08, point 3) kept them: "Places writes the same subentries" |
+| B. What does each subentry own? | `room_id` (the native Area ID, which is also `unique_id`) and the atomic Room Interaction Function Assignment records. It also holds the household vocabulary groups, resource assignments and function names (DL-163; `storage.room_subentry_data` keeps every other key) |
+| C. Does Room Setup read or write them? | Yes, both. `websocket.ws_rooms_create` calls `async_add_subentry(… subentry_type=SUBENTRY_TYPE_ROOM …)`. Updates go through `commissioning.apply_atomically` (`async_update_subentry`, and add or remove only within Merge/Unmerge). Reads use `room_subentries` / `room_subentry_for` (`commissioning.py`, `subjects.py`) |
+| D. Are they authoritative? | Yes, and they are the only authority for Room configuration. There is no other Room registry |
+| E. Do runtime consumers depend on them? | Yes. `async_setup_entry` loads every Room subentry into `runtime_data.assignments` / `rooms`. Assignment health, the entity and device registry listeners, Room Interaction, Room Environment, discovery and diagnostics read them. The update listener reloads the entry on every subentry change |
+| F. Merged Places | These are subentries of the same entry (`merged_room`), but **not** a supported subentry type. They have no Add or cog, only the delete menu, which is how §164 B deleted Bathrooms |
+| G. Does P-09 depend on them? | P-09 protects `merged_room` subentries only and watches their disappearance. Room subentries have **no** recovery: a native delete of a Room row discards its vocabulary and Room Interaction records (§129 finding; DL-179 §5 M-5, open) |
+| H. Does Add Room duplicate Places? | Yes, for the household. Both write the *same* record, so this is duplicate **UI** over one persistence, not competing persistence. The native flow is narrower: Add collects the Area, voice input and spoken response output; the cog edits the four Interaction Function Assignments and keeps vocabulary (`base`). The Owner already called it a transitional secondary path: "The integration page's Add Room may remain temporarily as a secondary path" (ledger note, 2026-12-08, point 3) |
+| I. Can the native flow stop offering Add Room? | Technically yes, with supported means: remove `room` from `async_get_supported_subentry_types`. Consequences: Home Assistant's frontend builds **both** *Add Room* and the row cog from `supported_subentry_types` (`ha-config-entry-row.ts`, `ha-config-sub-entry-row.ts`, frontend `dev`), so the cog goes too. Existing Room rows stay, exactly as Merged Place rows do today (Core keeps and loads subentries of any type; `merged_room` has never been a supported type) |
+| J. Can the subentries stay without a competing workflow? | Yes. With the flow unregistered, the rows remain as read-only records labelled by their `config_subentries.room.entry_type` translation. Places → Room Setup is the only editor |
+| K. Must subentries stay visible? | Yes, there is no supported way to hide them. The frontend lists every subentry without a type filter, and the **delete** item is unconditional (`ha-config-sub-entry-row.ts`). Core's `config_entries/subentries/delete` checks no type (`components/config/config_entries.py`) |
+| L. Would removing the workflow affect delete, reload, Repairs or recovery? | No. Native delete stays (unconditional), reload stays (update listener), and Merged Place Repairs and recovery are unchanged. The open risk is unchanged too: native **Room** deletion stays possible and unprotected (M-5) |
+| M. Can it be simplified without a competing persistence model? | Yes, if only the flow registration changes. Persistence, records, Areas, Merged Places, P-09 and Concierge contracts are untouched |
+
+**"Add hub".** This button is Home Assistant's own add-entry action for `integration_type: hub`. Its
+flow already aborts, because the household `unique_id` is fixed. The supported way to hide it is
+`"single_config_entry": true` in the manifest. **Not recommended:** Core then aborts every new flow
+except ignore, reauth and reconfigure, with `single_instance_allowed`, once an entry exists
+(`ConfigEntriesFlowManager.async_init`). That would abort the Voice Evidence App's **hassio
+rediscovery**, which `async_step_hassio` uses to reconcile a rotated secret. The button's label can
+be changed through `config.initiate_flow.user`, but it cannot be hidden safely.
+
+**Gold impact.** `home-assistant-quality.md` cites the Room subentry `async_step_reconfigure` as the
+evidence for **reconfiguration-flow** (Gold). Without it, that rule needs a new assessment. The
+official exemptions are: no settings in the config flow; credentials only; every change needs a new
+entry. The household config flow collects *Retain Enrollment Recordings*, which the Options flow
+changes, so an exemption is not self-evident. A household-entry `async_step_reconfigure` for that
+setting would be the conforming answer. **Gold must not be claimed until this is resolved.**
+
+**Options:**
+
+| Option | What changes | Effect |
+|---|---|---|
+| **A1 — Keep both (status quo)** | Nothing | Two editors over one record; the Integration page offers a narrower, older Room workflow |
+| **A2 — Retire the native Room workflow (recommended)** | Remove `room` from the supported subentry types; strings and user guide | No Add Room and no cog; rows stay as records; Places is the one household workflow. Needs the Gold re-assessment above, possibly a household `async_step_reconfigure` |
+| **A3 — A2 plus Room recovery** | A2, and M-5 individual Place recovery | Closes the native-delete gap for Rooms. Needs its own Owner approval under DL-179 §5 / §8; larger |
+| Not viable | Hiding rows, blocking native delete, or moving Rooms out of subentries | No supported mechanism exists, or the change is a persistence migration (forbidden; DL-151) |
+
+**Native-First assessment.** A2 uses only the supported subentry-type registration (Core
+`ConfigFlow.async_get_supported_subentry_types`; the same pattern as Core integrations that register
+only the subentry types they let users add). It introduces no deviation, so DL-175 is not triggered.
+
+**Owner decision required (A).** Approve **A2**: retire the native *Add Room* and Room cog by
+unregistering the `room` subentry flow. This includes:
+- a bounded implementation;
+- tests that existing Room subentries still load, display and delete;
+- the reconfiguration-flow Gold re-assessment, adding a household `async_step_reconfigure` if
+  needed;
+- documentation.
+
+Or keep **A1**. Separately, decide whether **M-5** (Room recovery against native deletion) is
+scheduled now (A3) or stays deferred.
+
+## 167. Package B — BehavesWell Core branding on the Integration page
+
+| Item | Finding |
+|---|---|
+| A. Displayed asset | The Integration page header shows the **icon** (`brandsUrl(type: "icon@2x")`, `ha-config-integration-page.ts`), not the logo. The house-and-heart is `custom_components/htbw/brand/icon@2x.png` (or `dark_icon@2x.png`) |
+| B / C / D. Origin | It is bundled locally and served by Home Assistant's brands proxy, `/api/brands/integration/htbw/…` (HA 2026.3 and later). Local images take priority over the brands CDN. `htbw` is not in `home-assistant/brands` |
+| E. Cache | The proxy caches on disk, stale-while-revalidate; browsers also cache. That is **not** the cause here: the house-and-heart is the file actually shipped, and HA-DEV's brand files match HEAD byte-for-byte |
+| F. Approved Core asset | Only the **wordmark** "BehavesWell Core" (`docs/visual-canon/wordmark/behaveswell-core.svg`). It ships as `logo.png` / `dark_logo.png` with `@2x` variants, which Home Assistant uses where it shows logos. **No square Core icon is approved.** Identity spec §15.9: "A wordmark is not legible as a square app icon… none is invented here. The integration's `icon.png` and `dark_icon.png` therefore stay the transitional house-and-heart icon… Requirement recorded: a square BehavesWell Core icon … to be designed and accepted before the transitional icon is replaced." |
+| G. Registered? | The wordmark is registered as the logo (`76f0071`, #202). The icon was deliberately left transitional |
+| H. Submission or release? | None is needed for a custom integration. The local `brand/` folder is the mechanism, and deployment copies it. A Core-catalog listing would use `home-assistant/brands`, and that is a separate, Owner-gated release step (#210) |
+| I. Version | It does not affect the image. A restart may be needed for the brands proxy to rescan, and the browser cache can hold the old image for a time |
+| J. Format | Brands rules: icon square, 256 px (512 px `@2x`), PNG, ideally transparent and trimmed. The current transitional icon is 256² / 512² RGB |
+
+**Recommended correction.** None can be made with approved assets: substituting the wordmark, the
+Places floor plan, the Interlock or the Homes That Behave Well house mark is forbidden (§15.1, §15.5,
+§15.9; D3). The correction is to **design and accept a square BehavesWell Core icon** under a
+separate design issue. Then replace the four icon files through the same `brand/` mechanism, which
+needs no code change.
+
+**Owner decision required (B).** Authorize a bounded BehavesWell Core **icon** design issue (the
+§15.9 requirement). Or accept that the transitional house-and-heart icon stays until then. #226 cannot
+correct it without newly generated artwork, which is not authorized.
+
+## 168. Package C — Voice Evidence App branding
+
+| Item | Finding |
+|---|---|
+| Deployment type | A **Home Assistant App** (Supervisor add-on) in this repository's App repository (`repository.yaml`; `apps/htbw_voice_evidence/config.yaml`, `slug: htbw_voice_evidence`, `stage: experimental`, version 0.1.5). It is built locally by Supervisor from the `Dockerfile` (no `image:` key). It is **not** an integration, so the brands proxy does not apply |
+| Displayed icon | Supervisor's generic puzzle piece. **Cause: missing asset.** The App folder has no `icon.png` and no `logo.png`, so no metadata or cache is involved. `home-assistant-quality.md` already records this as an optional gap |
+| *Experimental* | Shown from `stage: experimental` in `config.yaml`. It is correct and unrelated to the icon |
+| Branding rule | The App presentation guide (contributors.home-assistant.io/apps/guides/presentation): `icon.png` square PNG, **128 × 128 recommended**, shown in the store and the installed list. `logo.png` PNG, about 250 × 100, shown on the App page. Both must look good on light **and** dark backgrounds; there is no dark variant |
+| Approved asset | **Voice Evidence A** (§15.5): master `docs/visual-canon/products/voice-evidence.svg`; exports `png/products/voice-evidence-{light,dark}-128.png` (128², transparent, single ink). §15.10 says adoption needs "a separately authorized App issue" with the App's own tests and release |
+| Gap | A single-ink transparent export suits only one theme: the light export's #1A1A1A ink nearly disappears on a dark theme. A both-theme `icon.png` needs a background treatment or a mid-tone ink, and that is a **derived** asset needing Owner approval. No approved **logo** lockup (mark plus "BehavesWell Voice Evidence") exists |
+| Release | The App files come from the repository. Supervisor shows a new icon after a store refresh. By convention, an App change is a version bump with a CHANGELOG entry and the App's own gates (README). No catalog submission is involved |
+
+**Recommended correction.** Under a **separate App issue, not #226**:
+1. add `apps/htbw_voice_evidence/icon.png`, derived from the approved Voice Evidence A master, in a
+   both-theme treatment the Owner approves;
+2. optionally add `logo.png` once a lockup is approved;
+3. bump the version and add a CHANGELOG entry.
+
+It needs no runtime change, which stays out of scope.
+
+**Issue ownership.** Voice Evidence branding belongs to the App, not to #226 (Places/People). No
+existing issue covers it: #216 (closed) renamed the product, and #202 (closed) produced the master.
+The agent recommends opening one; it has not opened one.
+
+**Owner decision required (C):**
+1. Approve opening a separate Voice Evidence App branding issue.
+2. Choose the `icon.png` treatment: the dark-ink export on a light plate; a theme-neutral mid-tone
+   ink; or another treatment of mark A.
+3. Decide whether a `logo.png` lockup is wanted now.
+
+## 169. Remaining Slice 2 acceptance matrix
+
+Supersedes §159 / §163; their history stands.
+
+| # | Gate | Status | Next action |
+|---|---|---|---|
+| A | P-09 recovery | **Owner runtime PASS (core lifecycle)**; failure and destructive paths automated only; **formal acceptance recommended** (§165) | Owner: record formal P-09 acceptance, or name a further check |
+| B | Environmental Primary Authority, several sources | **Governance pending** (§59.1) | Owner decision |
+| C | Environmental authority, Merged Places | **Governance pending** (§59.2) | Owner decision |
+| D | Non-admin authorization | **Automated verified**; Owner pass missing | Owner: sign in as a household user |
+| E | Keyboard and screen reader | **Automated verified** in part; §40 not signed off | Owner or agent-assisted §40 review |
+| F | Narrow-width navigation overflow | **Remediation required** | Authorize a bounded fix |
+| G | Persistence after a real HA-DEV restart | **Partly Owner-observed**: the restored Merged Place survived a restart (§164). An individual Place was not separately reported | Owner: confirm one individual Place after a restart |
+| H | Duplicate Area-name rejection | **Automated verified** | Owner check |
+| I | Area create/update failure recovery | **Automated verified**; failure path not Owner-observed | Owner check with H |
+| J | Native Integration Room configuration | **Governance pending** (§166) | Owner decision A |
+| K | Core Integration branding | **Governance pending**: blocked on an approved square Core icon (§167) | Owner decision B |
+| L | Remaining governance decisions | **Governance pending**: P-06; P-07; §59.1 – §59.5; M-5 scheduling; Asset icons deferred (§123). M-6 decided | Owner decisions |
+| M | Formal Slice 2 Owner acceptance | **Governance pending** | After A – L are resolved or deferred |
+| — | Five buttons (§162) | **Implemented**; Owner HA-DEV visual check not reported | Owner check |
+| — | Voice Evidence App branding | Outside #226 (§168) | Owner decision C |
+
+## 170. Part XXIV validation record
+
+- Owner evidence is recorded as reported, in §164 and a dated ledger note. Untested scenarios are
+  labelled as automated evidence only.
+- The three investigations are read-only. No application code, config flow, subentry, recovery code,
+  brand asset, App file or HA-DEV configuration changed, and nothing was deployed.
+- No new decision is made. The Packages A – C options await the Owner.
+- Documentation checks and CI are in the #226 checkpoint.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

@@ -1571,6 +1571,26 @@ contract or runtime code change.
 
 No new document; no new decision row; no classification or count change; no ADR or contract change.
 
+**Updated 2026-12-11 (Issue #226, P-09 Owner runtime PASS; native Room configuration and product
+branding investigations)**:
+
+- `decision-ledger.md` (Canonical governance) gains a dated note recording the Owner's P-09 core
+  recovery lifecycle runtime PASS and the scenarios that stay automated evidence only. No decision row
+  changes.
+- `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXIV
+  (§164 – §170):
+  - the P-09 evidence;
+  - the formal P-09 acceptance recommendation;
+  - Packages A (native Room configuration), B (Core branding) and C (Voice Evidence App branding);
+  - the Slice 2 matrix, which supersedes §159 and §163.
+- `../development/implementation-checklist.md` records the P-09 result and a Room subentry-flow
+  check.
+- `home-assistant-quality.md` notes that the reconfiguration-flow evidence depends on the Room
+  subentry flow, and points the App icon gap to §168.
+
+No new document; no new decision row; no classification or count change; no ADR, contract, runtime
+code or asset change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

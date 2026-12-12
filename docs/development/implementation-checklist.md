@@ -194,7 +194,15 @@ Before merging any change to Merged Places, Room subentries, their persistence, 
   (DL-179 §5, §8, §9); configuration recovery never restores authorization
 - verify Owner runtime acceptance follows the review §156 checkpoints. They use disposable Merged Places
   only, one checkpoint at a time, and are run by the Owner; agents perform no deletion, restore or
-  removal on the Owner's behalf
+  removal on the Owner's behalf. The Owner ran A – E on 2026-12-11: core recovery lifecycle Owner
+  runtime PASS (review §164). Confirmation refusal, disabled-Integration recovery, corrupt files, write
+  failures and complete removal remain automated evidence only; formal P-09 acceptance is the Owner's
+  (review §165)
+- verify any change to `async_get_supported_subentry_types` or the Room subentry flow keeps every
+  existing Room subentry loading, listed and deletable, and changes no Room data (review §166). Removing
+  `room` there also removes the Room cog, which `home-assistant-quality.md` cites as the Gold
+  reconfiguration-flow evidence: re-assess that rule first. Do not set `single_config_entry`, which
+  would abort the App's hassio rediscovery
 - verify Integration removal still deletes the whole recovery store, readable or not (DL-179 M-6,
   Option A, Owner decision 2026-12-11; review §161), while deleting one Merged Place keeps its
   evidence and a normal Unmerge retires it; no removal-interception mechanism is added

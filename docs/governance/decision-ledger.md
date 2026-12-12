@@ -99,6 +99,24 @@ answer the household has not chosen.
 > **M-6 decided: Option A (Owner decision, 2026-12-11, Issue #226) — completes DL-179 §6; no new decision row.** In the Owner direction *Approve M-6 Integration Removal Policy, Complete Remaining Places Button Conformity, and Advance Slice 2 Acceptance* (2026-12-11) the Owner stated: "I approve M-6 Option A. When the household intentionally removes the entire BehavesWell Core Integration, its Integration-owned recovery records must also be removed." The Owner distinguished three cases. **Unexpected Merged Place deletion:** preserve recovery evidence. **Normal Unmerge:** retire obsolete recovery evidence. **Complete Integration removal:** remove Integration-owned recovery evidence as part of the supported removal lifecycle. The Owner directed: "Do not retain household recovery data indefinitely after intentional removal of the entire Integration. Do not create an unsupported removal-interception mechanism." The earlier DL-179 §6 text, a lifecycle-review result and not an Owner decision, stands as history. Implementation review and correction: review §161.
 >
 > **Owner runtime acceptance of Merge/Unmerge button conformity (2026-12-11, Issue #226) — a record of the Owner's statement; no decision row changes.** In the Owner direction *Record Owner Acceptance of Merge/Unmerge Button Conformity and Advance Slice 2 Recovery and Acceptance Validation* (2026-12-11), after restarting HA-DEV and inspecting the Merge and Unmerge controls, the Owner stated: "All of the buttons are the correct shape now." The direction records OWNER RUNTIME ACCEPTANCE: PASS for commit `6c429267c8b70a49fce393cae13e297b81c78fce` (DL-172; review Part XXI, §154). The PASS covers the Merge Places *Cancel* and *Create Merged Place* buttons, and the Unmerge Place *Cancel* and *Unmerge* buttons. It is not acceptance of untested states, of unexpected-deletion recovery (DL-179, still pending), or of Slice 2, which stays partial Owner runtime PASS with overall acceptance pending. M-6 remains an open Owner decision (review §157).
+>
+> **Owner runtime acceptance of the P-09 core recovery lifecycle (2026-12-11, Issue #226) — a record of the Owner's statement; no decision row changes.** In the Owner direction *Record P-09 Owner Runtime Acceptance, Review Native Integration Room Configuration, and Investigate BehavesWell Product Branding* (2026-12-11), the Owner reported Owner-observed HA-DEV results for review §156 checkpoints A – E and directed the record: "P-09 CORE RECOVERY LIFECYCLE: OWNER RUNTIME PASS." The PASS covers these behaviours:
+> - normal Unmerge with no false Repairs issue;
+> - detection of an unexpected native deletion of the Merged Place "Bathrooms" (Powder Room, Guest Bathroom);
+> - the Repairs issue *Merged Place Bathrooms was deleted*, with its recovery information (one vocabulary group, three assigned resources, zero Room Interaction assignments, zero household names);
+> - explicit **Restore**, including the Temperature vocabulary's three cross-Area assignments, with no duplicates and the issue resolved;
+> - the restored configuration surviving a restart;
+> - an unresolved recovery issue surviving a restart;
+> - **Remove permanently**, with the issue cleared and the two Areas left separate.
+>
+> Recorded against the HA-DEV deployment of `cf983d309de514c7f527706f8b93fe82590116b3`, which includes the P-09 foundation `675a8a1d2cfbf7940eb57ac967464618a93b4d3c` (review §164). **Not Owner-tested, and remaining automated evidence only:**
+> - refusal when the confirmation is not ticked;
+> - deletion and recovery while the Integration is disabled, which the Owner chose not to run (this is not a failure);
+> - a corrupt recovery file;
+> - recovery write failures;
+> - complete Integration removal.
+>
+> Formal P-09 acceptance remains the Owner's to record (review §165). Slice 2 stays partial Owner runtime PASS with overall acceptance pending.
 
 | ID | Decision | Supersedes | ADR |
 |---|---|---|---|
