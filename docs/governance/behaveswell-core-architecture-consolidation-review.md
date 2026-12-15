@@ -4538,6 +4538,397 @@ Supersedes §159 / §163; their history stands.
 
 ---
 
+## Part XXV — One household Integration: Room persistence boundary and migration decision package (2026-12-15)
+
+**Owner direction (2026-12-15), recorded in a dated ledger note.** *Consolidate Native Integration
+Configuration, Retire Visible Room Subentries, and Establish the Governed Persistence Boundary.*
+The target experience is:
+- one visible household Integration and one household configuration gear;
+- no individual Room rows, *Add Room*, Room cog, or Room Rename/Delete;
+- Places → Room Setup owns all household Room commissioning;
+- native Home Assistant owns the Integration lifecycle.
+
+The direction expressly does **not** authorize deleting, migrating or changing Room storage. This part
+is the investigation and decision package; nothing in it is approved or implemented.
+
+It supersedes §166's recommendation (A2), which retired only *Add Room* and the cog. A2 cannot meet
+this target, because the rows and their Rename/Delete stay (§172).
+
+**Grounding (2026-12-15).**
+- **Repository:** HEAD and origin/main `0d5828d548eff17f0413dd2d62a94cea6efbeeed` on `main`, with a
+  clean working tree.
+- **Home Assistant:** HA-DEV `.HA_VERSION` 2026.12.2. Core source read from the local 2026.11.0
+  package. Frontend read from `home-assistant/frontend` `dev`.
+- **Official documentation:** contributors.home-assistant.io, *Config entries*, *Config subentries*,
+  *Config flow*, and the Quality Scale rule *reconfiguration-flow*.
+
+## 171. Current Room persistence (re-verified)
+
+| Aspect | Room (`subentry_type: room`) | Merged Place (`merged_room`) |
+|---|---|---|
+| Native identity | `ConfigSubentry.subentry_id` (a ULID Core generates; changes if a subentry is recreated) | Same |
+| Stable BehavesWell identity | `unique_id` = the native **Area ID** | `unique_id` = `merged~…` |
+| Native Area relationship | `data.room_id` = the Area ID (DL-31: the Area stays authoritative) | `data.area_ids` (constituents; same Floor, DL-162) |
+| Vocabulary groups, household names | `data.vocabulary` (DL-163, with resource IDs) and `data.function_names` | Same keys, for the overlay |
+| Resources and Room Interaction | `data.assignments`: atomic records with native `entity_id` / `device_id` only (#201) | Same |
+| Room Environment | **Not stored.** It is derived from native Area settings and discovery; no Primary Authority record exists yet (§59.1, §59.2) | Same |
+| Merged membership | Implicit: an Area named in a Merged Place's `area_ids` | Explicit |
+| Reload | Any subentry add, update or remove runs the update listener and reloads the entry (`__init__._async_update_listener`) | Same |
+| Native deletion | A row's **Delete**, unconditional | Same; this is P-09's trigger |
+
+**Every code path** (`custom_components/htbw`, at `0d5828d`):
+
+| Module | Reads | Writes |
+|---|---|---|
+| `storage.py` | `room_subentries`, `merged_subentries`, `load_assignments` | Serialises `room_subentry_data` |
+| `config_flow.py` | Duplicate check | `RoomSubentryFlow`: native *Add Room* (create) and the cog (update) |
+| `__init__.py` | `async_setup_entry` loads every Room into `runtime_data.rooms`, keyed by `subentry_id`; `_async_retire_migrated_entry` | `async_migrate_entry`: the #201 → subentry migration (adds) |
+| `commissioning.py` | `load_holder`, `merged_subentry`, `room_subentry_for`, Merged Place parsing | `apply_atomically` (add, update, remove, with undo) for Room Setup saves, Merge, Unmerge and rename |
+| `websocket.py` | Place reads; `ws_rooms_create` / `ws_rooms_update` | `ws_rooms_create` adds a Room subentry. Updates go through `commissioning` |
+| `subjects.py` | Places listing, Place detail, discovery, Merged Place detail | — |
+| `recovery.py` | Merged Place snapshots (subentry shape, with `last_subentry_id`) and disappearance detection | Restore runs `async_add_subentry`. A governed change is bracketed so a reload is not taken for a deletion |
+| `repairs_support.py` | Assignment health, using `runtime_data.rooms` by `subentry_id` for the Room title | Issues are keyed by entry, Area, function and reference, **not** by `subentry_id` |
+| `diagnostics.py` | Room records, exposing `subentry_id`, `title` and `room_id` | — |
+
+Other consumers:
+- `vocabulary.py`, `interaction.py` and `environment.py` read through `Holder`, not subentries
+  directly.
+- The panel (`api.js`, `places.js`) addresses Places by Area ID or `merged~` ID, never by
+  `subentry_id`.
+- No device or entity is linked to a subentry; HTBW has none.
+- 16 test modules build subentries directly.
+
+**Conclusion.** The Room and Merged Place subentries are the **only** live Room configuration. They
+are not duplicates. The `subentry_id` is persisted only in P-09 recovery records
+(`last_subentry_id`) and exposed in diagnostics. Stable identity is the Area ID or the `merged~` ID.
+
+## 172. Why Room rows appear, and whether they can be hidden (Option A)
+
+**Why they appear.** Home Assistant's frontend lists **every** subentry of an entry
+(`ha-config-entry-row.ts` → `ha-config-sub-entry-row.ts`). `render()` has no condition that hides a
+row. For each row:
+
+| Control | Condition (frontend `dev`) | Backend (Core) |
+|---|---|---|
+| Row | Always rendered | `config_entries/subentries/list` returns every subentry, unfiltered |
+| Cog (reconfigure) | `supported_subentry_types[type]?.supports_reconfigure` | — |
+| *Add Room* | One add action per key of `supported_subentry_types` | — |
+| **Rename** | **Always** | `config_entries/subentries/update` (title); no type check |
+| **Delete** | **Always** | `config_entries/subentries/delete` → `async_remove_subentry`; no type check |
+| Devices, services, entities | Only when present | — |
+
+**Supported hidden subentries: none.**
+- `ConfigSubentry` has exactly `data`, `subentry_id`, `subentry_type`, `title` and `unique_id`. There
+  is no visibility, hidden or system flag.
+- The official *Config subentries* page defines a subentry as "a part of a config entry that users
+  add, change, and remove on its own". It documents no hidden option.
+
+**Option A is therefore unsupported.** Hiding rows, Rename or Delete would need a frontend workaround
+or an undocumented internal mechanism, and the direction forbids both. Unregistering the `room` flow
+(Option C) removes only *Add Room* and the cog; today's Merged Place rows show exactly that state.
+
+## 173. Asset Intelligence comparison (`asset_intelligence` `07ddb86`, read-only)
+
+| Question | Implementation evidence |
+|---|---|
+| A. Installation | One config entry: `unique_id = DOMAIN`, with a `single_instance_allowed` abort. It has `async_step_reconfigure` and an options flow, and no subentries |
+| B. Persistence | One `homeassistant.helpers.storage.Store`, `asset_intelligence.storage`, version 1. It holds Assets, Rooms (keyed by Area ID), document-storage configuration, label profiles and system defaults |
+| C. Panel reads and writes | A sidebar panel (`require_admin=False` for viewing). Writes go through registered integration services (`add_asset`, `update_asset`, `delete_asset`, …) that change the `AssetStore` and call `async_save` |
+| D. Supported mechanisms | `Store` (public helper); config entry options; services; entity and device registries |
+| E. Restart | The `Store` file is loaded in `async_setup_entry` |
+| F. Deletion | Per-Asset `delete_asset` cascades documents and removes its registry entities. No `async_remove_entry`: the store outlives Integration removal |
+| G. Migration and versioning | No `Store` migrate function. Normalisation is forward-only on load (`_ensure_*_structure`), then saved. An unreadable or non-dict store loads as **empty**, and the next save can overwrite it |
+| H. Entities and devices | Each Asset is a **native device** (`identifiers {(DOMAIN, asset_id)}`) with sensor and binary-sensor entities. Assets are never config entries or subentries |
+
+**What carries over:**
+- one household entry;
+- governed records in an integration-owned `Store` keyed by stable IDs, written only through the
+  integration's own authorized operations;
+- native identity (Areas, devices) referenced, never copied.
+
+**What must not be copied:**
+- silent empty-on-unreadable loading (it conflicts with "no silent data loss" and DL-179 M-2);
+- the absence of versioned migration;
+- the absence of a removal policy (DL-179 M-6 Option A sets one for HTBW).
+
+Asset Intelligence is implementation evidence, not authority (direction §10).
+
+## 174. Supported integration-owned storage (Option B)
+
+**Mechanism.** The public Storage helper (`homeassistant.helpers.storage.Store`). It provides:
+- `version` and `minor_version`, with a migrate function called as `migrate_func(version,
+  minor_version, data)`;
+- `atomic_writes=True` (`write_utf8_file_atomic`);
+- a newer stored *major* version makes the store read-only, never overwritten;
+- an undecodable file is moved aside as `.corrupt.<timestamp>` by Core;
+- `async_remove()` for the owning integration.
+
+HTBW already uses it for `htbw.merged_place_recovery` (DL-179 M-2).
+
+**Consistency with the governing architecture:**
+- **Not a competing registry.** Areas, Floors, devices, entities and People stay native and are only
+  referenced (boundary Category 1). The store would hold **only** the Room/Merged Place records the
+  subentries hold today. It replaces the carrier and adds no copy.
+- **Supported Home Assistant architecture.** Integration-owned records in `Store`, presented through
+  the integration's own UI, are a documented pattern. The persistence ADR records the property the
+  Owner wants: "No native, resident-facing action independently removes a Store-backed file", unlike a
+  config entry or subentry (`adr-governed-record-persistence-mechanism.md`).
+- **Recovery stays distinct.** The live configuration store is a **separate key** (proposed
+  `htbw.place_configuration`). The recovery store is never the live store, and live behaviour never
+  reads recovery evidence (DL-179 M-1).
+- **Governance change required.** The DL-151 placement table
+  (`adr-htbw-persistence-placement-and-external-storage-lifecycle.md`, row *Room / Merged-Room
+  configuration → Config Subentry*) and the `config_flow.py` / `storage.py` design (#162 Owner
+  decision B) name subentries. Option B therefore needs an Owner-approved amendment of that accepted
+  placement. AGENTS.md: changing an accepted ADR needs separate Owner authorization.
+
+**Native-First (DL-175).** `Store` is a supported public mechanism, so Option B is not a native-first
+*deviation*. It is a change to an accepted HTBW architecture decision and needs explicit approval on
+that ground.
+
+## 175. Decision matrix
+
+| Criterion | **A** Keep subentries, hide them | **B** Integration-owned `Store` | **C** Keep subentries, retire *Add Room* and the cog |
+|---|---|---|---|
+| Native support | **Unsupported**: no hidden flag (§172) | Supported (`Store`, config-entry migration) | Supported (subentry-type registration) |
+| Remove visible Room rows | No | **Yes** | No |
+| Remove Room cog / *Add Room* | Only by C's means | Yes | Yes |
+| Remove Room Rename / Delete | No | **Yes** | No (unconditional) |
+| Persistence model | Unchanged | One versioned store of Room and Merged Place records | Unchanged |
+| Migration complexity | — | **High**: one-time, two-file (config entries plus store) | None |
+| Data-loss risk | — | Present during migration, mitigated by §177. Afterwards **lower**: no UI delete path | Unchanged: native Delete still discards a Room (M-5 gap) |
+| Identity preservation | — | Area ID and `merged~` ID kept; `subentry_id` retired | Unchanged |
+| Merge/Unmerge | — | Same rules; multi-subentry `apply_atomically` becomes one atomic store write | Unchanged |
+| P-09 | — | Trigger changes (§178). Separately approved rework | Unchanged |
+| Individual Place recovery | — | Native-delete path removed; corruption and restore paths remain (§179) | Native-delete gap remains |
+| Reload and restart | — | No reload per save. In-memory runtime updated after a verified write; reload on options only | Unchanged |
+| Gold | — | reconfiguration-flow re-assessed (§180) | Same re-assessment needed |
+| Platinum maintainability | — | Typed store schema, strict-typed module, explicit migrations | Leaves the storage structure on the native UI |
+| Future People | — | **Directly reusable**: Person extensions in a governed store, never subentries | Repeats the visible-subentry pattern |
+| Long-term cost | — | One store module and migrations to maintain; less subentry bookkeeping | Lowest now; the target experience is unmet |
+| **Meets the Owner target** | **No** | **Yes** | **No** |
+
+**Recommendation: Option B,** the smallest *supported* architecture that meets the target. C is
+smaller but cannot remove rows, Rename or Delete. A has no supported mechanism. Do not implement any
+of it before the Owner approves the §176 – §181 contract.
+
+## 176. Proposed target architecture (for approval; not approved)
+
+1. **One household config entry**, unchanged: `unique_id` `htbw_household`. Its **options flow is the
+   one household gear**: retention, External Storage, Voice Identity enablement, and future
+   Integration-wide settings and providers. Connection data from hassio discovery stays in entry data.
+   External Storage authorization and paths are unchanged.
+2. **No supported subentry types.** `async_get_supported_subentry_types` returns `{}`, and
+   `RoomSubentryFlow` is retired.
+3. **Place configuration store:** `Store(hass, 1, "htbw.place_configuration", minor_version=1,
+   atomic_writes=True)`.
+
+   ```text
+   { "entry_id": <household entry_id>,
+     "places": { "<area_id>": { "room_id", "assignments", "vocabulary"?, "function_names"?, "title" } },
+     "merged":  { "merged~…": { "title", "area_ids", "assignments", "vocabulary"?, "function_names"? } },
+     "migrated_from": { "config_entry_version": "2.1", "at": <ISO>, "inventory_sha256": … } }
+   ```
+
+   Records keep today's data dictionaries **byte-for-byte**: the same keys, the same assignment
+   dictionaries (timestamps, participation), the same vocabulary. `title` carries the subentry title
+   for display parity only; Areas remain the source of names.
+4. **One write path.** `commissioning` writes the whole store once per governed change, reads it back
+   to confirm (as `RecoveryStore` does), then updates `runtime_data`. A failed or unconfirmed write
+   leaves memory untouched and reports failure (no fabricated success).
+5. **Fail closed on unreadable configuration.** If the store is unreadable, or a newer major version,
+   setup raises `ConfigEntryError` with a translated reason and a Repairs issue, and **never** starts
+   empty. This deliberately differs from Asset Intelligence (§173).
+6. **Integration removal.** `async_remove_entry` also removes the place store. This extends M-6
+   Option A ("Integration-owned … records … removed") to active configuration, and needs explicit
+   Owner confirmation.
+7. **Admin-only writes** stay where they are today (websocket `require_admin`, Repairs fix flows). No
+   elevated path is added and non-admin access is not expanded.
+8. **Diagnostics** list Places by Area ID or `merged~` ID, with the same redaction.
+
+## 177. Lossless migration design (proposal)
+
+**Mechanism:** Core's config-entry migration. The `ConfigFlow` major `VERSION` goes 2 → 3, and
+`async_migrate_entry` runs before setup.
+- A **major** bump is chosen deliberately. Core refuses to set up an entry whose stored major version
+  is higher than the code's (`config_entries.py`, "version … higher than the current version"). An
+  older HTBW reinstalled after migration therefore **fails visibly** instead of starting with no
+  Rooms.
+- A minor bump would let the old code run against an empty subentry set.
+
+**Pre-conditions (stop if any fails; nothing changes):**
+1. The entry is the household entry: version 2, `unique_id` `htbw_household`.
+2. Every `room` / `merged_room` subentry parses (`load_holder`, `parse_merged`). On a parse failure,
+   stop, log, and raise a Repairs issue that names the Place. Nothing is invented or skipped.
+3. No two subentries share a stable ID, and no Area is in two Merged Places.
+4. **No unresolved P-09 record** (`missing`) and the recovery store is readable. Otherwise stop and
+   ask the household to Restore or Remove permanently first, so that recovery evidence is never
+   silently re-based.
+5. The place store is either absent, or present with `migrated_from.inventory_sha256` equal to the
+   current inventory (a re-run).
+
+**Sequence** (synchronous between awaits only where Core requires it; each step idempotent):
+
+| Step | Action | Crash or restart here |
+|---|---|---|
+| 1 | **Inventory:** canonical JSON of every Room and Merged Place subentry (type, `unique_id`, title, data), its SHA-256, and counts (Places, Merged Places, assignments, groups) | Nothing has changed; a re-run starts over |
+| 2 | **Backup:** write the inventory to a one-time `Store` `htbw.place_configuration.premigration` (atomic) and read it back | The backup exists and the subentries are intact; a re-run overwrites the identical backup |
+| 3 | **Write the place store** from the inventory (atomic) and **read it back**. Verify every record equals its subentry data, then the counts, then the SHA-256 | Store written, subentries intact: a re-run verifies and continues. A mismatch stops (below) |
+| 4 | **Re-base P-09:** under `MergedPlaceRecovery.governed`, convert each tracking record's snapshot from subentry shape to store shape. Drop `last_subentry_id`; bump the recovery schema minor version; record a `migrated` event. Read back | Old-shape records remain until written; the step is idempotent per record |
+| 5 | **Remove legacy subentries**, one at a time, under `governed` so P-09 records no deletion. Before each removal, re-verify that the store holds an identical record | Partial removal: the store already holds everything; a re-run removes the rest |
+| 6 | Set the entry to `version=3, minor_version=1`. Only now does migration report success | A crash before this step re-runs from 5 |
+| 7 | Setup loads from the store and verifies the counts against `migrated_from` | A mismatch raises `ConfigEntryError`; nothing is changed |
+
+**Mapping:**
+
+| From | To |
+|---|---|
+| `room` subentry `unique_id` (Area ID) | `places[<area_id>]` |
+| its `data` | Same dictionary verbatim |
+| its `title` | `title` |
+| `merged_room` `unique_id` | `merged["merged~…"]` |
+| `subentry_id` | **Retired**. It was never stable identity, and it is recorded only in the premigration backup |
+
+**Preservation guarantees.** Every individual Place and Merged Place, Area ID, `merged~` ID,
+constituent `area_ids`, vocabulary group, household name, assigned `entity_id` / `device_id`, Room
+Interaction record (including participation and timestamps) and explicit selection is copied
+verbatim, then verified.
+
+Not touched:
+- native Areas, Floors, devices and entities;
+- entry options (retention, External Storage, Voice Identity) and entry data (App connection);
+- assignment Repairs issues, whose IDs never used `subentry_id`.
+
+Room Environment holds no stored records today, so none can be lost. Nothing is recreated, renamed,
+invented or reassigned.
+
+**Stop and rollback conditions:**
+- *Any failure before step 5:* the subentries are untouched and authoritative. Migration returns
+  `False`, so the entry shows a migration error and does not run on partial state. The place store and
+  backup are left in place as evidence (no deletion), and the next start re-runs.
+- *Any failure during step 5:* the store is complete and verified, and the subentries are partly
+  removed. The next start resumes step 5. Data exists in full in the store and the backup at every
+  point.
+- *Owner rollback after success:* re-install the previous release **and** restore the Home Assistant
+  backup taken before upgrading. A Home Assistant backup is a mandatory release-note precondition,
+  covering `core.config_entries` and `.storage`. An HTBW-provided reverse migration is **not**
+  proposed: Core has no supported downgrade path, and the major-version guard makes a mismatch fail
+  safely.
+- **Corrupt or unavailable source:** stop at the pre-conditions. **Unavailable resources** (a missing
+  entity or device) are copied unchanged. They are not a migration failure; assignment health keeps
+  reporting them.
+- **Failed storage writes:** `Store` logs and does not raise, so every write is confirmed by read-back
+  before the next step.
+
+**Verification before reporting success:** per-record equality, counts and the inventory hash (steps
+3 and 7). Then the post-migration acceptance tests (§181) on HA-DEV, run by the Owner.
+
+## 178. P-09 recovery impact
+
+| P-09 element | After Option B |
+|---|---|
+| Unexpected native Merged Place deletion | **Disappears**: there is no row and no native Delete. The DL-179 §164 Owner evidence remains valid for releases up to migration |
+| Snapshots and fingerprints | Re-based to the store shape (step 4). The fingerprint covers the record's canonical content, with no `subentry_id` |
+| Detection trigger | Changes from "subentry missing" to "record missing from the live store, or the live store unreadable or reset" (for example a `.corrupt` move or an older backup restored). This needs a separately governed design |
+| Repairs, Restore, Remove permanently | Remain as the household path. Restore writes the record into the live store, not a subentry |
+| Normal Unmerge | Retires evidence (unchanged); one atomic store write |
+| Restart recovery, bounded events, stable `merged~` identity | Unchanged in principle |
+| M-6 Option A | Unchanged for recovery evidence; extended to the place store by §176.6, which needs confirmation |
+
+Removing the Recovery Foundation is **not** proposed. Any trigger or schema change needs a separate
+DL-179 amendment.
+
+## 179. Individual Place recovery (M-5)
+
+- **Option B removes** the main native destructive path: deleting a Room row.
+- **Remaining loss modes:** an undecodable store moved aside by Core; restoring an older Home
+  Assistant backup; disk faults; a software defect.
+- **Option B makes M-5 more tractable.** The live store and the recovery store can protect individual
+  Places with the same foundation, keyed by Area ID. Native Areas are never recreated or duplicated.
+- M-5 stays **deferred** and is not implemented here. The Owner decides its schedule (§182 D5).
+
+## 180. Gold and Platinum
+
+- **Rule: `reconfiguration-flow` (Gold).** "It lets users change what they entered during setup …
+  from the menu of the integration entry, without removing it and setting it up again." The current
+  evidence is the Room subentry cog, which both B and C remove.
+  - **The Places UI does not satisfy the rule.** It is not the entry's menu.
+  - **The options flow covers** the only value entered in the household setup flow: *Retain Enrollment
+    Recordings*, stored in options, plus hassio-discovered connection data that discovery reconciles.
+    This supports an **exemption** ("Integrations without settings in their config flow …"). Because
+    retention *is* asked during setup, the exemption is an interpretation, not self-evident.
+  - **Conservative alternative:** a household `async_step_reconfigure` for retention. It duplicates
+    the options flow.
+  - **Agent recommendation:** record `reconfiguration-flow: exempt` with that justification. Re-check
+    it against the official rule wording at implementation, and **do not claim Gold** until the
+    assessment is recorded.
+- **Other Gold and Platinum rules affected:**
+  - `diagnostics`: update, same redaction.
+  - `repair-issues`: new store-unreadable issue.
+  - `config-entry-unloading`: unchanged.
+  - `test-coverage`: migration, every stop condition and resume.
+  - Platinum `strict-typing`: the new module stays in strict mypy.
+  - No claim is made now.
+- **"Add hub"** remains (§166): hiding it with `single_config_entry` would abort hassio rediscovery.
+  It aborts as already configured and creates no second entry. Its effect on target criterion 1 is
+  for the Owner to judge (§182 D6).
+
+## 181. Future People, and proposed acceptance tests
+
+**People (Slice 3; not started).**
+- Person extensions follow Option B's pattern: native Person and User records stay authoritative
+  (DL-149).
+- BehavesWell Person configuration goes in a governed, versioned, integration-owned store, **never**
+  in config subentries.
+- It is written only through Person Setup's authorized operations, with DL-179 §9 ("configuration
+  recovery is not authorization recovery") and privacy review first.
+- No Person store is introduced until its contract is approved.
+
+**Proposed acceptance criteria (future work; not claims).** Each maps to the direction's list:
+
+| # | Test | Evidence |
+|---|---|---|
+| 1 – 2 | The Integration page shows one household entry with one gear (options flow) | Owner HA-DEV observation; config flow test (no supported subentry types) |
+| 3 – 6 | No Room or Merged Place rows, *Add Room*, cog, Rename or Delete | Owner observation; test that the entry has zero subentries after migration |
+| 7, 13 | Every Place and Merged Place, with its records, matches the pre-migration inventory exactly; Areas unchanged | Migration tests over synthetic multi-Place fixtures; an Owner spot-check of named Places (for example Bathrooms, Den) against a pre-upgrade screenshot |
+| 7 | Stop conditions: unparsable subentry, duplicate ID, unresolved P-09 record, unreadable stores, write-verify failure, crash after each step 2 – 6, downgrade refused | Automated, one test each |
+| 8 | Places is the only commissioning surface | Config flow and Places tests |
+| 9 | Merge → commission → Unmerge → re-merge, cross-Area resources, no duplicates, same-Floor rule | Existing Merge/Unmerge suite against the store; Owner re-run |
+| 10 | P-09 Repairs, Restore and Remove permanently on the new trigger | Per the separately approved DL-179 amendment |
+| 11 | Configuration survives reload and restart | Automated; Owner restart |
+| 12 | Retention, External Storage and Voice Identity settings unchanged | Automated option equality; Owner check |
+| 14 | Gold rules reassessed and recorded | `home-assistant-quality.md` |
+| 15 | No second registry: Areas and devices only referenced; the recovery store is never read for live behaviour | Tests and code review |
+| 16 | No Production change | Deploy only to HA-DEV (#224) |
+
+## 182. Owner decisions required
+
+| # | Decision | Options |
+|---|---|---|
+| **D1** | Target persistence architecture | **Approve Option B** (§176), amending the DL-151 placement row *Room / Merged-Room configuration → Config Subentry* to an integration-owned store; or keep C, which leaves the rows; A is unsupported |
+| **D2** | Migration contract | Approve §177: major version 3, pre-conditions, sequence, backup store, stop and rollback rules, and a mandatory pre-upgrade Home Assistant backup |
+| **D3** | P-09 re-basing | Approve a DL-179 amendment: store-shaped snapshots, the new detection trigger, and migration refused while a recovery record is unresolved (§178) |
+| **D4** | Integration removal | Confirm that M-6 Option A also removes the active place store (§176.6) |
+| **D5** | M-5 individual Place recovery | Schedule it with D1 or keep it deferred (§179) |
+| **D6** | "Add hub" | Accept it as Home Assistant's add-entry action (it aborts), or ask for a separately investigated discovery redesign |
+| **D7** | Gold `reconfiguration-flow` | Accept an evidence-recorded exemption, or require a household reconfigure step (§180) |
+| **D8** | Future People | Confirm that Person extensions use a governed store, never subentries (contract first) |
+
+Until D1 – D3 are approved, **nothing changes**:
+- Room subentries remain the authority;
+- *Add Room* and the cog remain;
+- P-09 is unchanged.
+
+## 183. Part XXV validation record
+
+- Read-only investigation. No application code, subentry, storage, recovery, Merge/Unmerge, HA-DEV or
+  Production change. Nothing deployed. Asset Intelligence not modified.
+- The Owner's target direction is recorded in a dated ledger note. **No migration architecture is
+  recorded as approved.** The DL-151 placement, DL-179 and #162 decision B are unchanged.
+- Documentation checks and CI are in the #226 checkpoint.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

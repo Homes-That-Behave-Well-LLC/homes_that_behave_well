@@ -750,6 +750,12 @@ The rooms path configures:
 
 This path remains the foundation for deterministic local-first resolution.
 
+**Owner target (2026-12-15, #226).** BehavesWell Core → Places → Room Setup is the only household
+Room commissioning surface. The native Integration page shows one household entry with one gear, and
+no Room rows, *Add Room*, Room cog, or Room Rename or Delete. Until the Owner approves the persistence
+change (consolidation review Part XXV), the native Room rows remain. No frontend workaround may hide
+them.
+
 ---
 
 ## People Setup Path

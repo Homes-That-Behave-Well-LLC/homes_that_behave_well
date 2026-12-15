@@ -117,6 +117,17 @@ answer the household has not chosen.
 > - complete Integration removal.
 >
 > Formal P-09 acceptance remains the Owner's to record (review §165). Slice 2 stays partial Owner runtime PASS with overall acceptance pending.
+>
+> **Native Integration configuration target experience (Owner direction, 2026-12-15, Issue #226) — the Owner's target, not an approved persistence design; no decision row changes.** In the Owner direction *Consolidate Native Integration Configuration, Retire Visible Room Subentries, and Establish the Governed Persistence Boundary* (2026-12-15), the Owner stated: "BehavesWell Core should expose one household-level Integration configuration. Individual Rooms should not appear as separately managed objects on the native Integration configuration page." The household should not see individual Room rows, *Add Room*, Room cogs, or Room Rename or Delete actions. "All household-facing Room commissioning and maintenance belongs in: BehavesWell Core → Places → Room Setup." The governing principles are:
+> - one visible household Integration;
+> - one household configuration gear;
+> - no visible Room subentries;
+> - Places owns household commissioning;
+> - native Home Assistant owns the Integration lifecycle.
+>
+> The direction is explicitly "not … authorization to delete the underlying configuration" and authorizes no persistence migration.
+>
+> The investigation (review Part XXV) finds that Home Assistant offers no supported way to hide subentry rows or their Rename and Delete actions. The target therefore needs Room configuration to move from config subentries to integration-owned storage. That would amend the DL-151 placement row *Room / Merged-Room configuration → Config Subentry*, #162 Owner decision B, and DL-179's snapshot design, and **all three stand unchanged until the Owner decides** (review §182 D1 – D8). The 2026-12-08 note's "Add Room may remain temporarily as a secondary path" is superseded as a target by this direction, but stays as history.
 
 | ID | Decision | Supersedes | ADR |
 |---|---|---|---|

@@ -2366,6 +2366,24 @@ Re-checked against the final release. Earlier wording above is kept as written.
 > `async_remove_entry` is still called once on entry removal, and that issues linked to the removed
 > entry are still cleared (review §161).
 
+## Integration configuration page: subentry presentation (verified 2026-12-15)
+
+> **Added 2026-12-15 (Issue #226).** The Owner's target: one visible household Integration, with one
+> household gear and no visible Room subentries. Places owns household commissioning, and native Home
+> Assistant owns the Integration lifecycle (dated ledger note, 2026-12-15). Verified against Core
+> 2026.11.0 source, frontend `dev` and the official *Config subentries* page.
+>
+> - Every subentry of an entry is listed. `ConfigSubentry` has no visibility flag.
+> - *Rename* and *Delete* are offered on every row unconditionally, and Core's
+>   `config_entries/subentries/update` and `/delete` check no subentry type.
+> - Only *Add* and the reconfigure cog follow `async_get_supported_subentry_types`.
+> - Hiding subentries is therefore **unsupported**. The target needs the records outside config
+>   subentries (review §172, §175).
+> - Setting `single_config_entry` to hide *Add hub* would abort the Voice Evidence App's hassio
+>   rediscovery (`single_instance_allowed`), so it must not be used.
+> - **No persistence change is approved.** Room configuration stays in config subentries (DL-151)
+>   until the Owner decides review §182.
+
 ## Related documents
 
 - [principles.md](principles.md)

@@ -203,6 +203,11 @@ Before merging any change to Merged Places, Room subentries, their persistence, 
   `room` there also removes the Room cog, which `home-assistant-quality.md` cites as the Gold
   reconfiguration-flow evidence: re-assess that rule first. Do not set `single_config_entry`, which
   would abort the App's hassio rediscovery
+- verify no change moves Room or Merged Place configuration out of config subentries, or retires the
+  `room` subentry flow, before the Owner approves review §182 (D1 – D3). The Owner's 2026-12-15 target
+  (one household entry, no visible Room subentries) is direction, not an approved design. Any approved
+  migration must follow the §177 pre-conditions, verify-before-remove order, major version bump and
+  stop rules, and must never start with empty configuration when a store is unreadable
 - verify Integration removal still deletes the whole recovery store, readable or not (DL-179 M-6,
   Option A, Owner decision 2026-12-11; review §161), while deleting one Merged Place keeps its
   evidence and a normal Unmerge retires it; no removal-interception mechanism is added

@@ -339,7 +339,7 @@ See [../models/temporal-record.md](../models/temporal-record.md).
 
 | ID | Question |
 |---|---|
-| OD-01 | Home Assistant representation strategy for Room Configuration, including the persistence shape of Change Records, Snapshots, and Current Projections |
+| OD-01 | Home Assistant representation strategy for Room Configuration, including the persistence shape of Change Records, Snapshots, and Current Projections. Persistence carrier: config subentries (DL-151). A move to integration-owned `Store` storage, required by the Owner's 2026-12-15 target of no visible Room subentries, is proposed in [the consolidation review](../governance/behaveswell-core-architecture-consolidation-review.md) Part XXV and **not approved** |
 | OD-02 | **Closed — DL-43, DL-44, DL-45.** Participation and vocabulary definitions are located through a governed artifact reference; encoding remains capability-specific |
 | OD-10 | Whether Floors are a first-class scope |
 | OD-11 | **Closed — DL-67.** A Merged Room is a curated conversational interaction context; a Physical Room participates in at most one Merged Room at a time |

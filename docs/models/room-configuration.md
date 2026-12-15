@@ -1285,7 +1285,7 @@ configuration today must never silently rewrite the explanation of a decision ma
 
 | ID | Question |
 |---|---|
-| OD-01 | Home Assistant representation strategy for Room Configuration — the Area reference-and-extension rule is accepted as **DL-31**; the residual is the persistence shape of Change Records, Snapshots, and Current Projections |
+| OD-01 | Home Assistant representation strategy for Room Configuration — the Area reference-and-extension rule is accepted as **DL-31**; the residual is the persistence shape of Change Records, Snapshots, and Current Projections. Persistence carrier: config subentries (DL-151). A move to integration-owned `Store` storage, required by the Owner's 2026-12-15 target of no visible Room subentries, is proposed in the consolidation review Part XXV and **not approved** |
 | OD-02 | **Closed — DL-43, DL-44, DL-45.** Vocabulary and participation definitions are located through a governed artifact reference; encoding remains capability-specific |
 | OD-12 | **Resolved as DL-103** (Issue #137). Exclusion is metadata explaining the Deliberately Excluded Participation value, never a fifth state; closed reason taxonomy `privacy` / `designated_use` / `other` (mandatory note), scope already inherent, temporality reuses DL-56's "in effect until changed," versioning and Change Records unchanged |
 | OD-37 | Snapshot triggers, cadence, and scope per responsibility |

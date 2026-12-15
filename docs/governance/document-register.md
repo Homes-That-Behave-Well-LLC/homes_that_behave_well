@@ -1591,6 +1591,28 @@ branding investigations)**:
 No new document; no new decision row; no classification or count change; no ADR, contract, runtime
 code or asset change.
 
+**Updated 2026-12-15 (Issue #226, native Integration configuration target and Room persistence decision
+package)**:
+
+- `decision-ledger.md` (Canonical governance) gains a dated note recording the Owner's target
+  experience as direction only. No decision row changes, and DL-151, #162 decision B and DL-179 are
+  unchanged.
+- `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXV (§171 – §183):
+  - the consumer inventory;
+  - why the rows cannot be hidden;
+  - the Asset Intelligence comparison;
+  - Options A, B and C;
+  - the migration proposal;
+  - the P-09, M-5, Gold and People implications;
+  - acceptance tests;
+  - Owner decisions D1 – D8.
+- `../architecture/home-assistant-boundary.md`, `../models/room-configuration.md`,
+  `../contracts/room-configuration-contract.md` (OD-01 note) and `../patterns/ui-patterns.md` gain
+  pointers.
+- `../development/implementation-checklist.md` and `home-assistant-quality.md` are updated.
+
+No new document; no new decision row; no ADR or contract decision change; no runtime code change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
