@@ -1613,6 +1613,25 @@ package)**:
 
 No new document; no new decision row; no ADR or contract decision change; no runtime code change.
 
+**Updated 2026-12-15 (Issue #226, formal P-09 acceptance; Integration reconciliation; branding issues;
+Slice 2 procedures)**:
+
+- `decision-ledger.md` (Canonical governance) records the Owner's formal P-09 acceptance, with
+  its evidence boundaries, in a dated note and a DL-179 pointer. The decision text is unchanged.
+- `behaveswell-core-architecture-consolidation-review.md` (Operational) gains Part XXVI
+  (§184 – §192):
+  - P-09 acceptance;
+  - the Part XXV reconciliation, with the External Storage and Voice Evidence safeguards;
+  - the Gold replacement evidence;
+  - branding issues #227 and #228;
+  - the Slice 2 matrix, which supersedes §169;
+  - Owner procedures;
+  - the narrow-navigation requirement;
+  - the open decisions.
+- `../development/implementation-checklist.md` and `../patterns/ui-patterns.md` gain pointers.
+
+No new document; no new decision row; no ADR, contract, code or asset change.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |

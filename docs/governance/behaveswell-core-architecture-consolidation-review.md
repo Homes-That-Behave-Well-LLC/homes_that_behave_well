@@ -4929,6 +4929,228 @@ Until D1 – D3 are approved, **nothing changes**:
 
 ---
 
+## Part XXVI — Formal P-09 acceptance; Integration reconciliation; branding issues; Slice 2 procedures (2026-12-15)
+
+Owner direction *Consolidate Outstanding Owner Decisions, Record P-09 Formal Acceptance, Prepare
+Product Branding Issues, and Reconcile Remaining Slice 2 Requirements* (2026-12-15).
+- **Grounding:** HEAD `a910a05` on `main`, with a clean working tree. The preceding investigation is
+  Part XXV, checkpoint 7753543104.
+- **Contradiction check:** none found that blocks the dependent records.
+  - Part XXV recommends a persistence change (Option B), but that is a proposal awaiting D1 – D3.
+    Nothing here depends on it.
+  - The Owner's P-09 decision names `675a8a1`. The runtime tests ran on the HA-DEV deployment of
+    `cf983d3`, which contains `675a8a1` plus the M-6 Option A removal fix (§161), which does not
+    touch the tested paths. This is a precision note, not a conflict.
+
+## 184. Formal P-09 Owner acceptance
+
+**Owner decision (2026-12-15):** "Formally accept the tested P-09 Merged Place recovery lifecycle.
+OWNER ACCEPTANCE: PASS FOR THE GOVERNED TESTED LIFECYCLE." The implementation is `675a8a1`, governed
+by DL-179.
+
+| Checkpoint | Owner-verified (HA-DEV) |
+|---|---|
+| A. Normal Unmerge | PASS: Merge and Unmerge completed; resources stayed with their Areas; no false Repairs issue |
+| B. Unexpected deletion | PASS: Bathrooms deleted natively and disappeared; Repairs detected it and named Bathrooms and its Areas; recovery evidence available |
+| C. Restoration | PASS: Restore succeeded; Powder Room and Guest Bathroom membership, the Temperature vocabulary and all three resources returned; cross-Area assignments preserved; no duplicates; the issue cleared |
+| D. Restart persistence | PASS: the restored Bathrooms survived a restart, and an unresolved issue survived a separate restart |
+| E. Permanent removal | PASS: the issue cleared and did not reappear; the Areas stayed separate; nothing was restored automatically |
+
+**Evidence boundaries (automated only; no Owner runtime acceptance is claimed):**
+- confirmation-checkbox refusal;
+- disabled-Integration deletion (the Owner chose not to run it, which is not a failure);
+- corrupt recovery-file handling;
+- failed recovery writes;
+- complete Integration removal.
+
+The 22 recovery tests (§148) and the M-6 tests (§161) remain their evidence.
+
+**M-6 Option A** stands as decided on 2026-12-11 (§161), and no removal test is repeated. The
+recovery foundation is unchanged. Recorded in a dated ledger note and appended to DL-179. Slice 2 is
+**not** accepted by this.
+
+## 185. Reconciliation of the Integration configuration investigation (Part XXV)
+
+| | Status |
+|---|---|
+| **A. Approved target experience** | Owner direction (2026-12-15 ledger note): one household entry and gear; no Room rows, *Add Room*, cog, Rename or Delete; Places owns commissioning; native Home Assistant owns the lifecycle |
+| **B. Verified supported architecture** | Hiding subentries is **unsupported** (§172). Unregistering the `room` flow is supported but insufficient. An integration-owned `Store` is supported and meets the target (§174, §175) |
+| **C. Proposed persistence migration** | Option B, §176 – §177. **Not approved** |
+| **D. Migration risks** | Two-file non-atomicity (config entries plus store), handled by verify-before-remove and resume. Downgrade, handled by a major version bump. Unresolved P-09 records, handled by refusing to migrate. A store that fails to load, handled by failing closed and never starting empty (§177) |
+| **E. Owner decisions** | §182 D1 – D8 (restated in §191) |
+
+**Native dependency safeguards (Option B as proposed):**
+- **Household entry.** It stays the authority: unique ID, options and the hassio connection data are
+  unchanged. Only the Room carrier moves.
+- **External Storage.** Its options (`external_storage_path`, Voice Identity enablement), the
+  authorization flow (DL-152) and root markers are untouched. Migration step 7 verifies option
+  equality.
+- **Voice Evidence connection.** A correction to the direction's wording: the App does not use the
+  *Add hub* button. The dependency is that the only supported way to *hide* Add hub is the manifest
+  `single_config_entry`. Core's `async_init` would then abort the App's hassio rediscovery with
+  `single_instance_allowed`, so a rotated secret would never be reconciled through
+  `async_step_hassio`. Option B keeps `async_step_hassio` and does **not** set `single_config_entry`,
+  so **Add hub stays** (it aborts as already configured). The connection lifecycle is preserved.
+
+## 186. Gold `reconfiguration-flow`: replacement evidence
+
+- **Rule:** `reconfiguration-flow`, Gold (contributors.home-assistant.io/core/quality-scale/reconfiguration-flow/):
+  "users can change the setup of an entry without removing it". The rule's exemptions include
+  "Integrations without settings in their config flow".
+- **Current evidence (unchanged while the cog exists):** the Room subentry `async_step_reconfigure`.
+- **What setup collects:**
+  - `async_step_user` collects only *Retain Enrollment Recordings*, written to **options**
+    (`data={}`);
+  - `async_step_hassio_confirm` adds the discovered App connection, which discovery itself reconciles;
+  - the Options flow (`HTBWOptionsFlow.async_step_init`) changes retention, External Storage and Voice
+    Identity.
+- **Proposed replacement evidence** (to take effect only when the cog is retired, D7):
+  - **(a) Exempt.** Every user-entered setup value is an option, changeable through the Options flow
+    without removing the entry; connection data is reconciled by discovery.
+  - **(b) Conservative.** A household `async_step_reconfigure` for retention, which duplicates the
+    Options flow.
+
+  The agent recommends (a), with the evidence above. The wording "without settings in their config
+  flow" is not an exact fit, so the Owner decides (D7).
+- **No Gold regression is permitted.** The cog is not retired, and `home-assistant-quality.md` is not
+  changed to the new evidence, until D7 is decided. Gold is not claimed.
+
+## 187. Branding issues
+
+| Item | Ownership | Issue |
+|---|---|---|
+| BehavesWell Core square Integration icon | This repository (`custom_components/htbw/brand/`) | **#227**: design, Owner approval, brand-image adoption, light and dark, runtime check |
+| Voice Evidence App icon | This repository (`apps/htbw_voice_evidence/`) | **#228**: mark A, theme-safe treatment, App packaging, version and CHANGELOG, light and dark, runtime check |
+
+- Open issues were searched first and no duplicate existed.
+- Both are outside #226's scope. Neither is implemented, and no artwork was generated.
+
+## 188. Remaining Slice 2 acceptance matrix
+
+Supersedes §169; its history stands. **Code?** means whether code is required; **Owner?** means
+whether Owner approval is required.
+
+| # | Gate | Governing requirement | Current implementation | Automated evidence | Owner runtime evidence | Remaining gap | Code? | Owner? | Next step |
+|---|---|---|---|---|---|---|---|---|---|
+| A | Integration configuration consolidation | Owner target 2026-12-15; DL-151; DL-175 | Room subentries, *Add Room* and cog visible | — | The Owner observed the current page | Persistence decision; the target is not met | Yes (migration) | **Yes** (D1 – D8) | Owner decides §182 |
+| B | Environmental Primary Authority, several sources | DL-62, DL-157, DL-171; §59.1 | Native Area setting for temperature and humidity; others show one source or list several | `test_room_environment.py` | Derived Room Environment PASS | No stored Primary Authority record | Yes, after the decision | **Yes** | Owner decides §59.1 |
+| C | Environmental authority, Merged Places | DL-157; §59.2 | Derived; `can_change` false | Room Environment tests | As B | Decision | Yes, after the decision | **Yes** | Owner decides §59.2 |
+| D | Non-admin authorization | #226; DL-109, DL-169 | Backend admin-only writes; minimized reads | Authorization tests | None | Owner pass | No | No | §189.1 |
+| E | Keyboard and screen reader | ui-patterns §40; DL-172 | Combobox, focus rings, modal focus | Markup and keyboard tests; headless focus check (§153) | Mouse workflows only | Owner pass; §40 sign-off | Possibly | No, unless a deviation is found | §189.2 |
+| F | Narrow-width primary navigation | ui-patterns §29 – §38; DL-172; §94.2 | Compact menu when Home Assistant reports `narrow`; scrolling tabs otherwise | Narrow screenshots show overflow | None | Defect | Yes (bounded) | **Authorization** | §190 |
+| G | Individual Place after a real restart | DL-171 §9 – §10 | Subentries through Core | Harness restart tests | Merged Place survived restarts (§164) | One individual Place | No | No | §189.3 |
+| H | Duplicate Area name rejected | DL-173 | Native refusal shown in the modal | Modal refusal tests | None | Owner check | No | No | §189.3 |
+| I | Area create/update failure recovery | DL-173 | The modal keeps its values | Modal tests | Create and update success PASS | Failure path | No | No | §189.3 |
+| J | Environmental governance | §59.1 – §59.5 | — | — | — | Decisions | Depends | **Yes** | Owner decisions |
+| K | P-06 and P-07 | §27, §118 | — | — | — | P-06 geometry; P-07 lighting baseline | Depends | **Yes** | Owner decisions |
+| L | Individual Place deletion and recovery | DL-179 §5 (M-5); §179 | Native Room Delete discards configuration; no recovery | — | — | Unprotected path until A is decided | Yes, if scheduled | **Yes** (D5) | Decide with A |
+| M | Formal Slice 2 review | #226 | — | — | Partial PASS; P-09 formally accepted (§184) | All of the above | — | **Yes** | After A – L are resolved or deferred |
+| — | Five buttons (§162) | DL-172 | Implemented | Node tests | Not reported | Owner look | No | No | During §189.3 |
+
+P-09 is **formally accepted** (§184) and leaves the open list. Voice Evidence branding is outside
+#226 (#228).
+
+## 189. Owner acceptance procedures (not run by the agent)
+
+Use **non-critical test Areas only**. Each check is separate, and the agent performs none of them.
+
+### 189.1 Non-admin
+
+Sign in as a household user who is **not** a Home Assistant administrator.
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open BehavesWell Core → Places, then one Place | The Places list, counts and Place pages are visible. No names, entities or devices are shown beyond counts |
+| 2 | Look for Room Setup save, Area create/update, Merge, Unmerge and Rename | None offered; nothing editable |
+| 3 | Open Settings → Areas | Home Assistant refuses or hides editing (native permission) |
+| 4 | Open Settings → Repairs (if any issue exists) | Fix flows are administrator-only. No Restore or Remove permanently |
+
+**Automated evidence:** backend `require_admin` tests and minimized-read tests.
+
+### 189.2 Accessibility (keyboard and screen reader)
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Keyboard only: Tab through the header, navigation and a Place | Logical order; a visible focus ring on every control |
+| 2 | Open a resource selector; type to search; arrow keys; Enter; Escape | Filtering works; the option is chosen with Enter; Escape closes without choosing |
+| 3 | Open Create Area; Tab inside; Escape; Cancel | Focus stays in the modal, Escape and Cancel close it, and focus returns to the opener |
+| 4 | Screen reader (NVDA or Narrator) on a Place and the selector | Controls, buttons and the combobox are announced with labels; state changes are announced |
+| 5 | Narrow window (phone width) | Usable without horizontal scrolling of the content (navigation: §190) |
+
+**Automated evidence:** markup and keyboard tests and the headless focus check. No Owner pass
+exists, and §40 is not signed off.
+
+### 189.3 Restart and Area failure
+
+| # | Step | Expected |
+|---|---|---|
+| A | Note one individual Place's groups and resources; restart HA-DEV | Identical after the restart |
+| B | Create an Area with an existing Area's name | The native refusal is shown; nothing is created |
+| C | Create an Area with a duplicate name (the reliable failure), then correct it | The typed values stay after the refusal |
+| D | Update a test Area to an existing name | Refused; the pending values stay; the Area is unchanged |
+| E | During B – D | No success message appears for a refused write |
+| F | Settings → Areas after B – D | Native Area records are unchanged |
+| — | Five buttons (§162) | Rounded Home Assistant buttons |
+
+## 190. Narrow-screen navigation: bounded remediation requirement (not implemented)
+
+**Requirement.** At widths down to 320 px, in light and dark, the primary navigation must not cause
+horizontal page scrolling or clipped destinations.
+- Every destination (Home, People, Places, Assets, Review & Readiness, Settings, Help, About) stays
+  reachable by pointer and keyboard, with the current destination indicated.
+- Use the Home Assistant Design System: the existing compact menu (`nav.primary.compact`), Home
+  Assistant tokens, 48 px targets and focus rings. No new navigation model; the accepted shell
+  (the 2026-12-08 application experience ledger note; UX/IA §18 – §26) is preserved.
+
+**Bounded steps:**
+1. Reproduce on HA-DEV and in the harness at 320, 360 and 600 px, with Home Assistant's `narrow` both
+   true and false.
+2. Identify the overflowing element: the primary tab list, `nav.perspectives`, or the header. The
+   §94.2 observation was made in a harness with a scripted `narrow`.
+3. Correct only that element. For example, switch to the compact menu by available width as well as
+   by Home Assistant's `narrow`, or contain the tab scroller within the header.
+4. Add narrow-width tests.
+5. The Owner verifies on a phone-width window.
+
+**Authorization required before any code.**
+
+## 191. Future People, and Owner decisions still required
+
+**People (Slice 3, not started).** People keep:
+- native Person identity and native Person/User relationships;
+- BehavesWell Person Setup, global Capability discovery and Person-scoped commissioning;
+- Person services and preferences under governed privacy and authorization;
+- no duplicate Person registry.
+
+Person configuration is **never** a set of visible Integration subentries. It goes in a governed
+store once its contract is approved (§181; D8). Configuration recovery is not authorization recovery
+(DL-179 §9).
+
+**Owner decisions still required:**
+
+| # | Decision |
+|---|---|
+| D1 – D3 | Room persistence architecture, migration contract and P-09 re-basing (§182) |
+| D4 | M-6 Option A extended to the active place store |
+| D5 | M-5 individual Place recovery: schedule or defer |
+| D6 | Add hub stays (recommended) |
+| D7 | Gold `reconfiguration-flow` replacement: exemption (a) or reconfigure step (b) (§186) |
+| D8 | People use a governed store, never subentries |
+| E1 | §59.1 and §59.2 environmental authority; §59.3 – §59.5 |
+| E2 | P-06 geometry and P-07 lighting baseline |
+| E3 | Authorize the §190 narrow-navigation remediation |
+| E4 | #227 and #228: schedule and approve design candidates when presented |
+
+## 192. Part XXVI validation record
+
+- Formal P-09 acceptance is recorded in a dated ledger note and appended to DL-179, with its
+  evidence boundaries.
+- Branding issues #227 and #228 were created after a duplicate search; neither is implemented.
+- Documentation only. No code, configuration flow, P-09, branding asset, App, HA-DEV or Production
+  change. Nothing deployed.
+
+---
+
 ## Related documents
 
 - [decision-ledger.md](decision-ledger.md) (DL-166, DL-167, DL-168, DL-169, DL-170, DL-171, DL-172, DL-173, DL-174, DL-175, DL-176, DL-177, DL-178, DL-179, and their Notes)

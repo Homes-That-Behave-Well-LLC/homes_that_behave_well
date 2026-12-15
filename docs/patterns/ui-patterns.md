@@ -756,6 +756,10 @@ no Room rows, *Add Room*, Room cog, or Room Rename or Delete. Until the Owner ap
 change (consolidation review Part XXV), the native Room rows remain. No frontend workaround may hide
 them.
 
+**Narrow-width primary navigation (open defect, #226).** The bounded remediation requirement is
+review §190: no horizontal page scrolling down to 320 px, using the existing compact menu and Home
+Assistant tokens. It is not authorized yet.
+
 ---
 
 ## People Setup Path

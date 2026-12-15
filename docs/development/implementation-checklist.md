@@ -196,8 +196,10 @@ Before merging any change to Merged Places, Room subentries, their persistence, 
   only, one checkpoint at a time, and are run by the Owner; agents perform no deletion, restore or
   removal on the Owner's behalf. The Owner ran A – E on 2026-12-11: core recovery lifecycle Owner
   runtime PASS (review §164). Confirmation refusal, disabled-Integration recovery, corrupt files, write
-  failures and complete removal remain automated evidence only; formal P-09 acceptance is the Owner's
-  (review §165)
+  failures and complete removal remain automated evidence only. The Owner formally accepted the tested
+  lifecycle on 2026-12-15 (review §184); a change to recovery must not weaken any accepted checkpoint
+- verify narrow-width navigation work follows review §190 (existing compact menu, Home Assistant
+  tokens, no new navigation model) and is authorized before code
 - verify any change to `async_get_supported_subentry_types` or the Room subentry flow keeps every
   existing Room subentry loading, listed and deletable, and changes no Room data (review §166). Removing
   `room` there also removes the Room cog, which `home-assistant-quality.md` cites as the Gold
