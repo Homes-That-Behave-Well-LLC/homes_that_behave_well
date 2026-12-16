@@ -1,0 +1,337 @@
+{
+ "register": "functions",
+ "schema_version": 1,
+ "blueprint_version": "0.3.0-proposed",
+ "status": "PROPOSED - not Owner-approved",
+ "note": "PRODUCT -> FUNCTION -> FEATURE -> REQUIREMENT. Functions group features (CAP identifiers, reused as stable feature IDs) for Owner reading. Requirement IDs (BW-REQ-NNNN) are in requirements.json. owner_checklist_terms records which items of the Owner coverage checklist (directive 2026-12-16, section 5) each function covers; governed terms are used where the checklist term is superseded (GAP-02, GAP-13).",
+ "products": {
+  "default": "BehavesWell Core",
+  "by_component": {
+   "CMP-VE": "BehavesWell Voice Evidence App",
+   "CMP-EI": "BehavesWell Extended Intelligence",
+   "CMP-CODEAI": "Private coding AI appliance"
+  }
+ },
+ "entries": [
+  {
+   "id": "BW-FN-01",
+   "name": "Foundation and Integration setup",
+   "description": "The descriptive object model, the native Integration entry, the application shell and readiness.",
+   "features": [
+    "CAP-013",
+    "CAP-112",
+    "CAP-110",
+    "CAP-113",
+    "CAP-011",
+    "CAP-012"
+   ],
+   "owner_checklist_terms": [
+    "Foundation and Integration setup"
+   ]
+  },
+  {
+   "id": "BW-FN-02",
+   "name": "External Storage",
+   "description": "Connecting household storage once and authorizing it safely.",
+   "features": [
+    "CAP-100"
+   ],
+   "owner_checklist_terms": [
+    "External Storage"
+   ]
+  },
+  {
+   "id": "BW-FN-03",
+   "name": "Places",
+   "description": "Native Areas as Places, Room Configuration and Merged Places.",
+   "features": [
+    "CAP-001",
+    "CAP-002",
+    "CAP-003",
+    "CAP-004"
+   ],
+   "owner_checklist_terms": [
+    "Places"
+   ]
+  },
+  {
+   "id": "BW-FN-04",
+   "name": "People",
+   "description": "Native People, Person setup, consent, preferences, associations, environmental requirements and delegation.",
+   "features": [
+    "CAP-020",
+    "CAP-021",
+    "CAP-022",
+    "CAP-023",
+    "CAP-024",
+    "CAP-025"
+   ],
+   "owner_checklist_terms": [
+    "People"
+   ]
+  },
+  {
+   "id": "BW-FN-05",
+   "name": "Devices & Capabilities",
+   "description": "Discovering devices and choosing the capabilities BehavesWell uses.",
+   "features": [
+    "CAP-005"
+   ],
+   "owner_checklist_terms": [
+    "Devices & Capabilities"
+   ]
+  },
+  {
+   "id": "BW-FN-06",
+   "name": "Vocabulary",
+   "description": "The household's own words for things and how they resolve.",
+   "features": [
+    "CAP-006"
+   ],
+   "owner_checklist_terms": [
+    "Vocabulary"
+   ]
+  },
+  {
+   "id": "BW-FN-07",
+   "name": "Room Interaction",
+   "description": "How each Room is interacted with and its defaults.",
+   "features": [
+    "CAP-007"
+   ],
+   "owner_checklist_terms": [
+    "Room Interaction"
+   ]
+  },
+  {
+   "id": "BW-FN-08",
+   "name": "Room Environment and environmental authority",
+   "description": "Room environmental readings and which source is authoritative.",
+   "features": [
+    "CAP-008"
+   ],
+   "owner_checklist_terms": [
+    "Room Environment",
+    "Environmental authority"
+   ]
+  },
+  {
+   "id": "BW-FN-09",
+   "name": "Truth: Room and People evidence",
+   "description": "Current and historical Facts, occupancy and presence, and assessment artifacts.",
+   "features": [
+    "CAP-050",
+    "CAP-051",
+    "CAP-052",
+    "CAP-114"
+   ],
+   "owner_checklist_terms": [
+    "Room and People evidence"
+   ]
+  },
+  {
+   "id": "BW-FN-10",
+   "name": "Identity and Voice",
+   "description": "Identity assertion, voice enrollment, the Voice Evidence App and runtime voice matching.",
+   "features": [
+    "CAP-030",
+    "CAP-031",
+    "CAP-032",
+    "CAP-033",
+    "CAP-034"
+   ],
+   "owner_checklist_terms": [
+    "Voice Identity",
+    "Voice Evidence integration"
+   ]
+  },
+  {
+   "id": "BW-FN-11",
+   "name": "Communication and multi-surface delivery",
+   "description": "Communications and their delivery across surfaces. Governed term for the Owner's \"Messaging and Notifications\" (DL-28, DL-101; GAP-13).",
+   "features": [
+    "CAP-081",
+    "CAP-082"
+   ],
+   "owner_checklist_terms": [
+    "Messaging and Notifications",
+    "Multi-surface delivery"
+   ]
+  },
+  {
+   "id": "BW-FN-12",
+   "name": "Concierge requests, General Questions and Home Intelligence",
+   "description": "Routing requests and commands, general reasoning, Home Intelligence hosting and household knowledge.",
+   "features": [
+    "CAP-080",
+    "CAP-083",
+    "CAP-042",
+    "CAP-150",
+    "CAP-151",
+    "CAP-152"
+   ],
+   "owner_checklist_terms": [
+    "Home Intelligence",
+    "General Questions"
+   ]
+  },
+  {
+   "id": "BW-FN-13",
+   "name": "Explainability and Decision Trace",
+   "description": "Recording why every decision was made and explaining it.",
+   "features": [
+    "CAP-090",
+    "CAP-091",
+    "CAP-092",
+    "CAP-093"
+   ],
+   "owner_checklist_terms": [
+    "Explainability",
+    "Decision Trace"
+   ]
+  },
+  {
+   "id": "BW-FN-14",
+   "name": "Automation interfaces",
+   "description": "Entities, events and actions for Home Assistant automations.",
+   "features": [
+    "CAP-122"
+   ],
+   "owner_checklist_terms": [
+    "Automation interfaces"
+   ]
+  },
+  {
+   "id": "BW-FN-15",
+   "name": "Operational Trust, security and authorization",
+   "description": "Command authorization, policy, disclosure, autonomy and learning boundaries.",
+   "features": [
+    "CAP-040",
+    "CAP-041",
+    "CAP-125"
+   ],
+   "owner_checklist_terms": [
+    "Operational Trust",
+    "Security and authorization"
+   ]
+  },
+  {
+   "id": "BW-FN-16",
+   "name": "Recovery and Repairs",
+   "description": "Configuration recovery and Home Assistant Repairs.",
+   "features": [
+    "CAP-009",
+    "CAP-010",
+    "CAP-121"
+   ],
+   "owner_checklist_terms": [
+    "Recovery and Repairs"
+   ]
+  },
+  {
+   "id": "BW-FN-17",
+   "name": "Stewardship and Asset Intelligence absorption",
+   "description": "Asset records, environmental risk (At Risk), documents, custody, obligations and adoption of Asset Intelligence. Governed term for the Owner's \"Asset Health\" is At Risk (DL-61; GAP-02).",
+   "features": [
+    "CAP-060",
+    "CAP-061",
+    "CAP-062",
+    "CAP-063",
+    "CAP-064",
+    "CAP-065"
+   ],
+   "owner_checklist_terms": [
+    "Asset Intelligence absorption",
+    "Asset Health"
+   ]
+  },
+  {
+   "id": "BW-FN-18",
+   "name": "Continuity and Follow-Me",
+   "description": "Restoring experiences and letting them follow a Person.",
+   "features": [
+    "CAP-070"
+   ],
+   "owner_checklist_terms": []
+  },
+  {
+   "id": "BW-FN-19",
+   "name": "Diagnostics",
+   "description": "Diagnostics with redaction.",
+   "features": [
+    "CAP-120"
+   ],
+   "owner_checklist_terms": [
+    "Diagnostics"
+   ]
+  },
+  {
+   "id": "BW-FN-20",
+   "name": "Installation, removal and data rights",
+   "description": "Removal, data portability and erasure.",
+   "features": [
+    "CAP-131",
+    "CAP-130"
+   ],
+   "owner_checklist_terms": [
+    "Installation and removal"
+   ]
+  },
+  {
+   "id": "BW-FN-21",
+   "name": "Home Assistant quality and performance",
+   "description": "The Gold release gate, the Platinum north star and performance targets.",
+   "features": [
+    "CAP-140",
+    "CAP-190"
+   ],
+   "owner_checklist_terms": []
+  },
+  {
+   "id": "BW-FN-22",
+   "name": "Product identity and distribution",
+   "description": "Product icons and the distribution split.",
+   "features": [
+    "CAP-170",
+    "CAP-180"
+   ],
+   "owner_checklist_terms": []
+  },
+  {
+   "id": "BW-FN-23",
+   "name": "Release 2.0 Extended Intelligence",
+   "description": "Extended Intelligence and the Core-side boundary Release 1.0 must provide.",
+   "features": [
+    "CAP-160",
+    "CAP-162",
+    "CAP-163",
+    "CAP-161"
+   ],
+   "owner_checklist_terms": [
+    "Release 2.0 Extended Intelligence"
+   ]
+  },
+  {
+   "id": "BW-FN-24",
+   "name": "Release 2.0 Advanced Analytics",
+   "description": "Advanced Analytics (definition required, GAP-29).",
+   "features": [
+    "CAP-165"
+   ],
+   "owner_checklist_terms": [
+    "Release 2.0 Advanced Analytics"
+   ]
+  },
+  {
+   "id": "BW-FN-25",
+   "name": "Release 3.0 extension points",
+   "description": "Governed architectural extension points.",
+   "features": [
+    "CAP-153"
+   ],
+   "owner_checklist_terms": [
+    "Governed Release 3.0 extension points"
+   ]
+  }
+ ]
+}

@@ -5,7 +5,7 @@ runtime behavior, is not wired into CI, and never fails the repository because h
 artifacts are unreconciled. Standard library only.
 
 Usage (from the repository root):
-    python scripts/blueprint/blueprint.py inventory   # rebuild registers/inventory.json
+    python scripts/blueprint/blueprint.py inventory   # inventory, then requirements baseline
     python scripts/blueprint/blueprint.py validate    # print the validation and coverage report
     python scripts/blueprint/blueprint.py validate --strict   # exit 1 on structural errors
 """
@@ -707,6 +707,8 @@ def validate(strict: bool) -> int:
         if md.name not in register_text:
             errors.append(f"{md.name}: not in document-register.md")
 
+    validate_requirements(registers, errors, warnings)
+
     inventory_path = REGISTERS / "inventory.json"
     print("BehavesWell Master Blueprint validation (report-only)")
     print(f"  identifiers: {len(ids)}; registers: {', '.join(sorted(registers))}")
@@ -735,11 +737,87 @@ def validate(strict: bool) -> int:
     return 1 if (strict and errors) else 0
 
 
+def validate_requirements(registers: dict, errors: list[str], warnings: list[str]) -> None:
+    """Requirements Baseline checks (DL-181, DL-182).
+
+    Counts are reported; a zero-error result is not a completeness claim."""
+    path = REGISTERS / "requirements.json"
+    if not path.exists():
+        errors.append("requirements.json missing: run blueprint.py inventory")
+        return
+    reqs = json.loads(path.read_text(encoding="utf-8"))
+    caps = {c["id"]: c for c in registers["capabilities"]["entries"]}
+    functions = load("functions")["entries"]
+    placed = [f for fn in functions for f in fn["features"]]
+    for cid in caps:
+        if placed.count(cid) != 1:
+            errors.append(
+                f"functions: feature {cid} placed {placed.count(cid)} times (must be once)"
+            )
+        if not caps[cid].get("description"):
+            errors.append(f"{cid}: feature has no description")
+    for fid in placed:
+        if fid not in caps:
+            errors.append(f"functions: unknown feature {fid}")
+    seen: set[str] = set()
+    numbers = set()
+    for r in reqs["entries"]:
+        rid = r["id"]
+        if not re.match(r"^BW-REQ-\d{4}$", rid):
+            errors.append(f"requirements: invalid identifier {rid}")
+            continue
+        if rid in seen:
+            errors.append(f"requirements: duplicate identifier {rid}")
+        seen.add(rid)
+        numbers.add(int(rid[7:]))
+        if r.get("status") == "SUPERSEDED":
+            continue
+        if r["feature"] not in caps:
+            errors.append(f"{rid}: unknown feature {r['feature']}")
+            continue
+        if not (ROOT / r["source"]["path"]).exists():
+            errors.append(f"{rid}: source {r['source']['path']} missing")
+        if r["type"] == "PRODUCT" and r["release"] == "Not release-bound":
+            errors.append(f"{rid}: a product requirement cannot be NOT-RELEASE-BOUND")
+        if r["release_class"] != caps[r["feature"]]["release"]:
+            errors.append(f"{rid}: release differs from its feature without a recorded decision")
+        if r["release"] == "1.0" and not caps[r["feature"]]["work_packages"]:
+            errors.append(f"{rid}: Release 1.0 requirement whose feature has no work package")
+    missing = [n for n in range(1, reqs["next_number"]) if n not in numbers]
+    if missing:
+        errors.append(f"requirements: identifiers deleted instead of superseded: {missing[:10]}")
+    if len({r["key"] for r in reqs["entries"]}) != len(reqs["entries"]):
+        errors.append("requirements: duplicate source keys")
+    active = {r["id"] for r in reqs["entries"] if r.get("status") == "ACTIVE"}
+    case_ids = {c["id"] for c in load("test-cases")["entries"]}
+    for link in load("test-requirement-map")["entries"]:
+        if link["test"] not in case_ids:
+            errors.append(f"test-requirement-map: unknown test {link['test']}")
+        for rid in link["requirements"]:
+            if rid not in active:
+                errors.append(
+                    f"test-requirement-map: {link['test']} links inactive or unknown {rid}"
+                )
+    counts = reqs["counts"]
+    warnings.append(
+        f"requirements: {counts['definition_gaps']} with a definition gap, "
+        f"{counts['compound']} compound, "
+        f"{counts['by_extraction_confidence'].get('LOW', 0)} LOW-confidence decision sentences "
+        "to check "
+        "(requirements-baseline.md)"
+    )
+    warnings.append(
+        f"requirements: {counts['active'] - counts['with_requirement_level_tests']} "
+        f"of {counts['active']} "
+        "have no requirement-level test link (WP-03)"
+    )
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[1] not in {"inventory", "validate"}:
+    if len(argv) < 2 or argv[1] not in {"inventory", "requirements", "validate"}:
         print(__doc__)
         return 2
-    if argv[1] == "inventory":
+    if argv[1] in {"inventory", "requirements"}:
         inventory = build_inventory()
         generated = {
             "inventory": inventory,
@@ -755,6 +833,11 @@ def main(argv: list[str]) -> int:
         print("test-cases", generated["test-cases"]["counts"])
         for repo, counts in generated["cross-repository"]["counts"].items():
             print(repo, counts)
+        # The requirements baseline enriches test-cases.json, so it always follows the inventory.
+        import requirements  # noqa: PLC0415
+
+        baseline = requirements.build()
+        print("requirements", json.dumps(baseline["counts"]))
         return 0
     return validate("--strict" in argv)
 

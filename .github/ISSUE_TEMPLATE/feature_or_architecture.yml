@@ -32,6 +32,19 @@ body:
         - GOVERNANCE
     validations:
       required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement IDs
+      description: >-
+        The BW-REQ requirement(s) this request defines, extends, verifies or corrects, from
+        docs/blueprint/registers/requirements.json (summary: docs/blueprint/requirements-baseline.md).
+        Search the register first and reuse an existing requirement. If no product requirement
+        applies, name the classified non-product objective. Issue, ledger, component and test IDs
+        are related references, not requirement IDs (Requirement Traceability Gate, DL-182).
+      placeholder: "BW-REQ-0042, BW-REQ-0043 (clarifies) — or: GOVERNANCE objective: ..."
+    validations:
+      required: true
   - type: dropdown
     id: release
     attributes:

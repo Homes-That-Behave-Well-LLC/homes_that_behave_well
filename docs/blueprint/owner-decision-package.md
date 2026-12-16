@@ -237,6 +237,12 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 10. DEC-01 — Approve the consolidated release roadmap derived from existing governed decisions
 
+> **Narrowed 2026-12-16 (DL-181).** The Owner recorded the Release 1.0 default as the governing planning
+> baseline and directed that existing committed requirements are not reclassified. What remains of DEC-01
+> is placing the open-release features: CAP-112 (CONFLICTING); CAP-010, CAP-150 and CAP-180
+> (UNVERIFIED); CAP-034, CAP-083, CAP-151, CAP-152 and CAP-161 (UNASSIGNED; DEC-22 covers the four V1
+> exclusions). The analysis below is retained as history.
+
 - **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-01, GAP-14, GAP-31
 - **Governing requirement:** Owner release direction 2026-12-15; DL-50, DL-80, DL-81, DL-83, DL-131, DL-153, DL-155; distribution and quality standard sections 6 and 11; #210
 - **Alternatives:** Approve the mapping in release-reconciliation.md as recorded; Approve with named deferrals (for example items the Season 1 snapshot called Post-launch, GAP-31); Reject and supply a different consolidation

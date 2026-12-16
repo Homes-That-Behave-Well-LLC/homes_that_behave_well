@@ -469,6 +469,12 @@ Owner approval under DL-175 before implementation.
 
 ## 21. Gold and Platinum assessment
 
+> **Requirements Baseline finding (2026-12-16, DL-181).** Each Quality Scale rule is now a numbered
+> requirement (type HA-QUALITY). For Release 1.0, 16 Bronze, Silver and Gold rules are open: 13 are exempt
+> only while no entities or devices exist (the Release 1.0 Asset Device and automation interfaces end
+> that), 2 need re-assessment, and `reconfiguration-flow` is at risk until DEC-03. See
+> [requirements-baseline.md](requirements-baseline.md) section 7. No tier is claimed.
+
 Gold is the release gate, Platinum the north star (DL-155). Current evidence is in
 [home-assistant-quality.md](../governance/home-assistant-quality.md). **Gold is not claimed.**
 

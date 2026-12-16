@@ -5,7 +5,9 @@
 > architecture authority; see [docs/governance/authority-order.md](docs/governance/authority-order.md).
 > Where this document and the governance documents it references differ, those documents prevail.
 > The *Request Classification Gate* below is the authoritative text of the Owner-approved Request
-> Classification and Release Assignment Policy, recorded in the decision ledger as **DL-180**.
+> Classification and Release Assignment Policy, recorded in the decision ledger as **DL-180**; the
+> *Requirement Traceability Gate* is the authoritative text of the Owner's Mandatory Requirement
+> Traceability Gate, recorded as **DL-182**.
 
 The repository and its GitHub issue history are the shared source of truth. Reconstruct the context
 for every issue from them; never rely on another agent's conversational memory or summaries. Agent
@@ -103,6 +105,7 @@ PRODUCT OR SYSTEM:          Core | Voice Evidence | Asset Intelligence | Extende
 ENVIRONMENT:                Production | HA-DEV | Development | Not applicable
 RELEASE:                    1.0 | 2.0 | 3.0 | Exploratory | Not release-bound | Unassigned
 ARCHITECTURE COMPONENT:     <existing identifier, or not applicable>
+REQUIREMENT IDS:            <BW-REQ-NNNN defined, extended, verified or corrected; or the classified non-product objective>
 GOVERNING REQUIREMENT:      <contract, decision, issue, or none>
 EXPECTED OUTCOME:           <concrete deliverable>
 IMPLEMENTATION AUTHORIZED:  Yes | No | Approval required
@@ -145,6 +148,58 @@ minor operational work; block unrelated development because historical documenta
 (unless it reveals a material architectural contradiction, a security or privacy risk, a data-loss
 risk, a violated requirement, a release-blocking quality deficiency, or a missing approval the work
 needs); or substitute process completion for product completion.
+
+## Requirement Traceability Gate (DL-182)
+
+Owner-approved policy, 2026-12-16 (Issue #226). The authoritative source of requirement IDs is the
+Requirements Register, [docs/blueprint/registers/requirements.json](docs/blueprint/registers/requirements.json),
+summarized in [docs/blueprint/requirements-baseline.md](docs/blueprint/requirements-baseline.md).
+
+**1. Requirement identity.** Every new clarification, feature request, defect, research assignment,
+governance review, architectural decision, implementation task and test identifies the requirement it
+defines, extends, verifies or corrects, by its permanent ID (for example `BW-REQ-0042`). GitHub issue
+numbers, decision-ledger IDs, architecture component IDs, test file names and development phase IDs
+are related references, never requirement identities.
+
+**2. Existing requirement first.** Before creating a requirement: search the register; identify the
+governing requirement; decide whether the request clarifies, extends, corrects or verifies it; and
+link the request to it. Create a new requirement only for a genuinely new obligation. Never create a
+duplicate for a clarification.
+
+**3. Mandatory relationships.** Every applicable artifact records: requirement ID; parent function and
+feature; request classification; release assignment; governing contract; architecture component;
+related decision-ledger entries; related GitHub issues; implementation references; test references;
+verification evidence; and Owner acceptance status. One artifact may reference several requirements.
+
+**4. Clarifications and governance.** A clarification names the requirement, the existing obligation,
+the new clarification, whether acceptance criteria change, and whether implementation or tests are
+affected. A governance review names the requirements reviewed, the decision or contradiction, the
+affected architecture and contracts, and the required action or closure outcome. No open-ended
+governance review without an identified requirement or an explicitly classified cross-cutting
+engineering objective.
+
+**5. Research and operations** link to a requirement when they support one; otherwise to their governed
+research or operational objective. Never invent a product requirement to satisfy traceability.
+Promotion into committed product scope needs an explicit Owner decision.
+
+**6. Requirement changes.** Preserve the stable ID; record the clarification or amendment; identify
+the affected contracts, architecture, implementation and tests; update acceptance criteria; reconcile
+the development plan. Never silently change a requirement's meaning or release assignment.
+
+**7. Completion.** Implementation alone does not complete a requirement. Completion runs requirement →
+architecture → contract → implementation → verification → evidence → Owner acceptance, and the states
+stay distinct: defined, implemented, automated verified, HA-DEV runtime verified, Owner accepted,
+release ready.
+
+**8. Enforcement.** Every new GitHub issue and engineering assignment identifies its governing
+requirement ID or an explicitly classified non-product objective. Missing references are resolved
+before implementation when they materially affect scope, authorization or acceptance. Historical
+traceability gaps never block unrelated work.
+
+**Mechanics.** `python scripts/blueprint/blueprint.py inventory` rebuilds the register, keeping every
+ID (a changed source keeps its ID when matched; a removed source leaves its ID SUPERSEDED, never
+reused). A test declares what it verifies by naming the `BW-REQ` ID in its docstring; until tests do,
+curated links live in `docs/blueprint/registers/test-requirement-map.json`.
 
 ## Before any work
 
@@ -256,6 +311,7 @@ Engineering Agent: <Claude Code | GitHub Copilot> — Checkpoint (<intake | prog
 
 **Issue:** #<n> <title> · **Repository:** homes_that_behave_well · **Branch:** main
 **Classification:** <primary class (secondary)> · **Release:** <1.0 | 2.0 | 3.0 | Exploratory | Not release-bound | Unassigned>
+**Requirements:** <BW-REQ IDs, with feature (CAP) and function (BW-FN); or the classified non-product objective>
 **Authorization:** "<Owner scope, verbatim>" (<source and date, or link>) · **Not authorized:** <...>
 **Governing requirements:** <ADRs, contracts, models, DL / OD entries read>
 **State:** HEAD `<sha>` · origin/main `<sha>` · pushed: <yes/no> · CI: <result for pushed sha>

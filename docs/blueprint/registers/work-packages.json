@@ -127,6 +127,28 @@
    "status": "UNRESOLVED"
   },
   {
+   "id": "WP-03",
+   "phase": "PH-0",
+   "title": "Requirement-level test traceability (BW-REQ references in tests)",
+   "components": [
+    "CMP-CORE"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [
+    "CAP-140"
+   ],
+   "contracts": [],
+   "prerequisites": [
+    "WP-00"
+   ],
+   "decisions": [],
+   "scope": "Annotate existing automated test cases with the BW-REQ identifiers they verify (docstring reference), so test-cases.json maps them mechanically; no test behaviour changes",
+   "tests": "blueprint.py requirements reports each annotated case at requirement level",
+   "acceptance": "Owner review of the requirement-level coverage report",
+   "issues": [],
+   "status": "APPROVED_NOT_BUILT"
+  },
+  {
    "id": "WP-10",
    "phase": "PH-1",
    "title": "Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189)",
@@ -321,6 +343,28 @@
    "scope": "DL-149 Tier 1 floor_registry/create",
    "tests": "Places tests",
    "acceptance": "Owner runtime",
+   "issues": [],
+   "status": "APPROVED_NOT_BUILT"
+  },
+  {
+   "id": "WP-17",
+   "phase": "PH-1",
+   "title": "Foundation contract conformance: object types, stable identity, relationships",
+   "components": [
+    "CMP-FND"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [
+    "CAP-013"
+   ],
+   "contracts": [],
+   "prerequisites": [
+    "WP-13"
+   ],
+   "decisions": [],
+   "scope": "Verify and close the Foundation contract requirements (BW-REQ entries of CAP-013) against the implementation",
+   "tests": "Automated tests citing the CAP-013 requirements",
+   "acceptance": "Owner acceptance of the Foundation conformance evidence",
    "issues": [],
    "status": "APPROVED_NOT_BUILT"
   },

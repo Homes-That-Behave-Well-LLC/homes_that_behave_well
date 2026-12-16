@@ -86,6 +86,21 @@ development commitment.
 
 ## 5. Critical path and decision timing
 
+**Requirements-driven plan (2026-12-16, DL-181).** The Release 1.0 planning baseline is now numbered:
+1,940 Release 1.0 requirements across 56 features (R1-COMMITTED, R1-FOUNDATION and the R2-DEPENDENCY interfaces), each with its work package
+([requirements-baseline.md](requirements-baseline.md) section 11 lists every work package in phase
+order with the requirements its features carry, its decisions and its status). Two work packages were
+added: **WP-03** (requirement-level test traceability; PH-0) and **WP-17** (Foundation contract
+conformance, CAP-013; PH-1). The critical path below is unchanged by the baseline; the baseline adds two
+release-gate findings to the end of it:
+- **Gold for Release 1.0 is not yet evidenced.** 13 Quality Scale rules are exempt only while BehavesWell
+  creates no entities or devices, and the Release 1.0 Asset Device (CAP-060, WP-50) and automation
+  interfaces (CAP-122, WP-41) end that exemption; 2 more need re-assessment and `reconfiguration-flow`
+  is at risk until DEC-03 and WP-14 (requirements-baseline.md section 7). WP-70 must close all 16.
+- **Requirement-level verification is minimal.** 9 of 1,983 requirements have a requirement-level test
+  link. WP-03 makes tests name the requirements they verify, so later Owner acceptance can be judged per
+  requirement.
+
 **Critical path to Release 1.0 (proposed):** DEC-03 (with DEC-04, DEC-05) → WP-13 with DEC-16 →
 WP-14 (DEC-07) and WP-11, WP-12 (DEC-15, DEC-13) → **WP-15 Slice 2 review** → WP-20 (DEC-08) → WP-21 →
 WP-23 → WP-24 → WP-60 → WP-61 → WP-70 / WP-72 → Owner release-status decision.
@@ -108,7 +123,7 @@ WP-80 depend on it.
 | Dependency | Blocks | Timing | Rationale |
 |---|---|---|---|
 | Core persistence (DEC-03) | Slice 2, People storage (DEC-08), removal, recovery, Gold reconfiguration | **FOUNDATIONAL DECISION NOW** | Every later extension follows the same storage pattern; changing it later means a second migration |
-| Consolidated release roadmap (DEC-01) | PH-2 commitments; release-status advance | **FOUNDATIONAL DECISION NOW**, off the PH-1 critical path | Approves a mapping derived from existing decisions; reopens nothing |
+| Open release placements (DEC-01, narrowed by DL-181) | Placement of the 9 CONFLICTING, UNVERIFIED and UNASSIGNED features only | **FOUNDATIONAL DECISION NOW**, off the PH-1 critical path | DL-181 made the Release 1.0 default the governing planning baseline; what remains is the open items |
 | Advanced Analytics definition (DEC-23) | Release 1.0 interface design for analytics, if any | **INTERFACE NOW, IMPLEMENTATION LATER** | Release 1.0 interfaces may need rework if found later |
 | Identity and authorization (WP-23, WP-24, WP-83) | Communication, Concierge, Extended Intelligence, Person requirements | **IMPLEMENTATION NOW** (after Slice 3) | Every personal action depends on it |
 | Evidence and correlation contract (DL-104 IDs, Explainability Record shape) | All explainable capabilities, Release 2.0 | **INTERFACE NOW, IMPLEMENTATION LATER** | Retrofitting correlation IDs is a refactor of every feature |

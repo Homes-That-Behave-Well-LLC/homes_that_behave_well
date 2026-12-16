@@ -466,7 +466,7 @@
     "CMP-CORE"
    ],
    "release_consequence": "Release 1.0 scope may be understated",
-   "resolution": "Contract-by-contract capability extraction (continuation plan).",
+   "resolution": "Contract-by-contract capability extraction (continuation plan). 2026-12-16: CAP-013 (Foundation object model) added from the canonical Foundation contract; the numbered Requirements Baseline (requirements.json, 1,983 requirements) now inventories the obligations of every feature from contracts, decisions and Quality Scale rules. Models, ADR text and other-repository proposals are not decomposed (requirements-baseline.md section 13).",
    "decision": null
   },
   {
@@ -479,7 +479,7 @@
     "CMP-CORE"
    ],
    "release_consequence": "Release readiness evidence",
-   "resolution": "Test-by-test behaviour mapping, starting with Slice 2 acceptance tests.",
+   "resolution": "Test-by-test behaviour mapping, starting with Slice 2 acceptance tests. 2026-12-16: requirement-level links exist for 9 requirements (Quality Scale evidence and the curated test-requirement-map.json); WP-03 makes tests carry BW-REQ references, which the builder links automatically.",
    "decision": null
   }
  ]

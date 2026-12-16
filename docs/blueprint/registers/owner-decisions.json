@@ -219,7 +219,8 @@
    "release_impact": "Fixes the Release 1.0 baseline (54 capabilities as proposed)",
    "deferral_consequence": "Planning continues on the PROPOSED mapping; release readiness cannot be assessed against an approved scope",
    "critical_path": "Not blocking PH-1 (approved under #226); needed before PH-2 commitments and any release-status advance",
-   "approval_required": "Approve the consolidated mapping (with any named changes) for recording in the ledger"
+   "approval_required": "Place the open-release features named in status_note (or confirm they stay open); the Release 1.0 baseline itself is already governed by DL-181",
+   "status_note": "2026-12-16: the Owner recorded the Release 1.0 default as the governing planning baseline (DL-181) and directed that existing committed requirements are not reclassified. DEC-01 is narrowed to placing the open-release features: CAP-112 (CONFLICTING); CAP-010, CAP-150, CAP-180 (UNVERIFIED); CAP-034, CAP-083, CAP-151, CAP-152, CAP-161 (UNASSIGNED; DEC-22 covers the four V1 exclusions)."
   },
   {
    "id": "DEC-23",

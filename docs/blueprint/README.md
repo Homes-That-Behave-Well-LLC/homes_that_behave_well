@@ -10,7 +10,9 @@
 > reconciliation (Owner directive *Correct Release Classification*, 2026-12-15) on baseline `1833813`;
 > first version on `4b82dfb`. Revised 2026-12-16 on `7fea26b` for the Request Classification Gate
 > ([AGENTS.md](../../AGENTS.md); DL-180): release class NOT-RELEASE-BOUND, traceability categories and
-> research outcome states. No release assignment changed.
+> research outcome states. No release assignment changed. Revised 2026-12-16 for the Requirements
+> Baseline (DL-181, DL-182): [requirements-baseline.md](requirements-baseline.md), the numbered
+> Requirements Register and the function hierarchy.
 
 ---
 
@@ -111,6 +113,7 @@ flowchart LR
 | 12 | HA-DEV clean baseline plan | [ha-dev-clean-baseline.md](ha-dev-clean-baseline.md) |
 | 13 | Release evolution map | [release-reconciliation.md](release-reconciliation.md); development-plan.md sections 3 and 9; VIEW-O |
 | 14 | Executive overview | Section 1 above |
+| 15 | Requirements Baseline and Release Delivery Inventory (DL-181; IDs authoritative under DL-182) | [requirements-baseline.md](requirements-baseline.md) (generated summary, views A – K); [requirements-inventory.html](requirements-inventory.html) (generated, filterable Owner view); [registers/requirements.json](registers/requirements.json) (BW-REQ IDs); [registers/functions.json](registers/functions.json) (BW-FN functions); [registers/test-requirement-map.json](registers/test-requirement-map.json); [registers/issue-traceability.json](registers/issue-traceability.json) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).
@@ -158,6 +161,15 @@ process is master-architecture.md section 22.
     - Release 1.0 work is in PH-0 – PH-7 and later-release work in PH-8 – PH-9;
     - work packages and capabilities list each other;
     - `owner_accepted=yes` carries recorded evidence.
+  - requirements, added for the Requirements Baseline (DL-181, DL-182):
+    - BW-REQ identifiers are well formed and unique, and none below `next_number` is deleted (a removed
+      source leaves its ID SUPERSEDED);
+    - every active requirement has a known feature, an existing source file, its feature's release
+      class, and a work package when it is Release 1.0; no product requirement is NOT-RELEASE-BOUND;
+    - every feature sits in exactly one function and has a description;
+    - curated test links name existing test cases and active requirements;
+    - two summary warnings report definition gaps, compound and LOW-confidence requirements, and
+      requirements without a requirement-level test.
   - request classification, added for the Request Classification Gate (DL-180):
     - the register's release vocabulary matches the validator, and every class is defined;
     - no capability is NOT-RELEASE-BOUND (a capability is a product deliverable);

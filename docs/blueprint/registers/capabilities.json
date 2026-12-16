@@ -30,6 +30,7 @@
   {
    "id": "CAP-001",
    "name": "Places: native Area discovery and subject page",
+   "description": "Shows the household's native Home Assistant Areas as Places, each with its own page in BehavesWell.",
    "component": "CMP-FND",
    "governing": [
     "DL-31",
@@ -92,6 +93,7 @@
   {
    "id": "CAP-002",
    "name": "Add Place and Create/Update Area through native Area registry",
+   "description": "Lets an administrator add a Place and create or update the native Area without leaving BehavesWell.",
    "component": "CMP-APP",
    "governing": [
     "DL-149",
@@ -154,6 +156,7 @@
   {
    "id": "CAP-003",
    "name": "Room Configuration (Physical Place commissioning)",
+   "description": "Commissions a Physical Place: what it contains, what takes part, and what is exposed, kept as governed Room Configuration.",
    "component": "CMP-FND",
    "governing": [
     "DL-09",
@@ -226,6 +229,7 @@
   {
    "id": "CAP-004",
    "name": "Merged Places",
+   "description": "Combines Places into a Merged Place that behaves as one Room while each native Area stays intact.",
    "component": "CMP-FND",
    "governing": [
     "DL-12",
@@ -288,6 +292,7 @@
   {
    "id": "CAP-005",
    "name": "Devices & Capabilities commissioning and capability inventory",
+   "description": "Discovers each Place's devices and their capabilities and lets the household choose which ones BehavesWell uses.",
    "component": "CMP-FND",
    "governing": [
     "DL-164",
@@ -347,6 +352,7 @@
   {
    "id": "CAP-006",
    "name": "Household vocabulary (contextual vocabulary groups)",
+   "description": "Lets the household name things in its own words (vocabulary groups) and resolves those words deterministically.",
    "component": "CMP-FND",
    "governing": [
     "DL-10",
@@ -408,6 +414,7 @@
   {
    "id": "CAP-007",
    "name": "Room Interaction functions and defaults",
+   "description": "Defines how each Room is interacted with (its interaction functions) and the defaults that apply.",
    "component": "CMP-FND",
    "governing": [
     "DL-87",
@@ -468,6 +475,7 @@
   {
    "id": "CAP-008",
    "name": "Room Environment (projection of commissioned environmental sources; environmental authority)",
+   "description": "Projects a Room's environmental readings from commissioned sources and states which source is authoritative.",
    "component": "CMP-FND",
    "governing": [
     "DL-62",
@@ -529,6 +537,7 @@
   {
    "id": "CAP-009",
    "name": "Configuration Recovery: Merged Places (P-09)",
+   "description": "Recovers a Merged Place's configuration after unexpected native deletion, or removes it permanently on request.",
    "component": "CMP-REC",
    "governing": [
     "DL-179"
@@ -592,6 +601,7 @@
   {
    "id": "CAP-010",
    "name": "Configuration Recovery: individual Places",
+   "description": "Recovery of an individual Place's configuration after unexpected native deletion (not yet decided).",
    "component": "CMP-REC",
    "governing": [
     "DL-179"
@@ -643,6 +653,7 @@
   {
    "id": "CAP-011",
    "name": "Floors as native targeting scope",
+   "description": "Uses native Home Assistant Floors as a targeting scope for Places.",
    "component": "CMP-FND",
    "governing": [
     "DL-125",
@@ -696,6 +707,7 @@
   {
    "id": "CAP-012",
    "name": "Home identity and Home-owned resource associations (Home mailbox and calendar)",
+   "description": "Gives the Home an identity and associates Home-owned resources such as the household mailbox and calendar.",
    "component": "CMP-FND",
    "governing": [
     "DL-84",
@@ -749,8 +761,59 @@
    "release_conflicts": []
   },
   {
+   "id": "CAP-013",
+   "name": "Foundation object model and stable identity",
+   "description": "Defines the descriptive object model every responsibility relies on: object types, stable identity, relationships and declared location.",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-01",
+    "DL-85",
+    "DL-115",
+    "DL-139",
+    "DL-78",
+    "DL-79",
+    "docs/contracts/foundation-contract.md"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the Foundation contract",
+   "evidence": "Foundation contract (canonical)",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Native",
+   "removal": "Native preserved",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "OD-85"
+   ],
+   "work_packages": [
+    "WP-17"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "docs/contracts/foundation-contract.md",
+     "statement": "Canonical contract: Foundation is the descriptive substrate of the framework; every other responsibility depends on it"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNASSIGNED"
+  },
+  {
    "id": "CAP-020",
    "name": "People: native Person discovery and Add Person (Slice 3)",
+   "description": "Shows native Home Assistant People in BehavesWell and lets an administrator add a Person.",
    "component": "CMP-APP",
    "governing": [
     "DL-31",
@@ -814,6 +877,7 @@
   {
    "id": "CAP-021",
    "name": "Person Setup and consent records (DL-56)",
+   "description": "Sets up each Person and records their consent and participation choices.",
    "component": "CMP-FND",
    "governing": [
     "DL-56",
@@ -877,6 +941,7 @@
   {
    "id": "CAP-022",
    "name": "Person-to-external-resource associations (email, calendar, personal sources, General Questions)",
+   "description": "Associates a Person with their own external resources such as email, calendar and personal sources.",
    "component": "CMP-FND",
    "governing": [
     "DL-139",
@@ -932,6 +997,7 @@
   {
    "id": "CAP-023",
    "name": "Person interaction preferences (Continuity)",
+   "description": "Keeps each Person's interaction preferences so they carry across Rooms and sessions.",
    "component": "CMP-CNT",
    "governing": [
     "DL-109",
@@ -991,6 +1057,7 @@
   {
    "id": "CAP-024",
    "name": "Person Environmental Requirements (governed replacement for 'People Health')",
+   "description": "Records each Person's environmental requirements (the governed replacement for 'People Health').",
    "component": "CMP-STW",
    "governing": [
     "DL-61",
@@ -1048,6 +1115,7 @@
   {
    "id": "CAP-025",
    "name": "Delegated Access Grants (proxy)",
+   "description": "Grants one person explicit, scoped authority to act for another (delegated access, proxy).",
    "component": "CMP-OPT",
    "governing": [
     "DL-57"
@@ -1100,6 +1168,7 @@
   {
    "id": "CAP-030",
    "name": "Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous)",
+   "description": "Decides who is speaking or acting, for a stated purpose, with an explicit confidence band, including unknown and ambiguous results.",
    "component": "CMP-IDN",
    "governing": [
     "DL-32",
@@ -1170,6 +1239,7 @@
   {
    "id": "CAP-031",
    "name": "Voice enrollment",
+   "description": "Enrolls a Person's voice so it can later be used as identity evidence.",
    "component": "CMP-IDN",
    "governing": [
     "DL-56",
@@ -1238,6 +1308,7 @@
   {
    "id": "CAP-032",
    "name": "Voice Evidence App runtime and Core connection",
+   "description": "Runs the Voice Evidence App and its governed connection to BehavesWell Core.",
    "component": "CMP-VE",
    "governing": [
     "DL-119",
@@ -1308,6 +1379,7 @@
   {
    "id": "CAP-033",
    "name": "Runtime voice matching, channel-aware enrollment, multi-speaker evidence",
+   "description": "Matches voices at runtime, aware of the capture channel and of several speakers.",
    "component": "CMP-IDN",
    "governing": [
     "DL-144",
@@ -1375,6 +1447,7 @@
   {
    "id": "CAP-034",
    "name": "Passive conversation-state evidence",
+   "description": "Passive conversation-state evidence (a North Star with no implementation authorised).",
    "component": "CMP-IDN",
    "governing": [
     "DL-50"
@@ -1418,6 +1491,7 @@
   {
    "id": "CAP-040",
    "name": "Command authorization (authenticated, admin writes, self; proxy fails closed)",
+   "description": "Authorizes every command: authenticated users, administrator-only writes, self-service where allowed, proxy failing closed.",
    "component": "CMP-OPT",
    "governing": [
     "DL-57",
@@ -1474,6 +1548,7 @@
   {
    "id": "CAP-041",
    "name": "Policy, disclosure and autonomy evaluation",
+   "description": "Evaluates policy, disclosure and autonomy so BehavesWell acts, asks, defers or abstains appropriately.",
    "component": "CMP-OPT",
    "governing": [
     "DL-14",
@@ -1539,6 +1614,7 @@
   {
    "id": "CAP-042",
    "name": "General Reasoning authorization and provider fallback",
+   "description": "Authorizes general reasoning (general questions) and falls back safely between reasoning providers.",
    "component": "CMP-OPT",
    "governing": [
     "DL-93",
@@ -1599,6 +1675,7 @@
   {
    "id": "CAP-050",
    "name": "Truth current-state Facts (including Room Environment Facts)",
+   "description": "Establishes what is true now, including Room Environment Facts, with confidence and validity.",
    "component": "CMP-TRU",
    "governing": [
     "DL-04",
@@ -1663,6 +1740,7 @@
   {
    "id": "CAP-051",
    "name": "Historical Truth and temporal records",
+   "description": "Keeps historical Facts and temporal records so past states can be explained.",
    "component": "CMP-TRU",
    "governing": [
     "DL-24",
@@ -1731,6 +1809,7 @@
   {
    "id": "CAP-052",
    "name": "Occupancy and presence",
+   "description": "Determines occupancy and presence as governed Facts.",
    "component": "CMP-TRU",
    "governing": [
     "DL-06",
@@ -1792,6 +1871,7 @@
   {
    "id": "CAP-060",
    "name": "Asset Records and Asset Device (Model B)",
+   "description": "Keeps governed Asset Records, each represented by an HTBW-owned Asset Device (Model B).",
    "component": "CMP-STW",
    "governing": [
     "DL-08",
@@ -1855,6 +1935,7 @@
   {
    "id": "CAP-061",
    "name": "Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health')",
+   "description": "Evaluates whether an Asset's environment puts it at risk (At Risk; the governed replacement for 'Asset Health').",
    "component": "CMP-STW",
    "governing": [
     "DL-61",
@@ -1921,6 +2002,7 @@
   {
    "id": "CAP-062",
    "name": "Asset documents (digital and physical-only)",
+   "description": "Keeps an Asset's documents, digital or physical-only.",
    "component": "CMP-STW",
    "governing": [
     "DL-43",
@@ -1988,6 +2070,7 @@
   {
    "id": "CAP-063",
    "name": "Custody, loans and care evidence",
+   "description": "Records custody, loans and care evidence for Assets.",
    "component": "CMP-STW",
    "governing": [
     "DL-48",
@@ -2048,6 +2131,7 @@
   {
    "id": "CAP-064",
    "name": "Stewardship obligations",
+   "description": "Tracks stewardship obligations: what must be done, by whom, and whether it is done.",
    "component": "CMP-STW",
    "governing": [
     "DL-48",
@@ -2108,6 +2192,7 @@
   {
    "id": "CAP-065",
    "name": "Asset Intelligence adoption (one-time, authoritative, terminating)",
+   "description": "Adopts existing Asset Intelligence records once, authoritatively, and then retires that path.",
    "component": "CMP-STW",
    "governing": [
     "DL-52",
@@ -2176,6 +2261,7 @@
   {
    "id": "CAP-070",
    "name": "Experience restoration and Follow-Me",
+   "description": "Restores a Person's experience and lets it follow them between Rooms (Follow-Me).",
    "component": "CMP-CNT",
    "governing": [
     "DL-122",
@@ -2239,6 +2325,7 @@
   {
    "id": "CAP-080",
    "name": "Concierge request routing and command resolution (Room Capability Model)",
+   "description": "Routes requests and resolves commands against the Room Capability Model.",
    "component": "CMP-CON",
    "governing": [
     "DL-69",
@@ -2308,6 +2395,7 @@
   {
    "id": "CAP-081",
    "name": "Communication and delivery lifecycle (the directive's 'messaging')",
+   "description": "Creates, delivers, acknowledges and retries Communications (the Owner's 'messaging and notifications').",
    "component": "CMP-CON",
    "governing": [
     "DL-28",
@@ -2388,6 +2476,7 @@
   {
    "id": "CAP-082",
    "name": "Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)",
+   "description": "Declares what each delivery surface can do: voice assistants, speakers, kiosks, phones and remotes.",
    "component": "CMP-CON",
    "governing": [
     "DL-53",
@@ -2444,6 +2533,7 @@
   {
    "id": "CAP-083",
    "name": "Compound intent and compound parameter handling",
+   "description": "Handles compound requests and compound parameters (excluded from V1 by DL-80).",
    "component": "CMP-CON",
    "governing": [
     "DL-80"
@@ -2482,6 +2572,7 @@
   {
    "id": "CAP-090",
    "name": "Decision Trace capture (write-time assembly, correlation, Room normalization)",
+   "description": "Captures a Decision Trace for every decision at the time it is made.",
    "component": "CMP-EXP",
    "governing": [
     "DL-15",
@@ -2547,6 +2638,7 @@
   {
    "id": "CAP-091",
    "name": "Explainability Record repository (SQLite in Connected Storage)",
+   "description": "Stores Explainability Records durably in Connected Storage.",
    "component": "CMP-EXP",
    "governing": [
     "DL-137",
@@ -2609,6 +2701,7 @@
   {
    "id": "CAP-092",
    "name": "Explanation presentation through Assist and governed historical retrieval",
+   "description": "Presents explanations through Assist and retrieves governed history.",
    "component": "CMP-EXP",
    "governing": [
     "DL-130",
@@ -2671,6 +2764,7 @@
   {
    "id": "CAP-093",
    "name": "Evidence Packages",
+   "description": "Assembles Evidence Packages for review or export.",
    "component": "CMP-EXP",
    "governing": [
     "DL-105",
@@ -2728,6 +2822,7 @@
   {
    "id": "CAP-100",
    "name": "External Storage foundation (connect once, canonical root, guided authorization)",
+   "description": "Connects External Storage once, under a canonical root, with guided authorization.",
    "component": "CMP-XST",
    "governing": [
     "DL-42",
@@ -2786,6 +2881,7 @@
   {
    "id": "CAP-110",
    "name": "Application shell and subject-first navigation (Slice 1)",
+   "description": "Provides the BehavesWell application shell and subject-first navigation (Slice 1).",
    "component": "CMP-APP",
    "governing": [
     "#226",
@@ -2847,6 +2943,7 @@
   {
    "id": "CAP-112",
    "name": "Native Integration configuration consolidation (one household gear; no Room rows)",
+   "description": "Consolidates the native Integration configuration: one household entry and no Room rows.",
    "component": "CMP-CORE",
    "governing": [
     "DL-151",
@@ -2908,6 +3005,7 @@
   {
    "id": "CAP-113",
    "name": "Review & Readiness (DL-41 states only)",
+   "description": "Shows Review & Readiness: what is configured, missing or unavailable.",
    "component": "CMP-APP",
    "governing": [
     "DL-41",
@@ -2972,6 +3070,7 @@
   {
    "id": "CAP-114",
    "name": "Assessment-to-Platform: materialized assessment artifact and reassessment cadence",
+   "description": "Materializes the Assessment-to-Platform artifact and its reassessment cadence.",
    "component": "CMP-TRU",
    "governing": [
     "DL-22",
@@ -3025,6 +3124,7 @@
   {
    "id": "CAP-120",
    "name": "Diagnostics with redaction",
+   "description": "Provides diagnostics with identifiers redacted.",
    "component": "CMP-PRJ",
    "governing": [
     "DL-155"
@@ -3080,6 +3180,7 @@
   {
    "id": "CAP-121",
    "name": "Repairs projection",
+   "description": "Raises Home Assistant Repairs for problems the household must act on.",
    "component": "CMP-PRJ",
    "governing": [
     "DL-65",
@@ -3133,6 +3234,7 @@
   {
    "id": "CAP-122",
    "name": "Home Assistant automation interfaces (entities, events, actions)",
+   "description": "Exposes BehavesWell to Home Assistant automations through entities, events and actions.",
    "component": "CMP-PRJ",
    "governing": [
     "DL-46",
@@ -3190,6 +3292,7 @@
   {
    "id": "CAP-125",
    "name": "Learning evidence eligibility and delegation boundary for external adaptive behaviour",
+   "description": "Governs which evidence learning may use and where external adaptive behaviour is delegated.",
    "component": "CMP-OPT",
    "governing": [
     "DL-112",
@@ -3241,6 +3344,7 @@
   {
    "id": "CAP-130",
    "name": "Data portability and erasure",
+   "description": "Lets the household export (portability) and erase its data.",
    "component": "CMP-CORE",
    "governing": [
     "DL-133",
@@ -3294,6 +3398,7 @@
   {
    "id": "CAP-131",
    "name": "Integration removal contract",
+   "description": "Removes the Integration cleanly according to the removal contract.",
    "component": "CMP-CORE",
    "governing": [
     "DL-45",
@@ -3356,6 +3461,7 @@
   {
    "id": "CAP-140",
    "name": "Gold quality gate evidence (Platinum north star)",
+   "description": "Meets Home Assistant Gold as the release gate, with Platinum as the north star.",
    "component": "CMP-CORE",
    "governing": [
     "DL-155",
@@ -3391,7 +3497,8 @@
    ],
    "work_packages": [
     "WP-14",
-    "WP-70"
+    "WP-70",
+    "WP-03"
    ],
    "release_evidence": [
     {
@@ -3416,6 +3523,7 @@
   {
    "id": "CAP-150",
    "name": "Home Intelligence hosting boundary",
+   "description": "Defines where Home Intelligence is hosted.",
    "component": "CMP-HI",
    "governing": [
     "DL-86",
@@ -3470,6 +3578,7 @@
   {
    "id": "CAP-151",
    "name": "Household Knowledge Provider pipeline",
+   "description": "Ingests, indexes and retrieves household knowledge (excluded from V1 by DL-81).",
    "component": "CMP-HKP",
    "governing": [
     "DL-81"
@@ -3512,6 +3621,7 @@
   {
    "id": "CAP-152",
    "name": "Generated behavior authoring",
+   "description": "Authors generated behaviour (excluded from V1 by DL-83).",
    "component": "CMP-CON",
    "governing": [
     "DL-83"
@@ -3552,6 +3662,7 @@
   {
    "id": "CAP-153",
    "name": "Additional Editions: Layer 0 Foundation portability",
+   "description": "Lets other Editions provide the Layer 0 Foundation (Release 3.0 extension point).",
    "component": "CMP-CORE",
    "governing": [
     "DL-20",
@@ -3603,6 +3714,7 @@
   {
    "id": "CAP-160",
    "name": "Extended Intelligence request/answer through a versioned interface",
+   "description": "Answers requests through Extended Intelligence over a versioned interface (Release 2.0).",
    "component": "CMP-EI",
    "governing": [
     "DL-81",
@@ -3674,6 +3786,7 @@
   {
    "id": "CAP-161",
    "name": "Private coding AI appliance boundary",
+   "description": "Defines the boundary of the private coding AI appliance.",
    "component": "CMP-CODEAI",
    "governing": [],
    "release": "UNASSIGNED",
@@ -3720,6 +3833,7 @@
   {
    "id": "CAP-162",
    "name": "Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling",
+   "description": "Provides Core's side of the Extended Intelligence boundary in Release 1.0: versioned contract, authorization, governed context, correlation and unavailability.",
    "component": "CMP-CORE",
    "governing": [
     "DL-41",
@@ -3775,6 +3889,7 @@
   {
    "id": "CAP-163",
    "name": "Extended Intelligence directional capability families",
+   "description": "Extended Intelligence directional capability families (exploratory).",
    "component": "CMP-EI",
    "governing": [
     "DL-131"
@@ -3819,6 +3934,7 @@
   {
    "id": "CAP-165",
    "name": "Advanced Analytics",
+   "description": "Advanced Analytics (Release 2.0; definition required).",
    "component": "CMP-CORE",
    "governing": [],
    "release": "R2-COMMITTED",
@@ -3864,6 +3980,7 @@
   {
    "id": "CAP-170",
    "name": "Product iconography: Core square icon and Voice Evidence App icon",
+   "description": "Provides the product icons for Core and the Voice Evidence App.",
    "component": "CMP-CORE",
    "governing": [
     "DL-153",
@@ -3920,6 +4037,7 @@
   {
    "id": "CAP-180",
    "name": "Distribution repository split (Marketplace Integration plus App)",
+   "description": "Splits distribution into the Marketplace Integration and the App repository.",
    "component": "CMP-CORE",
    "governing": [
     "#210"
@@ -3975,6 +4093,7 @@
   {
    "id": "CAP-190",
    "name": "Performance targets and measurement",
+   "description": "Sets performance targets and how they are measured.",
    "component": "CMP-CORE",
    "governing": [
     "docs/contracts/performance-contract.md",
