@@ -12,8 +12,10 @@ Usage (from the repository root):
 
 from __future__ import annotations
 
+import ast
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -35,13 +37,27 @@ ID_PATTERNS = {
     "scenarios": r"SCN-\d{2}",
 }
 RELEASES = {
-    "1.0 REQUIRED",
-    "1.0 FOUNDATION",
-    "2.0 REQUIRED",
-    "3.0 EXTENSION",
+    "R1-COMMITTED",
+    "R1-FOUNDATION",
+    "R2-COMMITTED",
+    "R2-DEPENDENCY",
+    "R3-COMMITTED",
+    "R3-EXTENSION",
+    "EXPLORATORY",
+    "CONFLICTING",
+    "UNVERIFIED",
     "UNASSIGNED",
-    "UNRESOLVED",
 }
+OPEN_RELEASES = {"CONFLICTING", "UNVERIFIED", "UNASSIGNED"}
+RELEASE_1_PHASES = {f"PH-{n}" for n in range(8)}
+LATER_PHASES = {"PH-8", "PH-9"}
+CROSS_REPOSITORIES = {
+    "asset_intelligence": "Adopted predecessor product (DL-52, DL-110); absorption source",
+    "home_steward": "Independent product: BehavesWell Extended Intelligence (DL-131, DL-153)",
+    "voice_identity": "Sunset predecessor (DL-51); evidence only",
+    "concierge": "Sunset predecessor (DL-51); evidence only",
+}
+TEST_DOC_REF = re.compile(r"\b(?:DL|OD)-\d+\b|#\d+\b|\bP-\d{2}\b|\bM-\d\b|\bD\d\b")
 READINESS = {"yes", "no", "partial"}
 CLASSIFICATIONS = ("MAPPED", "CONFLICTING", "ORPHANED", "SUPERSEDED", "PROPOSED", "UNVERIFIED")
 REF = re.compile(
@@ -61,24 +77,197 @@ def load(name: str) -> dict:
 
 def ledger_entries() -> list[dict]:
     rows = []
+    reverse: dict[str, str] = {}
     for number, line in enumerate(LEDGER.read_text(encoding="utf-8").splitlines(), 1):
         match = re.match(r"^\|\s*\*{0,2}((?:DL|OD)-\d+)\*{0,2}\s*\|(.*)$", line)
         if not match:
             continue
         rid, body = match.group(1), match.group(2)
+        if rid.startswith("DL-"):
+            for od in re.findall(r"Resolves \*{0,2}(OD-\d+)", body[:1500]):
+                reverse.setdefault(od, rid)
         status = re.match(r"\W*(Accepted|Resolved|Open|Superseded|Withdrawn|Closed)", body)
         superseded = re.search(r"[Ss]upersed\w* by \*{0,2}((?:DL|OD)-\d+)", body[:400])
+        resolved = None
+        if rid.startswith("OD-"):
+            last = body.rstrip(" |").split(" | ")[-1]
+            found = re.search(r"(?:Resolved|Closed|accepted as)[^|]{0,80}?\b((?:DL|OD)-\d+)", last)
+            found = found or re.search(r"(?:Resolved|Closed)[^|]{0,80}?\b(DL-\d+)", body[:400])
+            resolved = found.group(1) if found else None
         rows.append(
             {
                 "id": rid,
                 "line": number,
                 "status": status.group(1)
                 if status
-                else "Accepted (constitutional, no status prefix)",
+                else (
+                    "Accepted (constitutional, no status prefix)"
+                    if rid.startswith("DL-")
+                    else "No status in row"
+                ),
                 "superseded_by": superseded.group(1) if superseded else None,
+                "resolved_by": resolved,
             }
         )
+    for row in rows:
+        if row["id"].startswith("OD-") and not row["resolved_by"] and row["id"] in reverse:
+            row["resolved_by"] = reverse[row["id"]]
+            if row["status"] == "No status in row":
+                row["status"] = f"Resolved (per {reverse[row['id']]})"
     return rows
+
+
+def git_files(repo: Path) -> tuple[str, list[str]]:
+    """Return (HEAD sha, tracked files) for a sibling repository, using git when available."""
+    try:
+        head = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        files = subprocess.run(
+            ["git", "-C", str(repo), "ls-files"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+    except OSError:
+        return "UNKNOWN", []
+    except subprocess.CalledProcessError:
+        return "UNKNOWN", []
+    return head, files
+
+
+def build_cross_repository(text: str) -> dict:
+    """File-level inventory of the sibling repositories the blueprint depends on (GAP-27)."""
+    referenced = {(repo, rel) for repo, _sha, rel in CROSS_REPO_REF.findall(text)}
+    repositories = []
+    artifacts: list[dict] = []
+    for repo, role in CROSS_REPOSITORIES.items():
+        path = WORKSPACE / repo
+        if not path.exists():
+            repositories.append({"repository": repo, "role": role, "head": "UNAVAILABLE"})
+            continue
+        head, files = git_files(path)
+        repositories.append({"repository": repo, "role": role, "head": head, "files": len(files)})
+        for rel in sorted(files):
+            suffix = Path(rel).suffix.lower()
+            kind = (
+                "document"
+                if suffix == ".md"
+                else "test"
+                if "/tests/" in f"/{rel}" or Path(rel).name.startswith("test_")
+                else "source"
+                if suffix in {".py", ".js", ".ts", ".mjs", ".yaml", ".yml", ".json"}
+                else "other"
+            )
+            status = "n/a"
+            if kind == "document":
+                head_text = (path / rel).read_text(encoding="utf-8", errors="replace")[:1500]
+                found = re.search(r"(?:Document status|Status):\**\s*([^\n]+)", head_text)
+                status = found.group(1).strip(" *>.") if found else "NONE"
+            lowered = status.lower()
+            if (repo, rel) in referenced:
+                cls = "MAPPED"
+            elif "historical" in lowered or "superseded" in lowered:
+                cls = "SUPERSEDED"
+            elif any(word in lowered for word in ("propos", "vision", "awaiting", "draft")):
+                cls = "PROPOSED"
+            else:
+                cls = "UNVERIFIED"
+            artifacts.append(
+                {
+                    "repository": repo,
+                    "path": rel,
+                    "kind": kind,
+                    "status": status,
+                    "classification": cls,
+                }
+            )
+    counts: dict[str, dict[str, int]] = {}
+    for art in artifacts:
+        counts.setdefault(art["repository"], dict.fromkeys(CLASSIFICATIONS, 0))
+        counts[art["repository"]][art["classification"]] += 1
+    return {
+        "register": "cross-repository",
+        "schema_version": 1,
+        "generated_by": "scripts/blueprint/blueprint.py inventory",
+        "note": "Tracked files (git ls-files) of each sibling repository at the recorded HEAD. "
+        "MAPPED means cited by the blueprint as repository@sha:path; UNVERIFIED means "
+        "inventoried, not reconciled. Inventory is not reconciliation (GAP-27).",
+        "repositories": repositories,
+        "counts": counts,
+        "artifacts": artifacts,
+    }
+
+
+def build_test_cases() -> dict:
+    """Individual test cases with stable identifiers (GAP-33).
+
+    Mapping is inherited from the file.
+    """
+    code_map = {e["path"]: e for e in load("code-map")["entries"]}
+    cases: list[dict] = []
+    python_tests = sorted(ROOT.glob("tests/**/test_*.py")) + sorted(
+        ROOT.glob("apps/htbw_voice_evidence/tests/test_*.py")
+    )
+    for path in python_tests:
+        rel = path.relative_to(ROOT).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        owners = {
+            id(child): node.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+            for child in node.body
+        }
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            if not node.name.startswith("test"):
+                continue
+            owner = owners.get(id(node))
+            node_id = f"{rel}::{owner + '::' if owner else ''}{node.name}"
+            doc = ast.get_docstring(node) or ""
+            cases.append(_case(node_id, rel, "pytest", doc, node.name, code_map))
+    for path in sorted(ROOT.glob("tests/frontend/*.test.mjs")):
+        rel = path.relative_to(ROOT).as_posix()
+        source = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"^\s*(?:test|it)\(\s*(['\"`])(.+?)\1", source, re.M):
+            name = match.group(2)
+            cases.append(_case(f"{rel}::{name}", rel, "node:test", "", name, code_map))
+    linked = sum(1 for c in cases if c["requirement_link"] == "CITED")
+    return {
+        "register": "test-cases",
+        "schema_version": 1,
+        "generated_by": "scripts/blueprint/blueprint.py inventory",
+        "note": "One entry per test function or node:test case (parametrized pytest cases count "
+        "once). Components and capabilities are inherited from the file (mapping_level 'file'); "
+        "requirement_link is CITED only where the test's own docstring or name cites a ledger "
+        "entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification "
+        "and not Owner acceptance.",
+        "counts": {"cases": len(cases), "cited": linked, "file_level_only": len(cases) - linked},
+        "entries": cases,
+    }
+
+
+def _case(node_id: str, rel: str, runner: str, doc: str, name: str, code_map: dict) -> dict:
+    mapped = code_map.get(rel, {})
+    refs = sorted(set(TEST_DOC_REF.findall(f"{doc} {name}")))
+    return {
+        "id": node_id,
+        "file": rel,
+        "runner": runner,
+        "behaviour": (doc.strip().splitlines()[0] if doc.strip() else name)[:200],
+        "cites": refs,
+        "components": mapped.get("components", []),
+        "capabilities": mapped.get("capabilities", []),
+        "mapping_level": "file",
+        "requirement_link": "CITED" if refs else "FILE-LEVEL ONLY",
+        "verification": "automated",
+        "ha_dev_runtime": "not recorded",
+        "owner_acceptance": "not recorded",
+    }
 
 
 def doc_status(path: Path) -> str:
@@ -115,6 +304,18 @@ def build_inventory() -> dict:
             conflict_refs |= {p.rstrip(".,;)") for p in PATH_REF.findall(gap["evidence"])}
     mapped_code = {e["path"] for e in load("code-map")["entries"]}
     artifacts: list[dict] = []
+    ledger_docs: dict[str, str] = {}
+    ledger_issues: dict[int, str] = {}
+    for line in LEDGER.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^\|\s*\*{0,2}(DL-\d+)\*{0,2}\s*\|", line)
+        if not match or match.group(1) not in referenced_ledger:
+            continue
+        for link in re.findall(r"\]\(([^)#]+\.md)", line):
+            target = (LEDGER.parent / link).resolve()
+            if target.is_relative_to(ROOT):
+                ledger_docs.setdefault(target.relative_to(ROOT).as_posix(), match.group(1))
+        for num in re.findall(r"Issue #(\d{1,3})\b", line[:600]):
+            ledger_issues.setdefault(int(num), match.group(1))
 
     md_files = sorted(ROOT.joinpath("docs").rglob("*.md")) + [
         ROOT / n
@@ -133,11 +334,17 @@ def build_inventory() -> dict:
             cls = "CONFLICTING"
         elif rel in referenced_paths or any(r.endswith("/" + name) for r in referenced_paths):
             cls = "MAPPED"
+        elif rel in ledger_docs:
+            cls = "MAPPED"
         else:
             cls = "UNVERIFIED"
-        artifacts.append({"type": "document", "id": rel, "status": status, "classification": cls})
+        doc_entry = {"type": "document", "id": rel, "status": status, "classification": cls}
+        if cls == "MAPPED" and rel in ledger_docs and rel not in referenced_paths:
+            doc_entry["mapped_via"] = ledger_docs[rel]
+        artifacts.append(doc_entry)
 
     for row in ledger_entries():
+        via = None
         if row["superseded_by"]:
             cls = "SUPERSEDED"
         elif row["status"] == "Open":
@@ -146,17 +353,20 @@ def build_inventory() -> dict:
             cls = "CONFLICTING"
         elif row["id"] in referenced_ledger:
             cls = "MAPPED"
+        elif row["resolved_by"] and row["resolved_by"] in referenced_ledger:
+            cls, via = "MAPPED", row["resolved_by"]
         else:
             cls = "UNVERIFIED"
-        artifacts.append(
-            {
-                "type": "decision",
-                "id": row["id"],
-                "status": row["status"],
-                "line": row["line"],
-                "classification": cls,
-            }
-        )
+        entry = {
+            "type": "decision",
+            "id": row["id"],
+            "status": row["status"],
+            "line": row["line"],
+            "classification": cls,
+        }
+        if via:
+            entry["mapped_via"] = via
+        artifacts.append(entry)
 
     code_globs = [
         ("source", "custom_components/htbw/*.py"),
@@ -174,15 +384,24 @@ def build_inventory() -> dict:
 
     for issue in load("issues-snapshot")["entries"]:
         number = issue["number"]
+        issue_via = None
         if number in referenced_issues:
             cls = "MAPPED"
+        elif number in ledger_issues:
+            cls, issue_via = "MAPPED", ledger_issues[number]
         elif issue["state"] == "OPEN":
             cls = "ORPHANED"
         else:
             cls = "UNVERIFIED"
-        artifacts.append(
-            {"type": "issue", "id": f"#{number}", "status": issue["state"], "classification": cls}
-        )
+        issue_entry = {
+            "type": "issue",
+            "id": f"#{number}",
+            "status": issue["state"],
+            "classification": cls,
+        }
+        if issue_via:
+            issue_entry["mapped_via"] = issue_via
+        artifacts.append(issue_entry)
 
     counts: dict[str, dict[str, int]] = {}
     for art in artifacts:
@@ -194,7 +413,8 @@ def build_inventory() -> dict:
         "generated_by": "scripts/blueprint/blueprint.py inventory",
         "baseline_note": "Regenerate after changes; counts are evidence, not completeness claims.",
         "classification_rules": {
-            "MAPPED": "Referenced by a blueprint document or register",
+            "MAPPED": "Referenced by a blueprint document or register (a resolved open decision "
+            "is mapped via the ledger entry that resolved it, recorded as mapped_via)",
             "CONFLICTING": "Party to a reported conflict (named in the evidence of a "
             "conflict-kind GAP entry); not thereby wrong",
             "ORPHANED": "Current code or test with no code-map entry, or open issue with no "
@@ -257,18 +477,51 @@ def validate(strict: bool) -> int:
                 clean = path.split("#")[0].rstrip(".,;)")
                 if not (ROOT / clean).exists():
                     errors.append(f"{entry['id']}: missing artifact {clean}")
-    for cap in registers["capabilities"]["entries"]:
-        if cap["release"] not in RELEASES:
-            errors.append(f"{cap['id']}: invalid release {cap['release']}")
+    cap_register = registers["capabilities"]
+    cap_release = {c["id"]: c["release"] for c in cap_register["entries"]}
+    exclusions = cap_register.get("r1_exclusions", {})
+    for cap in cap_register["entries"]:
+        cid, release = cap["id"], cap["release"]
+        if release not in RELEASES:
+            errors.append(f"{cid}: invalid release {release}")
         for key, val in cap["readiness"].items():
             if val not in READINESS:
-                errors.append(f"{cap['id']}: readiness {key}={val}")
+                errors.append(f"{cid}: readiness {key}={val}")
         if not cap["governing"] and not cap["open_decisions"]:
-            errors.append(f"{cap['id']}: no governing requirement and no open decision")
+            errors.append(f"{cid}: no governing requirement and no open decision")
+        evidence = cap.get("release_evidence", [])
+        if not evidence:
+            errors.append(f"{cid}: release has no source evidence")
+        for item in evidence:
+            if item.get("rank") not in range(1, 8) or not item.get("source"):
+                errors.append(f"{cid}: malformed release evidence {item}")
+            if item.get("rank") == 1 and "Owner" not in item.get("source", ""):
+                errors.append(f"{cid}: rank-1 evidence must cite an Owner decision")
+        if release in {"R2-COMMITTED", "R3-COMMITTED"} and not any(
+            item.get("rank") in {1, 2, 3} for item in evidence
+        ):
+            errors.append(f"{cid}: {release} requires an explicit release decision (rank 1-3)")
+        if release.startswith("R1-"):
+            for dl in cap["governing"]:
+                if dl in exclusions:
+                    errors.append(f"{cid}: {release} but governed by {dl} ({exclusions[dl]})")
+        if release == "R2-DEPENDENCY" and not any(
+            cap_release.get(t) == "R2-COMMITTED" for t in cap.get("enables", [])
+        ):
+            errors.append(f"{cid}: R2-DEPENDENCY must enable an R2-COMMITTED capability")
+        if cap["readiness"].get("owner_accepted") == "yes" and not cap.get(
+            "owner_acceptance_evidence"
+        ):
+            errors.append(f"{cid}: owner_accepted=yes without owner_acceptance_evidence")
         if not cap["work_packages"]:
-            warnings.append(f"{cap['id']}: no work package")
-        if cap["release"] == "UNRESOLVED":
-            warnings.append(f"{cap['id']}: release UNRESOLVED (GAP-01)")
+            warnings.append(f"{cid}: no work package")
+        if release in OPEN_RELEASES:
+            warnings.append(f"{cid}: release {release} (needs Owner decision or evidence)")
+        for conflict in cap.get("release_conflicts", []):
+            if release.startswith("R1-") and re.search(
+                r"Post-launch|North Star", conflict["class"]
+            ):
+                warnings.append(f"{cid}: {release} differs from Season 1 class (GAP-31)")
     for comp in registers["components"]["entries"]:
         if not comp.get("authority"):
             errors.append(f"{comp['id']}: no authority")
@@ -278,6 +531,22 @@ def validate(strict: bool) -> int:
             errors.append(f"{wp['id']}: unknown phase {wp['phase']}")
         if wp["release"] not in RELEASES:
             errors.append(f"{wp['id']}: invalid release {wp['release']}")
+        for cid in wp["capabilities"]:
+            rel = cap_release.get(cid, "")
+            if (rel.startswith("R1-") or rel == "R2-DEPENDENCY") and wp[
+                "phase"
+            ] not in RELEASE_1_PHASES:
+                errors.append(f"{wp['id']}: Release 1.0 capability {cid} in {wp['phase']}")
+            if (
+                rel in {"R2-COMMITTED", "R3-COMMITTED", "R3-EXTENSION"}
+                and wp["phase"] not in LATER_PHASES
+            ):
+                errors.append(f"{wp['id']}: later-release capability {cid} in {wp['phase']}")
+        for cid in wp["capabilities"]:
+            if wp["id"] not in next(
+                (c["work_packages"] for c in cap_register["entries"] if c["id"] == cid), []
+            ):
+                errors.append(f"{wp['id']}: lists {cid}, which does not list it back")
     state: dict[str, int] = {}
 
     def visit(node: str, trail: list[str]) -> None:
@@ -349,8 +618,13 @@ def validate(strict: bool) -> int:
     print(
         f"  capabilities: {len(caps)}; release values: {dict(Counter(c['release'] for c in caps))}"
     )
-    print(f"  warnings: {len(warnings)} (first 10 shown)")
-    for warning in warnings[:10]:
+    for extra in ("test-cases", "cross-repository"):
+        extra_path = REGISTERS / f"{extra}.json"
+        if extra_path.exists():
+            data = json.loads(extra_path.read_text(encoding="utf-8"))
+            print(f"  {extra}: {json.dumps(data['counts'])}")
+    print(f"  warnings: {len(warnings)}")
+    for warning in warnings:
         print(f"    - {warning}")
     print(f"  errors: {len(errors)}")
     for error in errors:
@@ -364,11 +638,20 @@ def main(argv: list[str]) -> int:
         return 2
     if argv[1] == "inventory":
         inventory = build_inventory()
-        (REGISTERS / "inventory.json").write_text(
-            json.dumps(inventory, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        generated = {
+            "inventory": inventory,
+            "test-cases": build_test_cases(),
+            "cross-repository": build_cross_repository(blueprint_text()),
+        }
+        for name, data in generated.items():
+            (REGISTERS / f"{name}.json").write_text(
+                json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
         for kind, counts in inventory["counts"].items():
             print(kind, counts)
+        print("test-cases", generated["test-cases"]["counts"])
+        for repo, counts in generated["cross-repository"]["counts"].items():
+            print(repo, counts)
         return 0
     return validate("--strict" in argv)
 

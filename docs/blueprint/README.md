@@ -6,8 +6,9 @@
 > Issue #226). It creates no architecture authority: the
 > [decision ledger](../governance/decision-ledger.md), accepted ADRs, contracts and models prevail
 > ([authority order](../governance/authority-order.md)). GitHub issues remain execution records. It
-> stays PROPOSED until the Owner reviews and accepts it. Version 0.1.0-proposed, 2026-12-15, baseline
-> commit `4b82dfb`.
+> stays PROPOSED until the Owner reviews and accepts it. Version 0.2.0-proposed, 2026-12-15: release
+> reconciliation (Owner directive *Correct Release Classification*, 2026-12-15) on baseline `1833813`;
+> first version on `4b82dfb`.
 
 ---
 
@@ -35,25 +36,40 @@ lifecycle (2026-12-15). Slice 2 is a PARTIAL OWNER RUNTIME PASS with overall acc
 stays open.
 
 **What remains.** People (Slice 3 onward), Identity fusion, policy, Truth, Explainability, automation
-interfaces, Asset absorption, Concierge, Communication, Continuity, release hardening, then Extended
-Intelligence. Of 56 governed capabilities, 14 are implemented, 2 are Owner accepted, none is
-release-ready.
+interfaces, Asset absorption, Concierge, Communication, Continuity and release hardening for Release
+1.0; then Extended Intelligence and Advanced Analytics for Release 2.0. Of 68 capabilities, 54 are
+proposed for Release 1.0 (20 R1-FOUNDATION, 34 R1-COMMITTED). Of those 54, 14 are implemented, 2 are
+Owner accepted, and none is release-ready.
 
-**Major dependencies and critical path.** Persistence decision → close Slice 2 → People and consent →
-Identity → policy → Concierge → Communication → release hardening, with the Decision Trace and
-Explainability store on a parallel path that every explainable feature and Release 2.0 depend on
-(development-plan.md section 5; VIEW-P).
+**Major dependencies and critical path.** Persistence decision (DEC-03) → close Slice 2 → People and
+consent → Identity → policy → Concierge → Communication → release hardening. The Decision Trace and
+Explainability store run on a parallel path that every explainable feature, Asset absorption and the
+Release 1.0 Extended Intelligence boundary (WP-80) depend on (development-plan.md section 5;
+VIEW-P).
 
-**What must be decided now.** Release scope (DEC-01), the terminology mapping (DEC-21), Room persistence
-with removal and People storage (DEC-03, DEC-04, DEC-08), performance targets (DEC-02), and the coding AI
-boundary (DEC-11). The full sequence is in [gaps-and-decisions.md](gaps-and-decisions.md) section 3.
+**What must be decided now.** These are, in critical-path order:
+- Room persistence, with individual Place recovery and removal (DEC-03, DEC-05, DEC-04);
+- the HA-DEV clean baseline (DEC-16);
+- the other Slice 2 blockers (DEC-13, DEC-15, DEC-07, DEC-06);
+- People storage (DEC-08);
+- the consolidated release roadmap and an Advanced Analytics definition (DEC-01, DEC-23).
 
-**Most important findings.** (1) No governed Release 1.0/2.0/3.0 roadmap exists (GAP-01). (2) The
-approved Explainability database is SQLite on a network share, which SQLite's own documentation warns
-against (GAP-03). (3) Many Gold rules currently pass only as exemptions because Core has no entities;
-automation interfaces and Asset Devices will remove those exemptions (master-architecture.md section 21).
-(4) The directive's "health" and "messaging" names are rejected or superseded governed terms (GAP-02,
-GAP-13).
+The full analysis and sequence are in [owner-decision-package.md](owner-decision-package.md).
+
+**Most important findings:**
+1. **Release commitments exist across governed documentation,** but a single consolidated roadmap has
+   not yet been established. GAP-01 is corrected: the first draft wrongly read the missing document as
+   missing decisions ([release-reconciliation.md](release-reconciliation.md)).
+2. **Advanced Analytics has no definition or governing record** anywhere in the workspace, although the
+   Owner assigns it to Release 2.0 (GAP-29).
+3. **The Explainability database may not be durable where it is placed.** It is SQLite on a network
+   share, which SQLite's own documentation warns against, and its Recorder precedent sits on local disk
+   (GAP-03).
+4. **Gold exemptions will end inside Release 1.0.** Release 1.0 now includes Asset Devices and
+   automation entities, so the entity and device exemptions that Gold rules currently pass on end there
+   (master-architecture.md section 21).
+5. **The directive's "health" and "messaging" names** are rejected or superseded governed terms; the
+   governed terms stand (GAP-02, GAP-13).
 
 ```mermaid
 flowchart LR
@@ -69,7 +85,7 @@ flowchart LR
     P5["PH-5 Assets"]:::approved
     P6["PH-6 Concierge and Communication"]:::approved
     P7["PH-7 Release hardening"]:::approved
-    P8["PH-8 Release 2.0 Extended Intelligence"]:::proposed
+    P8["PH-8 Release 2.0: Extended Intelligence, Advanced Analytics"]:::proposed
     P0 --> P1 --> P2 --> P6 --> P7 --> P8
     P0 --> P3 --> P4 --> P5 --> P7
     P3 --> P6
@@ -81,17 +97,17 @@ flowchart LR
 |---|---|---|
 | 1 | Master architecture document | [master-architecture.md](master-architecture.md) |
 | 2 | Architecture diagram set (VIEW-A – VIEW-P) | [diagrams.md](diagrams.md) |
-| 3 | Release capability register | [registers/capabilities.json](registers/capabilities.json); development-plan.md section 3 |
+| 3 | Release capability register and release reconciliation | [registers/capabilities.json](registers/capabilities.json); [release-reconciliation.md](release-reconciliation.md); development-plan.md section 3 |
 | 4 | Architecture decision matrix | [registers/architecture-decisions.json](registers/architecture-decisions.json) |
 | 5 | Data ownership and lifecycle matrix | [registers/data-categories.json](registers/data-categories.json); master-architecture.md section 6 |
 | 6 | Behavioral scenario catalog (SCN-01 – SCN-14) | [scenarios.md](scenarios.md); [registers/scenarios.json](registers/scenarios.json) |
 | 7 | Development dependency plan | [development-plan.md](development-plan.md); [registers/work-packages.json](registers/work-packages.json) |
-| 8 | Repository traceability register | [registers/inventory.json](registers/inventory.json), [registers/code-map.json](registers/code-map.json), [registers/issues-snapshot.json](registers/issues-snapshot.json) |
+| 8 | Repository traceability register | [registers/inventory.json](registers/inventory.json), [registers/code-map.json](registers/code-map.json), [registers/test-cases.json](registers/test-cases.json), [registers/cross-repository.json](registers/cross-repository.json), [registers/issues-snapshot.json](registers/issues-snapshot.json) |
 | 9 | Verification and acceptance plan | development-plan.md sections 6 – 8 |
-| 10 | Architecture gap and decision register | [gaps-and-decisions.md](gaps-and-decisions.md); [registers/gaps.json](registers/gaps.json); [registers/owner-decisions.json](registers/owner-decisions.json) |
+| 10 | Architecture gap and decision register | [gaps-and-decisions.md](gaps-and-decisions.md); [owner-decision-package.md](owner-decision-package.md); [registers/gaps.json](registers/gaps.json); [registers/owner-decisions.json](registers/owner-decisions.json) |
 | 11 | Asset Intelligence migration plan | [asset-intelligence-migration.md](asset-intelligence-migration.md) |
 | 12 | HA-DEV clean baseline plan | [ha-dev-clean-baseline.md](ha-dev-clean-baseline.md) |
-| 13 | Release evolution map | development-plan.md sections 3 and 9; VIEW-O |
+| 13 | Release evolution map | [release-reconciliation.md](release-reconciliation.md); development-plan.md sections 3 and 9; VIEW-O |
 | 14 | Executive overview | Section 1 above |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
@@ -125,56 +141,74 @@ process is master-architecture.md section 22.
 
 ## 5. Validation
 
-`python scripts/blueprint/blueprint.py inventory` regenerates the inventory;
-`python scripts/blueprint/blueprint.py validate` checks identifiers, duplicates, references, release
-and phase values, artifact existence, ledger references, decision links, work-package cycles, Mermaid
-structure, banners, links and register entries. It is report-only and not wired into CI (stage 1 of the
-enforcement proposal).
+- **Inventory.** `python scripts/blueprint/blueprint.py inventory` regenerates `inventory.json`,
+  `test-cases.json` and `cross-repository.json`.
+- **Validate.** `python scripts/blueprint/blueprint.py validate` checks:
+  - identifiers, duplicates and references;
+  - ledger references, decision links and work-package cycles;
+  - artifact existence, Mermaid structure, banners, links and register entries;
+  - release consistency, added for the reconciliation:
+    - every capability has ranked release evidence;
+    - rank-1 evidence cites an Owner decision;
+    - R2-COMMITTED and R3-COMMITTED need rank 1–3 evidence;
+    - no Release 1.0 capability is governed by a V1 exclusion;
+    - every R2-DEPENDENCY enables an R2-COMMITTED capability;
+    - Release 1.0 work is in PH-0 – PH-7 and later-release work in PH-8 – PH-9;
+    - work packages and capabilities list each other;
+    - `owner_accepted=yes` carries recorded evidence.
+- **Warnings it keeps reporting:** every CONFLICTING, UNVERIFIED or UNASSIGNED release; every Release
+  1.0 capability that differs from a Season 1 class; every capability without a work package.
 
-## 6. Coverage report (Phase A)
+It is report-only and not wired into CI (stage 1 of the enforcement proposal).
 
-Generated by `scripts/blueprint/blueprint.py inventory` at baseline `4b82dfb` plus this blueprint;
-classification rules are in [registers/inventory.json](registers/inventory.json). These are evidence
-counts, not completeness claims.
+## 6. Coverage report
 
-| Artifact type | Total | MAPPED | CONFLICTING | ORPHANED | SUPERSEDED | PROPOSED | UNVERIFIED |
+Generated by `scripts/blueprint/blueprint.py inventory` at baseline `1833813` plus this revision. These
+are evidence counts, not completeness claims. MAPPED includes `mapped_via` links (see the
+[inventory.json](registers/inventory.json) rules):
+- a resolved open decision is mapped through the DL entry that resolved it;
+- a document or closed issue is mapped through a mapped DL entry that names it as its ADR or source
+  issue.
+
+Mapped means "has an architectural home", not "reconciled in depth".
+
+| Artifact type | Total | MAPPED (via) | CONFLICTING | SUPERSEDED | PROPOSED | UNVERIFIED | First draft UNVERIFIED |
 |---|---|---|---|---|---|---|---|
-| Markdown documents (`docs/` and root) | 259 | 33 | 0 | 0 | 85 | 8 | 133 |
-| Ledger entries (DL-01 – DL-179, OD-01 – OD-100) | 279 | 137 | 6 | 0 | 0 | 4 | 132 |
+| Markdown documents (`docs/` and root) | 261 | 105 (69) | 0 | 85 | 10 | 61 | 133 |
+| Ledger entries (DL-01 – DL-179, OD-01 – OD-100) | 279 | 266 (82) | 9 | 0 | 4 | 0 | 132 |
 | Source modules (Core, frontend, App) | 62 | 62 | 0 | 0 | 0 | 0 | 0 |
 | Test files (Core, frontend, App) | 47 | 47 | 0 | 0 | 0 | 0 | 0 |
-| GitHub issues | 228 | 28 | 0 | 0 | 0 | 0 | 200 |
+| Individual test cases (new register) | 662 | 22 cite a requirement; 640 file-level only | — | — | — | — | not mapped |
+| GitHub issues | 228 | 98 (62) | 0 | 0 | 0 | 130 | 200 |
+| Other repositories, tracked files (new register) | 1,331 | 3 | 0 | 0 | 535 | 793 | repository level only |
 
-| Question (directive §41) | Answer from evidence |
+| Question | Answer from evidence |
 |---|---|
-| Total inventoried requirements | 56 capabilities (requirement units) traced to 279 ledger entries and the canonical contracts |
-| Mapped requirements | 56 of 56 capabilities have a component, data placement and work package; 143 of 279 ledger entries are cited (137 MAPPED, 6 CONFLICTING) |
-| Unresolved requirements | Release assignment UNRESOLVED for 55 of 56 capabilities (GAP-01); 4 open decisions (OD-97 – OD-100); 14 capabilities not fully defined |
-| Conflicting requirements | 5 conflicts (GAP-01, GAP-02, GAP-10, GAP-13, GAP-19); 6 ledger entries are party to them (DL-28, DL-47, DL-61, DL-92, DL-101, DL-132) and are not thereby wrong |
-| Contracts without owners | 0 of 9 canonical contracts; the Active performance contract has no numeric targets (GAP-04); pre-refoundation contracts are SUPERSEDED |
-| Decisions requiring reconciliation | 132 ledger entries not yet linked to a capability (UNVERIFIED); no ledger entry is wholly superseded (partial supersessions, such as DL-164 in part by DL-170, are recorded in the ledger itself) |
-| Source modules without mapping | 0 |
-| Tests without behavioral mapping | 0 at file level; test cases are not individually mapped (GAP-16) |
-| Issues without work packages | 0 open issues; 200 closed issues are inventoried but not cited (historical execution records) |
-| Release requirements without adequate architectural support | 14 capabilities: CAP-008, CAP-010, CAP-042, CAP-061, CAP-062, CAP-091, CAP-112, CAP-122, CAP-131, CAP-150, CAP-160, CAP-161, CAP-180, CAP-190 |
-| Other repositories | `asset_intelligence` inventoried at data-model level; `voice_identity`, `concierge`, `home_steward` at repository and key-document level only (GAP-27) |
+| Total inventoried requirements | 68 capabilities, traced to 279 ledger entries and the canonical contracts. Capability inventory completeness is not yet verified (GAP-32) |
+| Release assignment | 54 Release 1.0 (20 R1-FOUNDATION, 34 R1-COMMITTED), 2 R2-COMMITTED, 1 R2-DEPENDENCY, 1 R3-EXTENSION, 1 EXPLORATORY, 1 CONFLICTING, 3 UNVERIFIED, 5 UNASSIGNED. All PROPOSED until DEC-01 |
+| Conflicting requirements | GAP-01 (restated), GAP-02, GAP-10, GAP-13, GAP-19, GAP-31 and CAP-112. 9 ledger entries are party to them (DL-28, DL-47, DL-50, DL-61, DL-92, DL-101, DL-132, DL-135, DL-147) and are not thereby wrong |
+| Decisions requiring reconciliation | None unlinked. Every DL is cited by a register or mapped through the constitutional sources of CMP-CORE; every resolved OD is mapped through its resolving DL |
+| Tests without behavioural mapping | 640 of 662 test cases are mapped to a component and capability only through their file (GAP-33) |
+| Release requirements without adequate architectural support | 8 Release 1.0 capabilities not fully defined: CAP-008, CAP-042, CAP-061, CAP-062, CAP-091, CAP-122, CAP-131, CAP-190 |
+| Other repositories | asset_intelligence `9309771`, home_steward `0bec5b8`, voice_identity `e78c3d5` and concierge `5700be2` are inventoried file by file; reconciliation to capabilities remains (GAP-27) |
 
 ## 7. Owner acceptance gate (directive §50) — assessment
 
 | # | Criterion | State |
 |---|---|---|
-| 1 | Every governed Release 1.0 requirement has an architectural home | **Not assessable**: no governed Release 1.0 exists (GAP-01). Every capability in the register has a component, data placement and work package |
-| 2 | Release 2.0 dependencies defined or explicitly unresolved | Met as explicit: IF-11 requirements PROPOSED; GAP-06, GAP-23, OD-100 open |
-| 3 | Release 3.0 extension points identified without speculation | Met: development-plan.md section 9 |
-| 4 | Every relevant artifact inventoried and mapped or classified | **Partly**: every artifact in `homes_that_behave_well` and the `issues` list is classified; other repositories at repository level only (GAP-27) |
-| 5 | Consequential choices have rationale and alternatives | Met for 19 ADX rows |
+| 1 | Every governed Release 1.0 requirement has an architectural home | **Met for the 54 capabilities in the PROPOSED Release 1.0 baseline**: each has a component, data placement, work package and ranked release evidence. Open points: the baseline awaits DEC-01, and the capability inventory's completeness is unverified (GAP-32) |
+| 2 | Release 2.0 dependencies defined or explicitly unresolved | Met for Extended Intelligence (CAP-162, IF-11 PROPOSED). Explicitly unresolved for Advanced Analytics (GAP-29) |
+| 3 | Release 3.0 extension points identified without speculation | Met: no Release 3.0 commitment exists, and one governed extension point is recorded (release-reconciliation.md section 5) |
+| 4 | Every relevant artifact inventoried and mapped or classified | **Partly**: every artifact in this repository and every tracked file in the four related repositories is classified; 61 documents, 130 closed issues and 793 cross-repository files are UNVERIFIED |
+| 5 | Consequential choices have rationale and alternatives | Met for 19 ADX rows and 22 Owner decisions |
 | 6 | Data categories have authority, lifecycle and removal | Met for 15 categories |
 | 7 | Critical household behaviors have an end-to-end path | Met for 14 scenarios |
 | 8 | Significant failure modes have a governed response | Met: master-architecture.md section 17 |
-| 9 | Phases have dependencies and acceptance criteria | Met: 42 work packages |
-| 10 | Contradictions and gaps visible | Met: 28 gaps, 20 Owner decisions |
+| 9 | Phases have dependencies and acceptance criteria | Met: 46 work packages |
+| 10 | Contradictions and gaps visible | Met: 33 gaps, 22 Owner decisions |
 
-**Ready for Owner architecture review: yes, with criteria 1 and 4 explicitly incomplete.** Not approved.
+**Ready for Owner architecture review: yes. Criterion 1 is met only provisionally (pending DEC-01 and
+GAP-32), and criterion 4 is explicitly incomplete.** Not approved.
 
 ## 8. What this blueprint did not do
 
@@ -184,14 +218,18 @@ Intelligence or CI gate was changed. No implementation issue was created. Slice 
 
 ## 9. Continuation plan (why the blueprint is INCOMPLETE)
 
-1. **Cross-repository artifact inventory (GAP-27):** classify every document and module in
-   `voice_identity` (`e78c3d5`), `concierge` (`5700be2`) and `home_steward` (`0bec5b8`) with the same
-   rules; extend `blueprint.py` with a repository argument.
-2. **Ledger reconciliation depth:** ledger entries counted UNVERIFIED in section 6 are inventoried but
-   not yet linked to a capability; link each accepted DL to a CAP or record it as cross-cutting.
-3. **Documents counted UNVERIFIED:** link or classify each current document (models, patterns,
-   scenarios not yet cited).
-4. **Production behavior preservation (GAP-28):** map `production-to-htbw-reconciliation-matrix.csv`
+1. **Cross-repository reconciliation (GAP-27).** Reconcile the home_steward architecture documents to
+   CAP-160, CAP-162 and CAP-163. Reconcile the concierge and voice_identity documents to the
+   capabilities they preceded, and the Asset Intelligence modules to CAP-060 – CAP-065.
+2. **Governed capability inventory (GAP-32).** Extract capabilities contract by contract, so that
+   every contract obligation has a CAP.
+3. **Documents still UNVERIFIED (61).** Mostly Reference Home discovery material, patterns and
+   operational governance; link or classify each one.
+4. **Closed issues still UNVERIFIED (130).** These are historical execution records not named by a
+   mapped decision; classify them in bulk by milestone.
+5. **Production behaviour preservation (GAP-28).** Map `production-to-htbw-reconciliation-matrix.csv`
    rows to capabilities.
-5. **Test-case level mapping (GAP-16):** map individual tests to capabilities.
-6. **Owner decisions:** after DEC-01, set release values and remove UNRESOLVED warnings.
+6. **Test-case behaviour mapping (GAP-33).** Map each of the 640 file-level test cases to the
+   behaviour it verifies, starting with the Slice 2 acceptance tests.
+7. **Owner decisions.** After DEC-01, DEC-22 and DEC-23, update the release values and the release
+   warnings.

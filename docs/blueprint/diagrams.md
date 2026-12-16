@@ -5,7 +5,8 @@
 > [north-star.md](../architecture/north-star.md) and [dependency-view.md](../architecture/dependency-view.md)).
 > Diagrams are evidence of the proposed blueprint; canon prevails
 > ([document-lifecycle.md](../governance/document-lifecycle.md) *Visual artifacts*). Index:
-> [README.md](README.md). Version 0.1.0-proposed, 2026-12-15, baseline `4b82dfb`.
+> [README.md](README.md). Version 0.2.0-proposed, 2026-12-15 (VIEW-K, VIEW-O and VIEW-P revised for the
+> release reconciliation on `1833813`; other views unchanged from `4b82dfb`).
 
 ## Legend (applies to every view)
 
@@ -317,24 +318,32 @@ flowchart LR
 
 ## VIEW-K Extended Intelligence
 
-Scope: Release 2.0 boundary. Sources: DL-81, DL-93, DL-131, DL-153; home_steward integration contract
-(proposed). Phases: PH-8.
+Scope: Release 1.0 Core-side boundary (CAP-162, R2-DEPENDENCY) and Release 2.0 appliance (CAP-160).
+Sources: Owner direction 2026-12-15; DL-41, DL-81, DL-93, DL-131, DL-153; home_steward integration
+contract (proposed). Phases: PH-4 (WP-80), PH-8 (WP-81).
 
 ```mermaid
 flowchart LR
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
-    ASSIST["Assist request"]:::approved
-    CON["Concierge"]:::approved
-    OT["Operational Trust authorizes Person and purpose"]:::approved
-    REQ["IF-11 request: version, correlation, minimal context"]:::proposed
-    EI["Extended Intelligence: inference and knowledge store"]:::proposed
-    SRC["Governed sources, authorized by the household"]:::proposed
-    RES["Result with provenance or typed failure"]:::proposed
-    EXP["Core Explainability Record"]:::approved
+    subgraph R1["Release 1.0: Core-side boundary"]
+        ASSIST["Assist request"]:::approved
+        CON["Concierge coordination"]:::approved
+        OT["Operational Trust authorizes Person and purpose"]:::approved
+        REQ["IF-11 request: version, correlation, minimal context"]:::proposed
+        UNAV["DL-41 unavailable when absent"]:::approved
+        EXP["Core Explainability Record"]:::approved
+    end
+    subgraph R2["Release 2.0: appliance, separate product"]
+        EI["Extended Intelligence: inference and own knowledge store"]:::proposed
+        SRC["Governed sources, authorized by the household"]:::proposed
+        RES["Result with provenance or typed failure"]:::proposed
+    end
     R100["OD-100 Room-scoped authorization"]:::unresolved
+    AA["Advanced Analytics: Release 2.0, undefined (GAP-29)"]:::unresolved
     ASSIST --> CON --> OT --> REQ --> EI
+    REQ -.->|"appliance absent"| UNAV
     SRC --> EI
     EI --> RES --> CON
     RES --> EXP
@@ -404,54 +413,70 @@ flowchart LR
 
 ## VIEW-O Release 1.0 to 3.0 evolution
 
-Scope: proposed release mapping (DEC-01; nothing approved). Sources: season-1-architectural-baseline.md
-section 9; Owner directive 2026-12-15. Phases: PH-0 to PH-9.
+Scope: consolidated release mapping derived from existing governed decisions (DEC-01; PROPOSED, not
+approved). Sources: [release-reconciliation.md](release-reconciliation.md); Owner release direction
+2026-12-15; DL-50, DL-80, DL-81, DL-83, DL-131, DL-153. Phases: PH-0 to PH-9. Counts are capabilities.
 
 ```mermaid
 flowchart LR
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
-    R1["Release 1.0 proposed: explainable, safe, honest Day-1 set"]:::proposed
-    R2["Release 2.0: Extended Intelligence per Owner directive"]:::proposed
-    R3["Release 3.0 proposed: North Star and Edition extensions"]:::proposed
-    SCOPE["GAP-01 no governed roadmap"]:::unresolved
-    SCOPE -.-> R1
-    R1 -->|"IF-11, DL-104 IDs, Explainability Record"| R2
-    R2 -->|"Edition model, plurality, Home Intelligence"| R3
+    R1["Release 1.0: 20 R1-FOUNDATION + 34 R1-COMMITTED"]:::proposed
+    DEP["R2-DEPENDENCY built in 1.0: CAP-162 IF-11 boundary"]:::proposed
+    R2["Release 2.0: CAP-160 Extended Intelligence, CAP-165 Advanced Analytics"]:::proposed
+    R3["Release 3.0: no commitment; extension point CAP-153 Editions"]:::proposed
+    EXC["Excluded from V1, unplaced: CAP-034, 083, 151, 152"]:::unresolved
+    OPEN["UNVERIFIED or CONFLICTING: CAP-010, 112, 150, 180; UNASSIGNED CAP-161"]:::unresolved
+    EXPL["EXPLORATORY: CAP-163 directional families"]:::unresolved
+    R1 --> DEP --> R2
+    R1 -->|"versioned interfaces, Edition model"| R3
+    EXC -.->|"DEC-22"| R2
+    OPEN -.->|"DEC-03, DEC-05, DEC-22, DEC-11"| R1
+    EXPL -.-> R2
 ```
 
 ## VIEW-P Development dependency map
 
-Scope: work-package prerequisites (critical path bold in development-plan.md). Sources:
-[work-packages.json](registers/work-packages.json). Phases: PH-0 to PH-8.
+Scope: work-package prerequisites and decision gates on the critical path (development-plan.md section
+5). Sources: [work-packages.json](registers/work-packages.json). Phases: PH-0 to PH-8.
 
 ```mermaid
 flowchart LR
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
-    WP00["WP-00 blueprint review"]:::proposed
-    WP01["WP-01 release scope"]:::unresolved
+    D03["DEC-03 persistence"]:::unresolved
     WP13["WP-13 persistence move"]:::proposed
     WP15["WP-15 Slice 2 review"]:::approved
     WP20["WP-20 People Slice 3"]:::approved
     WP21["WP-21 consent"]:::approved
     WP23["WP-23 Identity fusion"]:::approved
     WP24["WP-24 policy and grants"]:::approved
+    WP83["WP-83 Reasoning authorization"]:::unresolved
+    WP91["WP-91 runtime matching"]:::approved
+    D09["DEC-09 storage evaluation"]:::unresolved
     WP30["WP-30 Explainability store"]:::unresolved
     WP31["WP-31 Decision Trace"]:::approved
     WP40["WP-40 Truth"]:::approved
     WP41["WP-41 automation interfaces"]:::unresolved
+    WP80["WP-80 IF-11 boundary, Release 1.0"]:::unresolved
     WP50["WP-50 Asset absorption"]:::approved
     WP51["WP-51 AI adoption"]:::approved
     WP60["WP-60 Concierge"]:::approved
     WP61["WP-61 Communication"]:::approved
-    WP80["WP-80 EI interface"]:::unresolved
-    WP00 --> WP13 --> WP15 --> WP20 --> WP21 --> WP23 --> WP24 --> WP60 --> WP61
-    WP00 --> WP30 --> WP31 --> WP40 --> WP41
+    WP70["WP-70 Gold and WP-72 removal"]:::approved
+    WP81["WP-81 Extended Intelligence, Release 2.0"]:::proposed
+    D01["DEC-01 and DEC-23"]:::unresolved
+    D03 --> WP13 --> WP15 --> WP20 --> WP21 --> WP23 --> WP24 --> WP60 --> WP61 --> WP70
+    WP24 --> WP83
+    WP23 --> WP91
+    D09 --> WP30 --> WP31 --> WP40 --> WP41
+    WP31 --> WP80
     WP31 --> WP60
     WP13 --> WP50
     WP40 --> WP50 --> WP51
-    WP01 --> WP80
-    WP31 --> WP80
+    D01 -.->|"before PH-2 commitments and PH-3 design"| WP30
+    WP80 --> WP81
+    WP60 --> WP81
 ```
+

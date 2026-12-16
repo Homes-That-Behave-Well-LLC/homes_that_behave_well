@@ -4,7 +4,8 @@
 > Governing decisions: DL-51, DL-52, DL-110, DL-121 (adoption), DL-150, DL-158 (Model B), DL-61, DL-75;
 > execution issue #222 (with its #155 parity rule and row numbering). This plan adds the migration
 > mechanics that #222 item 16 cites as "the #155 §10 Asset-by-Asset migration", and it does not
-> restate #222's implementation list. Index: [README.md](README.md). Version 0.1.0-proposed, 2026-12-15.
+> restate #222's implementation list. Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-15
+> (source findings re-verified on 2026-12-15).
 
 **The experimental HA-DEV Room reset authorization (directive §29) does not apply to Asset Intelligence
 records.** Established Asset data is preserved, and the predecessor is never modified or removed by
@@ -25,6 +26,43 @@ Core.
 | Services | 26 services (`add_asset` … `get_document_by_id`) | Household automations may call them |
 | Documents | `document_storage.root_path` on the filesystem | Digital files |
 | Frontend | Panel (`panel.js`, `panel_v5.js`) | — |
+
+### 1.1 Source findings, re-verified 2026-12-15 (GAP-11, GAP-19)
+
+**Authoritative source.**
+- `C:\HomesPlatformRepos\asset_intelligence` at `9309771` equals origin/main and the remote
+  `refs/heads/main` (v1.0.13, 2026-12-06). Two uncommitted deploy-script changes were not touched.
+- The `r:` copy at `07ddb86` (2026-11-08) is stale and is not used as evidence.
+
+**What the source code does:**
+
+| Finding | Location | Consequence for adoption |
+|---|---|---|
+| A stored payload that is not a dict loads as an empty inventory and is not saved immediately | `storage.py` `async_load` | The next save persists the empty state |
+| A non-dict asset or room record is replaced with `{}`, and the normalized store is saved during load (forward-only normalization) | `storage.py` `async_load` | A malformed record is silently lost on the next start |
+| Store version 1 with no migrate function | `storage.py` (`STORAGE_VERSION = 1`) | No schema history to rely on |
+| Home Assistant 2026.11 Store renames a JSON-corrupt file to `<key>.corrupt.<UTC time>` and raises a `storage_corruption` Repair, then returns no data | Home Assistant `helpers/storage.py` (installed 2026.11.0) | After corruption, the original survives on disk, but Asset Intelligence runs on an empty inventory |
+| Rooms carry a `human_health` evaluation with built-in MVP thresholds (`DEFAULT_HUMAN_HEALTH_PROFILE`: temperature, humidity, CO2, PM2.5, VOC) | `evaluation.py`, `sensor.py` | Conflicts with DL-61 ("HTBW invents and validates no clinical or medical threshold"); not adopted |
+| No "Asset Health" construct exists. Asset condition is the At Risk evaluation (`binary_sensor` `…_at_risk`) | `binary_sensor.py`, `evaluation.py` | The directive's "Asset Health" maps to CAP-061 (At Risk, OD-98) |
+
+**Adoption guard (adds to section 5).** Adoption aborts before any write when the source inventory is
+empty while either of the following exists:
+- a `asset_intelligence.storage.corrupt.*` sibling file;
+- an open `storage_corruption` Repair for that key.
+
+Adoption also reconciles counts (Assets, documents, devices) before and after each run.
+
+**What adoption retains, as the directive requires (§16):**
+- stable Asset identity (`asset_id` preserved);
+- existing Asset records (read-only source; the predecessor is never modified);
+- native Home Assistant relationships (Area, Device, Tracker references re-resolved);
+- environmental relationships (Asset environmental limits; Room Environment Facts from Truth);
+- the condition evaluation the directive calls "Asset Health" (the At Risk evaluation);
+- Explainability (an adoption Decision Trace, once WP-31 exists);
+- automation dependencies (dependency inventory and impact report);
+- coexistence, rollback and retirement criteria (sections 3, 5 and 6).
+
+Nothing is migrated and standalone Asset Intelligence is not removed.
 
 **Dependency inventory (to be produced per household before adoption):** automations, scripts, scenes,
 dashboards and templates that reference the entities or services above. Production data is read-only

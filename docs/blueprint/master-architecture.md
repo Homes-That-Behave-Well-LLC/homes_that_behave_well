@@ -5,8 +5,8 @@
 > [decision ledger](../governance/decision-ledger.md) prevail
 > ([authority order](../governance/authority-order.md)). Where this document says **ACCEPTED**, it
 > restates a ledger decision and changes nothing; where it says **PROPOSED** or **UNRESOLVED**, nothing
-> is approved. Index: [README.md](README.md). Version 0.1.0-proposed, 2026-12-15, baseline commit
-> `4b82dfb`.
+> is approved. Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-15 (release reconciliation
+> on baseline `1833813`; first version on `4b82dfb`).
 
 **Status markers used throughout:** **IMPLEMENTED** (code exists at `4b82dfb`) · **OWNER ACCEPTED**
 (recorded Owner acceptance) · **APPROVED BUT NOT BUILT** (accepted decision, no code) · **PROPOSED**
@@ -37,7 +37,9 @@ machine-readable detail; this document explains it.
 
 The directive uses several names that the ledger has rejected or superseded. The blueprint keeps the
 governed names (directive §43: "Do not introduce new names for existing governed concepts") and shows
-the directive's label beside them. **Owner confirmation: DEC-21.**
+the directive's label beside them. **Owner confirmation: DEC-21.** The evidence for each term (what it
+represents and why the governed term stands) is in
+[owner-decision-package.md](owner-decision-package.md) sections 2 and 3.
 
 | Directive term | Governed term | Authority |
 |---|---|---|
@@ -46,7 +48,7 @@ the directive's label beside them. **Owner confirmation: DEC-21.**
 | Asset Health | Asset environmental risk evaluation (**At Risk**); no asset-health scale | DL-61, DL-158; OD-98 open |
 | Messaging, message | Communication, Delivery Attempt, Delivery Surface | DL-28, DL-101 |
 | Interaction surface registry | Delivery Surface declarations on native entities; no BehavesWell surface registry | DL-53, DL-140 |
-| Release 1.0 / 2.0 / 3.0 | Not defined in the repository; closest are Day-1 / Post-launch / North Star (Operational) | GAP-01 |
+| Release 1.0 / 2.0 / 3.0 | Release commitments exist across governed documentation (Owner release direction 2026-12-15; DL-50, DL-80, DL-81, DL-83 V1 exclusions; Gold gate; release-status lifecycle); a consolidated roadmap is PROPOSED in [release-reconciliation.md](release-reconciliation.md). Day-1 / Post-launch / North Star are Season 1 maturity tiers, not releases | GAP-01, GAP-31; DEC-01 |
 | Places, People | Native Areas and Persons as BehavesWell subjects | #226, DL-31 |
 
 ---
@@ -202,7 +204,12 @@ DL-137 does not assess this.
 **Recommendation (PROPOSED, DEC-09):** a bounded technical evaluation of (a) against the household's
 actual NAS (locking test, power-loss test) before implementation; if (a) fails, Owner chooses between
 (b) and (c). Encryption at rest is the NAS's responsibility (HA is the storage provider, DL-44); access
-is only through Core. **The database is not implemented by this blueprint.**
+is only through Core. **The database is not implemented by this blueprint.** The evidence the DEC-09
+evaluation needs (approved requirements, physical assumption, durability, offline behaviour, recovery,
+retention, backup, Extended Intelligence dependencies) is in
+[owner-decision-package.md](owner-decision-package.md) section 4. Note that DL-137's Recorder precedent
+is a database in the host's configuration directory, while DL-151 places Connected Storage on a
+Share-usage network mount.
 
 ---
 
@@ -391,6 +398,16 @@ DL-153); it consumes the Household Knowledge Provider pipeline (DL-81) with prov
 (DL-82); General Reasoning authorization is Person-only (DL-93), Room scope open (OD-100). **Owner
 directive (2026-12-15):** Release 2.0; private appliance on the governed Home network.
 
+**Release split (Owner direction 2026-12-15).** *Release 1.0:* the Core-side boundary (CAP-162,
+R2-DEPENDENCY): the versioned IF-11 contract, Person and purpose authorization (CAP-030, CAP-041), the
+General Reasoning authorization model (CAP-042), source-scope associations (CAP-022), DL-104 correlation
+in Explainability Records, Concierge coordination and DL-41 `unavailable` handling. *Release 2.0:* the
+appliance, its inference, its independent knowledge store (never moved into Core), governed ingestion,
+authorized knowledge exchange and its lifecycle (CAP-160). DL-131's directional capability families
+are EXPLORATORY (CAP-163). **Advanced Analytics** is also Release 2.0 by Owner statement (CAP-165), but
+no definition or governing record exists, so its Release 1.0 dependencies cannot be derived (GAP-29,
+DEC-23).
+
 **Interface now, implementation later (IF-11, PROPOSED, DEC-10):**
 
 | Concern | Requirement |
@@ -462,6 +479,18 @@ Gold is the release gate, Platinum the north star (DL-155). Current evidence is 
 | `docs-removal-instructions` | User guide | Must be updated with section 13 |
 | Test coverage 100 % of every module | Quality row | Must be maintained as code grows |
 | Platinum `strict-typing`, `async-dependency`, `inject-websession` | Quality rows PASS | Maintain |
+
+**Effect of the release reconciliation (2026-12-15).**
+- **Exemptions that disappear within Release 1.0.** The reconciliation places automation interfaces
+  (CAP-122), Asset Records and Asset Devices (CAP-060), the At Risk evaluation (CAP-061) and Asset
+  Intelligence adoption (CAP-065) in Release 1.0. Every entity, device and action exemption above
+  therefore disappears **within** Release 1.0, not after it, and Gold must then be evidenced for real.
+- **No quality gap is hidden.** No quality gap moves out of Release 1.0 because of a reclassification:
+  the only capabilities that left Release 1.0 are excluded by accepted decisions (DL-50, DL-80, DL-81,
+  DL-83) or are undecided (section 7 of [release-reconciliation.md](release-reconciliation.md)).
+- **Interfaces before implementation.** For Release 2.0 dependencies, Gold applies to the Release 1.0
+  Core-side interfaces (CAP-162) when they are built. The appliance is a separate product with its own
+  quality obligations.
 
 ---
 

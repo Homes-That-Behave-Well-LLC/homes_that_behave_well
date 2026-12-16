@@ -420,6 +420,12 @@ authority**; the decision ledger, accepted ADRs, contracts and models prevail. T
 `docs/blueprint/registers/` are the machine-readable registers (not Markdown) and are validated by
 `scripts/blueprint/blueprint.py` (report-only, not in CI).
 
+**Revised 2026-12-15 (release reconciliation)** under the Owner directive *Correct Release
+Classification, Reconcile Existing Release Commitments, and Advance Master Architecture Traceability
+and Completeness* (Issue #226). It added two files and the generated `test-cases.json` and
+`cross-repository.json` registers, and it revised the existing files. Everything is still PROPOSED;
+no roadmap is recorded as accepted.
+
 | File | Status | Disposition |
 |---|---|---|
 | `docs/blueprint/README.md` | Operational — PROPOSED | **New** 2026-12-15. Blueprint index, executive overview (Deliverable 14), coverage report, Owner-gate assessment, continuation plan. Marks the blueprint INCOMPLETE |
@@ -430,6 +436,8 @@ authority**; the decision ledger, accepted ADRs, contracts and models prevail. T
 | `docs/blueprint/gaps-and-decisions.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverables 4 and 10: conflicts, gaps, Owner approval sequence. Records no Owner decision |
 | `docs/blueprint/asset-intelligence-migration.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 11; nothing migrated |
 | `docs/blueprint/ha-dev-clean-baseline.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 12; not authorized for execution |
+| `docs/blueprint/release-reconciliation.md` | Operational — PROPOSED | **New** 2026-12-15 (release reconciliation). Corrected GAP-01; evidence-based Release 1.0 baseline; Release 2.0 deferrals (Extended Intelligence, Advanced Analytics); Release 3.0 extension boundaries; exploratory material; reconciliation of the first draft's counts and 55 warnings; revised DEC-01 package. Records no roadmap as accepted |
+| `docs/blueprint/owner-decision-package.md` | Operational — PROPOSED | **New** 2026-12-15 (release reconciliation). Analysis of every Owner decision (DEC-01 – DEC-23) and a justified sequence; GAP-02 and GAP-13 terminology findings; Explainability storage evidence for DEC-09. Records no Owner decision |
 
 ---
 

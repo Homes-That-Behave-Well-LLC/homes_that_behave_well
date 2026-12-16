@@ -4,7 +4,7 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "baseline_note": "Regenerate after changes; counts are evidence, not completeness claims.",
  "classification_rules": {
-  "MAPPED": "Referenced by a blueprint document or register",
+  "MAPPED": "Referenced by a blueprint document or register (a resolved open decision is mapped via the ledger entry that resolved it, recorded as mapped_via)",
   "CONFLICTING": "Party to a reported conflict (named in the evidence of a conflict-kind GAP entry); not thereby wrong",
   "ORPHANED": "Current code or test with no code-map entry, or open issue with no blueprint reference",
   "SUPERSEDED": "Historical document, or ledger entry marked superseded",
@@ -13,20 +13,20 @@
  },
  "counts": {
   "document": {
-   "MAPPED": 33,
+   "MAPPED": 105,
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 85,
-   "PROPOSED": 8,
-   "UNVERIFIED": 133
+   "PROPOSED": 10,
+   "UNVERIFIED": 61
   },
   "decision": {
-   "MAPPED": 137,
-   "CONFLICTING": 6,
+   "MAPPED": 266,
+   "CONFLICTING": 9,
    "ORPHANED": 0,
    "SUPERSEDED": 0,
    "PROPOSED": 4,
-   "UNVERIFIED": 132
+   "UNVERIFIED": 0
   },
   "source": {
    "MAPPED": 62,
@@ -45,12 +45,12 @@
    "UNVERIFIED": 0
   },
   "issue": {
-   "MAPPED": 28,
+   "MAPPED": 98,
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
-   "UNVERIFIED": 200
+   "UNVERIFIED": 130
   }
  },
  "artifacts": [
@@ -58,13 +58,15 @@
    "type": "document",
    "id": "docs/architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md",
    "status": "Canonical ADR (constitutional)",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-153"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-behaveswell-voice-evidence-product-identity.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-154"
   },
   {
    "type": "document",
@@ -76,13 +78,15 @@
    "type": "document",
    "id": "docs/architecture/adr-communication-object-persistence.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-142"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-communication-retention-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-138"
   },
   {
    "type": "document",
@@ -94,7 +98,8 @@
    "type": "document",
    "id": "docs/architecture/adr-contextual-governed-acceptance-placement.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-148"
   },
   {
    "type": "document",
@@ -106,25 +111,29 @@
    "type": "document",
    "id": "docs/architecture/adr-data-portability-and-erasure-mechanics.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-136"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-decoupled-voice-interaction-capability-architecture.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-90"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-deletion-versus-preservation-reconciliation.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-133"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-evidence-package-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-135"
   },
   {
    "type": "document",
@@ -136,67 +145,77 @@
    "type": "document",
    "id": "docs/architecture/adr-explainability-persistence-and-retention.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-137"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-explainability-presentation-and-assist-interaction-path.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-140"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-generated-behavior-authoring-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-83"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-governed-historical-retrieval-and-access.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-130"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-governed-record-persistence-mechanism.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-92"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-historical-explainability-and-historical-truth.md",
    "status": "Accepted ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-24"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-home-assistant-first-and-connected-storage.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-16"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-home-identity-and-home-intelligence-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-home-steward-product-boundary.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-131"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-household-inbox-projection-semantics.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-141"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-household-knowledge-provider-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-81"
   },
   {
    "type": "document",
@@ -214,49 +233,57 @@
    "type": "document",
    "id": "docs/architecture/adr-htbw-core-refoundation.md",
    "status": "Canonical (constitutional) ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-01"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-htbw-first-provisioning-through-supported-native-hand-off.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-149"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-htbw-persistence-placement-and-external-storage-lifecycle.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-151"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-identity-artifact-invalidation-as-a-governed-household-event.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-146"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-identity-replaces-voice-identity-boundary.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-05"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-incident-and-case-object-model.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-134"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-managed-label-projection-mechanism.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-150"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-multi-speaker-evidence-and-speaker-plurality.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-147"
   },
   {
    "type": "document",
@@ -268,7 +295,8 @@
    "type": "document",
    "id": "docs/architecture/adr-person-to-external-resource-association-ownership.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-139"
   },
   {
    "type": "document",
@@ -280,13 +308,15 @@
    "type": "document",
    "id": "docs/architecture/adr-preservation-hold-governance.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-132"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-product-disposition-and-legacy-adoption.md",
    "status": "Accepted ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-51"
   },
   {
    "type": "document",
@@ -304,13 +334,15 @@
    "type": "document",
    "id": "docs/architecture/adr-resident-communication-and-delivery-separation.md",
    "status": "Accepted ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-28"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-room-configuration-ownership.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-09"
   },
   {
    "type": "document",
@@ -322,25 +354,29 @@
    "type": "document",
    "id": "docs/architecture/adr-stable-endpoint-identity-and-network-boundary-independence.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-87"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-temporal-record-model.md",
    "status": "Accepted ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-26"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-truth-as-fact-engine.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-04"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-vocabulary-change-and-withdrawal-consequences.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-143"
   },
   {
    "type": "document",
@@ -352,7 +388,8 @@
    "type": "document",
    "id": "docs/architecture/adr-voice-identity-enrollment-evidence-retention-and-regeneration.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-145"
   },
   {
    "type": "document",
@@ -370,7 +407,8 @@
    "type": "document",
    "id": "docs/architecture/adr-voiceprint-gallery-structure-under-channel-diversity.md",
    "status": "Canonical ADR",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-144"
   },
   {
    "type": "document",
@@ -388,7 +426,8 @@
    "type": "document",
    "id": "docs/architecture/behavioral-governance.md",
    "status": "Canonical",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-75"
   },
   {
    "type": "document",
@@ -520,13 +559,15 @@
    "type": "document",
    "id": "docs/architecture/principles.md",
    "status": "Canonical (constitutional)",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-30"
   },
   {
    "type": "document",
    "id": "docs/architecture/privacy.md",
    "status": "Canonical",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-35"
   },
   {
    "type": "document",
@@ -616,7 +657,8 @@
    "type": "document",
    "id": "docs/assessment/assessment-to-platform.md",
    "status": "Canonical",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-105"
   },
   {
    "type": "document",
@@ -656,8 +698,20 @@
   },
   {
    "type": "document",
+   "id": "docs/blueprint/owner-decision-package.md",
+   "status": "Operational — PROPOSED, not Owner-approved",
+   "classification": "PROPOSED"
+  },
+  {
+   "type": "document",
    "id": "docs/blueprint/README.md",
    "status": "Operational — PROPOSED, not Owner-approved. Blueprint state: INCOMPLETE (see",
+   "classification": "PROPOSED"
+  },
+  {
+   "type": "document",
+   "id": "docs/blueprint/release-reconciliation.md",
+   "status": "Operational — PROPOSED, not Owner-approved",
    "classification": "PROPOSED"
   },
   {
@@ -724,7 +778,8 @@
    "type": "document",
    "id": "docs/contracts/contextual-vocabulary-contract.md",
    "status": "Canonical contract",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-69"
   },
   {
    "type": "document",
@@ -892,7 +947,8 @@
    "type": "document",
    "id": "docs/development/implementation-checklist.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-175"
   },
   {
    "type": "document",
@@ -964,7 +1020,7 @@
    "type": "document",
    "id": "docs/governance/home-assistant-distribution-and-quality-standard.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "document",
@@ -1006,7 +1062,7 @@
    "type": "document",
    "id": "docs/governance/season-1-architectural-baseline.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "document",
@@ -1030,7 +1086,8 @@
    "type": "document",
    "id": "docs/models/asset.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-31"
   },
   {
    "type": "document",
@@ -1054,19 +1111,22 @@
    "type": "document",
    "id": "docs/models/communication.md",
    "status": "Active — Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-34"
   },
   {
    "type": "document",
    "id": "docs/models/contextual-vocabulary.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-68"
   },
   {
    "type": "document",
    "id": "docs/models/continuity.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-72"
   },
   {
    "type": "document",
@@ -1096,7 +1156,8 @@
    "type": "document",
    "id": "docs/models/experience-and-session.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-102"
   },
   {
    "type": "document",
@@ -1120,13 +1181,15 @@
    "type": "document",
    "id": "docs/models/glossary.md",
    "status": "Canonical (constitutional)",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-40"
   },
   {
    "type": "document",
    "id": "docs/models/home.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-105"
   },
   {
    "type": "document",
@@ -1168,13 +1231,15 @@
    "type": "document",
    "id": "docs/models/operational-trust.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-33"
   },
   {
    "type": "document",
    "id": "docs/models/person-and-identity.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-31"
   },
   {
    "type": "document",
@@ -1228,7 +1293,8 @@
    "type": "document",
    "id": "docs/models/room.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-67"
   },
   {
    "type": "document",
@@ -1246,7 +1312,8 @@
    "type": "document",
    "id": "docs/models/stewardship.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-48"
   },
   {
    "type": "document",
@@ -1258,13 +1325,15 @@
    "type": "document",
    "id": "docs/models/temporal-record.md",
    "status": "Active — Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-35"
   },
   {
    "type": "document",
    "id": "docs/models/truth.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-47"
   },
   {
    "type": "document",
@@ -1300,7 +1369,8 @@
    "type": "document",
    "id": "docs/patterns/execution-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-124"
   },
   {
    "type": "document",
@@ -1330,13 +1400,15 @@
    "type": "document",
    "id": "docs/patterns/temporary-artifact-lifecycle-pattern.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-43"
   },
   {
    "type": "document",
    "id": "docs/patterns/ui-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-162"
   },
   {
    "type": "document",
@@ -1492,31 +1564,36 @@
    "type": "document",
    "id": "docs/scenarios/continuity-use-cases.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-102"
   },
   {
    "type": "document",
    "id": "docs/scenarios/follow-me-media.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-127"
   },
   {
    "type": "document",
    "id": "docs/scenarios/historical-retrieval-and-access.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-130"
   },
   {
    "type": "document",
    "id": "docs/scenarios/multi-person-conflict.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-102"
   },
   {
    "type": "document",
    "id": "docs/scenarios/nighttime-suppression.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-126"
   },
   {
    "type": "document",
@@ -1528,7 +1605,8 @@
    "type": "document",
    "id": "docs/scenarios/room-vocabulary.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-103"
   },
   {
    "type": "document",
@@ -1540,7 +1618,8 @@
    "type": "document",
    "id": "docs/scenarios/stewardship-use-cases.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-79"
   },
   {
    "type": "document",
@@ -1570,7 +1649,8 @@
    "type": "document",
    "id": "docs/user-guide/htbw-in-home-assistant.md",
    "status": "Operational — household administrator documentation",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-152"
   },
   {
    "type": "document",
@@ -1588,7 +1668,8 @@
    "type": "document",
    "id": "AGENTS.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-175"
   },
   {
    "type": "document",
@@ -1612,1953 +1693,2035 @@
    "type": "decision",
    "id": "DL-01",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 149,
+   "line": 158,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-02",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 150,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-03",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 151,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-04",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 152,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-05",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 153,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-06",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 154,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-07",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 155,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-08",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 156,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-09",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 157,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-10",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 158,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-11",
-   "status": "Accepted (constitutional, no status prefix)",
    "line": 159,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-12",
+   "id": "DL-03",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 160,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-13",
+   "id": "DL-04",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 161,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-14",
+   "id": "DL-05",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 162,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-15",
+   "id": "DL-06",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 163,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-16",
+   "id": "DL-07",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 164,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-17",
+   "id": "DL-08",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 165,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-18",
+   "id": "DL-09",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 166,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-19",
+   "id": "DL-10",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 167,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-20",
+   "id": "DL-11",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 168,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-21",
+   "id": "DL-12",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 169,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-22",
+   "id": "DL-13",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 170,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-23",
+   "id": "DL-14",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 171,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-24",
+   "id": "DL-15",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 172,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-25",
+   "id": "DL-16",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 173,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-26",
+   "id": "DL-17",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 174,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-27",
+   "id": "DL-18",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 175,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-28",
+   "id": "DL-19",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 176,
-   "classification": "CONFLICTING"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-29",
+   "id": "DL-20",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 177,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-30",
+   "id": "DL-21",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 178,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-31",
+   "id": "DL-22",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 179,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-32",
+   "id": "DL-23",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 180,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-33",
+   "id": "DL-24",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 181,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-34",
+   "id": "DL-25",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 182,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-35",
+   "id": "DL-26",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 183,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-36",
+   "id": "DL-27",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 184,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-37",
+   "id": "DL-28",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 185,
-   "classification": "MAPPED"
+   "classification": "CONFLICTING"
   },
   {
    "type": "decision",
-   "id": "DL-38",
+   "id": "DL-29",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 186,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-39",
+   "id": "DL-30",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 187,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-40",
+   "id": "DL-31",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 188,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-41",
+   "id": "DL-32",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 189,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-42",
+   "id": "DL-33",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 190,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-43",
+   "id": "DL-34",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 191,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-44",
+   "id": "DL-35",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 192,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-45",
+   "id": "DL-36",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 193,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-46",
+   "id": "DL-37",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 194,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-47",
+   "id": "DL-38",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 195,
-   "classification": "CONFLICTING"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-48",
+   "id": "DL-39",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 196,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-40",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 197,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-49",
+   "id": "DL-41",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 198,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-50",
+   "id": "DL-42",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 199,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-51",
+   "id": "DL-43",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 200,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-52",
+   "id": "DL-44",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 201,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-53",
+   "id": "DL-45",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 202,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-54",
+   "id": "DL-46",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 203,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-55",
+   "id": "DL-47",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 204,
-   "classification": "MAPPED"
+   "classification": "CONFLICTING"
   },
   {
    "type": "decision",
-   "id": "DL-56",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 205,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-57",
+   "id": "DL-48",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 206,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-58",
+   "id": "DL-49",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 208,
+   "line": 207,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-59",
+   "id": "DL-50",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 208,
+   "classification": "CONFLICTING"
+  },
+  {
+   "type": "decision",
+   "id": "DL-51",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 209,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-60",
+   "id": "DL-52",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 210,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-53",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 211,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-61",
+   "id": "DL-54",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 212,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-55",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 213,
-   "classification": "CONFLICTING"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-62",
+   "id": "DL-56",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 214,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-57",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 215,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-63",
+   "id": "DL-58",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 217,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
+   "id": "DL-59",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 218,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-60",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 220,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-61",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 222,
+   "classification": "CONFLICTING"
+  },
+  {
+   "type": "decision",
+   "id": "DL-62",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 224,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-63",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 226,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
    "id": "DL-64",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 219,
-   "classification": "UNVERIFIED"
+   "line": 228,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-65",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 221,
+   "line": 230,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-66",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 223,
-   "classification": "UNVERIFIED"
+   "line": 232,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-67",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 225,
+   "line": 234,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-68",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 227,
+   "line": 236,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-69",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 229,
+   "line": 238,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-70",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 231,
+   "line": 240,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-71",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 233,
+   "line": 242,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-72",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 235,
-   "classification": "UNVERIFIED"
+   "line": 244,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-73",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 236,
-   "classification": "UNVERIFIED"
+   "line": 245,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-74",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 237,
-   "classification": "UNVERIFIED"
+   "line": 246,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-75",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 238,
+   "line": 247,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-76",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 239,
-   "classification": "UNVERIFIED"
+   "line": 248,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-77",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 240,
-   "classification": "UNVERIFIED"
+   "line": 249,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-78",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 241,
-   "classification": "UNVERIFIED"
+   "line": 250,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-79",
    "status": "Accepted (constitutional, no status prefix)",
-   "line": 242,
-   "classification": "UNVERIFIED"
+   "line": 251,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-80",
    "status": "Accepted",
-   "line": 244,
-   "classification": "UNVERIFIED"
+   "line": 253,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-81",
    "status": "Accepted",
-   "line": 245,
+   "line": 254,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-82",
    "status": "Accepted",
-   "line": 246,
+   "line": 255,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-83",
    "status": "Accepted",
-   "line": 247,
-   "classification": "UNVERIFIED"
+   "line": 256,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-84",
-   "status": "Accepted",
-   "line": 248,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-85",
-   "status": "Accepted",
-   "line": 249,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-86",
-   "status": "Accepted",
-   "line": 250,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-87",
-   "status": "Accepted",
-   "line": 251,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-88",
-   "status": "Accepted",
-   "line": 252,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-89",
-   "status": "Accepted",
-   "line": 253,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-90",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 254,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-91",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 255,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-92",
-   "status": "Accepted",
-   "line": 256,
-   "classification": "CONFLICTING"
-  },
-  {
-   "type": "decision",
-   "id": "DL-93",
    "status": "Accepted",
    "line": 257,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-94",
+   "id": "DL-85",
    "status": "Accepted",
    "line": 258,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-86",
+   "status": "Accepted",
+   "line": 259,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-87",
+   "status": "Accepted",
+   "line": 260,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-88",
+   "status": "Accepted",
+   "line": 261,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-89",
+   "status": "Accepted",
+   "line": 262,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-90",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 263,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-91",
+   "status": "Accepted (constitutional, no status prefix)",
+   "line": 264,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-92",
+   "status": "Accepted",
+   "line": 265,
+   "classification": "CONFLICTING"
+  },
+  {
+   "type": "decision",
+   "id": "DL-93",
+   "status": "Accepted",
+   "line": 266,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-94",
+   "status": "Accepted",
+   "line": 267,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-95",
    "status": "Accepted",
-   "line": 259,
-   "classification": "UNVERIFIED"
+   "line": 268,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-96",
    "status": "Accepted",
-   "line": 261,
-   "classification": "UNVERIFIED"
+   "line": 270,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-97",
    "status": "Accepted",
-   "line": 263,
+   "line": 272,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-98",
    "status": "Accepted",
-   "line": 265,
-   "classification": "UNVERIFIED"
+   "line": 274,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-99",
    "status": "Accepted",
-   "line": 267,
-   "classification": "UNVERIFIED"
+   "line": 276,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-100",
    "status": "Accepted",
-   "line": 269,
-   "classification": "UNVERIFIED"
+   "line": 278,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-101",
    "status": "Accepted",
-   "line": 271,
+   "line": 280,
    "classification": "CONFLICTING"
   },
   {
    "type": "decision",
    "id": "DL-102",
    "status": "Accepted",
-   "line": 273,
-   "classification": "UNVERIFIED"
+   "line": 282,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "DL-103",
-   "status": "Accepted",
-   "line": 275,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-104",
-   "status": "Accepted",
-   "line": 277,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-105",
-   "status": "Accepted",
-   "line": 279,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-106",
-   "status": "Accepted",
-   "line": 281,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-107",
-   "status": "Accepted",
-   "line": 282,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-108",
-   "status": "Accepted",
-   "line": 283,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-109",
    "status": "Accepted",
    "line": 284,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-110",
+   "id": "DL-104",
    "status": "Accepted",
-   "line": 285,
+   "line": 286,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-111",
-   "status": "Accepted",
-   "line": 286,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-112",
-   "status": "Accepted",
-   "line": 287,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-113",
+   "id": "DL-105",
    "status": "Accepted",
    "line": 288,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-114",
+   "id": "DL-106",
    "status": "Accepted",
    "line": 290,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-115",
+   "id": "DL-107",
    "status": "Accepted",
    "line": 291,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-116",
+   "id": "DL-108",
    "status": "Accepted",
    "line": 292,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-117",
+   "id": "DL-109",
    "status": "Accepted",
    "line": 293,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-118",
+   "id": "DL-110",
    "status": "Accepted",
    "line": 294,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-119",
+   "id": "DL-111",
    "status": "Accepted",
    "line": 295,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-120",
+   "id": "DL-112",
    "status": "Accepted",
    "line": 296,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-121",
+   "id": "DL-113",
    "status": "Accepted",
    "line": 297,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-122",
-   "status": "Accepted",
-   "line": 298,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "DL-123",
+   "id": "DL-114",
    "status": "Accepted",
    "line": 299,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-124",
+   "id": "DL-115",
    "status": "Accepted",
    "line": 300,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-125",
+   "id": "DL-116",
    "status": "Accepted",
    "line": 301,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-126",
+   "id": "DL-117",
    "status": "Accepted",
    "line": 302,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-127",
+   "id": "DL-118",
    "status": "Accepted",
    "line": 303,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-128",
+   "id": "DL-119",
    "status": "Accepted",
    "line": 304,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-129",
+   "id": "DL-120",
    "status": "Accepted",
    "line": 305,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-130",
+   "id": "DL-121",
    "status": "Accepted",
    "line": 306,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-131",
+   "id": "DL-122",
    "status": "Accepted",
    "line": 307,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-132",
+   "id": "DL-123",
    "status": "Accepted",
    "line": 308,
-   "classification": "CONFLICTING"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-133",
+   "id": "DL-124",
    "status": "Accepted",
    "line": 309,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-134",
+   "id": "DL-125",
    "status": "Accepted",
    "line": 310,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-135",
+   "id": "DL-126",
    "status": "Accepted",
    "line": 311,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-136",
+   "id": "DL-127",
    "status": "Accepted",
    "line": 312,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-137",
+   "id": "DL-128",
    "status": "Accepted",
    "line": 313,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-138",
+   "id": "DL-129",
    "status": "Accepted",
    "line": 314,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-139",
+   "id": "DL-130",
    "status": "Accepted",
    "line": 315,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-140",
+   "id": "DL-131",
    "status": "Accepted",
    "line": 316,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-141",
+   "id": "DL-132",
    "status": "Accepted",
    "line": 317,
-   "classification": "MAPPED"
+   "classification": "CONFLICTING"
   },
   {
    "type": "decision",
-   "id": "DL-142",
+   "id": "DL-133",
    "status": "Accepted",
    "line": 318,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-143",
+   "id": "DL-134",
    "status": "Accepted",
    "line": 319,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-144",
+   "id": "DL-135",
    "status": "Accepted",
    "line": 320,
-   "classification": "MAPPED"
+   "classification": "CONFLICTING"
   },
   {
    "type": "decision",
-   "id": "DL-145",
+   "id": "DL-136",
    "status": "Accepted",
    "line": 321,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-146",
+   "id": "DL-137",
    "status": "Accepted",
    "line": 322,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-147",
+   "id": "DL-138",
    "status": "Accepted",
    "line": 323,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-148",
+   "id": "DL-139",
    "status": "Accepted",
    "line": 324,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-149",
+   "id": "DL-140",
    "status": "Accepted",
    "line": 325,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-150",
+   "id": "DL-141",
    "status": "Accepted",
    "line": 326,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-151",
+   "id": "DL-142",
    "status": "Accepted",
    "line": 327,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-152",
+   "id": "DL-143",
    "status": "Accepted",
    "line": 328,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-153",
+   "id": "DL-144",
    "status": "Accepted",
    "line": 329,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-154",
+   "id": "DL-145",
    "status": "Accepted",
    "line": 330,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-155",
+   "id": "DL-146",
    "status": "Accepted",
    "line": 331,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-156",
+   "id": "DL-147",
    "status": "Accepted",
    "line": 332,
-   "classification": "MAPPED"
+   "classification": "CONFLICTING"
   },
   {
    "type": "decision",
-   "id": "DL-157",
+   "id": "DL-148",
    "status": "Accepted",
    "line": 333,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-158",
+   "id": "DL-149",
    "status": "Accepted",
    "line": 334,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-159",
+   "id": "DL-150",
    "status": "Accepted",
    "line": 335,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-160",
+   "id": "DL-151",
    "status": "Accepted",
    "line": 336,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-161",
+   "id": "DL-152",
    "status": "Accepted",
    "line": 337,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-162",
+   "id": "DL-153",
    "status": "Accepted",
    "line": 338,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-163",
+   "id": "DL-154",
    "status": "Accepted",
    "line": 339,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-164",
+   "id": "DL-155",
    "status": "Accepted",
    "line": 340,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-165",
+   "id": "DL-156",
    "status": "Accepted",
    "line": 341,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-166",
+   "id": "DL-157",
    "status": "Accepted",
    "line": 342,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-167",
+   "id": "DL-158",
    "status": "Accepted",
    "line": 343,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-168",
+   "id": "DL-159",
    "status": "Accepted",
    "line": 344,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-169",
+   "id": "DL-160",
    "status": "Accepted",
    "line": 345,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-170",
+   "id": "DL-161",
    "status": "Accepted",
    "line": 346,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-171",
+   "id": "DL-162",
    "status": "Accepted",
    "line": 347,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-172",
+   "id": "DL-163",
    "status": "Accepted",
    "line": 348,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-173",
+   "id": "DL-164",
    "status": "Accepted",
    "line": 349,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-174",
+   "id": "DL-165",
    "status": "Accepted",
    "line": 350,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-175",
+   "id": "DL-166",
    "status": "Accepted",
    "line": 351,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-176",
+   "id": "DL-167",
    "status": "Accepted",
    "line": 352,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-177",
+   "id": "DL-168",
    "status": "Accepted",
    "line": 353,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-178",
+   "id": "DL-169",
    "status": "Accepted",
    "line": 354,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "DL-179",
+   "id": "DL-170",
    "status": "Accepted",
    "line": 355,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
+   "id": "DL-171",
+   "status": "Accepted",
+   "line": 356,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-172",
+   "status": "Accepted",
+   "line": 357,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-173",
+   "status": "Accepted",
+   "line": 358,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-174",
+   "status": "Accepted",
+   "line": 359,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-175",
+   "status": "Accepted",
+   "line": 360,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-176",
+   "status": "Accepted",
+   "line": 361,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-177",
+   "status": "Accepted",
+   "line": 362,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-178",
+   "status": "Accepted",
+   "line": 363,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "DL-179",
+   "status": "Accepted",
+   "line": 364,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
    "id": "OD-01",
    "status": "Resolved",
-   "line": 372,
+   "line": 381,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-02",
    "status": "Resolved",
-   "line": 373,
-   "classification": "UNVERIFIED"
+   "line": 382,
+   "classification": "MAPPED",
+   "mapped_via": "DL-43"
   },
   {
    "type": "decision",
    "id": "OD-03",
    "status": "Resolved",
-   "line": 374,
-   "classification": "UNVERIFIED"
+   "line": 383,
+   "classification": "MAPPED",
+   "mapped_via": "DL-42"
   },
   {
    "type": "decision",
    "id": "OD-04",
    "status": "Closed",
-   "line": 375,
-   "classification": "UNVERIFIED"
+   "line": 384,
+   "classification": "MAPPED",
+   "mapped_via": "DL-126"
   },
   {
    "type": "decision",
    "id": "OD-05",
    "status": "Resolved",
-   "line": 376,
-   "classification": "UNVERIFIED"
+   "line": 385,
+   "classification": "MAPPED",
+   "mapped_via": "DL-137"
   },
   {
    "type": "decision",
    "id": "OD-06",
    "status": "Resolved",
-   "line": 377,
+   "line": 386,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-07",
    "status": "Resolved",
-   "line": 378,
-   "classification": "UNVERIFIED"
+   "line": 387,
+   "classification": "MAPPED",
+   "mapped_via": "DL-120"
   },
   {
    "type": "decision",
    "id": "OD-08",
    "status": "Resolved",
-   "line": 379,
-   "classification": "UNVERIFIED"
+   "line": 388,
+   "classification": "MAPPED",
+   "mapped_via": "DL-39"
   },
   {
    "type": "decision",
    "id": "OD-09",
    "status": "Resolved",
-   "line": 380,
-   "classification": "UNVERIFIED"
+   "line": 389,
+   "classification": "MAPPED",
+   "mapped_via": "DL-136"
   },
   {
    "type": "decision",
    "id": "OD-10",
    "status": "Closed",
-   "line": 381,
-   "classification": "UNVERIFIED"
+   "line": 390,
+   "classification": "MAPPED",
+   "mapped_via": "DL-125"
   },
   {
    "type": "decision",
    "id": "OD-11",
    "status": "Resolved",
-   "line": 382,
-   "classification": "UNVERIFIED"
+   "line": 391,
+   "classification": "MAPPED",
+   "mapped_via": "DL-67"
   },
   {
    "type": "decision",
    "id": "OD-12",
    "status": "Resolved",
-   "line": 383,
-   "classification": "UNVERIFIED"
+   "line": 392,
+   "classification": "MAPPED",
+   "mapped_via": "DL-103"
   },
   {
    "type": "decision",
    "id": "OD-13",
    "status": "Resolved",
-   "line": 384,
-   "classification": "UNVERIFIED"
+   "line": 393,
+   "classification": "MAPPED",
+   "mapped_via": "DL-70"
   },
   {
    "type": "decision",
    "id": "OD-14",
    "status": "Resolved",
-   "line": 385,
-   "classification": "UNVERIFIED"
+   "line": 394,
+   "classification": "MAPPED",
+   "mapped_via": "DL-156"
   },
   {
    "type": "decision",
    "id": "OD-15",
    "status": "Resolved",
-   "line": 386,
-   "classification": "UNVERIFIED"
+   "line": 395,
+   "classification": "MAPPED",
+   "mapped_via": "DL-64"
   },
   {
    "type": "decision",
    "id": "OD-16",
    "status": "Resolved",
-   "line": 387,
-   "classification": "UNVERIFIED"
+   "line": 396,
+   "classification": "MAPPED",
+   "mapped_via": "DL-38"
   },
   {
    "type": "decision",
    "id": "OD-17",
    "status": "Resolved",
-   "line": 388,
-   "classification": "UNVERIFIED"
+   "line": 397,
+   "classification": "MAPPED",
+   "mapped_via": "DL-62"
   },
   {
    "type": "decision",
    "id": "OD-18",
    "status": "Resolved",
-   "line": 389,
-   "classification": "UNVERIFIED"
+   "line": 398,
+   "classification": "MAPPED",
+   "mapped_via": "DL-59"
   },
   {
    "type": "decision",
    "id": "OD-19",
    "status": "Resolved",
-   "line": 390,
-   "classification": "UNVERIFIED"
+   "line": 399,
+   "classification": "MAPPED",
+   "mapped_via": "DL-63"
   },
   {
    "type": "decision",
    "id": "OD-20",
    "status": "Resolved",
-   "line": 391,
-   "classification": "UNVERIFIED"
+   "line": 400,
+   "classification": "MAPPED",
+   "mapped_via": "DL-121"
   },
   {
    "type": "decision",
    "id": "OD-21",
    "status": "Resolved",
-   "line": 392,
-   "classification": "UNVERIFIED"
+   "line": 401,
+   "classification": "MAPPED",
+   "mapped_via": "DL-75"
   },
   {
    "type": "decision",
    "id": "OD-22",
    "status": "Resolved",
-   "line": 393,
-   "classification": "UNVERIFIED"
+   "line": 402,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-23",
    "status": "Resolved",
-   "line": 394,
-   "classification": "UNVERIFIED"
+   "line": 403,
+   "classification": "MAPPED",
+   "mapped_via": "DL-117"
   },
   {
    "type": "decision",
    "id": "OD-24",
    "status": "Closed",
-   "line": 395,
-   "classification": "UNVERIFIED"
+   "line": 404,
+   "classification": "MAPPED",
+   "mapped_via": "DL-127"
   },
   {
    "type": "decision",
    "id": "OD-25",
    "status": "Closed",
-   "line": 396,
-   "classification": "UNVERIFIED"
+   "line": 405,
+   "classification": "MAPPED",
+   "mapped_via": "DL-128"
   },
   {
    "type": "decision",
    "id": "OD-26",
    "status": "Resolved",
-   "line": 397,
-   "classification": "UNVERIFIED"
+   "line": 406,
+   "classification": "MAPPED",
+   "mapped_via": "DL-122"
   },
   {
    "type": "decision",
    "id": "OD-27",
    "status": "Resolved",
-   "line": 398,
-   "classification": "UNVERIFIED"
+   "line": 407,
+   "classification": "MAPPED",
+   "mapped_via": "DL-102"
   },
   {
    "type": "decision",
    "id": "OD-28",
    "status": "Closed",
-   "line": 399,
-   "classification": "UNVERIFIED"
+   "line": 408,
+   "classification": "MAPPED",
+   "mapped_via": "DL-123"
   },
   {
    "type": "decision",
    "id": "OD-29",
    "status": "Closed",
-   "line": 400,
+   "line": 409,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-30",
    "status": "Resolved",
-   "line": 401,
-   "classification": "UNVERIFIED"
+   "line": 410,
+   "classification": "MAPPED",
+   "mapped_via": "DL-140"
   },
   {
    "type": "decision",
    "id": "OD-31",
    "status": "Resolved",
-   "line": 402,
-   "classification": "UNVERIFIED"
+   "line": 411,
+   "classification": "MAPPED",
+   "mapped_via": "DL-105"
   },
   {
    "type": "decision",
    "id": "OD-32",
    "status": "Resolved",
-   "line": 403,
-   "classification": "UNVERIFIED"
+   "line": 412,
+   "classification": "MAPPED",
+   "mapped_via": "DL-107"
   },
   {
    "type": "decision",
    "id": "OD-33",
    "status": "Resolved",
-   "line": 404,
-   "classification": "UNVERIFIED"
+   "line": 413,
+   "classification": "MAPPED",
+   "mapped_via": "DL-43"
   },
   {
    "type": "decision",
    "id": "OD-34",
    "status": "Resolved",
-   "line": 405,
-   "classification": "UNVERIFIED"
+   "line": 414,
+   "classification": "MAPPED",
+   "mapped_via": "DL-42"
   },
   {
    "type": "decision",
    "id": "OD-35",
    "status": "Closed",
-   "line": 406,
-   "classification": "UNVERIFIED"
+   "line": 415,
+   "classification": "MAPPED",
+   "mapped_via": "DL-130"
   },
   {
    "type": "decision",
    "id": "OD-36",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 407,
-   "classification": "UNVERIFIED"
+   "status": "Resolved (per DL-133)",
+   "line": 416,
+   "classification": "MAPPED",
+   "mapped_via": "DL-133"
   },
   {
    "type": "decision",
    "id": "OD-37",
    "status": "Resolved",
-   "line": 408,
-   "classification": "UNVERIFIED"
+   "line": 417,
+   "classification": "MAPPED",
+   "mapped_via": "DL-106"
   },
   {
    "type": "decision",
    "id": "OD-38",
    "status": "Resolved",
-   "line": 409,
-   "classification": "UNVERIFIED"
+   "line": 418,
+   "classification": "MAPPED",
+   "mapped_via": "DL-104"
   },
   {
    "type": "decision",
    "id": "OD-39",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 410,
-   "classification": "UNVERIFIED"
+   "status": "Resolved (per DL-132)",
+   "line": 419,
+   "classification": "MAPPED",
+   "mapped_via": "DL-132"
   },
   {
    "type": "decision",
    "id": "OD-40",
-   "status": "Accepted (constitutional, no status prefix)",
-   "line": 411,
-   "classification": "UNVERIFIED"
+   "status": "Resolved (per DL-135)",
+   "line": 420,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-41",
    "status": "Resolved",
-   "line": 412,
-   "classification": "UNVERIFIED"
+   "line": 421,
+   "classification": "MAPPED",
+   "mapped_via": "DL-134"
   },
   {
    "type": "decision",
    "id": "OD-42",
    "status": "Resolved",
-   "line": 413,
-   "classification": "UNVERIFIED"
+   "line": 422,
+   "classification": "MAPPED",
+   "mapped_via": "DL-142"
   },
   {
    "type": "decision",
    "id": "OD-43",
-   "status": "Resolved",
-   "line": 414,
-   "classification": "MAPPED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-44",
-   "status": "Resolved",
-   "line": 415,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-45",
-   "status": "Resolved",
-   "line": 416,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-46",
-   "status": "Resolved",
-   "line": 417,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-47",
-   "status": "Resolved",
-   "line": 418,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-48",
-   "status": "Resolved",
-   "line": 419,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-49",
-   "status": "Resolved",
-   "line": 420,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-50",
-   "status": "Resolved",
-   "line": 421,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-51",
-   "status": "Resolved",
-   "line": 422,
-   "classification": "UNVERIFIED"
-  },
-  {
-   "type": "decision",
-   "id": "OD-52",
    "status": "Resolved",
    "line": 423,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
-   "id": "OD-53",
+   "id": "OD-44",
    "status": "Resolved",
    "line": 424,
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-95"
+  },
+  {
+   "type": "decision",
+   "id": "OD-45",
+   "status": "Resolved",
+   "line": 425,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "OD-46",
+   "status": "Resolved",
+   "line": 426,
+   "classification": "MAPPED",
+   "mapped_via": "DL-77"
+  },
+  {
+   "type": "decision",
+   "id": "OD-47",
+   "status": "Resolved",
+   "line": 427,
+   "classification": "MAPPED",
+   "mapped_via": "DL-141"
+  },
+  {
+   "type": "decision",
+   "id": "OD-48",
+   "status": "Resolved",
+   "line": 428,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "OD-49",
+   "status": "Resolved",
+   "line": 429,
+   "classification": "MAPPED",
+   "mapped_via": "DL-138"
+  },
+  {
+   "type": "decision",
+   "id": "OD-50",
+   "status": "Resolved",
+   "line": 430,
+   "classification": "MAPPED",
+   "mapped_via": "OD-22"
+  },
+  {
+   "type": "decision",
+   "id": "OD-51",
+   "status": "Resolved",
+   "line": 431,
+   "classification": "MAPPED",
+   "mapped_via": "DL-76"
+  },
+  {
+   "type": "decision",
+   "id": "OD-52",
+   "status": "Resolved",
+   "line": 432,
+   "classification": "MAPPED"
+  },
+  {
+   "type": "decision",
+   "id": "OD-53",
+   "status": "Resolved",
+   "line": 433,
+   "classification": "MAPPED",
+   "mapped_via": "DL-78"
   },
   {
    "type": "decision",
    "id": "OD-54",
    "status": "Resolved",
-   "line": 425,
-   "classification": "UNVERIFIED"
+   "line": 434,
+   "classification": "MAPPED",
+   "mapped_via": "DL-98"
   },
   {
    "type": "decision",
    "id": "OD-55",
    "status": "Resolved",
-   "line": 426,
-   "classification": "UNVERIFIED"
+   "line": 435,
+   "classification": "MAPPED",
+   "mapped_via": "DL-54"
   },
   {
    "type": "decision",
    "id": "OD-56",
    "status": "Resolved",
-   "line": 427,
-   "classification": "UNVERIFIED"
+   "line": 436,
+   "classification": "MAPPED",
+   "mapped_via": "DL-79"
   },
   {
    "type": "decision",
    "id": "OD-57",
    "status": "Resolved",
-   "line": 428,
-   "classification": "UNVERIFIED"
+   "line": 437,
+   "classification": "MAPPED",
+   "mapped_via": "DL-94"
   },
   {
    "type": "decision",
    "id": "OD-58",
    "status": "Resolved",
-   "line": 429,
-   "classification": "UNVERIFIED"
+   "line": 438,
+   "classification": "MAPPED",
+   "mapped_via": "DL-101"
   },
   {
    "type": "decision",
    "id": "OD-59",
    "status": "Resolved",
-   "line": 430,
-   "classification": "UNVERIFIED"
+   "line": 439,
+   "classification": "MAPPED",
+   "mapped_via": "DL-66"
   },
   {
    "type": "decision",
    "id": "OD-60",
    "status": "Resolved",
-   "line": 431,
-   "classification": "UNVERIFIED"
+   "line": 440,
+   "classification": "MAPPED",
+   "mapped_via": "DL-65"
   },
   {
    "type": "decision",
    "id": "OD-61",
    "status": "Resolved",
-   "line": 432,
-   "classification": "UNVERIFIED"
+   "line": 441,
+   "classification": "MAPPED",
+   "mapped_via": "DL-60"
   },
   {
    "type": "decision",
    "id": "OD-62",
    "status": "Resolved",
-   "line": 433,
-   "classification": "UNVERIFIED"
+   "line": 442,
+   "classification": "MAPPED",
+   "mapped_via": "DL-69"
   },
   {
    "type": "decision",
    "id": "OD-63",
    "status": "Resolved",
-   "line": 434,
-   "classification": "UNVERIFIED"
+   "line": 443,
+   "classification": "MAPPED",
+   "mapped_via": "DL-73"
   },
   {
    "type": "decision",
    "id": "OD-64",
    "status": "Resolved",
-   "line": 435,
-   "classification": "UNVERIFIED"
+   "line": 444,
+   "classification": "MAPPED",
+   "mapped_via": "DL-111"
   },
   {
    "type": "decision",
    "id": "OD-65",
    "status": "Resolved",
-   "line": 436,
-   "classification": "UNVERIFIED"
+   "line": 445,
+   "classification": "MAPPED",
+   "mapped_via": "DL-112"
   },
   {
    "type": "decision",
    "id": "OD-66",
    "status": "Resolved",
-   "line": 437,
-   "classification": "UNVERIFIED"
+   "line": 446,
+   "classification": "MAPPED",
+   "mapped_via": "DL-118"
   },
   {
    "type": "decision",
    "id": "OD-67",
    "status": "Resolved",
-   "line": 438,
-   "classification": "UNVERIFIED"
+   "line": 447,
+   "classification": "MAPPED",
+   "mapped_via": "DL-93"
   },
   {
    "type": "decision",
    "id": "OD-68",
    "status": "Resolved",
-   "line": 439,
-   "classification": "UNVERIFIED"
+   "line": 448,
+   "classification": "MAPPED",
+   "mapped_via": "DL-150"
   },
   {
    "type": "decision",
    "id": "OD-69",
    "status": "Resolved",
-   "line": 440,
-   "classification": "UNVERIFIED"
+   "line": 449,
+   "classification": "MAPPED",
+   "mapped_via": "DL-61"
   },
   {
    "type": "decision",
    "id": "OD-70",
    "status": "Resolved",
-   "line": 441,
-   "classification": "UNVERIFIED"
+   "line": 450,
+   "classification": "MAPPED",
+   "mapped_via": "DL-68"
   },
   {
    "type": "decision",
    "id": "OD-71",
    "status": "Resolved",
-   "line": 442,
-   "classification": "UNVERIFIED"
+   "line": 451,
+   "classification": "MAPPED",
+   "mapped_via": "DL-72"
   },
   {
    "type": "decision",
    "id": "OD-72",
    "status": "Resolved",
-   "line": 443,
-   "classification": "UNVERIFIED"
+   "line": 452,
+   "classification": "MAPPED",
+   "mapped_via": "DL-74"
   },
   {
    "type": "decision",
    "id": "OD-73",
    "status": "Resolved",
-   "line": 444,
-   "classification": "UNVERIFIED"
+   "line": 453,
+   "classification": "MAPPED",
+   "mapped_via": "DL-113"
   },
   {
    "type": "decision",
    "id": "OD-74",
    "status": "Resolved",
-   "line": 445,
-   "classification": "UNVERIFIED"
+   "line": 454,
+   "classification": "MAPPED",
+   "mapped_via": "DL-58"
   },
   {
    "type": "decision",
    "id": "OD-75",
    "status": "Resolved",
-   "line": 446,
-   "classification": "UNVERIFIED"
+   "line": 455,
+   "classification": "MAPPED",
+   "mapped_via": "DL-48"
   },
   {
    "type": "decision",
    "id": "OD-76",
    "status": "Resolved",
-   "line": 447,
-   "classification": "UNVERIFIED"
+   "line": 456,
+   "classification": "MAPPED",
+   "mapped_via": "DL-57"
   },
   {
    "type": "decision",
    "id": "OD-77",
    "status": "Resolved",
-   "line": 449,
+   "line": 458,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-78",
    "status": "Closed",
-   "line": 450,
-   "classification": "UNVERIFIED"
+   "line": 459,
+   "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-79",
    "status": "Resolved",
-   "line": 452,
-   "classification": "UNVERIFIED"
+   "line": 461,
+   "classification": "MAPPED",
+   "mapped_via": "DL-100"
   },
   {
    "type": "decision",
    "id": "OD-80",
    "status": "Resolved",
-   "line": 454,
-   "classification": "UNVERIFIED"
+   "line": 463,
+   "classification": "MAPPED",
+   "mapped_via": "DL-50"
   },
   {
    "type": "decision",
    "id": "OD-81",
    "status": "Resolved",
-   "line": 455,
-   "classification": "UNVERIFIED"
+   "line": 464,
+   "classification": "MAPPED",
+   "mapped_via": "DL-114"
   },
   {
    "type": "decision",
    "id": "OD-82",
    "status": "Resolved",
-   "line": 456,
+   "line": 465,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-83",
    "status": "Closed",
-   "line": 457,
+   "line": 466,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-84",
    "status": "Closed",
-   "line": 458,
+   "line": 467,
    "classification": "MAPPED"
   },
   {
    "type": "decision",
    "id": "OD-85",
    "status": "Resolved",
-   "line": 459,
-   "classification": "UNVERIFIED"
+   "line": 468,
+   "classification": "MAPPED",
+   "mapped_via": "DL-110"
   },
   {
    "type": "decision",
    "id": "OD-86",
    "status": "Closed",
-   "line": 460,
-   "classification": "UNVERIFIED"
+   "line": 469,
+   "classification": "MAPPED",
+   "mapped_via": "DL-143"
   },
   {
    "type": "decision",
    "id": "OD-87",
    "status": "Closed",
-   "line": 461,
-   "classification": "UNVERIFIED"
+   "line": 470,
+   "classification": "MAPPED",
+   "mapped_via": "DL-146"
   },
   {
    "type": "decision",
    "id": "OD-88",
    "status": "Resolved",
-   "line": 462,
-   "classification": "UNVERIFIED"
+   "line": 471,
+   "classification": "MAPPED",
+   "mapped_via": "DL-55"
   },
   {
    "type": "decision",
    "id": "OD-89",
    "status": "Resolved",
-   "line": 463,
-   "classification": "UNVERIFIED"
+   "line": 472,
+   "classification": "MAPPED",
+   "mapped_via": "DL-108"
   },
   {
    "type": "decision",
    "id": "OD-90",
    "status": "Resolved",
-   "line": 464,
-   "classification": "UNVERIFIED"
+   "line": 473,
+   "classification": "MAPPED",
+   "mapped_via": "DL-115"
   },
   {
    "type": "decision",
    "id": "OD-91",
    "status": "Closed",
-   "line": 465,
-   "classification": "UNVERIFIED"
+   "line": 474,
+   "classification": "MAPPED",
+   "mapped_via": "DL-149"
   },
   {
    "type": "decision",
    "id": "OD-92",
    "status": "Resolved",
-   "line": 466,
-   "classification": "UNVERIFIED"
+   "line": 475,
+   "classification": "MAPPED",
+   "mapped_via": "DL-109"
   },
   {
    "type": "decision",
    "id": "OD-93",
    "status": "Closed",
-   "line": 467,
-   "classification": "UNVERIFIED"
+   "line": 476,
+   "classification": "MAPPED",
+   "mapped_via": "DL-148"
   },
   {
    "type": "decision",
    "id": "OD-94",
    "status": "Resolved",
-   "line": 468,
-   "classification": "UNVERIFIED"
+   "line": 477,
+   "classification": "MAPPED",
+   "mapped_via": "DL-116"
   },
   {
    "type": "decision",
    "id": "OD-95",
    "status": "Resolved",
-   "line": 469,
-   "classification": "UNVERIFIED"
+   "line": 478,
+   "classification": "MAPPED",
+   "mapped_via": "DL-119"
   },
   {
    "type": "decision",
    "id": "OD-96",
    "status": "Resolved",
-   "line": 470,
-   "classification": "UNVERIFIED"
+   "line": 479,
+   "classification": "MAPPED",
+   "mapped_via": "DL-145"
   },
   {
    "type": "decision",
    "id": "OD-97",
    "status": "Open",
-   "line": 471,
+   "line": 480,
    "classification": "PROPOSED"
   },
   {
    "type": "decision",
    "id": "OD-98",
    "status": "Open",
-   "line": 472,
+   "line": 481,
    "classification": "PROPOSED"
   },
   {
    "type": "decision",
    "id": "OD-99",
    "status": "Open",
-   "line": 473,
+   "line": 482,
    "classification": "PROPOSED"
   },
   {
    "type": "decision",
    "id": "OD-100",
    "status": "Open",
-   "line": 474,
+   "line": 483,
    "classification": "PROPOSED"
   },
   {
@@ -4285,7 +4448,7 @@
    "type": "issue",
    "id": "#12",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
@@ -4669,73 +4832,84 @@
    "type": "issue",
    "id": "#76",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-92"
   },
   {
    "type": "issue",
    "id": "#77",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-137"
   },
   {
    "type": "issue",
    "id": "#78",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-136"
   },
   {
    "type": "issue",
    "id": "#79",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-129"
   },
   {
    "type": "issue",
    "id": "#80",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-140"
   },
   {
    "type": "issue",
    "id": "#81",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-130"
   },
   {
    "type": "issue",
    "id": "#82",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-133"
   },
   {
    "type": "issue",
    "id": "#83",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-106"
   },
   {
    "type": "issue",
    "id": "#84",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-104"
   },
   {
    "type": "issue",
    "id": "#85",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-132"
   },
   {
    "type": "issue",
    "id": "#86",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#87",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-134"
   },
   {
    "type": "issue",
@@ -4783,7 +4957,8 @@
    "type": "issue",
    "id": "#95",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-120"
   },
   {
    "type": "issue",
@@ -4795,7 +4970,8 @@
    "type": "issue",
    "id": "#97",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-126"
   },
   {
    "type": "issue",
@@ -4825,7 +5001,8 @@
    "type": "issue",
    "id": "#102",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-94"
   },
   {
    "type": "issue",
@@ -4861,31 +5038,35 @@
    "type": "issue",
    "id": "#108",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-97"
   },
   {
    "type": "issue",
    "id": "#109",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-117"
   },
   {
    "type": "issue",
    "id": "#110",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-121"
   },
   {
    "type": "issue",
    "id": "#111",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#112",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-142"
   },
   {
    "type": "issue",
@@ -4897,31 +5078,36 @@
    "type": "issue",
    "id": "#114",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-95"
   },
   {
    "type": "issue",
    "id": "#115",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-96"
   },
   {
    "type": "issue",
    "id": "#116",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-141"
   },
   {
    "type": "issue",
    "id": "#117",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-99"
   },
   {
    "type": "issue",
    "id": "#118",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-138"
   },
   {
    "type": "issue",
@@ -4933,7 +5119,8 @@
    "type": "issue",
    "id": "#120",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-98"
   },
   {
    "type": "issue",
@@ -4945,37 +5132,43 @@
    "type": "issue",
    "id": "#122",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-101"
   },
   {
    "type": "issue",
    "id": "#123",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-127"
   },
   {
    "type": "issue",
    "id": "#124",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-128"
   },
   {
    "type": "issue",
    "id": "#125",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-122"
   },
   {
    "type": "issue",
    "id": "#126",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-102"
   },
   {
    "type": "issue",
    "id": "#127",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-123"
   },
   {
    "type": "issue",
@@ -4987,25 +5180,27 @@
    "type": "issue",
    "id": "#129",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-111"
   },
   {
    "type": "issue",
    "id": "#130",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#131",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#132",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-93"
   },
   {
    "type": "issue",
@@ -5017,13 +5212,15 @@
    "type": "issue",
    "id": "#134",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-113"
   },
   {
    "type": "issue",
    "id": "#135",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-125"
   },
   {
    "type": "issue",
@@ -5035,7 +5232,8 @@
    "type": "issue",
    "id": "#137",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-103"
   },
   {
    "type": "issue",
@@ -5047,7 +5245,7 @@
    "type": "issue",
    "id": "#139",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
@@ -5059,7 +5257,8 @@
    "type": "issue",
    "id": "#141",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-150"
   },
   {
    "type": "issue",
@@ -5089,7 +5288,8 @@
    "type": "issue",
    "id": "#146",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-150"
   },
   {
    "type": "issue",
@@ -5101,13 +5301,15 @@
    "type": "issue",
    "id": "#148",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-139"
   },
   {
    "type": "issue",
    "id": "#149",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-124"
   },
   {
    "type": "issue",
@@ -5125,7 +5327,8 @@
    "type": "issue",
    "id": "#152",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-100"
   },
   {
    "type": "issue",
@@ -5167,7 +5370,8 @@
    "type": "issue",
    "id": "#159",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-114"
   },
   {
    "type": "issue",
@@ -5221,13 +5425,15 @@
    "type": "issue",
    "id": "#168",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-144"
   },
   {
    "type": "issue",
    "id": "#169",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-147"
   },
   {
    "type": "issue",
@@ -5245,7 +5451,8 @@
    "type": "issue",
    "id": "#172",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-110"
   },
   {
    "type": "issue",
@@ -5257,13 +5464,15 @@
    "type": "issue",
    "id": "#174",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-143"
   },
   {
    "type": "issue",
    "id": "#175",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-146"
   },
   {
    "type": "issue",
@@ -5311,7 +5520,8 @@
    "type": "issue",
    "id": "#183",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-108"
   },
   {
    "type": "issue",
@@ -5335,19 +5545,21 @@
    "type": "issue",
    "id": "#187",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#188",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-80"
   },
   {
    "type": "issue",
    "id": "#189",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-115"
   },
   {
    "type": "issue",
@@ -5359,19 +5571,21 @@
    "type": "issue",
    "id": "#191",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED"
   },
   {
    "type": "issue",
    "id": "#192",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-149"
   },
   {
    "type": "issue",
    "id": "#193",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-109"
   },
   {
    "type": "issue",
@@ -5383,7 +5597,8 @@
    "type": "issue",
    "id": "#195",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-87"
   },
   {
    "type": "issue",
@@ -5401,7 +5616,8 @@
    "type": "issue",
    "id": "#198",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-90"
   },
   {
    "type": "issue",
@@ -5431,37 +5647,43 @@
    "type": "issue",
    "id": "#203",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-148"
   },
   {
    "type": "issue",
    "id": "#204",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-116"
   },
   {
    "type": "issue",
    "id": "#205",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-119"
   },
   {
    "type": "issue",
    "id": "#206",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-131"
   },
   {
    "type": "issue",
    "id": "#207",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-151"
   },
   {
    "type": "issue",
    "id": "#208",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-145"
   },
   {
    "type": "issue",
@@ -5497,7 +5719,8 @@
    "type": "issue",
    "id": "#214",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-153"
   },
   {
    "type": "issue",
@@ -5509,13 +5732,15 @@
    "type": "issue",
    "id": "#216",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-154"
   },
   {
    "type": "issue",
    "id": "#217",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "MAPPED",
+   "mapped_via": "DL-155"
   },
   {
    "type": "issue",

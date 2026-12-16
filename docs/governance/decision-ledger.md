@@ -143,6 +143,15 @@ answer the household has not chosen.
 > - **Extended Intelligence:** "Extended Intelligence is a known Release 2.0 capability." and "Extended Intelligence operates on a private appliance within the governed Home network." Implementation is not authorized.
 >
 > DL-151, DL-179, #162 Owner decision B and every other entry stand unchanged. No governed Release 1.0 / 2.0 / 3.0 roadmap exists yet (blueprint GAP-01).
+>
+> **Owner release direction for the blueprint's release reconciliation (2026-12-15, Issue #226). It records Owner statements, decides nothing, and no ledger entry changes.** The Owner directive *Correct Release Classification, Reconcile Existing Release Commitments, and Advance Master Architecture Traceability and Completeness* (2026-12-15) states, word for word:
+> - "All governed, committed BehavesWell requirements currently in the repository belong to Release 1.0 unless explicitly deferred to a later release."
+> - "Advanced Analytics and Extended Intelligence have been explicitly identified as Release 2.0 capabilities."
+> - "Only explicitly governed future commitments and architectural extension points belong to Release 3.0."
+> - "Research, hypotheses, investigations, unapproved proposals and future ideas do not become Release 1.0 commitments merely because they appear in a repository."
+> - "This direction governs release reconciliation. It does not authorize inventing missing requirements or changing existing approved deferrals."
+>
+> The note above that "no governed Release 1.0 / 2.0 / 3.0 roadmap exists" is superseded as a characterization only, and stays as history. The blueprint now reads the evidence this way: release commitments exist across governed documentation, but a single authoritative consolidated roadmap has not yet been established ([release-reconciliation.md](../blueprint/release-reconciliation.md)). The consolidated mapping there is **PROPOSED and not accepted**; recording it is the Owner's decision (blueprint DEC-01). No record of Advanced Analytics' original release decision or definition was found in the repository (blueprint GAP-29).
 
 | ID | Decision | Supersedes | ADR |
 |---|---|---|---|

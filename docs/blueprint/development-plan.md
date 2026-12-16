@@ -3,7 +3,8 @@
 > **Document status: Operational — PROPOSED development plan, not Owner-approved.**
 > The sequence is dependency-driven, not issue-number order. No implementation issue is created from
 > it until the Owner approves the plan (directive §48). GitHub issues remain execution records.
-> Index: [README.md](README.md). Version 0.1.0-proposed, 2026-12-15.
+> Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-15 (release reconciliation on
+> baseline `1833813`).
 
 Registers: [capabilities.json](registers/capabilities.json) (release capability register),
 [work-packages.json](registers/work-packages.json) (work packages and phases),
@@ -21,7 +22,7 @@ Registers: [capabilities.json](registers/capabilities.json) (release capability 
 | **In progress** | WP-00 (this review), WP-10 (Owner runtime procedures) — Slice 2 is PARTIAL OWNER RUNTIME PASS / OVERALL ACCEPTANCE PENDING; #226 stays open |
 | **Approved but unbuilt** | Truth, Identity fusion, Operational Trust policy, Stewardship and Asset absorption (#222), Continuity, Concierge, Communication, Explainability |
 | **Blocked** | WP-11, WP-12, WP-13, WP-14, WP-15, WP-20, WP-72 (Owner decisions) |
-| **Unresolved** | Release scope, performance targets, Explainability store physical design, automation catalog, Extended Intelligence interface, coding AI boundary, OD-97 – OD-100 |
+| **Unresolved** | Owner approval of the consolidated release mapping (DEC-01), Advanced Analytics definition (DEC-23), placement of V1-excluded items (DEC-22), performance targets, Explainability store physical design, automation catalog, Extended Intelligence interface acceptance, coding AI boundary, OD-97 – OD-100 |
 
 ## 2. Planning rules
 
@@ -31,58 +32,91 @@ Registers: [capabilities.json](registers/capabilities.json) (release capability 
 4. Every work package has test obligations and Owner acceptance criteria; automated tests are never
    acceptance.
 
-## 3. Proposed release mapping (DEC-01; nothing here is approved)
+## 3. Consolidated release mapping (DEC-01; PROPOSED, not approved)
 
-The repository defines no Releases 1.0, 2.0 or 3.0 (GAP-01). The proposal uses the season-1
-baseline's own principle — *"Day-1 is what makes the home explainable, safe, and honest. Post-launch is
-what makes it helpful. North Star is what makes it anticipatory."* — plus the Owner's statement that
-Extended Intelligence is Release 2.0.
+Derived in [release-reconciliation.md](release-reconciliation.md) from existing governed decisions under
+the Owner's release direction of 2026-12-15: governed committed requirements without explicit deferral
+are Release 1.0; Advanced Analytics and Extended Intelligence are Release 2.0; Release 3.0 holds only
+governed commitments and extension points; exploratory material is not committed.
 
-| Proposed release | Content | Capabilities (register `release_candidate`) |
+| Class | Count | Capabilities |
 |---|---|---|
-| **1.0 FOUNDATION** | Native subjects, commissioning, persistence boundary, recovery, External Storage, app shell, diagnostics, Repairs, removal, iconography | 19 capabilities |
-| **1.0 REQUIRED** | Explainable, safe and honest home: consent, Identity Assertion, policy and disclosure, Truth Facts and history, Decision Trace and Explainability Record, explanation through Assist, Concierge command resolution, Communication and Delivery Surfaces, automation interfaces, Gold evidence, performance targets | 14 capabilities |
-| **Post-launch (unassigned)** | Voice enrollment and App runtime as an evidence family, preferences, restoration and Follow-Me | 4 capabilities |
-| **2.0 REQUIRED** | Extended Intelligence (Owner directive); General Reasoning authorization (coupled) | 2 capabilities |
-| **3.0 EXTENSION** | North Star identity (runtime matching, plurality), Home Intelligence hosting, further Editions | 2 capabilities + WP-90 |
-| **UNRESOLVED / UNASSIGNED** | Assets and adoption, obligations, custody, occupancy, Person associations, Person Environmental Requirements, portability, coding AI, Floors, distribution split, individual Place recovery | 15 capabilities |
+| **R1-FOUNDATION** | 20 | CAP-001 – 009, 011, 020, 040, 100, 110, 113, 120, 121, 131, 140, 190 |
+| **R1-COMMITTED** | 34 | CAP-012, 021 – 025, 030 – 033, 041, 042, 050 – 052, 060 – 065, 070, 080 – 082, 090 – 093, 114, 122, 125, 130, 170 |
+| **R2-COMMITTED** | 2 | CAP-160 Extended Intelligence; CAP-165 Advanced Analytics (undefined, GAP-29) |
+| **R2-DEPENDENCY** | 1 | CAP-162 Core-side Extended Intelligence boundary (built in Release 1.0) |
+| **R3-COMMITTED** | 0 | No explicit Release 3.0 commitment exists |
+| **R3-EXTENSION** | 1 | CAP-153 additional Editions (DL-153) |
+| **EXPLORATORY** | 1 | CAP-163 Extended Intelligence directional families (DL-131) |
+| **CONFLICTING** | 1 | CAP-112 Room configuration consolidation (DEC-03) |
+| **UNVERIFIED** | 3 | CAP-010 individual Place recovery; CAP-150 Home Intelligence; CAP-180 distribution split |
+| **UNASSIGNED** | 5 | CAP-034, CAP-083, CAP-151, CAP-152 (excluded from V1 by DL-50, DL-80, DL-81, DL-83); CAP-161 coding AI boundary |
 
-**Owner question inside DEC-01:** whether Asset absorption (#222) and voice identity are Release 1.0.
-The season-1 baseline classifies voice as Post-launch; Asset absorption has no release class anywhere.
+**Owner questions inside DEC-01:** confirm or defer the 11 capabilities the Season 1 snapshot classed
+wholly or partly Post-launch or North Star (GAP-31). Asset absorption (#222) and voice identity are
+Release 1.0 under the Owner default: their accepted decisions state no deferral.
 
 ## 4. Phases and work packages
 
+The release corrections changed phase membership as follows:
+- **WP-80 moved to PH-4.** The Core-side Extended Intelligence boundary is a Release 1.0 deliverable.
+- **WP-83 moved to PH-2.** The General Reasoning authorization model is Release 1.0.
+- **WP-91 moved to PH-2.** Runtime voice matching and plurality are Release 1.0 under DL-144 and
+  DL-147.
+- **WP-92 moved to PH-8.** It awaits release placement.
+- **Four work packages were added:** WP-26 (Home identity), WP-33 (Evidence Packages), WP-42
+  (Assessment-to-Platform) and WP-85 (Advanced Analytics definition).
+- **WP-24 gains CAP-125.**
+
+Completed implementation and Owner-acceptance evidence are unchanged. No phase is an approved
+development commitment.
+
 | Phase | Work packages | Exit criterion |
 |---|---|---|
-| PH-0 Governance | WP-00 blueprint review · WP-01 release scope · WP-02 performance targets | DEC-19, DEC-01, DEC-02 recorded |
+| PH-0 Governance | WP-00 blueprint review · WP-01 consolidated release roadmap approval · WP-02 performance targets | DEC-19, DEC-01, DEC-02 recorded |
 | PH-1 Close Slice 2 | WP-10 procedures · WP-11 narrow nav · WP-12 environmental authority · WP-13 persistence move + HA-DEV clean baseline · WP-14 Gold reconfiguration · WP-15 Slice 2 review · WP-16 Floors | Owner Slice 2 acceptance |
-| PH-2 People and Identity | WP-20 Slice 3 · WP-21 consent (#225) · WP-22 voice enrollment (#163) · WP-23 Identity fusion · WP-24 policy and grants · WP-25 associations | Owner People acceptance |
-| PH-3 Explainability | WP-30 store evaluation and build · WP-31 Decision Trace library · WP-32 explanation through Assist | Owner asks "why" and gets a governed answer |
-| PH-4 Truth and automation | WP-40 Truth · WP-41 automation interfaces | Owner automation on a governed entity |
+| PH-2 People and Identity | WP-20 Slice 3 · WP-21 consent (#225) · WP-22 voice enrollment (#163) · WP-23 Identity fusion · WP-24 policy, grants, adaptive-behaviour boundary · WP-25 associations · WP-26 Home identity · WP-83 General Reasoning authorization · WP-91 runtime matching and plurality | Owner People acceptance |
+| PH-3 Explainability | WP-30 store evaluation and build · WP-31 Decision Trace library · WP-32 explanation through Assist · WP-33 Evidence Packages | Owner asks "why" and gets a governed answer |
+| PH-4 Truth, automation and Release 2.0 dependency interfaces | WP-40 Truth · WP-41 automation interfaces · WP-42 Assessment-to-Platform · WP-80 Core-side Extended Intelligence boundary (IF-11) | Owner automation on a governed entity; IF-11 contract tests against a stubbed appliance |
 | PH-5 Stewardship and Assets | WP-50 #222 · WP-51 adoption · WP-52 Person requirements · WP-53 obligations | Owner parity review (#155 parity rule) |
 | PH-6 Concierge | WP-60 resolution · WP-61 Communication · WP-62 Continuity | Owner multi-surface run |
-| PH-7 Release hardening | WP-70 Gold · WP-71 portability · WP-72 removal · WP-73 icons · WP-74 distribution · WP-75 predecessor retirement | Gold review; release decision |
-| PH-8 Release 2.0 | WP-80 IF-11 · WP-81 implementation · WP-82 ingestion · WP-83 OD-100 · WP-84 coding AI record | Owner 2.0 acceptance |
-| PH-9 Release 3.0 | WP-90 Editions · WP-91 North Star identity · WP-92 Home Intelligence | Extension points only |
+| PH-7 Release hardening | WP-70 Gold · WP-71 portability · WP-72 removal · WP-73 icons · WP-74 distribution (UNVERIFIED release) · WP-75 predecessor retirement | Gold review; Owner release-status decision (standard section 11) |
+| PH-8 Release 2.0 and items awaiting placement | WP-81 Extended Intelligence implementation · WP-85 Advanced Analytics definition · WP-82 Household Knowledge Provider (UNASSIGNED) · WP-84 coding AI record (UNASSIGNED) · WP-92 Home Intelligence (UNVERIFIED) | Owner 2.0 acceptance |
+| PH-9 Release 3.0 extension points | WP-90 additional Editions | Extension points only |
 
 ## 5. Critical path and decision timing
 
-**Critical path to Release 1.0 (proposed):** WP-00 → DEC-01/DEC-03 → WP-13 → WP-15 → WP-20 → WP-21 →
-WP-23 → WP-24 → WP-60 → WP-61 → WP-70/WP-72 → release decision; in parallel WP-30 → WP-31 → WP-40 →
-WP-41, joining at WP-60. WP-31 (Decision Trace) is the most-shared prerequisite: WP-32, WP-40, WP-50,
-WP-60, WP-71 and WP-80 all depend on it.
+**Critical path to Release 1.0 (proposed):** DEC-03 (with DEC-04, DEC-05) → WP-13 with DEC-16 →
+WP-14 (DEC-07) and WP-11, WP-12 (DEC-15, DEC-13) → **WP-15 Slice 2 review** → WP-20 (DEC-08) → WP-21 →
+WP-23 → WP-24 → WP-60 → WP-61 → WP-70 / WP-72 → Owner release-status decision.
+
+In parallel: WP-30 (DEC-09) → WP-31 → WP-40 → WP-41 / WP-42 / WP-80, joining at WP-50 and WP-60.
+WP-31 (Decision Trace) remains the most-shared prerequisite: WP-32, WP-40, WP-50, WP-60, WP-71 and
+WP-80 depend on it.
+
+**What the release correction changed:**
+- **Release 1.0 is larger.** It now holds 54 capabilities against the first draft's 33. Asset
+  absorption (PH-5), voice identity (WP-22, WP-91) and Evidence Packages are on the Release 1.0 path.
+  PH-5 is therefore no longer "safe to defer" past Release 1.0; it is deferrable only within it,
+  behind PH-1 and PH-3.
+- **DEC-01 leaves the critical path.** PH-1 is authorized under #226 regardless. DEC-01 must precede
+  PH-2 commitments and any release-status advance.
+- **DEC-23 joins the decision path.** If Advanced Analytics needs Release 1.0 interfaces, they must be
+  known before WP-30 and WP-40 design.
+- **WP-80 is a Release 1.0 deliverable.** It sits in PH-4 and needs DEC-10.
 
 | Dependency | Blocks | Timing | Rationale |
 |---|---|---|---|
 | Core persistence (DEC-03) | Slice 2, People storage (DEC-08), removal, recovery, Gold reconfiguration | **FOUNDATIONAL DECISION NOW** | Every later extension follows the same storage pattern; changing it later means a second migration |
-| Release scope (DEC-01) | Prioritization of everything | **FOUNDATIONAL DECISION NOW** | Gate criterion 1 needs a governed scope |
-| Identity and authorization (WP-23, WP-24) | Communication, Concierge, Extended Intelligence, Person requirements | **IMPLEMENTATION NOW** (after Slice 3) | Every personal action depends on it |
+| Consolidated release roadmap (DEC-01) | PH-2 commitments; release-status advance | **FOUNDATIONAL DECISION NOW**, off the PH-1 critical path | Approves a mapping derived from existing decisions; reopens nothing |
+| Advanced Analytics definition (DEC-23) | Release 1.0 interface design for analytics, if any | **INTERFACE NOW, IMPLEMENTATION LATER** | Release 1.0 interfaces may need rework if found later |
+| Identity and authorization (WP-23, WP-24, WP-83) | Communication, Concierge, Extended Intelligence, Person requirements | **IMPLEMENTATION NOW** (after Slice 3) | Every personal action depends on it |
 | Evidence and correlation contract (DL-104 IDs, Explainability Record shape) | All explainable capabilities, Release 2.0 | **INTERFACE NOW, IMPLEMENTATION LATER** | Retrofitting correlation IDs is a refactor of every feature |
-| Explainability storage (DEC-09) | WP-31 durability | **INTERFACE NOW, IMPLEMENTATION LATER** | Evaluate GAP-03 before writing data |
-| Communication lifecycle | Concierge, Stewardship obligations | **SAFE TO DEFER** past PH-5 | Accepted decisions already fix the model |
+| Explainability storage (DEC-09) | WP-30, then WP-31 durability | **INTERFACE NOW, IMPLEMENTATION LATER** | Evaluate GAP-03 before writing data |
+| Communication lifecycle | Concierge, Stewardship obligations | **SAFE TO DEFER** past PH-5, within Release 1.0 | Accepted decisions already fix the model |
 | Automation interfaces (DEC-12) | Asset At Risk, Room status | **INTERFACE NOW, IMPLEMENTATION LATER** | Entity IDs become household contracts once exposed |
-| Asset absorption (WP-50/51) | Retirement of the predecessor | **SAFE TO DEFER** behind PH-1 and PH-3 | Predecessor keeps running (DL-110); OD-98/OD-99 open |
-| Extended Intelligence boundary (DEC-10, DEC-11) | Release 2.0 | **INTERFACE NOW, IMPLEMENTATION LATER** | Core must not grow assumptions the appliance contradicts |
+| Asset absorption (WP-50/51) | Retirement of the predecessor | **Within Release 1.0**, behind PH-1 and PH-3 | Predecessor keeps running (DL-110); OD-98/OD-99 open |
+| Extended Intelligence boundary (DEC-10, DEC-11) | Release 2.0 | **INTERFACE NOW (Release 1.0), IMPLEMENTATION LATER (Release 2.0)** | Core must not grow assumptions the appliance contradicts |
 | Performance targets (DEC-02) | Acceptance of voice and control features | **FOUNDATIONAL DECISION NOW** | Unmeasurable otherwise |
 
 No circular dependency exists among work packages (validated by
@@ -90,22 +124,26 @@ No circular dependency exists among work packages (validated by
 
 ## 6. Release readiness model
 
-Seven statuses are kept separate; none implies another. Counts across all 56 capabilities at
-`4b82dfb`:
+Seven statuses are kept separate; none implies another. Counts are across all 68 capabilities at
+`1833813`, with Release 1.0 (54) in brackets:
 
 | Status | yes | partial | no |
 |---|---|---|---|
-| Architecturally defined | 42 | 11 | 3 |
-| Owner approved (accepted decisions) | 41 | 10 | 5 |
-| Implemented | 14 | 5 | 37 |
-| Automated verified | 15 | 4 | 37 |
-| HA-DEV runtime verified | 4 | 13 | 39 |
-| Owner accepted | 2 | 10 | 44 |
-| Release ready | 0 | 0 | 56 |
+| Architecturally defined | 48 (46) | 16 (7) | 4 (1) |
+| Owner approved (accepted decisions) | 48 (45) | 13 (8) | 7 (1) |
+| Implemented | 14 (14) | 5 (5) | 49 (35) |
+| Automated verified | 15 (15) | 4 (4) | 49 (35) |
+| HA-DEV runtime verified | 4 (4) | 13 (13) | 51 (37) |
+| Owner accepted | 2 (2) | 10 (10) | 56 (42) |
+| Release ready | 0 (0) | 0 (0) | 68 (54) |
 
-For the 33 capabilities proposed for Release 1.0: 13 implemented, 4 partially implemented, 16 not
-started; 2 Owner accepted (CAP-009 P-09, CAP-110 Slice 1). **Issue #226 is not complete; Slice 2 is
-not accepted.**
+**Release 1.0 status:**
+- 14 capabilities are implemented, 5 are partially implemented and 35 are not started.
+- 2 are Owner accepted: CAP-009 (P-09) and CAP-110 (Slice 1), each with its evidence recorded in
+  `owner_acceptance_evidence`.
+- The one Release 1.0 capability neither defined nor approved is CAP-190 (performance targets, GAP-04).
+
+**Issue #226 is not complete; Slice 2 is not accepted.**
 
 ## 7. Verification and acceptance plan (Deliverable 9)
 
@@ -138,21 +176,35 @@ No blocking CI gate is enabled by this assignment.
 
 ## 9. Release 2.0 dependencies and Release 3.0 extension boundaries (Deliverable 13)
 
-**Release 2.0 (Extended Intelligence) needs from Release 1.0:** DL-104 correlation IDs in every
-Explainability Record; Identity Assertion and Operational Trust decisions for Person and purpose;
-Concierge request coordination; Person external-resource associations (DL-139) for source scope; an
-accepted IF-11 contract with version, timeout, failure vocabulary and revocation; OD-100 resolved.
-None of these requires Extended Intelligence to exist first.
+**Release 2.0 Extended Intelligence needs these from Release 1.0** (CAP-162, R2-DEPENDENCY):
+- DL-104 correlation IDs in every Explainability Record;
+- Identity Assertion and Operational Trust decisions for Person and purpose;
+- the General Reasoning authorization model (DL-93; OD-100 for Room scope);
+- Concierge request coordination;
+- Person external-resource associations (DL-139) for source scope;
+- an accepted IF-11 contract with version, timeout, failure vocabulary and revocation;
+- DL-41 `unavailable` handling.
 
-**Release 3.0 stable extension points (no speculative implementation):**
+None of these requires Extended Intelligence to exist first. Its knowledge store never moves into
+Core.
+
+**Release 2.0 Advanced Analytics:** no Release 1.0 dependency can be derived until it is defined
+(GAP-29, DEC-23). Historical Truth and Explainability Record access are candidates only (UNVERIFIED).
+
+**Release 3.0:** no explicit commitment exists. Stable extension points:
 
 | Extension point | Governed basis | Stable contract to keep |
 |---|---|---|
-| Additional Editions (Layer 0 platforms) | Edition model (DL-153 ADR §6) | Core never depends on Home Assistant beyond Layer 0 interfaces listed in interfaces.json |
-| North Star identity (plurality, conversation-active evidence) | DL-147; #164 – #167 | Identity Assertion shape; ordinal results from the App |
-| Home Intelligence hosting | DL-86; #190 | Execution host declaration (DL-50) |
-| Learned suggestions | DL-21, DL-123 | Suggestion is a Communication, never an autonomous policy |
-| Evidence Packages, Preservation Holds | DL-132, DL-134 | Explainability Record references |
+| Additional Editions (Layer 0 platforms) | DL-153; DL-20 | Core never depends on Home Assistant beyond the Layer 0 interfaces listed in interfaces.json |
+| Per-capability execution host | DL-50 (already used in Release 1.0 by the Voice Evidence App) | Execution host declaration |
+| Versioned interfaces | interfaces.json; IF-11 versioning requirement | Version fields and refusal of unknown major versions |
+
+The first draft listed North Star identity, Home Intelligence hosting, learned suggestions, Evidence
+Packages and Preservation Holds as Release 3.0 extension points. On review:
+- **Release 1.0 under accepted decisions:** runtime matching and plurality (DL-147), Evidence Packages
+  (DL-135), Preservation Holds (DL-132, inside CAP-092) and learned suggestions (DL-21, DL-123,
+  governed by CAP-023 and CAP-125).
+- **UNVERIFIED:** Home Intelligence (DEC-22).
 
 ## 10. Issue and milestone governance
 

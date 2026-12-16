@@ -1,67 +1,4061 @@
 {
-  "register": "capabilities",
-  "schema_version": 1,
-  "blueprint_version": "0.1.0-proposed",
-  "status": "PROPOSED - not Owner-approved",
-  "release_vocabulary": ["1.0 REQUIRED", "1.0 FOUNDATION", "2.0 REQUIRED", "3.0 EXTENSION", "UNASSIGNED", "UNRESOLVED"],
-  "release_note": "No governed release roadmap defines Releases 1.0, 2.0 or 3.0 (GAP-01). Every release value is UNRESOLVED except Extended Intelligence, which the Owner directive of 2026-12-15 states is a Release 2.0 capability. release_candidate records the season-1 baseline class (Day-1, Post-launch, North Star; an Operational document) and the blueprint's proposed mapping for Owner decision DEC-01.",
-  "readiness_keys": ["defined", "owner_approved", "implemented", "automated_verified", "ha_dev_runtime_verified", "owner_accepted", "release_ready"],
-  "entries": [
-    {"id": "CAP-001", "name": "Places: native Area discovery and subject page", "component": "CMP-FND", "governing": ["DL-31", "DL-149", "DL-162", "#226"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-01", "DAT-02"], "interfaces": ["IF-01", "IF-04"], "depends_on": [], "authorization": "Read: household users; write: admin", "evidence": "None produced", "explainability": "n/a (configuration)", "automation_exposure": "None", "recovery": "Native records never deleted by HTBW", "removal": "Nothing native removed", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-15"]},
-    {"id": "CAP-002", "name": "Add Place and Create/Update Area through native Area registry", "component": "CMP-APP", "governing": ["DL-149", "DL-173", "DL-174"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-01"], "interfaces": ["IF-01"], "depends_on": ["CAP-001"], "authorization": "Admin (native)", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Failed extension after native creation keeps native record and offers Continue setup", "removal": "Native Areas preserved", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-10", "WP-15"]},
-    {"id": "CAP-003", "name": "Room Configuration (Physical Place commissioning)", "component": "CMP-FND", "governing": ["DL-09", "DL-11", "DL-151", "DL-160", "DL-161", "docs/contracts/room-configuration-contract.md"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-02", "IF-04"], "depends_on": ["CAP-001"], "authorization": "Admin", "evidence": "n/a", "explainability": "Configuration changes explainable via Change Records (future)", "automation_exposure": "None directly", "recovery": "Individual Place recovery unresolved (D5)", "removal": "With household entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-08", "GAP-09"], "work_packages": ["WP-13", "WP-15"]},
-    {"id": "CAP-004", "name": "Merged Places", "component": "CMP-FND", "governing": ["DL-12", "DL-67", "DL-68", "DL-159", "DL-162"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-02", "IF-04"], "depends_on": ["CAP-003"], "authorization": "Admin", "evidence": "n/a", "explainability": "Unmerge plan shown before action", "automation_exposure": "None", "recovery": "CAP-009", "removal": "With household entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "yes", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-08"], "work_packages": ["WP-13", "WP-15"]},
-    {"id": "CAP-005", "name": "Devices & Capabilities commissioning and capability inventory", "component": "CMP-FND", "governing": ["DL-164", "DL-165", "DL-169", "DL-170", "DL-171"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-01", "IF-04"], "depends_on": ["CAP-003"], "authorization": "Admin", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Repairs for broken references (DL-65)", "removal": "With entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-15"]},
-    {"id": "CAP-006", "name": "Household vocabulary (contextual vocabulary groups)", "component": "CMP-FND", "governing": ["DL-10", "DL-13", "DL-70", "DL-143", "DL-156", "DL-163", "DL-164"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-04", "IF-09"], "depends_on": ["CAP-005"], "authorization": "Admin", "evidence": "n/a", "explainability": "Resolved vocabulary target appears in Decision Trace", "automation_exposure": "None", "recovery": "Withdrawal consequences (DL-143)", "removal": "With entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "partial", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-15"]},
-    {"id": "CAP-007", "name": "Room Interaction functions and defaults", "component": "CMP-FND", "governing": ["DL-87", "DL-88", "DL-90", "DL-91", "DL-167", "docs/architecture/foundation-room-interaction-roles-specification.md"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-04", "IF-05"], "depends_on": ["CAP-005"], "authorization": "Admin", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Repairs projection for unresolved assignments", "removal": "With entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-15"]},
-    {"id": "CAP-008", "name": "Room Environment (projection of commissioned environmental sources; environmental authority)", "component": "CMP-FND", "governing": ["DL-62", "DL-157", "DL-168", "DL-171"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02", "DAT-03"], "interfaces": ["IF-04"], "depends_on": ["CAP-005"], "authorization": "Admin", "evidence": "Primary Authority per Environmental Purpose", "explainability": "Source provenance shown", "automation_exposure": "Proposed Room Environmental Status entity (IF-10)", "recovery": "n/a", "removal": "With entry", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-26"], "work_packages": ["WP-12"]},
-    {"id": "CAP-009", "name": "Configuration Recovery: Merged Places (P-09)", "component": "CMP-REC", "governing": ["DL-179"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-11"], "interfaces": ["IF-03", "IF-05"], "depends_on": ["CAP-004"], "authorization": "Admin; never restores authorization", "evidence": "Recovery record", "explainability": "Repairs explains what was lost", "automation_exposure": "None", "recovery": "Self", "removal": "M-6 Option A", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "yes", "owner_accepted": "yes", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-08"], "work_packages": ["WP-13"]},
-    {"id": "CAP-010", "name": "Configuration Recovery: individual Places", "component": "CMP-REC", "governing": ["DL-179"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-11"], "interfaces": ["IF-05"], "depends_on": ["CAP-003"], "authorization": "Admin", "evidence": "Recovery record", "explainability": "Repairs", "automation_exposure": "None", "recovery": "Self", "removal": "As CAP-009", "readiness": {"defined": "no", "owner_approved": "no", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-09"], "work_packages": ["WP-13"]},
-    {"id": "CAP-011", "name": "Floors as native targeting scope", "component": "CMP-FND", "governing": ["DL-125", "DL-149"], "release": "UNRESOLVED", "release_candidate": "UNASSIGNED", "data": ["DAT-01"], "interfaces": ["IF-01"], "depends_on": ["CAP-001"], "authorization": "Admin (native)", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Native", "removal": "Native preserved", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-16"]},
-    {"id": "CAP-020", "name": "People: native Person discovery and Add Person (Slice 3)", "component": "CMP-APP", "governing": ["DL-31", "DL-149", "#226"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-01"], "interfaces": ["IF-01", "IF-04"], "depends_on": ["CAP-110"], "authorization": "Read household; write admin; same-name confirmation", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Native record kept on extension failure", "removal": "Native People preserved", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-20"]},
-    {"id": "CAP-021", "name": "Person Setup and consent records (DL-56)", "component": "CMP-FND", "governing": ["DL-56", "DL-148"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 consent gate)", "data": ["DAT-02", "DAT-04"], "interfaces": ["IF-04"], "depends_on": ["CAP-020", "CAP-040"], "authorization": "Self or admin; proxy only by DL-57 grant", "evidence": "Consent record", "explainability": "Consent decisions traceable", "automation_exposure": "None", "recovery": "Configuration recovery never restores consent or authorization", "removal": "Withdrawal deletes dependent artifacts (DL-56)", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#225"], "open_decisions": [], "work_packages": ["WP-21"]},
-    {"id": "CAP-022", "name": "Person-to-external-resource associations (email, calendar, personal sources, General Questions)", "component": "CMP-FND", "governing": ["DL-139", "DL-93"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-02"], "interfaces": ["IF-01"], "depends_on": ["CAP-021"], "authorization": "Person-scoped; disclosure by audience", "evidence": "n/a", "explainability": "Source references in traces", "automation_exposure": "None", "recovery": "Configuration only", "removal": "With entry; external resources untouched", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["OD-100"], "work_packages": ["WP-25"]},
-    {"id": "CAP-023", "name": "Person interaction preferences (Continuity)", "component": "CMP-CNT", "governing": ["DL-109", "DL-123", "docs/contracts/continuity-contract.md"], "release": "UNRESOLVED", "release_candidate": "Post-launch (season-1 baseline)", "data": ["DAT-02"], "interfaces": [], "depends_on": ["CAP-021"], "authorization": "Self", "evidence": "n/a", "explainability": "Preference provenance", "automation_exposure": "None", "recovery": "Configuration", "removal": "With entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-62"]},
-    {"id": "CAP-024", "name": "Person Environmental Requirements (governed replacement for 'People Health')", "component": "CMP-STW", "governing": ["DL-61", "DL-57"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-02", "DAT-03"], "interfaces": ["IF-10"], "depends_on": ["CAP-021", "CAP-050"], "authorization": "Self or explicit grant; never inferred", "evidence": "Per-requirement Stewardship evaluation against Room Environment Facts", "explainability": "Each evaluation traceable; no diagnosis or wellness score", "automation_exposure": "Only requirement-met/not-met projections if the Owner approves (privacy)", "recovery": "Configuration", "removal": "With entry; consent withdrawal", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-02"], "work_packages": ["WP-52"]},
-    {"id": "CAP-025", "name": "Delegated Access Grants (proxy)", "component": "CMP-OPT", "governing": ["DL-57"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-02"], "interfaces": ["IF-04"], "depends_on": ["CAP-040"], "authorization": "Explicit scoped grant", "evidence": "Grant record", "explainability": "Grant cited in authorization trace", "automation_exposure": "None", "recovery": "Never restored by configuration recovery", "removal": "With entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-24"]},
-    {"id": "CAP-030", "name": "Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous)", "component": "CMP-IDN", "governing": ["DL-32", "DL-33", "DL-36", "DL-38", "DL-39", "DL-40", "docs/contracts/identity-contract.md"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 in season-1 baseline)", "data": ["DAT-04"], "interfaces": ["IF-07"], "depends_on": ["CAP-021"], "authorization": "Identity never implies authorization (DL-36)", "evidence": "Evidence families with provenance", "explainability": "Identity outcome in Decision Trace", "automation_exposure": "None (sensitive)", "recovery": "n/a", "removal": "Retention per DL-47", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#219"], "open_decisions": ["OD-97"], "work_packages": ["WP-23"]},
-    {"id": "CAP-031", "name": "Voice enrollment", "component": "CMP-IDN", "governing": ["DL-56", "DL-144", "DL-145", "DL-120"], "release": "UNRESOLVED", "release_candidate": "Post-launch (season-1 baseline: voice as evidence family)", "data": ["DAT-12"], "interfaces": ["IF-07", "IF-08"], "depends_on": ["CAP-021", "CAP-032", "CAP-100"], "authorization": "Self or admin with consent", "evidence": "Voiceprint (App-owned)", "explainability": "Enrollment events traceable", "automation_exposure": "None", "recovery": "Regeneration only under DL-145", "removal": "App-owned; withdrawal deletes", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "partial", "automated_verified": "partial", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#163", "#225"], "open_decisions": [], "work_packages": ["WP-22"]},
-    {"id": "CAP-032", "name": "Voice Evidence App runtime and Core connection", "component": "CMP-VE", "governing": ["DL-119", "DL-120", "DL-154", "docs/architecture/adr-wyoming-compatible-voice-evidence-runtime.md"], "release": "UNRESOLVED", "release_candidate": "Post-launch (season-1 baseline)", "data": ["DAT-12"], "interfaces": ["IF-07"], "depends_on": ["CAP-100"], "authorization": "API secret; Supervisor network", "evidence": "Ordinal comparison results", "explainability": "Result provenance", "automation_exposure": "None", "recovery": "Rediscovery via async_step_hassio", "removal": "Independent", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#162", "#212"], "open_decisions": [], "work_packages": ["WP-22"]},
-    {"id": "CAP-033", "name": "Runtime voice matching, channel-aware enrollment, multi-speaker evidence", "component": "CMP-IDN", "governing": ["DL-144", "DL-147"], "release": "UNRESOLVED", "release_candidate": "3.0 EXTENSION (proposed; North Star in season-1 baseline for plurality)", "data": ["DAT-04", "DAT-12"], "interfaces": ["IF-07"], "depends_on": ["CAP-030", "CAP-031"], "authorization": "As CAP-030", "evidence": "Ordinal candidates", "explainability": "Yes", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#163", "#164", "#165", "#166", "#167"], "open_decisions": [], "work_packages": ["WP-91"]},
-    {"id": "CAP-040", "name": "Command authorization (authenticated, admin writes, self; proxy fails closed)", "component": "CMP-OPT", "governing": ["DL-57", "#226"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": [], "interfaces": ["IF-04"], "depends_on": [], "authorization": "Self", "evidence": "n/a", "explainability": "Refusals explained", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-10"]},
-    {"id": "CAP-041", "name": "Policy, disclosure and autonomy evaluation", "component": "CMP-OPT", "governing": ["DL-14", "DL-29", "DL-34", "DL-126", "DL-148"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 'safe')", "data": ["DAT-02", "DAT-06"], "interfaces": [], "depends_on": ["CAP-030", "CAP-040"], "authorization": "Most-restrictive combination", "evidence": "Policy references", "explainability": "Authorization decision in Decision Trace", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-24"]},
-    {"id": "CAP-042", "name": "General Reasoning authorization and provider fallback", "component": "CMP-OPT", "governing": ["DL-93", "OD-100"], "release": "UNRESOLVED", "release_candidate": "2.0 REQUIRED (proposed; coupled to Extended Intelligence)", "data": [], "interfaces": ["IF-11"], "depends_on": ["CAP-041"], "authorization": "Person-only today; Room-scoped open", "evidence": "n/a", "explainability": "Yes", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#223"], "open_decisions": ["OD-100"], "work_packages": ["WP-83"]},
-    {"id": "CAP-050", "name": "Truth current-state Facts (including Room Environment Facts)", "component": "CMP-TRU", "governing": ["DL-04", "DL-58", "DL-59", "DL-62", "DL-63", "docs/contracts/truth-contract.md"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 'honest')", "data": ["DAT-03", "DAT-05"], "interfaces": ["IF-14"], "depends_on": ["CAP-008"], "authorization": "Governed reads", "evidence": "Source provenance, freshness, unknown", "explainability": "Facts by reference in traces", "automation_exposure": "Selected Facts as entities (IF-10)", "recovery": "Re-derived", "removal": "Governed records", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-40"]},
-    {"id": "CAP-051", "name": "Historical Truth and temporal records", "component": "CMP-TRU", "governing": ["DL-24", "DL-25", "DL-26", "DL-27", "DL-104", "DL-106"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 'explainable')", "data": ["DAT-03"], "interfaces": ["IF-03"], "depends_on": ["CAP-050"], "authorization": "Governed retrieval", "evidence": "Change Records", "explainability": "Historical reconstruction", "automation_exposure": "None", "recovery": "n/a", "removal": "Retention", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-40"]},
-    {"id": "CAP-052", "name": "Occupancy and presence", "component": "CMP-TRU", "governing": ["docs/architecture/adr-occupancy-and-presence-governance.md"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-03"], "interfaces": ["IF-14"], "depends_on": ["CAP-050"], "authorization": "Privacy-governed", "evidence": "Yes", "explainability": "Yes", "automation_exposure": "Candidate", "recovery": "n/a", "removal": "Retention", "readiness": {"defined": "yes", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-40"]},
-    {"id": "CAP-060", "name": "Asset Records and Asset Device (Model B)", "component": "CMP-STW", "governing": ["DL-08", "DL-150", "DL-158", "#222"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-15"], "interfaces": ["IF-01", "IF-10"], "depends_on": ["CAP-003"], "authorization": "Admin", "evidence": "n/a", "explainability": "Asset changes traceable", "automation_exposure": "Asset Device, At Risk entity", "recovery": "Configuration", "removal": "Asset Device removed with entry; Area preserved", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#222"], "open_decisions": [], "work_packages": ["WP-50"]},
-    {"id": "CAP-061", "name": "Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health')", "component": "CMP-STW", "governing": ["DL-61", "DL-75", "OD-98"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-03", "DAT-15"], "interfaces": ["IF-10"], "depends_on": ["CAP-060", "CAP-050"], "authorization": "Read-only projection", "evidence": "Per-Asset declarations vs Room Environment Facts", "explainability": "Reasons and Decision Trace", "automation_exposure": "binary_sensor At Risk", "recovery": "n/a", "removal": "With entry", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#220", "#222"], "open_decisions": ["OD-98"], "work_packages": ["WP-50"]},
-    {"id": "CAP-062", "name": "Asset documents (digital and physical-only)", "component": "CMP-STW", "governing": ["DL-43", "DL-44", "DL-45", "DL-152", "OD-99"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-15"], "interfaces": ["IF-08"], "depends_on": ["CAP-060", "CAP-100"], "authorization": "Admin; is_allowed_path", "evidence": "Document provenance", "explainability": "n/a", "automation_exposure": "Availability Repairs", "recovery": "Broken-anchor Repairs", "removal": "DL-45 parent cleanup", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#221", "#222"], "open_decisions": ["OD-99"], "work_packages": ["WP-50"]},
-    {"id": "CAP-063", "name": "Custody, loans and care evidence", "component": "CMP-STW", "governing": ["DL-48", "DL-49"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-04", "DAT-15"], "interfaces": [], "depends_on": ["CAP-060"], "authorization": "Admin", "evidence": "Care Evidence Records", "explainability": "Yes", "automation_exposure": "None", "recovery": "n/a", "removal": "Retention", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#222"], "open_decisions": [], "work_packages": ["WP-50"]},
-    {"id": "CAP-064", "name": "Stewardship obligations", "component": "CMP-STW", "governing": ["DL-48", "DL-116", "DL-117"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-03"], "interfaces": ["IF-12"], "depends_on": ["CAP-060"], "authorization": "Grants", "evidence": "Completion evidence", "explainability": "Yes", "automation_exposure": "todo/calendar projection (DL-117)", "recovery": "n/a", "removal": "Retention", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-53"]},
-    {"id": "CAP-065", "name": "Asset Intelligence adoption (one-time, authoritative, terminating)", "component": "CMP-STW", "governing": ["DL-52", "DL-110", "DL-121", "#155"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-14", "DAT-15"], "interfaces": ["IF-13"], "depends_on": ["CAP-060", "CAP-061", "CAP-062"], "authorization": "Admin-initiated", "evidence": "Adoption Decision Trace", "explainability": "Composed by Concierge (adoption ADR)", "automation_exposure": "Entity ID changes announced (DL-52)", "recovery": "Per-Asset rollback (asset-intelligence-migration.md)", "removal": "Predecessor untouched", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#222"], "open_decisions": ["GAP-11"], "work_packages": ["WP-51"]},
-    {"id": "CAP-070", "name": "Experience restoration and Follow-Me", "component": "CMP-CNT", "governing": ["DL-122", "DL-127", "DL-128"], "release": "UNRESOLVED", "release_candidate": "Post-launch (season-1 baseline)", "data": ["DAT-03"], "interfaces": ["IF-12"], "depends_on": ["CAP-030", "CAP-080"], "authorization": "Operational Trust", "evidence": "n/a", "explainability": "Yes", "automation_exposure": "Helper entities as restoration mechanism (verified)", "recovery": "n/a", "removal": "Retention", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-62"]},
-    {"id": "CAP-080", "name": "Concierge request routing and command resolution (Room Capability Model)", "component": "CMP-CON", "governing": ["DL-69", "DL-161", "docs/contracts/concierge-contract.md"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": ["DAT-02", "DAT-06"], "interfaces": ["IF-09"], "depends_on": ["CAP-006", "CAP-007", "CAP-041", "CAP-090"], "authorization": "Operational Trust per action", "evidence": "n/a", "explainability": "Decision Trace for every outcome", "automation_exposure": "Native actions executed", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-60"]},
-    {"id": "CAP-081", "name": "Communication and delivery lifecycle (the directive's 'messaging')", "component": "CMP-CON", "governing": ["DL-28", "DL-29", "DL-53", "DL-54", "DL-71", "DL-97", "DL-101", "DL-138", "DL-141", "DL-142"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; OD-43 was season-1 blocker rank 1, now resolved)", "data": ["DAT-07", "DAT-08"], "interfaces": ["IF-12"], "depends_on": ["CAP-030", "CAP-041", "CAP-082", "CAP-090"], "authorization": "Permission to act is not permission to announce", "evidence": "Delivery Attempts", "explainability": "Delivery outcome in trace", "automation_exposure": "Events for delivery outcome (proposed)", "recovery": "Retry and escalation (DL-97)", "removal": "DL-138", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-17"], "work_packages": ["WP-61"]},
-    {"id": "CAP-082", "name": "Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)", "component": "CMP-CON", "governing": ["DL-53", "DL-55"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": ["DAT-02"], "interfaces": ["IF-01", "IF-12"], "depends_on": ["CAP-005"], "authorization": "n/a", "evidence": "n/a", "explainability": "Surface choice explained", "automation_exposure": "None", "recovery": "n/a", "removal": "Declarations removed with entry; surfaces untouched", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-24"], "work_packages": ["WP-61"]},
-    {"id": "CAP-090", "name": "Decision Trace capture (write-time assembly, correlation, Room normalization)", "component": "CMP-EXP", "governing": ["DL-15", "DL-27", "DL-104", "DL-129"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed; Day-1 'explainable')", "data": ["DAT-06"], "interfaces": ["IF-08"], "depends_on": ["CAP-100", "CAP-091"], "authorization": "n/a", "evidence": "All referenced records", "explainability": "Self", "automation_exposure": "None", "recovery": "Capture unavailable during storage outage; decision continues (DL-129)", "removal": "GAP-10", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-03"], "work_packages": ["WP-30", "WP-31"]},
-    {"id": "CAP-091", "name": "Explainability Record repository (SQLite in Connected Storage)", "component": "CMP-EXP", "governing": ["DL-137", "DL-129"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": ["DAT-06"], "interfaces": ["IF-08"], "depends_on": ["CAP-100"], "authorization": "Governed retrieval", "evidence": "n/a", "explainability": "Self", "automation_exposure": "None", "recovery": "Connected Storage rules", "removal": "GAP-10", "readiness": {"defined": "partial", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-03"], "work_packages": ["WP-30"]},
-    {"id": "CAP-092", "name": "Explanation presentation through Assist and governed historical retrieval", "component": "CMP-EXP", "governing": ["DL-130", "DL-132", "DL-134", "DL-140"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": ["DAT-06"], "interfaces": ["IF-09"], "depends_on": ["CAP-090", "CAP-041"], "authorization": "Disclosure by audience", "evidence": "n/a", "explainability": "Self", "automation_exposure": "None", "recovery": "Unavailable when store unavailable", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-32"]},
-    {"id": "CAP-100", "name": "External Storage foundation (connect once, canonical root, guided authorization)", "component": "CMP-XST", "governing": ["DL-42", "DL-43", "DL-44", "DL-45", "DL-151", "DL-152"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": [], "interfaces": ["IF-08"], "depends_on": [], "authorization": "Admin", "evidence": "n/a", "explainability": "DL-41 states", "automation_exposure": "Repairs", "recovery": "Unavailable/lost-after-creation rules", "removal": "Never deletes household storage silently", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#211", "#212", "#213"], "open_decisions": [], "work_packages": ["WP-70"]},
-    {"id": "CAP-110", "name": "Application shell and subject-first navigation (Slice 1)", "component": "CMP-APP", "governing": ["#226", "DL-149", "DL-172"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": [], "interfaces": ["IF-04"], "depends_on": [], "authorization": "Visible to non-admin; backend enforces", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "n/a", "removal": "Panel unregistered on unload", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "yes", "owner_accepted": "yes", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-21"], "work_packages": ["WP-11"]},
-    {"id": "CAP-112", "name": "Native Integration configuration consolidation (one household gear; no Room rows)", "component": "CMP-CORE", "governing": ["DL-151", "DL-175", "docs/governance/behaveswell-core-architecture-consolidation-review.md#part-xxv"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": ["DAT-02"], "interfaces": ["IF-02", "IF-03"], "depends_on": ["CAP-003", "CAP-004", "CAP-009"], "authorization": "Admin", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "Premigration backup", "removal": "Store removed with entry (D4)", "readiness": {"defined": "partial", "owner_approved": "no", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-08"], "work_packages": ["WP-13"]},
-    {"id": "CAP-113", "name": "Review & Readiness (DL-41 states only)", "component": "CMP-APP", "governing": ["DL-41", "#226"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": [], "interfaces": ["IF-04"], "depends_on": ["CAP-110"], "authorization": "Read", "evidence": "n/a", "explainability": "Dependency reasons", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "partial", "automated_verified": "partial", "ha_dev_runtime_verified": "partial", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-15"]},
-    {"id": "CAP-120", "name": "Diagnostics with redaction", "component": "CMP-PRJ", "governing": ["DL-155"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed; Gold)", "data": ["DAT-09"], "interfaces": ["IF-06"], "depends_on": [], "authorization": "Admin", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "partial", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-70"]},
-    {"id": "CAP-121", "name": "Repairs projection", "component": "CMP-PRJ", "governing": ["DL-65", "DL-179"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed; Gold)", "data": ["DAT-09"], "interfaces": ["IF-05"], "depends_on": [], "authorization": "Admin", "evidence": "n/a", "explainability": "Issue text", "automation_exposure": "Native Repairs", "recovery": "n/a", "removal": "Issues removed with entry", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "yes", "automated_verified": "yes", "ha_dev_runtime_verified": "yes", "owner_accepted": "partial", "release_ready": "no"}, "issues": ["#226"], "open_decisions": [], "work_packages": ["WP-70"]},
-    {"id": "CAP-122", "name": "Home Assistant automation interfaces (entities, events, actions)", "component": "CMP-PRJ", "governing": ["DL-46", "DL-61", "DL-114", "DL-156"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": ["DAT-09"], "interfaces": ["IF-10"], "depends_on": ["CAP-050"], "authorization": "Projections read-only", "evidence": "Projected from governed records", "explainability": "Each projection links to its trace", "automation_exposure": "Self", "recovery": "Re-derived", "removal": "Entities removed with entry", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-07"], "work_packages": ["WP-41"]},
-    {"id": "CAP-130", "name": "Data portability and erasure", "component": "CMP-CORE", "governing": ["DL-133", "DL-136"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": ["DAT-03", "DAT-06", "DAT-07"], "interfaces": [], "depends_on": ["CAP-090"], "authorization": "Self or admin", "evidence": "Export record", "explainability": "Yes", "automation_exposure": "None", "recovery": "n/a", "removal": "Erasure per DL-136; Preservation Hold defers", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": [], "work_packages": ["WP-71"]},
-    {"id": "CAP-131", "name": "Integration removal contract", "component": "CMP-CORE", "governing": ["DL-45", "DL-92", "DL-179"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed; Gold)", "data": ["DAT-02", "DAT-11"], "interfaces": ["IF-02"], "depends_on": [], "authorization": "Admin", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "Self", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "partial", "automated_verified": "partial", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-10"], "work_packages": ["WP-72"]},
-    {"id": "CAP-140", "name": "Gold quality gate evidence (Platinum north star)", "component": "CMP-CORE", "governing": ["DL-155", "DL-172", "docs/governance/home-assistant-quality.md"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (Gold is the release gate per DL-155)", "data": [], "interfaces": [], "depends_on": ["CAP-112"], "authorization": "n/a", "evidence": "Quality assessment rows", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "yes", "implemented": "partial", "automated_verified": "partial", "ha_dev_runtime_verified": "partial", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#226"], "open_decisions": ["GAP-22"], "work_packages": ["WP-14", "WP-70"]},
-    {"id": "CAP-150", "name": "Home Intelligence hosting boundary", "component": "CMP-HI", "governing": ["DL-86", "#190"], "release": "UNRESOLVED", "release_candidate": "3.0 EXTENSION (proposed)", "data": [], "interfaces": [], "depends_on": [], "authorization": "DL-119", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#190"], "open_decisions": [], "work_packages": ["WP-92"]},
-    {"id": "CAP-160", "name": "Extended Intelligence request/answer through a versioned interface", "component": "CMP-EI", "governing": ["DL-81", "DL-82", "DL-93", "DL-131", "DL-153"], "release": "2.0 REQUIRED", "release_basis": "Owner directive 2026-12-15 section 6 (not yet recorded in the decision ledger)", "release_candidate": "2.0 REQUIRED", "data": ["DAT-13", "DAT-06"], "interfaces": ["IF-11"], "depends_on": ["CAP-041", "CAP-090", "CAP-080"], "authorization": "Core authorizes; appliance authorizes sources; revocable", "evidence": "Knowledge provenance", "explainability": "EI result recorded by reference in Core's Decision Trace", "automation_exposure": "None", "recovery": "Timeout: honest unavailable response", "removal": "Independent", "readiness": {"defined": "partial", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#186"], "open_decisions": ["GAP-06", "OD-100"], "work_packages": ["WP-80", "WP-81"]},
-    {"id": "CAP-161", "name": "Private coding AI appliance boundary", "component": "CMP-CODEAI", "governing": [], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED", "data": [], "interfaces": [], "depends_on": [], "authorization": "Unrecorded", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "None", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "no", "owner_approved": "no", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-05"], "work_packages": ["WP-84"]},
-    {"id": "CAP-170", "name": "Product iconography: Core square icon and Voice Evidence App icon", "component": "CMP-CORE", "governing": ["DL-153", "DL-154", "docs/architecture/behaveswell-visual-identity-and-iconography.md"], "release": "UNRESOLVED", "release_candidate": "1.0 FOUNDATION (proposed)", "data": [], "interfaces": [], "depends_on": [], "authorization": "n/a", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "yes", "owner_approved": "partial", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#227", "#228"], "open_decisions": [], "work_packages": ["WP-73"]},
-    {"id": "CAP-180", "name": "Distribution repository split (Marketplace Integration plus App)", "component": "CMP-CORE", "governing": ["#210"], "release": "UNRESOLVED", "release_candidate": "UNRESOLVED (release-readiness gate)", "data": [], "interfaces": [], "depends_on": ["CAP-140"], "authorization": "Owner (repository changes)", "evidence": "n/a", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "partial", "owner_approved": "no", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": ["#210"], "open_decisions": [], "work_packages": ["WP-74"]},
-    {"id": "CAP-190", "name": "Performance targets and measurement", "component": "CMP-CORE", "governing": ["docs/contracts/performance-contract.md", "docs/architecture/performance-aware-voice-processing-specification.md"], "release": "UNRESOLVED", "release_candidate": "1.0 REQUIRED (proposed)", "data": [], "interfaces": [], "depends_on": [], "authorization": "n/a", "evidence": "Measurements", "explainability": "n/a", "automation_exposure": "n/a", "recovery": "n/a", "removal": "n/a", "readiness": {"defined": "no", "owner_approved": "no", "implemented": "no", "automated_verified": "no", "ha_dev_runtime_verified": "no", "owner_accepted": "no", "release_ready": "no"}, "issues": [], "open_decisions": ["GAP-04"], "work_packages": ["WP-02"]}
-  ]
+ "register": "capabilities",
+ "schema_version": 1,
+ "blueprint_version": "0.2.0-proposed",
+ "status": "PROPOSED - not Owner-approved",
+ "release_vocabulary": [
+  "R1-COMMITTED",
+  "R1-FOUNDATION",
+  "R2-COMMITTED",
+  "R2-DEPENDENCY",
+  "R3-COMMITTED",
+  "R3-EXTENSION",
+  "EXPLORATORY",
+  "CONFLICTING",
+  "UNVERIFIED",
+  "UNASSIGNED"
+ ],
+ "release_note": "Release values follow the Owner's release direction of 2026-12-15 (#226) and the evidence hierarchy in release-reconciliation.md. They are a PROPOSED consolidated mapping awaiting Owner approval (DEC-01); no roadmap is recorded as accepted. release_conflicts records lower-authority signals (chiefly the Season 1 snapshot) that differ from the assigned value. superseded_release_candidate keeps the first draft's value for provenance.",
+ "readiness_keys": [
+  "defined",
+  "owner_approved",
+  "implemented",
+  "automated_verified",
+  "ha_dev_runtime_verified",
+  "owner_accepted",
+  "release_ready"
+ ],
+ "entries": [
+  {
+   "id": "CAP-001",
+   "name": "Places: native Area discovery and subject page",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-31",
+    "DL-149",
+    "DL-162",
+    "#226"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-01",
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-01",
+    "IF-04"
+   ],
+   "depends_on": [],
+   "authorization": "Read: household users; write: admin",
+   "evidence": "None produced",
+   "explainability": "n/a (configuration)",
+   "automation_exposure": "None",
+   "recovery": "Native records never deleted by HTBW",
+   "removal": "Nothing native removed",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-31, DL-149, DL-162",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue, Slice 1/2"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-002",
+   "name": "Add Place and Create/Update Area through native Area registry",
+   "component": "CMP-APP",
+   "governing": [
+    "DL-149",
+    "DL-173",
+    "DL-174"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-01"
+   ],
+   "interfaces": [
+    "IF-01"
+   ],
+   "depends_on": [
+    "CAP-001"
+   ],
+   "authorization": "Admin (native)",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Failed extension after native creation keeps native record and offers Continue setup",
+   "removal": "Native Areas preserved",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-10",
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-149, DL-173, DL-174",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-003",
+   "name": "Room Configuration (Physical Place commissioning)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-09",
+    "DL-11",
+    "DL-151",
+    "DL-160",
+    "DL-161",
+    "docs/contracts/room-configuration-contract.md",
+    "DL-66",
+    "DL-103",
+    "DL-166"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-02",
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-001"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "Configuration changes explainable via Change Records (future)",
+   "automation_exposure": "None directly",
+   "recovery": "Individual Place recovery unresolved (D5)",
+   "removal": "With household entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-08",
+    "GAP-09"
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-09, DL-11, DL-151, DL-160, DL-161",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/contracts/room-configuration-contract.md",
+     "statement": "Canonical contract"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-004",
+   "name": "Merged Places",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-12",
+    "DL-67",
+    "DL-68",
+    "DL-159",
+    "DL-162"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-02",
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-003"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "Unmerge plan shown before action",
+   "automation_exposure": "None",
+   "recovery": "CAP-009",
+   "removal": "With household entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-08"
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-12, DL-67, DL-68, DL-159, DL-162",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-005",
+   "name": "Devices & Capabilities commissioning and capability inventory",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-164",
+    "DL-165",
+    "DL-169",
+    "DL-170",
+    "DL-171"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-01",
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-003"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Repairs for broken references (DL-65)",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-164, DL-165, DL-169, DL-170, DL-171",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-006",
+   "name": "Household vocabulary (contextual vocabulary groups)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-10",
+    "DL-13",
+    "DL-70",
+    "DL-143",
+    "DL-156",
+    "DL-163",
+    "DL-164"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-04",
+    "IF-09"
+   ],
+   "depends_on": [
+    "CAP-005"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "Resolved vocabulary target appears in Decision Trace",
+   "automation_exposure": "None",
+   "recovery": "Withdrawal consequences (DL-143)",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "partial",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-10, DL-13, DL-70, DL-143, DL-156, DL-163",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-007",
+   "name": "Room Interaction functions and defaults",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-87",
+    "DL-88",
+    "DL-90",
+    "DL-91",
+    "DL-167",
+    "docs/architecture/foundation-room-interaction-roles-specification.md"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-04",
+    "IF-05"
+   ],
+   "depends_on": [
+    "CAP-005"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Repairs projection for unresolved assignments",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-87, DL-88, DL-90, DL-91, DL-167",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-008",
+   "name": "Room Environment (projection of commissioned environmental sources; environmental authority)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-62",
+    "DL-157",
+    "DL-168",
+    "DL-171",
+    "DL-60"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02",
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-005"
+   ],
+   "authorization": "Admin",
+   "evidence": "Primary Authority per Environmental Purpose",
+   "explainability": "Source provenance shown",
+   "automation_exposure": "Proposed Room Environmental Status entity (IF-10)",
+   "recovery": "n/a",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-26"
+   ],
+   "work_packages": [
+    "WP-12"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-60, DL-62, DL-157, DL-168, DL-171",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-009",
+   "name": "Configuration Recovery: Merged Places (P-09)",
+   "component": "CMP-REC",
+   "governing": [
+    "DL-179"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-11"
+   ],
+   "interfaces": [
+    "IF-03",
+    "IF-05"
+   ],
+   "depends_on": [
+    "CAP-004"
+   ],
+   "authorization": "Admin; never restores authorization",
+   "evidence": "Recovery record",
+   "explainability": "Repairs explains what was lost",
+   "automation_exposure": "None",
+   "recovery": "Self",
+   "removal": "M-6 Option A",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "yes",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-08"
+   ],
+   "work_packages": [
+    "WP-13"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-179",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 1,
+     "source": "Owner acceptance recorded in the decision ledger note of 2026-12-15 (P-09)",
+     "statement": "Owner acceptance: PASS for the governed tested lifecycle"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
+   "owner_acceptance_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only"
+  },
+  {
+   "id": "CAP-010",
+   "name": "Configuration Recovery: individual Places",
+   "component": "CMP-REC",
+   "governing": [
+    "DL-179"
+   ],
+   "release": "UNVERIFIED",
+   "data": [
+    "DAT-11"
+   ],
+   "interfaces": [
+    "IF-05"
+   ],
+   "depends_on": [
+    "CAP-003"
+   ],
+   "authorization": "Admin",
+   "evidence": "Recovery record",
+   "explainability": "Repairs",
+   "automation_exposure": "None",
+   "recovery": "Self",
+   "removal": "As CAP-009",
+   "readiness": {
+    "defined": "no",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-09"
+   ],
+   "work_packages": [
+    "WP-13"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-179 section 5 (M-5, direction)",
+     "statement": "Individual Place recovery is 'not implemented here'; 'a separate bounded requirement' is directed but not yet written or approved; DL-179 lists it under Not authorized"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-011",
+   "name": "Floors as native targeting scope",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-125",
+    "DL-149"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-01"
+   ],
+   "interfaces": [
+    "IF-01"
+   ],
+   "depends_on": [
+    "CAP-001"
+   ],
+   "authorization": "Admin (native)",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Native",
+   "removal": "Native preserved",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-16"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-125, DL-149",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNASSIGNED"
+  },
+  {
+   "id": "CAP-012",
+   "name": "Home identity and Home-owned resource associations (Home mailbox and calendar)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-84",
+    "DL-85",
+    "DL-107",
+    "DL-115"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#191"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-26"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-84, DL-85, DL-107, DL-115",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    },
+    {
+     "rank": 5,
+     "source": "docs/architecture/adr-home-identity-and-home-intelligence-governance.md",
+     "statement": "'Share with Home Intelligence' disclosure is 'never a V1 requirement': that element is excluded from Release 1.0"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-020",
+   "name": "People: native Person discovery and Add Person (Slice 3)",
+   "component": "CMP-APP",
+   "governing": [
+    "DL-31",
+    "DL-149",
+    "#226",
+    "DL-166"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-01"
+   ],
+   "interfaces": [
+    "IF-01",
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-110"
+   ],
+   "authorization": "Read household; write admin; same-name confirmation",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Native record kept on extension failure",
+   "removal": "Native People preserved",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-20"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-31, DL-149, DL-166",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue, Slice 3 (not started; not authorized to begin)"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-021",
+   "name": "Person Setup and consent records (DL-56)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-56",
+    "DL-148"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02",
+    "DAT-04"
+   ],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-020",
+    "CAP-040"
+   ],
+   "authorization": "Self or admin; proxy only by DL-57 grant",
+   "evidence": "Consent record",
+   "explainability": "Consent decisions traceable",
+   "automation_exposure": "None",
+   "recovery": "Configuration recovery never restores consent or authorization",
+   "removal": "Withdrawal deletes dependent artifacts (DL-56)",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#225"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-21"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-56, DL-148",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 consent gate)"
+  },
+  {
+   "id": "CAP-022",
+   "name": "Person-to-external-resource associations (email, calendar, personal sources, General Questions)",
+   "component": "CMP-FND",
+   "governing": [
+    "DL-139",
+    "DL-93"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-01"
+   ],
+   "depends_on": [
+    "CAP-021"
+   ],
+   "authorization": "Person-scoped; disclosure by audience",
+   "evidence": "n/a",
+   "explainability": "Source references in traces",
+   "automation_exposure": "None",
+   "recovery": "Configuration only",
+   "removal": "With entry; external resources untouched",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "OD-100"
+   ],
+   "work_packages": [
+    "WP-25"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-93, DL-139",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-023",
+   "name": "Person interaction preferences (Continuity)",
+   "component": "CMP-CNT",
+   "governing": [
+    "DL-109",
+    "DL-123",
+    "docs/contracts/continuity-contract.md",
+    "DL-100"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-021"
+   ],
+   "authorization": "Self",
+   "evidence": "n/a",
+   "explainability": "Preference provenance",
+   "automation_exposure": "None",
+   "recovery": "Configuration",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-62"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-100, DL-109, DL-123",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (person-scoped and room-scoped preference)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01. The first blueprint draft recorded this as Post-launch in error."
+    }
+   ],
+   "superseded_release_candidate": "Post-launch (season-1 baseline)"
+  },
+  {
+   "id": "CAP-024",
+   "name": "Person Environmental Requirements (governed replacement for 'People Health')",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-61",
+    "DL-57"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02",
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-10"
+   ],
+   "depends_on": [
+    "CAP-021",
+    "CAP-050"
+   ],
+   "authorization": "Self or explicit grant; never inferred",
+   "evidence": "Per-requirement Stewardship evaluation against Room Environment Facts",
+   "explainability": "Each evaluation traceable; no diagnosis or wellness score",
+   "automation_exposure": "Only requirement-met/not-met projections if the Owner approves (privacy)",
+   "recovery": "Configuration",
+   "removal": "With entry; consent withdrawal",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-02"
+   ],
+   "work_packages": [
+    "WP-52"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-57, DL-61",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-025",
+   "name": "Delegated Access Grants (proxy)",
+   "component": "CMP-OPT",
+   "governing": [
+    "DL-57"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-040"
+   ],
+   "authorization": "Explicit scoped grant",
+   "evidence": "Grant record",
+   "explainability": "Grant cited in authorization trace",
+   "automation_exposure": "None",
+   "recovery": "Never restored by configuration recovery",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-57",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-030",
+   "name": "Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous)",
+   "component": "CMP-IDN",
+   "governing": [
+    "DL-32",
+    "DL-33",
+    "DL-36",
+    "DL-38",
+    "DL-39",
+    "DL-40",
+    "docs/contracts/identity-contract.md",
+    "DL-64",
+    "DL-146"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-04"
+   ],
+   "interfaces": [
+    "IF-07"
+   ],
+   "depends_on": [
+    "CAP-021"
+   ],
+   "authorization": "Identity never implies authorization (DL-36)",
+   "evidence": "Evidence families with provenance",
+   "explainability": "Identity outcome in Decision Trace",
+   "automation_exposure": "None (sensitive)",
+   "recovery": "n/a",
+   "removal": "Retention per DL-47",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#219"
+   ],
+   "open_decisions": [
+    "OD-97"
+   ],
+   "work_packages": [
+    "WP-23"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-32, DL-33, DL-36, DL-38, DL-39, DL-64, DL-146",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 in season-1 baseline)"
+  },
+  {
+   "id": "CAP-031",
+   "name": "Voice enrollment",
+   "component": "CMP-IDN",
+   "governing": [
+    "DL-56",
+    "DL-144",
+    "DL-145",
+    "DL-120",
+    "DL-146"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-12"
+   ],
+   "interfaces": [
+    "IF-07",
+    "IF-08"
+   ],
+   "depends_on": [
+    "CAP-021",
+    "CAP-032",
+    "CAP-100"
+   ],
+   "authorization": "Self or admin with consent",
+   "evidence": "Voiceprint (App-owned)",
+   "explainability": "Enrollment events traceable",
+   "automation_exposure": "None",
+   "recovery": "Regeneration only under DL-145",
+   "removal": "App-owned; withdrawal deletes",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#163",
+    "#225"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-22"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-56, DL-120, DL-144, DL-145, DL-146",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Post-launch (voice as an evidence family: 'DL-50 accepted, unimplemented' at the snapshot date)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "Post-launch (season-1 baseline: voice as evidence family)"
+  },
+  {
+   "id": "CAP-032",
+   "name": "Voice Evidence App runtime and Core connection",
+   "component": "CMP-VE",
+   "governing": [
+    "DL-119",
+    "DL-120",
+    "DL-154",
+    "docs/architecture/adr-wyoming-compatible-voice-evidence-runtime.md",
+    "DL-89"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-12"
+   ],
+   "interfaces": [
+    "IF-07"
+   ],
+   "depends_on": [
+    "CAP-100"
+   ],
+   "authorization": "API secret; Supervisor network",
+   "evidence": "Ordinal comparison results",
+   "explainability": "Result provenance",
+   "automation_exposure": "None",
+   "recovery": "Rediscovery via async_step_hassio",
+   "removal": "Independent",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#162",
+    "#212"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-22"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-89, DL-119, DL-120, DL-154",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/architecture/adr-wyoming-compatible-voice-evidence-runtime.md",
+     "statement": "Accepted runtime ADR"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Post-launch",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "Post-launch (season-1 baseline)"
+  },
+  {
+   "id": "CAP-033",
+   "name": "Runtime voice matching, channel-aware enrollment, multi-speaker evidence",
+   "component": "CMP-IDN",
+   "governing": [
+    "DL-144",
+    "DL-147"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-04",
+    "DAT-12"
+   ],
+   "interfaces": [
+    "IF-07"
+   ],
+   "depends_on": [
+    "CAP-030",
+    "CAP-031"
+   ],
+   "authorization": "As CAP-030",
+   "evidence": "Ordinal candidates",
+   "explainability": "Yes",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#163",
+    "#164",
+    "#165",
+    "#166",
+    "#167"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-91"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-144, DL-147",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "North Star (multi-speaker plurality, OD-84)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01. OD-84 has since been resolved by accepted DL-147, which supersedes the snapshot's open-decision premise."
+    }
+   ],
+   "superseded_release_candidate": "3.0 EXTENSION (proposed; North Star in season-1 baseline for plurality)"
+  },
+  {
+   "id": "CAP-034",
+   "name": "Passive conversation-state evidence",
+   "component": "CMP-IDN",
+   "governing": [
+    "DL-50"
+   ],
+   "release": "UNASSIGNED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-50",
+     "statement": "'passive conversation-state evidence is a North Star and no implementation is authorised'"
+    },
+    {
+     "rank": 5,
+     "source": "docs/governance/season-1-architectural-baseline.md",
+     "statement": "Conversation-active state: North Star"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-040",
+   "name": "Command authorization (authenticated, admin writes, self; proxy fails closed)",
+   "component": "CMP-OPT",
+   "governing": [
+    "DL-57",
+    "#226"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [],
+   "authorization": "Self",
+   "evidence": "n/a",
+   "explainability": "Refusals explained",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-10"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-57",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-041",
+   "name": "Policy, disclosure and autonomy evaluation",
+   "component": "CMP-OPT",
+   "governing": [
+    "DL-14",
+    "DL-29",
+    "DL-34",
+    "DL-126",
+    "DL-148",
+    "DL-72",
+    "DL-76",
+    "DL-77"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02",
+    "DAT-06"
+   ],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-030",
+    "CAP-040"
+   ],
+   "authorization": "Most-restrictive combination",
+   "evidence": "Policy references",
+   "explainability": "Authorization decision in Decision Trace",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-14, DL-29, DL-34, DL-72, DL-76, DL-77, DL-126, DL-148",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (DL-33, DL-34, DL-37, DL-39); Post-launch for Required Confirmation Strength classes (DL-40)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 'safe')"
+  },
+  {
+   "id": "CAP-042",
+   "name": "General Reasoning authorization and provider fallback",
+   "component": "CMP-OPT",
+   "governing": [
+    "DL-93",
+    "OD-100"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [
+    "IF-11"
+   ],
+   "depends_on": [
+    "CAP-041"
+   ],
+   "authorization": "Person-only today; Room-scoped open",
+   "evidence": "n/a",
+   "explainability": "Yes",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#223"
+   ],
+   "open_decisions": [
+    "OD-100"
+   ],
+   "work_packages": [
+    "WP-83"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-93",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    },
+    {
+     "rank": 4,
+     "source": "OD-100 (open)",
+     "statement": "Room-scoped authorization and provider fallback undecided; DL-93 makes 'no Reasoning provider configured' a legitimate posture, so Release 1.0 requires the authorization model, not a provider"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "2.0 REQUIRED (proposed; coupled to Extended Intelligence)"
+  },
+  {
+   "id": "CAP-050",
+   "name": "Truth current-state Facts (including Room Environment Facts)",
+   "component": "CMP-TRU",
+   "governing": [
+    "DL-04",
+    "DL-58",
+    "DL-59",
+    "DL-62",
+    "DL-63",
+    "docs/contracts/truth-contract.md"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03",
+    "DAT-05"
+   ],
+   "interfaces": [
+    "IF-14"
+   ],
+   "depends_on": [
+    "CAP-008"
+   ],
+   "authorization": "Governed reads",
+   "evidence": "Source provenance, freshness, unknown",
+   "explainability": "Facts by reference in traces",
+   "automation_exposure": "Selected Facts as entities (IF-10)",
+   "recovery": "Re-derived",
+   "removal": "Governed records",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-40"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-04, DL-58, DL-59, DL-62, DL-63",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 'honest')"
+  },
+  {
+   "id": "CAP-051",
+   "name": "Historical Truth and temporal records",
+   "component": "CMP-TRU",
+   "governing": [
+    "DL-24",
+    "DL-25",
+    "DL-26",
+    "DL-27",
+    "DL-104",
+    "DL-106",
+    "DL-35",
+    "DL-73",
+    "DL-74",
+    "DL-108",
+    "DL-111"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-03"
+   ],
+   "depends_on": [
+    "CAP-050"
+   ],
+   "authorization": "Governed retrieval",
+   "evidence": "Change Records",
+   "explainability": "Historical reconstruction",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "Retention",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-40"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-24, DL-25, DL-26, DL-27, DL-35, DL-73, DL-74, DL-104, DL-106, DL-108, DL-111",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Post-launch (Historical Facts and the eight lifecycle transitions, DL-25)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01. The first blueprint draft recorded this as Day-1 in error."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 'explainable')"
+  },
+  {
+   "id": "CAP-052",
+   "name": "Occupancy and presence",
+   "component": "CMP-TRU",
+   "governing": [
+    "DL-06",
+    "DL-46",
+    "DL-113"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-14"
+   ],
+   "depends_on": [
+    "CAP-050"
+   ],
+   "authorization": "Privacy-governed",
+   "evidence": "Yes",
+   "explainability": "Yes",
+   "automation_exposure": "Candidate",
+   "recovery": "n/a",
+   "removal": "Retention",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-40"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-06, DL-46, DL-113",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (Contextual Person-Presence Fact, DL-06)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "UNRESOLVED",
+   "governing_note": "The previously cited docs/architecture/adr-occupancy-and-presence-governance.md is Historical (superseded by the refoundation) and is not governing."
+  },
+  {
+   "id": "CAP-060",
+   "name": "Asset Records and Asset Device (Model B)",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-08",
+    "DL-150",
+    "DL-158",
+    "#222"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-15"
+   ],
+   "interfaces": [
+    "IF-01",
+    "IF-10"
+   ],
+   "depends_on": [
+    "CAP-003"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "Asset changes traceable",
+   "automation_exposure": "Asset Device, At Risk entity",
+   "recovery": "Configuration",
+   "removal": "Asset Device removed with entry; Area preserved",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#222"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-50"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-08, DL-150, DL-158",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#222",
+     "statement": "Approved Asset absorption issue"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-061",
+   "name": "Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health')",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-61",
+    "DL-75",
+    "OD-98"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03",
+    "DAT-15"
+   ],
+   "interfaces": [
+    "IF-10"
+   ],
+   "depends_on": [
+    "CAP-060",
+    "CAP-050"
+   ],
+   "authorization": "Read-only projection",
+   "evidence": "Per-Asset declarations vs Room Environment Facts",
+   "explainability": "Reasons and Decision Trace",
+   "automation_exposure": "binary_sensor At Risk",
+   "recovery": "n/a",
+   "removal": "With entry",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#220",
+    "#222"
+   ],
+   "open_decisions": [
+    "OD-98"
+   ],
+   "work_packages": [
+    "WP-50"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-61, DL-75",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    },
+    {
+     "rank": 4,
+     "source": "OD-98 (open)",
+     "statement": "Stability-before-commitment and limit severity undecided"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-062",
+   "name": "Asset documents (digital and physical-only)",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-43",
+    "DL-44",
+    "DL-45",
+    "DL-152",
+    "OD-99"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-15"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "depends_on": [
+    "CAP-060",
+    "CAP-100"
+   ],
+   "authorization": "Admin; is_allowed_path",
+   "evidence": "Document provenance",
+   "explainability": "n/a",
+   "automation_exposure": "Availability Repairs",
+   "recovery": "Broken-anchor Repairs",
+   "removal": "DL-45 parent cleanup",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#221",
+    "#222"
+   ],
+   "open_decisions": [
+    "OD-99"
+   ],
+   "work_packages": [
+    "WP-50"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-43, DL-44, DL-45, DL-152",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    },
+    {
+     "rank": 4,
+     "source": "OD-99 (open)",
+     "statement": "Physical-only document representation undecided"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-063",
+   "name": "Custody, loans and care evidence",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-48",
+    "DL-49"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-04",
+    "DAT-15"
+   ],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-060"
+   ],
+   "authorization": "Admin",
+   "evidence": "Care Evidence Records",
+   "explainability": "Yes",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "Retention",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#222"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-50"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-48, DL-49",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Post-launch (Custody Periods, DL-49)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-064",
+   "name": "Stewardship obligations",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-48",
+    "DL-116",
+    "DL-117"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-12"
+   ],
+   "depends_on": [
+    "CAP-060"
+   ],
+   "authorization": "Grants",
+   "evidence": "Completion evidence",
+   "explainability": "Yes",
+   "automation_exposure": "todo/calendar projection (DL-117)",
+   "recovery": "n/a",
+   "removal": "Retention",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-53"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-48, DL-116, DL-117",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (obligations, Care Evidence Record); Post-launch for the escalation ladder (OD-22)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-065",
+   "name": "Asset Intelligence adoption (one-time, authoritative, terminating)",
+   "component": "CMP-STW",
+   "governing": [
+    "DL-52",
+    "DL-110",
+    "DL-121",
+    "#155",
+    "DL-19"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-14",
+    "DAT-15"
+   ],
+   "interfaces": [
+    "IF-13"
+   ],
+   "depends_on": [
+    "CAP-060",
+    "CAP-061",
+    "CAP-062"
+   ],
+   "authorization": "Admin-initiated",
+   "evidence": "Adoption Decision Trace",
+   "explainability": "Composed by Concierge (adoption ADR)",
+   "automation_exposure": "Entity ID changes announced (DL-52)",
+   "recovery": "Per-Asset rollback (asset-intelligence-migration.md)",
+   "removal": "Predecessor untouched",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#222"
+   ],
+   "open_decisions": [
+    "GAP-11"
+   ],
+   "work_packages": [
+    "WP-51"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-19, DL-52, DL-110, DL-121",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#155",
+     "statement": "Legacy capability harvest"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-070",
+   "name": "Experience restoration and Follow-Me",
+   "component": "CMP-CNT",
+   "governing": [
+    "DL-122",
+    "DL-127",
+    "DL-128",
+    "DL-102",
+    "DL-124"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03"
+   ],
+   "interfaces": [
+    "IF-12"
+   ],
+   "depends_on": [
+    "CAP-030",
+    "CAP-080"
+   ],
+   "authorization": "Operational Trust",
+   "evidence": "n/a",
+   "explainability": "Yes",
+   "automation_exposure": "Helper entities as restoration mechanism (verified)",
+   "recovery": "n/a",
+   "removal": "Retention",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-62"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-102, DL-122, DL-124, DL-127, DL-128",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Post-launch (current experience context; restoration semantics, OD-78)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "Post-launch (season-1 baseline)"
+  },
+  {
+   "id": "CAP-080",
+   "name": "Concierge request routing and command resolution (Room Capability Model)",
+   "component": "CMP-CON",
+   "governing": [
+    "DL-69",
+    "DL-161",
+    "docs/contracts/concierge-contract.md"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02",
+    "DAT-06"
+   ],
+   "interfaces": [
+    "IF-09"
+   ],
+   "depends_on": [
+    "CAP-006",
+    "CAP-007",
+    "CAP-041",
+    "CAP-090"
+   ],
+   "authorization": "Operational Trust per action",
+   "evidence": "n/a",
+   "explainability": "Decision Trace for every outcome",
+   "automation_exposure": "Native actions executed",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-60"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-69, DL-161",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/contracts/concierge-contract.md",
+     "statement": "Canonical contract"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  },
+  {
+   "id": "CAP-081",
+   "name": "Communication and delivery lifecycle (the directive's 'messaging')",
+   "component": "CMP-CON",
+   "governing": [
+    "DL-28",
+    "DL-29",
+    "DL-53",
+    "DL-54",
+    "DL-71",
+    "DL-97",
+    "DL-101",
+    "DL-138",
+    "DL-141",
+    "DL-142",
+    "DL-78",
+    "DL-79",
+    "DL-94",
+    "DL-95",
+    "DL-96",
+    "DL-98",
+    "DL-99"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-07",
+    "DAT-08"
+   ],
+   "interfaces": [
+    "IF-12"
+   ],
+   "depends_on": [
+    "CAP-030",
+    "CAP-041",
+    "CAP-082",
+    "CAP-090"
+   ],
+   "authorization": "Permission to act is not permission to announce",
+   "evidence": "Delivery Attempts",
+   "explainability": "Delivery outcome in trace",
+   "automation_exposure": "Events for delivery outcome (proposed)",
+   "recovery": "Retry and escalation (DL-97)",
+   "removal": "DL-138",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-17"
+   ],
+   "work_packages": [
+    "WP-61"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-28, DL-29, DL-53, DL-54, DL-71, DL-78, DL-79, DL-94, DL-95, DL-96, DL-97, DL-98, DL-99, DL-101, DL-138, DL-141, DL-142",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (audience-evaluated delivery); Post-launch for channel selection (OD-43) and deferral, re-presentation and acknowledgement (OD-45, OD-48)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; OD-43 was season-1 blocker rank 1, now resolved)"
+  },
+  {
+   "id": "CAP-082",
+   "name": "Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)",
+   "component": "CMP-CON",
+   "governing": [
+    "DL-53",
+    "DL-55"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-01",
+    "IF-12"
+   ],
+   "depends_on": [
+    "CAP-005"
+   ],
+   "authorization": "n/a",
+   "evidence": "n/a",
+   "explainability": "Surface choice explained",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "Declarations removed with entry; surfaces untouched",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-24"
+   ],
+   "work_packages": [
+    "WP-61"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-53, DL-55",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  },
+  {
+   "id": "CAP-083",
+   "name": "Compound intent and compound parameter handling",
+   "component": "CMP-CON",
+   "governing": [
+    "DL-80"
+   ],
+   "release": "UNASSIGNED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-80 with the ledger acceptance record of DL-80/DL-83",
+     "statement": "'Zero V1 implementation is authorized by either decision'"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-090",
+   "name": "Decision Trace capture (write-time assembly, correlation, Room normalization)",
+   "component": "CMP-EXP",
+   "governing": [
+    "DL-15",
+    "DL-27",
+    "DL-104",
+    "DL-129"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-06"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "depends_on": [
+    "CAP-100",
+    "CAP-091"
+   ],
+   "authorization": "n/a",
+   "evidence": "All referenced records",
+   "explainability": "Self",
+   "automation_exposure": "None",
+   "recovery": "Capture unavailable during storage outage; decision continues (DL-129)",
+   "removal": "GAP-10",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-03"
+   ],
+   "work_packages": [
+    "WP-30",
+    "WP-31"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-15, DL-27, DL-104, DL-129",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1, non-negotiable",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 'explainable')"
+  },
+  {
+   "id": "CAP-091",
+   "name": "Explainability Record repository (SQLite in Connected Storage)",
+   "component": "CMP-EXP",
+   "governing": [
+    "DL-137",
+    "DL-129",
+    "DL-151"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-06"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "depends_on": [
+    "CAP-100"
+   ],
+   "authorization": "Governed retrieval",
+   "evidence": "n/a",
+   "explainability": "Self",
+   "automation_exposure": "None",
+   "recovery": "Connected Storage rules",
+   "removal": "GAP-10",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-03"
+   ],
+   "work_packages": [
+    "WP-30"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-129, DL-137, DL-151",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 blocker (trace persistence, OD-29, since resolved by DL-129)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  },
+  {
+   "id": "CAP-092",
+   "name": "Explanation presentation through Assist and governed historical retrieval",
+   "component": "CMP-EXP",
+   "governing": [
+    "DL-130",
+    "DL-132",
+    "DL-134",
+    "DL-140"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-06"
+   ],
+   "interfaces": [
+    "IF-09"
+   ],
+   "depends_on": [
+    "CAP-090",
+    "CAP-041"
+   ],
+   "authorization": "Disclosure by audience",
+   "evidence": "n/a",
+   "explainability": "Self",
+   "automation_exposure": "None",
+   "recovery": "Unavailable when store unavailable",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-32"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-130, DL-132, DL-134, DL-140",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (resident-facing explanation); Post-launch for historical reconstruction",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  },
+  {
+   "id": "CAP-093",
+   "name": "Evidence Packages",
+   "component": "CMP-EXP",
+   "governing": [
+    "DL-105",
+    "DL-135"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-092",
+    "CAP-130"
+   ],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#86"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-33"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-105, DL-135",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "North Star (Evidence Packages, OD-40)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01. OD-40 has since been resolved by accepted DL-135."
+    }
+   ]
+  },
+  {
+   "id": "CAP-100",
+   "name": "External Storage foundation (connect once, canonical root, guided authorization)",
+   "component": "CMP-XST",
+   "governing": [
+    "DL-42",
+    "DL-43",
+    "DL-44",
+    "DL-45",
+    "DL-151",
+    "DL-152",
+    "DL-17"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [
+    "IF-08"
+   ],
+   "depends_on": [],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "DL-41 states",
+   "automation_exposure": "Repairs",
+   "recovery": "Unavailable/lost-after-creation rules",
+   "removal": "Never deletes household storage silently",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#211",
+    "#212",
+    "#213"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-70"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-17, DL-42, DL-43, DL-44, DL-45, DL-151, DL-152",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-110",
+   "name": "Application shell and subject-first navigation (Slice 1)",
+   "component": "CMP-APP",
+   "governing": [
+    "#226",
+    "DL-149",
+    "DL-172",
+    "DL-18"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [],
+   "authorization": "Visible to non-admin; backend enforces",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "Panel unregistered on unload",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "yes",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-21"
+   ],
+   "work_packages": [
+    "WP-11"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-18, DL-149, DL-172",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue; Slice 1 Owner accepted"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
+   "owner_acceptance_evidence": "Issue #226: Slice 1 Owner accepted"
+  },
+  {
+   "id": "CAP-112",
+   "name": "Native Integration configuration consolidation (one household gear; no Room rows)",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-151",
+    "DL-175",
+    "docs/governance/behaveswell-core-architecture-consolidation-review.md#part-xxv"
+   ],
+   "release": "CONFLICTING",
+   "data": [
+    "DAT-02"
+   ],
+   "interfaces": [
+    "IF-02",
+    "IF-03"
+   ],
+   "depends_on": [
+    "CAP-003",
+    "CAP-004",
+    "CAP-009"
+   ],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Premigration backup",
+   "removal": "Store removed with entry (D4)",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-08"
+   ],
+   "work_packages": [
+    "WP-13"
+   ],
+   "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Decision ledger note (Owner direction, review Part XXV)",
+     "statement": "Target: Room configuration moves from config subentries to integration-owned storage"
+    },
+    {
+     "rank": 4,
+     "source": "DL-151, #162 Owner decision B, DL-179",
+     "statement": "Room / Merged-Room configuration stays a Config Subentry; 'all three stand unchanged until the Owner decides'"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-113",
+   "name": "Review & Readiness (DL-41 states only)",
+   "component": "CMP-APP",
+   "governing": [
+    "DL-41",
+    "#226"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-110"
+   ],
+   "authorization": "Read",
+   "evidence": "n/a",
+   "explainability": "Dependency reasons",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-15"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-41",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 6,
+     "source": "#226",
+     "statement": "Approved implementation issue"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [
+    {
+     "source": "docs/governance/season-1-architectural-baseline.md section 9 (Operational point-in-time snapshot 2026-08-25 for the article series; creates no authority)",
+     "class": "Day-1 (every capability declares its dependencies)",
+     "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
+    }
+   ],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-114",
+   "name": "Assessment-to-Platform: materialized assessment artifact and reassessment cadence",
+   "component": "CMP-TRU",
+   "governing": [
+    "DL-22",
+    "DL-105",
+    "DL-107"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-050",
+    "CAP-100"
+   ],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#111",
+    "#139"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-42"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-22, DL-105, DL-107",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-120",
+   "name": "Diagnostics with redaction",
+   "component": "CMP-PRJ",
+   "governing": [
+    "DL-155"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-09"
+   ],
+   "interfaces": [
+    "IF-06"
+   ],
+   "depends_on": [],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-70"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-155",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/governance/home-assistant-distribution-and-quality-standard.md section 6.1",
+     "statement": "Gold is the minimum release gate"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed; Gold)"
+  },
+  {
+   "id": "CAP-121",
+   "name": "Repairs projection",
+   "component": "CMP-PRJ",
+   "governing": [
+    "DL-65",
+    "DL-179"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-09"
+   ],
+   "interfaces": [
+    "IF-05"
+   ],
+   "depends_on": [],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "Issue text",
+   "automation_exposure": "Native Repairs",
+   "recovery": "n/a",
+   "removal": "Issues removed with entry",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "partial",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-70"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-65, DL-179",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed; Gold)"
+  },
+  {
+   "id": "CAP-122",
+   "name": "Home Assistant automation interfaces (entities, events, actions)",
+   "component": "CMP-PRJ",
+   "governing": [
+    "DL-46",
+    "DL-61",
+    "DL-114",
+    "DL-156"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-09"
+   ],
+   "interfaces": [
+    "IF-10"
+   ],
+   "depends_on": [
+    "CAP-050"
+   ],
+   "authorization": "Projections read-only",
+   "evidence": "Projected from governed records",
+   "explainability": "Each projection links to its trace",
+   "automation_exposure": "Self",
+   "recovery": "Re-derived",
+   "removal": "Entities removed with entry",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-07"
+   ],
+   "work_packages": [
+    "WP-41"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-46, DL-61, DL-114, DL-156",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  },
+  {
+   "id": "CAP-125",
+   "name": "Learning evidence eligibility and delegation boundary for external adaptive behaviour",
+   "component": "CMP-OPT",
+   "governing": [
+    "DL-112",
+    "DL-118"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-041"
+   ],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#130",
+    "#131"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-112, DL-118",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-130",
+   "name": "Data portability and erasure",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-133",
+    "DL-136"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [
+    "DAT-03",
+    "DAT-06",
+    "DAT-07"
+   ],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-090"
+   ],
+   "authorization": "Self or admin",
+   "evidence": "Export record",
+   "explainability": "Yes",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "Erasure per DL-136; Preservation Hold defers",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-71"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-133, DL-136",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-131",
+   "name": "Integration removal contract",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-45",
+    "DL-92",
+    "DL-179"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [
+    "DAT-02",
+    "DAT-11"
+   ],
+   "interfaces": [
+    "IF-02"
+   ],
+   "depends_on": [],
+   "authorization": "Admin",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "Self",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-10"
+   ],
+   "work_packages": [
+    "WP-72"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-45, DL-92, DL-179",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/governance/home-assistant-distribution-and-quality-standard.md section 6.1",
+     "statement": "Removal behaviour is part of the Gold evidence"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed; Gold)"
+  },
+  {
+   "id": "CAP-140",
+   "name": "Gold quality gate evidence (Platinum north star)",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-155",
+    "DL-172",
+    "docs/governance/home-assistant-quality.md"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-112"
+   ],
+   "authorization": "n/a",
+   "evidence": "Quality assessment rows",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [
+    "GAP-22"
+   ],
+   "work_packages": [
+    "WP-14",
+    "WP-70"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-155, DL-172",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/governance/home-assistant-distribution-and-quality-standard.md sections 6 and 11",
+     "statement": "Gold is the minimum release gate; release status advances only by explicit Owner decision"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 REQUIRED (Gold is the release gate per DL-155)"
+  },
+  {
+   "id": "CAP-150",
+   "name": "Home Intelligence hosting boundary",
+   "component": "CMP-HI",
+   "governing": [
+    "DL-86",
+    "#190"
+   ],
+   "release": "UNVERIFIED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "DL-119",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#190"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-92"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-86",
+     "statement": "Home Intelligence is an optional, separately deployable product boundary; no Core capability may require it"
+    },
+    {
+     "rank": 4,
+     "source": "DL-93, DL-131, DL-153",
+     "statement": "Home Intelligence, Reasoning and Extended Intelligence are distinct concepts; Extended Intelligence reasons over Home Intelligence context"
+    },
+    {
+     "rank": 5,
+     "source": "docs/architecture/adr-home-identity-and-home-intelligence-governance.md",
+     "statement": "Disclosure to Home Intelligence is never a V1 requirement"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "3.0 EXTENSION (proposed)"
+  },
+  {
+   "id": "CAP-151",
+   "name": "Household Knowledge Provider pipeline",
+   "component": "CMP-HKP",
+   "governing": [
+    "DL-81"
+   ],
+   "release": "UNASSIGNED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#186"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-82"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-81",
+     "statement": "'no V1 implementation mandate'; 'No hardware, model, vector database, or on-premises server deployment is selected or mandated for V1'"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-152",
+   "name": "Generated behavior authoring",
+   "component": "CMP-CON",
+   "governing": [
+    "DL-83"
+   ],
+   "release": "UNASSIGNED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#187"
+   ],
+   "open_decisions": [],
+   "work_packages": [],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-83",
+     "statement": "'Zero V1 implementation is authorized by this decision'"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-153",
+   "name": "Additional Editions: Layer 0 Foundation portability",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-20",
+    "DL-153"
+   ],
+   "release": "R3-EXTENSION",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-90"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-153",
+     "statement": "'another platform may supply Layer 0 only through a separately governed edition with its own mapping, compatibility review, and acceptance'; the Home Assistant Edition is 'the current and only edition'"
+    },
+    {
+     "rank": 4,
+     "source": "DL-20",
+     "statement": "The framework is vendor-agnostic"
+    },
+    {
+     "rank": 1,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 3.0 holds only explicitly governed future commitments and architectural extension points"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-160",
+   "name": "Extended Intelligence request/answer through a versioned interface",
+   "component": "CMP-EI",
+   "governing": [
+    "DL-81",
+    "DL-82",
+    "DL-93",
+    "DL-131",
+    "DL-153"
+   ],
+   "release": "R2-COMMITTED",
+   "release_basis": "Owner directive 2026-12-15 section 6 (not yet recorded in the decision ledger)",
+   "data": [
+    "DAT-13",
+    "DAT-06"
+   ],
+   "interfaces": [
+    "IF-11"
+   ],
+   "depends_on": [
+    "CAP-041",
+    "CAP-080",
+    "CAP-090",
+    "CAP-162"
+   ],
+   "authorization": "Core authorizes; appliance authorizes sources; revocable",
+   "evidence": "Knowledge provenance",
+   "explainability": "EI result recorded by reference in Core's Decision Trace",
+   "automation_exposure": "None",
+   "recovery": "Timeout: honest unavailable response",
+   "removal": "Independent",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#186"
+   ],
+   "open_decisions": [
+    "GAP-06",
+    "OD-100"
+   ],
+   "work_packages": [
+    "WP-81"
+   ],
+   "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Owner directive 'Create the BehavesWell Master Architecture' (2026-12-15, #226): 'Extended Intelligence is a known Release 2.0 capability.'",
+     "statement": "Explicit Owner release assignment"
+    },
+    {
+     "rank": 1,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "'Advanced Analytics and Extended Intelligence have been explicitly identified as Release 2.0 capabilities'"
+    },
+    {
+     "rank": 4,
+     "source": "DL-131, DL-153",
+     "statement": "Separate product; not part of BehavesWell Core"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "2.0 REQUIRED"
+  },
+  {
+   "id": "CAP-161",
+   "name": "Private coding AI appliance boundary",
+   "component": "CMP-CODEAI",
+   "governing": [],
+   "release": "UNASSIGNED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "Unrecorded",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "no",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-05"
+   ],
+   "work_packages": [
+    "WP-84"
+   ],
+   "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Owner directive 2026-12-15 (Master Architecture)",
+     "statement": "A separate private coding AI appliance boundary must be preserved; no capability or release is stated"
+    },
+    {
+     "rank": 4,
+     "source": "none",
+     "statement": "No ledger entry records the boundary (GAP-05)"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED"
+  },
+  {
+   "id": "CAP-162",
+   "name": "Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-41",
+    "DL-81",
+    "DL-93",
+    "DL-131"
+   ],
+   "release": "R2-DEPENDENCY",
+   "data": [],
+   "interfaces": [
+    "IF-11"
+   ],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-06"
+   ],
+   "work_packages": [
+    "WP-80"
+   ],
+   "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "'RELEASE 1.0: Required interface and architectural boundary. RELEASE 2.0: Extended Intelligence implementation.'"
+    },
+    {
+     "rank": 4,
+     "source": "DL-41, DL-81, DL-93, DL-131",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    }
+   ],
+   "release_conflicts": [],
+   "enables": [
+    "CAP-160"
+   ]
+  },
+  {
+   "id": "CAP-163",
+   "name": "Extended Intelligence directional capability families",
+   "component": "CMP-EI",
+   "governing": [
+    "DL-131"
+   ],
+   "release": "EXPLORATORY",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [],
+   "work_packages": [],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-131",
+     "statement": "'Directional capability families (non-committal, no implementation or connector authorized)'"
+    },
+    {
+     "rank": 5,
+     "source": "home_steward@0bec5b8:README.md",
+     "statement": "Architecture and research baseline, awaiting Owner acceptance review"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-165",
+   "name": "Advanced Analytics",
+   "component": "CMP-CORE",
+   "governing": [],
+   "release": "R2-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "evidence": "Not assessed in this pass",
+   "explainability": "Not assessed in this pass",
+   "automation_exposure": "None proposed",
+   "recovery": "Not assessed in this pass",
+   "removal": "Not assessed in this pass",
+   "readiness": {
+    "defined": "no",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-29"
+   ],
+   "work_packages": [
+    "WP-85"
+   ],
+   "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "'Advanced Analytics and Extended Intelligence have been explicitly identified as Release 2.0 capabilities'; 'Advanced Analytics was explicitly excluded from Release 1.0 and assigned to Release 2.0'"
+    },
+    {
+     "rank": 4,
+     "source": "none found",
+     "statement": "No capability definition, ledger entry, research document or issue for Advanced Analytics exists in the five workspace repositories or in organization issue search (2026-12-15); see GAP-29"
+    }
+   ],
+   "release_conflicts": []
+  },
+  {
+   "id": "CAP-170",
+   "name": "Product iconography: Core square icon and Voice Evidence App icon",
+   "component": "CMP-CORE",
+   "governing": [
+    "DL-153",
+    "DL-154",
+    "docs/architecture/behaveswell-visual-identity-and-iconography.md"
+   ],
+   "release": "R1-COMMITTED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "n/a",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "partial",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#227",
+    "#228"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-73"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-153, DL-154",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 5,
+     "source": "docs/architecture/behaveswell-visual-identity-and-iconography.md",
+     "statement": "No visual asset is accepted by that document"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+  },
+  {
+   "id": "CAP-180",
+   "name": "Distribution repository split (Marketplace Integration plus App)",
+   "component": "CMP-CORE",
+   "governing": [
+    "#210"
+   ],
+   "release": "UNVERIFIED",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [
+    "CAP-140"
+   ],
+   "authorization": "Owner (repository changes)",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "partial",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [
+    "#210"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-74"
+   ],
+   "release_evidence": [
+    {
+     "rank": 6,
+     "source": "#210",
+     "statement": "'Becomes a release-readiness gate before official Marketplace catalog submission (expected Release Candidate window)'; 'Not implemented. Do not execute.'"
+    },
+    {
+     "rank": 5,
+     "source": "docs/governance/home-assistant-distribution-and-quality-standard.md section 11",
+     "statement": "Release status: Development; advances only by explicit Owner decision"
+    },
+    {
+     "rank": 4,
+     "source": "none",
+     "statement": "Whether Release 1.0 includes official Marketplace catalog submission is not decided"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "UNRESOLVED (release-readiness gate)"
+  },
+  {
+   "id": "CAP-190",
+   "name": "Performance targets and measurement",
+   "component": "CMP-CORE",
+   "governing": [
+    "docs/contracts/performance-contract.md",
+    "docs/architecture/performance-aware-voice-processing-specification.md",
+    "DL-161"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [],
+   "depends_on": [],
+   "authorization": "n/a",
+   "evidence": "Measurements",
+   "explainability": "n/a",
+   "automation_exposure": "n/a",
+   "recovery": "n/a",
+   "removal": "n/a",
+   "readiness": {
+    "defined": "no",
+    "owner_approved": "no",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "issues": [],
+   "open_decisions": [
+    "GAP-04"
+   ],
+   "work_packages": [
+    "WP-02"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-161",
+     "statement": "Accepted Decision Ledger entries; no release deferral stated"
+    },
+    {
+     "rank": 4,
+     "source": "DL-161",
+     "statement": "'never by repeating broad V1-style capability discovery on every request: an explicit performance and determinism requirement'"
+    },
+    {
+     "rank": 5,
+     "source": "docs/contracts/performance-contract.md",
+     "statement": "Active, subordinate; no numeric targets (GAP-04)"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": "1.0 REQUIRED (proposed)"
+  }
+ ],
+ "release_vocabulary_definitions": {
+  "R1-COMMITTED": "Governed Release 1.0 requirement",
+  "R1-FOUNDATION": "Foundational responsibility or interface required in Release 1.0 to support committed capabilities",
+  "R2-COMMITTED": "Explicit Release 2.0 requirement",
+  "R2-DEPENDENCY": "Release 1.0 architectural interface needed for a committed Release 2.0 capability",
+  "R3-COMMITTED": "Explicit Release 3.0 commitment",
+  "R3-EXTENSION": "Governed architectural extension point without premature feature implementation",
+  "EXPLORATORY": "Research or proposal without approved product commitment",
+  "CONFLICTING": "Materially inconsistent release evidence",
+  "UNVERIFIED": "Release assignment requires additional authoritative evidence",
+  "UNASSIGNED": "No release decision can be established (includes capabilities an accepted decision explicitly excludes from V1 without naming a later release)"
+ },
+ "release_evidence_ranks": {
+  "1": "Explicit Owner-approved release decision",
+  "2": "Current authoritative release contract or approved roadmap",
+  "3": "Current governing requirement with explicit release assignment",
+  "4": "Current Decision Ledger entry",
+  "5": "Accepted architecture or specification",
+  "6": "Approved implementation issue with a governed release commitment",
+  "7": "Owner's established Release 1.0 default for committed requirements without explicit deferral"
+ },
+ "r1_exclusions": {
+  "DL-50": "Passive conversation-state evidence: North Star, no implementation authorised",
+  "DL-80": "Zero V1 implementation authorized",
+  "DL-81": "No V1 implementation mandate",
+  "DL-83": "Zero V1 implementation authorized"
+ }
 }

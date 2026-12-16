@@ -4,7 +4,7 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.1.0-proposed, 2026-12-15.
+> Version 0.2.0-proposed, 2026-12-15 (release reconciliation on baseline `1833813`).
 
 ---
 
@@ -12,9 +12,11 @@
 
 | ID | Conflict | Evidence | Proposed resolution | Decision |
 |---|---|---|---|---|
-| GAP-01 | Directive's Release 1.0/2.0/3.0 versus no governed roadmap | No document defines them; season-1 Day-1/Post-launch/North Star is Operational | Proposed mapping, development-plan.md section 3 | DEC-01 |
-| GAP-02 | Room/People/Asset Health versus DL-61 rejected terms | glossary *Rejected terms* | Governed terms (master-architecture.md section 2) | DEC-21 |
-| GAP-13 | Messaging versus DL-28/DL-101 superseded terms | DL-101 | Communication and Delivery terms | DEC-21 |
+| GAP-01 | Release commitments exist across governed documentation, but a single authoritative consolidated roadmap has not yet been established (corrected 2026-12-15; the first draft's "no governed roadmap" conflated the two) | release-reconciliation.md section 2 | Consolidated mapping, release-reconciliation.md | DEC-01 |
+| GAP-31 | Season 1 snapshot classes (Post-launch, North Star) versus the Release 1.0 default for 11 capabilities | season-1-architectural-baseline.md section 9 (Operational, no authority) | R1-COMMITTED with each conflict recorded; Owner confirms or defers | DEC-01 |
+| CAP-112 | Owner target (integration-owned storage) versus DL-151, #162 decision B, DL-179 | Ledger note, review Part XXV | Decide the persistence option | DEC-03 |
+| GAP-02 | Room/People/Asset Health versus DL-61 rejected terms | DL-61; glossary *Rejected terms*; Asset Intelligence has no "Asset Health" construct | Governed terms; evidence in owner-decision-package.md section 2 | DEC-21 |
+| GAP-13 | Messaging versus DL-28/DL-101 superseded terms | DL-28, DL-101 | Communication and Delivery terms; evidence in owner-decision-package.md section 3 | DEC-21 |
 | GAP-10 | Directive removal list versus DL-92 governed-record retention | DL-92, DL-47, M-6 | Removal contract, master-architecture.md section 13 | DEC-04 |
 | GAP-19 | Two Asset Intelligence working copies (`r:` stale `07ddb86`; `C:` `9309771` = origin) and an earlier session summary citing `07ddb86` | `git log` in both copies | Cite `9309771` | none |
 
@@ -22,13 +24,13 @@
 
 | Class | IDs |
 |---|---|
-| Missing decisions | GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority |
+| Missing decisions | GAP-01 consolidated roadmap approval · GAP-29 Advanced Analytics definition · GAP-30 placement of V1-excluded and unplaced items · GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority |
 | Missing interfaces | GAP-06 Extended Intelligence · GAP-07 automation catalog · GAP-17 delivery acknowledgement |
 | Missing targets | GAP-04 performance · GAP-18 Explainability backup procedure |
 | Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks |
 | Defects | GAP-21 narrow-screen navigation |
-| Stale records | GAP-14 season-1 blocker table |
-| Inventory limits | GAP-16 no prior machine traceability · GAP-27 cross-repository depth · GAP-28 production behavior mapping |
+| Stale records | GAP-14 season-1 blocker table (superseded as a release question by release-reconciliation.md) |
+| Inventory limits | GAP-16 no prior machine traceability · GAP-27 cross-repository reconciliation (file-level inventory now exists) · GAP-28 production behavior mapping · GAP-32 governed capability inventory completeness · GAP-33 test-case behaviour mapping |
 
 Challenges to the current design that the review found **no** problem with, recorded so they are not
 re-raised: no competing native registry exists in code; no duplicate authoritative identity exists
@@ -42,22 +44,22 @@ IDs become household contracts the moment they are exposed.
 
 ## 3. Recommended Owner approval sequence
 
-The order follows dependency. Items marked *now* are needed before implementation resumes.
+Revised 2026-12-15. The order follows critical-path impact, not identifier order. Every decision is
+analysed in [owner-decision-package.md](owner-decision-package.md): governing requirement,
+alternatives, recommendation, dependencies, release impact, consequence of deferral, critical-path
+impact and the exact approval required. That document's section 1 explains why the first draft's
+order (DEC-19, DEC-21, DEC-01, DEC-03, DEC-16) was changed.
 
-| Order | Decision | Timing |
+| Order | Decision | Why now |
 |---|---|---|
-| 1 | DEC-19 accept this blueprint as the proposed development map; stage-1 enforcement only | now |
-| 2 | DEC-21 terminology mapping | now |
-| 3 | DEC-01 release scope (record Extended Intelligence as 2.0 at the same time, DEC-10) | now |
-| 4 | DEC-03 persistence (review D1 – D3) with DEC-04 (D4 removal) and DEC-08 (People storage) | now |
-| 5 | DEC-16 HA-DEV clean-baseline scope | before WP-13 |
-| 6 | DEC-06, DEC-07 Add hub and Gold reconfiguration evidence | before WP-13 |
-| 7 | DEC-13 environmental authority, P-06/P-07; DEC-15 narrow-nav fix | before WP-15 |
-| 8 | DEC-02 performance targets | before PH-2 acceptance |
-| 9 | DEC-09 Explainability store evaluation | before PH-3 |
-| 10 | DEC-12 automation catalog, surface declarations; DEC-20 privacy | before PH-4 |
-| 11 | DEC-11 coding AI boundary and exchange; DEC-10 IF-11 requirements | before PH-8 |
-| 12 | DEC-05, DEC-17, DEC-18 | may be deferred |
+| 1 – 3 | DEC-03 persistence, with DEC-05 individual Place recovery and DEC-04 removal | Blocks WP-13, therefore the Slice 2 review and everything after it |
+| 4 | DEC-16 HA-DEV clean baseline | Verifies WP-13 |
+| 5 – 8 | DEC-13 environmental authority · DEC-15 narrow-nav fix · DEC-07 Gold reconfiguration · DEC-06 Add hub | The other blockers of WP-15 |
+| 9 | DEC-08 People storage | Before People Slice 3 |
+| 10 – 11 | DEC-01 consolidated roadmap · DEC-23 Advanced Analytics definition | Before PH-2 commitments and PH-3/PH-4 interface design |
+| 12 – 13 | DEC-19 blueprint as map · DEC-21 terminology | Before PH-4 entity naming |
+| 14 – 18 | DEC-09 · DEC-02 · DEC-10 · DEC-12 · DEC-20 | Phase-entry decisions, in phase order |
+| 19 – 22 | DEC-22 · DEC-11 · DEC-17 · DEC-18 | Not on the Release 1.0 critical path |
 
 ## 4. Architecture coverage and contradiction report (Phase A)
 
@@ -66,7 +68,11 @@ are in [inventory.json](registers/inventory.json) and reproduced in [README.md](
 Classification rules are stated in the inventory file. Coverage of an artifact is not implementation
 completeness, and automated verification is not Owner acceptance.
 
-Release requirements without adequate architectural support: every capability whose `defined` status
-is `no` or `partial` in [capabilities.json](registers/capabilities.json) — CAP-008 (environmental
-authority open), CAP-010, CAP-042, CAP-061, CAP-062, CAP-091 (physical design),
-CAP-112, CAP-122, CAP-131, CAP-150, CAP-160, CAP-161, CAP-180, CAP-190.
+Capabilities whose `defined` status is `no` or `partial` in
+[capabilities.json](registers/capabilities.json) (20 of 68):
+- **Release 1.0 (8):** CAP-008 (environmental authority open), CAP-042 (OD-100), CAP-061 (OD-98),
+  CAP-062 (OD-99), CAP-091 (physical design, DEC-09), CAP-122 (automation catalog), CAP-131 (removal
+  semantics) and CAP-190 (performance targets).
+- **Built in Release 1.0 for Release 2.0 (1):** CAP-162 (IF-11 boundary, DEC-10).
+- **Outside Release 1.0 or undecided (11):** CAP-010, CAP-034, CAP-112, CAP-150, CAP-151, CAP-153,
+  CAP-160, CAP-161, CAP-163, CAP-165 and CAP-180.
