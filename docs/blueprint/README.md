@@ -8,7 +8,9 @@
 > ([authority order](../governance/authority-order.md)). GitHub issues remain execution records. It
 > stays PROPOSED until the Owner reviews and accepts it. Version 0.2.0-proposed, 2026-12-15: release
 > reconciliation (Owner directive *Correct Release Classification*, 2026-12-15) on baseline `1833813`;
-> first version on `4b82dfb`.
+> first version on `4b82dfb`. Revised 2026-12-16 on `7fea26b` for the Request Classification Gate
+> ([AGENTS.md](../../AGENTS.md); DL-180): release class NOT-RELEASE-BOUND, traceability categories and
+> research outcome states. No release assignment changed.
 
 ---
 
@@ -156,6 +158,13 @@ process is master-architecture.md section 22.
     - Release 1.0 work is in PH-0 – PH-7 and later-release work in PH-8 – PH-9;
     - work packages and capabilities list each other;
     - `owner_accepted=yes` carries recorded evidence.
+  - request classification, added for the Request Classification Gate (DL-180):
+    - the register's release vocabulary matches the validator, and every class is defined;
+    - no capability is NOT-RELEASE-BOUND (a capability is a product deliverable);
+    - every EXPLORATORY capability carries `research_outcome` (null while open), and any outcome is
+      ANSWERED, PROMOTED, DEFERRED or CLOSED;
+    - every gap kind maps to a primary request class;
+    - every inventory artifact's traceability category is in the vocabulary.
 - **Warnings it keeps reporting:** every CONFLICTING, UNVERIFIED or UNASSIGNED release; every Release
   1.0 capability that differs from a Season 1 class; every capability without a work package.
 
@@ -175,16 +184,39 @@ Mapped means "has an architectural home", not "reconciled in depth".
 | Artifact type | Total | MAPPED (via) | CONFLICTING | SUPERSEDED | PROPOSED | UNVERIFIED | First draft UNVERIFIED |
 |---|---|---|---|---|---|---|---|
 | Markdown documents (`docs/` and root) | 261 | 105 (69) | 0 | 85 | 10 | 61 | 133 |
-| Ledger entries (DL-01 – DL-179, OD-01 – OD-100) | 279 | 266 (82) | 9 | 0 | 4 | 0 | 132 |
+| Ledger entries (DL-01 – DL-180, OD-01 – OD-100) | 280 | 267 (82) | 9 | 0 | 4 | 0 | 132 |
 | Source modules (Core, frontend, App) | 62 | 62 | 0 | 0 | 0 | 0 | 0 |
 | Test files (Core, frontend, App) | 47 | 47 | 0 | 0 | 0 | 0 | 0 |
 | Individual test cases (new register) | 662 | 22 cite a requirement; 640 file-level only | — | — | — | — | not mapped |
 | GitHub issues | 228 | 98 (62) | 0 | 0 | 0 | 130 | 200 |
 | Other repositories, tracked files (new register) | 1,331 | 3 | 0 | 0 | 535 | 793 | repository level only |
 
+**Traceability categories (Request Classification Gate, DL-180).** Every artifact is accounted for, but
+not every artifact belongs to a product release. Categories are derived mechanically from path, banner,
+labels and title (rules in [inventory.json](registers/inventory.json)); UNCLASSIFIED means not yet
+classified and blocks nothing. Source and test files are traced by the code map instead. New issues are
+classified at intake (issue template).
+
+| Category (primary class) | Documents | Ledger entries | Issues |
+|---|---|---|---|
+| COMMITTED-REQUIREMENT (PRODUCT) | 93 | 0 | 0 |
+| ENGINEERING-DEPENDENCY (ENGINEERING) | 14 | 0 | 0 |
+| DEFECT (DEFECT) | 0 | 0 | 0 |
+| RESEARCH-FINDING (RESEARCH) | 0 | 0 | 3 |
+| OPERATIONAL-WORK (OPERATIONS) | 20 | 0 | 0 |
+| GOVERNANCE-RECORD (GOVERNANCE) | 34 | 280 | 86 |
+| SUPERSEDED | 85 | 0 | 0 |
+| EXPLORATORY-PROPOSAL (RESEARCH) | 0 | 0 | 0 |
+| UNCLASSIFIED | 15 | 0 | 139 |
+
+Capabilities and gaps carry the class through their register: `request_class_by_release` in
+[capabilities.json](registers/capabilities.json) and `request_class_by_kind` in
+[gaps.json](registers/gaps.json). Research items carry `research_outcome` (ANSWERED, PROMOTED,
+DEFERRED or CLOSED; null while open).
+
 | Question | Answer from evidence |
 |---|---|
-| Total inventoried requirements | 68 capabilities, traced to 279 ledger entries and the canonical contracts. Capability inventory completeness is not yet verified (GAP-32) |
+| Total inventoried requirements | 68 capabilities, traced to 280 ledger entries and the canonical contracts. Capability inventory completeness is not yet verified (GAP-32) |
 | Release assignment | 54 Release 1.0 (20 R1-FOUNDATION, 34 R1-COMMITTED), 2 R2-COMMITTED, 1 R2-DEPENDENCY, 1 R3-EXTENSION, 1 EXPLORATORY, 1 CONFLICTING, 3 UNVERIFIED, 5 UNASSIGNED. All PROPOSED until DEC-01 |
 | Conflicting requirements | GAP-01 (restated), GAP-02, GAP-10, GAP-13, GAP-19, GAP-31 and CAP-112. 9 ledger entries are party to them (DL-28, DL-47, DL-50, DL-61, DL-92, DL-101, DL-132, DL-135, DL-147) and are not thereby wrong |
 | Decisions requiring reconciliation | None unlinked. Every DL is cited by a register or mapped through the constitutional sources of CMP-CORE; every resolved OD is mapped through its resolving DL |

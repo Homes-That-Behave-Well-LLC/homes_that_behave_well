@@ -13,6 +13,17 @@
   "stale-record",
   "inventory"
  ],
+ "request_class_by_kind": {
+  "conflict": "GOVERNANCE",
+  "missing-decision": "GOVERNANCE",
+  "missing-interface": "ENGINEERING",
+  "missing-target": "ENGINEERING",
+  "risk": "ENGINEERING",
+  "defect": "DEFECT",
+  "stale-record": "GOVERNANCE",
+  "inventory": "GOVERNANCE"
+ },
+ "request_class_note": "Primary request classification (AGENTS.md, Request Classification Gate; DL-180) of each gap kind. A research item may carry research_outcome (ANSWERED, PROMOTED, DEFERRED, CLOSED; null while open). Historical gaps that are unmapped block no unrelated implementation unless they reveal a material contradiction, security or privacy risk, data-loss risk, violated requirement, release-blocking quality deficiency or missing approval.",
  "entries": [
   {
    "id": "GAP-01",

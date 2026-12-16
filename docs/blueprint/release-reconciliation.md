@@ -40,7 +40,10 @@ has `release`, `release_evidence` (rank, source and statement) and `release_conf
 | 7 | The Owner's Release 1.0 default for committed requirements without explicit deferral |
 
 **Classes:** R1-COMMITTED, R1-FOUNDATION, R2-COMMITTED, R2-DEPENDENCY, R3-COMMITTED, R3-EXTENSION,
-EXPLORATORY, CONFLICTING, UNVERIFIED, UNASSIGNED. Definitions are in the register.
+EXPLORATORY, CONFLICTING, UNVERIFIED, UNASSIGNED, NOT-RELEASE-BOUND. Definitions are in the register.
+NOT-RELEASE-BOUND was added on 2026-12-16 by the Request Classification Gate ([AGENTS.md](../../AGENTS.md);
+DL-180) for operational and other work that is not a product release deliverable. No capability uses it,
+and no assignment in this document changed.
 
 These classes replace the first draft's release vocabulary ("1.0 REQUIRED", "1.0 FOUNDATION",
 "UNRESOLVED", and others). That vocabulary could not represent dependencies, exploratory material or

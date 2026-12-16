@@ -11,6 +11,25 @@
   "PROPOSED": "Blueprint artifact, or open decision",
   "UNVERIFIED": "Inventoried and current, but not reconciled in this pass (includes closed issues not cited)"
  },
+ "traceability_categories": {
+  "note": "Request Classification Gate (AGENTS.md; DL-180): every artifact is accounted for, but not every artifact belongs to a product release. Categories are derived mechanically from path, banner, labels and title; UNCLASSIFIED means not yet classified and blocks nothing. Source and test files are traced by code-map instead.",
+  "primary_class": {
+   "COMMITTED-REQUIREMENT": "PRODUCT",
+   "ENGINEERING-DEPENDENCY": "ENGINEERING",
+   "DEFECT": "DEFECT",
+   "RESEARCH-FINDING": "RESEARCH",
+   "OPERATIONAL-WORK": "OPERATIONS",
+   "GOVERNANCE-RECORD": "GOVERNANCE",
+   "SUPERSEDED": null,
+   "EXPLORATORY-PROPOSAL": "RESEARCH",
+   "UNCLASSIFIED": null
+  },
+  "rules": {
+   "document": "Historical banner -> SUPERSEDED; root files, docs/governance, docs/blueprint -> GOVERNANCE-RECORD; docs/reference-home -> OPERATIONAL-WORK; docs/patterns, docs/development -> ENGINEERING-DEPENDENCY; Canonical or accepted documents in architecture, contracts, models, scenarios, philosophy -> COMMITTED-REQUIREMENT; otherwise UNCLASSIFIED",
+   "decision": "Superseded ledger entry -> SUPERSEDED; otherwise GOVERNANCE-RECORD",
+   "issue": "Label bug -> DEFECT; title '(non-decision research)' -> RESEARCH-FINDING; label open-decision -> GOVERNANCE-RECORD; otherwise UNCLASSIFIED (new issues are classified at intake)"
+  }
+ },
  "counts": {
   "document": {
    "MAPPED": 105,
@@ -21,7 +40,7 @@
    "UNVERIFIED": 61
   },
   "decision": {
-   "MAPPED": 266,
+   "MAPPED": 267,
    "CONFLICTING": 9,
    "ORPHANED": 0,
    "SUPERSEDED": 0,
@@ -53,12 +72,48 @@
    "UNVERIFIED": 130
   }
  },
+ "category_counts": {
+  "document": {
+   "COMMITTED-REQUIREMENT": 93,
+   "ENGINEERING-DEPENDENCY": 14,
+   "DEFECT": 0,
+   "RESEARCH-FINDING": 0,
+   "OPERATIONAL-WORK": 20,
+   "GOVERNANCE-RECORD": 34,
+   "SUPERSEDED": 85,
+   "EXPLORATORY-PROPOSAL": 0,
+   "UNCLASSIFIED": 15
+  },
+  "decision": {
+   "COMMITTED-REQUIREMENT": 0,
+   "ENGINEERING-DEPENDENCY": 0,
+   "DEFECT": 0,
+   "RESEARCH-FINDING": 0,
+   "OPERATIONAL-WORK": 0,
+   "GOVERNANCE-RECORD": 280,
+   "SUPERSEDED": 0,
+   "EXPLORATORY-PROPOSAL": 0,
+   "UNCLASSIFIED": 0
+  },
+  "issue": {
+   "COMMITTED-REQUIREMENT": 0,
+   "ENGINEERING-DEPENDENCY": 0,
+   "DEFECT": 0,
+   "RESEARCH-FINDING": 3,
+   "OPERATIONAL-WORK": 0,
+   "GOVERNANCE-RECORD": 86,
+   "SUPERSEDED": 0,
+   "EXPLORATORY-PROPOSAL": 0,
+   "UNCLASSIFIED": 139
+  }
+ },
  "artifacts": [
   {
    "type": "document",
    "id": "docs/architecture/adr-behaveswell-framework-foundation-core-edition-and-context-identity.md",
    "status": "Canonical ADR (constitutional)",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-153"
   },
   {
@@ -66,19 +121,22 @@
    "id": "docs/architecture/adr-behaveswell-voice-evidence-product-identity.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-154"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-capability-projection-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-communication-object-persistence.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-142"
   },
   {
@@ -86,32 +144,37 @@
    "id": "docs/architecture/adr-communication-retention-governance.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-138"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-concierge-v1-capability-preservation-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-contextual-governed-acceptance-placement.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-148"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-coordinator-v2-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-data-portability-and-erasure-mechanics.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-136"
   },
   {
@@ -119,6 +182,7 @@
    "id": "docs/architecture/adr-decoupled-voice-interaction-capability-architecture.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-90"
   },
   {
@@ -126,6 +190,7 @@
    "id": "docs/architecture/adr-deletion-versus-preservation-reconciliation.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-133"
   },
   {
@@ -133,19 +198,22 @@
    "id": "docs/architecture/adr-evidence-package-governance.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-135"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-experience-model-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-explainability-persistence-and-retention.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-137"
   },
   {
@@ -153,6 +221,7 @@
    "id": "docs/architecture/adr-explainability-presentation-and-assist-interaction-path.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-140"
   },
   {
@@ -160,6 +229,7 @@
    "id": "docs/architecture/adr-generated-behavior-authoring-governance.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-83"
   },
   {
@@ -167,6 +237,7 @@
    "id": "docs/architecture/adr-governed-historical-retrieval-and-access.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-130"
   },
   {
@@ -174,6 +245,7 @@
    "id": "docs/architecture/adr-governed-record-persistence-mechanism.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-92"
   },
   {
@@ -181,6 +253,7 @@
    "id": "docs/architecture/adr-historical-explainability-and-historical-truth.md",
    "status": "Accepted ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-24"
   },
   {
@@ -188,19 +261,22 @@
    "id": "docs/architecture/adr-home-assistant-first-and-connected-storage.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-16"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-home-identity-and-home-intelligence-governance.md",
    "status": "Canonical ADR",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-home-steward-product-boundary.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-131"
   },
   {
@@ -208,6 +284,7 @@
    "id": "docs/architecture/adr-household-inbox-projection-semantics.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-141"
   },
   {
@@ -215,25 +292,29 @@
    "id": "docs/architecture/adr-household-knowledge-provider-governance.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-81"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-household-memory-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-household-productivity-experience-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-htbw-core-refoundation.md",
    "status": "Canonical (constitutional) ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-01"
   },
   {
@@ -241,6 +322,7 @@
    "id": "docs/architecture/adr-htbw-first-provisioning-through-supported-native-hand-off.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-149"
   },
   {
@@ -248,6 +330,7 @@
    "id": "docs/architecture/adr-htbw-persistence-placement-and-external-storage-lifecycle.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-151"
   },
   {
@@ -255,6 +338,7 @@
    "id": "docs/architecture/adr-identity-artifact-invalidation-as-a-governed-household-event.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-146"
   },
   {
@@ -262,6 +346,7 @@
    "id": "docs/architecture/adr-identity-replaces-voice-identity-boundary.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-05"
   },
   {
@@ -269,6 +354,7 @@
    "id": "docs/architecture/adr-incident-and-case-object-model.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-134"
   },
   {
@@ -276,6 +362,7 @@
    "id": "docs/architecture/adr-managed-label-projection-mechanism.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-150"
   },
   {
@@ -283,32 +370,37 @@
    "id": "docs/architecture/adr-multi-speaker-evidence-and-speaker-plurality.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-147"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-occupancy-and-presence-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-person-to-external-resource-association-ownership.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-139"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-personalization-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-preservation-hold-governance.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-132"
   },
   {
@@ -316,25 +408,29 @@
    "id": "docs/architecture/adr-product-disposition-and-legacy-adoption.md",
    "status": "Accepted ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-51"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-provenance-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-reasoning-provider-strategy.md",
    "status": "Canonical ADR",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-resident-communication-and-delivery-separation.md",
    "status": "Accepted ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-28"
   },
   {
@@ -342,19 +438,22 @@
    "id": "docs/architecture/adr-room-configuration-ownership.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-09"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-room-vocabulary-governance.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-stable-endpoint-identity-and-network-boundary-independence.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-87"
   },
   {
@@ -362,6 +461,7 @@
    "id": "docs/architecture/adr-temporal-record-model.md",
    "status": "Accepted ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-26"
   },
   {
@@ -369,6 +469,7 @@
    "id": "docs/architecture/adr-truth-as-fact-engine.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-04"
   },
   {
@@ -376,190 +477,221 @@
    "id": "docs/architecture/adr-vocabulary-change-and-withdrawal-consequences.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-143"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-voice-enrollment-phase0-complete.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-voice-identity-enrollment-evidence-retention-and-regeneration.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-145"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-voice-identity-platform-service.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-voice-profile-enrollment-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-voiceprint-gallery-structure-under-channel-diversity.md",
    "status": "Canonical ADR",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-144"
   },
   {
    "type": "document",
    "id": "docs/architecture/adr-wyoming-compatible-voice-evidence-runtime.md",
    "status": "Canonical ADR",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/behaveswell-visual-identity-and-iconography.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/behavioral-governance.md",
    "status": "Canonical",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-75"
   },
   {
    "type": "document",
    "id": "docs/architecture/canonical-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/concierge-runtime-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/connected-storage.md",
    "status": "Canonical",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/context-before-intent.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/dependency-view.md",
    "status": "Canonical",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/explainability.md",
    "status": "Canonical",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/failure-and-degradation.md",
    "status": "Canonical",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/foundation-room-interaction-roles-specification.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/framework.md",
    "status": "Canonical (constitutional)",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/greenfield-mandate.md",
    "status": "Canonical (constitutional)",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/hacs-and-platinum-governance-standard.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/hacs-platinum-contract-compliance-checklist.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/home-assistant-boundary.md",
    "status": "Canonical",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/htbw-framework-aligned-ux-and-information-architecture.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/identity-governance-reference.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/implementation-verification-checklist.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/news-context-and-briefing-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/north-star.md",
    "status": "Canonical (constitutional)",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/performance-aware-voice-processing-specification.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/person-identity-and-enrollment-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/platinum-target-checklist.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/architecture/principles.md",
    "status": "Canonical (constitutional)",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-30"
   },
   {
@@ -567,551 +699,642 @@
    "id": "docs/architecture/privacy.md",
    "status": "Canonical",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-35"
   },
   {
    "type": "document",
    "id": "docs/architecture/runtime-sequence.md",
    "status": "Canonical",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/architecture/system-flow.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-lifecycle-and-state-machine.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-modernization-roadmap.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-phase0-execution-package.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-phase0-issues-tracker.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-pr-boundary-plan.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-privacy-and-data-handling-policy.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-enrollment-storage-cleanup-and-retention-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-identity-gold-gap-checklist.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-identity-trust-and-data-residency-policy.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-profile-enrollment-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-profile-lifecycle-management.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/architecture/voice-recognition-and-enrollment-architecture.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/assessment/assessment-to-platform.md",
    "status": "Canonical",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-105"
   },
   {
    "type": "document",
    "id": "docs/blueprint/asset-intelligence-migration.md",
    "status": "Operational — PROPOSED plan, not Owner-approved. Nothing is migrated",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/development-plan.md",
    "status": "Operational — PROPOSED development plan, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/diagrams.md",
    "status": "Operational — PROPOSED architecture views, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/gaps-and-decisions.md",
    "status": "Operational — PROPOSED, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/ha-dev-clean-baseline.md",
    "status": "Operational — PROPOSED plan, not authorized for execution",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/master-architecture.md",
    "status": "Operational — PROPOSED architecture blueprint, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/owner-decision-package.md",
    "status": "Operational — PROPOSED, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/README.md",
    "status": "Operational — PROPOSED, not Owner-approved. Blueprint state: INCOMPLETE (see",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/release-reconciliation.md",
    "status": "Operational — PROPOSED, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/blueprint/scenarios.md",
    "status": "Operational — PROPOSED end-to-end scenarios, not Owner-approved",
-   "classification": "PROPOSED"
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/contracts/asset-intelligence-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/calendar-email-experience-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/capability-projection-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/composite-room-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/concierge-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/concierge-global-config-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/concierge-global-context-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/concierge-scope-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/concierge-signal-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/contextual-vocabulary-contract.md",
    "status": "Canonical contract",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-69"
   },
   {
    "type": "document",
    "id": "docs/contracts/continuity-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/experience-projection-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/experience-restoration-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/foundation-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/household-coordination-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/household-memory-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/identity-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/knowledge-briefing-status-synthesis-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/multi-item-capture-interpretation-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/occupancy-and-presence-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/operational-trust-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/performance-contract.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/contracts/person-continuity-affinity-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/person-identity-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/provenance-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/README.md",
    "status": "Canonical index",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/room-awareness-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/room-configuration-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/room-interaction-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/room-vocabulary-registry-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/service-contracts.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/stewardship-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/task-shopping-experience-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/truth-contract.md",
    "status": "Canonical contract",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/contracts/v2-c1-contract-refactor-baseline.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/contracts/voice-recognition-contract.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/development/architecture-guardrails.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/development/implementation-checklist.md",
    "status": "Operational",
    "classification": "MAPPED",
+   "traceability_category": "ENGINEERING-DEPENDENCY",
    "mapped_via": "DL-175"
   },
   {
    "type": "document",
    "id": "docs/governance/architecture-backlog-execution-standard.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/authority-order.md",
    "status": "Canonical governance",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/behaveswell-core-architecture-consolidation-review.md",
    "status": "Operational",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/concierge-v2-roadmap-coverage-review.md",
    "status": "Historical — retained as a planning and closure record",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/governance/cross-repo-ownership-drift-checklist.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/decision-ledger.md",
    "status": "Canonical governance",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/document-lifecycle.md",
    "status": "Canonical governance",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/document-register.md",
    "status": "Canonical governance",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/external-publication-remediation-package.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/final-roadmap-closure-review.md",
    "status": "Historical — retained as a planning and closure record",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/governance/hacs-and-platinum-governance-gate.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/home-assistant-distribution-and-quality-standard.md",
    "status": "Operational",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/home-assistant-quality.md",
    "status": "Operational",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/home-assistant-release-review-standard.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/htbw-architecture-execution-grounding-standard.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/issue-execution-review-checklist.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/open-decision-issue-index.md",
    "status": "Canonical governance",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/public-claim-register.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/season-1-architectural-baseline.md",
    "status": "Operational",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/season-1-traceability-matrix.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/governance/standard-implementation-prompt-header.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "docs/models/asset-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/asset.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-31"
   },
   {
    "type": "document",
    "id": "docs/models/briefing-composition-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/calendar-experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/capability-projection-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/communication.md",
    "status": "Active — Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-34"
   },
   {
@@ -1119,6 +1342,7 @@
    "id": "docs/models/contextual-vocabulary.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-68"
   },
   {
@@ -1126,62 +1350,72 @@
    "id": "docs/models/continuity.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-72"
   },
   {
    "type": "document",
    "id": "docs/models/decision-trace.md",
    "status": "Canonical model",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/models/email-experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/environment-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/event-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/experience-and-session.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-102"
   },
   {
    "type": "document",
    "id": "docs/models/experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/experience-restoration-context-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/exposure-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/glossary.md",
    "status": "Canonical (constitutional)",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-40"
   },
   {
@@ -1189,49 +1423,57 @@
    "id": "docs/models/home.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-105"
   },
   {
    "type": "document",
    "id": "docs/models/household-coordination-snapshot-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/household-memory-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/interaction-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/knowledge-query-experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/multi-item-capture-result-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/occupancy-presence-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/operational-trust.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-33"
   },
   {
@@ -1239,93 +1481,108 @@
    "id": "docs/models/person-and-identity.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-31"
   },
   {
    "type": "document",
    "id": "docs/models/person-continuity-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/person-profile-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/person-room-affinity-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/pet.md",
    "status": "Canonical model",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/models/provenance-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/room-configuration.md",
    "status": "Canonical model",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/models/room-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/room-vocabulary-registry-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/room.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-67"
   },
   {
    "type": "document",
    "id": "docs/models/shopping-experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/signal-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/stewardship.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-48"
   },
   {
    "type": "document",
    "id": "docs/models/task-experience-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/temporal-record.md",
    "status": "Active — Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-35"
   },
   {
@@ -1333,74 +1590,86 @@
    "id": "docs/models/truth.md",
    "status": "Canonical model",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-47"
   },
   {
    "type": "document",
    "id": "docs/models/voice-enrollment-domain-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/models/voice-profile-model.md",
    "status": "Historical — superseded by the HTBW constitutional refoundation",
-   "classification": "SUPERSEDED"
+   "classification": "SUPERSEDED",
+   "traceability_category": "SUPERSEDED"
   },
   {
    "type": "document",
    "id": "docs/patterns/advisory-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/ai-assisted-actions.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/configuration-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/execution-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
    "classification": "MAPPED",
+   "traceability_category": "ENGINEERING-DEPENDENCY",
    "mapped_via": "DL-124"
   },
   {
    "type": "document",
    "id": "docs/patterns/interaction-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/messaging-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/person-identity-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/signal-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/temporary-artifact-lifecycle-pattern.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
    "classification": "MAPPED",
+   "traceability_category": "ENGINEERING-DEPENDENCY",
    "mapped_via": "DL-43"
   },
   {
@@ -1408,163 +1677,190 @@
    "id": "docs/patterns/ui-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
    "classification": "MAPPED",
+   "traceability_category": "ENGINEERING-DEPENDENCY",
    "mapped_via": "DL-162"
   },
   {
    "type": "document",
    "id": "docs/patterns/voice-integration-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/patterns/voice-recognition-patterns.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "ENGINEERING-DEPENDENCY"
   },
   {
    "type": "document",
    "id": "docs/philosophy/concierge-philosophy.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/philosophy/homes-that-behave-well.md",
    "status": "Active — subordinate to the HTBW canonical architecture",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/00-discovery-status.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/01-executive-architecture-summary.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/02-home-assistant-platform-inventory.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/03-integration-catalog.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/04-capability-catalog.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/05-technology-and-device-catalog.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/06-automation-script-scene-inventory.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/07-network-and-infrastructure-inventory.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/08-architecture-relationships.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/09-article-series-recommendation.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/10-building-and-renovation-guidance.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/11-owner-input-required.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/discovery/12-evidence-register.md",
    "status": "Operational — discovery artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/incidents/2026-12-02-ha-prod-partial-host-service-stall.md",
    "status": "Operational — Reference Home incident evidence record",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-behavior-inventory.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-dependency-graph.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-dynamic-room-assembly-analysis.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-evidence-register.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-experience-regression-catalog.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/reference-home/production-behavior-preservation/production-gaps-and-owner-review.md",
    "status": "Operational — discovery/evidence artifact",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "OPERATIONAL-WORK"
   },
   {
    "type": "document",
    "id": "docs/scenarios/concierge-use-cases.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/continuity-use-cases.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-102"
   },
   {
@@ -1572,6 +1868,7 @@
    "id": "docs/scenarios/follow-me-media.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-127"
   },
   {
@@ -1579,6 +1876,7 @@
    "id": "docs/scenarios/historical-retrieval-and-access.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-130"
   },
   {
@@ -1586,6 +1884,7 @@
    "id": "docs/scenarios/multi-person-conflict.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-102"
   },
   {
@@ -1593,2136 +1892,2438 @@
    "id": "docs/scenarios/nighttime-suppression.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-126"
   },
   {
    "type": "document",
    "id": "docs/scenarios/README.md",
    "status": "Canonical scenario index",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/room-vocabulary.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-103"
   },
   {
    "type": "document",
    "id": "docs/scenarios/stewardship-obligations.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/stewardship-use-cases.md",
    "status": "Canonical scenario",
    "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT",
    "mapped_via": "DL-79"
   },
   {
    "type": "document",
    "id": "docs/scenarios/where-is-maisey.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/where-is-my-phone.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/where-is-tom.md",
    "status": "Canonical scenario",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/scenarios/why-did-this-happen.md",
    "status": "Canonical scenario",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "COMMITTED-REQUIREMENT"
   },
   {
    "type": "document",
    "id": "docs/user-guide/htbw-in-home-assistant.md",
    "status": "Operational — household administrator documentation",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-152"
   },
   {
    "type": "document",
    "id": "docs/visual-canon/README.md",
    "status": "Operational",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "document",
    "id": "README.md",
    "status": "Canonical (constitutional) entry point",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "AGENTS.md",
    "status": "Operational",
    "classification": "MAPPED",
-   "mapped_via": "DL-175"
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "CONTRIBUTING.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "SECURITY.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "document",
    "id": "CLAUDE.md",
    "status": "Operational",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-01",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 158,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-02",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 159,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-03",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 160,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-04",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 161,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-05",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 162,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-06",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 163,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-07",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 164,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-08",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 165,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-09",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 166,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-10",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 167,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-11",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 168,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-12",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 169,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-13",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 170,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-14",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 171,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-15",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 172,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-16",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 173,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-17",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 174,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-18",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 175,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-19",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 176,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-20",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 177,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-21",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 178,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-22",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 179,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-23",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 180,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-24",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 181,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-25",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 182,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-26",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 183,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-27",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 184,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-28",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 185,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-29",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 186,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-30",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 187,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-31",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 188,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-32",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 189,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-33",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 190,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-34",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 191,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-35",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 192,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-36",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 193,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-37",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 194,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-38",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 195,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-39",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 196,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-40",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 197,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-41",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 198,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-42",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 199,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-43",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 200,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-44",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 201,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-45",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 202,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-46",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 203,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-47",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 204,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-48",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 206,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-49",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 207,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-50",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 208,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-51",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 209,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-52",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 210,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-53",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 211,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-54",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 212,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-55",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 213,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-56",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 214,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-57",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 215,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-58",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 217,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-59",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 218,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-60",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 220,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-61",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 222,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-62",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 224,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-63",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 226,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-64",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 228,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-65",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 230,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-66",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 232,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-67",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 234,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-68",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 236,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-69",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 238,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-70",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 240,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-71",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 242,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-72",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 244,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-73",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 245,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-74",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 246,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-75",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 247,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-76",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 248,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-77",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 249,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-78",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 250,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-79",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 251,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-80",
    "status": "Accepted",
    "line": 253,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-81",
    "status": "Accepted",
    "line": 254,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-82",
    "status": "Accepted",
    "line": 255,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-83",
    "status": "Accepted",
    "line": 256,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-84",
    "status": "Accepted",
    "line": 257,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-85",
    "status": "Accepted",
    "line": 258,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-86",
    "status": "Accepted",
    "line": 259,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-87",
    "status": "Accepted",
    "line": 260,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-88",
    "status": "Accepted",
    "line": 261,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-89",
    "status": "Accepted",
    "line": 262,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-90",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 263,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-91",
    "status": "Accepted (constitutional, no status prefix)",
    "line": 264,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-92",
    "status": "Accepted",
    "line": 265,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-93",
    "status": "Accepted",
    "line": 266,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-94",
    "status": "Accepted",
    "line": 267,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-95",
    "status": "Accepted",
    "line": 268,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-96",
    "status": "Accepted",
    "line": 270,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-97",
    "status": "Accepted",
    "line": 272,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-98",
    "status": "Accepted",
    "line": 274,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-99",
    "status": "Accepted",
    "line": 276,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-100",
    "status": "Accepted",
    "line": 278,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-101",
    "status": "Accepted",
    "line": 280,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-102",
    "status": "Accepted",
    "line": 282,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-103",
    "status": "Accepted",
    "line": 284,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-104",
    "status": "Accepted",
    "line": 286,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-105",
    "status": "Accepted",
    "line": 288,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-106",
    "status": "Accepted",
    "line": 290,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-107",
    "status": "Accepted",
    "line": 291,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-108",
    "status": "Accepted",
    "line": 292,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-109",
    "status": "Accepted",
    "line": 293,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-110",
    "status": "Accepted",
    "line": 294,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-111",
    "status": "Accepted",
    "line": 295,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-112",
    "status": "Accepted",
    "line": 296,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-113",
    "status": "Accepted",
    "line": 297,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-114",
    "status": "Accepted",
    "line": 299,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-115",
    "status": "Accepted",
    "line": 300,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-116",
    "status": "Accepted",
    "line": 301,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-117",
    "status": "Accepted",
    "line": 302,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-118",
    "status": "Accepted",
    "line": 303,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-119",
    "status": "Accepted",
    "line": 304,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-120",
    "status": "Accepted",
    "line": 305,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-121",
    "status": "Accepted",
    "line": 306,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-122",
    "status": "Accepted",
    "line": 307,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-123",
    "status": "Accepted",
    "line": 308,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-124",
    "status": "Accepted",
    "line": 309,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-125",
    "status": "Accepted",
    "line": 310,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-126",
    "status": "Accepted",
    "line": 311,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-127",
    "status": "Accepted",
    "line": 312,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-128",
    "status": "Accepted",
    "line": 313,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-129",
    "status": "Accepted",
    "line": 314,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-130",
    "status": "Accepted",
    "line": 315,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-131",
    "status": "Accepted",
    "line": 316,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-132",
    "status": "Accepted",
    "line": 317,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-133",
    "status": "Accepted",
    "line": 318,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-134",
    "status": "Accepted",
    "line": 319,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-135",
    "status": "Accepted",
    "line": 320,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-136",
    "status": "Accepted",
    "line": 321,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-137",
    "status": "Accepted",
    "line": 322,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-138",
    "status": "Accepted",
    "line": 323,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-139",
    "status": "Accepted",
    "line": 324,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-140",
    "status": "Accepted",
    "line": 325,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-141",
    "status": "Accepted",
    "line": 326,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-142",
    "status": "Accepted",
    "line": 327,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-143",
    "status": "Accepted",
    "line": 328,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-144",
    "status": "Accepted",
    "line": 329,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-145",
    "status": "Accepted",
    "line": 330,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-146",
    "status": "Accepted",
    "line": 331,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-147",
    "status": "Accepted",
    "line": 332,
-   "classification": "CONFLICTING"
+   "classification": "CONFLICTING",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-148",
    "status": "Accepted",
    "line": 333,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-149",
    "status": "Accepted",
    "line": 334,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-150",
    "status": "Accepted",
    "line": 335,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-151",
    "status": "Accepted",
    "line": 336,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-152",
    "status": "Accepted",
    "line": 337,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-153",
    "status": "Accepted",
    "line": 338,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-154",
    "status": "Accepted",
    "line": 339,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-155",
    "status": "Accepted",
    "line": 340,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-156",
    "status": "Accepted",
    "line": 341,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-157",
    "status": "Accepted",
    "line": 342,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-158",
    "status": "Accepted",
    "line": 343,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-159",
    "status": "Accepted",
    "line": 344,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-160",
    "status": "Accepted",
    "line": 345,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-161",
    "status": "Accepted",
    "line": 346,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-162",
    "status": "Accepted",
    "line": 347,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-163",
    "status": "Accepted",
    "line": 348,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-164",
    "status": "Accepted",
    "line": 349,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-165",
    "status": "Accepted",
    "line": 350,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-166",
    "status": "Accepted",
    "line": 351,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-167",
    "status": "Accepted",
    "line": 352,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-168",
    "status": "Accepted",
    "line": 353,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-169",
    "status": "Accepted",
    "line": 354,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-170",
    "status": "Accepted",
    "line": 355,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-171",
    "status": "Accepted",
    "line": 356,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-172",
    "status": "Accepted",
    "line": 357,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-173",
    "status": "Accepted",
    "line": 358,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-174",
    "status": "Accepted",
    "line": 359,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-175",
    "status": "Accepted",
    "line": 360,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-176",
    "status": "Accepted",
    "line": 361,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-177",
    "status": "Accepted",
    "line": 362,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-178",
    "status": "Accepted",
    "line": 363,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "DL-179",
    "status": "Accepted",
    "line": 364,
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
+  },
+  {
+   "type": "decision",
+   "id": "DL-180",
+   "status": "Accepted",
+   "line": 365,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-01",
    "status": "Resolved",
-   "line": 381,
-   "classification": "MAPPED"
+   "line": 382,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-02",
    "status": "Resolved",
-   "line": 382,
+   "line": 383,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-43"
   },
   {
    "type": "decision",
    "id": "OD-03",
    "status": "Resolved",
-   "line": 383,
+   "line": 384,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-42"
   },
   {
    "type": "decision",
    "id": "OD-04",
    "status": "Closed",
-   "line": 384,
+   "line": 385,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-126"
   },
   {
    "type": "decision",
    "id": "OD-05",
    "status": "Resolved",
-   "line": 385,
+   "line": 386,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-137"
   },
   {
    "type": "decision",
    "id": "OD-06",
    "status": "Resolved",
-   "line": 386,
-   "classification": "MAPPED"
+   "line": 387,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-07",
    "status": "Resolved",
-   "line": 387,
+   "line": 388,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-120"
   },
   {
    "type": "decision",
    "id": "OD-08",
    "status": "Resolved",
-   "line": 388,
+   "line": 389,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-39"
   },
   {
    "type": "decision",
    "id": "OD-09",
    "status": "Resolved",
-   "line": 389,
+   "line": 390,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-136"
   },
   {
    "type": "decision",
    "id": "OD-10",
    "status": "Closed",
-   "line": 390,
+   "line": 391,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-125"
   },
   {
    "type": "decision",
    "id": "OD-11",
    "status": "Resolved",
-   "line": 391,
+   "line": 392,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-67"
   },
   {
    "type": "decision",
    "id": "OD-12",
    "status": "Resolved",
-   "line": 392,
+   "line": 393,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-103"
   },
   {
    "type": "decision",
    "id": "OD-13",
    "status": "Resolved",
-   "line": 393,
+   "line": 394,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-70"
   },
   {
    "type": "decision",
    "id": "OD-14",
    "status": "Resolved",
-   "line": 394,
+   "line": 395,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-156"
   },
   {
    "type": "decision",
    "id": "OD-15",
    "status": "Resolved",
-   "line": 395,
+   "line": 396,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-64"
   },
   {
    "type": "decision",
    "id": "OD-16",
    "status": "Resolved",
-   "line": 396,
+   "line": 397,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-38"
   },
   {
    "type": "decision",
    "id": "OD-17",
    "status": "Resolved",
-   "line": 397,
+   "line": 398,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-62"
   },
   {
    "type": "decision",
    "id": "OD-18",
    "status": "Resolved",
-   "line": 398,
+   "line": 399,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-59"
   },
   {
    "type": "decision",
    "id": "OD-19",
    "status": "Resolved",
-   "line": 399,
+   "line": 400,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-63"
   },
   {
    "type": "decision",
    "id": "OD-20",
    "status": "Resolved",
-   "line": 400,
+   "line": 401,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-121"
   },
   {
    "type": "decision",
    "id": "OD-21",
    "status": "Resolved",
-   "line": 401,
+   "line": 402,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-75"
   },
   {
    "type": "decision",
    "id": "OD-22",
    "status": "Resolved",
-   "line": 402,
-   "classification": "MAPPED"
+   "line": 403,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-23",
    "status": "Resolved",
-   "line": 403,
+   "line": 404,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-117"
   },
   {
    "type": "decision",
    "id": "OD-24",
    "status": "Closed",
-   "line": 404,
+   "line": 405,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-127"
   },
   {
    "type": "decision",
    "id": "OD-25",
    "status": "Closed",
-   "line": 405,
+   "line": 406,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-128"
   },
   {
    "type": "decision",
    "id": "OD-26",
    "status": "Resolved",
-   "line": 406,
+   "line": 407,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-122"
   },
   {
    "type": "decision",
    "id": "OD-27",
    "status": "Resolved",
-   "line": 407,
+   "line": 408,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-102"
   },
   {
    "type": "decision",
    "id": "OD-28",
    "status": "Closed",
-   "line": 408,
+   "line": 409,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-123"
   },
   {
    "type": "decision",
    "id": "OD-29",
    "status": "Closed",
-   "line": 409,
-   "classification": "MAPPED"
+   "line": 410,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-30",
    "status": "Resolved",
-   "line": 410,
+   "line": 411,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-140"
   },
   {
    "type": "decision",
    "id": "OD-31",
    "status": "Resolved",
-   "line": 411,
+   "line": 412,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-105"
   },
   {
    "type": "decision",
    "id": "OD-32",
    "status": "Resolved",
-   "line": 412,
+   "line": 413,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-107"
   },
   {
    "type": "decision",
    "id": "OD-33",
    "status": "Resolved",
-   "line": 413,
+   "line": 414,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-43"
   },
   {
    "type": "decision",
    "id": "OD-34",
    "status": "Resolved",
-   "line": 414,
+   "line": 415,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-42"
   },
   {
    "type": "decision",
    "id": "OD-35",
    "status": "Closed",
-   "line": 415,
+   "line": 416,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-130"
   },
   {
    "type": "decision",
    "id": "OD-36",
    "status": "Resolved (per DL-133)",
-   "line": 416,
+   "line": 417,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-133"
   },
   {
    "type": "decision",
    "id": "OD-37",
    "status": "Resolved",
-   "line": 417,
+   "line": 418,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-106"
   },
   {
    "type": "decision",
    "id": "OD-38",
    "status": "Resolved",
-   "line": 418,
+   "line": 419,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-104"
   },
   {
    "type": "decision",
    "id": "OD-39",
    "status": "Resolved (per DL-132)",
-   "line": 419,
+   "line": 420,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-132"
   },
   {
    "type": "decision",
    "id": "OD-40",
    "status": "Resolved (per DL-135)",
-   "line": 420,
-   "classification": "MAPPED"
+   "line": 421,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-41",
    "status": "Resolved",
-   "line": 421,
+   "line": 422,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-134"
   },
   {
    "type": "decision",
    "id": "OD-42",
    "status": "Resolved",
-   "line": 422,
+   "line": 423,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-142"
   },
   {
    "type": "decision",
    "id": "OD-43",
    "status": "Resolved",
-   "line": 423,
-   "classification": "MAPPED"
+   "line": 424,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-44",
    "status": "Resolved",
-   "line": 424,
+   "line": 425,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-95"
   },
   {
    "type": "decision",
    "id": "OD-45",
    "status": "Resolved",
-   "line": 425,
-   "classification": "MAPPED"
+   "line": 426,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-46",
    "status": "Resolved",
-   "line": 426,
+   "line": 427,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-77"
   },
   {
    "type": "decision",
    "id": "OD-47",
    "status": "Resolved",
-   "line": 427,
+   "line": 428,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-141"
   },
   {
    "type": "decision",
    "id": "OD-48",
    "status": "Resolved",
-   "line": 428,
-   "classification": "MAPPED"
+   "line": 429,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-49",
    "status": "Resolved",
-   "line": 429,
+   "line": 430,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-138"
   },
   {
    "type": "decision",
    "id": "OD-50",
    "status": "Resolved",
-   "line": 430,
+   "line": 431,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "OD-22"
   },
   {
    "type": "decision",
    "id": "OD-51",
    "status": "Resolved",
-   "line": 431,
+   "line": 432,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-76"
   },
   {
    "type": "decision",
    "id": "OD-52",
    "status": "Resolved",
-   "line": 432,
-   "classification": "MAPPED"
+   "line": 433,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-53",
    "status": "Resolved",
-   "line": 433,
+   "line": 434,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-78"
   },
   {
    "type": "decision",
    "id": "OD-54",
    "status": "Resolved",
-   "line": 434,
+   "line": 435,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-98"
   },
   {
    "type": "decision",
    "id": "OD-55",
    "status": "Resolved",
-   "line": 435,
+   "line": 436,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-54"
   },
   {
    "type": "decision",
    "id": "OD-56",
    "status": "Resolved",
-   "line": 436,
+   "line": 437,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-79"
   },
   {
    "type": "decision",
    "id": "OD-57",
    "status": "Resolved",
-   "line": 437,
+   "line": 438,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-94"
   },
   {
    "type": "decision",
    "id": "OD-58",
    "status": "Resolved",
-   "line": 438,
+   "line": 439,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-101"
   },
   {
    "type": "decision",
    "id": "OD-59",
    "status": "Resolved",
-   "line": 439,
+   "line": 440,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-66"
   },
   {
    "type": "decision",
    "id": "OD-60",
    "status": "Resolved",
-   "line": 440,
+   "line": 441,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-65"
   },
   {
    "type": "decision",
    "id": "OD-61",
    "status": "Resolved",
-   "line": 441,
+   "line": 442,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-60"
   },
   {
    "type": "decision",
    "id": "OD-62",
    "status": "Resolved",
-   "line": 442,
+   "line": 443,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-69"
   },
   {
    "type": "decision",
    "id": "OD-63",
    "status": "Resolved",
-   "line": 443,
+   "line": 444,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-73"
   },
   {
    "type": "decision",
    "id": "OD-64",
    "status": "Resolved",
-   "line": 444,
+   "line": 445,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-111"
   },
   {
    "type": "decision",
    "id": "OD-65",
    "status": "Resolved",
-   "line": 445,
+   "line": 446,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-112"
   },
   {
    "type": "decision",
    "id": "OD-66",
    "status": "Resolved",
-   "line": 446,
+   "line": 447,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-118"
   },
   {
    "type": "decision",
    "id": "OD-67",
    "status": "Resolved",
-   "line": 447,
+   "line": 448,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-93"
   },
   {
    "type": "decision",
    "id": "OD-68",
    "status": "Resolved",
-   "line": 448,
+   "line": 449,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-150"
   },
   {
    "type": "decision",
    "id": "OD-69",
    "status": "Resolved",
-   "line": 449,
+   "line": 450,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-61"
   },
   {
    "type": "decision",
    "id": "OD-70",
    "status": "Resolved",
-   "line": 450,
+   "line": 451,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-68"
   },
   {
    "type": "decision",
    "id": "OD-71",
    "status": "Resolved",
-   "line": 451,
+   "line": 452,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-72"
   },
   {
    "type": "decision",
    "id": "OD-72",
    "status": "Resolved",
-   "line": 452,
+   "line": 453,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-74"
   },
   {
    "type": "decision",
    "id": "OD-73",
    "status": "Resolved",
-   "line": 453,
+   "line": 454,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-113"
   },
   {
    "type": "decision",
    "id": "OD-74",
    "status": "Resolved",
-   "line": 454,
+   "line": 455,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-58"
   },
   {
    "type": "decision",
    "id": "OD-75",
    "status": "Resolved",
-   "line": 455,
+   "line": 456,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-48"
   },
   {
    "type": "decision",
    "id": "OD-76",
    "status": "Resolved",
-   "line": 456,
+   "line": 457,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-57"
   },
   {
    "type": "decision",
    "id": "OD-77",
    "status": "Resolved",
-   "line": 458,
-   "classification": "MAPPED"
+   "line": 459,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-78",
    "status": "Closed",
-   "line": 459,
-   "classification": "MAPPED"
+   "line": 460,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-79",
    "status": "Resolved",
-   "line": 461,
+   "line": 462,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-100"
   },
   {
    "type": "decision",
    "id": "OD-80",
    "status": "Resolved",
-   "line": 463,
+   "line": 464,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-50"
   },
   {
    "type": "decision",
    "id": "OD-81",
    "status": "Resolved",
-   "line": 464,
+   "line": 465,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-114"
   },
   {
    "type": "decision",
    "id": "OD-82",
    "status": "Resolved",
-   "line": 465,
-   "classification": "MAPPED"
+   "line": 466,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-83",
    "status": "Closed",
-   "line": 466,
-   "classification": "MAPPED"
+   "line": 467,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-84",
    "status": "Closed",
-   "line": 467,
-   "classification": "MAPPED"
+   "line": 468,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-85",
    "status": "Resolved",
-   "line": 468,
+   "line": 469,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-110"
   },
   {
    "type": "decision",
    "id": "OD-86",
    "status": "Closed",
-   "line": 469,
+   "line": 470,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-143"
   },
   {
    "type": "decision",
    "id": "OD-87",
    "status": "Closed",
-   "line": 470,
+   "line": 471,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-146"
   },
   {
    "type": "decision",
    "id": "OD-88",
    "status": "Resolved",
-   "line": 471,
+   "line": 472,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-55"
   },
   {
    "type": "decision",
    "id": "OD-89",
    "status": "Resolved",
-   "line": 472,
+   "line": 473,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-108"
   },
   {
    "type": "decision",
    "id": "OD-90",
    "status": "Resolved",
-   "line": 473,
+   "line": 474,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-115"
   },
   {
    "type": "decision",
    "id": "OD-91",
    "status": "Closed",
-   "line": 474,
+   "line": 475,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-149"
   },
   {
    "type": "decision",
    "id": "OD-92",
    "status": "Resolved",
-   "line": 475,
+   "line": 476,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-109"
   },
   {
    "type": "decision",
    "id": "OD-93",
    "status": "Closed",
-   "line": 476,
+   "line": 477,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-148"
   },
   {
    "type": "decision",
    "id": "OD-94",
    "status": "Resolved",
-   "line": 477,
+   "line": 478,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-116"
   },
   {
    "type": "decision",
    "id": "OD-95",
    "status": "Resolved",
-   "line": 478,
+   "line": 479,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-119"
   },
   {
    "type": "decision",
    "id": "OD-96",
    "status": "Resolved",
-   "line": 479,
+   "line": 480,
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-145"
   },
   {
    "type": "decision",
    "id": "OD-97",
    "status": "Open",
-   "line": 480,
-   "classification": "PROPOSED"
+   "line": 481,
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-98",
    "status": "Open",
-   "line": 481,
-   "classification": "PROPOSED"
+   "line": 482,
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-99",
    "status": "Open",
-   "line": 482,
-   "classification": "PROPOSED"
+   "line": 483,
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",
    "id": "OD-100",
    "status": "Open",
-   "line": 483,
-   "classification": "PROPOSED"
+   "line": 484,
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "source",
@@ -4382,457 +4983,533 @@
    "type": "issue",
    "id": "#1",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#2",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#3",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#4",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#5",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#6",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#7",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#8",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#9",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#10",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#11",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#12",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#13",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#14",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#15",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#16",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#17",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#18",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#19",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#20",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#21",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#22",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#23",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#24",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#25",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#26",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#27",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#28",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#29",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#30",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#31",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#32",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#33",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#34",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#35",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#36",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#37",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#38",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#39",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#40",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#41",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#42",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#43",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#44",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#45",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#46",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#47",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#48",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#49",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#50",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#51",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#52",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#53",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#54",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#55",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#56",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#57",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#58",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#59",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#60",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#61",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#62",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#63",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#64",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#65",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#66",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#67",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#68",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#69",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#70",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#71",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#72",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#73",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#74",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#75",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#76",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-92"
   },
   {
@@ -4840,6 +5517,7 @@
    "id": "#77",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-137"
   },
   {
@@ -4847,6 +5525,7 @@
    "id": "#78",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-136"
   },
   {
@@ -4854,6 +5533,7 @@
    "id": "#79",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-129"
   },
   {
@@ -4861,6 +5541,7 @@
    "id": "#80",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-140"
   },
   {
@@ -4868,6 +5549,7 @@
    "id": "#81",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-130"
   },
   {
@@ -4875,6 +5557,7 @@
    "id": "#82",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-133"
   },
   {
@@ -4882,6 +5565,7 @@
    "id": "#83",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-106"
   },
   {
@@ -4889,6 +5573,7 @@
    "id": "#84",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-104"
   },
   {
@@ -4896,149 +5581,173 @@
    "id": "#85",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-132"
   },
   {
    "type": "issue",
    "id": "#86",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#87",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-134"
   },
   {
    "type": "issue",
    "id": "#88",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#89",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#90",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#91",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#92",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#93",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#94",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#95",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-120"
   },
   {
    "type": "issue",
    "id": "#96",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#97",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-126"
   },
   {
    "type": "issue",
    "id": "#98",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#99",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#100",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#101",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#102",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-94"
   },
   {
    "type": "issue",
    "id": "#103",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#104",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#105",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#106",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#107",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#108",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-97"
   },
   {
@@ -5046,6 +5755,7 @@
    "id": "#109",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-117"
   },
   {
@@ -5053,32 +5763,37 @@
    "id": "#110",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-121"
   },
   {
    "type": "issue",
    "id": "#111",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#112",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-142"
   },
   {
    "type": "issue",
    "id": "#113",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#114",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-95"
   },
   {
@@ -5086,6 +5801,7 @@
    "id": "#115",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-96"
   },
   {
@@ -5093,6 +5809,7 @@
    "id": "#116",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-141"
   },
   {
@@ -5100,6 +5817,7 @@
    "id": "#117",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-99"
   },
   {
@@ -5107,32 +5825,37 @@
    "id": "#118",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-138"
   },
   {
    "type": "issue",
    "id": "#119",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#120",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-98"
   },
   {
    "type": "issue",
    "id": "#121",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#122",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-101"
   },
   {
@@ -5140,6 +5863,7 @@
    "id": "#123",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-127"
   },
   {
@@ -5147,6 +5871,7 @@
    "id": "#124",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-128"
   },
   {
@@ -5154,6 +5879,7 @@
    "id": "#125",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-122"
   },
   {
@@ -5161,6 +5887,7 @@
    "id": "#126",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-102"
   },
   {
@@ -5168,51 +5895,59 @@
    "id": "#127",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-123"
   },
   {
    "type": "issue",
    "id": "#128",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#129",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-111"
   },
   {
    "type": "issue",
    "id": "#130",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#131",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#132",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-93"
   },
   {
    "type": "issue",
    "id": "#133",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#134",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-113"
   },
   {
@@ -5220,88 +5955,102 @@
    "id": "#135",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-125"
   },
   {
    "type": "issue",
    "id": "#136",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#137",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-103"
   },
   {
    "type": "issue",
    "id": "#138",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#139",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#140",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#141",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-150"
   },
   {
    "type": "issue",
    "id": "#142",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#143",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#144",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#145",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#146",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-150"
   },
   {
    "type": "issue",
    "id": "#147",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#148",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-139"
   },
   {
@@ -5309,123 +6058,143 @@
    "id": "#149",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-124"
   },
   {
    "type": "issue",
    "id": "#150",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#151",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#152",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-100"
   },
   {
    "type": "issue",
    "id": "#153",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#154",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#155",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#156",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#157",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#158",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#159",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-114"
   },
   {
    "type": "issue",
    "id": "#160",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#161",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#162",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#163",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#164",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#165",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#166",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#167",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#168",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-144"
   },
   {
@@ -5433,38 +6202,44 @@
    "id": "#169",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-147"
   },
   {
    "type": "issue",
    "id": "#170",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#171",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#172",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-110"
   },
   {
    "type": "issue",
    "id": "#173",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#174",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-143"
   },
   {
@@ -5472,86 +6247,100 @@
    "id": "#175",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-146"
   },
   {
    "type": "issue",
    "id": "#176",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#177",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#178",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#179",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#180",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#181",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#182",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#183",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-108"
   },
   {
    "type": "issue",
    "id": "#184",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#185",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#186",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "RESEARCH-FINDING"
   },
   {
    "type": "issue",
    "id": "#187",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "RESEARCH-FINDING"
   },
   {
    "type": "issue",
    "id": "#188",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-80"
   },
   {
@@ -5559,25 +6348,29 @@
    "id": "#189",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-115"
   },
   {
    "type": "issue",
    "id": "#190",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "RESEARCH-FINDING"
   },
   {
    "type": "issue",
    "id": "#191",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#192",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-149"
   },
   {
@@ -5585,69 +6378,80 @@
    "id": "#193",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-109"
   },
   {
    "type": "issue",
    "id": "#194",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#195",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-87"
   },
   {
    "type": "issue",
    "id": "#196",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#197",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#198",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-90"
   },
   {
    "type": "issue",
    "id": "#199",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#200",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#201",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#202",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#203",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-148"
   },
   {
@@ -5655,6 +6459,7 @@
    "id": "#204",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-116"
   },
   {
@@ -5662,6 +6467,7 @@
    "id": "#205",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-119"
   },
   {
@@ -5669,6 +6475,7 @@
    "id": "#206",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-131"
   },
   {
@@ -5676,6 +6483,7 @@
    "id": "#207",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-151"
   },
   {
@@ -5683,56 +6491,65 @@
    "id": "#208",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-145"
   },
   {
    "type": "issue",
    "id": "#209",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#210",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#211",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#212",
    "status": "CLOSED",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#213",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#214",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-153"
   },
   {
    "type": "issue",
    "id": "#215",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#216",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-154"
   },
   {
@@ -5740,73 +6557,85 @@
    "id": "#217",
    "status": "CLOSED",
    "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED",
    "mapped_via": "DL-155"
   },
   {
    "type": "issue",
    "id": "#218",
    "status": "CLOSED",
-   "classification": "UNVERIFIED"
+   "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#219",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#220",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#221",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#222",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#223",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "issue",
    "id": "#224",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#225",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#226",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#227",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   },
   {
    "type": "issue",
    "id": "#228",
    "status": "OPEN",
-   "classification": "MAPPED"
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
   }
  ]
 }

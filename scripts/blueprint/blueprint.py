@@ -47,8 +47,24 @@ RELEASES = {
     "CONFLICTING",
     "UNVERIFIED",
     "UNASSIGNED",
+    "NOT-RELEASE-BOUND",
 }
 OPEN_RELEASES = {"CONFLICTING", "UNVERIFIED", "UNASSIGNED"}
+# Request Classification Gate (AGENTS.md; DL-180).
+REQUEST_CLASSES = ("PRODUCT", "ENGINEERING", "DEFECT", "RESEARCH", "OPERATIONS", "GOVERNANCE")
+RESEARCH_OUTCOMES = ("ANSWERED", "PROMOTED", "DEFERRED", "CLOSED")
+TRACE_CATEGORIES = {
+    "COMMITTED-REQUIREMENT": "PRODUCT",
+    "ENGINEERING-DEPENDENCY": "ENGINEERING",
+    "DEFECT": "DEFECT",
+    "RESEARCH-FINDING": "RESEARCH",
+    "OPERATIONAL-WORK": "OPERATIONS",
+    "GOVERNANCE-RECORD": "GOVERNANCE",
+    "SUPERSEDED": None,
+    "EXPLORATORY-PROPOSAL": "RESEARCH",
+    "UNCLASSIFIED": None,
+}
+REQUIREMENT_DIRS = ("architecture", "contracts", "models", "scenarios", "philosophy")
 RELEASE_1_PHASES = {f"PH-{n}" for n in range(8)}
 LATER_PHASES = {"PH-8", "PH-9"}
 CROSS_REPOSITORIES = {
@@ -276,6 +292,34 @@ def doc_status(path: Path) -> str:
     return match.group(1).strip().rstrip(".") if match else "NONE"
 
 
+def doc_category(rel: str, status: str) -> str:
+    """Traceability category of a document, from its path and banner only (no review)."""
+    parts = rel.split("/")
+    if status.startswith("Historical"):
+        return "SUPERSEDED"
+    if len(parts) == 1 or parts[1] in {"governance", "blueprint"}:
+        return "GOVERNANCE-RECORD"
+    if parts[1] == "reference-home":
+        return "OPERATIONAL-WORK"
+    if parts[1] in {"patterns", "development"}:
+        return "ENGINEERING-DEPENDENCY"
+    canonical = status.startswith(("Canonical", "Accepted ADR", "Active \u2014 Canonical"))
+    if parts[1] in REQUIREMENT_DIRS and canonical:
+        return "COMMITTED-REQUIREMENT"
+    return "UNCLASSIFIED"
+
+
+def issue_category(issue: dict) -> str:
+    """Traceability category of an issue, from its labels and title only (no review)."""
+    if "bug" in issue["labels"]:
+        return "DEFECT"
+    if "(non-decision research)" in issue["title"]:
+        return "RESEARCH-FINDING"
+    if "open-decision" in issue["labels"]:
+        return "GOVERNANCE-RECORD"
+    return "UNCLASSIFIED"
+
+
 def blueprint_text() -> str:
     parts = [p.read_text(encoding="utf-8") for p in sorted(BLUEPRINT.rglob("*.md"))]
     for name in ID_PATTERNS:
@@ -338,7 +382,13 @@ def build_inventory() -> dict:
             cls = "MAPPED"
         else:
             cls = "UNVERIFIED"
-        doc_entry = {"type": "document", "id": rel, "status": status, "classification": cls}
+        doc_entry = {
+            "type": "document",
+            "id": rel,
+            "status": status,
+            "classification": cls,
+            "traceability_category": doc_category(rel, status),
+        }
         if cls == "MAPPED" and rel in ledger_docs and rel not in referenced_paths:
             doc_entry["mapped_via"] = ledger_docs[rel]
         artifacts.append(doc_entry)
@@ -363,6 +413,7 @@ def build_inventory() -> dict:
             "status": row["status"],
             "line": row["line"],
             "classification": cls,
+            "traceability_category": "SUPERSEDED" if row["superseded_by"] else "GOVERNANCE-RECORD",
         }
         if via:
             entry["mapped_via"] = via
@@ -398,6 +449,7 @@ def build_inventory() -> dict:
             "id": f"#{number}",
             "status": issue["state"],
             "classification": cls,
+            "traceability_category": issue_category(issue),
         }
         if issue_via:
             issue_entry["mapped_via"] = issue_via
@@ -407,6 +459,11 @@ def build_inventory() -> dict:
     for art in artifacts:
         counts.setdefault(art["type"], dict.fromkeys(CLASSIFICATIONS, 0))
         counts[art["type"]][art["classification"]] += 1
+    category_counts: dict[str, dict[str, int]] = {}
+    for art in artifacts:
+        if "traceability_category" in art:
+            category_counts.setdefault(art["type"], dict.fromkeys(TRACE_CATEGORIES, 0))
+            category_counts[art["type"]][art["traceability_category"]] += 1
     return {
         "register": "inventory",
         "schema_version": 1,
@@ -424,7 +481,26 @@ def build_inventory() -> dict:
             "UNVERIFIED": "Inventoried and current, but not reconciled in this pass (includes "
             "closed issues not cited)",
         },
+        "traceability_categories": {
+            "note": "Request Classification Gate (AGENTS.md; DL-180): every artifact is accounted "
+            "for, but not every artifact belongs to a product release. Categories are derived "
+            "mechanically from path, banner, labels and title; UNCLASSIFIED means not yet "
+            "classified and blocks nothing. Source and test files are traced by code-map instead.",
+            "primary_class": TRACE_CATEGORIES,
+            "rules": {
+                "document": "Historical banner -> SUPERSEDED; root files, docs/governance, "
+                "docs/blueprint -> GOVERNANCE-RECORD; docs/reference-home -> OPERATIONAL-WORK; "
+                "docs/patterns, docs/development -> ENGINEERING-DEPENDENCY; Canonical or accepted "
+                "documents in architecture, contracts, models, scenarios, philosophy -> "
+                "COMMITTED-REQUIREMENT; otherwise UNCLASSIFIED",
+                "decision": "Superseded ledger entry -> SUPERSEDED; otherwise GOVERNANCE-RECORD",
+                "issue": "Label bug -> DEFECT; title '(non-decision research)' -> "
+                "RESEARCH-FINDING; label open-decision -> GOVERNANCE-RECORD; otherwise "
+                "UNCLASSIFIED (new issues are classified at intake)",
+            },
+        },
         "counts": counts,
+        "category_counts": category_counts,
         "artifacts": artifacts,
     }
 
@@ -479,6 +555,29 @@ def validate(strict: bool) -> int:
                     errors.append(f"{entry['id']}: missing artifact {clean}")
     cap_register = registers["capabilities"]
     cap_release = {c["id"]: c["release"] for c in cap_register["entries"]}
+    if set(cap_register.get("release_vocabulary", [])) != RELEASES:
+        errors.append("capabilities: release_vocabulary differs from the validator's vocabulary")
+    for name in RELEASES - set(cap_register.get("release_vocabulary_definitions", {})):
+        errors.append(f"capabilities: release {name} has no definition")
+    if tuple(cap_register.get("research_outcomes", ())) != RESEARCH_OUTCOMES:
+        errors.append("capabilities: research_outcomes differ from the Request Classification Gate")
+    for name in ("capabilities", "gaps"):
+        for entry in registers[name]["entries"]:
+            outcome = entry.get("research_outcome")
+            if outcome is not None and outcome not in RESEARCH_OUTCOMES:
+                errors.append(f"{entry['id']}: invalid research_outcome {outcome}")
+    for kind, cls in registers["gaps"].get("request_class_by_kind", {}).items():
+        if cls not in REQUEST_CLASSES:
+            errors.append(f"gaps: kind {kind} maps to unknown class {cls}")
+    for gap in registers["gaps"]["entries"]:
+        if gap["kind"] not in registers["gaps"].get("request_class_by_kind", {}):
+            errors.append(f"{gap['id']}: kind {gap['kind']} has no request class")
+    inventory_path = REGISTERS / "inventory.json"
+    if inventory_path.exists():
+        for art in load("inventory")["artifacts"]:
+            category = art.get("traceability_category")
+            if category is not None and category not in TRACE_CATEGORIES:
+                errors.append(f"inventory: {art['id']} has unknown category {category}")
     exclusions = cap_register.get("r1_exclusions", {})
     for cap in cap_register["entries"]:
         cid, release = cap["id"], cap["release"]
@@ -497,6 +596,10 @@ def validate(strict: bool) -> int:
                 errors.append(f"{cid}: malformed release evidence {item}")
             if item.get("rank") == 1 and "Owner" not in item.get("source", ""):
                 errors.append(f"{cid}: rank-1 evidence must cite an Owner decision")
+        if release == "NOT-RELEASE-BOUND":
+            errors.append(f"{cid}: a capability is a product deliverable, not NOT-RELEASE-BOUND")
+        if release == "EXPLORATORY" and "research_outcome" not in cap:
+            errors.append(f"{cid}: EXPLORATORY capability needs research_outcome (null while open)")
         if release in {"R2-COMMITTED", "R3-COMMITTED"} and not any(
             item.get("rank") in {1, 2, 3} for item in evidence
         ):

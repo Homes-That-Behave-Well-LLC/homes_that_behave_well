@@ -13,7 +13,8 @@
   "EXPLORATORY",
   "CONFLICTING",
   "UNVERIFIED",
-  "UNASSIGNED"
+  "UNASSIGNED",
+  "NOT-RELEASE-BOUND"
  ],
  "release_note": "Release values follow the Owner's release direction of 2026-12-15 (#226) and the evidence hierarchy in release-reconciliation.md. They are a PROPOSED consolidated mapping awaiting Owner approval (DEC-01); no roadmap is recorded as accepted. release_conflicts records lower-authority signals (chiefly the Season 1 snapshot) that differ from the assigned value. superseded_release_candidate keeps the first draft's value for provenance.",
  "readiness_keys": [
@@ -3812,7 +3813,8 @@
      "statement": "Architecture and research baseline, awaiting Owner acceptance review"
     }
    ],
-   "release_conflicts": []
+   "release_conflicts": [],
+   "research_outcome": null
   },
   {
    "id": "CAP-165",
@@ -4041,7 +4043,8 @@
   "EXPLORATORY": "Research or proposal without approved product commitment",
   "CONFLICTING": "Materially inconsistent release evidence",
   "UNVERIFIED": "Release assignment requires additional authoritative evidence",
-  "UNASSIGNED": "No release decision can be established (includes capabilities an accepted decision explicitly excludes from V1 without naming a later release)"
+  "UNASSIGNED": "No release decision can be established (includes capabilities an accepted decision explicitly excludes from V1 without naming a later release)",
+  "NOT-RELEASE-BOUND": "Operational activity or other work that is not a product release deliverable (Request Classification Gate, AGENTS.md; DL-180). Never used for a capability: a capability is a product deliverable."
  },
  "release_evidence_ranks": {
   "1": "Explicit Owner-approved release decision",
@@ -4051,6 +4054,33 @@
   "5": "Accepted architecture or specification",
   "6": "Approved implementation issue with a governed release commitment",
   "7": "Owner's established Release 1.0 default for committed requirements without explicit deferral"
+ },
+ "request_class_by_release": {
+  "R1-COMMITTED": "PRODUCT",
+  "R1-FOUNDATION": "ENGINEERING",
+  "R2-COMMITTED": "PRODUCT",
+  "R2-DEPENDENCY": "ENGINEERING",
+  "R3-COMMITTED": "PRODUCT",
+  "R3-EXTENSION": "ENGINEERING",
+  "EXPLORATORY": "RESEARCH",
+  "CONFLICTING": "PRODUCT",
+  "UNVERIFIED": "PRODUCT",
+  "UNASSIGNED": "PRODUCT",
+  "NOT-RELEASE-BOUND": "OPERATIONS or GOVERNANCE (not used for capabilities)"
+ },
+ "request_class_note": "Primary request classification (AGENTS.md, Request Classification Gate; DL-180) implied by each release class. It records how the existing classes read under the gate and reclassifies nothing. CONFLICTING, UNVERIFIED and UNASSIGNED capabilities are PRODUCT with the release still to be established.",
+ "research_outcomes": [
+  "ANSWERED",
+  "PROMOTED",
+  "DEFERRED",
+  "CLOSED"
+ ],
+ "research_outcome_definitions": {
+  "ANSWERED": "The question is resolved",
+  "PROMOTED": "An explicit Owner-approved requirement, engineering change or work package is created",
+  "DEFERRED": "The finding is retained for a future decision or release",
+  "CLOSED": "No further action is justified",
+  "null": "Research still open; every research item must end in one of the four outcomes and never spawns further research by itself"
  },
  "r1_exclusions": {
   "DL-50": "Passive conversation-state evidence: North Star, no implementation authorised",

@@ -4,9 +4,147 @@
 > Process document for AI engineering agents (GitHub Copilot, Claude Code, and others). Creates no
 > architecture authority; see [docs/governance/authority-order.md](docs/governance/authority-order.md).
 > Where this document and the governance documents it references differ, those documents prevail.
+> The *Request Classification Gate* below is the authoritative text of the Owner-approved Request
+> Classification and Release Assignment Policy, recorded in the decision ledger as **DL-180**.
 
 The repository and its GitHub issue history are the shared source of truth. Reconstruct the context
-for every issue from them; never rely on another agent's conversational memory or summaries.
+for every issue from them; never rely on another agent's conversational memory or summaries. Agent
+memory is not repository authority.
+
+## Governing engineering objective
+
+BehavesWell Core is developed as a native Home Assistant integration. Home Assistant **Gold** is the
+minimum release acceptance standard; **Platinum** is the engineering north star (DL-155, DL-172 §2).
+The objective is a complete Release 1.0 integration that meets Gold, progresses toward Platinum, and
+preserves the architecture needed for Releases 2.0 and 3.0.
+
+Every engineering, research, operational and governance activity contributes to a defined product,
+quality, operational or architectural outcome. Governance supports delivery; it is not a product
+objective of its own. Progress is measured by delivered capabilities, verified behaviour, demonstrated
+quality, resolved architectural dependencies and Owner acceptance. Documentation volume and review
+activity are not measures of product completion. **The objective is the product, not the process.**
+
+## Request Classification Gate (DL-180)
+
+Owner-approved policy, 2026-12-16 (Issue #226). It reduces friction; it is not another review layer.
+
+**1. One primary classification.** Every new request receives exactly one primary classification
+before implementation or scheduling (secondary classifications are optional). Classification decides
+the workflow, release treatment, authorization and acceptance evidence. Do not classify every request
+as a Release 1.0 product requirement, and do not open a governance review merely to classify a clear
+request.
+
+| Class | Use for | Must identify |
+|---|---|---|
+| **PRODUCT** | New capabilities; changes to intended behaviour; household-facing, integration, interaction-surface, product-configuration or automation-facing functionality (for example People commissioning, messaging and delivery, Room environmental authority, Voice Identity, Explainability, Asset Intelligence absorption, Home Intelligence) | Governing requirement, release assignment, architecture component, Native-First assessment, dependencies, implementation scope, verification, Owner acceptance criteria |
+| **ENGINEERING** | Implementation foundation: architecture implementation, persistence, performance, security hardening, test infrastructure, Home Assistant compatibility, Gold/Platinum remediation, refactoring required by approved architecture | The product capability or quality requirement it supports. It inherits that release unless a decision sets another horizon, and never introduces product functionality implicitly |
+| **DEFECT** | Implemented behaviour that fails an accepted requirement or contract | Expected and observed behaviour, governing requirement, reproduction evidence, verified root cause when established, regression tests, affected release, acceptance evidence. It inherits the affected capability's release; severity and operational impact set priority. Do not change governing architecture to fix a defect unless evidence shows the architecture is deficient |
+| **RESEARCH** | Investigation without an approved implementation commitment (database technologies, Advanced Analytics, native-mechanism comparisons, AI hardware, compatibility, future interaction) | Research question, hypothesis where applicable, evidence required, the decision it supports, scope and stop condition, expected output |
+| **OPERATIONS** | Maintaining, troubleshooting or improving an existing environment (Reference Home Production hardware, host replacement, network, device availability, connectivity, backup restoration, HA-DEV maintenance) | The environment: PRODUCTION, HA-DEV, DEVELOPMENT or OTHER. Production changes need their own authorization and safeguards (#224) |
+| **GOVERNANCE** | Decision ledger updates, architecture approvals, contract reconciliation, documentation maintenance, traceability, release planning, acceptance recording, quality evidence | The product, engineering, security, quality or operational outcome it enables; a bounded deliverable and stop condition |
+
+**2. Research outcomes.** Research ends as **ANSWERED** (question resolved), **PROMOTED** (an explicit
+Owner-approved requirement, engineering change or work package is created), **DEFERRED** (finding
+kept for a future decision or release) or **CLOSED** (no further action justified). Research does not
+create a product requirement by itself, may be associated with a release dependency without becoming a
+committed feature, and never generates another research assignment automatically.
+
+**3. Operations are not product scope.** Operational findings may reveal product requirements, but
+promotion needs an explicit classification and approval. Investigating failing Production equipment is
+OPERATIONS (possibly supported by RESEARCH); documenting it in the repository does not make it a
+Release 1.0 feature.
+
+**4. Release assignment** (Owner direction 2026-12-15 and this policy):
+
+- **Release 1.0:** all current governed, committed BehavesWell requirements, unless explicitly
+  deferred.
+- **Release 2.0:** Advanced Analytics and Extended Intelligence, explicitly assigned.
+- **Release 3.0:** only explicitly governed future commitments and architectural extension points.
+- **Exploratory:** unapproved research and proposals; not release commitments.
+- **Not release-bound:** operational activity and other work that is not a product release
+  deliverable.
+
+Never ask the Owner to reconfirm an existing governed release assignment. For a new feature with no
+assignment, ask the Owner before committing it to the development plan. Changing an approved release
+assignment needs explicit Owner approval. The blueprint's release vocabulary is in
+[docs/blueprint/registers/capabilities.json](docs/blueprint/registers/capabilities.json).
+
+**5. Experimental HA-DEV configuration (blueprint DEC-16).** The Owner has determined that existing
+experimental HA-DEV Room commissioning data needs no migration into the approved future persistence
+architecture and will be recommissioned through the BehavesWell Places UI. This authorizes no deletion:
+a controlled HA-DEV reset needs an approved target architecture, a configuration inventory, a backup, a
+dependency review, explicit cleanup authorization, verification and recommissioning. It never applies to
+Production or to established Asset Intelligence records; Asset Intelligence absorption needs its own
+governed migration, verification, rollback and retirement plan.
+
+**6. Architecture assignment.** Every PRODUCT, ENGINEERING and DEFECT request names its architecture
+component, governing requirement or contract, development phase, release, dependencies and acceptance
+criteria. RESEARCH, OPERATIONS and GOVERNANCE requests name the architectural or product relationship
+when applicable. Never invent a component to pass the gate; record the gap for the appropriate
+decision.
+
+**7. Native-First and Quality Scale.** Every implementation starts from Home Assistant's development
+standards and the Native-First Deviation Approval Gate, which is stated once, in §6.2 of
+[docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md)
+(DL-175; see *Before any work*). Any material deviation needs explicit Owner approval for that use
+case, and approval for one deviation authorizes no other. For PRODUCT, ENGINEERING and DEFECT work, identify the applicable
+Quality Scale rules, current evidence, the change's impact, required verification and remaining
+deficiencies. Never claim Gold or Platinum because automated tests pass. Research and governance
+evaluate Quality Scale implications when relevant; minor operational work needs no full assessment.
+
+**8. Intake record.** Use this compact record for new work. For routine, clearly classified work, use
+it without stopping for redundant confirmation.
+
+```text
+REQUEST:                    <concise description>
+PRIMARY CLASSIFICATION:     PRODUCT | ENGINEERING | DEFECT | RESEARCH | OPERATIONS | GOVERNANCE
+SECONDARY CLASSIFICATION:   <optional>
+PRODUCT OR SYSTEM:          Core | Voice Evidence | Asset Intelligence | Extended Intelligence | Reference Home | Other
+ENVIRONMENT:                Production | HA-DEV | Development | Not applicable
+RELEASE:                    1.0 | 2.0 | 3.0 | Exploratory | Not release-bound | Unassigned
+ARCHITECTURE COMPONENT:     <existing identifier, or not applicable>
+GOVERNING REQUIREMENT:      <contract, decision, issue, or none>
+EXPECTED OUTCOME:           <concrete deliverable>
+IMPLEMENTATION AUTHORIZED:  Yes | No | Approval required
+OWNER DECISION REQUIRED:    Yes | No
+VERIFICATION:               <evidence required>
+STOP CONDITION:             <completion boundary>
+```
+
+**9. Classification changes** (for example RESEARCH → PRODUCT, OPERATIONS → DEFECT, DEFECT →
+ENGINEERING, GOVERNANCE → product decision) are allowed when evidence shows a different purpose or
+scope. A material change records the original and new classification, evidence, consequences, release
+impact and required Owner approval. Never silently promote exploratory or operational work into the
+committed roadmap.
+
+**10. Workflows.** Do not force every request through the implementation workflow.
+
+- Product: request → classification → release → architecture → Native-First assessment → governed
+  decision → implementation → verification → evidence → Owner acceptance.
+- Research: question → classification → evidence → finding → decision or closure.
+- Operations: incident or request → classification → authorized action → verification → operational
+  closure.
+- Governance: need → defined outcome → bounded update → validation → closure.
+
+**11. Reporting order.** Report outcomes as: (1) request classification; (2) release or operational
+relationship; (3) delivered result; (4) verification evidence; (5) Owner acceptance status; (6)
+remaining material blockers; (7) required next action. Documentation activity is supporting evidence;
+never present documentation volume, review counts or issue counts as delivered capability.
+
+**12. Traceability.** The Master Architecture & Development Blueprint ([docs/blueprint/](docs/blueprint/README.md))
+is the governing map for product architecture and development; GitHub issues are execution records.
+The traceability register ([docs/blueprint/registers/inventory.json](docs/blueprint/registers/inventory.json))
+distinguishes committed requirements, engineering dependencies, defects, research findings,
+operational work, governance records, superseded material and exploratory proposals. Every artifact is
+accounted for, but not every artifact belongs to a product release.
+
+**13. Efficiency.** Escalate only material uncertainty, conflict, risk or missing authority. Do not:
+ask for release decisions already governed; create issues for trivial classifications; repeat completed
+architecture investigations; promote research without approval; require a full Quality Scale review for
+minor operational work; block unrelated development because historical documentation is unmapped
+(unless it reveals a material architectural contradiction, a security or privacy risk, a data-loss
+risk, a violated requirement, a release-blocking quality deficiency, or a missing approval the work
+needs); or substitute process completion for product completion.
 
 ## Before any work
 
@@ -117,6 +255,7 @@ A commit that continues another agent's work names both agents in its trailer.
 Engineering Agent: <Claude Code | GitHub Copilot> — Checkpoint (<intake | progress | handoff | recovered>)
 
 **Issue:** #<n> <title> · **Repository:** homes_that_behave_well · **Branch:** main
+**Classification:** <primary class (secondary)> · **Release:** <1.0 | 2.0 | 3.0 | Exploratory | Not release-bound | Unassigned>
 **Authorization:** "<Owner scope, verbatim>" (<source and date, or link>) · **Not authorized:** <...>
 **Governing requirements:** <ADRs, contracts, models, DL / OD entries read>
 **State:** HEAD `<sha>` · origin/main `<sha>` · pushed: <yes/no> · CI: <result for pushed sha>

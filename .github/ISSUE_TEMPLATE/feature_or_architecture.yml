@@ -1,5 +1,5 @@
 name: Feature or architecture proposal
-description: Propose a capability or an architecture change.
+description: Propose a capability, an engineering or architecture change, research, operational work, or a governance update.
 labels: ["enhancement", "needs-review"]
 body:
   - type: markdown
@@ -8,11 +8,87 @@ body:
         HTBW changes are governed. Accepted architecture is defined by
         docs/governance/authority-order.md, and many questions are deliberately open decisions
         (docs/governance/open-decision-issue-index.md). Check both before proposing.
+
+        Every request receives one primary classification and a release relationship
+        (Request Classification Gate, AGENTS.md; DL-180). A new feature with no governed release
+        assignment needs an Owner decision before it enters the committed roadmap. Research and
+        operational work do not become product requirements without explicit promotion.
+  - type: dropdown
+    id: classification
+    attributes:
+      label: Primary classification
+      description: >-
+        PRODUCT (new or changed capability), ENGINEERING (implementation foundation for a named
+        capability or quality requirement), DEFECT (implemented behaviour fails an accepted
+        requirement; a Marketplace user should use the Bug report form), RESEARCH (investigation
+        without an implementation commitment), OPERATIONS (an existing environment), GOVERNANCE
+        (ledger, approvals, traceability, release planning, acceptance, quality evidence).
+      options:
+        - PRODUCT
+        - ENGINEERING
+        - DEFECT
+        - RESEARCH
+        - OPERATIONS
+        - GOVERNANCE
+    validations:
+      required: true
+  - type: dropdown
+    id: release
+    attributes:
+      label: Release
+      description: >-
+        Governed Release 1.0 commitments stay 1.0 unless explicitly deferred; Advanced Analytics and
+        Extended Intelligence are Release 2.0; Release 3.0 holds only governed future commitments
+        and extension points. Choose Unassigned when no governed assignment exists.
+      options:
+        - "1.0"
+        - "2.0"
+        - "3.0"
+        - Exploratory
+        - Not release-bound
+        - Unassigned
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Required for OPERATIONS. Production changes need their own authorization (#224).
+      options:
+        - Not applicable
+        - Production
+        - HA-DEV
+        - Development
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: intake
+    attributes:
+      label: Intake record
+      description: >-
+        The compact intake record (AGENTS.md, Request Classification Gate §8). For RESEARCH, add
+        the research question, the evidence required, the decision it supports, and how it ends
+        (ANSWERED, PROMOTED, DEFERRED or CLOSED).
+      value: |
+        Secondary classification:
+        Product or system (Core, Voice Evidence, Asset Intelligence, Extended Intelligence, Reference Home, Other):
+        Architecture component (blueprint identifier, or not applicable):
+        Governing requirement (contract, decision, issue, or none):
+        Expected outcome:
+        Implementation authorized (yes / no / approval required):
+        Owner decision required (yes / no):
+        Verification:
+        Stop condition:
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
-      label: Household problem
-      description: What a household or administrator cannot do today, and why it matters.
+      label: Problem or question
+      description: >-
+        What a household or administrator cannot do today and why it matters, or the defect,
+        research question, operational need or governance outcome this request serves.
     validations:
       required: true
   - type: textarea
@@ -23,6 +99,8 @@ body:
         Which responsibility this belongs to — Layer 0 Foundation, or one of the six BehavesWell
         Framework stages (Truth, Identity, Operational Trust, Stewardship, Continuity,
         Concierge) — and whether it touches the Integration, the App, or a governed contract.
+        RESEARCH, OPERATIONS and GOVERNANCE requests name it when applicable, otherwise write
+        "not applicable".
     validations:
       required: true
   - type: textarea
@@ -30,7 +108,8 @@ body:
     attributes:
       label: Native-First assessment
       description: >-
-        Does Home Assistant already provide this, fully or partly? Link the official documentation.
+        Required for PRODUCT, ENGINEERING and DEFECT. Does Home Assistant already provide this,
+        fully or partly? Link the official documentation.
         Any material deviation from native Home Assistant standards needs the Owner's explicit
         approval for this use case before implementation (DL-175; the Native-First Deviation
         Approval Gate, docs/governance/home-assistant-distribution-and-quality-standard.md §6.2).

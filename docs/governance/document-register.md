@@ -22,9 +22,9 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | `README.md` | Canonical | **Revise** — rewritten on the seven-responsibility framework | — |
 | `SECURITY.md` | Operational | **New** (2026-11-08) — vulnerability reporting and sensitive-data rules for the shipped Integration and App. **Creates no authority** | — |
 | `CONTRIBUTING.md` | Operational | **New** (2026-11-08) — contribution and validation process. **Creates no authority** | — |
-| `AGENTS.md` | Operational | **New** (2026-12-07) — shared instructions for AI engineering agents; references the governance documents rather than restating them. **Creates no authority** | — |
+| `AGENTS.md` | Operational | **New** (2026-12-07) — shared instructions for AI engineering agents; references the governance documents rather than restating them. **Creates no architecture authority.** **Revised 2026-12-16** (DL-180): holds the authoritative text of the Owner-approved Request Classification and Release Assignment Policy (*Governing engineering objective*, *Request Classification Gate*) and a Classification line in the checkpoint format | — |
 | `CLAUDE.md` | Operational | **New** (2026-12-07) — Claude Code entry point; imports `AGENTS.md` and adds nothing of its own. **Creates no authority** | — |
-| `.github/copilot-instructions.md` | Operational | **New** (2026-12-07) — GitHub Copilot entry point for surfaces that do not read `AGENTS.md`; points to `AGENTS.md` and adds nothing of its own. **Creates no authority** | — |
+| `.github/copilot-instructions.md` | Operational | **New** (2026-12-07) — GitHub Copilot entry point for surfaces that do not read `AGENTS.md`; points to `AGENTS.md` and adds nothing of its own. **Creates no authority.** **Revised 2026-12-16** (DL-180): points to the Request Classification Gate in `AGENTS.md` | — |
 
 ---
 
@@ -425,6 +425,11 @@ Classification, Reconcile Existing Release Commitments, and Advance Master Archi
 and Completeness* (Issue #226). It added two files and the generated `test-cases.json` and
 `cross-repository.json` registers, and it revised the existing files. Everything is still PROPOSED;
 no roadmap is recorded as accepted.
+
+**Revised 2026-12-16 (Request Classification Gate, DL-180; Issue #226).** `README.md` and
+`release-reconciliation.md` are revised in place. The registers gain the release class
+NOT-RELEASE-BOUND, request classes by release class and by gap kind, research outcome states, and
+traceability categories in `inventory.json`. No release assignment changed and no file was added.
 
 | File | Status | Disposition |
 |---|---|---|
@@ -1658,6 +1663,21 @@ Slice 2 procedures)**:
 - `../development/implementation-checklist.md` and `../patterns/ui-patterns.md` gain pointers.
 
 No new document; no new decision row; no ADR, contract, code or asset change.
+
+**Updated 2026-12-16 (Issue #226, Request Classification and Release Assignment Policy; Owner
+authorization)**:
+
+- `decision-ledger.md` (Canonical governance) gains **DL-180**, which records the Owner-approved
+  policy and its incorporation.
+- `../../AGENTS.md` (Operational) holds the policy's authoritative text, which the Owner placed there.
+- `../../.github/copilot-instructions.md` (Operational) points GitHub Copilot to that text.
+- `../../.github/ISSUE_TEMPLATE/feature_or_architecture.yml` gains primary classification, release,
+  environment and intake-record fields.
+- `../blueprint/README.md` and `../blueprint/release-reconciliation.md` (Operational — PROPOSED)
+  record the vocabulary adjustment (see section 18).
+
+No new document; one new decision row (DL-180); no ADR or contract change; no release reassignment;
+no code or asset change.
 
 | Category | Count |
 |---|---|
