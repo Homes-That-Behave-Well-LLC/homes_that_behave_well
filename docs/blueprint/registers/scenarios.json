@@ -1,0 +1,284 @@
+{
+ "register": "scenarios",
+ "schema_version": 1,
+ "blueprint_version": "0.1.0-proposed",
+ "status": "PROPOSED - not Owner-approved",
+ "entries": [
+  {
+   "id": "SCN-01",
+   "name": "Commission a Place",
+   "status": "IMPLEMENTED",
+   "capabilities": [
+    "CAP-002",
+    "CAP-003"
+   ],
+   "requirements": [
+    "DL-31",
+    "DL-149",
+    "DL-171"
+   ],
+   "tests": [
+    "tests/components/htbw/test_places.py",
+    "tests/frontend/places.test.mjs"
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-15"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-02",
+   "name": "Commission a Person",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-020",
+    "CAP-021"
+   ],
+   "requirements": [
+    "DL-56",
+    "DL-57",
+    "DL-149"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-20",
+    "WP-21"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-03",
+   "name": "Resolve voice identity",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-030",
+    "CAP-032"
+   ],
+   "requirements": [
+    "DL-32",
+    "DL-38",
+    "DL-39",
+    "DL-120"
+   ],
+   "tests": [
+    "tests/components/htbw/test_voice_evidence.py"
+   ],
+   "work_packages": [
+    "WP-23"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-04",
+   "name": "Deliver a Communication across surfaces",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-081",
+    "CAP-082"
+   ],
+   "requirements": [
+    "DL-28",
+    "DL-53",
+    "DL-54",
+    "DL-71",
+    "DL-97"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-61"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-05",
+   "name": "Evaluate a Room environment",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-050",
+    "CAP-008"
+   ],
+   "requirements": [
+    "DL-58",
+    "DL-61",
+    "DL-62",
+    "DL-157"
+   ],
+   "tests": [
+    "tests/components/htbw/test_room_environment.py"
+   ],
+   "work_packages": [
+    "WP-40"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-06",
+   "name": "Evaluate Person Environmental Requirements",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-024"
+   ],
+   "requirements": [
+    "DL-61",
+    "DL-57"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-52"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-07",
+   "name": "Evaluate an Asset",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-061"
+   ],
+   "requirements": [
+    "DL-61",
+    "DL-75",
+    "DL-158",
+    "OD-98"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-50"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-08",
+   "name": "Trigger a native automation from governed evidence",
+   "status": "PROPOSED",
+   "capabilities": [
+    "CAP-122"
+   ],
+   "requirements": [
+    "DL-46",
+    "DL-61",
+    "DL-114"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-41"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-09",
+   "name": "Explain a decision",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-092"
+   ],
+   "requirements": [
+    "DL-130",
+    "DL-140"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-32"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-10",
+   "name": "Request Extended Intelligence",
+   "status": "PROPOSED",
+   "capabilities": [
+    "CAP-160"
+   ],
+   "requirements": [
+    "DL-81",
+    "DL-93",
+    "DL-131"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-80",
+    "WP-81"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-11",
+   "name": "Handle External Storage failure",
+   "status": "IMPLEMENTED",
+   "capabilities": [
+    "CAP-100",
+    "CAP-090"
+   ],
+   "requirements": [
+    "DL-41",
+    "DL-129"
+   ],
+   "tests": [
+    "tests/components/htbw/test_external_storage.py",
+    "tests/components/htbw/test_resilience_paths.py"
+   ],
+   "work_packages": [
+    "WP-30"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-12",
+   "name": "Recover deleted configuration",
+   "status": "OWNER_ACCEPTED",
+   "capabilities": [
+    "CAP-009"
+   ],
+   "requirements": [
+    "DL-179"
+   ],
+   "tests": [
+    "tests/components/htbw/test_merged_recovery.py"
+   ],
+   "work_packages": [
+    "WP-13"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-13",
+   "name": "Remove BehavesWell Core",
+   "status": "PARTIAL",
+   "capabilities": [
+    "CAP-131"
+   ],
+   "requirements": [
+    "DL-45",
+    "DL-92",
+    "DL-179"
+   ],
+   "tests": [
+    "tests/components/htbw/test_init.py"
+   ],
+   "work_packages": [
+    "WP-72"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  },
+  {
+   "id": "SCN-14",
+   "name": "Absorb an Asset Intelligence record",
+   "status": "APPROVED_NOT_BUILT",
+   "capabilities": [
+    "CAP-065"
+   ],
+   "requirements": [
+    "DL-52",
+    "DL-110",
+    "DL-121",
+    "DL-158"
+   ],
+   "tests": [],
+   "work_packages": [
+    "WP-51"
+   ],
+   "document": "docs/blueprint/scenarios.md"
+  }
+ ]
+}

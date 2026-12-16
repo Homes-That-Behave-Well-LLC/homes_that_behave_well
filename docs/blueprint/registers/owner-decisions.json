@@ -1,0 +1,29 @@
+{
+  "register": "owner-decisions",
+  "schema_version": 1,
+  "blueprint_version": "0.1.0-proposed",
+  "status": "PROPOSED - none of these is decided; the blueprint records no Owner decision",
+  "timing_vocabulary": ["FOUNDATIONAL DECISION NOW", "IMPLEMENTATION NOW", "INTERFACE NOW, IMPLEMENTATION LATER", "SAFE TO DEFER"],
+  "entries": [
+    {"id": "DEC-19", "order": 1, "title": "Accept, amend or reject this blueprint as the proposed development map; approve staged traceability enforcement", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-16"], "recommendation": "Accept as Operational development map subordinate to the ledger; enforcement stage 1 (report-only) only"},
+    {"id": "DEC-21", "order": 2, "title": "Confirm terminology mapping for directive terms (health, messaging)", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-02", "GAP-13"], "recommendation": "Keep the governed terms (DL-61, DL-28, DL-101)"},
+    {"id": "DEC-01", "order": 3, "title": "Define Release 1.0, 2.0 and 3.0 scope", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-01", "GAP-14"], "recommendation": "Adopt the proposed mapping in development-plan.md section 3 and record it in the ledger"},
+    {"id": "DEC-03", "order": 4, "title": "Room configuration persistence (review D1-D3)", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-08"], "recommendation": "Option B, integration-owned Store"},
+    {"id": "DEC-16", "order": 5, "title": "HA-DEV clean baseline scope and execution authorization", "timing": "IMPLEMENTATION NOW", "gaps": ["GAP-15"], "recommendation": "Confirm HA-DEV is the only installation holding Room configuration; authorize ha-dev-clean-baseline.md after DEC-03"},
+    {"id": "DEC-04", "order": 6, "title": "Removal semantics (extends review D4)", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-10"], "recommendation": "Remove active configuration, projections and recovery records; retain governed history per DL-47/DL-132 with erasure through DL-136"},
+    {"id": "DEC-05", "order": 7, "title": "Individual Place recovery (review D5)", "timing": "SAFE TO DEFER", "gaps": ["GAP-09"], "recommendation": "Decide with DEC-03; defer if Option B removes the deletion path"},
+    {"id": "DEC-06", "order": 8, "title": "Keep Add hub (review D6)", "timing": "IMPLEMENTATION NOW", "gaps": [], "recommendation": "Keep"},
+    {"id": "DEC-07", "order": 9, "title": "Gold reconfiguration-flow evidence (review D7)", "timing": "IMPLEMENTATION NOW", "gaps": ["GAP-22"], "recommendation": "Exemption"},
+    {"id": "DEC-08", "order": 10, "title": "People extensions use governed storage, never visible subentries (review D8)", "timing": "FOUNDATIONAL DECISION NOW", "gaps": [], "recommendation": "Approve"},
+    {"id": "DEC-13", "order": 11, "title": "Environmental authority (review sections 59.1-59.5) and P-06/P-07", "timing": "IMPLEMENTATION NOW", "gaps": ["GAP-26"], "recommendation": "Decide before Slice 2 review"},
+    {"id": "DEC-15", "order": 12, "title": "Authorize the bounded narrow-screen navigation fix (review section 190)", "timing": "IMPLEMENTATION NOW", "gaps": ["GAP-21"], "recommendation": "Authorize"},
+    {"id": "DEC-02", "order": 13, "title": "Performance targets", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-04"], "recommendation": "Set targets for the measures in master-architecture.md section 16"},
+    {"id": "DEC-09", "order": 14, "title": "Explainability database physical design and backup procedure", "timing": "INTERFACE NOW, IMPLEMENTATION LATER", "gaps": ["GAP-03", "GAP-18"], "recommendation": "Authorize a bounded technical evaluation; any location change amends DL-137 and needs explicit approval"},
+    {"id": "DEC-12", "order": 15, "title": "Automation output catalog principles; Delivery Surface declaration placement; acknowledgement verification", "timing": "INTERFACE NOW, IMPLEMENTATION LATER", "gaps": ["GAP-07", "GAP-17", "GAP-24"], "recommendation": "Approve principles in master-architecture.md sections 9 and 11"},
+    {"id": "DEC-20", "order": 16, "title": "Privacy of Person Environmental Requirement outputs", "timing": "INTERFACE NOW, IMPLEMENTATION LATER", "gaps": ["GAP-20"], "recommendation": "No Person-scoped entities by default"},
+    {"id": "DEC-10", "order": 17, "title": "Record Extended Intelligence as Release 2.0 in the ledger; approve IF-11 interface requirements", "timing": "INTERFACE NOW, IMPLEMENTATION LATER", "gaps": ["GAP-06", "GAP-23"], "recommendation": "Approve interface requirements; schedule research #186/#190 afterwards"},
+    {"id": "DEC-11", "order": 18, "title": "Private coding AI appliance boundary and inter-appliance knowledge exchange", "timing": "FOUNDATIONAL DECISION NOW", "gaps": ["GAP-05", "GAP-25"], "recommendation": "Record boundary; default deny exchange"},
+    {"id": "DEC-17", "order": 19, "title": "Asset Intelligence adoption plan acceptance (after #222 core is built)", "timing": "SAFE TO DEFER", "gaps": ["GAP-11"], "recommendation": "Accept asset-intelligence-migration.md as the plan; execution later"},
+    {"id": "DEC-18", "order": 20, "title": "Predecessor retirement criteria (Voice Identity, Concierge, Asset Intelligence)", "timing": "SAFE TO DEFER", "gaps": ["GAP-12"], "recommendation": "Define with WP-75"}
+  ]
+}

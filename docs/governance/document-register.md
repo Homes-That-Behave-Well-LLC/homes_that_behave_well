@@ -412,6 +412,25 @@ Canonical scenarios: [../scenarios/README.md](../scenarios/README.md).
 | `docs/visual-canon/README.md` | Operational | **New 2026-12-08** (Issue #202, decision D4; Owner direction). The governed location for accepted BehavesWell SVG masters, with the rules for adding one and an inventory. **Revised 2026-12-08 (#202 production integration):** the inventory lists the Owner-accepted masters, derived exports and runtime brand logos, cites the Owner's direction, and documents the build. **Creates no authority** and accepts no asset itself |
 | `design/prototypes/issue-202/README.md` | Operational — experimental prototypes | **New 2026-12-08** (Issue #202 Stage 3). Describes the Stage 3 prototypes, their generator, and the validation method. **Nothing in the folder is canonical. Creates no authority** |
 
+## 18. `docs/blueprint/` — BehavesWell Master Architecture & Development Blueprint (PROPOSED)
+
+New 2026-12-15 (Issue #226; Owner directive *Create the BehavesWell Master Architecture & Development
+Blueprint*). Every file is **Operational — PROPOSED, not Owner-approved** and **creates no
+authority**; the decision ledger, accepted ADRs, contracts and models prevail. The JSON files under
+`docs/blueprint/registers/` are the machine-readable registers (not Markdown) and are validated by
+`scripts/blueprint/blueprint.py` (report-only, not in CI).
+
+| File | Status | Disposition |
+|---|---|---|
+| `docs/blueprint/README.md` | Operational — PROPOSED | **New** 2026-12-15. Blueprint index, executive overview (Deliverable 14), coverage report, Owner-gate assessment, continuation plan. Marks the blueprint INCOMPLETE |
+| `docs/blueprint/master-architecture.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 1: responsibility model, native ownership, data, Explainability, External Storage database evaluation, Communication, identity, automation interfaces, removal, recovery, failure matrix, performance measures, operations, Native-First and Gold findings |
+| `docs/blueprint/diagrams.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 2: Mermaid views VIEW-A – VIEW-P with status legend |
+| `docs/blueprint/scenarios.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 6: SCN-01 – SCN-14 sequence diagrams. Canonical scenarios remain in `docs/scenarios/` |
+| `docs/blueprint/development-plan.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverables 3, 7, 9, 13: proposed release mapping, phases, critical path, readiness model, verification plan, staged enforcement |
+| `docs/blueprint/gaps-and-decisions.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverables 4 and 10: conflicts, gaps, Owner approval sequence. Records no Owner decision |
+| `docs/blueprint/asset-intelligence-migration.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 11; nothing migrated |
+| `docs/blueprint/ha-dev-clean-baseline.md` | Operational — PROPOSED | **New** 2026-12-15. Deliverable 12; not authorized for execution |
+
 ---
 
 ## Summary

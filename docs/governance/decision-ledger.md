@@ -137,6 +137,12 @@ answer the household has not chosen.
 > - **E**, permanent removal.
 >
 > **Evidence boundaries:** confirmation-checkbox refusal, disabled-Integration deletion (deliberately not run by the Owner, which is not a failure), a corrupt recovery file, failed recovery writes and complete Integration removal remain **automated evidence only** and have no Owner runtime acceptance. M-6 Option A stands as decided on 2026-12-11. This is not acceptance of Slice 2, which stays partial Owner runtime PASS with overall acceptance pending (review §184).
+>
+> **BehavesWell Master Architecture & Development Blueprint commissioned (2026-12-15, Issue #226). It records Owner statements, decides nothing, and no ledger entry changes.** The Owner directive *Create the BehavesWell Master Architecture & Development Blueprint* (2026-12-15) commissioned an architecture reconciliation, not implementation. The result is [docs/blueprint/](../blueprint/README.md), which is **PROPOSED and INCOMPLETE** and awaits Owner architecture approval. Its recommendations (DEC-01 – DEC-21) are not decisions. The directive contains two Owner statements, quoted here word for word:
+> - **HA-DEV Room configuration:** "The current experimental HA-DEV Room commissioning configuration does not require a complex legacy data migration. The Owner can recommission the current test configuration quickly." This does not cover Asset Intelligence records. It authorizes no reset of HA-DEV and no change to Room persistence. The blueprint's clean-baseline plan has not been executed.
+> - **Extended Intelligence:** "Extended Intelligence is a known Release 2.0 capability." and "Extended Intelligence operates on a private appliance within the governed Home network." Implementation is not authorized.
+>
+> DL-151, DL-179, #162 Owner decision B and every other entry stand unchanged. No governed Release 1.0 / 2.0 / 3.0 roadmap exists yet (blueprint GAP-01).
 
 | ID | Decision | Supersedes | ADR |
 |---|---|---|---|
