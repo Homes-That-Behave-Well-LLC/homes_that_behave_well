@@ -36,7 +36,7 @@
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 85,
-   "PROPOSED": 12,
+   "PROPOSED": 13,
    "UNVERIFIED": 61
   },
   "decision": {
@@ -79,7 +79,7 @@
    "DEFECT": 0,
    "RESEARCH-FINDING": 0,
    "OPERATIONAL-WORK": 20,
-   "GOVERNANCE-RECORD": 36,
+   "GOVERNANCE-RECORD": 37,
    "SUPERSEDED": 85,
    "EXPLORATORY-PROPOSAL": 0,
    "UNCLASSIFIED": 15
@@ -833,6 +833,13 @@
    "type": "document",
    "id": "docs/blueprint/foundation-architecture.md",
    "status": "Operational — PROPOSED Foundation architecture for Owner decision DEC-24, not",
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
+  },
+  {
+   "type": "document",
+   "id": "docs/blueprint/foundation-decision-package.md",
+   "status": "Operational — PROPOSED resolutions for Owner decision, not Owner-approved",
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3790,8 +3797,7 @@
    "status": "Resolved (per DL-133)",
    "line": 419,
    "classification": "MAPPED",
-   "traceability_category": "GOVERNANCE-RECORD",
-   "mapped_via": "DL-133"
+   "traceability_category": "GOVERNANCE-RECORD"
   },
   {
    "type": "decision",

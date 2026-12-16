@@ -5,10 +5,10 @@
 > [north-star.md](../architecture/north-star.md) and [dependency-view.md](../architecture/dependency-view.md)).
 > Diagrams are evidence of the proposed blueprint; canon prevails
 > ([document-lifecycle.md](../governance/document-lifecycle.md) *Visual artifacts*). Index:
-> [README.md](README.md). Version 0.3.0-proposed, 2026-12-16 (VIEW-C, VIEW-E, VIEW-F, VIEW-M and VIEW-P
-> revised for the Foundation architecture on `2bbf82c`; VIEW-K, VIEW-O and VIEW-P revised for the release
-> reconciliation on `1833813`; other views unchanged from `4b82dfb`). The directive's diagrams A to M map
-> to views as listed in [foundation-architecture.md](foundation-architecture.md) section 24.
+> [README.md](README.md). Version 0.4.0-proposed, 2026-12-16 (VIEW-E, VIEW-G, VIEW-J, VIEW-K and VIEW-M
+> revised and VIEW-Q and VIEW-R added for the Foundation decision package on `5f2a03e`; VIEW-C, VIEW-F and
+> VIEW-P revised for the Foundation architecture on `2bbf82c`; other views unchanged). The presentation
+> items map to views in [foundation-decision-package.md](foundation-decision-package.md) section 10.
 
 ## Legend (applies to every view)
 
@@ -196,9 +196,9 @@ flowchart LR
 
 ## VIEW-E Configuration and persistence
 
-Scope: where each data category lives today and under the DEC-03 and DEC-09 recommendations
-(foundation-architecture.md sections 4 to 6). Sources: DL-92, DL-129, DL-137, DL-151. Phases: PH-1,
-PH-3. Revised 2026-12-16.
+Scope: where each data category lives under the DEC-03 (option D2) and DEC-09 recommendations
+(foundation-decision-package.md section 4.1). Sources: DL-92, DL-129, DL-137, DL-151, DL-179. Phases:
+PH-1, PH-3. Revised 2026-12-16 (two configuration Stores; the Person partition).
 
 ```mermaid
 flowchart TB
@@ -210,21 +210,24 @@ flowchart TB
     classDef native fill:#eeeeee,stroke:#616161,color:#000
     ENTRY["Household config entry: settings, provider connections, Store initialization markers"]:::impl
     SUB["DAT-02 Room and Merged Room subentries, today"]:::impl
-    HH["Store htbw.household: Home, Places, Merged Places, vocabulary, commissioning, environmental authority, surface declarations"]:::proposed
-    PPL["Store htbw.people, private: Person extensions and associations"]:::proposed
-    TRU["Store htbw.trust, private: consent, grants, policy, holds"]:::proposed
-    RSTORE["DAT-11 recovery Store"]:::accepted
-    GSTORE["DAT-03, DAT-04, DAT-07, DAT-08, DAT-15 Store per owning responsibility"]:::approved
+    HH["Store htbw.household, private: Home, Places, Merged Places, vocabulary, commissioning, environmental authority, surface declarations, Person partition"]:::proposed
+    TRU["Store htbw.trust, private: consent, grants, associations, delegated access, policy, holds"]:::proposed
+    RSTORE["DAT-11 recovery Store htbw.merged_place_recovery, schema versioned forward"]:::accepted
+    GSTORE["DAT-03, DAT-04, DAT-07, DAT-08, DAT-15 governed-record Stores"]:::approved
     WORK["DAT-06 local Explainability working store"]:::proposed
     ARCH["DAT-06 sealed archive segments in Connected Storage"]:::proposed
     RISK["GAP-03 evaluation: write rate, power loss, offline"]:::unresolved
+    NAT["Native registries: Areas, Floors, Persons, Users, devices"]:::native
     VP["DAT-12 Voiceprints, App-owned"]:::native
     SUB -.->|"clean baseline, DEC-16"| HH
     ENTRY -->|"markers"| HH
-    ENTRY -->|"markers"| PPL
     ENTRY -->|"markers"| TRU
-    RSTORE -->|"snapshots, DEC-05"| HH
-    RSTORE -->|"snapshots, DEC-05"| PPL
+    HH -->|"evidence after each verified commit"| RSTORE
+    RSTORE -.->|"restore: configuration only"| HH
+    TRU -.-x|"never restored"| RSTORE
+    HH -->|"identifiers only"| NAT
+    TRU -->|"identifiers only"| HH
+    TRU -->|"voice subject identifier"| VP
     WORK -->|"seal and export"| ARCH
     WORK --- RISK
 ```
@@ -266,24 +269,35 @@ flowchart LR
 
 ## VIEW-G Identity and authorization
 
-Scope: Voice Evidence versus Core identity resolution and authorization. Sources: DL-36, DL-38, DL-39,
-DL-56, DL-57, DL-120. Phases: PH-2.
+Scope: Voice Evidence versus Core identity resolution and authorization, with every access-granting
+record in `htbw.trust` (DEC-08). Sources: DL-36, DL-38, DL-39, DL-56, DL-57, DL-93, DL-120. Phases:
+PH-2. Revised 2026-12-16.
 
 ```mermaid
 flowchart LR
     classDef impl fill:#d4edda,stroke:#2e7d32,color:#000
+    classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
-    VE["Voice Evidence App: ordinal match results"]:::impl
+    classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
+    classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
+    classDef native fill:#eeeeee,stroke:#616161,color:#000
+    VE["Voice Evidence App: Voiceprints, ordinal match results"]:::impl
     CTX["Other evidence families, consent-gated"]:::approved
     FUS["Identity fusion: four bands, unknown, ambiguous"]:::approved
-    OT["Operational Trust: roles, grants, disclosure"]:::approved
+    IDS["htbw.identity: Identity Assertions, short retention"]:::approved
+    TRU["htbw.trust: consent, grants, Voiceprint and source associations, delegated access, General Questions"]:::proposed
+    NAT["Native Person and User: referenced, never written"]:::native
     CMD["Command authorization: admin writes, self, proxy fails closed"]:::impl
     OUT["Allow, refuse, ask for confirmation"]:::approved
+    REC["Configuration recovery"]:::accepted
     VE --> FUS
     CTX --> FUS
-    FUS -->|"identity never implies authorization"| OT
-    CMD --> OT
-    OT --> OUT
+    FUS --> IDS
+    FUS -->|"identity never implies authorization"| TRU
+    NAT --> TRU
+    CMD --> TRU
+    TRU --> OUT
+    REC -.-x|"never restores authority"| TRU
 ```
 
 ## VIEW-H Communication and delivery surfaces
@@ -340,57 +354,73 @@ flowchart LR
 
 ## VIEW-J Home Assistant automation interfaces
 
-Scope: proposed governed outputs. Sources: DL-46, DL-61, DL-114. Phases: PH-4.
+Scope: the automation catalog (DEC-12; foundation-decision-package.md section 5.4). Sources: DL-46,
+DL-61, DL-114, DL-142. Phases: PH-4. Revised 2026-12-16.
 
 ```mermaid
 flowchart LR
     classDef impl fill:#d4edda,stroke:#2e7d32,color:#000
+    classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
+    classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
+    classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
     classDef native fill:#eeeeee,stroke:#616161,color:#000
-    GOV["Governed records"]:::proposed
-    E1["binary_sensor At Risk"]:::proposed
-    E2["sensor Room Environmental Status"]:::proposed
-    E3["event htbw_delivery_outcome"]:::proposed
-    E4["Repairs issues"]:::impl
+    GOV["Governed records and evaluations"]:::proposed
+    PDEV["Place service device"]:::proposed
+    HDEV["Household service device"]:::proposed
+    ADEV["Asset Device"]:::proposed
+    E1["AC-01 sensor Room Environmental Status; AC-02 completeness"]:::proposed
+    E2["AC-04 binary_sensor At Risk; AC-10 Asset sensors"]:::proposed
+    E3["AC-06 event Communication outcome; AC-07 readiness diagnostics"]:::proposed
+    A1["AC-08 action htbw.send_communication"]:::proposed
+    E4["AC-09 Repairs issues"]:::impl
+    W["AC-03 Person evidence and AC-05 identity status: withheld"]:::unresolved
     AUTO["Native automations"]:::native
-    GOV --> E1 --> AUTO
-    GOV --> E2 --> AUTO
-    GOV --> E3 --> AUTO
+    GOV --> PDEV --> E1 --> AUTO
+    GOV --> ADEV --> E2 --> AUTO
+    GOV --> HDEV --> E3 --> AUTO
+    AUTO --> A1 --> GOV
     E4 --> AUTO
+    GOV -.-x W
 ```
 
 ## VIEW-K Extended Intelligence
 
-Scope: Release 1.0 Core-side boundary (CAP-162, R2-DEPENDENCY) and Release 2.0 appliance (CAP-160).
-Sources: Owner direction 2026-12-15; DL-41, DL-81, DL-93, DL-131, DL-153; home_steward integration
-contract (proposed). Phases: PH-4 (WP-80), PH-8 (WP-81).
+Scope: Release 1.0 Core-side boundary (CAP-162, R2-DEPENDENCY) and Release 2.0 appliance (CAP-160),
+with the IF-11 additions (DEC-10; foundation-decision-package.md section 5.3). Sources: Owner direction
+2026-12-15; DL-41, DL-81, DL-93, DL-104, DL-131, DL-153. Phases: PH-4 (WP-80), PH-8 (WP-81). Revised
+2026-12-16.
 
 ```mermaid
 flowchart LR
+    classDef impl fill:#d4edda,stroke:#2e7d32,color:#000
+    classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
+    classDef native fill:#eeeeee,stroke:#616161,color:#000
     subgraph R1["Release 1.0: Core-side boundary"]
         ASSIST["Assist request"]:::approved
         CON["Concierge coordination"]:::approved
-        OT["Operational Trust authorizes Person and purpose"]:::approved
-        REQ["IF-11 request: version, correlation, minimal context"]:::proposed
+        OT["htbw.trust authorizes Person, purpose and source scope"]:::proposed
+        CAP["Explainability capture before disclosure; STOP SAFELY without it"]:::proposed
+        REQ["IF-11 v1: handshake, request id, identity band, authorization reference, field allowlist"]:::proposed
+        EVQ["Evidence request: Core retrieves and redacts"]:::proposed
+        REV["Revocation with acknowledgement"]:::proposed
         UNAV["DL-41 unavailable when absent"]:::approved
-        EXP["Core Explainability Record"]:::approved
     end
     subgraph R2["Release 2.0: appliance, separate product"]
         EI["Extended Intelligence: inference and own knowledge store"]:::proposed
-        SRC["Governed sources, authorized by the household"]:::proposed
-        RES["Result with provenance or typed failure"]:::proposed
+        RES["Result: provenance and knowledge-source class per element"]:::proposed
     end
-    R100["OD-100 Room-scoped authorization"]:::unresolved
-    AA["Advanced Analytics: Release 2.0, undefined (GAP-29)"]:::unresolved
-    ASSIST --> CON --> OT --> REQ --> EI
-    REQ -.->|"appliance absent"| UNAV
-    SRC --> EI
+    CORE[("Core Stores and archive")]:::native
+    CODE["Coding AI appliance: no pairing, no household data"]:::unresolved
+    ASSIST --> CON --> OT --> CAP --> REQ --> EI
+    EI --> EVQ --> CORE
     EI --> RES --> CON
-    RES --> EXP
-    R100 -.-> OT
+    OT --> REV --> EI
+    REQ -.->|"appliance absent"| UNAV
+    EI -.-x|"never direct access"| CORE
 ```
 
 ## VIEW-L Asset Intelligence migration
@@ -414,8 +444,8 @@ flowchart LR
 
 ## VIEW-M Recovery and removal
 
-Scope: recovery and removal contract (foundation-architecture.md section 14; DEC-04, DEC-05). Sources:
-DL-45, DL-92, DL-136, DL-179. Phases: PH-1, PH-7. Revised 2026-12-16.
+Scope: recovery adaptation and removal matrix (DEC-04, DEC-05; foundation-decision-package.md sections
+4.4 and 4.5). Sources: DL-45, DL-47, DL-92, DL-136, DL-179. Phases: PH-1, PH-7. Revised 2026-12-16.
 
 ```mermaid
 flowchart TB
@@ -425,21 +455,25 @@ flowchart TB
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
     classDef native fill:#eeeeee,stroke:#616161,color:#000
-    DEL["Unexpected Merged Place deletion"]:::accepted
-    RECR["Recovery record and Repairs issue"]:::accepted
-    RESTORE["Restore or permanently remove"]:::accepted
-    SNAP["Snapshots of htbw.household and htbw.people; never htbw.trust"]:::proposed
+    TRIG["Triggers: native Area or Person deleted, Store loss, incomplete operation"]:::proposed
+    RECR["Recovery case and Repairs issue (P-09 semantics)"]:::accepted
+    RESTORE["Restore configuration, Reattach, or Remove permanently"]:::accepted
+    NEVER["Never restored: grants, consent, credentials, voice authorization, User privileges"]:::proposed
+    PREP["Panel: prepare to remove, household choices"]:::proposed
     REMOVE["Integration removal"]:::proposed
-    GONE["Removed: entry, htbw.household, htbw.people, recovery Store, Core devices, entities, labels, Repairs"]:::proposed
-    KEPT["Retained, inert: htbw.trust, governed records, Explainability archive, until retention or DL-136 erasure"]:::proposed
-    REINST["Reinstall: nothing resurrected; Owner adopts or erases retained history"]:::proposed
-    NAT["Preserved: native Areas, Floors, Labels, People, other devices, App, appliance and Asset Intelligence data"]:::native
-    DEL --> RECR --> RESTORE
-    SNAP --> RECR
+    GONE["RM-1 to RM-3 deleted: entry, htbw.household, recovery Store, Core devices, entities, labels, Repairs"]:::proposed
+    CHOICE["RM-4, RM-5 keep inert or erase; default is an Owner decision"]:::unresolved
+    ARCH["RM-6 archives never silently deleted"]:::proposed
+    SEP["RM-7, RM-8 App and appliance data: only on explicit request"]:::native
+    NAT["Preserved: native Areas, Floors, Persons, Users, other devices"]:::native
+    TRIG --> RECR --> RESTORE
+    RESTORE -.-x NEVER
+    PREP --> REMOVE
     REMOVE --> GONE
-    REMOVE --> KEPT
+    REMOVE --> CHOICE
+    REMOVE --> ARCH
+    REMOVE --> SEP
     REMOVE --> NAT
-    KEPT --> REINST
 ```
 
 ## VIEW-N Deployment and operations
@@ -535,3 +569,48 @@ flowchart LR
     WP60 --> WP81
 ```
 
+## VIEW-Q Cross-store consistency
+
+Scope: the single-commit contract CR-1 to CR-9 for a multi-store operation (OP-06 Person removal shown).
+Sources: NF-1, NF-13, NF-18; DL-179 M-2. Phases: PH-1. New 2026-12-16, PROPOSED.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Panel
+    participant C as Core
+    participant H as htbw.household
+    participant T as htbw.trust
+    participant R as Recovery Store
+    P->>C: Remove Person (operation id minted)
+    C->>H: One verified write: Person partition entry removed + pending follow-ups
+    Note over H: Commit point (CR-2). Before it, nothing changed.
+    C-->>P: Done; cleanup pending
+    C->>T: Follow-up: revoke that Person's trust records (idempotent)
+    C->>R: Follow-up: erase that Person's evidence (idempotent)
+    C->>H: Verified write: follow-ups removed from the pending list
+    Note over C,R: Restart between writes: startup reconciliation resumes the pending list (CR-4, CR-7)
+    Note over T: Until revoked, records naming a missing Person grant nothing (CR-5)
+```
+
+## VIEW-R Explainability archival lifecycle
+
+Scope: the record and segment states of DEC-09 (foundation-decision-package.md section 5.1). Sources:
+DL-129, DL-137; NF-9, NF-14. Phases: PH-3. New 2026-12-16, PROPOSED.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Captured: committed to local working store
+    Captured --> Sealed: size or age, pre-backup, shutdown, removal
+    Sealed --> Exporting: Connected Storage available
+    Sealed --> Sealed: storage unavailable, backlog reported
+    Exporting --> ArchivedVerified: partial written, renamed, read back, hash verified
+    Exporting --> Sealed: interrupted, retried by the same segment id
+    Exporting --> Incident: same id, different hash
+    ArchivedVerified --> Pruned: local copy removed after the grace period
+    Pruned --> Compacted: retention or hold requires it
+    Pruned --> Deleted: all records expired, no Preservation Hold
+    Incident --> [*]: Repairs and gap record, never overwritten
+    Captured --> Lost: host lost before archival
+    Lost --> [*]: gap record (DL-129 clause 11)
+```

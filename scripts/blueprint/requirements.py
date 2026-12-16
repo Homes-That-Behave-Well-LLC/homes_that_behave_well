@@ -1285,13 +1285,278 @@ def foundation_blocks(register: dict[str, Any]) -> dict[str, str]:
             "",
         ]
     blocks["owner_decisions"] = "\n".join(od_lines).rstrip()
+    blocks.update(package_blocks(fnd, active, caps, arch))
+    return blocks
+
+
+def package_blocks(
+    fnd: dict[str, Any],
+    active: list[dict[str, Any]],
+    caps: dict[str, dict[str, Any]],
+    arch: dict[str, Any],
+) -> dict[str, str]:
+    """Tables for foundation-decision-package.md, generated from foundation.json resolution."""
+    res = fnd["resolution"]
+    by_id = {r["id"]: r for r in active}
+    blocks: dict[str, str] = {}
+
+    def table(key: str, cols: list[tuple[str, str]]) -> str:
+        return md_table(
+            [c[0] for c in cols], [[_cell(row[c[1]]) for c in cols] for row in res[key]]
+        )
+
+    blocks["pkg_summary"] = md_table(
+        ["Decision", "Group", "Title", "Proposed change", "Owner choice inside", "Status"],
+        [
+            [
+                d["id"],
+                d["group"],
+                d["title"],
+                d["proposed_change"],
+                "yes" if "[" in d["approval_required"] else "no",
+                f"**{d['status']}**",
+            ]
+            for d in fnd["decisions"]
+        ],
+    )
+    lines: list[str] = []
+    for d in fnd["decisions"]:
+        governing = sorted(r["id"] for r in active if r["feature"] in d["features"])
+        amended = [a["requirement"] for a in res["amendments"] if a["decision"] == d["id"]]
+        lines += [
+            f"### {d['id']} — {d['title']} (Group {d['group']}, {d['status']})",
+            "",
+            f"- **A. Title:** {d['title']}",
+            f"- **B. Governing requirements:** {len(governing)} active requirements of "
+            + ", ".join(f"{c} ({caps[c]['name']})" for c in d["features"])
+            + (f"; amended: {', '.join(amended)}" if amended else "")
+            + "; ledger: "
+            + (", ".join(d["amends"]) or "no ledger entry amended"),
+            f"- **C. Current approved architecture:** {d['current']}",
+            f"- **D. Proposed change:** {d['proposed_change']}",
+            f"- **E. Native mechanism and Native-First assessment:** {d['native_mechanism']} "
+            f"{d['native_first']}",
+            "- **F. Alternatives:**",
+            *[f"  - {a['option']}: {a['assessment']}" for a in d["alternatives"]],
+            f"- **G. Recommendation:** {d['recommendation']}",
+            f"- **H. Trade-offs:** {d['tradeoffs']}",
+            f"- **I. Failure and removal:** {d['failure']} Security: {d['security']}",
+            f"- **J. Release 1.0:** {d['release_1']}",
+            f"- **K. Release 2.0:** {d['release_2']} Release 3.0: {d['release_3']}",
+            f"- **L. Gold/Platinum:** {d['quality']}",
+            f"- **M. Exact approval statement (for the Owner to make or amend):** "
+            f'"{d["approval_required"]}"',
+            "- **N. Required implementation tests:** "
+            + "; ".join(s.rstrip(".") for s in d["tests"])
+            + ".",
+            "- **O. Open assumptions:** " + "; ".join(s.rstrip(".") for s in d["unknowns"]) + ".",
+            "",
+        ]
+    blocks["pkg_decisions"] = "\n".join(lines).rstrip()
+    blocks["pkg_stores"] = (
+        table(
+            "stores",
+            [
+                ("Store", "key"),
+                ("Owner", "owner"),
+                ("Holds", "holds"),
+                ("Why this boundary", "boundary"),
+                ("File mode", "private"),
+                ("Recovery", "recovery"),
+                ("Removal", "removal"),
+            ],
+        )
+        + "\n\n**Rejected storage alternatives:**\n\n"
+        + table("store_alternatives", [("Alternative", "option"), ("Assessment", "assessment")])
+    )
+    blocks["pkg_consistency"] = (
+        table("consistency_rules", [("Rule", "id"), ("Name", "rule"), ("Contract", "text")])
+        + "\n\n"
+        + table(
+            "consistency_questions", [("Q", "id"), ("Question", "question"), ("Answer", "answer")]
+        )
+        + "\n\n"
+        + table(
+            "operations",
+            [
+                ("ID", "id"),
+                ("Operation", "operation"),
+                ("Stores", "stores"),
+                ("Commit point", "commit"),
+                ("Follow-up", "follow_up"),
+                ("Partial failure", "failure"),
+            ],
+        )
+    )
+    blocks["pkg_corruption"] = table(
+        "corruption",
+        [
+            ("ID", "id"),
+            ("Condition", "condition"),
+            ("Response", "response"),
+            ("Writes", "writes"),
+            ("Repairs", "repairs"),
+            ("Recovery", "recovery"),
+        ],
+    )
+    blocks["pkg_removal"] = (
+        table(
+            "removal_matrix",
+            [
+                ("ID", "id"),
+                ("Category", "category"),
+                ("Owner", "owner"),
+                ("Physical storage", "storage"),
+                ("Removal", "removal"),
+                ("Retention authority", "retention_authority"),
+                ("Notice or consent", "notice"),
+                ("Cleanup", "cleanup"),
+                ("Verification", "verification"),
+                ("Residual data", "residual"),
+            ],
+        )
+        + "\n\n"
+        + "\n".join(f"- {rule}" for rule in res["removal_rules"])
+    )
+    blocks["pkg_recovery"] = (
+        table("recovery", [("Subject", "subject"), ("P-09", "p09"), ("Behaviour", "behaviour")])
+        + "\n\n**Never restored by configuration recovery:** "
+        + "; ".join(res["not_restorable"])
+        + "."
+    )
+    blocks["pkg_people"] = table(
+        "people_boundary",
+        [
+            ("Item", "item"),
+            ("Home", "home"),
+            ("Authority", "authority"),
+            ("Writer", "writer"),
+            ("Note", "note"),
+        ],
+    )
+    blocks["pkg_durability"] = (
+        md_table(
+            ["Q", "Question", "Answer", "Owner target"],
+            [
+                [q["id"], q["question"], q["answer"], "yes" if q["owner_target"] else "—"]
+                for q in res["durability"]
+            ],
+        )
+        + "\n\n**Numeric targets the Owner sets (none invented):** "
+        + "; ".join(res["owner_targets"])
+        + "."
+    )
+    blocks["pkg_policy"] = table(
+        "explainability_policy",
+        [
+            ("Action class", "class"),
+            ("Local capture unavailable", "local_capture_unavailable"),
+            ("Connected Storage unavailable", "archive_unavailable"),
+            ("Working window full", "window_full"),
+            ("Afterwards", "recovery"),
+            ("Basis", "basis"),
+        ],
+    )
+    blocks["pkg_if11"] = (
+        table(
+            "if11",
+            [
+                ("Topic", "topic"),
+                ("Current IF-11", "current"),
+                ("Finding", "finding"),
+                ("Addition", "addition"),
+            ],
+        )
+        + "\n\n**Release 1.0 contracts needed before Release 2.0:**\n\n"
+        + "\n".join(f"{i}. {c}" for i, c in enumerate(res["if11_release_1_contracts"], 1))
+        + f"\n\n**Coding AI appliance:** {res['coding_ai_appliance']}"
+    )
+    blocks["pkg_catalog"] = table(
+        "automation_catalog",
+        [
+            ("ID", "id"),
+            ("Output", "output"),
+            ("Native shape", "entity"),
+            ("Governing", "governing"),
+            ("Mechanism", "native"),
+            ("Data authority", "authority"),
+            ("State meaning", "meaning"),
+            ("Freshness", "freshness"),
+            ("Unknown / unavailable", "unknown"),
+            ("Authorization", "authorization"),
+            ("Explainability", "explainability"),
+            ("Gold rules", "gold"),
+            ("Lifecycle and removal", "lifecycle"),
+            ("Status", "status"),
+        ],
+    )
+    amend_lines: list[str] = []
+    for a in res["amendments"]:
+        r = by_id[a["requirement"]]
+        src = r["source"]
+        amend_lines += [
+            f"#### {a['requirement']} — {a['kind']} ({a['decision']})",
+            "",
+            f"- **Source:** {src['path']}, {src['section']}",
+            f"- **Current text:** {r['statement']}",
+            f"- **Proposed text:** {a['proposed']}",
+            f"- **Rationale:** {a['rationale']}",
+            f'- **Owner approval:** "{a["approval"]}"',
+            "",
+        ]
+    blocks["pkg_amendments"] = "\n".join(amend_lines).rstrip()
+    blocks["pkg_gold"] = table(
+        "gold_platinum",
+        [
+            ("Decision", "decision"),
+            ("Current compliance", "current"),
+            ("Release 1.0 applicability", "release_1"),
+            ("Future applicability", "future"),
+            ("Blocking deficiency", "blocking"),
+            ("Valid exemptions", "exemptions"),
+        ],
+    )
+    blocks["pkg_readiness"] = (
+        table("readiness", [("Area", "area"), ("Integrated support", "support")])
+        + "\n\n**Remaining contradictions and open choices:**\n\n"
+        + table(
+            "contradictions",
+            [("ID", "id"), ("Contradiction", "text"), ("Resolution", "resolution")],
+        )
+    )
+    wp = res["work_package"]
+    blocks["pkg_work_package"] = "\n".join(
+        [
+            f"**{wp['id']} {wp['title']}** — only after {wp['after']}.",
+            "",
+            *[f"- {s}" for s in wp["scope"]],
+            f"- **Reuse:** {wp['reuse']}",
+            f"- **Excludes:** {wp['excludes']}",
+            f"- **Verification:** {wp['verification']}",
+            f"- **Owner runtime acceptance:** {wp['owner_acceptance']}",
+        ]
+    )
+    blocks["pkg_unknowns"] = "\n".join(f"- {u}" for u in res["unknowns"])
+    r1 = arch["release_1_by_coverage"]
+    blocks["pkg_coverage"] = md_table(
+        ["Release 1.0 coverage", "Requirements"], [[k, v] for k, v in r1.items()]
+    ) + (
+        f"\n\nTotal Release 1.0: {sum(r1.values())}. Amendments by decision: "
+        + ", ".join(f"{k} {v}" for k, v in arch["amendments"].items())
+        + ". Every AMENDMENT REQUIRED requirement appears in the amendment table above "
+        "(checked by blueprint.py validate)."
+    )
     return blocks
 
 
 def write_foundation_sections(register: dict[str, Any]) -> None:
     """Rebuild every generated block in the Foundation document and the Owner decision package."""
     blocks = foundation_blocks(register)
-    for doc in (FOUNDATION_DOC, BLUEPRINT / "owner-decision-package.md"):
+    for doc in (
+        FOUNDATION_DOC,
+        BLUEPRINT / "foundation-decision-package.md",
+        BLUEPRINT / "owner-decision-package.md",
+    ):
         if not doc.exists():
             continue
         text = doc.read_text(encoding="utf-8")

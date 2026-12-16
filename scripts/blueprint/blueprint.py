@@ -79,7 +79,7 @@ READINESS = {"yes", "no", "partial"}
 CLASSIFICATIONS = ("MAPPED", "CONFLICTING", "ORPHANED", "SUPERSEDED", "PROPOSED", "UNVERIFIED")
 REF = re.compile(
     r"\b(?:CMP-[A-Z]+|IF-\d{2}|DAT-\d{2}|CAP-\d{3}|WP-\d{2}|GAP-\d{2}|DEC-\d{2}|ADX-\d{2}"
-    r"|SCN-\d{2}|PH-\d|VIEW-[A-P]|FR-\d{2})\b"
+    r"|SCN-\d{2}|PH-\d|VIEW-[A-R]|FR-\d{2})\b"
 )
 LEDGER_REF = re.compile(r"\b(?:DL|OD)-\d+\b")
 ISSUE_REF = re.compile(r"#(\d{1,3})\b")
@@ -523,7 +523,7 @@ def validate(strict: bool) -> int:
     phases = {p["id"] for p in registers["work-packages"]["phases"]}
     ids.update(dict.fromkeys(phases, "phases"))
     views = set(
-        re.findall(r"\bVIEW-[A-P]\b", (BLUEPRINT / "diagrams.md").read_text(encoding="utf-8"))
+        re.findall(r"\bVIEW-[A-R]\b", (BLUEPRINT / "diagrams.md").read_text(encoding="utf-8"))
     )
     ids.update(dict.fromkeys(views, "views"))
 
@@ -742,8 +742,25 @@ def validate(strict: bool) -> int:
 FOUNDATION_DECISION_FIELDS = (
     "title", "features", "native_mechanism", "alternatives", "recommendation", "rationale",
     "tradeoffs", "failure", "security", "quality", "release_1", "release_2", "release_3",
-    "verification", "approval_required",
+    "verification", "approval_required", "group", "current", "proposed_change", "native_first",
+    "tests", "unknowns",
 )  # fmt: skip
+RESOLUTION_KEYS = (
+    "stores", "store_alternatives", "consistency_rules", "consistency_questions", "operations",
+    "corruption", "removal_matrix", "removal_rules", "recovery", "not_restorable",
+    "people_boundary", "durability", "owner_targets", "explainability_policy", "if11",
+    "if11_release_1_contracts", "automation_catalog", "amendments", "gold_platinum", "readiness",
+    "contradictions", "work_package", "unknowns",
+)  # fmt: skip
+REMOVAL_FIELDS = (
+    "category", "owner", "storage", "removal", "retention_authority", "notice", "cleanup",
+    "verification", "residual",
+)  # fmt: skip
+CATALOG_FIELDS = (
+    "output", "entity", "governing", "native", "authority", "meaning", "freshness", "unknown",
+    "authorization", "explainability", "gold", "lifecycle", "status",
+)  # fmt: skip
+PACKAGE_DOCS = ("foundation-architecture.md", "foundation-decision-package.md")
 LIFECYCLE_FIELDS = (
     "category", "data", "authority", "ownership", "persistence", "durability", "retention",
     "authorization", "backup", "recovery", "failure", "removal", "status",
@@ -874,21 +891,98 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
             + ", ".join(f"{k} {v}" for k, v in arch["release_1_by_coverage"].items())
             + " (foundation-architecture.md section 18)"
         )
-    doc = BLUEPRINT / "foundation-architecture.md"
-    if doc.exists():
+    validate_resolution(fnd, errors)
+    for doc_name in PACKAGE_DOCS:
+        doc = BLUEPRINT / doc_name
+        if not doc.exists():
+            errors.append(f"{doc_name}: missing")
+            continue
         text = doc.read_text(encoding="utf-8")
         if "not Owner-approved" not in re.sub(r"[\s>]+", " ", text[:900]):
-            errors.append("foundation-architecture.md: banner must state not Owner-approved")
+            errors.append(f"{doc_name}: banner must state not Owner-approved")
         for name, body in re.findall(
             r"<!-- generated:(\w+) -->\n(.*?)<!-- /generated:\1 -->", text, flags=re.S
         ):
             if not body.strip():
-                errors.append(f"foundation-architecture.md: generated block {name} is empty")
+                errors.append(f"{doc_name}: generated block {name} is empty")
         claims = re.findall(
-            r"(?i)\b(?:architecture|foundation) (?:is|has been) (?:owner[- ])?approved\b", text
+            r"(?i)\b(?:architecture|foundation|DEC-\d{2}) (?:is|has been) (?:owner[- ])?approved\b",
+            text,
         )
         if claims:
-            errors.append(f"foundation-architecture.md: unsupported approval claim {claims[0]!r}")
+            errors.append(f"{doc_name}: unsupported approval claim {claims[0]!r}")
+
+
+def validate_resolution(fnd: dict, errors: list[str]) -> None:
+    """Group A/B/C resolution checks (directive of 2026-12-16, consequential questions)."""
+    res = fnd.get("resolution")
+    if res is None:
+        errors.append("foundation: resolution section missing")
+        return
+    for key in RESOLUTION_KEYS:
+        if not res.get(key):
+            errors.append(f"foundation: resolution has no {key}")
+    letters = [q["id"] for q in res["consistency_questions"]]
+    if letters != [chr(c) for c in range(ord("A"), ord("O"))]:
+        errors.append("foundation: consistency questions must be A to N in order")
+    letters = [q["id"] for q in res["durability"]]
+    if letters != [chr(c) for c in range(ord("A"), ord("Q"))]:
+        errors.append("foundation: durability questions must be A to P in order")
+    required = {
+        "Active configuration", "Recovery evidence", "Operational entities",
+        "Explainability history and governed records", "Connected Storage archives",
+        "Separately owned App data", "Separately owned appliance data",
+    }  # fmt: skip
+    cats = {row["category"] for row in res["removal_matrix"]}
+    if required - cats:
+        errors.append(f"foundation: removal matrix lacks {sorted(required - cats)}")
+    for row in res["removal_matrix"]:
+        for field in REMOVAL_FIELDS:
+            if not row.get(field):
+                errors.append(f"foundation: {row['id']} has no {field}")
+    homes = set(res["people_homes"])
+    if len(res["people_boundary"]) != 12:
+        errors.append("foundation: People boundary must assign the 12 directive items")
+    for row in res["people_boundary"]:
+        if row["home"] not in homes:
+            errors.append(f"foundation: People item {row['item']} has unknown home {row['home']}")
+    words = res["policy_words"]
+    if len(res["explainability_policy"]) != 6:
+        errors.append("foundation: Explainability failure policy must cover 6 action classes")
+    for row in res["explainability_policy"]:
+        for col in ("local_capture_unavailable", "archive_unavailable", "window_full"):
+            if not any(w in row[col] for w in words):
+                errors.append(f"foundation: policy {row['class']}/{col} uses no policy word")
+    if len(res["if11"]) != 12:
+        errors.append("foundation: IF-11 review must cover 12 topics")
+    for row in res["automation_catalog"]:
+        for field in CATALOG_FIELDS:
+            if not row.get(field):
+                errors.append(f"foundation: {row['id']} has no {field}")
+    dec_ids = {d["id"] for d in fnd["decisions"]}
+    for row in res["gold_platinum"]:
+        if row["decision"] not in dec_ids:
+            errors.append(f"foundation: Gold/Platinum row for unknown {row['decision']}")
+    missing_gp = dec_ids - {row["decision"] for row in res["gold_platinum"]} - {"DEC-24"}
+    if missing_gp:
+        errors.append(f"foundation: no Gold/Platinum assessment for {sorted(missing_gp)}")
+    reqs_path = REGISTERS / "requirements.json"
+    if reqs_path.exists():
+        reqs = json.loads(reqs_path.read_text(encoding="utf-8"))
+        flagged = {
+            r["id"]
+            for r in reqs["entries"]
+            if r["status"] == "ACTIVE" and r["architecture"]["coverage"] == "AMENDMENT REQUIRED"
+        }
+        listed = {a["requirement"] for a in res["amendments"]}
+        if flagged != listed:
+            errors.append(
+                "foundation: amendment table differs from AMENDMENT REQUIRED requirements: "
+                f"missing {sorted(flagged - listed)}, extra {sorted(listed - flagged)}"
+            )
+        for a in res["amendments"]:
+            if a["decision"] not in dec_ids or not a["proposed"] or not a["approval"]:
+                errors.append(f"foundation: amendment {a['requirement']} incomplete")
 
 
 def validate_requirements(registers: dict, errors: list[str], warnings: list[str]) -> None:

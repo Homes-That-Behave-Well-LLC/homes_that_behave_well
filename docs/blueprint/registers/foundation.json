@@ -1,7 +1,7 @@
 {
  "register": "Foundation architecture: responsibilities, decisions, data lifecycles and cross-capability impact",
  "schema_version": 1,
- "blueprint_version": "0.4.0-proposed",
+ "blueprint_version": "0.5.0-proposed",
  "status": "PROPOSED. Recommended Foundation architecture for Owner decision DEC-24; not Owner-approved. Accepted ledger decisions are restated, never changed; every amendment a recommendation needs is listed under its decision. Narrative: foundation-architecture.md.",
  "baseline": "2bbf82c",
  "status_vocabulary": [
@@ -55,7 +55,12 @@
   "repairs": "https://developers.home-assistant.io/docs/core/platform/repairs/",
   "voice": "https://developers.home-assistant.io/docs/voice/overview/",
   "conversation": "https://developers.home-assistant.io/docs/intent_conversation_api",
-  "sqlite_network": "https://www.sqlite.org/useovernet.html"
+  "sqlite_network": "https://www.sqlite.org/useovernet.html",
+  "file_util": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/util/file.py",
+  "backup_const": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/components/backup/const.py",
+  "recorder_purge": "https://www.home-assistant.io/actions/recorder.purge_entities/",
+  "setup_failures": "https://contributors.home-assistant.io/core/integrations/setup-failures/",
+  "persistent_notification": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/components/persistent_notification/__init__.py"
  },
  "native_findings": [
   {
@@ -63,54 +68,6 @@
    "mechanism": "Store helper",
    "finding": "Atomic writes are off by default (`atomic_writes: bool = False`); every BehavesWell Store must pass `atomic_writes=True`, as RecoveryStore already does.",
    "source": "store"
-  },
-  {
-   "id": "NF-2",
-   "mechanism": "Store helper",
-   "finding": "A corrupt JSON file is renamed to `<path>.corrupt.<time>`, a CRITICAL fixable repair issue is created, and load returns None, the same value as a missing file. Core must therefore record which stores it has initialized and fail closed when an initialized store loads as None; otherwise corruption silently becomes an empty household.",
-   "source": "store"
-  },
-  {
-   "id": "NF-3",
-   "mechanism": "Store helper",
-   "finding": "Version, minor_version and `_async_migrate_func` give in-place schema migration; a stored version above max_readable_version raises UnsupportedStorageVersionError, so a downgrade fails closed. `async_remove` deletes the file; `async_delay_save` coalesces writes and flushes on final write.",
-   "source": "store"
-  },
-  {
-   "id": "NF-4",
-   "mechanism": "Config subentries",
-   "finding": "A subentry is 'a part of a config entry that users add, change, and remove on its own', presented on the config entry page; it cannot meet the Owner's one-gear, no-Room-rows target.",
-   "source": "subentries"
-  },
-  {
-   "id": "NF-5",
-   "mechanism": "Reconfigure step",
-   "finding": "`async_step_reconfigure` changes setup data of an entry and appears in the entry menu; it is not for options. A household-level reconfigure step satisfies the Gold reconfiguration-flow rule without Room subentries.",
-   "source": "reconfigure"
-  },
-  {
-   "id": "NF-6",
-   "mechanism": "Notify entity",
-   "finding": "'Once the message is sent, it is gone.' NotifyEntity has no acknowledgement or delivery confirmation; acknowledgement must come from a surface-specific mechanism or be recorded as unsupported (GAP-17).",
-   "source": "notify"
-  },
-  {
-   "id": "NF-7",
-   "mechanism": "Event entity",
-   "finding": "An event entity 'has no lasting state of its own'; it is the native shape for momentary signals and must declare its event_types.",
-   "source": "event"
-  },
-  {
-   "id": "NF-8",
-   "mechanism": "Actions",
-   "finding": "Actions are registered in `async_setup`, not entry setup; SupportsResponse NONE / OPTIONAL / ONLY; errors are ServiceValidationError or HomeAssistantError, never error codes.",
-   "source": "actions"
-  },
-  {
-   "id": "NF-9",
-   "mechanism": "Backup platform",
-   "finding": "An integration backup platform provides async_pre_backup / async_post_backup to pause or write data before a backup; backup agents store backups elsewhere. Whether .storage is included is not stated on that page (repository evidence relies on HA Backup covering the configuration directory).",
-   "source": "backup"
   },
   {
    "id": "NF-10",
@@ -129,6 +86,42 @@
    "mechanism": "SQLite on network filesystems",
    "finding": "Locking 'has been known to operate incorrectly for some network filesystems'; WAL is unsuitable across a network (GAP-03).",
    "source": "sqlite_network"
+  },
+  {
+   "id": "NF-13",
+   "mechanism": "Atomic file write",
+   "finding": "write_utf8_file_atomic writes through AtomicWriter (\"Writes all or nothing\", \"uses fsync under the hood\"); the non-atomic write_utf8_file writes a temporary file and calls os.replace with no fsync. Both wrap OSError in WriteError. private=True skips the chmod to 0o644.",
+   "source": "file_util"
+  },
+  {
+   "id": "NF-14",
+   "mechanism": "Backup contents",
+   "finding": "EXCLUDE_FROM_BACKUP lists caches, logs, **/*.db-shm, tts and backup archives, and does not list .storage, so Store files travel in every backup. EXCLUDE_DATABASE_FROM_BACKUP names only home-assistant_v2.db and its -wal; const.py does not state when that list applies.",
+   "source": "backup_const"
+  },
+  {
+   "id": "NF-15",
+   "mechanism": "Recorder purge",
+   "finding": "recorder.purge_entities removes recorded data for entity_id, domains or entity_globs (at least one required); keep_days defaults to 0, which removes all matching data at once.",
+   "source": "recorder_purge"
+  },
+  {
+   "id": "NF-16",
+   "mechanism": "Setup failures",
+   "finding": "ConfigEntryNotReady: SETUP_RETRY with a growing delay up to 10 minutes. ConfigEntryError: SETUP_ERROR, no retry. ConfigEntryAuthFailed: SETUP_ERROR and a reauthentication flow. Raised from a platform they only skip that platform.",
+   "source": "setup_failures"
+  },
+  {
+   "id": "NF-17",
+   "mechanism": "Persistent notification",
+   "finding": "The persistent_notification component exports async_create and async_dismiss; the signature is defined in its helpers module and was not read.",
+   "source": "persistent_notification"
+  },
+  {
+   "id": "NF-18",
+   "mechanism": "Store load results",
+   "finding": "async_load returns None for a missing file and for a corrupt file (the corrupt file is first moved to .corrupt.<time>); other HomeAssistantError values are re-raised; a newer stored version raises UnsupportedStorageVersionError. Whether an OSError reaches the caller wrapped or unwrapped is not stated in storage.py.",
+   "source": "store"
   }
  ],
  "quality_rule_homes": {
@@ -291,12 +284,12 @@
    "data": [
     "DAT-02"
    ],
-   "store": "Config entry: installation and provider-connection settings. Store keys htbw.household, htbw.people, htbw.trust (plus the existing recovery Store).",
+   "store": "Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery.",
    "interfaces": [
     "IF-02",
     "IF-03"
    ],
-   "authorization": "Admin writes only (CAP-040); Person-private data in htbw.people is never exposed through diagnostics without redaction.",
+   "authorization": "Admin writes only (CAP-040); Person-private data in the Person partition of htbw.household is never exposed through diagnostics without redaction.",
    "failure": {
     "S01": "RECOVER: stores reload; markers checked",
     "S02": "RECOVER: same as restart",
@@ -437,7 +430,7 @@
    "data": [
     "DAT-02"
    ],
-   "store": "htbw.people (private=True)",
+   "store": "Person partition of htbw.household (private=True); authority records in htbw.trust",
    "interfaces": [
     "IF-01",
     "IF-04"
@@ -450,7 +443,7 @@
     "S06": "DEGRADE: personal preferences not applied when the Person is unresolved",
     "S11": "CONTINUE: Person extensions removed; native People preserved"
    },
-   "removal": "Removed with htbw.people; erasure of one Person's extensions follows DL-136.",
+   "removal": "Removed with htbw.household; erasure of one Person's configuration follows DL-136 and also erases that Person's recovery evidence and trust records (OP-06).",
    "release_role": "R1 home",
    "status": "APPROVED BUT NOT BUILT",
    "status_note": "Placement in governed storage is DEC-08 (recommended with DEC-03).",
@@ -636,7 +629,7 @@
     "S08": "CONTINUE",
     "S11": "CONTINUE: App data preserved (separately owned)"
    },
-   "removal": "Core associations removed with htbw.people; App data preserved.",
+   "removal": "Voiceprint associations in htbw.trust follow the household's removal choice (RM-4); App data preserved.",
    "release_role": "R1 home",
    "status": "IMPLEMENTED",
    "status_note": "App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built.",
@@ -809,7 +802,7 @@
    "data": [
     "DAT-03"
    ],
-   "store": "Transient session state; Continuity records in Store htbw.truth or htbw.people per owner",
+   "store": "Transient session state; Continuity records in Store htbw.truth or htbw.household (Person partition) per owner",
    "interfaces": [
     "IF-09",
     "IF-11"
@@ -1462,7 +1455,7 @@
    ],
    "authority": "Owning responsibility (FR-03, FR-04)",
    "ownership": "BehavesWell Core",
-   "persistence": "Config entry (installation, provider connections) and Store htbw.household / htbw.people",
+   "persistence": "Config entry (installation, provider connections) and Store htbw.household, including the private Person partition",
    "durability": "Atomic write, read-back verified, initialization marker",
    "retention": "Until changed or removed",
    "authorization": "Admin writes; Person self-service for own extensions",
@@ -1641,7 +1634,7 @@
  "decisions": [
   {
    "id": "DEC-03",
-   "title": "Core configuration persistence across the whole Foundation",
+   "title": "Core configuration persistence and cross-store consistency",
    "features": [
     "CAP-112",
     "CAP-003",
@@ -1657,54 +1650,71 @@
     "CAP-025",
     "CAP-082"
    ],
-   "native_mechanism": "Config entry plus Store helper (NF-1 to NF-5).",
+   "native_mechanism": "Config entry, Store helper and Repairs (NF-1 to NF-5, NF-13, NF-16, NF-18). Home Assistant's own registries persist through the same Store helper.",
    "alternatives": [
     {
      "option": "A. Keep Room and Merged Room config subentries",
-     "assessment": "Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): fails one gear and no Room rows, keeps a duplicate Room workflow, and offers no home for People (DEC-08 rejects People subentries)."
+     "assessment": "Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): it fails the one-gear target, keeps a second Room workflow, and has no home for People."
     },
     {
      "option": "B. Everything in config entry options",
-     "assessment": "Supported for small settings only: every commissioning edit rewrites the shared core.config_entries file and triggers the entry update listener, which today reloads Core; no migration or partition by lifecycle."
+     "assessment": "Every edit rewrites core.config_entries and reloads the entry; no migration; no lifecycle partition."
     },
     {
-     "option": "C. One Store for all Core configuration",
-     "assessment": "Supported, but mixes trust records that recovery must never restore with Person-private data and Places; one corrupt file stops the whole household."
+     "option": "C. One Store for configuration and trust",
+     "assessment": "Recovery would filter authority from a mixed file; trust failure would block configuration."
     },
     {
-     "option": "D. One Store per owning responsibility: htbw.household, htbw.people, htbw.trust (plus the existing recovery Store)",
-     "assessment": "Recommended. Each file matches one lifecycle and authorization class; cross-file links are by stable ID only."
+     "option": "D. Three Stores: htbw.household, htbw.people, htbw.trust (5f2a03e)",
+     "assessment": "Workable, but adds cross-store references and a second commit and corruption path with no lifecycle difference (store_alternatives)."
     },
     {
-     "option": "E. One Store per Place or per Person",
-     "assessment": "Rejected: Merged Place membership, vocabulary uniqueness and capability inheritance (DL-159) span Places and would need multi-file transactions the Store helper does not provide."
+     "option": "D2. Two Stores: htbw.household with a private Person partition, and htbw.trust",
+     "assessment": "Recommended: the fewest files that keep the one lifecycle boundary that matters, configuration (recoverable) against authority (never recovered)."
     },
     {
-     "option": "F. A database for configuration",
-     "assessment": "Rejected: no native precedent for configuration; bespoke migration and backup; a material DL-175 deviation without a requirement that needs it."
+     "option": "E. One Store per Place or Person record",
+     "assessment": "Many files; Merge membership and Person-to-Place references would span files."
     }
    ],
-   "recommendation": "D. Keep one household config entry (no subentries) for installation and provider-connection settings, with a household-level reconfigure step. Hold Core configuration in Store files per owning responsibility: htbw.household (Home identity, Places, Merged Places, vocabulary, commissioning, Room Interaction, environmental authority, Delivery Surface declarations), htbw.people (Person extensions, private), htbw.trust (consent, grants, policy, holds, delivery escalation policy; private). Every Store uses atomic_writes=True, read-back verification, a schema version with a migrate func, and an initialization marker in the entry data so an initialized store that loads as None fails closed.",
-   "rationale": "It is the smallest supported layout that meets the Owner's one-gear target and every known configuration category: fewer files would merge lifecycles that must differ (recovery must never restore trust; Person data needs Person-scoped erasure); more files would split invariants that must save atomically. It reuses DL-92's mechanism and the RecoveryStore pattern already OWNER ACCEPTED in P-09.",
-   "tradeoffs": "Configuration leaves the native Integration page, so the panel is the only editing surface (already the Owner's target, DL-176 to DL-178 cover the panel); Store contents are not visible in the native UI; a migration or clean baseline is needed for existing subentries (DEC-16).",
-   "failure": "Initialized store loads as None or fails migration: ConfigEntryError with a translated reason and a Repairs issue; nothing loads as empty (NF-2). Write failure: read-back mismatch raises and the governed change is not acknowledged.",
-   "security": "htbw.people and htbw.trust use private=True; diagnostics redact Person data; trust records excluded from recovery restore.",
-   "quality": "reconfiguration-flow satisfied by a household reconfigure step (NF-5) rather than Room subentries (DEC-07); runtime-data, unique-config-entry and config-entry-unloading unchanged; diagnostics must cover the Stores with redaction.",
-   "release_1": "Unblocks WP-13 and People (WP-20, WP-21); every Release 1.0 configuration category has a file.",
-   "release_2": "IF-11 pairing settings live in the entry; source-scope associations in htbw.people; no Release 2.0 data in Core configuration.",
-   "release_3": "Store schema versions and per-responsibility files let new responsibilities add their own Store without migrating others.",
-   "verification": "Restart and reload persistence; corrupt-file and missing-file tests distinguishing first run from corruption; migration tests per version; removal test; Owner HA-DEV runtime check of one gear and no Room rows.",
-   "approval_required": "Approve option D and the amendments it needs: the DL-151 decision-tree row placing household, Person and Room configuration in config entries or subentries; the DL-162 placement of Room and Merged Room configuration in subentries; #162 Owner decision B; the DL-179 snapshot source; and the room-configuration contract's subentry-deletion recovery wording (foundation-architecture.md section 18). Confirm that the Store placement is recorded as a Native-First assessment (Store is a supported helper) rather than a DL-175 deviation, or direct a deviation record.",
+   "recommendation": "D2. One household config entry (no subentries) for installation and provider-connection settings, with a household-level reconfigure step. Configuration in htbw.household (private=True: Home, Places, Merged Places, vocabulary, commissioning, Room Interaction, environmental authority, Delivery Surface declarations and the Person partition); authority in htbw.trust (private=True). Recovery evidence stays in the OWNER ACCEPTED Store htbw.merged_place_recovery, with its schema versioned forward. Every Store uses atomic_writes=True, a schema version with a migrate function, a generation counter and an initialization marker in the entry. Consistency follows CR-1 to CR-9: one owner per fact, one verified commit per operation, pending follow-ups in the committed write, references checked when read, no cross-store transaction. Corruption follows C1 to C10: a marked Store that loads as None is never treated as a fresh install; Core writes nothing, raises ConfigEntryError and offers governed recovery through Repairs; Home Assistant's .corrupt copy is never read or touched.",
+   "rationale": "It keeps the only boundary with a real lifecycle difference (recoverable configuration against authority that recovery must never restore) and removes the People-to-Places cross-store references that the three-Store layout created, so every configuration edit commits in one atomic file write. It uses only supported helpers and reuses the accepted P-09 machinery.",
+   "tradeoffs": "A corrupt htbw.household stops Places and People together (recovered from evidence); configuration leaves the native Integration page, so the panel is the only editing surface; existing subentries need the clean baseline (DEC-16); P-09's subentry trigger is replaced and must be re-accepted at runtime.",
+   "failure": "C1 to C10. A marked Store that loads as None: ConfigEntryError for htbw.household, fail closed for htbw.trust, protected changes blocked for the recovery Store; nothing initialized empty; Repairs offers governed recovery. Write failure: not acknowledged, read-only until a verified write.",
+   "security": "htbw.household, htbw.trust and the recovery Store use private=True; diagnostics redact the Person partition; recovery never restores trust.",
+   "quality": "reconfiguration-flow by a household reconfigure step (NF-5); repair-issues for C2 to C9; diagnostics with redaction; runtime-data, unique-config-entry and config-entry-unloading unchanged.",
+   "release_1": "Unblocks WP-13A (Store layer), then WP-13 (Places move) and People (WP-20, WP-21).",
+   "release_2": "IF-11 pairing in the entry; source-scope associations in htbw.trust; no Release 2.0 data in configuration.",
+   "release_3": "A new responsibility adds its own Store with a declared lifecycle, recovery class and removal class.",
+   "verification": "As tests.",
+   "approval_required": "I approve DEC-03 option D2: one household config entry without subentries; configuration in htbw.household with a private Person partition; authority in htbw.trust; recovery evidence in htbw.merged_place_recovery with its schema versioned forward; the consistency contract CR-1 to CR-9; and the corruption protocol C1 to C10. I approve the amendments to DL-151 (placement row), DL-162 sentences 2, 4 and 21, #162 decision B, DL-179 (snapshot source and the subentry-deletion trigger) and the Room Configuration contract paragraph, as listed in the amendment table. I confirm that Store placement is a Native-First assessment (a supported helper), not a DL-175 deviation. I understand that the P-09 acceptance continues for the current implementation and that the adapted recovery trigger needs my runtime acceptance after implementation.",
    "amends": [
     "DL-151",
     "DL-162",
     "DL-179"
    ],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "A",
+   "current": "Accepted ledger: Room and Merged Room configuration in config subentries (DL-151, DL-162, #162 B); Merged Place recovery after subentry deletion (DL-179, OWNER ACCEPTED P-09). Proposed at 5f2a03e: three Stores (htbw.household, htbw.people, htbw.trust).",
+   "proposed_change": "Two configuration Stores instead of subentries or three Stores: htbw.household with a private Person partition, and htbw.trust; the recovery Store keeps its key. A consistency contract (CR-1 to CR-9) and a corruption protocol (C1 to C10).",
+   "native_first": "Native-first: config entry plus the supported Store helper; no subentries because NF-4 makes them visible rows; no private storage-file access. Not a deviation.",
+   "tests": [
+    "C1 to C10 load and write classification",
+    "CR-1 to CR-9 per operation OP-01 to OP-11",
+    "Restart between commit and follow-up",
+    "Migration per schema version",
+    "Diagnostics redaction of the Person partition",
+    "Owner HA-DEV check: one gear, no Room rows"
+   ],
+   "unknowns": [
+    "Whether a second Store instance reads from disk or from Home Assistant's storage cache, which limits read-back verification (test in WP-13A).",
+    "Whether an OSError from async_load arrives wrapped in HomeAssistantError (NF-18; test in WP-13A).",
+    "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it)."
+   ]
   },
   {
    "id": "DEC-08",
-   "title": "People extensions use htbw.people, never visible subentries",
+   "title": "People boundary: Person configuration in htbw.household, authority in htbw.trust",
    "features": [
     "CAP-020",
     "CAP-021",
@@ -1712,32 +1722,49 @@
     "CAP-023",
     "CAP-024"
    ],
-   "native_mechanism": "Person registry by reference; Store helper.",
+   "native_mechanism": "Person and User by reference; Store helper.",
    "alternatives": [
     {
-     "option": "Store htbw.people (with DEC-03 D)",
-     "assessment": "Recommended."
+     "option": "Person partition of htbw.household plus htbw.trust",
+     "assessment": "Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups."
+    },
+    {
+     "option": "htbw.people holding configuration and associations (5f2a03e)",
+     "assessment": "Associations would be recovered with configuration, restoring access the household may have revoked."
     },
     {
      "option": "Person config subentries",
-     "assessment": "Rejected: visible per-Person rows, the same defect as Room subentries."
+     "assessment": "Rejected: visible per-Person rows."
     }
    ],
-   "recommendation": "Approve htbw.people as part of DEC-03 option D.",
-   "rationale": "Same lifecycle reasoning as DEC-03; Person-scoped erasure (DL-136) acts on one file's records.",
-   "tradeoffs": "None beyond DEC-03.",
-   "failure": "As DEC-03; Places continue if only htbw.people fails.",
-   "security": "private=True; self or admin writes; proxy fails closed.",
-   "quality": "No new rule applies until People entities exist (DEC-20).",
+   "recommendation": "Assign every People item as in the People boundary table: Person Setup, preferences, messaging preferences and Person Environmental Requirements in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and Voiceprint associations in htbw.trust; Identity Assertions in htbw.identity, referenced by Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.",
+   "rationale": "Each item has exactly one authority; everything that grants access is in the Store that recovery never restores.",
+   "tradeoffs": "Person erasure spans three Stores through OP-06.",
+   "failure": "As DEC-03; trust failure fails People authorization closed while configuration continues.",
+   "security": "private=True; self-service fields limited to the Person; proxy fails closed; redaction.",
+   "quality": "No entity rule applies until DEC-20.",
    "release_1": "Required before WP-20 and WP-21.",
-   "release_2": "Source-scope associations for Extended Intelligence live here.",
+   "release_2": "Source-scope associations in htbw.trust feed IF-11 authorization.",
    "release_3": "n/a",
-   "verification": "As DEC-03.",
-   "approval_required": "Approve the People extension placement.",
+   "verification": "As tests.",
+   "approval_required": "I approve DEC-08: the People boundary table, with Person configuration in the private Person partition of htbw.household and every access-granting record in htbw.trust, never recovered; and the amendment of DL-151's Person placement row.",
    "amends": [
     "DL-151"
    ],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "A",
+   "current": "No accepted People persistence (DL-151 places Person configuration in config entries or subentries). Proposed at 5f2a03e: htbw.people holding configuration and external associations.",
+   "proposed_change": "Twelve People items assigned (people_boundary): configuration in the Person partition of htbw.household; consent, associations, delegated access and Voiceprint associations in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.",
+   "native_first": "Native Person and User remain authoritative and are never copied or written. Not a deviation.",
+   "tests": [
+    "Person erasure removes partition entry, evidence and trust records (OP-06)",
+    "Self-service write limits",
+    "Proxy fails closed",
+    "Diagnostics redaction"
+   ],
+   "unknowns": [
+    "DEC-20 Person-scoped entities"
+   ]
   },
   {
    "id": "DEC-04",
@@ -1746,34 +1773,54 @@
     "CAP-131",
     "CAP-130"
    ],
-   "native_mechanism": "async_remove_entry runs after the entry is gone; Store.async_remove deletes a file; entry-scoped device and entity cleanup.",
+   "native_mechanism": "async_remove_entry, Store.async_remove, entry-scoped device and entity cleanup, recorder.purge_entities (NF-15), persistent notification (NF-17).",
    "alternatives": [
     {
      "option": "Remove everything Core ever wrote",
-     "assessment": "Rejected: contradicts DL-92 (entry removal is not governed-record deletion) and DL-47 retention; cannot erase Recorder history or backups."
+     "assessment": "Contradicts DL-92 and DL-47; cannot reach backups or App and appliance data."
     },
     {
-     "option": "Remove configuration; retain governed records under declared retention; never resurrect configuration",
-     "assessment": "Recommended."
+     "option": "Matrix with household choice; default keep, inert and notified",
+     "assessment": "Recommended: follows accepted DL-92 when no choice was made and never overrides a recorded erase choice."
+    },
+    {
+     "option": "Matrix with household choice; default erase",
+     "assessment": "Honours removal intent most strongly but is irreversible and contradicts DL-92 unless amended."
     },
     {
      "option": "Remove nothing",
-     "assessment": "Rejected: leaves Core-owned configuration and devices behind (docs-removal-instructions)."
+     "assessment": "Leaves Core configuration and devices behind."
     }
    ],
-   "recommendation": "On removal delete htbw.household, htbw.people, the recovery Store, Core-owned devices, entities, managed labels and Repairs issues; retain htbw.trust and governed record Stores and the Explainability archive under declared retention until expiry or a DL-136 erasure; on reinstall never re-apply retained trust records or configuration, and offer the Owner an explicit choice to adopt retained history or erase it.",
-   "rationale": "Separates configuration lifecycle from record lifecycle exactly as DL-92 requires, while meeting the Owner's removal expectation for active configuration.",
-   "tradeoffs": "Retained records occupy storage after removal; the household must be told (docs-removal-instructions).",
-   "failure": "A failed Store removal is logged and left for the next removal attempt; never partially re-applied.",
-   "security": "Retained trust records are inert: nothing is granted from them.",
-   "quality": "docs-removal-instructions must describe retained data and erasure.",
-   "release_1": "Required for the removal contract (CAP-131).",
-   "release_2": "Appliance data is separately owned and preserved.",
-   "release_3": "Each new Store declares its removal class.",
-   "verification": "Removal test asserting native objects remain and configuration stores are gone; reinstall test asserting nothing is resurrected.",
-   "approval_required": "Approve the removal table (foundation-architecture.md section 14) and the reinstall rule.",
+   "recommendation": "Adopt the removal matrix: configuration, recovery evidence and Core's entities, devices, Repairs and labels are deleted; trust, governed records and Explainability history follow the household's recorded choice (keep or erase); Connected Storage archives are never silently deleted; App and appliance data are deleted only on an explicit household request. Without a recorded choice, keep RM-4 and RM-5 inert and post a persistent notification saying what remains and how to erase it. Never re-apply anything on reinstall.",
+   "rationale": "Separates configuration and record lifecycles as DL-92 requires, puts the household's intent first when expressed, and is honest about residual copies.",
+   "tradeoffs": "Removal through the native page alone keeps history; the household must read the notification.",
+   "failure": "A failed deletion is named in the notification and never re-applied.",
+   "security": "Retained trust records are inert; nothing is granted from them.",
+   "quality": "docs-removal-instructions must describe every row.",
+   "release_1": "Required for CAP-131.",
+   "release_2": "Pairing deleted; appliance data separately owned.",
+   "release_3": "Each new Store declares its removal row.",
+   "verification": "As tests.",
+   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8, the pre-removal household choice, and [keep inert with notification | erase] as the default when no choice was recorded.",
    "amends": [],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "A",
+   "current": "Accepted: DL-45 parent removal, DL-92 (entry removal is not governed-record deletion), DL-47 retention, DL-136 erasure. Proposed at 5f2a03e: delete configuration, retain trust and records.",
+   "proposed_change": "An eight-row removal matrix (RM-1 to RM-8); an explicit household choice before removal; a default for removal without a choice; persistent notification of residual data.",
+   "native_first": "Native removal flow and cleanup; the pre-removal choice is a panel step because the native removal dialog has no options. Not a deviation.",
+   "tests": [
+    "Removal with each household choice and with none",
+    "Reinstall resurrects nothing",
+    "Native objects survive",
+    "Notification names residual data",
+    "Purge called only with Core entity_ids"
+   ],
+   "unknowns": [
+    "Whether recorder.purge_entities also removes long-term statistics (RM-3).",
+    "The persistent_notification.async_create signature (NF-17).",
+    "OD-36 Preservation Holds"
+   ]
   },
   {
    "id": "DEC-05",
@@ -1786,30 +1833,45 @@
    "alternatives": [
     {
      "option": "Merged Places only (today)",
-     "assessment": "Leaves individual Places unprotected (GAP-09)."
+     "assessment": "Leaves Places and People unprotected; the subentry trigger disappears with DEC-03."
     },
     {
-     "option": "All configuration stores (htbw.household, htbw.people)",
+     "option": "Every configuration record kind, never trust",
      "assessment": "Recommended."
     },
     {
      "option": "Include htbw.trust",
-     "assessment": "Rejected: recovery must never restore permissions, consent or revoked access."
+     "assessment": "Rejected: configuration recovery is not authorization recovery."
     }
    ],
-   "recommendation": "Extend the OWNER ACCEPTED P-09 Recovery Foundation to snapshot htbw.household and htbw.people before destructive governed changes; exclude htbw.trust.",
-   "rationale": "Reuses accepted machinery; closes GAP-09 without a new mechanism.",
-   "tradeoffs": "Snapshot storage grows with Places; bounded by event limits already in RecoveryStore.",
-   "failure": "No partial restore; Repairs keeps the issue.",
-   "security": "Trust excluded.",
-   "quality": "repair-issues evidence grows.",
-   "release_1": "Closes GAP-09 for Release 1.0.",
+   "recommendation": "Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges.",
+   "rationale": "Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.",
+   "tradeoffs": "Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).",
+   "failure": "No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.",
+   "security": "Trust excluded; Person evidence erased with the Person.",
+   "quality": "repair-issues evidence for each subject.",
+   "release_1": "Closes GAP-09.",
    "release_2": "n/a",
-   "release_3": "New configuration Stores opt in by declaration.",
-   "verification": "Snapshot and restore tests per store; P-09 tests unchanged.",
-   "approval_required": "Approve the recovery scope and the trust exclusion.",
+   "release_3": "New record kinds opt in by declaration.",
+   "verification": "As tests.",
+   "approval_required": "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime.",
    "amends": [],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "A",
+   "current": "OWNER ACCEPTED P-09 (DL-179): recovery of Merged Places after subentry deletion; individual Places unprotected (GAP-09).",
+   "proposed_change": "Recovery for every configuration record kind (Places, Merged Places, People), triggered by native-object deletion, Store loss and incomplete operations; whole-configuration restore after corruption; an explicit list of what is never restored.",
+   "native_first": "Repairs fix flows and the Store helper. Not a deviation.",
+   "tests": [
+    "P-09 tests unchanged and passing",
+    "Restore and Remove permanently per subject",
+    "Whole-configuration restore after C2",
+    "Trust never restored",
+    "Evidence generation consistency (question N)"
+   ],
+   "unknowns": [
+    "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).",
+    "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot)."
+   ]
   },
   {
    "id": "DEC-09",
@@ -1839,21 +1901,36 @@
      "assessment": "Heaviest deviation; a new service to operate."
     }
    ],
-   "recommendation": "Approve the responsibility split of (b): logical authority is the single Explainability repository owned by Core; transactional working storage is local, single writer, bounded by a declared window; the durable archive is sealed, immutable segments in the Connected Storage namespace, opened read-only for retrieval; backups use async_pre_backup to make the working store consistent. Keep the engine choice (SQLite, per DL-137, is the default) subject to the bounded evaluation: single-writer write rate, segment size, power-loss and offline tests.",
+   "recommendation": "Approve the split: one logical Explainability repository owned by Core; a bounded local single-writer working store in the configuration directory; sealed, immutable, hash-chained segments in Connected Storage, written as .partial, renamed, read back and verified before local pruning; read-only retrieval; backup hooks that seal and checkpoint. Apply the failure policy (CONTINUE for home control, messaging and evaluations; STOP SAFELY for Extended Intelligence without local capture; the Owner's choice for identity-sensitive actions and private disclosure). Keep SQLite (DL-137) unless the evaluation fails. The Owner sets the numeric targets after the evaluation.",
    "rationale": "It satisfies DL-129 (durable history in Connected Storage, outage never blocks a decision) and DL-137 (one repository, SQL queries) while removing the live network-filesystem locking risk (GAP-03), and it is the only option with defined offline behaviour.",
-   "tradeoffs": "The working window is inside HA backups and must be bounded (DL-137 forbids silent growth); retrieval spans the working store and the archive; amends DL-129's location for records still inside the working window.",
-   "failure": "Storage unavailable: capture continues locally, export waits, Review & Readiness and Repairs show the state; working window full: capture becomes unavailable (never blocks), recorded as a gap.",
+   "tradeoffs": "Retrieval spans two places; the working window is in Home Assistant backups and must be bounded; host loss before archival loses unarchived records (recorded as a gap).",
+   "failure": "As the failure policy and durability answers C, D, H, I and J.",
    "security": "Access only through Core; encryption at rest is the NAS's (DL-44); retrieval governed by DL-130.",
    "quality": "No new entity rules; diagnostics must report working-store and export state without record content.",
    "release_1": "Unblocks WP-30 design after the evaluation.",
    "release_2": "Extended Intelligence results are recorded by reference with DL-104 correlation; the appliance never reads the repository.",
    "release_3": "Segment format is versioned.",
    "verification": "Evaluation matrix on the household NAS; write-rate measurement; power-loss and offline tests; backup and restore drill (GAP-18).",
-   "approval_required": "Approve the split, the amendment of DL-129's location for the working window, and the evaluation test matrix; the engine stays DL-137's SQLite unless the evaluation fails.",
+   "approval_required": "I approve DEC-09: the working-store and archive split, the durability model, the archival protocol and the failure policy with [STOP SAFELY | CONTINUE] for identity-sensitive actions and private disclosure when local capture is unavailable; the amendments to DL-129 clauses 1, 2 and 11 and DL-137 sentence 12 as listed; and the evaluation matrix. I will set the numeric targets after the evaluation.",
    "amends": [
     "DL-129"
    ],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "B",
+   "current": "Accepted: DL-129 (Decision Trace in Connected Storage; outage never stops a decision; honest gaps), DL-137 (one SQLite repository).",
+   "proposed_change": "Local working store plus sealed archive segments; a durability model (A to P); an archival protocol; a failure policy for six action classes; seven numeric targets left to the Owner.",
+   "native_first": "No native mechanism holds governed explanation records (DL-129 verified); backup hooks (NF-9) are native; the archive uses the Connected Storage foundation. Not a deviation beyond the accepted DL-42 extension.",
+   "tests": [
+    "Evaluation matrix on the household NAS (write rate, power loss, offline)",
+    "Archive protocol G to J, including duplicates and partials",
+    "Failure policy per action class",
+    "Backup and restore drill (GAP-18)"
+   ],
+   "unknowns": [
+    "When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14), and the working store's file name must not match it.",
+    "The numeric Explainability targets (owner_targets).",
+    "GAP-03 evaluation result"
+   ]
   },
   {
    "id": "DEC-10",
@@ -1873,7 +1950,7 @@
      "assessment": "Rejected: Release 2.0 would redesign Core authorization and Explainability."
     }
    ],
-   "recommendation": "Approve the IF-11 requirements in master-architecture.md section 18 (versioning, Person and purpose authorization, minimal data, provenance, DL-104 correlation, typed failures, revocation, auditability, appliance-local storage).",
+   "recommendation": "Approve IF-11 as a Release 1.0 deliverable with the twelve-topic additions and the eight Release 1.0 contracts, tested against a stub appliance. The appliance never reads Core storage or the archive; it asks for evidence through an authorized request. The coding AI appliance gets no pairing or household data unless the Owner authorizes a specific governed source.",
    "rationale": "Release 1.0 must establish the Foundation interfaces Release 2.0 needs (DL-181).",
    "tradeoffs": "A contract without a consumer until Release 2.0; contract tests use a stub appliance.",
    "failure": "Typed unavailable, refused, insufficient_knowledge, timeout.",
@@ -1883,9 +1960,24 @@
    "release_2": "Appliance implements the contract.",
    "release_3": "Major-version negotiation rule.",
    "verification": "Contract tests with a stub appliance.",
-   "approval_required": "Approve IF-11 as a Release 1.0 deliverable.",
+   "approval_required": "I approve DEC-10: IF-11 with the additions in the IF-11 review table and the eight Release 1.0 contracts, and the coding AI appliance boundary as stated.",
    "amends": [],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "B",
+   "current": "Proposed IF-11 (master-architecture.md section 18), not approved.",
+   "proposed_change": "Twelve IF-11 topics reviewed, with additions: handshake, request identifier, identity band, authorization reference, versioned field allowlist, knowledge-source classes, cancellation, health probe, revocation acknowledgement, capture before disclosure, native pairing. Eight Release 1.0 contracts.",
+   "native_first": "Assist and the conversation agent as the entry point; zeroconf discovery and a config flow for pairing; the injected aiohttp session. Not a deviation.",
+   "tests": [
+    "Stub-appliance contract tests for every IF-11 message",
+    "Revocation with and without acknowledgement",
+    "STOP SAFELY without local capture",
+    "Late result discarded"
+   ],
+   "unknowns": [
+    "DEC-02 timeout value",
+    "OD-100 Room-scoped authorization",
+    "GAP-05 coding AI appliance record"
+   ]
   },
   {
    "id": "DEC-12",
@@ -1910,7 +2002,7 @@
      "assessment": "Rejected: not discoverable in the automation editor; no entity lifecycle."
     }
    ],
-   "recommendation": "Expose an output only when a governed record owns its meaning, an automation has a real use and nothing private about a Person is revealed. Anchor household outputs to one household service device, Asset outputs to Asset Devices, and Place outputs to a Place service device created only when a Place exposes an entity (so native Area assignment works). Use event entities, not bus events, for delivery outcomes. Register actions in async_setup with typed errors. Keep record references out of Recorder with _unrecorded_attributes. Derive surface capability from native supported_features and declare only perceptibility and location privacy, keyed by entity_id in htbw.household. Treat acknowledgement as supported only where the surface provides it (NF-6).",
+   "recommendation": "Approve the catalog: Room Environmental Status and completeness on Place service devices, Asset At Risk on Asset Devices (meaning pending OD-98), a Communication outcome event entity, operational readiness diagnostics, the htbw.send_communication action and Repairs. No Person environmental entity until DEC-20, and no identity entity, because Home Assistant cannot limit entity visibility to authorized users.",
    "rationale": "Uses the native shapes the Quality Scale evaluates, keeps one authority per fact, and avoids a surface registry.",
    "tradeoffs": "Place service devices add device rows; justified only where a Place exposes outputs.",
    "failure": "Entities unavailable, never stale, when their owner is not loaded.",
@@ -1920,9 +2012,24 @@
    "release_2": "Extended Intelligence outputs follow the same rule.",
    "release_3": "Catalog entries are versioned by unique_id stability.",
    "verification": "Per-rule Quality Scale evidence; per-surface acknowledgement verification on HA-DEV.",
-   "approval_required": "Approve the catalog rule, the device anchoring, the event-entity choice and the Delivery Surface declaration placement.",
+   "approval_required": "I approve DEC-12: the automation catalog AC-01 to AC-10, the device anchoring, the event entity for outcomes and the withholding of AC-03 and AC-05.",
    "amends": [],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "B",
+   "current": "Repairs only (P-09); proposed catalog rule at 5f2a03e.",
+   "proposed_change": "A ten-row catalog (AC-01 to AC-10) with meaning, freshness, unknown and unavailable behaviour, authorization, Explainability, Gold rules and lifecycle; Person outputs and identity status withheld.",
+   "native_first": "sensor, binary_sensor and event entities, actions in async_setup, service devices, unrecorded attributes. Not a deviation.",
+   "tests": [
+    "Per-entity Quality Scale evidence",
+    "Unavailable, never stale, when Core is unloaded",
+    "Unrecorded attributes not in Recorder",
+    "Action typed errors",
+    "Owner HA-DEV check of each output in the automation editor"
+   ],
+   "unknowns": [
+    "OD-98 At Risk meaning",
+    "DEC-20 Person entities"
+   ]
   },
   {
    "id": "DEC-24",
@@ -1946,7 +2053,7 @@
      "assessment": "Foundational implementation stays paused."
     }
    ],
-   "recommendation": "Approve the Foundation architecture in foundation-architecture.md and foundation.json as the governing design basis, record it in the decision ledger, and then finalize the development sequence.",
+   "recommendation": "Approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md and foundation.json) once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided, including the choices in X-1 to X-3; then finalize the development sequence, starting with WP-13A.",
    "rationale": "The Owner requires the Foundation to be designed against the complete product before another foundational implementation decision.",
    "tradeoffs": "None beyond the individual decisions.",
    "failure": "n/a",
@@ -1956,9 +2063,20 @@
    "release_2": "Confirms the Release 2.0 boundary.",
    "release_3": "Confirms the extension rules.",
    "verification": "blueprint.py validate; Owner review of the package.",
-   "approval_required": "Approve, amend or reject the Foundation architecture; the decision is recorded in the ledger only by the Owner.",
+   "approval_required": "I approve the Foundation architecture as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 as the design basis for implementation. The decision is recorded in the ledger by the Owner.",
    "amends": [],
-   "status": "PROPOSED"
+   "status": "PROPOSED",
+   "group": "C",
+   "current": "No Foundation architecture approval.",
+   "proposed_change": "Approve the integrated Foundation (Groups A and B) as the design basis.",
+   "native_first": "Aggregate of the decisions above.",
+   "tests": [
+    "blueprint.py validate --strict",
+    "Owner review of this package"
+   ],
+   "unknowns": [
+    "X-1 to X-5"
+   ]
   }
  ],
  "impact": {
@@ -1981,9 +2099,9 @@
     "decision": "DEC-03 persistence",
     "verdicts": {
      "Places": "SUPPORTS: htbw.household",
-     "People": "SUPPORTS: htbw.people",
+     "People": "SUPPORTS: Person partition of htbw.household",
      "Messaging": "SUPPORTS: escalation policy in htbw.trust; records in htbw.communication",
-     "Identity": "SUPPORTS: associations in htbw.people",
+     "Identity": "SUPPORTS: Voiceprint and source associations in htbw.trust",
      "Environmental authority": "SUPPORTS: htbw.household",
      "Evidence": "SUPPORTS: records stay in owner Stores, not configuration",
      "Recovery": "SUPPORTS: DEC-05",
@@ -2096,6 +2214,1299 @@
      "Release 2.0": "SUPPORTS"
     }
    }
+  ]
+ },
+ "resolution": {
+  "baseline": "5f2a03e",
+  "policy_words": [
+   "CONTINUE",
+   "DEGRADE",
+   "STOP SAFELY",
+   "RECOVER",
+   "EXPLAIN"
+  ],
+  "stores": [
+   {
+    "key": "Household config entry",
+    "owner": "FR-02",
+    "holds": "Installation settings, provider-connection settings (Connected Storage root, Voice Evidence App connection, IF-11 pairing in Release 2.0) and one initialization marker per Store.",
+    "boundary": "Native lifecycle object; every update rewrites core.config_entries and fires the update listener, so it holds only rarely changed settings.",
+    "private": "Home Assistant core file",
+    "recovery": "Not by Core (Home Assistant backup)",
+    "removal": "Deleted by Home Assistant"
+   },
+   {
+    "key": "htbw.household",
+    "owner": "FR-02 (partitions FR-03, FR-04)",
+    "holds": "Home identity, Places, Merged Places, vocabulary, commissioning state, Room Interaction, environmental authority, Delivery Surface declarations, and the Person partition: Person Setup, preferences, messaging preferences, Person Environmental Requirements. A generation counter and the pending-operations list.",
+    "boundary": "All configuration the household commissions and recovery may restore. One file means one commit for any configuration change, including the Person-to-Place and Person-to-surface references.",
+    "private": "private=True (contains Person data)",
+    "recovery": "Yes: every record kind (DEC-05)",
+    "removal": "Deleted (RM-1)"
+   },
+   {
+    "key": "htbw.trust",
+    "owner": "FR-08",
+    "holds": "Consent, grants and roles beyond native admin, General Questions authorization, external-resource authorizations, Voiceprint associations, delegated access, private-delivery and escalation policy, Preservation Holds. Governed record with history (DL-92).",
+    "boundary": "Authority that recovery must never restore, that must be audited with history, and whose failure must fail closed without stopping home control.",
+    "private": "private=True",
+    "recovery": "Never",
+    "removal": "Household removal choice (RM-4)"
+   },
+   {
+    "key": "htbw.merged_place_recovery (key unchanged)",
+    "owner": "FR-14",
+    "holds": "Recovery evidence for every recoverable configuration record, the household generation it reflects, open recovery cases and the bounded event history (M-3).",
+    "boundary": "DL-179 M-2 forbids evidence inside what it protects; the evidence must survive loss of htbw.household. The OWNER ACCEPTED key is kept and its schema is versioned forward rather than replaced.",
+    "private": "private=True (now holds Person snapshots)",
+    "recovery": "Is the recovery source",
+    "removal": "Deleted (RM-2)"
+   },
+   {
+    "key": "htbw.truth, htbw.identity, htbw.stewardship, htbw.communication",
+    "owner": "FR-05, FR-07, FR-06/FR-13, FR-09",
+    "holds": "Governed operational records with history (DL-92), unchanged by this resolution.",
+    "boundary": "Operational state, not configuration; one Store per owning responsibility.",
+    "private": "private=True where Person data is held",
+    "recovery": "Never (records, not configuration)",
+    "removal": "Household removal choice (RM-5)"
+   },
+   {
+    "key": "Explainability working store and archive",
+    "owner": "FR-11, FR-15",
+    "holds": "Explainability Records: local single-writer working store; sealed segments in Connected Storage (DEC-09).",
+    "boundary": "Different engine, write pattern and durability model from configuration.",
+    "private": "Host file mode; NAS protection for the archive (DL-44)",
+    "recovery": "Never restored; gaps recorded (DL-129 clause 11)",
+    "removal": "RM-5 and RM-6"
+   },
+   {
+    "key": "Native registries",
+    "owner": "Home Assistant",
+    "holds": "Areas, Floors, Persons, Users, devices, entities, labels.",
+    "boundary": "Core references native objects by identifier and never copies them.",
+    "private": "Home Assistant",
+    "recovery": "Never by Core",
+    "removal": "Never removed by Core except Core's own devices, entities and labels"
+   }
+  ],
+  "store_alternatives": [
+   {
+    "option": "Keep htbw.people as a third configuration Store (the 5f2a03e proposal)",
+    "assessment": "Rejected: both files hold configuration with the same lifecycle (private, recovered, removed with the entry), yet the split creates cross-store references (Person Environmental Requirements to Places, messaging preferences to surface declarations), a second commit for every Place deletion and a second corruption path. Its one benefit, Places surviving a People-only corruption, is provided instead by recovery evidence."
+   },
+   {
+    "option": "One Store for configuration and trust",
+    "assessment": "Rejected: recovery would have to filter authority out of a mixed file; a trust write failure would block configuration; consent history retention differs from configuration."
+   },
+   {
+    "option": "Trust records in the config entry",
+    "assessment": "Rejected: every grant change would rewrite core.config_entries and reload the entry."
+   },
+   {
+    "option": "Recovery evidence inside htbw.household",
+    "assessment": "Rejected: forbidden by DL-179 M-2; lost with the file it protects."
+   },
+   {
+    "option": "Recover from Home Assistant's .corrupt.<time> copy",
+    "assessment": "Not recommended: reading it is custom private storage-file access, which needs explicit Owner approval; recovery evidence makes it unnecessary. Core never deletes or overwrites that copy."
+   }
+  ],
+  "consistency_rules": [
+   {
+    "id": "CR-1",
+    "rule": "One owner per fact",
+    "text": "Each fact lives in exactly one Store; others hold stable identifiers, never copies. Recovery evidence is a copy marked as evidence and is never read as authority."
+   },
+   {
+    "id": "CR-2",
+    "rule": "One commit point",
+    "text": "A household operation commits with one verified write to its owning Store. Nothing is reported done before that write."
+   },
+   {
+    "id": "CR-3",
+    "rule": "Evidence, authority, cleanup",
+    "text": "Evidence protecting a destructive change exists before the commit (P-09 M-2 keeps it current after every commit); writes to other Stores follow the commit and are idempotent."
+   },
+   {
+    "id": "CR-4",
+    "rule": "Pending follow-ups travel with the commit",
+    "text": "A commit that needs follow-up writes lists them in pending_operations inside the same write; each follow-up removes its entry once verified; startup and reload resume the list."
+   },
+   {
+    "id": "CR-5",
+    "rule": "References are checked when read",
+    "text": "A reference to a missing record or native object is treated as absent, fails closed for authorization, grants nothing, and is reported by reconciliation."
+   },
+   {
+    "id": "CR-6",
+    "rule": "Identity before the first attempt",
+    "text": "Operation and record identifiers are minted before the first write; native objects are found by their native key (area_id, person_id, device identifiers), so a retry finds rather than duplicates."
+   },
+   {
+    "id": "CR-7",
+    "rule": "Reconciliation never creates authority",
+    "text": "It completes pending follow-ups, refreshes recovery evidence, removes derived data whose owner is gone and raises Repairs; it never restores configuration or trust on its own."
+   },
+   {
+    "id": "CR-8",
+    "rule": "No cross-store transaction",
+    "text": "The Store helper replaces one file atomically (NF-1, NF-13). No transactional Home Assistant API is assumed or built."
+   },
+   {
+    "id": "CR-9",
+    "rule": "Native objects are never rolled back by deletion",
+    "text": "A native object Core created before a failed commit stays, and is shown as available for setup."
+   }
+  ],
+  "consistency_questions": [
+   {
+    "id": "A",
+    "question": "Which operations touch one Store?",
+    "answer": "Every configuration edit (Place commissioning, Merge, Unmerge, Person Setup, preferences, surface declarations) writes only htbw.household. Every authorization change writes only htbw.trust. The recovery-evidence refresh that follows is CR-3 cleanup."
+   },
+   {
+    "id": "B",
+    "question": "Which operations touch several Stores?",
+    "answer": "Only OP-03 governed deletion, OP-06 Person removal, OP-08 voice association, OP-09 restore and OP-10 integration removal, plus native-object creation before a commit (OP-01, OP-11). Each has one commit point and idempotent follow-ups."
+   },
+   {
+    "id": "C",
+    "question": "What crosses Stores?",
+    "answer": "Identifiers only: trust to Person and Place, evidence to record, governed records to Place and Person, configuration to native objects (CR-1)."
+   },
+   {
+    "id": "D",
+    "question": "Where is the commit point?",
+    "answer": "The verified write of the owning Store. A native registry call is a precondition, never the commit."
+   },
+   {
+    "id": "E",
+    "question": "What does a partial failure leave?",
+    "answer": "Before the commit: nothing, except a native object Core created (CR-9). After the commit: pending follow-ups that are retried, and Repairs if they keep failing."
+   },
+   {
+    "id": "F",
+    "question": "What if Home Assistant restarts between writes?",
+    "answer": "pending_operations in the committed file resumes the follow-ups; evidence one change behind is refreshed at startup, and the change is not reported protected until then (M-2)."
+   },
+   {
+    "id": "G",
+    "question": "How are stale references handled?",
+    "answer": "Read as absent and fail closed (CR-5). Reconciliation removes derived references or raises Repairs where the household must choose, for example a Place whose native Area was deleted."
+   },
+   {
+    "id": "H",
+    "question": "When does reconciliation run?",
+    "answer": "At startup, at reload and after a failed follow-up. It is idempotent and logs to the bounded event history."
+   },
+   {
+    "id": "I",
+    "question": "How are duplicates prevented?",
+    "answer": "Minted identifiers, native lookup by key before creation, and the single-instance config entry."
+   },
+   {
+    "id": "J",
+    "question": "How is retry made safe?",
+    "answer": "Every step is idempotent: the same write gives the same file; native creation is look-up-then-create; requests to the App or the appliance carry the operation identifier."
+   },
+   {
+    "id": "K",
+    "question": "How is corruption told apart from a missing file?",
+    "answer": "The supported API cannot tell them apart: both return None (NF-18). The entry's initialization marker decides: no marker means first run; a marker means loss, never first run. Home Assistant's own repair issue and .corrupt copy show corruption; Core does not read that copy."
+   },
+   {
+    "id": "L",
+    "question": "What if a Store is unreadable?",
+    "answer": "htbw.household: ConfigEntryNotReady, retried by Home Assistant (NF-16). htbw.trust: the entry loads and every trust-dependent function fails closed until a reload reads it. A newer stored version: ConfigEntryError, never overwritten."
+   },
+   {
+    "id": "M",
+    "question": "What if a Store is unwritable?",
+    "answer": "The change is not acknowledged, memory returns to the last verified state, Core stops writing that Store until a verified write succeeds, and a Repairs issue explains it."
+   },
+   {
+    "id": "N",
+    "question": "How does recovery evidence stay consistent?",
+    "answer": "Evidence records the household generation it reflects. Household ahead: refresh. Evidence ahead: htbw.household was replaced or rolled back, so Core stops writing it and asks the household (restore from evidence, or accept the current file)."
+   }
+  ],
+  "operations": [
+   {
+    "id": "OP-01",
+    "operation": "Commission or edit a Place, creating a native Area when asked",
+    "stores": "Area registry, then htbw.household",
+    "commit": "htbw.household write",
+    "follow_up": "Evidence refresh",
+    "failure": "Area created but commit failed: the Area stays as No BehavesWell Setup Yet; retry finds it by name."
+   },
+   {
+    "id": "OP-02",
+    "operation": "Merge or Unmerge",
+    "stores": "htbw.household",
+    "commit": "htbw.household write (membership and distribution in one write)",
+    "follow_up": "Evidence refresh",
+    "failure": "Nothing changed before the commit; Merge/Unmerge preservation and re-merge reconstruction keep their accepted behaviour."
+   },
+   {
+    "id": "OP-03",
+    "operation": "Governed Place or Merged Place deletion",
+    "stores": "htbw.household, recovery Store",
+    "commit": "htbw.household write with pending evidence release",
+    "follow_up": "Release evidence; remove Place service device",
+    "failure": "Evidence kept until released; device removal retried."
+   },
+   {
+    "id": "OP-04",
+    "operation": "Native Area deleted outside BehavesWell",
+    "stores": "htbw.household",
+    "commit": "htbw.household write marking the Place native-object-missing",
+    "follow_up": "Repairs issue",
+    "failure": "Configuration is never deleted by this path; the household chooses Reattach or Remove permanently."
+   },
+   {
+    "id": "OP-05",
+    "operation": "Person Setup or preference edit",
+    "stores": "htbw.household",
+    "commit": "htbw.household write",
+    "follow_up": "Evidence refresh",
+    "failure": "Not acknowledged; memory rolled back."
+   },
+   {
+    "id": "OP-06",
+    "operation": "Person removal with erasure",
+    "stores": "htbw.household, htbw.trust, recovery Store, App",
+    "commit": "htbw.household write removing the Person partition entry, with pending follow-ups",
+    "follow_up": "Revoke trust records; erase that Person's evidence; send the App deletion request if chosen",
+    "failure": "Trust records referring to the removed Person grant nothing (CR-5) while revocation is pending."
+   },
+   {
+    "id": "OP-07",
+    "operation": "Consent or grant change",
+    "stores": "htbw.trust",
+    "commit": "htbw.trust write",
+    "follow_up": "None",
+    "failure": "Not acknowledged; the previous authority stands (fail closed for new grants)."
+   },
+   {
+    "id": "OP-08",
+    "operation": "Voice enrollment association",
+    "stores": "App, then htbw.trust",
+    "commit": "htbw.trust write of the Core-minted voice subject identifier",
+    "follow_up": "Reconciliation reports App Voiceprints with no association",
+    "failure": "An App Voiceprint without an association is never used for recognition."
+   },
+   {
+    "id": "OP-09",
+    "operation": "Restore from recovery evidence",
+    "stores": "recovery Store, htbw.household",
+    "commit": "htbw.household write after validation and household authorization",
+    "follow_up": "Verify against the snapshot; close the case",
+    "failure": "No partial restore; the case and its evidence stay."
+   },
+   {
+    "id": "OP-10",
+    "operation": "Integration removal",
+    "stores": "All Core Stores",
+    "commit": "Home Assistant removes the entry",
+    "follow_up": "async_remove_entry applies the removal matrix and the household's recorded choice",
+    "failure": "A failed file removal is reported in a persistent notification; never re-applied on reinstall."
+   },
+   {
+    "id": "OP-11",
+    "operation": "Asset Record with Asset Device",
+    "stores": "htbw.stewardship, device registry",
+    "commit": "htbw.stewardship write",
+    "follow_up": "Device get-or-create by identifiers",
+    "failure": "Device creation is idempotent; an orphan Core device is removed by reconciliation."
+   }
+  ],
+  "corruption": [
+   {
+    "id": "C1",
+    "condition": "No marker; load returns None",
+    "response": "First run: initialize, verified write, then set the marker.",
+    "writes": "Initial file only",
+    "repairs": "None",
+    "recovery": "n/a"
+   },
+   {
+    "id": "C2",
+    "condition": "htbw.household has a marker; load returns None (missing or corrupt)",
+    "response": "ConfigEntryError with a translated reason (NF-16); nothing written; never treated as a fresh install; native objects untouched.",
+    "writes": "None",
+    "repairs": "Fixable issue: Restore configuration from recovery evidence; or, explicitly, start with empty configuration and keep Home Assistant's .corrupt copy.",
+    "recovery": "OP-09 for every record, then reload the entry."
+   },
+   {
+    "id": "C3",
+    "condition": "htbw.trust has a marker; load returns None",
+    "response": "Entry loads; every trust-dependent function fails closed; home control continues.",
+    "writes": "None to htbw.trust",
+    "repairs": "Fixable issue: re-establish trust records. Nothing is restored; the household grants again.",
+    "recovery": "Never from evidence (configuration recovery is not authorization recovery)."
+   },
+   {
+    "id": "C4",
+    "condition": "Recovery Store has a marker; load returns None",
+    "response": "Configuration continues; destructive governed changes are blocked because they would be unprotected.",
+    "writes": "None",
+    "repairs": "Fixable issue: acknowledge the loss of open recovery cases, then rebuild evidence from current configuration.",
+    "recovery": "Rebuild after acknowledgement."
+   },
+   {
+    "id": "C5",
+    "condition": "A governed-record Store has a marker; load returns None",
+    "response": "That responsibility fails closed; others continue; an Explainability gap is recorded.",
+    "writes": "None",
+    "repairs": "Fixable issue: start that record set afresh after acknowledgement.",
+    "recovery": "Never fabricated."
+   },
+   {
+    "id": "C6",
+    "condition": "Read error that is not corruption",
+    "response": "htbw.household: ConfigEntryNotReady (retried). Other Stores: that function unavailable until reload.",
+    "writes": "None",
+    "repairs": "After repeated failure",
+    "recovery": "Automatic retry"
+   },
+   {
+    "id": "C7",
+    "condition": "Stored version newer than the code (UnsupportedStorageVersionError)",
+    "response": "ConfigEntryError; never overwritten.",
+    "writes": "None",
+    "repairs": "Issue: install a compatible BehavesWell version",
+    "recovery": "Upgrade"
+   },
+   {
+    "id": "C8",
+    "condition": "Migration fails",
+    "response": "ConfigEntryError; the stored file is left as it was.",
+    "writes": "None",
+    "repairs": "Issue with the failing version",
+    "recovery": "Fixed release"
+   },
+   {
+    "id": "C9",
+    "condition": "Write fails or read-back differs",
+    "response": "Change not acknowledged; memory returns to the last verified state; no further writes to that Store until a verified write succeeds.",
+    "writes": "Blocked",
+    "repairs": "Issue explaining the unsaved change",
+    "recovery": "Next verified write"
+   },
+   {
+    "id": "C10",
+    "condition": "Explainability working store unreadable",
+    "response": "Capture unavailable; the failure policy applies; Core's own file is set aside unchanged.",
+    "writes": "None to the old file",
+    "repairs": "Fixable issue: start a new working store after acknowledgement; a gap record follows (DL-129 clause 11).",
+    "recovery": "New working store"
+   }
+  ],
+  "removal_matrix": [
+   {
+    "id": "RM-1",
+    "category": "Active configuration",
+    "owner": "Core (FR-02)",
+    "storage": "Household config entry; htbw.household",
+    "removal": "Deleted at removal",
+    "retention_authority": "None: configuration has no retention",
+    "notice": "Prepare-to-remove summary in the panel; docs-removal-instructions",
+    "cleanup": "Home Assistant deletes the entry; async_remove_entry calls Store.async_remove",
+    "verification": "Removal test: files gone, native objects intact; reinstall test: nothing resurrected",
+    "residual": "Home Assistant backups (NF-14)"
+   },
+   {
+    "id": "RM-2",
+    "category": "Recovery evidence",
+    "owner": "Core (FR-14)",
+    "storage": "htbw.merged_place_recovery",
+    "removal": "Deleted at removal",
+    "retention_authority": "None: its purpose ends with the configuration, and it holds Person snapshots",
+    "notice": "As RM-1",
+    "cleanup": "Store.async_remove in async_remove_entry",
+    "verification": "As RM-1",
+    "residual": "Home Assistant backups"
+   },
+   {
+    "id": "RM-3",
+    "category": "Operational entities",
+    "owner": "Core (FR-12, FR-16)",
+    "storage": "Device and entity registries; Repairs; labels Core created",
+    "removal": "Home Assistant removes the entry's devices and entities; Core deletes its Repairs issues and the labels it created that nothing else uses",
+    "retention_authority": "Recorder keeps past states under its own purge settings",
+    "notice": "Summary states that entity history stays unless purged",
+    "cleanup": "Optional household choice before removal: recorder.purge_entities for Core entities (NF-15)",
+    "verification": "Registry assertions; purge called with Core entity_ids only",
+    "residual": "Recorder history if not purged; long-term statistics (to verify)"
+   },
+   {
+    "id": "RM-4",
+    "category": "Trust records",
+    "owner": "Core (FR-08)",
+    "storage": "htbw.trust",
+    "removal": "Household choice: keep (inert, nothing granted from it) or erase",
+    "retention_authority": "DL-92 and DL-47 retention; Preservation Holds (OD-36, open)",
+    "notice": "Choice before removal; persistent notification after removal (NF-17) naming what remains",
+    "cleanup": "Store.async_remove when erase is chosen",
+    "verification": "Reinstall test: no grant, consent or association is re-applied",
+    "residual": "Home Assistant backups"
+   },
+   {
+    "id": "RM-5",
+    "category": "Explainability history and governed records",
+    "owner": "Core (FR-11, FR-05, FR-06, FR-07, FR-09)",
+    "storage": "Local working store; htbw.truth, htbw.identity, htbw.stewardship, htbw.communication",
+    "removal": "Household choice: keep or erase",
+    "retention_authority": "DL-47 retention; Preservation Holds (OD-36)",
+    "notice": "As RM-4",
+    "cleanup": "Delete Core's own files when erase is chosen; keep archives as RM-6",
+    "verification": "File assertions per choice",
+    "residual": "Home Assistant backups"
+   },
+   {
+    "id": "RM-6",
+    "category": "Connected Storage archives",
+    "owner": "Core logically; household storage physically",
+    "storage": "Core namespace in Connected Storage",
+    "removal": "Never silently deleted. Erase deletes Core's segments if storage is reachable and no Preservation Hold applies",
+    "retention_authority": "DL-47; DL-129; holds",
+    "notice": "Notification names what could not be deleted and where",
+    "cleanup": "Segment deletion by Core with household confirmation",
+    "verification": "Listing of Core's namespace after erase",
+    "residual": "NAS snapshots and the household's NAS backups"
+   },
+   {
+    "id": "RM-7",
+    "category": "Separately owned App data",
+    "owner": "Voice Evidence App",
+    "storage": "App storage and the App's branch of Connected Storage",
+    "removal": "Core removal never deletes it",
+    "retention_authority": "The App's own lifecycle",
+    "notice": "Summary says Voiceprints stay with the App",
+    "cleanup": "Optional household choice: Core sends an IF-07 deletion request for Core-associated Voiceprints; the App confirms",
+    "verification": "App confirmation recorded before removal",
+    "residual": "Everything not requested; App backups"
+   },
+   {
+    "id": "RM-8",
+    "category": "Separately owned appliance data",
+    "owner": "Extended Intelligence appliance (Release 2.0)",
+    "storage": "Appliance-local",
+    "removal": "Core removal deletes the pairing, which ends access; appliance data stays",
+    "retention_authority": "The appliance's own lifecycle",
+    "notice": "Summary says the appliance keeps its knowledge",
+    "cleanup": "Optional IF-11 deletion request",
+    "verification": "Pairing absent; appliance acknowledgement if requested",
+    "residual": "Appliance knowledge store"
+   }
+  ],
+  "removal_rules": [
+   "Native Areas, Floors, Persons, Users, labels Core did not create and other integrations' devices are never removed.",
+   "The household's choice is recorded in htbw.household through the panel before removal and read by async_remove_entry; removing through the native Integrations page alone applies the default.",
+   "Default without a recorded choice (Owner decision): keep RM-4 and RM-5 inert, as DL-92 requires (entry removal is not governed-record deletion), and post a persistent notification saying what remains and how to erase it. The alternative default is erase. Retention never silently overrides a recorded erase choice.",
+   "Reinstall never re-applies configuration or trust; retained history is adopted or erased only by explicit household choice.",
+   "Removing Core never authorizes deleting App or appliance data; only an explicit household request does."
+  ],
+  "recovery": [
+   {
+    "subject": "Individual Places",
+    "p09": "EXTENDED",
+    "behaviour": "Trigger: the Place's native Area is deleted (OP-04) or htbw.household is lost (C2). The configuration is kept; Repairs offers Reattach to an existing Area or Remove permanently."
+   },
+   {
+    "subject": "Merged Places",
+    "p09": "PRESERVED, TRIGGER ADAPTED",
+    "behaviour": "Snapshot, fingerprint, Repairs, Restore validation (one Floor, no other Merged Place, name available, identity free), verification and Remove permanently unchanged (M-1 to M-4). The subentry-deletion trigger disappears with subentries; triggers become member-Area deletion and Store loss."
+   },
+   {
+    "subject": "People",
+    "p09": "EXTENDED",
+    "behaviour": "Trigger: the native Person is deleted. Core cannot recreate a native Person through a supported Core API (to verify); Repairs offers Attach to an existing Person (admin, explicit) or Remove permanently (erasure, OP-06). Trust is never carried across."
+   },
+   {
+    "subject": "Snapshots",
+    "p09": "PRESERVED",
+    "behaviour": "Per record, refreshed after every verified commit (M-2), with the household generation; never include trust, credentials or secrets."
+   },
+   {
+    "subject": "Recovery identity",
+    "p09": "PRESERVED",
+    "behaviour": "Stable logical identifiers minted by Core, independent of area_id and person_id."
+   },
+   {
+    "subject": "Repairs",
+    "p09": "PRESERVED",
+    "behaviour": "Fixable issues on the Integration; ignoring or dismissing never destroys evidence; nothing happens automatically."
+   },
+   {
+    "subject": "Restart",
+    "p09": "PRESERVED",
+    "behaviour": "Reconciliation at startup and reload (CR-7)."
+   },
+   {
+    "subject": "Corruption",
+    "p09": "NEW",
+    "behaviour": "C2 to C4: whole-configuration restore from evidence, record by record, with conflicts reported, never partial."
+   },
+   {
+    "subject": "Failed writes",
+    "p09": "PRESERVED",
+    "behaviour": "Not acknowledged; evidence untouched; never reported as protected while stale."
+   },
+   {
+    "subject": "Incomplete operations",
+    "p09": "NEW",
+    "behaviour": "pending_operations resumed (CR-4); unresolvable entries raise Repairs."
+   },
+   {
+    "subject": "Restore",
+    "p09": "PRESERVED",
+    "behaviour": "Validate, explain, require household authorization, restore configuration only, verify against the snapshot, then close the case; re-evaluate authorization from current trust."
+   },
+   {
+    "subject": "Permanent removal",
+    "p09": "PRESERVED",
+    "behaviour": "Discards the record's evidence; Person evidence is erased."
+   }
+  ],
+  "not_restorable": [
+   "revoked permissions, grants and roles",
+   "consent records",
+   "credentials, tokens and provider access (they live in native provider entries)",
+   "voice authorization and Voiceprint associations",
+   "native Home Assistant User privileges (Core never writes them)",
+   "delegated access",
+   "General Questions authorization"
+  ],
+  "people_boundary": [
+   {
+    "item": "Native Person",
+    "home": "Native",
+    "authority": "Home Assistant person registry",
+    "writer": "Household through Home Assistant's own person API",
+    "note": "Core stores person_id only and reads the name live."
+   },
+   {
+    "item": "Native User",
+    "home": "Native",
+    "authority": "Home Assistant auth",
+    "writer": "Household through Home Assistant",
+    "note": "Core reads is_admin; never writes users or privileges."
+   },
+   {
+    "item": "Person Setup",
+    "home": "Household (Person partition)",
+    "authority": "FR-04",
+    "writer": "Admin; the Person for self-service fields",
+    "note": "Setup status, household role, display choices."
+   },
+   {
+    "item": "Consent",
+    "home": "Trust",
+    "authority": "FR-08 (DL-56)",
+    "writer": "The Person, or an admin where policy allows",
+    "note": "Governed record with history; never recovered."
+   },
+   {
+    "item": "Preferences",
+    "home": "Household (Person partition)",
+    "authority": "FR-04",
+    "writer": "The Person; admin",
+    "note": "Interaction and Continuity preferences; learned Continuity records stay in htbw.truth."
+   },
+   {
+    "item": "External-resource associations",
+    "home": "Trust",
+    "authority": "FR-08",
+    "writer": "The Person with consent",
+    "note": "Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry."
+   },
+   {
+    "item": "General Questions authorization",
+    "home": "Trust",
+    "authority": "FR-08 (DL-93, CAP-042)",
+    "writer": "Admin",
+    "note": "Person-only scope; Room scope open (OD-100)."
+   },
+   {
+    "item": "Identity evidence",
+    "home": "Explainability",
+    "authority": "FR-07 (Identity Assertions in htbw.identity, short retention)",
+    "writer": "Core",
+    "note": "Referenced by Explainability Records; never configuration."
+   },
+   {
+    "item": "Voiceprint associations",
+    "home": "Trust",
+    "authority": "FR-08; Voiceprints in App storage (FR-07)",
+    "writer": "Enrollment flow (OP-08)",
+    "note": "Core-minted voice subject identifier to Person; the App holds the Voiceprint."
+   },
+   {
+    "item": "Delegated access",
+    "home": "Trust",
+    "authority": "FR-08",
+    "writer": "Admin; the delegating Person",
+    "note": "Never recovered."
+   },
+   {
+    "item": "Messaging preferences",
+    "home": "Household (Person partition)",
+    "authority": "FR-04",
+    "writer": "The Person",
+    "note": "Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy."
+   },
+   {
+    "item": "Person Environmental Requirements",
+    "home": "Household (Person partition)",
+    "authority": "FR-04",
+    "writer": "The Person; admin with consent",
+    "note": "Sensitive: redacted in diagnostics; no entity without DEC-20."
+   }
+  ],
+  "people_homes": [
+   "Native",
+   "Household (Person partition)",
+   "Trust",
+   "App storage",
+   "Explainability"
+  ],
+  "durability": [
+   {
+    "id": "A",
+    "question": "What is authoritative?",
+    "answer": "The record committed to the local working store is authoritative from commit. A sealed, verified segment is its durable copy; Core never edits a sealed record. One logical repository (DL-137) spans both, unique by record identifier.",
+    "owner_target": false
+   },
+   {
+    "id": "B",
+    "question": "When is a record durable?",
+    "answer": "Captured: durable against process crash and power loss on the host once the working-store transaction commits (power-loss test required). Archived-verified: durable against host loss.",
+    "owner_target": false
+   },
+   {
+    "id": "C",
+    "question": "Host fails before archival?",
+    "answer": "Captured, unarchived records are lost with the host unless a Home Assistant backup holds the working store (NF-14). After recovery a gap record covers the interval from the archive's last verified segment (DL-129 clause 11).",
+    "owner_target": false
+   },
+   {
+    "id": "D",
+    "question": "Connected Storage unavailable?",
+    "answer": "Capture and sealing continue locally; export waits; Review & Readiness shows the backlog; Repairs once the backlog passes the Owner's alert threshold.",
+    "owner_target": true
+   },
+   {
+    "id": "E",
+    "question": "Maximum unarchived exposure?",
+    "answer": "The lesser of the working-window bound and the time since the last verified archive. No number is proposed: the Owner sets it after the evaluation.",
+    "owner_target": true
+   },
+   {
+    "id": "F",
+    "question": "How are segments created?",
+    "answer": "Sealed by size or age, and on pre-backup, shutdown and removal. Header: format version, household identifier, deterministic segment identifier from its first and last sequence numbers, record count, content hash, previous segment hash.",
+    "owner_target": true
+   },
+   {
+    "id": "G",
+    "question": "How is archival confirmed?",
+    "answer": "Write <id>.partial, flush, rename to the final name, read it back and verify the hash, then mark archived-verified in the local manifest. Local copies are pruned only after that and a grace period.",
+    "owner_target": true
+   },
+   {
+    "id": "H",
+    "question": "Duplicate archives?",
+    "answer": "The same identifier and hash is an idempotent success. The same identifier with a different hash is an integrity incident: never overwritten, kept beside it, Repairs raised.",
+    "owner_target": false
+   },
+   {
+    "id": "I",
+    "question": "Interrupted writes?",
+    "answer": "Readers ignore .partial files; the next attempt replaces only Core's own partial with the same identifier; the working store uses transactions.",
+    "owner_target": false
+   },
+   {
+    "id": "J",
+    "question": "Integrity?",
+    "answer": "Per-record and per-segment hashes with a chain to the previous segment, verified on archival, on retrieval and by periodic sampling. A failure raises Repairs and a gap record; a sealed segment is never rewritten to repair it.",
+    "owner_target": true
+   },
+   {
+    "id": "K",
+    "question": "Retention?",
+    "answer": "Per record class (DL-47), applied per segment: a segment is deleted when all its records have expired and no Preservation Hold applies; otherwise it is compacted into a new sealed segment with a manifest of what was removed.",
+    "owner_target": true
+   },
+   {
+    "id": "L",
+    "question": "Sensitive evidence?",
+    "answer": "Records hold governed references and minimal content (DL-129), never raw audio or credentials; Person-private fields are marked for redaction on retrieval. Encryption at rest is the NAS's responsibility (DL-44): a residual risk, recorded. Segment encryption by Core is not recommended now because the key would be lost with the host.",
+    "owner_target": false
+   },
+   {
+    "id": "M",
+    "question": "Backups?",
+    "answer": "async_pre_backup seals and checkpoints the working store and pauses writes until async_post_backup (NF-9); the working store sits in the configuration directory, so it is in Home Assistant backups (NF-14). The archive is backed up by the household's NAS backup, which the household configures deliberately (BW-REQ-1685).",
+    "owner_target": false
+   },
+   {
+    "id": "N",
+    "question": "Retrieval?",
+    "answer": "One query over the working store and an index of archived segments; segments are opened read-only in a format that needs no network-filesystem locking (an evaluation item).",
+    "owner_target": false
+   },
+   {
+    "id": "O",
+    "question": "Removal?",
+    "answer": "RM-5 and RM-6.",
+    "owner_target": false
+   },
+   {
+    "id": "P",
+    "question": "Extended Intelligence access?",
+    "answer": "The appliance never has archive-share access. It asks Core through an authorized IF-11 evidence request; Core retrieves the minimal records, redacts them for the purpose and records the disclosure.",
+    "owner_target": false
+   }
+  ],
+  "owner_targets": [
+   "Maximum unarchived exposure (time)",
+   "Working-window bound (records, bytes or days)",
+   "Segment seal size and age",
+   "Archive backlog alert threshold for Repairs",
+   "Local grace period before pruning archived records",
+   "Retention per record class (DL-47 classes)",
+   "Integrity sampling frequency"
+  ],
+  "explainability_policy": [
+   {
+    "class": "Ordinary home control",
+    "local_capture_unavailable": "CONTINUE + EXPLAIN",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "CONTINUE + EXPLAIN",
+    "recovery": "RECOVER: gap record; export catch-up",
+    "basis": "DL-129 clause 2 (accepted)",
+    "owner_choice": false
+   },
+   {
+    "class": "Identity-sensitive actions",
+    "local_capture_unavailable": "STOP SAFELY (recommended) or CONTINUE + EXPLAIN",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "STOP SAFELY (recommended) or CONTINUE + EXPLAIN",
+    "recovery": "RECOVER",
+    "basis": "New rule; DL-129 clause 2 says trace persistence never stops a governed action, so STOP SAFELY amends it",
+    "owner_choice": true
+   },
+   {
+    "class": "Private information access",
+    "local_capture_unavailable": "STOP SAFELY (recommended) or CONTINUE + EXPLAIN",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "STOP SAFELY (recommended) or CONTINUE + EXPLAIN",
+    "recovery": "RECOVER",
+    "basis": "As above; disclosure without an audit record cannot be explained later",
+    "owner_choice": true
+   },
+   {
+    "class": "Messaging",
+    "local_capture_unavailable": "CONTINUE + EXPLAIN",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "CONTINUE + EXPLAIN",
+    "recovery": "RECOVER",
+    "basis": "DL-129 clause 2; the Communication record itself is committed before deferred delivery (DL-142), and its failure STOPS deferred delivery SAFELY",
+    "owner_choice": false
+   },
+   {
+    "class": "Automation-facing evaluations",
+    "local_capture_unavailable": "CONTINUE",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "DEGRADE: evaluation references omitted",
+    "recovery": "RECOVER",
+    "basis": "Entity state is the output; the trace is supplementary",
+    "owner_choice": false
+   },
+   {
+    "class": "Extended Intelligence requests",
+    "local_capture_unavailable": "STOP SAFELY",
+    "archive_unavailable": "CONTINUE",
+    "window_full": "STOP SAFELY",
+    "recovery": "RECOVER",
+    "basis": "New rule in IF-11 (DEC-10): household data never leaves Core without a captured record",
+    "owner_choice": false
+   }
+  ],
+  "if11": [
+   {
+    "topic": "Version negotiation",
+    "current": "Version in every message; unknown major refused",
+    "finding": "No discovery of what the other side supports",
+    "addition": "Capability handshake at pairing and reconnect: supported versions and features; additive minor versions; result echoes the version used."
+   },
+   {
+    "topic": "Correlation",
+    "current": "DL-104 correlation passed through",
+    "finding": "Retry identity missing",
+    "addition": "Core-minted request identifier besides the correlation identifier; both echoed; retries are idempotent by request identifier."
+   },
+   {
+    "topic": "Identity context",
+    "current": "Core resolves Person and purpose",
+    "finding": "Unknown and ambiguous identity not specified",
+    "addition": "Send the identity band and resolution status, never raw evidence; unknown or ambiguous identity limits the request to household-scope purposes."
+   },
+   {
+    "topic": "Authorization",
+    "current": "Both sides authorize; both recorded",
+    "finding": "Result can exceed what the requester may see",
+    "addition": "Request carries an authorization reference and scopes; the appliance refuses outside them; Core re-checks the result before disclosure."
+   },
+   {
+    "topic": "Minimal context",
+    "current": "Eligible fields, source references, Room context",
+    "finding": "No versioned list",
+    "addition": "Versioned field allowlist per purpose; never raw audio, credentials or another Person's private data."
+   },
+   {
+    "topic": "Provenance",
+    "current": "Source references and derivation",
+    "finding": "Sufficient",
+    "addition": "Every answer element cites its source; Core shows it in the explanation."
+   },
+   {
+    "topic": "Knowledge-source classification",
+    "current": "Not defined",
+    "finding": "Gap",
+    "addition": "Classes: Core-governed household source, appliance-ingested household source, general model knowledge, public external source. Each answer element is labelled; Core may restrict classes per purpose."
+   },
+   {
+    "topic": "Timeout",
+    "current": "Owner-set timeout (DEC-02); typed timeout",
+    "finding": "Late results not specified",
+    "addition": "Cancellation message; a late result is discarded and recorded."
+   },
+   {
+    "topic": "Unavailability",
+    "current": "DL-41 unavailable",
+    "finding": "No health state",
+    "addition": "Health probe; a diagnostic readiness entity for pairing and health."
+   },
+   {
+    "topic": "Revocation",
+    "current": "Revoking stops use immediately",
+    "finding": "No confirmation",
+    "addition": "Revocation message with acknowledgement; Core stops sending at once and raises Repairs if no acknowledgement arrives."
+   },
+   {
+    "topic": "Explainability",
+    "current": "Core record references request and result",
+    "finding": "Capture failure not specified",
+    "addition": "Captured before any disclosure; STOP SAFELY when local capture is unavailable (failure policy)."
+   },
+   {
+    "topic": "Independent lifecycle",
+    "current": "Appliance-local storage",
+    "finding": "Pairing not specified",
+    "addition": "Pairing through zeroconf discovery and a config flow (native), credentials in the entry, reauthentication flow; Core removal revokes pairing; appliance removal leaves Core reporting unavailable."
+   }
+  ],
+  "if11_release_1_contracts": [
+   "IF-11 message schema version 1: handshake, request, result, typed failure, cancellation, revocation and acknowledgement",
+   "Identity context and authorization-reference schema (CAP-030, CAP-041, CAP-042)",
+   "Knowledge-source classification vocabulary",
+   "Evidence request contract for authorized Explainability retrieval",
+   "Pairing contract: discovery, config flow, credential storage, reauthentication",
+   "Explainability Record fields for Extended Intelligence (DL-104 correlation, request identifier, source classes)",
+   "Source-scope association records in htbw.trust (CAP-022)",
+   "Contract tests against a stub appliance"
+  ],
+  "coding_ai_appliance": "Separate appliance with no repository record (GAP-05, GAP-25). It receives no IF-11 pairing by default and no household data; any exchange needs an Owner decision for a specific governed source, and then the same contract applies.",
+  "automation_catalog": [
+   {
+    "id": "AC-01",
+    "output": "Room Environmental Status",
+    "entity": "sensor (enum) on a Place service device",
+    "governing": "CAP-008, CAP-050; DL-61",
+    "native": "sensor entity; DeviceEntryType.SERVICE device placed in the Place's Area",
+    "authority": "FR-05 evaluation of Room declarations",
+    "meaning": "Whether the Room is within its declared environment",
+    "freshness": "Inherits its inputs' freshness; stale inputs give unknown",
+    "unknown": "unknown when inputs are stale or missing; unavailable when Core is not loaded",
+    "authorization": "Room scope; visible to every Home Assistant user",
+    "explainability": "Record reference in an unrecorded attribute (NF-10)",
+    "gold": "devices, entity-unique-id, has-entity-name, entity-translations, entity-unavailable, icon-translations",
+    "lifecycle": "Created when a Place declares environmental authority; removed with the Place or the integration",
+    "status": "PROPOSED"
+   },
+   {
+    "id": "AC-02",
+    "output": "Room environmental completeness",
+    "entity": "diagnostic sensor on the Place service device",
+    "governing": "CAP-008",
+    "native": "sensor with entity_category diagnostic",
+    "authority": "FR-05",
+    "meaning": "Share of declared sources currently reporting",
+    "freshness": "Live",
+    "unknown": "unavailable when Core is not loaded",
+    "authorization": "Room scope",
+    "explainability": "None needed",
+    "gold": "entity-category, entity-disabled-by-default",
+    "lifecycle": "As AC-01",
+    "status": "PROPOSED"
+   },
+   {
+    "id": "AC-03",
+    "output": "Person environmental evidence",
+    "entity": "Not exposed",
+    "governing": "CAP-024; DEC-20 (open)",
+    "native": "No per-user entity visibility exists in Home Assistant",
+    "authority": "FR-04, FR-05",
+    "meaning": "n/a",
+    "freshness": "n/a",
+    "unknown": "n/a",
+    "authorization": "An entity would reveal a Person's requirements to every user",
+    "explainability": "Available through authorized Assist answers only",
+    "gold": "EXEMPT: no entity",
+    "lifecycle": "n/a",
+    "status": "WITHHELD PENDING DEC-20"
+   },
+   {
+    "id": "AC-04",
+    "output": "Asset At Risk",
+    "entity": "binary_sensor (device class problem) on the Asset Device",
+    "governing": "CAP-061; OD-98 (open)",
+    "native": "binary_sensor",
+    "authority": "FR-06",
+    "meaning": "OD-98 semantics, unresolved",
+    "freshness": "Inherits inputs",
+    "unknown": "unknown when inputs are stale",
+    "authorization": "Household scope",
+    "explainability": "Record reference in an unrecorded attribute",
+    "gold": "entity-device-class, devices, stale-devices",
+    "lifecycle": "With the Asset Device",
+    "status": "PROPOSED; meaning blocked on OD-98"
+   },
+   {
+    "id": "AC-05",
+    "output": "Identity resolution status",
+    "entity": "Not exposed",
+    "governing": "CAP-030; DL-36",
+    "native": "Native person entities remain the presence surface",
+    "authority": "FR-07",
+    "meaning": "n/a",
+    "freshness": "n/a",
+    "unknown": "n/a",
+    "authorization": "Entities cannot be limited to authorized users, so an identity entity would disclose to all",
+    "explainability": "n/a",
+    "gold": "EXEMPT: no entity",
+    "lifecycle": "n/a",
+    "status": "WITHHELD"
+   },
+   {
+    "id": "AC-06",
+    "output": "Communication outcome",
+    "entity": "event entity on the household service device",
+    "governing": "CAP-081; DL-142",
+    "native": "event entity (NF-7); notify has no acknowledgement (NF-6)",
+    "authority": "FR-09",
+    "meaning": "Event types: delivered to surface, failed, escalated, expired",
+    "freshness": "Momentary",
+    "unknown": "unavailable when Core is not loaded",
+    "authorization": "Audience class only, never content or Person identity",
+    "explainability": "Communication reference in an unrecorded attribute",
+    "gold": "entity-translations, exception-translations",
+    "lifecycle": "With the integration",
+    "status": "PROPOSED"
+   },
+   {
+    "id": "AC-07",
+    "output": "Operational readiness",
+    "entity": "diagnostic sensors and binary_sensors on the household service device",
+    "governing": "CAP-113; DL-41",
+    "native": "Diagnostic entities plus Repairs",
+    "authority": "FR-16",
+    "meaning": "Connected Storage state, archive backlog count and age, App connection, recovery protection",
+    "freshness": "Live",
+    "unknown": "unavailable when Core is not loaded",
+    "authorization": "Household scope",
+    "explainability": "None needed",
+    "gold": "entity-category, diagnostics, repair-issues",
+    "lifecycle": "With the integration",
+    "status": "PROPOSED"
+   },
+   {
+    "id": "AC-08",
+    "output": "Send a Communication",
+    "entity": "action htbw.send_communication",
+    "governing": "CAP-081, CAP-122",
+    "native": "Action registered in async_setup with SupportsResponse; ServiceValidationError and HomeAssistantError (NF-8)",
+    "authority": "FR-09 with FR-08 policy",
+    "meaning": "Returns the Communication identifier",
+    "freshness": "n/a",
+    "unknown": "Typed errors",
+    "authorization": "Person audiences governed by trust policy",
+    "explainability": "Every call recorded",
+    "gold": "action-setup, action-exceptions, exception-translations",
+    "lifecycle": "With the integration",
+    "status": "PROPOSED"
+   },
+   {
+    "id": "AC-09",
+    "output": "Repairs issues",
+    "entity": "Native issue registry",
+    "governing": "CAP-113",
+    "native": "Repairs",
+    "authority": "FR-16",
+    "meaning": "Conditions that need the household",
+    "freshness": "Live",
+    "unknown": "n/a",
+    "authorization": "Admin",
+    "explainability": "Issue text",
+    "gold": "repair-issues",
+    "lifecycle": "Deleted on removal",
+    "status": "IMPLEMENTED (P-09)"
+   },
+   {
+    "id": "AC-10",
+    "output": "Asset measurements and maintenance",
+    "entity": "sensors on Asset Devices adopted from Asset Intelligence",
+    "governing": "CAP-061; #222",
+    "native": "sensor entities",
+    "authority": "FR-13",
+    "meaning": "As the migrated entities",
+    "freshness": "As source",
+    "unknown": "unknown when stale",
+    "authorization": "Household scope",
+    "explainability": "Record references",
+    "gold": "As AC-04",
+    "lifecycle": "Governed migration (VIEW-L)",
+    "status": "PROPOSED"
+   }
+  ],
+  "amendments": [
+   {
+    "requirement": "BW-REQ-1586",
+    "decision": "DEC-09",
+    "kind": "AMENDMENT",
+    "proposed": "Authoritative location: the single Explainability repository owned by Core (DL-137), held as a bounded local single-writer working store in the Home Assistant configuration directory for records not yet archived, and as sealed, immutable archive segments in Connected Storage for durable history. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created.",
+    "rationale": "Removes the live database on a network filesystem (NF-12, GAP-03), lets capture continue offline and keeps one logical repository; replaces the Storage-helper wording already superseded by DL-137's SQLite repository.",
+    "approval": "Approve the amended DL-129 clause 1 as proposed in DEC-09."
+   },
+   {
+    "requirement": "BW-REQ-1587",
+    "decision": "DEC-09",
+    "kind": "AMENDMENT",
+    "proposed": "Durable archival of the Decision Trace is a Connected Storage capability dependency (DL-41). Where Connected Storage is absent or unavailable, records are captured in the local working store and archived when it returns; the delay is reported, never rendered as a trust, identity or permission failure, and never stops the governed action, non-action, suppression or refusal. Where the local working store cannot capture, the Explainability failure policy applies.",
+    "rationale": "Connected Storage absence no longer prevents capture; the accepted CONTINUE guarantee is kept for storage outages. If the Owner chooses STOP SAFELY for identity-sensitive actions and private disclosure, the last sentence carries that exception.",
+    "approval": "Approve the amended DL-129 clause 2, and choose CONTINUE or STOP SAFELY for identity-sensitive actions and private disclosure when local capture is unavailable."
+   },
+   {
+    "requirement": "BW-REQ-1825",
+    "decision": "DEC-03",
+    "kind": "AMENDMENT",
+    "proposed": "A Place configuration record is created in htbw.household only when the household commissions and saves configuration, never merely because an Area appears or joins a merge; the household-facing status of an Area with none is No BehavesWell Setup Yet, a commissioning status, not an error.",
+    "rationale": "Same rule; the record moves from a Room subentry to htbw.household.",
+    "approval": "Approve the amended DL-162 sentence 2."
+   },
+   {
+    "requirement": "BW-REQ-1827",
+    "decision": "DEC-03",
+    "kind": "AMENDMENT",
+    "proposed": "It is persisted as one Merged Place record in htbw.household (DEC-03), never a parallel persistence subsystem; its Floor is read live from its members and never stored (DL-125 sections 2 and 9).",
+    "rationale": "Same rule; the record moves from a Merged Room subentry to htbw.household.",
+    "approval": "Approve the amended DL-162 sentence 4."
+   },
+   {
+    "requirement": "BW-REQ-0143",
+    "decision": "DEC-03",
+    "kind": "AMENDMENT RESOLVING A RESIDUAL",
+    "proposed": "Not guaranteed: recovery of a Place or Merged Place whose configuration was lost before protection began, and a complete Change Record of recovery (Configuration history below; the recovery event history is interim). Recovery of an individual Place's configuration is provided by the Configuration Recovery Foundation (DEC-05).",
+    "rationale": "Room subentries no longer exist, and DEC-05 extends recovery to individual Places.",
+    "approval": "Approve the amended Room Configuration contract paragraph."
+   },
+   {
+    "requirement": "BW-REQ-1836",
+    "decision": "DEC-03",
+    "kind": "AMENDMENT RESOLVING A RESIDUAL",
+    "proposed": "Residuals (not decided here): whether Areas with no native Floor may merge with one another (the implementation refuses them, pending Owner confirmation); how a constituent's later native Floor move is resolved (reported as needing attention, never dissolving the Merged Place); and partial membership editing (ui-patterns.md section 23 Composite Edit). A Merged Place can no longer be deleted from the Integration page, because it is not a config subentry (DEC-03); its unexpected loss is handled by DEC-05 recovery.",
+    "rationale": "The fourth residual disappears with subentries; the other three are unchanged.",
+    "approval": "Approve the amended DL-162 sentence 21."
+   },
+   {
+    "requirement": "BW-REQ-1596",
+    "decision": "DEC-09",
+    "kind": "COMPATIBLE; SCOPE NARROWS",
+    "proposed": "Unchanged text, with one added sentence: With the local working store (DEC-09), a Connected Storage outage delays archival without creating a coverage gap; a gap record is created for intervals with no local capture, or for records lost with the host before archival.",
+    "rationale": "The honest-gap rule stands; fewer situations create a gap.",
+    "approval": "Approve the added sentence to DL-129 clause 11."
+   },
+   {
+    "requirement": "BW-REQ-1685",
+    "decision": "DEC-09",
+    "kind": "COMPATIBLE; CONSTRAINS THE DESIGN",
+    "proposed": "Unchanged text, with one added sentence: The local working window is inside Home Assistant backups (NF-14) and is bounded by an Owner-set limit, so it is never a silent Backup-size driver either.",
+    "rationale": "The working store is in the configuration directory and therefore in every backup.",
+    "approval": "Approve the added sentence to DL-137 sentence 12 and set the working-window bound."
+   }
+  ],
+  "gold_platinum": [
+   {
+    "decision": "DEC-03",
+    "current": "config-flow, unique-config-entry, runtime-data and config-entry-unloading evidenced today; reconfiguration rests on subentries",
+    "release_1": "reconfiguration-flow through a household reconfigure step; diagnostics with redaction of the Person partition; test-coverage of C1 to C10",
+    "future": "strict-typing (Platinum) unchanged",
+    "blocking": "None, if diagnostics redaction and the corruption tests land with WP-13A",
+    "exemptions": "None"
+   },
+   {
+    "decision": "DEC-04",
+    "current": "docs-removal-instructions partial",
+    "release_1": "docs-removal-instructions names retained data and erasure; stale-devices",
+    "future": "None",
+    "blocking": "Removal default (Owner)",
+    "exemptions": "None"
+   },
+   {
+    "decision": "DEC-05",
+    "current": "repair-issues evidenced by P-09",
+    "release_1": "repair-issues for C2 to C5 and OP-04",
+    "future": "None",
+    "blocking": "None",
+    "exemptions": "None"
+   },
+   {
+    "decision": "DEC-08",
+    "current": "No People entities",
+    "release_1": "diagnostics redaction",
+    "future": "Entity rules if DEC-20 allows Person entities",
+    "blocking": "None",
+    "exemptions": "Person entity rules EXEMPT while no Person entity exists"
+   },
+   {
+    "decision": "DEC-09",
+    "current": "None",
+    "release_1": "async-dependency (Platinum): database work off the event loop; diagnostics report export state without record content",
+    "future": "None",
+    "blocking": "GAP-03 evaluation",
+    "exemptions": "Entity rules do not apply"
+   },
+   {
+    "decision": "DEC-10",
+    "current": "None",
+    "release_1": "Client-side only: inject-websession and async-dependency (Platinum)",
+    "future": "discovery, reauthentication-flow when the appliance exists (Release 2.0)",
+    "blocking": "None for Release 1.0",
+    "exemptions": "reauthentication-flow EXEMPT until credentials exist"
+   },
+   {
+    "decision": "DEC-12",
+    "current": "Repairs only; entity rules EXEMPT because no entities exist",
+    "release_1": "devices, dynamic-devices, stale-devices, entity-category, entity-device-class, entity-disabled-by-default, entity-translations, icon-translations, exception-translations, action-setup, action-exceptions",
+    "future": "None",
+    "blocking": "OD-98 for AC-04 meaning",
+    "exemptions": "AC-03 and AC-05 withheld: EXEMPT, not failures"
+   }
+  ],
+  "readiness": [
+   {
+    "area": "Places",
+    "support": "htbw.household; OP-01 to OP-04; recovery extended; accepted behaviours preserved"
+   },
+   {
+    "area": "People",
+    "support": "Person partition plus trust boundary (DEC-08); erasure OP-06"
+   },
+   {
+    "area": "Messaging",
+    "support": "Preferences in the Person partition, policy in trust, records in htbw.communication; AC-06, AC-08"
+   },
+   {
+    "area": "Identity",
+    "support": "Voiceprint associations in trust (OP-08); identity never exposed as an entity (AC-05)"
+   },
+   {
+    "area": "Environmental authority",
+    "support": "htbw.household; AC-01, AC-02; Person outputs withheld (AC-03)"
+   },
+   {
+    "area": "Evidence and Explainability",
+    "support": "Durability model A to P; failure policy; Place and Person identifiers stay stable through recovery, so records keep resolving"
+   },
+   {
+    "area": "Recovery",
+    "support": "DEC-05 adaptation; configuration recovery never restores authorization"
+   },
+   {
+    "area": "Asset absorption",
+    "support": "OP-11; AC-04, AC-10; governed migration unchanged"
+   },
+   {
+    "area": "Removal",
+    "support": "Removal matrix RM-1 to RM-8"
+   },
+   {
+    "area": "External Storage",
+    "support": "Archive protocol; RM-6"
+   },
+   {
+    "area": "Automation",
+    "support": "Catalog AC-01 to AC-10"
+   },
+   {
+    "area": "Release 2.0",
+    "support": "IF-11 additions; evidence request; no archive access; trust revocation reaches the appliance"
+   }
+  ],
+  "contradictions": [
+   {
+    "id": "X-1",
+    "text": "P-09 acceptance covers recovery after Merged Place subentry deletion; DEC-03 removes subentries. The machinery is reused, but the adapted trigger needs new Owner runtime acceptance after implementation.",
+    "resolution": "Owner decision in the DEC-03 and DEC-05 approval statements"
+   },
+   {
+    "id": "X-2",
+    "text": "DL-129 clause 2 says trace persistence never stops a governed action; STOP SAFELY for identity-sensitive actions and private disclosure would amend it.",
+    "resolution": "Owner choice in DEC-09"
+   },
+   {
+    "id": "X-3",
+    "text": "DL-92 says entry removal is not governed-record deletion; the directive warns that retention must not override removal intent.",
+    "resolution": "Owner choice of removal default in DEC-04"
+   },
+   {
+    "id": "X-4",
+    "text": "Preservation Holds (OD-36) are open, but removal, retention and compaction depend on them.",
+    "resolution": "Existing Owner decision OD-36"
+   },
+   {
+    "id": "X-5",
+    "text": "At Risk meaning (OD-98) is open; AC-04 can be built but not given meaning.",
+    "resolution": "Existing Owner decision OD-98"
+   }
+  ],
+  "work_package": {
+   "id": "WP-13A",
+   "title": "Store persistence layer (no household-visible change)",
+   "after": "DEC-24 approval and an explicit implementation authorization",
+   "scope": [
+    "A StoreSet for htbw.household, htbw.trust and the versioned recovery Store, with initialization markers in the entry",
+    "Load classification C1 to C9 with ConfigEntryNotReady and ConfigEntryError (NF-16) and the Repairs issues",
+    "Verified write with a generation counter, pending_operations (CR-4), read-only on failure (C9)",
+    "Reconciliation skeleton (CR-7) and diagnostics with redaction"
+   ],
+   "reuse": "RecoveryStore patterns (recovery.py): versioned Store, atomic writes, event history",
+   "excludes": "Moving Rooms out of subentries, People, trust content, Explainability, HA-DEV reset",
+   "verification": "WSL pytest for C1 to C10 and CR-1 to CR-9 (a missing and a corrupt file with and without a marker, an unwritable file, restart between writes, a read-back check through a second Store instance); ruff and strict mypy",
+   "owner_acceptance": "After deployment to HA-DEV: the Owner confirms Places and P-09 behave as before. This is a no-change check; the clean baseline comes later."
+  },
+  "unknowns": [
+   "Whether a second Store instance reads from disk or from Home Assistant's storage cache, which limits read-back verification (test in WP-13A).",
+   "Whether an OSError from async_load arrives wrapped in HomeAssistantError (NF-18; test in WP-13A).",
+   "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).",
+   "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).",
+   "Whether recorder.purge_entities also removes long-term statistics (RM-3).",
+   "When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14), and the working store's file name must not match it.",
+   "The numeric Explainability targets (owner_targets).",
+   "The persistent_notification.async_create signature (NF-17)."
   ]
  }
 }

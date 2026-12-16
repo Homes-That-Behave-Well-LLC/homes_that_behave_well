@@ -91,8 +91,16 @@ be designed against the whole product before another foundational implementation
 recommended Foundation and its proposed sequence (steps F0 to F12, reusing the work packages below) are in
 [foundation-architecture.md](foundation-architecture.md) sections 19 and 20. **DEC-24 (Foundation
 architecture approval) now gates WP-13**, and WP-13 is proposed to cover the whole configuration layer
-(`htbw.household`, `htbw.people`, `htbw.trust`), not Rooms alone. The critical path below stays the
+(`htbw.household` with its Person partition, and `htbw.trust`), not Rooms alone. The critical path below stays the
 proposed order until DEC-24; it becomes final only after Owner architecture approval.
+
+**Decision package (2026-12-16, PROPOSED).** [foundation-decision-package.md](foundation-decision-package.md)
+resolves DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 for Owner decision and revises DEC-03
+to two configuration Stores. It proposes **WP-13A, a Store persistence layer with no household-visible
+change**, as the first bounded work package after DEC-24 and an explicit authorization: initialization
+markers, the corruption cases C1 to C10, verified writes, pending follow-ups and reconciliation, all
+tested in WSL, then an Owner no-change check on HA-DEV. WP-13 (moving Places out of subentries) follows
+WP-13A. The critical path is not finalized before DEC-24.
 
 **Requirements-driven plan (2026-12-16, DL-181).** The Release 1.0 planning baseline is now numbered:
 1,940 Release 1.0 requirements across 56 features (R1-COMMITTED, R1-FOUNDATION and the R2-DEPENDENCY interfaces), each with its work package

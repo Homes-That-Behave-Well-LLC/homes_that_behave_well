@@ -15,7 +15,9 @@
 > Requirements Register and the function hierarchy. Revised 2026-12-16 on `2bbf82c` for the Foundation
 > architecture (Owner directive *Finalize the BehavesWell Foundation Architecture*):
 > [foundation-architecture.md](foundation-architecture.md) and [registers/foundation.json](registers/foundation.json),
-> PROPOSED for Owner decision DEC-24.
+> PROPOSED for Owner decision DEC-24. Revised 2026-12-16 on `5f2a03e` for the consequential Foundation
+> questions: [foundation-decision-package.md](foundation-decision-package.md) (Deliverable 17), generated
+> from the `resolution` section of [registers/foundation.json](registers/foundation.json).
 
 ---
 
@@ -118,6 +120,7 @@ flowchart LR
 | 14 | Executive overview | Section 1 above |
 | 15 | Requirements Baseline and Release Delivery Inventory (DL-181; IDs authoritative under DL-182) | [requirements-baseline.md](requirements-baseline.md) (generated summary, views A – K); [requirements-inventory.html](requirements-inventory.html) (generated, filterable Owner view); [registers/requirements.json](registers/requirements.json) (BW-REQ IDs); [registers/functions.json](registers/functions.json) (BW-FN functions); [registers/test-requirement-map.json](registers/test-requirement-map.json); [registers/issue-traceability.json](registers/issue-traceability.json) |
 | 16 | Foundation architecture (PROPOSED for DEC-24): responsibilities FR-01 – FR-21, Native-First assessment, configuration persistence, data lifecycles, Explainability split, failure and removal, cross-capability impact, requirements architecture coverage, decision packages, proposed sequence, reuse/refactor/retire | [foundation-architecture.md](foundation-architecture.md); [registers/foundation.json](registers/foundation.json); requirement classes and coverage in [registers/requirements.json](registers/requirements.json) |
+| 17 | Foundation decision package (PROPOSED): Group A (Stores, cross-store consistency, corruption, removal matrix, recovery adaptation, People boundary), Group B (Explainability durability and failure policy, IF-11 review, automation catalog), Group C (DEC-24 readiness), the eight amendments with current and proposed text, Gold/Platinum, approval statements, first work package | [foundation-decision-package.md](foundation-decision-package.md); `resolution` in [registers/foundation.json](registers/foundation.json); VIEW-Q and VIEW-R in [diagrams.md](diagrams.md) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).
@@ -194,8 +197,12 @@ process is master-architecture.md section 22.
     - ten data lifecycles with every attribute; every impact row assesses every capability family;
     - every active requirement carries a class and architecture coverage; a summary warning reports
       Release 1.0 coverage;
-    - foundation-architecture.md states it is not Owner-approved, makes no approval claim and has no
-      empty generated table.
+    - foundation-architecture.md and foundation-decision-package.md state they are not
+      Owner-approved, make no approval claim and have no empty generated table;
+    - the decision resolution has every section: consistency questions A to N, durability questions A
+      to P, the seven removal categories with every field, the twelve People items, six failure-policy
+      classes using the policy words, twelve IF-11 topics, every catalog field, a Gold/Platinum row per
+      decision, and an amendment table identical to the AMENDMENT REQUIRED requirements.
 - **Warnings it keeps reporting:** every CONFLICTING, UNVERIFIED or UNASSIGNED release; every Release
   1.0 capability that differs from a Season 1 class; every capability without a work package.
 

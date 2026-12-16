@@ -6,12 +6,14 @@
 > current test configuration quickly."* This plan prepares that clean baseline for the recommended
 > Foundation ([foundation-architecture.md](foundation-architecture.md) section 4). **It is not executed;
 > HA-DEV is not reset; Production is not touched; Asset Intelligence records are out of scope.**
-> Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-16 (revised for the Foundation
-> architecture on `2bbf82c`; first version 2026-12-15).
+> Index: [README.md](README.md). Version 0.3.0-proposed, 2026-12-16 (revised for the two-Store layout
+> of [foundation-decision-package.md](foundation-decision-package.md) on `5f2a03e`; 0.2.0 on `2bbf82c`;
+> first version 2026-12-15).
 
 **Preconditions:**
-- DEC-03 option D approved (the household config entry plus `htbw.household`, `htbw.people` and
-  `htbw.trust`), with DEC-04, DEC-05 and DEC-24.
+- DEC-03 option D2 approved (the household config entry plus `htbw.household`, with its Person
+  partition, and `htbw.trust`; the recovery Store keeps its key), with DEC-04, DEC-05, DEC-08 and DEC-24.
+- WP-13A (Store persistence layer) accepted by the Owner as a no-change check on HA-DEV.
 - DEC-16 confirmed: HA-DEV is the only installation holding Room configuration.
 - An implemented, gate-verified Store-based build, deployed to HA-DEV by `scripts/deploy-to-ha.ps1` (dry
   run first; H: verified as HA-DEV).
@@ -25,7 +27,7 @@ Without DEC-16, the lossless migration in review §177 remains required (GAP-15)
 | 3 Dependency review | Automations, scripts and dashboards referencing BehavesWell. Core exposes no entities today, so none are expected; any found are recorded before cleanup | Owner | Search results |
 | 4 Discard scope | Exactly: BehavesWell Room and Merged Room configuration and P-09 recovery records on HA-DEV. **Not:** native Areas, Floors, Labels, People, Users, devices or entities; External Storage contents; Voice Evidence App data; Asset Intelligence data | Owner confirms in writing | Recorded Owner statement |
 | 5 Controlled cleanup | Remove the BehavesWell Integration entry through the native UI. Its subentries and recovery records go with it (M-6 Option A). Confirm native Areas remain. Agents never delete or edit `.storage` files | Owner | Before and after Areas list |
-| 6 New storage initialization | Deploy the approved build; add the Integration. The config entry is created; `htbw.household`, `htbw.people` and `htbw.trust` are created empty at schema version 1, each with an initialization marker in the entry | Owner after agent deploy | Diagnostics shows Store versions and markers |
+| 6 New storage initialization | Deploy the approved build; add the Integration. The config entry is created; `htbw.household` and `htbw.trust` are created empty at schema version 1, each with an initialization marker in the entry (corruption cases C1 to C10 apply from this point) | Owner after agent deploy | Diagnostics shows Store versions and markers |
 | 7 Recommissioning | Recreate the Places configuration in Places | Owner | Places screenshots |
 | 8 Verification | One household gear; no Room or Merged Room rows; no Add Room; Places shows every Area; configuration survives a restart (Owner restarts); Repairs clean; diagnostics redact Person data | Owner | Review §181 acceptance tests and the DEC-03 verification list |
 | 9 Rollback | If verification fails, restore the step 2 backup, which restores the previous build's configuration and recovery records together | Owner | Restore record |
