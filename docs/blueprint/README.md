@@ -12,7 +12,10 @@
 > ([AGENTS.md](../../AGENTS.md); DL-180): release class NOT-RELEASE-BOUND, traceability categories and
 > research outcome states. No release assignment changed. Revised 2026-12-16 for the Requirements
 > Baseline (DL-181, DL-182): [requirements-baseline.md](requirements-baseline.md), the numbered
-> Requirements Register and the function hierarchy.
+> Requirements Register and the function hierarchy. Revised 2026-12-16 on `2bbf82c` for the Foundation
+> architecture (Owner directive *Finalize the BehavesWell Foundation Architecture*):
+> [foundation-architecture.md](foundation-architecture.md) and [registers/foundation.json](registers/foundation.json),
+> PROPOSED for Owner decision DEC-24.
 
 ---
 
@@ -114,6 +117,7 @@ flowchart LR
 | 13 | Release evolution map | [release-reconciliation.md](release-reconciliation.md); development-plan.md sections 3 and 9; VIEW-O |
 | 14 | Executive overview | Section 1 above |
 | 15 | Requirements Baseline and Release Delivery Inventory (DL-181; IDs authoritative under DL-182) | [requirements-baseline.md](requirements-baseline.md) (generated summary, views A – K); [requirements-inventory.html](requirements-inventory.html) (generated, filterable Owner view); [registers/requirements.json](registers/requirements.json) (BW-REQ IDs); [registers/functions.json](registers/functions.json) (BW-FN functions); [registers/test-requirement-map.json](registers/test-requirement-map.json); [registers/issue-traceability.json](registers/issue-traceability.json) |
+| 16 | Foundation architecture (PROPOSED for DEC-24): responsibilities FR-01 – FR-21, Native-First assessment, configuration persistence, data lifecycles, Explainability split, failure and removal, cross-capability impact, requirements architecture coverage, decision packages, proposed sequence, reuse/refactor/retire | [foundation-architecture.md](foundation-architecture.md); [registers/foundation.json](registers/foundation.json); requirement classes and coverage in [registers/requirements.json](registers/requirements.json) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).
@@ -136,6 +140,7 @@ reused, never renamed.
 | `ADX-` | Architecture decision matrix row (restates or proposes; never a ledger entry) |
 | `GAP-` | Gap or conflict |
 | `DEC-` | Owner decision required (not a decision) |
+| `FR-` | Foundation responsibility (foundation.json; groups features, never one per requirement) |
 
 ## 4. How the blueprint relates to governed artifacts
 
@@ -177,6 +182,20 @@ process is master-architecture.md section 22.
       ANSWERED, PROMOTED, DEFERRED or CLOSED;
     - every gap kind maps to a primary request class;
     - every inventory artifact's traceability category is in the vocabulary.
+  - Foundation architecture, added 2026-12-16 (foundation.json):
+    - every feature has exactly one primary Foundation responsibility, and its release role matches the
+      feature's release (Release 1.0 home, Release 2.0 boundary, Release 3.0 extension point);
+    - checklist items A – X each have a home; every Quality Scale rule has a home;
+    - statuses use the five-state vocabulary; OWNER ACCEPTED needs an Owner-accepted feature;
+    - every responsibility defines ownership, removal and failure behaviour for restart, reload,
+      storage failure and removal, each in a failure class;
+    - every Foundation decision exists in owner-decisions, has every package field, at least two
+      alternatives, status PROPOSED (only the Owner approves) and known ledger amendments;
+    - ten data lifecycles with every attribute; every impact row assesses every capability family;
+    - every active requirement carries a class and architecture coverage; a summary warning reports
+      Release 1.0 coverage;
+    - foundation-architecture.md states it is not Owner-approved, makes no approval claim and has no
+      empty generated table.
 - **Warnings it keeps reporting:** every CONFLICTING, UNVERIFIED or UNASSIGNED release; every Release
   1.0 capability that differs from a Season 1 class; every capability without a work package.
 

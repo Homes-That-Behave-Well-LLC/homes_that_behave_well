@@ -1,0 +1,2101 @@
+{
+ "register": "Foundation architecture: responsibilities, decisions, data lifecycles and cross-capability impact",
+ "schema_version": 1,
+ "blueprint_version": "0.4.0-proposed",
+ "status": "PROPOSED. Recommended Foundation architecture for Owner decision DEC-24; not Owner-approved. Accepted ledger decisions are restated, never changed; every amendment a recommendation needs is listed under its decision. Narrative: foundation-architecture.md.",
+ "baseline": "2bbf82c",
+ "status_vocabulary": [
+  "IMPLEMENTED",
+  "OWNER ACCEPTED",
+  "APPROVED BUT NOT BUILT",
+  "PROPOSED",
+  "UNRESOLVED"
+ ],
+ "failure_classes": [
+  "CONTINUE",
+  "DEGRADE",
+  "STOP SAFELY",
+  "RECOVER",
+  "EXPLAIN",
+  "NOT AFFECTED"
+ ],
+ "failure_scenarios": {
+  "S01": "Home Assistant restarts",
+  "S02": "Core reloads",
+  "S03": "External Storage is unavailable",
+  "S04": "Configuration storage fails (write error or corrupt file)",
+  "S05": "Voice Evidence is unavailable",
+  "S06": "Identity is unresolved (unknown or ambiguous)",
+  "S07": "Delivery surfaces fail",
+  "S08": "Explainability writes fail",
+  "S09": "Extended Intelligence is unavailable",
+  "S10": "Recovery fails",
+  "S11": "Core is removed"
+ },
+ "required_scenarios": [
+  "S01",
+  "S02",
+  "S04",
+  "S11"
+ ],
+ "native_sources": {
+  "store": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/helpers/storage.py",
+  "config_entries": "https://contributors.home-assistant.io/core/integrations/config-entries/",
+  "subentries": "https://contributors.home-assistant.io/core/integrations/subentries/",
+  "reconfigure": "https://contributors.home-assistant.io/core/integrations/reauth-reconfigure/",
+  "notify": "https://contributors.home-assistant.io/core/entities/notify/",
+  "event": "https://contributors.home-assistant.io/core/entities/event/",
+  "actions": "https://contributors.home-assistant.io/core/integrations/actions/",
+  "backup": "https://contributors.home-assistant.io/core/integrations/backup/",
+  "state_attributes": "https://contributors.home-assistant.io/core/entities/state-attributes/",
+  "assist_satellite": "https://contributors.home-assistant.io/core/entities/assist-satellite/",
+  "area_registry": "https://developers.home-assistant.io/docs/area_registry_index/",
+  "device_registry": "https://developers.home-assistant.io/docs/device_registry_index/",
+  "entity_registry": "https://developers.home-assistant.io/docs/entity_registry_index/",
+  "repairs": "https://developers.home-assistant.io/docs/core/platform/repairs/",
+  "voice": "https://developers.home-assistant.io/docs/voice/overview/",
+  "conversation": "https://developers.home-assistant.io/docs/intent_conversation_api",
+  "sqlite_network": "https://www.sqlite.org/useovernet.html"
+ },
+ "native_findings": [
+  {
+   "id": "NF-1",
+   "mechanism": "Store helper",
+   "finding": "Atomic writes are off by default (`atomic_writes: bool = False`); every BehavesWell Store must pass `atomic_writes=True`, as RecoveryStore already does.",
+   "source": "store"
+  },
+  {
+   "id": "NF-2",
+   "mechanism": "Store helper",
+   "finding": "A corrupt JSON file is renamed to `<path>.corrupt.<time>`, a CRITICAL fixable repair issue is created, and load returns None, the same value as a missing file. Core must therefore record which stores it has initialized and fail closed when an initialized store loads as None; otherwise corruption silently becomes an empty household.",
+   "source": "store"
+  },
+  {
+   "id": "NF-3",
+   "mechanism": "Store helper",
+   "finding": "Version, minor_version and `_async_migrate_func` give in-place schema migration; a stored version above max_readable_version raises UnsupportedStorageVersionError, so a downgrade fails closed. `async_remove` deletes the file; `async_delay_save` coalesces writes and flushes on final write.",
+   "source": "store"
+  },
+  {
+   "id": "NF-4",
+   "mechanism": "Config subentries",
+   "finding": "A subentry is 'a part of a config entry that users add, change, and remove on its own', presented on the config entry page; it cannot meet the Owner's one-gear, no-Room-rows target.",
+   "source": "subentries"
+  },
+  {
+   "id": "NF-5",
+   "mechanism": "Reconfigure step",
+   "finding": "`async_step_reconfigure` changes setup data of an entry and appears in the entry menu; it is not for options. A household-level reconfigure step satisfies the Gold reconfiguration-flow rule without Room subentries.",
+   "source": "reconfigure"
+  },
+  {
+   "id": "NF-6",
+   "mechanism": "Notify entity",
+   "finding": "'Once the message is sent, it is gone.' NotifyEntity has no acknowledgement or delivery confirmation; acknowledgement must come from a surface-specific mechanism or be recorded as unsupported (GAP-17).",
+   "source": "notify"
+  },
+  {
+   "id": "NF-7",
+   "mechanism": "Event entity",
+   "finding": "An event entity 'has no lasting state of its own'; it is the native shape for momentary signals and must declare its event_types.",
+   "source": "event"
+  },
+  {
+   "id": "NF-8",
+   "mechanism": "Actions",
+   "finding": "Actions are registered in `async_setup`, not entry setup; SupportsResponse NONE / OPTIONAL / ONLY; errors are ServiceValidationError or HomeAssistantError, never error codes.",
+   "source": "actions"
+  },
+  {
+   "id": "NF-9",
+   "mechanism": "Backup platform",
+   "finding": "An integration backup platform provides async_pre_backup / async_post_backup to pause or write data before a backup; backup agents store backups elsewhere. Whether .storage is included is not stated on that page (repository evidence relies on HA Backup covering the configuration directory).",
+   "source": "backup"
+  },
+  {
+   "id": "NF-10",
+   "mechanism": "Recorder attribute exclusion",
+   "finding": "`_unrecorded_attributes` (class attribute) keeps attributes such as record references out of Recorder history.",
+   "source": "state_attributes"
+  },
+  {
+   "id": "NF-11",
+   "mechanism": "Assist satellite",
+   "finding": "ANNOUNCE and START_CONVERSATION feature flags expose announce, start_conversation and ask_question; a surface's native capability is therefore discoverable from supported_features and must not be re-declared by BehavesWell.",
+   "source": "assist_satellite"
+  },
+  {
+   "id": "NF-12",
+   "mechanism": "SQLite on network filesystems",
+   "finding": "Locking 'has been known to operate incorrectly for some network filesystems'; WAL is unsuitable across a network (GAP-03).",
+   "source": "sqlite_network"
+  }
+ ],
+ "quality_rule_homes": {
+  "action-setup": "FR-12",
+  "appropriate-polling": "FR-05",
+  "brands": "FR-18",
+  "common-modules": "FR-21",
+  "config-flow": "FR-17",
+  "config-flow-test-coverage": "FR-21",
+  "dependency-transparency": "FR-21",
+  "docs-actions": "FR-21",
+  "docs-conditions": "FR-21",
+  "docs-high-level-description": "FR-21",
+  "docs-installation-instructions": "FR-21",
+  "docs-removal-instructions": "FR-17",
+  "docs-triggers": "FR-21",
+  "entity-event-setup": "FR-12",
+  "entity-unique-id": "FR-12",
+  "has-entity-name": "FR-12",
+  "runtime-data": "FR-02",
+  "test-before-configure": "FR-17",
+  "test-before-setup": "FR-17",
+  "unique-config-entry": "FR-02",
+  "action-exceptions": "FR-12",
+  "config-entry-unloading": "FR-17",
+  "docs-configuration-parameters": "FR-21",
+  "docs-installation-parameters": "FR-21",
+  "entity-unavailable": "FR-12",
+  "integration-owner": "FR-21",
+  "log-when-unavailable": "FR-16",
+  "parallel-updates": "FR-12",
+  "reauthentication-flow": "FR-17",
+  "test-coverage": "FR-21",
+  "devices": "FR-12",
+  "diagnostics": "FR-16",
+  "discovery": "FR-07",
+  "discovery-update-info": "FR-07",
+  "docs-data-update": "FR-21",
+  "docs-examples": "FR-21",
+  "docs-known-limitations": "FR-21",
+  "docs-supported-devices": "FR-21",
+  "docs-supported-functions": "FR-21",
+  "docs-troubleshooting": "FR-21",
+  "docs-use-cases": "FR-21",
+  "dynamic-devices": "FR-12",
+  "entity-category": "FR-12",
+  "entity-device-class": "FR-12",
+  "entity-disabled-by-default": "FR-12",
+  "entity-translations": "FR-12",
+  "exception-translations": "FR-16",
+  "icon-translations": "FR-12",
+  "reconfiguration-flow": "FR-02",
+  "repair-issues": "FR-16",
+  "stale-devices": "FR-12",
+  "async-dependency": "FR-21",
+  "inject-websession": "FR-21",
+  "strict-typing": "FR-21"
+ },
+ "entries": [
+  {
+   "id": "FR-01",
+   "name": "Native subject reference and provisioning",
+   "checklist": [
+    "A",
+    "C",
+    "D"
+   ],
+   "purpose": "Discover and reference native Areas, Floors, Labels, People, Users, Devices and Entities by stable native ID; create or edit native objects only through Home Assistant's own commands; define the shared object model and identity rules every responsibility uses.",
+   "owns": "Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013).",
+   "does_not_own": "Any native registry content; no copy, cache-as-authority or parallel registry.",
+   "components": [
+    "CMP-FND",
+    "CMP-HA"
+   ],
+   "features": [
+    "CAP-001",
+    "CAP-002",
+    "CAP-011",
+    "CAP-013",
+    "CAP-020"
+   ],
+   "secondary_features": [
+    "CAP-003",
+    "CAP-021",
+    "CAP-060"
+   ],
+   "native_mechanisms": [
+    "Area, Floor, Label, Person, Device and Entity registries (area_registry, device_registry, entity_registry)",
+    "Native websocket commands config/area_registry/create and update, person/create (DL-149, DL-173)"
+   ],
+   "extension": "None beyond stable-ID references; Core-owned objects (Asset Devices, managed labels) are created through the same registries.",
+   "data": [
+    "DAT-01"
+   ],
+   "store": "none (native registries)",
+   "interfaces": [
+    "IF-01"
+   ],
+   "authorization": "Native admin for native writes; Core never widens who may edit a native object (DL-149).",
+   "failure": {
+    "S01": "CONTINUE: registries reload natively",
+    "S02": "CONTINUE",
+    "S04": "NOT AFFECTED: native data is not in Core storage",
+    "S11": "CONTINUE: native objects are preserved (DL-31)"
+   },
+   "removal": "Nothing removed; native objects created through BehavesWell stay native.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17.",
+   "decisions": [],
+   "reuse": {
+    "reuse": [
+     "subjects.py",
+     "foundation.py",
+     "inventory.py"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-02",
+   "name": "Core configuration persistence and the household entry",
+   "checklist": [
+    "B",
+    "S",
+    "V"
+   ],
+   "purpose": "One household config entry for installation and provider-connection settings, and integration-owned Store files, one per owning responsibility, for every Core-owned configuration category.",
+   "owns": "Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration.",
+   "does_not_own": "The meaning of the configuration (owned by FR-03, FR-04, FR-08) or governed records (FR-05, FR-09, FR-11, FR-13).",
+   "components": [
+    "CMP-CORE",
+    "CMP-FND"
+   ],
+   "features": [
+    "CAP-112"
+   ],
+   "secondary_features": [
+    "CAP-003",
+    "CAP-004",
+    "CAP-006",
+    "CAP-007",
+    "CAP-008",
+    "CAP-012",
+    "CAP-021",
+    "CAP-022",
+    "CAP-023",
+    "CAP-024",
+    "CAP-025",
+    "CAP-082",
+    "CAP-131"
+   ],
+   "native_mechanisms": [
+    "Config entry (single instance, unique_id household) with options flow and async_step_reconfigure",
+    "Store helper with atomic_writes=True, version/minor_version, _async_migrate_func, async_remove",
+    "entry.runtime_data for loaded state"
+   ],
+   "extension": "Initialization markers in the config entry's data so a corrupt store is never mistaken for a new one (NF-2); read-back write verification reused from RecoveryStore.",
+   "data": [
+    "DAT-02"
+   ],
+   "store": "Config entry: installation and provider-connection settings. Store keys htbw.household, htbw.people, htbw.trust (plus the existing recovery Store).",
+   "interfaces": [
+    "IF-02",
+    "IF-03"
+   ],
+   "authorization": "Admin writes only (CAP-040); Person-private data in htbw.people is never exposed through diagnostics without redaction.",
+   "failure": {
+    "S01": "RECOVER: stores reload; markers checked",
+    "S02": "RECOVER: same as restart",
+    "S04": "STOP SAFELY: an initialized store that loads as None or fails migration raises ConfigEntryError with a translated reason; nothing loads as empty; Repairs points to backup restore",
+    "S10": "EXPLAIN: Repairs keeps the failure visible",
+    "S11": "CONTINUE: async_remove_entry removes the configuration stores (DEC-04)"
+   },
+   "removal": "Configuration stores and the config entry are removed with the entry (DEC-04).",
+   "release_role": "R1 home",
+   "status": "PROPOSED",
+   "status_note": "Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation.",
+   "decisions": [
+    "DEC-03",
+    "DEC-07",
+    "DEC-08"
+   ],
+   "reuse": {
+    "reuse": [
+     "recovery.py RecoveryStore write-verification pattern",
+     "config_flow.py household flow"
+    ],
+    "refactor": [
+     "storage.py (subentry readers become Store readers)",
+     "__init__.py (setup from Store; update listener no longer reloads on commissioning edits)",
+     "commissioning.py holders"
+    ],
+    "retire": [
+     "Room and Merged Room subentry types and the subentry migration path, after the HA-DEV clean baseline (DEC-16)"
+    ]
+   }
+  },
+  {
+   "id": "FR-03",
+   "name": "Places commissioning",
+   "checklist": [
+    "C",
+    "E",
+    "F",
+    "G",
+    "H"
+   ],
+   "purpose": "Physical and Merged Places, Devices & Capabilities commissioning, household vocabulary, Room Interaction functions, Room Environment commissioning and environmental authority declarations, and Delivery Surface declarations, all keyed by native IDs.",
+   "owns": "Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id.",
+   "does_not_own": "Areas, devices, entities; environmental Facts (FR-05); evaluations (FR-06).",
+   "components": [
+    "CMP-FND",
+    "CMP-APP"
+   ],
+   "features": [
+    "CAP-003",
+    "CAP-004",
+    "CAP-005",
+    "CAP-006",
+    "CAP-007",
+    "CAP-008",
+    "CAP-012"
+   ],
+   "secondary_features": [
+    "CAP-082",
+    "CAP-011"
+   ],
+   "native_mechanisms": [
+    "Area and entity references by ID",
+    "Assist exposure per entity (DL-156)"
+   ],
+   "extension": "Core-owned overlay records; a Merged Place has no native object (DL-68).",
+   "data": [
+    "DAT-02"
+   ],
+   "store": "htbw.household",
+   "interfaces": [
+    "IF-04"
+   ],
+   "authorization": "Admin writes; read by authenticated users (CAP-040).",
+   "failure": {
+    "S01": "RECOVER",
+    "S02": "RECOVER",
+    "S04": "STOP SAFELY: no partial household configuration is loaded",
+    "S10": "EXPLAIN",
+    "S11": "CONTINUE: Places configuration removed; Areas preserved"
+   },
+   "removal": "Removed with htbw.household.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 open.",
+   "decisions": [
+    "DEC-03",
+    "DEC-05",
+    "DEC-06",
+    "DEC-13"
+   ],
+   "reuse": {
+    "reuse": [
+     "commissioning.py",
+     "room_config.py",
+     "vocabulary.py",
+     "interaction.py",
+     "environment.py",
+     "frontend places.js"
+    ],
+    "refactor": [
+     "persistence adapters only (FR-02)"
+    ],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-04",
+   "name": "People and Person extensions",
+   "checklist": [
+    "D"
+   ],
+   "purpose": "Person Setup, interaction preferences (Continuity), external-resource associations, Voiceprint-to-Person association references, and Person Environmental Requirement declarations, keyed by person_id.",
+   "owns": "Person extension configuration.",
+   "does_not_own": "Native Person and User records; consent and grants (FR-08); Voiceprints (CMP-VE); credentials of external providers (their own config entries).",
+   "components": [
+    "CMP-FND",
+    "CMP-CNT",
+    "CMP-IDN",
+    "CMP-APP"
+   ],
+   "features": [
+    "CAP-021",
+    "CAP-022",
+    "CAP-023",
+    "CAP-024"
+   ],
+   "secondary_features": [
+    "CAP-020",
+    "CAP-031",
+    "CAP-070"
+   ],
+   "native_mechanisms": [
+    "Person registry and person/create",
+    "User relationship through person.user_id"
+   ],
+   "extension": "Person extension records; private by default (DEC-20 for outputs).",
+   "data": [
+    "DAT-02"
+   ],
+   "store": "htbw.people (private=True)",
+   "interfaces": [
+    "IF-01",
+    "IF-04"
+   ],
+   "authorization": "Admin or the Person themself (self verified through user_id); proxy fails closed until Delegated Access Grants exist (DL-57).",
+   "failure": {
+    "S01": "RECOVER",
+    "S02": "RECOVER",
+    "S04": "STOP SAFELY: People features unavailable; Places unaffected",
+    "S06": "DEGRADE: personal preferences not applied when the Person is unresolved",
+    "S11": "CONTINUE: Person extensions removed; native People preserved"
+   },
+   "removal": "Removed with htbw.people; erasure of one Person's extensions follows DL-136.",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "Placement in governed storage is DEC-08 (recommended with DEC-03).",
+   "decisions": [
+    "DEC-08",
+    "DEC-20"
+   ],
+   "reuse": {
+    "reuse": [
+     "voice_enrollment.py readiness gate"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-05",
+   "name": "Truth: observations, Facts and evidence foundation",
+   "checklist": [
+    "M",
+    "R",
+    "H"
+   ],
+   "purpose": "Turn native observations into Facts with the four mandatory dimensions (confidence, provenance, freshness, coverage) and explicit unknown; current Facts, Historical Truth, occupancy and presence, reassessment.",
+   "owns": "Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations.",
+   "does_not_own": "Native states and Recorder history (DAT-05); domain evaluation rules (FR-06).",
+   "components": [
+    "CMP-TRU"
+   ],
+   "features": [
+    "CAP-050",
+    "CAP-051",
+    "CAP-052",
+    "CAP-114"
+   ],
+   "secondary_features": [
+    "CAP-008",
+    "CAP-061",
+    "CAP-024"
+   ],
+   "native_mechanisms": [
+    "State machine and state-change events",
+    "Recorder and history (read) (IF-14)"
+   ],
+   "extension": "Fact records with provenance and freshness, persisted per DL-92 only where native history cannot represent the governed meaning (DL-46).",
+   "data": [
+    "DAT-03",
+    "DAT-05"
+   ],
+   "store": "Store htbw.truth (Current Projections and Change Records, DL-92)",
+   "interfaces": [
+    "IF-14"
+   ],
+   "authorization": "Consent-gated evidence families (DL-32); disclosure by FR-08.",
+   "failure": {
+    "S01": "DEGRADE: Facts are unknown until recomputed from current native state; never last-known as current",
+    "S02": "DEGRADE: same",
+    "S03": "CONTINUE: baseline never needs External Storage (DL-92)",
+    "S04": "STOP SAFELY: Truth unavailable; projections unavailable",
+    "S08": "CONTINUE",
+    "S11": "CONTINUE: governed history retained under declared retention (DEC-04)"
+   },
+   "removal": "Governed records retained under declared retention; erasure through DL-136 (DEC-04).",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "Room Environment projection exists in FR-03; the Truth responsibility itself is not built.",
+   "decisions": [
+    "DEC-04"
+   ],
+   "reuse": {
+    "reuse": [
+     "environment.py projection logic"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-06",
+   "name": "Stewardship evaluations",
+   "checklist": [
+    "H",
+    "Q",
+    "R"
+   ],
+   "purpose": "Evaluate declarations against Facts: Room Environmental Status and authority, per-requirement Person environmental evaluation, Asset At Risk, obligations, custody and care.",
+   "owns": "Evaluation results and Stewardship records.",
+   "does_not_own": "Facts (FR-05); declarations (FR-03, FR-04, FR-13).",
+   "components": [
+    "CMP-STW"
+   ],
+   "features": [
+    "CAP-061",
+    "CAP-063",
+    "CAP-064"
+   ],
+   "secondary_features": [
+    "CAP-008",
+    "CAP-024",
+    "CAP-060"
+   ],
+   "native_mechanisms": [
+    "Projected binary_sensor and sensor entities through FR-12"
+   ],
+   "extension": "Domain evaluation rules; no generic health score (DL-61).",
+   "data": [
+    "DAT-03",
+    "DAT-04"
+   ],
+   "store": "Store htbw.stewardship",
+   "interfaces": [
+    "IF-10"
+   ],
+   "authorization": "Person-scoped results private by default (DEC-20).",
+   "failure": {
+    "S01": "DEGRADE: evaluations unknown until Facts are current",
+    "S02": "DEGRADE",
+    "S04": "STOP SAFELY: no evaluation from missing declarations",
+    "S08": "CONTINUE: evaluation proceeds; record marked not captured",
+    "S11": "CONTINUE: records retained under declared retention"
+   },
+   "removal": "As FR-05.",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "At Risk semantics depend on OD-98 (#220).",
+   "decisions": [
+    "DEC-13",
+    "DEC-20",
+    "DEC-21"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-07",
+   "name": "Identity and Voice Evidence",
+   "checklist": [
+    "I"
+   ],
+   "purpose": "Core combines authorized evidence into purpose-scoped Identity Assertions (four bands, unknown, ambiguous); the Voice Evidence App owns enrollment intake, Voiceprints, comparison and ordinal match results.",
+   "owns": "Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle.",
+   "does_not_own": "Core never holds Voiceprints; the App never resolves a Person; identity never authorizes (DL-36).",
+   "components": [
+    "CMP-IDN",
+    "CMP-VE"
+   ],
+   "features": [
+    "CAP-030",
+    "CAP-031",
+    "CAP-032",
+    "CAP-033",
+    "CAP-034"
+   ],
+   "secondary_features": [
+    "CAP-021"
+   ],
+   "native_mechanisms": [
+    "Supervisor App with discovery",
+    "Assist pipeline (Wyoming-compatible runtime)"
+   ],
+   "extension": "Identity fusion engine; App API IF-07.",
+   "data": [
+    "DAT-04",
+    "DAT-12"
+   ],
+   "store": "Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage",
+   "interfaces": [
+    "IF-07",
+    "IF-08",
+    "IF-09"
+   ],
+   "authorization": "Consent records (DL-56) gate enrollment and evidence use; FR-08 decides what identity permits.",
+   "failure": {
+    "S01": "DEGRADE: identity unknown until evidence returns",
+    "S02": "DEGRADE",
+    "S03": "DEGRADE: enrollment blocked; comparison per App readiness",
+    "S04": "STOP SAFELY: no association loaded means no voice identity",
+    "S05": "DEGRADE: voice evidence family unavailable; never guess",
+    "S06": "EXPLAIN: unknown or ambiguous outcome recorded; confirmation may be requested (DL-37)",
+    "S08": "CONTINUE",
+    "S11": "CONTINUE: App data preserved (separately owned)"
+   },
+   "removal": "Core associations removed with htbw.people; App data preserved.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built.",
+   "decisions": [],
+   "reuse": {
+    "reuse": [
+     "voice_evidence.py",
+     "voice_enrollment.py",
+     "apps/htbw_voice_evidence"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-08",
+   "name": "Operational Trust: authorization, consent, policy and disclosure",
+   "checklist": [
+    "J"
+   ],
+   "purpose": "Authenticated-user and admin authority, Person self-service, Delegated Access Grants, consent records, policy, disclosure by audience composition, autonomy, provider authorization, learning-evidence eligibility, Preservation Holds, portability and erasure authority.",
+   "owns": "Authorization decisions and the trust records they rely on.",
+   "does_not_own": "Identity (FR-07): identity evidence never authorizes.",
+   "components": [
+    "CMP-OPT"
+   ],
+   "features": [
+    "CAP-040",
+    "CAP-041",
+    "CAP-042",
+    "CAP-025",
+    "CAP-125",
+    "CAP-130"
+   ],
+   "secondary_features": [
+    "CAP-021",
+    "CAP-100"
+   ],
+   "native_mechanisms": [
+    "Home Assistant auth, user and admin flag (necessary, never sufficient, DL-109)"
+   ],
+   "extension": "Trust records with Change Record history; excluded from configuration recovery restore.",
+   "data": [
+    "DAT-03",
+    "DAT-04"
+   ],
+   "store": "Store htbw.trust (private=True)",
+   "interfaces": [
+    "IF-04"
+   ],
+   "authorization": "Governance-class changes need the Required Identity Band and Confirmation Strength (DL-132 pattern).",
+   "failure": {
+    "S01": "RECOVER: trust records reload; nothing is granted while loading",
+    "S02": "RECOVER",
+    "S04": "STOP SAFELY: every non-admin and every Person-scoped action is refused",
+    "S06": "STOP SAFELY: personal actions refused; non-personal continue",
+    "S10": "STOP SAFELY: recovery never restores permissions, consent or revoked access",
+    "S11": "CONTINUE: trust records retained under declared retention; never re-granted on reinstall"
+   },
+   "removal": "Retained under declared retention, never silently re-applied (DEC-04).",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built.",
+   "decisions": [
+    "DEC-04",
+    "DEC-05"
+   ],
+   "reuse": {
+    "reuse": [
+     "authorization.py"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-09",
+   "name": "Communication and delivery",
+   "checklist": [
+    "K"
+   ],
+   "purpose": "One lifecycle from intent to outcome: originator, audience (private Person versus shared Room), classification, authorization, delivery policy, surface eligibility and selection, Delivery Attempts, acknowledgement where supported, retry and escalation, outcome, explanation, retention.",
+   "owns": "Communications and Delivery Attempts (DL-28, DL-142).",
+   "does_not_own": "Surfaces (native entities of their own integrations); no surface registry (DL-53, DL-140).",
+   "components": [
+    "CMP-CON",
+    "CMP-SURF"
+   ],
+   "features": [
+    "CAP-081",
+    "CAP-082"
+   ],
+   "secondary_features": [
+    "CAP-012",
+    "CAP-022"
+   ],
+   "native_mechanisms": [
+    "notify entities and notify actions",
+    "tts and media_player for Sonos and speakers",
+    "assist_satellite announce, start_conversation, ask_question",
+    "Companion App notifications"
+   ],
+   "extension": "Delivery Surface declarations only for what supported_features cannot say (perceptibility, privacy of location); Communication records.",
+   "data": [
+    "DAT-07",
+    "DAT-08"
+   ],
+   "store": "Store htbw.communication (Communications and Delivery Attempts; committed before any deferred delivery, DL-142)",
+   "interfaces": [
+    "IF-12",
+    "IF-10"
+   ],
+   "authorization": "Permission to act is not permission to announce (DL-29); disclosure by audience composition (DL-34).",
+   "failure": {
+    "S01": "RECOVER: outstanding Communications resume from Store",
+    "S02": "RECOVER",
+    "S04": "STOP SAFELY: no Communication is accepted without durable commit",
+    "S06": "DEGRADE: private content withheld from an unresolved audience",
+    "S07": "DEGRADE: next eligible surface, then escalation (DL-97); never an ineligible surface",
+    "S08": "CONTINUE: delivery proceeds; record marked not captured",
+    "S11": "CONTINUE: records retained under declared retention"
+   },
+   "removal": "Records retained under declared retention (DL-138).",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "Nothing built; acknowledgement per surface unverified (GAP-17).",
+   "decisions": [
+    "DEC-12",
+    "DEC-21"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-10",
+   "name": "Concierge, Continuity and General Reasoning",
+   "checklist": [
+    "G",
+    "L"
+   ],
+   "purpose": "Request routing, command resolution with Room Capability Model and spatial precedence (DL-159), experience restoration and Follow-Me, General Reasoning authorization and provider fallback, Home Intelligence hosting boundary.",
+   "owns": "Orchestration decisions; no data authority of its own beyond session state.",
+   "does_not_own": "Facts, identity, authorization, Communications.",
+   "components": [
+    "CMP-CON",
+    "CMP-CNT",
+    "CMP-RP",
+    "CMP-HI",
+    "CMP-HKP"
+   ],
+   "features": [
+    "CAP-070",
+    "CAP-080",
+    "CAP-083",
+    "CAP-150",
+    "CAP-151",
+    "CAP-152"
+   ],
+   "secondary_features": [
+    "CAP-042"
+   ],
+   "native_mechanisms": [
+    "Conversation agent and intents (Assist)",
+    "Native service calls for device control"
+   ],
+   "extension": "Concierge plan and Room Capability Model resolution.",
+   "data": [
+    "DAT-03"
+   ],
+   "store": "Transient session state; Continuity records in Store htbw.truth or htbw.people per owner",
+   "interfaces": [
+    "IF-09",
+    "IF-11"
+   ],
+   "authorization": "Every plan step passes FR-08.",
+   "failure": {
+    "S01": "DEGRADE: sessions end; restoration per Continuity records",
+    "S02": "DEGRADE",
+    "S04": "STOP SAFELY: no resolution against missing configuration",
+    "S06": "DEGRADE: non-personal resolution only",
+    "S09": "DEGRADE: knowledge answers report unavailable",
+    "S11": "CONTINUE"
+   },
+   "removal": "No owned configuration beyond FR-03/FR-04.",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "CAP-083, CAP-151, CAP-152 have no release (DEC-22); CAP-150 unverified.",
+   "decisions": [
+    "DEC-22"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-11",
+   "name": "Decision Trace and Explainability",
+   "checklist": [
+    "N"
+   ],
+   "purpose": "One Explainability repository for every capability: correlation and causation by Governed Reference (DL-104), evidence provenance, identity resolution, authorization decisions, selected actions, Delivery Attempts, outcomes, uncertainty, governed retrieval through Assist, retention and Evidence Packages.",
+   "owns": "Explainability Records (DAT-06).",
+   "does_not_own": "The records it references (by reference, never copied).",
+   "components": [
+    "CMP-EXP",
+    "CMP-XST"
+   ],
+   "features": [
+    "CAP-090",
+    "CAP-091",
+    "CAP-092",
+    "CAP-093"
+   ],
+   "secondary_features": [
+    "CAP-130"
+   ],
+   "native_mechanisms": [
+    "Assist for presentation (DL-140)",
+    "Backup platform async_pre_backup / async_post_backup for a consistent working store (NF-9)"
+   ],
+   "extension": "Explainability repository: local transactional working store plus sealed archive segments in Connected Storage (DEC-09 recommendation).",
+   "data": [
+    "DAT-06"
+   ],
+   "store": "Recommended: local single-writer working store in the configuration directory; sealed, immutable archive segments in the Connected Storage namespace (DEC-09)",
+   "interfaces": [
+    "IF-08",
+    "IF-09"
+   ],
+   "authorization": "Retrieval governed by DL-130; disclosure by audience composition (DL-34).",
+   "failure": {
+    "S01": "RECOVER: working store reopens; unsealed records resume export",
+    "S02": "RECOVER",
+    "S03": "DEGRADE: capture continues locally; export waits; Repairs and Review & Readiness show the state",
+    "S04": "NOT AFFECTED",
+    "S08": "CONTINUE: the decision never waits; the gap is recorded and shown in retrieval (DL-129)",
+    "S11": "CONTINUE: archive retained; local working store removed after a final seal when storage is reachable (DEC-04)"
+   },
+   "removal": "Sealed archive retained under declared retention; erasure through DL-136.",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "DL-137 SQLite-in-Connected-Storage is accepted; the network-filesystem risk (GAP-03) is unresolved; the split is PROPOSED.",
+   "decisions": [
+    "DEC-09"
+   ],
+   "reuse": {
+    "reuse": [
+     "external_storage.py namespace and allowed-path checks"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-12",
+   "name": "Native projection: automation-facing entities, events, actions and devices",
+   "checklist": [
+    "O"
+   ],
+   "purpose": "Expose governed outputs to Home Assistant only when a governed record owns the meaning, an automation has a real use and nothing private about a Person is revealed.",
+   "owns": "Core-owned devices (household service device, Asset Devices, Place service devices only where a Place exposes entities) and their entities, event entities and actions.",
+   "does_not_own": "The meaning (owning responsibility); entities are never a second authority or externally writable (DL-61).",
+   "components": [
+    "CMP-PRJ"
+   ],
+   "features": [
+    "CAP-122"
+   ],
+   "secondary_features": [
+    "CAP-060",
+    "CAP-061",
+    "CAP-008",
+    "CAP-081"
+   ],
+   "native_mechanisms": [
+    "sensor and binary_sensor platforms",
+    "event entities for momentary signals (NF-7)",
+    "actions registered in async_setup with SupportsResponse (NF-8)",
+    "device registry with DeviceEntryType.SERVICE",
+    "_unrecorded_attributes for record references (NF-10)"
+   ],
+   "extension": "Output catalog (DEC-12); no BehavesWell bus events where an event entity fits.",
+   "data": [
+    "DAT-09"
+   ],
+   "store": "Native entity and device registries",
+   "interfaces": [
+    "IF-10"
+   ],
+   "authorization": "Read-only projections; actions pass FR-08 and raise ServiceValidationError or HomeAssistantError.",
+   "failure": {
+    "S01": "DEGRADE: entities unavailable until their owner is loaded",
+    "S02": "DEGRADE",
+    "S04": "STOP SAFELY: entities unavailable, never stale values",
+    "S08": "CONTINUE",
+    "S11": "CONTINUE: Core-owned devices and entities removed with the entry"
+   },
+   "removal": "Core-owned devices, entities and managed labels removed with the entry.",
+   "release_role": "R1 home",
+   "status": "PROPOSED",
+   "status_note": "PLATFORMS = [] today; catalog principles DEC-12.",
+   "decisions": [
+    "DEC-12",
+    "DEC-20"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [
+     "__init__.py PLATFORMS"
+    ],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-13",
+   "name": "Asset domain and Asset Intelligence absorption",
+   "checklist": [
+    "P",
+    "Q"
+   ],
+   "purpose": "Stable Asset identity, Asset Records and metadata, HTBW-owned Asset Device with managed label (Model B), icons, environmental relationships, documents, custody and care, and the one-time authoritative adoption from Asset Intelligence.",
+   "owns": "Asset Records (DAT-15) and Asset Devices.",
+   "does_not_own": "Asset Intelligence's own store (DAT-14) until an adopted Asset's authority transfers; another integration's devices (attached by reference, DL-158).",
+   "components": [
+    "CMP-STW",
+    "CMP-PRJ",
+    "CMP-AI"
+   ],
+   "features": [
+    "CAP-060",
+    "CAP-062",
+    "CAP-065"
+   ],
+   "secondary_features": [
+    "CAP-061",
+    "CAP-063"
+   ],
+   "native_mechanisms": [
+    "Device registry (Core-owned Asset Device)",
+    "Label registry (managed Asset label, DL-150)",
+    "Area assignment"
+   ],
+   "extension": "Asset Records in Store; documents in Connected Storage (DL-151).",
+   "data": [
+    "DAT-15",
+    "DAT-14"
+   ],
+   "store": "Store htbw.stewardship (records); Connected Storage (documents)",
+   "interfaces": [
+    "IF-13",
+    "IF-08",
+    "IF-10"
+   ],
+   "authorization": "Admin for adoption and records; documents through FR-15 allowed paths.",
+   "failure": {
+    "S01": "DEGRADE: Asset entities unavailable until loaded",
+    "S02": "DEGRADE",
+    "S03": "DEGRADE: documents unavailable; records unaffected",
+    "S04": "STOP SAFELY",
+    "S11": "CONTINUE: Core-owned Asset Devices removed; records retained under declared retention; Asset Intelligence untouched"
+   },
+   "removal": "Asset Devices and managed labels removed; records retained; Asset Intelligence data never touched by Core removal.",
+   "release_role": "R1 home",
+   "status": "APPROVED BUT NOT BUILT",
+   "status_note": "Adoption plan acceptance DEC-17; retirement criteria DEC-18; no Asset record is migrated by this assignment.",
+   "decisions": [
+    "DEC-17",
+    "DEC-18"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-14",
+   "name": "Configuration Recovery",
+   "checklist": [
+    "S"
+   ],
+   "purpose": "Protect Core configuration against loss: snapshots before destructive governed changes, verified writes, Repairs-surfaced restore; never restores permissions, consent, credentials or revoked access.",
+   "owns": "Recovery records (DAT-11).",
+   "does_not_own": "Trust records (FR-08) are never in a recovery snapshot.",
+   "components": [
+    "CMP-REC"
+   ],
+   "features": [
+    "CAP-009",
+    "CAP-010"
+   ],
+   "secondary_features": [],
+   "native_mechanisms": [
+    "Store helper",
+    "Repairs with fix flows"
+   ],
+   "extension": "Recovery Foundation (P-09).",
+   "data": [
+    "DAT-11"
+   ],
+   "store": "Existing recovery Store",
+   "interfaces": [
+    "IF-03",
+    "IF-05"
+   ],
+   "authorization": "Admin restores only.",
+   "failure": {
+    "S01": "RECOVER: records persist (P-09 D)",
+    "S02": "RECOVER",
+    "S04": "EXPLAIN: Repairs keeps the issue",
+    "S10": "STOP SAFELY: no partial restore; original state kept",
+    "S11": "CONTINUE: recovery records removed with the entry (M-6 Option A)"
+   },
+   "removal": "Removed with the entry (DL-179).",
+   "release_role": "R1 home",
+   "status": "OWNER ACCEPTED",
+   "status_note": "P-09 Merged Place recovery OWNER ACCEPTED (checkpoints A-E); individual Places DEC-05.",
+   "decisions": [
+    "DEC-05"
+   ],
+   "reuse": {
+    "reuse": [
+     "recovery.py",
+     "repairs.py",
+     "repairs_support.py"
+    ],
+    "refactor": [
+     "snapshot source moves from subentries to htbw.household (DEC-03)"
+    ],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-15",
+   "name": "External Storage",
+   "checklist": [
+    "T"
+   ],
+   "purpose": "Connect once to Home Assistant-managed network storage; canonical governed namespace; guided authorization; allowed-path enforcement; capability lifecycle states (DL-41).",
+   "owns": "The governed namespace layout, not the storage itself (HA is the provider, DL-44).",
+   "does_not_own": "Household files outside the namespace; the NAS.",
+   "components": [
+    "CMP-XST"
+   ],
+   "features": [
+    "CAP-100"
+   ],
+   "secondary_features": [
+    "CAP-062",
+    "CAP-091",
+    "CAP-031"
+   ],
+   "native_mechanisms": [
+    "Home Assistant network storage mounts (Share/Media)",
+    "hass.config.is_allowed_path"
+   ],
+   "extension": "Namespace and lifecycle states.",
+   "data": [],
+   "store": "Connected Storage namespace",
+   "interfaces": [
+    "IF-08"
+   ],
+   "authorization": "Admin connects; access only through Core.",
+   "failure": {
+    "S01": "RECOVER: availability re-evaluated",
+    "S02": "RECOVER",
+    "S03": "DEGRADE: dependents report unavailable; baseline continues (DL-92)",
+    "S04": "NOT AFFECTED",
+    "S11": "CONTINUE: namespace contents never silently deleted; household instructed (DL-43)"
+   },
+   "removal": "Contents preserved; household instructed.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "#211 closed.",
+   "decisions": [
+    "DEC-09"
+   ],
+   "reuse": {
+    "reuse": [
+     "external_storage.py"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-16",
+   "name": "Diagnostics, Repairs and readiness",
+   "checklist": [
+    "U"
+   ],
+   "purpose": "Redacted diagnostics, Repairs as a projection of owning responsibilities, translated exceptions, Review & Readiness of DL-41 states.",
+   "owns": "Nothing authoritative (ADX-09).",
+   "does_not_own": "The conditions it projects.",
+   "components": [
+    "CMP-PRJ",
+    "CMP-APP"
+   ],
+   "features": [
+    "CAP-113",
+    "CAP-120",
+    "CAP-121"
+   ],
+   "secondary_features": [],
+   "native_mechanisms": [
+    "Diagnostics platform with async_redact_data",
+    "Issue registry and Repairs fix flows"
+   ],
+   "extension": "None.",
+   "data": [
+    "DAT-09"
+   ],
+   "store": "Native issue registry",
+   "interfaces": [
+    "IF-05",
+    "IF-06"
+   ],
+   "authorization": "Admin.",
+   "failure": {
+    "S01": "RECOVER: issues re-raised by their owners",
+    "S02": "RECOVER",
+    "S04": "EXPLAIN: the storage failure is a Repairs issue",
+    "S11": "CONTINUE: Core-owned issues removed"
+   },
+   "removal": "Core-owned issues removed.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Gold diagnostics and repair-issues need re-assessment as the product grows.",
+   "decisions": [],
+   "reuse": {
+    "reuse": [
+     "diagnostics.py",
+     "repairs.py",
+     "repairs_support.py"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-17",
+   "name": "Installation, upgrade, backup and removal",
+   "checklist": [
+    "V"
+   ],
+   "purpose": "HACS installation, config flow with test-before-configure, schema migration of the entry and every Store, backup consistency, unloading, reauthentication of provider connections, and the complete removal contract.",
+   "owns": "Lifecycle sequencing.",
+   "does_not_own": "Retention of governed records (FR-08 and owners).",
+   "components": [
+    "CMP-CORE"
+   ],
+   "features": [
+    "CAP-131",
+    "CAP-180"
+   ],
+   "secondary_features": [
+    "CAP-112"
+   ],
+   "native_mechanisms": [
+    "Config flow, async_migrate_entry, async_unload_entry, async_remove_entry",
+    "Store migrate func",
+    "Backup platform hooks"
+   ],
+   "extension": "Removal contract (DEC-04).",
+   "data": [],
+   "store": "n/a",
+   "interfaces": [
+    "IF-02"
+   ],
+   "authorization": "Admin.",
+   "failure": {
+    "S01": "RECOVER",
+    "S02": "RECOVER",
+    "S04": "STOP SAFELY: failed migration enters MIGRATION_ERROR; no partial schema",
+    "S11": "CONTINUE: removal contract, foundation-architecture.md section 14"
+   },
+   "removal": "Defines it.",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Installation and entry lifecycle IMPLEMENTED; complete removal contract PROPOSED (DEC-04); distribution split unverified (CAP-180).",
+   "decisions": [
+    "DEC-04",
+    "DEC-22"
+   ],
+   "reuse": {
+    "reuse": [
+     "config_flow.py",
+     "__init__.py lifecycle"
+    ],
+    "refactor": [
+     "async_remove_entry for the Store layout"
+    ],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-18",
+   "name": "Household application surface",
+   "checklist": [
+    "B",
+    "C",
+    "D"
+   ],
+   "purpose": "The BehavesWell Core panel: subject-first navigation for Places, People and Assets, Review & Readiness, Settings, Help; the only household commissioning experience (one gear, no duplicate Room setup).",
+   "owns": "Presentation only.",
+   "does_not_own": "Any data.",
+   "components": [
+    "CMP-APP"
+   ],
+   "features": [
+    "CAP-110",
+    "CAP-170"
+   ],
+   "secondary_features": [
+    "CAP-001",
+    "CAP-003",
+    "CAP-020",
+    "CAP-113"
+   ],
+   "native_mechanisms": [
+    "panel_custom",
+    "Home Assistant Design System (DL-172); approved deviations DL-176 to DL-178"
+   ],
+   "extension": "Panel websocket API (IF-04).",
+   "data": [],
+   "store": "none",
+   "interfaces": [
+    "IF-04"
+   ],
+   "authorization": "Authenticated active non-system users; admin writes.",
+   "failure": {
+    "S01": "RECOVER: panel re-registered without duplicates",
+    "S02": "RECOVER",
+    "S04": "EXPLAIN: translated error, no empty household shown",
+    "S11": "CONTINUE: panel unregistered"
+   },
+   "removal": "Panel unregistered on unload.",
+   "release_role": "R1 home",
+   "status": "OWNER ACCEPTED",
+   "status_note": "Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15.",
+   "decisions": [
+    "DEC-15"
+   ],
+   "reuse": {
+    "reuse": [
+     "panel.py",
+     "frontend"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-19",
+   "name": "Release 2.0 boundary: Extended Intelligence and Advanced Analytics",
+   "checklist": [
+    "W"
+   ],
+   "purpose": "The Release 1.0 Core-side boundary for the private appliance: versioned IF-11, Person and purpose authorization before any request, minimal data, provenance, correlation, typed timeouts and failures, revocation, independent lifecycle.",
+   "owns": "Core side of IF-11 only.",
+   "does_not_own": "The appliance, its inference, its knowledge store (DAT-13) or its ingestion; Core never reads the appliance store.",
+   "components": [
+    "CMP-EI",
+    "CMP-CON",
+    "CMP-OPT",
+    "CMP-EXP"
+   ],
+   "features": [
+    "CAP-162",
+    "CAP-160",
+    "CAP-163",
+    "CAP-165",
+    "CAP-161"
+   ],
+   "secondary_features": [
+    "CAP-042",
+    "CAP-022"
+   ],
+   "native_mechanisms": [
+    "Conversation agent / Assist as the household entry point",
+    "aiohttp client session injection for the appliance call (inject-websession)"
+   ],
+   "extension": "IF-11 contract and client.",
+   "data": [
+    "DAT-13"
+   ],
+   "store": "none in Core (appliance-local)",
+   "interfaces": [
+    "IF-11"
+   ],
+   "authorization": "Core authorizes Person and purpose first; the appliance authorizes source access itself; both recorded.",
+   "failure": {
+    "S01": "CONTINUE",
+    "S02": "CONTINUE",
+    "S04": "NOT AFFECTED",
+    "S09": "DEGRADE: typed unavailable or timeout; Core features continue",
+    "S11": "CONTINUE: appliance data preserved"
+   },
+   "removal": "Nothing in Core to remove beyond pairing settings in the entry.",
+   "release_role": "R2 Foundation interface",
+   "status": "PROPOSED",
+   "status_note": "IF-11 requirements DEC-10; Advanced Analytics has no definition (GAP-29, DEC-23).",
+   "decisions": [
+    "DEC-10",
+    "DEC-11",
+    "DEC-23"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-20",
+   "name": "Release 3.0 extension boundaries",
+   "checklist": [
+    "X"
+   ],
+   "purpose": "Keep extension stable without building it: versioned interfaces (IF-07, IF-10, IF-11), explicit ownership per component, provider roles with capability declarations, stable identities (DL-104), Store schema versions and compatibility rules.",
+   "owns": "Compatibility rules only.",
+   "does_not_own": "Any Release 3.0 feature.",
+   "components": [
+    "CMP-CORE"
+   ],
+   "features": [
+    "CAP-153"
+   ],
+   "secondary_features": [],
+   "native_mechanisms": [
+    "Config entry VERSION/MINOR_VERSION",
+    "Store version/minor_version"
+   ],
+   "extension": "None built; rules recorded.",
+   "data": [],
+   "store": "n/a",
+   "interfaces": [
+    "IF-07",
+    "IF-10",
+    "IF-11"
+   ],
+   "authorization": "n/a",
+   "failure": {
+    "S01": "NOT AFFECTED",
+    "S02": "NOT AFFECTED",
+    "S04": "NOT AFFECTED",
+    "S11": "NOT AFFECTED"
+   },
+   "removal": "n/a",
+   "release_role": "R3 extension point",
+   "status": "PROPOSED",
+   "status_note": "No framework is built for hypothetical expansion.",
+   "decisions": [
+    "DEC-24"
+   ],
+   "reuse": {
+    "reuse": [],
+    "refactor": [],
+    "retire": []
+   }
+  },
+  {
+   "id": "FR-21",
+   "name": "Quality, performance and release evidence",
+   "checklist": [
+    "V"
+   ],
+   "purpose": "Gold gate evidence, Platinum north star, performance targets and measurement, product documentation, test coverage and typing.",
+   "owns": "Evidence, not behaviour.",
+   "does_not_own": "Any runtime data.",
+   "components": [
+    "CMP-CORE"
+   ],
+   "features": [
+    "CAP-140",
+    "CAP-190"
+   ],
+   "secondary_features": [],
+   "native_mechanisms": [
+    "Integration Quality Scale rules",
+    "Assist pipeline debug timings"
+   ],
+   "extension": "None.",
+   "data": [],
+   "store": "n/a",
+   "interfaces": [],
+   "authorization": "n/a",
+   "failure": {
+    "S01": "NOT AFFECTED",
+    "S02": "NOT AFFECTED",
+    "S04": "NOT AFFECTED",
+    "S11": "NOT AFFECTED"
+   },
+   "removal": "n/a",
+   "release_role": "R1 home",
+   "status": "IMPLEMENTED",
+   "status_note": "Gates run in CI; Gold not claimed; performance targets DEC-02.",
+   "decisions": [
+    "DEC-02",
+    "DEC-07"
+   ],
+   "reuse": {
+    "reuse": [
+     "tests",
+     "CI workflows"
+    ],
+    "refactor": [],
+    "retire": []
+   }
+  }
+ ],
+ "lifecycles": [
+  {
+   "id": "LC-01",
+   "category": "Configuration",
+   "data": [
+    "DAT-02"
+   ],
+   "authority": "Owning responsibility (FR-03, FR-04)",
+   "ownership": "BehavesWell Core",
+   "persistence": "Config entry (installation, provider connections) and Store htbw.household / htbw.people",
+   "durability": "Atomic write, read-back verified, initialization marker",
+   "retention": "Until changed or removed",
+   "authorization": "Admin writes; Person self-service for own extensions",
+   "backup": "Home Assistant Backup of the configuration directory",
+   "recovery": "Configuration Recovery snapshots (FR-14)",
+   "failure": "Fail closed; never load as empty",
+   "removal": "Removed with the entry",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "LC-02",
+   "category": "Operational state",
+   "data": [
+    "DAT-03"
+   ],
+   "authority": "Owning responsibility",
+   "ownership": "BehavesWell Core",
+   "persistence": "Store per owning responsibility (DL-92); transient session state not persisted",
+   "durability": "Debounced atomic writes",
+   "retention": "Current Projection: current only; Change Records per declared retention",
+   "authorization": "By owner",
+   "backup": "HA Backup",
+   "recovery": "Recomputed from native state where possible",
+   "failure": "Unknown until recomputed",
+   "removal": "Retained under declared retention (DEC-04)",
+   "status": "APPROVED BUT NOT BUILT"
+  },
+  {
+   "id": "LC-03",
+   "category": "Observations",
+   "data": [
+    "DAT-05"
+   ],
+   "authority": "Home Assistant",
+   "ownership": "Home Assistant",
+   "persistence": "State machine and Recorder",
+   "durability": "Native",
+   "retention": "Recorder purge settings",
+   "authorization": "Native",
+   "backup": "HA Backup",
+   "recovery": "Native",
+   "failure": "Native",
+   "removal": "Not removed by Core",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "LC-04",
+   "category": "Evidence",
+   "data": [
+    "DAT-04",
+    "DAT-12"
+   ],
+   "authority": "Truth, Identity, Stewardship; Voice Evidence App for Voiceprints",
+   "ownership": "Core (records), App (Voiceprints)",
+   "persistence": "Store htbw.identity / htbw.stewardship; Voiceprints in the App branch of Connected Storage",
+   "durability": "Atomic writes; App-owned for Voiceprints",
+   "retention": "Purpose-bound, declared per evidence family",
+   "authorization": "Consent-gated (DL-56, DL-32)",
+   "backup": "HA Backup; Connected Storage backed up deliberately",
+   "recovery": "Not restored by configuration recovery",
+   "failure": "Evidence family unavailable; never guessed",
+   "removal": "Core evidence retained under declared retention; App data preserved",
+   "status": "APPROVED BUT NOT BUILT"
+  },
+  {
+   "id": "LC-05",
+   "category": "Decision Trace",
+   "data": [
+    "DAT-06"
+   ],
+   "authority": "Explainability (FR-11)",
+   "ownership": "BehavesWell Core",
+   "persistence": "Recommended: local working store plus sealed archive segments in Connected Storage (DEC-09)",
+   "durability": "Transactional locally; sealed segments immutable",
+   "retention": "Household-configured (DL-137); Preservation Hold aware (DL-132)",
+   "authorization": "Governed retrieval (DL-130)",
+   "backup": "Working store consistent through backup hooks; archive on NAS backup",
+   "recovery": "Archive is authoritative history; working store re-exports",
+   "failure": "Never blocks the decision (DL-129); gaps recorded",
+   "removal": "Archive retained; erasure through DL-136",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "LC-06",
+   "category": "Messages (Communications)",
+   "data": [
+    "DAT-07"
+   ],
+   "authority": "Concierge (FR-09)",
+   "ownership": "BehavesWell Core",
+   "persistence": "Store htbw.communication",
+   "durability": "Committed before any deferred delivery (DL-142)",
+   "retention": "DL-138",
+   "authorization": "Audience composition (DL-34)",
+   "backup": "HA Backup",
+   "recovery": "Outstanding deliveries resume",
+   "failure": "Not accepted without durable commit",
+   "removal": "Retained under declared retention",
+   "status": "APPROVED BUT NOT BUILT"
+  },
+  {
+   "id": "LC-07",
+   "category": "Delivery outcomes",
+   "data": [
+    "DAT-08"
+   ],
+   "authority": "Concierge (FR-09)",
+   "ownership": "BehavesWell Core",
+   "persistence": "Store htbw.communication with the Communication",
+   "durability": "Per attempt",
+   "retention": "With the Communication",
+   "authorization": "As the Communication",
+   "backup": "HA Backup",
+   "recovery": "As LC-06",
+   "failure": "Unknown outcome recorded as unknown",
+   "removal": "As LC-06",
+   "status": "APPROVED BUT NOT BUILT"
+  },
+  {
+   "id": "LC-08",
+   "category": "History",
+   "data": [
+    "DAT-05",
+    "DAT-10",
+    "DAT-03"
+   ],
+   "authority": "Home Assistant for native history; owners for governed Change Records",
+   "ownership": "Split, never duplicated (DL-46)",
+   "persistence": "Recorder and Logbook; Change Records in owner Stores; optional External History Retention (DL-42)",
+   "durability": "Native; Store",
+   "retention": "Native purge; declared retention",
+   "authorization": "Native; governed retrieval",
+   "backup": "HA Backup",
+   "recovery": "Native",
+   "failure": "Native",
+   "removal": "Native history of past Core entity states remains until purged",
+   "status": "APPROVED BUT NOT BUILT"
+  },
+  {
+   "id": "LC-09",
+   "category": "Recovery evidence",
+   "data": [
+    "DAT-11"
+   ],
+   "authority": "Configuration Recovery (FR-14)",
+   "ownership": "BehavesWell Core",
+   "persistence": "Recovery Store",
+   "durability": "Atomic, read-back verified",
+   "retention": "Bounded events",
+   "authorization": "Admin",
+   "backup": "HA Backup",
+   "recovery": "n/a",
+   "failure": "Repairs",
+   "removal": "Removed with the entry (DL-179)",
+   "status": "OWNER ACCEPTED"
+  },
+  {
+   "id": "LC-10",
+   "category": "External knowledge",
+   "data": [
+    "DAT-13"
+   ],
+   "authority": "Extended Intelligence appliance",
+   "ownership": "Appliance (separate product)",
+   "persistence": "Appliance-local",
+   "durability": "Appliance",
+   "retention": "Appliance lifecycle; revocation purges derived knowledge",
+   "authorization": "Core authorizes the request; appliance authorizes source access",
+   "backup": "Appliance",
+   "recovery": "Appliance",
+   "failure": "Typed unavailable or timeout",
+   "removal": "Preserved on Core removal",
+   "status": "PROPOSED"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "DEC-03",
+   "title": "Core configuration persistence across the whole Foundation",
+   "features": [
+    "CAP-112",
+    "CAP-003",
+    "CAP-004",
+    "CAP-006",
+    "CAP-007",
+    "CAP-008",
+    "CAP-012",
+    "CAP-021",
+    "CAP-022",
+    "CAP-023",
+    "CAP-024",
+    "CAP-025",
+    "CAP-082"
+   ],
+   "native_mechanism": "Config entry plus Store helper (NF-1 to NF-5).",
+   "alternatives": [
+    {
+     "option": "A. Keep Room and Merged Room config subentries",
+     "assessment": "Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): fails one gear and no Room rows, keeps a duplicate Room workflow, and offers no home for People (DEC-08 rejects People subentries)."
+    },
+    {
+     "option": "B. Everything in config entry options",
+     "assessment": "Supported for small settings only: every commissioning edit rewrites the shared core.config_entries file and triggers the entry update listener, which today reloads Core; no migration or partition by lifecycle."
+    },
+    {
+     "option": "C. One Store for all Core configuration",
+     "assessment": "Supported, but mixes trust records that recovery must never restore with Person-private data and Places; one corrupt file stops the whole household."
+    },
+    {
+     "option": "D. One Store per owning responsibility: htbw.household, htbw.people, htbw.trust (plus the existing recovery Store)",
+     "assessment": "Recommended. Each file matches one lifecycle and authorization class; cross-file links are by stable ID only."
+    },
+    {
+     "option": "E. One Store per Place or per Person",
+     "assessment": "Rejected: Merged Place membership, vocabulary uniqueness and capability inheritance (DL-159) span Places and would need multi-file transactions the Store helper does not provide."
+    },
+    {
+     "option": "F. A database for configuration",
+     "assessment": "Rejected: no native precedent for configuration; bespoke migration and backup; a material DL-175 deviation without a requirement that needs it."
+    }
+   ],
+   "recommendation": "D. Keep one household config entry (no subentries) for installation and provider-connection settings, with a household-level reconfigure step. Hold Core configuration in Store files per owning responsibility: htbw.household (Home identity, Places, Merged Places, vocabulary, commissioning, Room Interaction, environmental authority, Delivery Surface declarations), htbw.people (Person extensions, private), htbw.trust (consent, grants, policy, holds, delivery escalation policy; private). Every Store uses atomic_writes=True, read-back verification, a schema version with a migrate func, and an initialization marker in the entry data so an initialized store that loads as None fails closed.",
+   "rationale": "It is the smallest supported layout that meets the Owner's one-gear target and every known configuration category: fewer files would merge lifecycles that must differ (recovery must never restore trust; Person data needs Person-scoped erasure); more files would split invariants that must save atomically. It reuses DL-92's mechanism and the RecoveryStore pattern already OWNER ACCEPTED in P-09.",
+   "tradeoffs": "Configuration leaves the native Integration page, so the panel is the only editing surface (already the Owner's target, DL-176 to DL-178 cover the panel); Store contents are not visible in the native UI; a migration or clean baseline is needed for existing subentries (DEC-16).",
+   "failure": "Initialized store loads as None or fails migration: ConfigEntryError with a translated reason and a Repairs issue; nothing loads as empty (NF-2). Write failure: read-back mismatch raises and the governed change is not acknowledged.",
+   "security": "htbw.people and htbw.trust use private=True; diagnostics redact Person data; trust records excluded from recovery restore.",
+   "quality": "reconfiguration-flow satisfied by a household reconfigure step (NF-5) rather than Room subentries (DEC-07); runtime-data, unique-config-entry and config-entry-unloading unchanged; diagnostics must cover the Stores with redaction.",
+   "release_1": "Unblocks WP-13 and People (WP-20, WP-21); every Release 1.0 configuration category has a file.",
+   "release_2": "IF-11 pairing settings live in the entry; source-scope associations in htbw.people; no Release 2.0 data in Core configuration.",
+   "release_3": "Store schema versions and per-responsibility files let new responsibilities add their own Store without migrating others.",
+   "verification": "Restart and reload persistence; corrupt-file and missing-file tests distinguishing first run from corruption; migration tests per version; removal test; Owner HA-DEV runtime check of one gear and no Room rows.",
+   "approval_required": "Approve option D and the amendments it needs: the DL-151 decision-tree row placing household, Person and Room configuration in config entries or subentries; the DL-162 placement of Room and Merged Room configuration in subentries; #162 Owner decision B; the DL-179 snapshot source; and the room-configuration contract's subentry-deletion recovery wording (foundation-architecture.md section 18). Confirm that the Store placement is recorded as a Native-First assessment (Store is a supported helper) rather than a DL-175 deviation, or direct a deviation record.",
+   "amends": [
+    "DL-151",
+    "DL-162",
+    "DL-179"
+   ],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-08",
+   "title": "People extensions use htbw.people, never visible subentries",
+   "features": [
+    "CAP-020",
+    "CAP-021",
+    "CAP-022",
+    "CAP-023",
+    "CAP-024"
+   ],
+   "native_mechanism": "Person registry by reference; Store helper.",
+   "alternatives": [
+    {
+     "option": "Store htbw.people (with DEC-03 D)",
+     "assessment": "Recommended."
+    },
+    {
+     "option": "Person config subentries",
+     "assessment": "Rejected: visible per-Person rows, the same defect as Room subentries."
+    }
+   ],
+   "recommendation": "Approve htbw.people as part of DEC-03 option D.",
+   "rationale": "Same lifecycle reasoning as DEC-03; Person-scoped erasure (DL-136) acts on one file's records.",
+   "tradeoffs": "None beyond DEC-03.",
+   "failure": "As DEC-03; Places continue if only htbw.people fails.",
+   "security": "private=True; self or admin writes; proxy fails closed.",
+   "quality": "No new rule applies until People entities exist (DEC-20).",
+   "release_1": "Required before WP-20 and WP-21.",
+   "release_2": "Source-scope associations for Extended Intelligence live here.",
+   "release_3": "n/a",
+   "verification": "As DEC-03.",
+   "approval_required": "Approve the People extension placement.",
+   "amends": [
+    "DL-151"
+   ],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-04",
+   "title": "Removal semantics for the whole Foundation",
+   "features": [
+    "CAP-131",
+    "CAP-130"
+   ],
+   "native_mechanism": "async_remove_entry runs after the entry is gone; Store.async_remove deletes a file; entry-scoped device and entity cleanup.",
+   "alternatives": [
+    {
+     "option": "Remove everything Core ever wrote",
+     "assessment": "Rejected: contradicts DL-92 (entry removal is not governed-record deletion) and DL-47 retention; cannot erase Recorder history or backups."
+    },
+    {
+     "option": "Remove configuration; retain governed records under declared retention; never resurrect configuration",
+     "assessment": "Recommended."
+    },
+    {
+     "option": "Remove nothing",
+     "assessment": "Rejected: leaves Core-owned configuration and devices behind (docs-removal-instructions)."
+    }
+   ],
+   "recommendation": "On removal delete htbw.household, htbw.people, the recovery Store, Core-owned devices, entities, managed labels and Repairs issues; retain htbw.trust and governed record Stores and the Explainability archive under declared retention until expiry or a DL-136 erasure; on reinstall never re-apply retained trust records or configuration, and offer the Owner an explicit choice to adopt retained history or erase it.",
+   "rationale": "Separates configuration lifecycle from record lifecycle exactly as DL-92 requires, while meeting the Owner's removal expectation for active configuration.",
+   "tradeoffs": "Retained records occupy storage after removal; the household must be told (docs-removal-instructions).",
+   "failure": "A failed Store removal is logged and left for the next removal attempt; never partially re-applied.",
+   "security": "Retained trust records are inert: nothing is granted from them.",
+   "quality": "docs-removal-instructions must describe retained data and erasure.",
+   "release_1": "Required for the removal contract (CAP-131).",
+   "release_2": "Appliance data is separately owned and preserved.",
+   "release_3": "Each new Store declares its removal class.",
+   "verification": "Removal test asserting native objects remain and configuration stores are gone; reinstall test asserting nothing is resurrected.",
+   "approval_required": "Approve the removal table (foundation-architecture.md section 14) and the reinstall rule.",
+   "amends": [],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-05",
+   "title": "Recovery scope: every configuration store, never trust",
+   "features": [
+    "CAP-009",
+    "CAP-010"
+   ],
+   "native_mechanism": "Store helper; Repairs fix flows.",
+   "alternatives": [
+    {
+     "option": "Merged Places only (today)",
+     "assessment": "Leaves individual Places unprotected (GAP-09)."
+    },
+    {
+     "option": "All configuration stores (htbw.household, htbw.people)",
+     "assessment": "Recommended."
+    },
+    {
+     "option": "Include htbw.trust",
+     "assessment": "Rejected: recovery must never restore permissions, consent or revoked access."
+    }
+   ],
+   "recommendation": "Extend the OWNER ACCEPTED P-09 Recovery Foundation to snapshot htbw.household and htbw.people before destructive governed changes; exclude htbw.trust.",
+   "rationale": "Reuses accepted machinery; closes GAP-09 without a new mechanism.",
+   "tradeoffs": "Snapshot storage grows with Places; bounded by event limits already in RecoveryStore.",
+   "failure": "No partial restore; Repairs keeps the issue.",
+   "security": "Trust excluded.",
+   "quality": "repair-issues evidence grows.",
+   "release_1": "Closes GAP-09 for Release 1.0.",
+   "release_2": "n/a",
+   "release_3": "New configuration Stores opt in by declaration.",
+   "verification": "Snapshot and restore tests per store; P-09 tests unchanged.",
+   "approval_required": "Approve the recovery scope and the trust exclusion.",
+   "amends": [],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-09",
+   "title": "Explainability storage responsibility split",
+   "features": [
+    "CAP-090",
+    "CAP-091",
+    "CAP-092",
+    "CAP-093"
+   ],
+   "native_mechanism": "No native mechanism holds governed explanation records (DL-129 verified); backup hooks (NF-9); network storage mounts (DL-44).",
+   "alternatives": [
+    {
+     "option": "(a) SQLite on the share, single writer, rollback journal",
+     "assessment": "Matches DL-137 but depends on NAS locking (NF-12); unverified."
+    },
+    {
+     "option": "(b) Local working store on the host plus sealed immutable archive segments published to Connected Storage",
+     "assessment": "Recommended split: no live database on a network filesystem; capture continues offline; archive in Connected Storage as DL-129 requires for durable history."
+    },
+    {
+     "option": "(c) Store-helper JSON segments on the share",
+     "assessment": "No multi-record transactions; scan-only retrieval."
+    },
+    {
+     "option": "(d) Client/server database",
+     "assessment": "Heaviest deviation; a new service to operate."
+    }
+   ],
+   "recommendation": "Approve the responsibility split of (b): logical authority is the single Explainability repository owned by Core; transactional working storage is local, single writer, bounded by a declared window; the durable archive is sealed, immutable segments in the Connected Storage namespace, opened read-only for retrieval; backups use async_pre_backup to make the working store consistent. Keep the engine choice (SQLite, per DL-137, is the default) subject to the bounded evaluation: single-writer write rate, segment size, power-loss and offline tests.",
+   "rationale": "It satisfies DL-129 (durable history in Connected Storage, outage never blocks a decision) and DL-137 (one repository, SQL queries) while removing the live network-filesystem locking risk (GAP-03), and it is the only option with defined offline behaviour.",
+   "tradeoffs": "The working window is inside HA backups and must be bounded (DL-137 forbids silent growth); retrieval spans the working store and the archive; amends DL-129's location for records still inside the working window.",
+   "failure": "Storage unavailable: capture continues locally, export waits, Review & Readiness and Repairs show the state; working window full: capture becomes unavailable (never blocks), recorded as a gap.",
+   "security": "Access only through Core; encryption at rest is the NAS's (DL-44); retrieval governed by DL-130.",
+   "quality": "No new entity rules; diagnostics must report working-store and export state without record content.",
+   "release_1": "Unblocks WP-30 design after the evaluation.",
+   "release_2": "Extended Intelligence results are recorded by reference with DL-104 correlation; the appliance never reads the repository.",
+   "release_3": "Segment format is versioned.",
+   "verification": "Evaluation matrix on the household NAS; write-rate measurement; power-loss and offline tests; backup and restore drill (GAP-18).",
+   "approval_required": "Approve the split, the amendment of DL-129's location for the working window, and the evaluation test matrix; the engine stays DL-137's SQLite unless the evaluation fails.",
+   "amends": [
+    "DL-129"
+   ],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-10",
+   "title": "IF-11 Extended Intelligence interface as a Release 1.0 deliverable",
+   "features": [
+    "CAP-162",
+    "CAP-160"
+   ],
+   "native_mechanism": "Assist and conversation agent as the entry point; injected aiohttp session.",
+   "alternatives": [
+    {
+     "option": "Define IF-11 now, implement the appliance in Release 2.0",
+     "assessment": "Recommended."
+    },
+    {
+     "option": "Defer the interface to Release 2.0",
+     "assessment": "Rejected: Release 2.0 would redesign Core authorization and Explainability."
+    }
+   ],
+   "recommendation": "Approve the IF-11 requirements in master-architecture.md section 18 (versioning, Person and purpose authorization, minimal data, provenance, DL-104 correlation, typed failures, revocation, auditability, appliance-local storage).",
+   "rationale": "Release 1.0 must establish the Foundation interfaces Release 2.0 needs (DL-181).",
+   "tradeoffs": "A contract without a consumer until Release 2.0; contract tests use a stub appliance.",
+   "failure": "Typed unavailable, refused, insufficient_knowledge, timeout.",
+   "security": "No unrestricted access between Core and the appliance; least data.",
+   "quality": "inject-websession and async-dependency apply to the client.",
+   "release_1": "Core-side boundary only.",
+   "release_2": "Appliance implements the contract.",
+   "release_3": "Major-version negotiation rule.",
+   "verification": "Contract tests with a stub appliance.",
+   "approval_required": "Approve IF-11 as a Release 1.0 deliverable.",
+   "amends": [],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-12",
+   "title": "Automation outputs, projection devices and Delivery Surface declarations",
+   "features": [
+    "CAP-122",
+    "CAP-082",
+    "CAP-081"
+   ],
+   "native_mechanism": "sensor, binary_sensor and event entities; actions in async_setup; DeviceEntryType.SERVICE devices; supported_features of notify and assist_satellite (NF-6 to NF-11).",
+   "alternatives": [
+    {
+     "option": "Expose every internal fact as an entity",
+     "assessment": "Rejected by DL-61 and privacy."
+    },
+    {
+     "option": "Catalog rule plus native shapes: entities for durable state, event entities for momentary signals, actions for commands, devices to anchor them",
+     "assessment": "Recommended."
+    },
+    {
+     "option": "Custom bus events only",
+     "assessment": "Rejected: not discoverable in the automation editor; no entity lifecycle."
+    }
+   ],
+   "recommendation": "Expose an output only when a governed record owns its meaning, an automation has a real use and nothing private about a Person is revealed. Anchor household outputs to one household service device, Asset outputs to Asset Devices, and Place outputs to a Place service device created only when a Place exposes an entity (so native Area assignment works). Use event entities, not bus events, for delivery outcomes. Register actions in async_setup with typed errors. Keep record references out of Recorder with _unrecorded_attributes. Derive surface capability from native supported_features and declare only perceptibility and location privacy, keyed by entity_id in htbw.household. Treat acknowledgement as supported only where the surface provides it (NF-6).",
+   "rationale": "Uses the native shapes the Quality Scale evaluates, keeps one authority per fact, and avoids a surface registry.",
+   "tradeoffs": "Place service devices add device rows; justified only where a Place exposes outputs.",
+   "failure": "Entities unavailable, never stale, when their owner is not loaded.",
+   "security": "No Person-scoped entity without DEC-20.",
+   "quality": "Ends the EXEMPT status of devices, dynamic-devices, stale-devices, entity-* and icon-translations, action rules: each needs real evidence (section 21).",
+   "release_1": "Required for WP-41 and WP-50.",
+   "release_2": "Extended Intelligence outputs follow the same rule.",
+   "release_3": "Catalog entries are versioned by unique_id stability.",
+   "verification": "Per-rule Quality Scale evidence; per-surface acknowledgement verification on HA-DEV.",
+   "approval_required": "Approve the catalog rule, the device anchoring, the event-entity choice and the Delivery Surface declaration placement.",
+   "amends": [],
+   "status": "PROPOSED"
+  },
+  {
+   "id": "DEC-24",
+   "title": "Approve the Foundation architecture as the design basis for implementation",
+   "features": [
+    "CAP-013",
+    "CAP-140"
+   ],
+   "native_mechanism": "All of the above.",
+   "alternatives": [
+    {
+     "option": "Approve as recommended",
+     "assessment": "Recommended once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided."
+    },
+    {
+     "option": "Approve with amendments",
+     "assessment": "Each amendment is applied to foundation.json and re-validated."
+    },
+    {
+     "option": "Reject",
+     "assessment": "Foundational implementation stays paused."
+    }
+   ],
+   "recommendation": "Approve the Foundation architecture in foundation-architecture.md and foundation.json as the governing design basis, record it in the decision ledger, and then finalize the development sequence.",
+   "rationale": "The Owner requires the Foundation to be designed against the complete product before another foundational implementation decision.",
+   "tradeoffs": "None beyond the individual decisions.",
+   "failure": "n/a",
+   "security": "n/a",
+   "quality": "n/a",
+   "release_1": "Releases the proposed sequence for authorization.",
+   "release_2": "Confirms the Release 2.0 boundary.",
+   "release_3": "Confirms the extension rules.",
+   "verification": "blueprint.py validate; Owner review of the package.",
+   "approval_required": "Approve, amend or reject the Foundation architecture; the decision is recorded in the ledger only by the Owner.",
+   "amends": [],
+   "status": "PROPOSED"
+  }
+ ],
+ "impact": {
+  "families": [
+   "Places",
+   "People",
+   "Messaging",
+   "Identity",
+   "Environmental authority",
+   "Evidence",
+   "Recovery",
+   "Asset absorption",
+   "Removal",
+   "External Storage",
+   "Automation",
+   "Release 2.0"
+  ],
+  "rows": [
+   {
+    "decision": "DEC-03 persistence",
+    "verdicts": {
+     "Places": "SUPPORTS: htbw.household",
+     "People": "SUPPORTS: htbw.people",
+     "Messaging": "SUPPORTS: escalation policy in htbw.trust; records in htbw.communication",
+     "Identity": "SUPPORTS: associations in htbw.people",
+     "Environmental authority": "SUPPORTS: htbw.household",
+     "Evidence": "SUPPORTS: records stay in owner Stores, not configuration",
+     "Recovery": "SUPPORTS: DEC-05",
+     "Asset absorption": "SUPPORTS: Asset Records in htbw.stewardship",
+     "Removal": "SUPPORTS: DEC-04",
+     "External Storage": "NOT AFFECTED",
+     "Automation": "SUPPORTS: projections read owners",
+     "Release 2.0": "SUPPORTS: pairing in the entry"
+    }
+   },
+   {
+    "decision": "DEC-09 Explainability split",
+    "verdicts": {
+     "Places": "SUPPORTS",
+     "People": "SUPPORTS",
+     "Messaging": "SUPPORTS: Delivery Attempts by reference",
+     "Identity": "SUPPORTS: Identity Assertions by reference",
+     "Environmental authority": "SUPPORTS",
+     "Evidence": "SUPPORTS",
+     "Recovery": "NOT AFFECTED",
+     "Asset absorption": "SUPPORTS: adoption traced",
+     "Removal": "SUPPORTS: archive retained",
+     "External Storage": "SUPPORTS: archive segments, no live database on the share",
+     "Automation": "SUPPORTS: record reference attribute, unrecorded",
+     "Release 2.0": "SUPPORTS: results by reference with correlation"
+    }
+   },
+   {
+    "decision": "Identity boundary (accepted, DL-36, DL-154)",
+    "verdicts": {
+     "Places": "SUPPORTS: originating Room",
+     "People": "SUPPORTS",
+     "Messaging": "SUPPORTS: originator and audience resolution",
+     "Identity": "SUPPORTS",
+     "Environmental authority": "NOT AFFECTED",
+     "Evidence": "SUPPORTS",
+     "Recovery": "NOT AFFECTED",
+     "Asset absorption": "NOT AFFECTED",
+     "Removal": "SUPPORTS: App data preserved",
+     "External Storage": "SUPPORTS: Voiceprints in the App branch",
+     "Automation": "SUPPORTS: no identity entities by default",
+     "Release 2.0": "SUPPORTS: Person and purpose before any request"
+    }
+   },
+   {
+    "decision": "DEC-12 automation outputs",
+    "verdicts": {
+     "Places": "SUPPORTS: Place service device when needed",
+     "People": "CONDITIONAL: DEC-20",
+     "Messaging": "SUPPORTS: delivery outcome event entity",
+     "Identity": "SUPPORTS: nothing private exposed",
+     "Environmental authority": "SUPPORTS: Room Environmental Status",
+     "Evidence": "SUPPORTS",
+     "Recovery": "SUPPORTS: Repairs",
+     "Asset absorption": "SUPPORTS: Asset Device At Risk",
+     "Removal": "SUPPORTS: entry-scoped",
+     "External Storage": "NOT AFFECTED",
+     "Automation": "SUPPORTS",
+     "Release 2.0": "SUPPORTS: same catalog rule"
+    }
+   },
+   {
+    "decision": "Delivery Surface model (DEC-12)",
+    "verdicts": {
+     "Places": "SUPPORTS: declarations in htbw.household",
+     "People": "SUPPORTS: private versus shared audience",
+     "Messaging": "SUPPORTS",
+     "Identity": "SUPPORTS",
+     "Environmental authority": "NOT AFFECTED",
+     "Evidence": "NOT AFFECTED",
+     "Recovery": "SUPPORTS: with household snapshots",
+     "Asset absorption": "NOT AFFECTED",
+     "Removal": "SUPPORTS",
+     "External Storage": "NOT AFFECTED",
+     "Automation": "SUPPORTS",
+     "Release 2.0": "SUPPORTS"
+    }
+   },
+   {
+    "decision": "Evidence foundation (Truth Fact dimensions, accepted)",
+    "verdicts": {
+     "Places": "SUPPORTS: Room Environment Facts",
+     "People": "CONDITIONAL: DEC-20 for outputs",
+     "Messaging": "NOT AFFECTED",
+     "Identity": "SUPPORTS: evidence families",
+     "Environmental authority": "CONDITIONAL: DEC-13",
+     "Evidence": "SUPPORTS",
+     "Recovery": "NOT AFFECTED",
+     "Asset absorption": "CONDITIONAL: OD-98 At Risk semantics",
+     "Removal": "SUPPORTS: retained",
+     "External Storage": "SUPPORTS: optional history retention",
+     "Automation": "SUPPORTS",
+     "Release 2.0": "CONDITIONAL: Advanced Analytics undefined (DEC-23)"
+    }
+   },
+   {
+    "decision": "DEC-04 removal",
+    "verdicts": {
+     "Places": "SUPPORTS",
+     "People": "SUPPORTS",
+     "Messaging": "SUPPORTS: retained",
+     "Identity": "SUPPORTS",
+     "Environmental authority": "SUPPORTS",
+     "Evidence": "SUPPORTS",
+     "Recovery": "SUPPORTS",
+     "Asset absorption": "SUPPORTS: Asset Intelligence untouched",
+     "Removal": "SUPPORTS",
+     "External Storage": "SUPPORTS: never silently deleted",
+     "Automation": "SUPPORTS",
+     "Release 2.0": "SUPPORTS"
+    }
+   }
+  ]
+ }
+}

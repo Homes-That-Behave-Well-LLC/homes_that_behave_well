@@ -890,6 +890,421 @@ def issue_traceability(
 # --------------------------------------------------------------------------- build
 
 
+# --------------------------------------------------------------------------- architecture coverage
+# Directive of 2026-12-16 (Foundation architecture): requirements are a coverage instrument. Every
+# requirement gets a mechanical class (section 4) and an architectural home from the Foundation
+# register (docs/blueprint/registers/foundation.json). Homes are assigned per feature by the
+# architecture; nothing here invents a mapping per requirement.
+REQUIREMENT_CLASSES = (
+    "CONFIRMED REQUIREMENT",
+    "ARCHITECTURAL CONSTRAINT",
+    "QUALITY OBLIGATION",
+    "GOVERNANCE OBLIGATION",
+    "DEFINITION GAP",
+    "SOURCE REQUIRING REVIEW",
+    "DUPLICATE STATEMENT",
+    "SUPERSEDED",
+)
+CONSTRAINT = re.compile(
+    r"\b(never|must not|may not|shall not|cannot|is not|are not|does not|do not|no longer|only "
+    r"(?:through|by|when|if|after|within))\b",
+    re.I,
+)
+NEGATIVE_SECTION = re.compile(r"\bnever\b|\bnot\b|\bwithout\b|\bprohibit|\bforbid", re.I)
+GOVERNANCE_TEXT = re.compile(
+    r"\b(Owner (?:approval|decision|acceptance|authori[sz]ation)|decision ledger|ledger (?:row|entry)"
+    r"|acceptance review|formal review|document status|banner|issue #\d+|recorded as DL-\d+)\b",
+    re.I,
+)
+# Statements whose current text the recommended Foundation would amend (flagged, never hidden).
+AMENDED_BY = [
+    (re.compile(r"\bsubentr", re.I), "DEC-03"),
+    (
+        re.compile(
+            r"Connected Storage.{0,200}(Decision Trace|Explainability)|"
+            r"(Decision Trace|Explainability).{0,200}Connected Storage",
+            re.I | re.S,
+        ),
+        "DEC-09",
+    ),
+]
+# Decisions that change where or how a requirement is satisfied; others (targets, evidence,
+# sequencing) leave the architectural home unchanged.
+SHAPING_DECISIONS = {
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-08",
+    "DEC-09",
+    "DEC-10",
+    "DEC-12",
+    "DEC-13",
+    "DEC-17",
+    "DEC-20",
+    "DEC-23",
+}
+COVERAGE_STATES = (
+    "HOME",
+    "HOME, CONDITIONAL ON A DECISION",
+    "AMENDMENT REQUIRED",
+    "INTERFACE DEFINED (PROPOSED)",
+    "NO INTERFACE DERIVABLE",
+    "EXTENSION POINT",
+    "NOT ASSESSABLE (DEFINITION GAP)",
+    "NOT COMMITTED (HOME AVAILABLE)",
+    "NOT COVERED",
+)
+
+
+def requirement_class(r: dict[str, Any], duplicate_of: str | None) -> str:
+    if r["status"] != "ACTIVE":
+        return "SUPERSEDED"
+    if r["type"] == "HA-QUALITY":
+        return "QUALITY OBLIGATION"
+    if duplicate_of:
+        return "DUPLICATE STATEMENT"
+    if r["definition_gap"]:
+        return "DEFINITION GAP"
+    if r["granularity"].startswith("COMPOUND") or r.get("extraction_confidence", "").startswith(
+        "LOW"
+    ):
+        return "SOURCE REQUIRING REVIEW"
+    if GOVERNANCE_TEXT.search(r["statement"]):
+        return "GOVERNANCE OBLIGATION"
+    if CONSTRAINT.search(r["statement"]) or NEGATIVE_SECTION.search(r["source"]["section"]):
+        return "ARCHITECTURAL CONSTRAINT"
+    return "CONFIRMED REQUIREMENT"
+
+
+def architecture_coverage(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Attach requirement_class and architecture to every requirement; return the counts."""
+    foundation = load("foundation")
+    primary: dict[str, str] = {}
+    secondary: dict[str, list[str]] = {}
+    for fr in foundation["entries"]:
+        for cid in fr["features"]:
+            primary[cid] = fr["id"]
+        for cid in fr["secondary_features"]:
+            secondary.setdefault(cid, []).append(fr["id"])
+    roles = {fr["id"]: fr["release_role"] for fr in foundation["entries"]}
+    rule_home = foundation["quality_rule_homes"]
+    first_seen: dict[str, str] = {}
+    for r in entries:
+        if r["status"] != "ACTIVE" or r["type"] == "HA-QUALITY":
+            continue
+        first_seen.setdefault(norm(r["statement"]), r["id"])
+    for r in entries:
+        key = norm(r["statement"])
+        dup = first_seen.get(key) if first_seen.get(key) not in (None, r["id"]) else None
+        r["requirement_class"] = requirement_class(r, dup)
+        if r["status"] != "ACTIVE":
+            r["architecture"] = None
+            continue
+        home = rule_home.get((r.get("quality") or {}).get("rule", "")) or primary.get(r["feature"])
+        homes = [h for h in [home, *secondary.get(r["feature"], [])] if h]
+        homes = list(dict.fromkeys(homes))
+        amend = sorted({dec for pat, dec in AMENDED_BY if pat.search(r["statement"])})
+        conditions = sorted(set(r.get("required_decisions") or []) & SHAPING_DECISIONS)
+        role = roles.get(home or "", "")
+        if not home:
+            coverage = "NOT COVERED"
+        elif r["requirement_class"] == "DEFINITION GAP":
+            coverage = "NOT ASSESSABLE (DEFINITION GAP)"
+        elif r["release"] == "2.0":
+            coverage = (
+                "NO INTERFACE DERIVABLE"
+                if r["feature"] == "CAP-165"
+                else "INTERFACE DEFINED (PROPOSED)"
+            )
+        elif r["release"] == "3.0":
+            coverage = "EXTENSION POINT"
+        elif r["release"] != "1.0":
+            coverage = "NOT COMMITTED (HOME AVAILABLE)"
+        elif amend:
+            coverage = "AMENDMENT REQUIRED"
+        elif conditions:
+            coverage = "HOME, CONDITIONAL ON A DECISION"
+        else:
+            coverage = "HOME"
+        r["architecture"] = {
+            "responsibility": home,
+            "responsibilities": homes,
+            "role": role,
+            "coverage": coverage,
+            "conditions": conditions,
+            "amended_by": amend,
+            "duplicate_of": dup,
+            "basis": "Foundation register feature assignment (foundation.json); requirement-level "
+            "design is confirmed at implementation (DL-182)",
+        }
+    active = [r for r in entries if r["status"] == "ACTIVE"]
+    r1 = [r for r in active if r["release"] == "1.0"]
+    return {
+        "by_requirement_class": count(active, "requirement_class"),
+        "by_coverage": count(active, lambda r: r["architecture"]["coverage"]),
+        "release_1_by_coverage": count(r1, lambda r: r["architecture"]["coverage"]),
+        "by_responsibility": count(active, lambda r: r["architecture"]["responsibility"] or "none"),
+        "amendments": count(
+            [r for r in active if r["architecture"]["amended_by"]],
+            lambda r: ", ".join(r["architecture"]["amended_by"]),
+        ),
+        "release_1_conditions": count(
+            [c for r in r1 for c in r["architecture"]["conditions"]], lambda c: c
+        ),
+    }
+
+
+FOUNDATION_DOC = BLUEPRINT / "foundation-architecture.md"
+GENERATED_BLOCK = re.compile(r"(<!-- generated:(\w+) -->\n)(.*?)(<!-- /generated:\2 -->)", re.S)
+
+
+def _cell(value: Any) -> str:
+    text = ", ".join(value) if isinstance(value, list) else str(value)
+    return text.replace("|", "/").replace("\n", " ") or "—"
+
+
+def foundation_blocks(register: dict[str, Any]) -> dict[str, str]:
+    """Markdown tables for foundation-architecture.md, generated from foundation.json."""
+    fnd = load("foundation")
+    caps = {c["id"]: c for c in load("capabilities")["entries"]}
+    active = [r for r in register["entries"] if r["status"] == "ACTIVE"]
+    by_fr: dict[str, list[dict[str, Any]]] = {}
+    for r in active:
+        by_fr.setdefault(r["architecture"]["responsibility"] or "none", []).append(r)
+    blocks: dict[str, str] = {}
+    blocks["responsibilities"] = md_table(
+        [
+            "ID",
+            "Responsibility",
+            "Checklist",
+            "Owns",
+            "Placement",
+            "Features",
+            "Requirements (R1)",
+            "Status",
+        ],
+        [
+            [
+                f["id"],
+                f["name"],
+                " ".join(f["checklist"]),
+                f["owns"],
+                f["store"],
+                " ".join(f["features"]),
+                f"{len(by_fr.get(f['id'], []))} "
+                f"({sum(1 for r in by_fr.get(f['id'], []) if r['release'] == '1.0')})",
+                f"**{f['status']}** — {f['status_note']}",
+            ]
+            for f in fnd["entries"]
+        ],
+    )
+    blocks["native"] = md_table(
+        ["ID", "Mechanism", "Finding", "Source"],
+        [
+            [n["id"], n["mechanism"], n["finding"], fnd["native_sources"][n["source"]]]
+            for n in fnd["native_findings"]
+        ],
+    )
+    scen = fnd["failure_scenarios"]
+    blocks["failure"] = (
+        md_table(
+            ["Responsibility", *[f"{k} {v}" for k, v in scen.items()]],
+            [
+                [f"{f['id']} {f['name']}"]
+                + [f["failure"].get(k, "NOT AFFECTED").split(":")[0] for k in scen]
+                for f in fnd["entries"]
+            ],
+        )
+        + "\n\n"
+        + "\n".join(
+            f"- **{f['id']}** "
+            + "; ".join(f"{k}: {v}" for k, v in f["failure"].items() if ":" in v)
+            for f in fnd["entries"]
+            if any(":" in v for v in f["failure"].values())
+        )
+    )
+    blocks["lifecycle"] = md_table(
+        [
+            "ID",
+            "Category",
+            "Data",
+            "Authority",
+            "Persistence",
+            "Durability",
+            "Retention",
+            "Authorization",
+            "Backup",
+            "Recovery",
+            "Failure",
+            "Removal",
+            "Status",
+        ],
+        [
+            [
+                lc["id"],
+                lc["category"],
+                " ".join(lc["data"]),
+                lc["authority"],
+                lc["persistence"],
+                lc["durability"],
+                lc["retention"],
+                lc["authorization"],
+                lc["backup"],
+                lc["recovery"],
+                lc["failure"],
+                lc["removal"],
+                lc["status"],
+            ]
+            for lc in fnd["lifecycles"]
+        ],
+    )
+    fams = fnd["impact"]["families"]
+    blocks["impact"] = md_table(
+        ["Decision", *fams],
+        [
+            [row["decision"], *[row["verdicts"].get(f, "—") for f in fams]]
+            for row in fnd["impact"]["rows"]
+        ],
+    )
+    blocks["reuse"] = md_table(
+        ["Responsibility", "Reuse", "Refactor", "Retire"],
+        [
+            [
+                f"{f['id']} {f['name']}",
+                _cell(f["reuse"]["reuse"]),
+                _cell(f["reuse"]["refactor"]),
+                _cell(f["reuse"]["retire"]),
+            ]
+            for f in fnd["entries"]
+        ],
+    )
+    arch = register["counts"]["architecture"]
+    r1 = [r for r in active if r["release"] == "1.0"]
+    gap_features = count([r for r in r1 if r["requirement_class"] == "DEFINITION GAP"], "feature")
+    amended = [r for r in active if r["architecture"]["amended_by"]]
+    lines = [
+        md_table(
+            ["Requirement class (section 4)", "Requirements"],
+            [[k, v] for k, v in arch["by_requirement_class"].items()],
+        ),
+        "",
+        md_table(
+            ["Release 1.0 architecture coverage", "Requirements"],
+            [[k, v] for k, v in arch["release_1_by_coverage"].items()],
+        ),
+        "",
+        md_table(
+            ["All releases: coverage", "Requirements"],
+            [[k, v] for k, v in arch["by_coverage"].items()],
+        ),
+        "",
+        md_table(
+            ["Release 1.0 requirements conditional on", "Requirements", "Decision"],
+            [
+                [
+                    k,
+                    v,
+                    next(
+                        (d["title"] for d in fnd["decisions"] if d["id"] == k),
+                        "existing Owner decision (owner-decision-package.md)",
+                    ),
+                ]
+                for k, v in arch["release_1_conditions"].items()
+            ],
+        ),
+        "",
+        "**Requirements the recommended Foundation would amend** (their governing text must change "
+        "if the Owner approves the decision; flagged, not hidden):",
+        "",
+        md_table(
+            ["ID", "Feature", "Decision", "Statement (start)"],
+            [
+                [
+                    r["id"],
+                    r["feature"],
+                    " ".join(r["architecture"]["amended_by"]),
+                    r["statement"][:160],
+                ]
+                for r in amended
+            ],
+        ),
+        "",
+        "**Release 1.0 definition gaps by feature** (no architectural assessment is possible until "
+        "the obligation is defined): "
+        + ", ".join(f"{k} ({v})" for k, v in gap_features.items())
+        + ".",
+        "",
+        f"**NOT COVERED:** {arch['by_coverage'].get('NOT COVERED', 0)} requirements. "
+        "No requirement lacks an architectural home at feature level; requirement-level design is "
+        "confirmed when each requirement is implemented (DL-182).",
+    ]
+    blocks["coverage"] = "\n".join(lines)
+    dec_lines: list[str] = []
+    for d in fnd["decisions"]:
+        governing = sorted(r["id"] for r in active if r["feature"] in d["features"])
+        dec_lines += [
+            f"### {d['id']} — {d['title']}",
+            "",
+            f"- **Status:** {d['status']} (not Owner-approved)",
+            f"- **Governing requirements:** {len(governing)} requirements of "
+            + ", ".join(f"{c} ({caps[c]['name']})" for c in d["features"])
+            + (f"; first IDs {', '.join(governing[:8])}" if governing else "")
+            + " (full list: requirements.json, filter by feature)",
+            f"- **Native Home Assistant mechanism:** {d['native_mechanism']}",
+            "- **Alternatives considered:**",
+            *[f"  - {a['option']}: {a['assessment']}" for a in d["alternatives"]],
+            f"- **Recommended approach:** {d['recommendation']}",
+            f"- **Rationale:** {d['rationale']}",
+            f"- **Trade-offs:** {d['tradeoffs']}",
+            f"- **Failure behaviour:** {d['failure']}",
+            f"- **Security:** {d['security']}",
+            f"- **Quality Scale:** {d['quality']}",
+            f"- **Release 1.0:** {d['release_1']} · **Release 2.0:** {d['release_2']} · "
+            f"**Release 3.0:** {d['release_3']}",
+            f"- **Verification obligations:** {d['verification']}",
+            f"- **Ledger entries amended if approved:** {', '.join(d['amends']) or 'none'}",
+            f"- **Exact Owner approval required:** {d['approval_required']}",
+            "",
+        ]
+    blocks["decisions"] = "\n".join(dec_lines).rstrip()
+    od_lines: list[str] = []
+    for d in sorted(load("owner-decisions")["entries"], key=lambda e: e["order"]):
+        od_lines += [f"### {d['order']}. {d['id']} — {d['title']}", ""]
+        if d.get("status_note"):
+            od_lines += [f"> **Status note.** {d['status_note']}", ""]
+        od_lines += [
+            f"- **Timing:** {d['timing']} · **Gaps:** {', '.join(d['gaps']) or 'none'}",
+            f"- **Governing requirement:** {d['governing']}",
+            f"- **Alternatives:** {'; '.join(d['alternatives'])}",
+            f"- **Recommendation:** {d['recommendation']}",
+            f"- **Dependencies:** {', '.join(d['dependencies']) or 'none'}",
+            f"- **Release impact:** {d['release_impact']}",
+            f"- **Consequence of deferral:** {d['deferral_consequence']}",
+            f"- **Critical-path impact:** {d['critical_path']}",
+            f"- **Exact Owner approval required:** {d['approval_required']}",
+            "",
+        ]
+    blocks["owner_decisions"] = "\n".join(od_lines).rstrip()
+    return blocks
+
+
+def write_foundation_sections(register: dict[str, Any]) -> None:
+    """Rebuild every generated block in the Foundation document and the Owner decision package."""
+    blocks = foundation_blocks(register)
+    for doc in (FOUNDATION_DOC, BLUEPRINT / "owner-decision-package.md"):
+        if not doc.exists():
+            continue
+        text = doc.read_text(encoding="utf-8")
+
+        def fill(m: re.Match[str], doc: Path = doc) -> str:
+            name = m.group(2)
+            if name not in blocks:
+                raise SystemExit(f"{doc.name}: unknown generated block '{name}'")
+            return f"{m.group(1)}{blocks[name]}\n{m.group(4)}"
+
+        doc.write_text(GENERATED_BLOCK.sub(fill, text), encoding="utf-8")
+
+
 def build() -> dict[str, Any]:
     caps = {c["id"]: c for c in load("capabilities")["entries"]}
     functions = {f: fn["id"] for fn in load("functions")["entries"] for f in fn["features"]}
@@ -925,6 +1340,7 @@ def build() -> dict[str, Any]:
     entries.sort(key=lambda r: r["id"])
     test_links = link_tests(entries)
     enrich(entries, caps, functions, test_links)
+    architecture = architecture_coverage(entries)
     active = [r for r in entries if r["status"] == "ACTIVE"]
     register = {
         "register": "requirements",
@@ -977,13 +1393,17 @@ def build() -> dict[str, Any]:
                 lambda r: r["test_coverage"].split(" (")[0],
             ),
             "by_implementation": count(active, lambda r: r["implementation"]["status"]),
+            "architecture": architecture,
         },
+        "requirement_classes": list(REQUIREMENT_CLASSES),
+        "coverage_states": list(COVERAGE_STATES),
         "entries": entries,
     }
     save("requirements", register)
     issues = issue_traceability(entries, caps, functions)
     save("issue-traceability", issues)
     write_views(register, caps, issues)
+    write_foundation_sections(register)
     return register
 
 
@@ -1076,6 +1496,10 @@ def write_views(
                 "runtime": r["runtime_verification"],
                 "rule_status": (r.get("quality") or {}).get("assessed_status"),
                 "rule_url": (r.get("quality") or {}).get("official_reference"),
+                "responsibility": r["architecture"]["responsibility"] or "none",
+                "class": r["requirement_class"],
+                "coverage": r["architecture"]["coverage"],
+                "conditions": r["architecture"]["conditions"] + r["architecture"]["amended_by"],
             }
             for r in active
         ],
@@ -1509,6 +1933,7 @@ const views={
  I:{t:'I. Asset Intelligence absorption',f:r=>r.function==='BW-FN-17'},
  J:{t:'J. Release 2.0 Foundation dependencies',f:r=>r.release_class==='R2-DEPENDENCY'},
  K:{t:'Definition gaps',f:r=>!!r.definition_gap},
+ N:{t:'N. Architecture coverage flags',f:r=>r.coverage!=='HOME'},
  L:{t:'All requirements',f:()=>true},
 };
 let cur='A';
@@ -1517,7 +1942,7 @@ function tiles(){const c=D.counts;const t=[['Requirements',c.active],['Release 1
 function nav(){document.getElementById('views').innerHTML=Object.entries(views).map(([k,v])=>`<button aria-pressed="${k===cur}" data-k="${k}">${esc(v.t)}</button>`).join('');
  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;render()})}
 function opts(name,vals){return `<select data-f="${name}"><option value="">${name}: all</option>${[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('')}</select>`}
-function filters(){document.getElementById('filters').innerHTML=`<input id="q" placeholder="Search text, ID, feature" size="32">`+opts('function',R.map(r=>r.function))+opts('release',R.map(r=>r.release))+opts('type',R.map(r=>r.type))+opts('implementation',R.map(r=>r.implementation));
+function filters(){document.getElementById('filters').innerHTML=`<input id="q" placeholder="Search text, ID, feature" size="32">`+opts('function',R.map(r=>r.function))+opts('release',R.map(r=>r.release))+opts('type',R.map(r=>r.type))+opts('implementation',R.map(r=>r.implementation))+opts('responsibility',R.map(r=>r.responsibility))+opts('class',R.map(r=>r.class))+opts('coverage',R.map(r=>r.coverage));
  document.querySelectorAll('#filters input,#filters select').forEach(e=>e.oninput=render)}
 function fval(n){const e=document.querySelector(`[data-f="${n}"]`);return e?e.value:''}
 function render(){nav();const v=views[cur];const out=document.getElementById('out');const q=(document.getElementById('q').value||'').toLowerCase();
@@ -1525,9 +1950,9 @@ function render(){nav();const v=views[cur];const out=document.getElementById('ou
   out.innerHTML='<table><thead><tr><th>Function</th><th>Feature</th><th>Description</th><th>Release</th><th>Reqs</th><th>Gaps</th><th>Untested</th><th>Implemented</th><th>Acceptance</th><th>Open issues</th><th>WPs</th></tr></thead><tbody>'+fs.map(f=>`<tr><td>${esc(f.function)} ${esc(f.function_name)}</td><td class="id">${esc(f.id)}</td><td><b>${esc(f.name)}</b><br><span class="muted">${esc(f.description)}</span></td><td>${esc(f.release)}<br><span class="muted">${esc(f.release_class)}</span></td><td>${f.requirements}</td><td>${f.gaps}</td><td>${f.untested}</td><td>${esc(f.implemented)}</td><td>${esc(f.acceptance)}</td><td>${esc(f.open_issues.join(' '))}</td><td>${esc(f.work_packages.join(' '))}</td></tr>`).join('')+'</tbody></table>';return}
  if(v.kind==='decisions'){document.getElementById('count').textContent=D.decisions.length+' Owner decisions';out.innerHTML='<table><thead><tr><th>ID</th><th>Decision</th><th>Timing</th><th>Critical path</th></tr></thead><tbody>'+D.decisions.map(d=>`<tr><td class="id">${esc(d.id)}</td><td>${esc(d.title)}</td><td>${esc(d.timing)}</td><td>${esc(d.critical_path)}</td></tr>`).join('')+'</tbody></table>';return}
  if(v.kind==='wps'){document.getElementById('count').textContent=D.work_packages.length+' work packages, in phase order';out.innerHTML='<table><thead><tr><th>Phase</th><th>WP</th><th>Title</th><th>Release</th><th>Features</th><th>Reqs</th><th>Prerequisites</th><th>Decisions</th><th>Status</th></tr></thead><tbody>'+D.work_packages.slice().sort((a,b)=>a.phase.localeCompare(b.phase)||a.id.localeCompare(b.id)).map(w=>`<tr><td>${esc(w.phase)}</td><td class="id">${esc(w.id)}</td><td>${esc(w.title)}</td><td>${esc(w.release)}</td><td>${esc(w.capabilities.join(' '))}</td><td>${w.requirements}</td><td>${esc(w.prerequisites.join(' '))}</td><td>${esc(w.decisions.join(' '))}</td><td>${esc(w.status)}</td></tr>`).join('')+'</tbody></table>';return}
- let rs=R.filter(v.f).filter(r=>(!q||(r.id+' '+r.statement+' '+r.feature+' '+r.source).toLowerCase().includes(q))&&['function','release','type','implementation'].every(n=>!fval(n)||r[n]===fval(n)));
+ let rs=R.filter(v.f).filter(r=>(!q||(r.id+' '+r.statement+' '+r.feature+' '+r.source).toLowerCase().includes(q))&&['function','release','type','implementation','responsibility','class','coverage'].every(n=>!fval(n)||r[n]===fval(n)));
  document.getElementById('count').textContent=rs.length+' requirements'+(rs.length>600?' (first 600 shown; narrow with the filters)':'');
- out.innerHTML='<table><thead><tr><th>ID</th><th>Requirement</th><th>Feature</th><th>Release</th><th>Implementation</th><th>Tests</th><th>Source</th></tr></thead><tbody>'+rs.slice(0,600).map(r=>`<tr><td class="id">${esc(r.id)}</td><td><details><summary>${esc(r.title)}</summary>${esc(r.statement)}${r.definition_gap?`<p class="gap">Definition gap: ${esc(r.definition_gap)}</p>`:''}${r.rule_url?`<p><a href="${esc(r.rule_url)}">Official rule</a> · assessed ${esc(r.rule_status)} · ${esc(r.gold)} · release-blocking: ${esc(r.blocking)}</p>`:''}<p class="muted">Tests: ${esc(r.test_coverage)} · Runtime: ${esc(r.runtime)}</p><p class="muted">Decisions: ${esc(r.decisions.join(', ')||'none')} · Native: ${esc(r.native_ha)}</p></details></td><td class="id">${esc(r.feature)}<br><span class="muted">${esc(r.function)}</span></td><td>${esc(r.release)}</td><td>${esc(r.implementation)}</td><td>${r.tests.length?esc(r.tests.length+' linked'):'<span class="gap">none at requirement level</span>'}</td><td class="muted">${esc(r.source)}</td></tr>`).join('')+'</tbody></table>'}
+ out.innerHTML='<table><thead><tr><th>ID</th><th>Requirement</th><th>Feature</th><th>Release</th><th>Implementation</th><th>Tests</th><th>Source</th></tr></thead><tbody>'+rs.slice(0,600).map(r=>`<tr><td class="id">${esc(r.id)}</td><td><details><summary>${esc(r.title)}</summary>${esc(r.statement)}${r.definition_gap?`<p class="gap">Definition gap: ${esc(r.definition_gap)}</p>`:''}${r.rule_url?`<p><a href="${esc(r.rule_url)}">Official rule</a> · assessed ${esc(r.rule_status)} · ${esc(r.gold)} · release-blocking: ${esc(r.blocking)}</p>`:''}<p class="muted">Tests: ${esc(r.test_coverage)} · Runtime: ${esc(r.runtime)}</p><p class="muted">Architecture: ${esc(r.responsibility)} · ${esc(r.coverage)}${r.conditions.length?' ('+esc(r.conditions.join(', '))+')':''} · ${esc(r.class)}</p><p class="muted">Decisions: ${esc(r.decisions.join(', ')||'none')} · Native: ${esc(r.native_ha)}</p></details></td><td class="id">${esc(r.feature)}<br><span class="muted">${esc(r.function)}</span></td><td>${esc(r.release)}</td><td>${esc(r.implementation)}</td><td>${r.tests.length?esc(r.tests.length+' linked'):'<span class="gap">none at requirement level</span>'}</td><td class="muted">${esc(r.source)}</td></tr>`).join('')+'</tbody></table>'}
 tiles();filters();render();
 </script>
 </body>

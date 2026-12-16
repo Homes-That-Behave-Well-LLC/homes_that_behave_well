@@ -86,6 +86,14 @@ development commitment.
 
 ## 5. Critical path and decision timing
 
+**Foundation-first sequence (2026-12-16, PROPOSED).** The Owner directed that the Foundation architecture
+be designed against the whole product before another foundational implementation decision. The
+recommended Foundation and its proposed sequence (steps F0 to F12, reusing the work packages below) are in
+[foundation-architecture.md](foundation-architecture.md) sections 19 and 20. **DEC-24 (Foundation
+architecture approval) now gates WP-13**, and WP-13 is proposed to cover the whole configuration layer
+(`htbw.household`, `htbw.people`, `htbw.trust`), not Rooms alone. The critical path below stays the
+proposed order until DEC-24; it becomes final only after Owner architecture approval.
+
 **Requirements-driven plan (2026-12-16, DL-181).** The Release 1.0 planning baseline is now numbered:
 1,940 Release 1.0 requirements across 56 features (R1-COMMITTED, R1-FOUNDATION and the R2-DEPENDENCY interfaces), each with its work package
 ([requirements-baseline.md](requirements-baseline.md) section 11 lists every work package in phase

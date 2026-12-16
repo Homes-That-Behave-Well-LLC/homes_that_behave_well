@@ -5,8 +5,10 @@
 > [north-star.md](../architecture/north-star.md) and [dependency-view.md](../architecture/dependency-view.md)).
 > Diagrams are evidence of the proposed blueprint; canon prevails
 > ([document-lifecycle.md](../governance/document-lifecycle.md) *Visual artifacts*). Index:
-> [README.md](README.md). Version 0.2.0-proposed, 2026-12-15 (VIEW-K, VIEW-O and VIEW-P revised for the
-> release reconciliation on `1833813`; other views unchanged from `4b82dfb`).
+> [README.md](README.md). Version 0.3.0-proposed, 2026-12-16 (VIEW-C, VIEW-E, VIEW-F, VIEW-M and VIEW-P
+> revised for the Foundation architecture on `2bbf82c`; VIEW-K, VIEW-O and VIEW-P revised for the release
+> reconciliation on `1833813`; other views unchanged from `4b82dfb`). The directive's diagrams A to M map
+> to views as listed in [foundation-architecture.md](foundation-architecture.md) section 24.
 
 ## Legend (applies to every view)
 
@@ -95,8 +97,10 @@ flowchart TB
 
 ## VIEW-C Core component architecture
 
-Scope: Core's internal components and dependency direction. Sources: framework.md, dependency-view.md.
-Phases: PH-1 to PH-6.
+Scope: the recommended Foundation responsibilities FR-01 to FR-21 inside Core (foundation-architecture.md
+section 2) over the Framework components, and their dependency direction. Sources: framework.md,
+dependency-view.md, [foundation.json](registers/foundation.json). Phases: PH-1 to PH-9. Revised
+2026-12-16 (Foundation architecture, PROPOSED).
 
 ```mermaid
 flowchart TB
@@ -104,38 +108,59 @@ flowchart TB
     classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
-    FND["CMP-FND Foundation extensions"]:::impl
-    TRU["CMP-TRU Truth"]:::approved
-    IDN["CMP-IDN Identity"]:::approved
-    OPT["CMP-OPT Operational Trust"]:::impl
-    STW["CMP-STW Stewardship"]:::approved
-    CNT["CMP-CNT Continuity"]:::approved
-    CON["CMP-CON Concierge"]:::approved
-    EXP["CMP-EXP Explainability"]:::approved
-    XST["CMP-XST External Storage"]:::impl
-    REC["CMP-REC Configuration Recovery"]:::accepted
-    APP["CMP-APP application"]:::impl
-    PRJ["CMP-PRJ native projection"]:::proposed
-    FND --> TRU
-    FND --> IDN
-    FND --> OPT
-    FND --> STW
-    FND --> CNT
-    FND --> CON
-    IDN --> TRU
-    IDN --> OPT
-    TRU --> STW
-    TRU --> OPT
-    TRU --> CON
-    STW --> CON
-    CNT --> CON
-    OPT --> CON
-    CON --> EXP
-    EXP --> XST
-    REC --> FND
-    APP --> FND
-    STW --> PRJ
-    TRU --> PRJ
+    classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
+    classDef native fill:#eeeeee,stroke:#616161,color:#000
+    HA["CMP-HA Home Assistant registries, state, Recorder, Assist"]:::native
+    subgraph CFG["Configuration and commissioning"]
+        FR01["FR-01 native subject reference"]:::impl
+        FR02["FR-02 configuration persistence"]:::proposed
+        FR03["FR-03 Places commissioning"]:::impl
+        FR04["FR-04 People extensions"]:::approved
+        FR14["FR-14 Configuration Recovery"]:::accepted
+        FR18["FR-18 household application"]:::accepted
+    end
+    subgraph DEC["Evidence, identity and decisions"]
+        FR05["FR-05 Truth and evidence"]:::approved
+        FR07["FR-07 Identity and Voice Evidence"]:::impl
+        FR08["FR-08 Operational Trust"]:::impl
+        FR06["FR-06 Stewardship evaluations"]:::approved
+        FR10["FR-10 Concierge and Continuity"]:::approved
+        FR11["FR-11 Explainability"]:::approved
+    end
+    subgraph OUT["Outputs and domains"]
+        FR09["FR-09 Communication and delivery"]:::approved
+        FR12["FR-12 native projection"]:::proposed
+        FR13["FR-13 Asset domain"]:::approved
+        FR15["FR-15 External Storage"]:::impl
+        FR16["FR-16 diagnostics and Repairs"]:::impl
+    end
+    subgraph EDGE["Lifecycle and boundaries"]
+        FR17["FR-17 install, upgrade, removal"]:::impl
+        FR19["FR-19 Release 2.0 boundary IF-11"]:::proposed
+        FR20["FR-20 Release 3.0 extension rules"]:::proposed
+        FR21["FR-21 quality and performance"]:::impl
+    end
+    HA --> FR01
+    FR01 --> FR03
+    FR01 --> FR04
+    FR02 --> FR03
+    FR02 --> FR04
+    FR02 --> FR08
+    FR14 --> FR02
+    FR18 --> FR03
+    FR03 --> FR05
+    FR05 --> FR06
+    FR07 --> FR08
+    FR05 --> FR10
+    FR06 --> FR10
+    FR08 --> FR10
+    FR10 --> FR09
+    FR10 --> FR11
+    FR09 --> FR11
+    FR06 --> FR12
+    FR13 --> FR12
+    FR11 --> FR15
+    FR10 --> FR19
 ```
 
 ## VIEW-D Native Home Assistant ownership boundary
@@ -171,8 +196,9 @@ flowchart LR
 
 ## VIEW-E Configuration and persistence
 
-Scope: where each data category lives today and as proposed. Sources: DL-92, DL-129, DL-137, DL-151;
-review Part XXV. Phases: PH-1, PH-3.
+Scope: where each data category lives today and under the DEC-03 and DEC-09 recommendations
+(foundation-architecture.md sections 4 to 6). Sources: DL-92, DL-129, DL-137, DL-151. Phases: PH-1,
+PH-3. Revised 2026-12-16.
 
 ```mermaid
 flowchart TB
@@ -181,36 +207,50 @@ flowchart TB
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
     classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
-    ENTRY["Household config entry and options"]:::impl
+    classDef native fill:#eeeeee,stroke:#616161,color:#000
+    ENTRY["Household config entry: settings, provider connections, Store initialization markers"]:::impl
     SUB["DAT-02 Room and Merged Room subentries, today"]:::impl
-    PSTORE["DAT-02 Store htbw.place_configuration, proposed DEC-03"]:::proposed
+    HH["Store htbw.household: Home, Places, Merged Places, vocabulary, commissioning, environmental authority, surface declarations"]:::proposed
+    PPL["Store htbw.people, private: Person extensions and associations"]:::proposed
+    TRU["Store htbw.trust, private: consent, grants, policy, holds"]:::proposed
     RSTORE["DAT-11 recovery Store"]:::accepted
-    GSTORE["DAT-03, DAT-04, DAT-07, DAT-08 Store per responsibility"]:::approved
-    SQL["DAT-06 Explainability SQLite on Connected Storage"]:::approved
-    RISK["GAP-03 network-filesystem locking"]:::unresolved
-    VP["DAT-12 Voiceprints, App-owned"]:::impl
-    SUB -.->|"migration, review section 177"| PSTORE
-    ENTRY --- SUB
-    RSTORE --- SUB
-    SQL --- RISK
+    GSTORE["DAT-03, DAT-04, DAT-07, DAT-08, DAT-15 Store per owning responsibility"]:::approved
+    WORK["DAT-06 local Explainability working store"]:::proposed
+    ARCH["DAT-06 sealed archive segments in Connected Storage"]:::proposed
+    RISK["GAP-03 evaluation: write rate, power loss, offline"]:::unresolved
+    VP["DAT-12 Voiceprints, App-owned"]:::native
+    SUB -.->|"clean baseline, DEC-16"| HH
+    ENTRY -->|"markers"| HH
+    ENTRY -->|"markers"| PPL
+    ENTRY -->|"markers"| TRU
+    RSTORE -->|"snapshots, DEC-05"| HH
+    RSTORE -->|"snapshots, DEC-05"| PPL
+    WORK -->|"seal and export"| ARCH
+    WORK --- RISK
 ```
 
 ## VIEW-F Evidence and Explainability
 
-Scope: one Explainability record for every capability. Sources: DL-15, DL-104, DL-129, DL-137, DL-140.
-Phases: PH-3.
+Scope: one Explainability record for every capability, and the DEC-09 storage split. Sources: DL-15,
+DL-104, DL-129, DL-137, DL-140. Phases: PH-3. Revised 2026-12-16.
 
 ```mermaid
 flowchart LR
+    classDef impl fill:#d4edda,stroke:#2e7d32,color:#000
+    classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
     classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
-    OBS["Truth Facts with provenance"]:::approved
+    classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
+    classDef native fill:#eeeeee,stroke:#616161,color:#000
+    OBS["Truth Facts with provenance and freshness"]:::approved
     IDA["Identity Assertion"]:::approved
     AUTH["Authorization outcome"]:::approved
     ACT["Selected action"]:::approved
-    DEL["Delivery Attempts"]:::approved
-    EIK["Extended Intelligence result"]:::proposed
-    REC["Explainability Record: correlation and causation IDs, references, unknowns"]:::approved
+    DEL["Delivery Attempts and outcomes"]:::approved
+    EIK["Extended Intelligence result, Release 2.0"]:::proposed
+    REC["Explainability Record: Governed References, unknowns"]:::approved
+    WORK["Local working store, single writer, bounded"]:::proposed
+    ARCH["Sealed archive in Connected Storage"]:::proposed
     ASSIST["Explanation through Assist, governed retrieval"]:::approved
     OBS --> REC
     IDA --> REC
@@ -218,7 +258,10 @@ flowchart LR
     ACT --> REC
     DEL --> REC
     EIK -.-> REC
-    REC --> ASSIST
+    REC --> WORK
+    WORK -->|"export when storage is available"| ARCH
+    WORK --> ASSIST
+    ARCH --> ASSIST
 ```
 
 ## VIEW-G Identity and authorization
@@ -371,24 +414,32 @@ flowchart LR
 
 ## VIEW-M Recovery and removal
 
-Scope: recovery and removal contract. Sources: DL-45, DL-92, DL-179. Phases: PH-1, PH-7.
+Scope: recovery and removal contract (foundation-architecture.md section 14; DEC-04, DEC-05). Sources:
+DL-45, DL-92, DL-136, DL-179. Phases: PH-1, PH-7. Revised 2026-12-16.
 
 ```mermaid
 flowchart TB
+    classDef impl fill:#d4edda,stroke:#2e7d32,color:#000
     classDef accepted fill:#cfe2ff,stroke:#0d47a1,stroke-width:3px,color:#000
+    classDef approved fill:#ffffff,stroke:#0d47a1,stroke-dasharray:5 3,color:#000
     classDef proposed fill:#fff3cd,stroke:#e65100,stroke-dasharray:4 4,color:#000
+    classDef unresolved fill:#f8d7da,stroke:#b71c1c,stroke-dasharray:2 2,color:#000
     classDef native fill:#eeeeee,stroke:#616161,color:#000
     DEL["Unexpected Merged Place deletion"]:::accepted
     RECR["Recovery record and Repairs issue"]:::accepted
     RESTORE["Restore or permanently remove"]:::accepted
+    SNAP["Snapshots of htbw.household and htbw.people; never htbw.trust"]:::proposed
     REMOVE["Integration removal"]:::proposed
-    GONE["Removed: configuration, projections, recovery records"]:::proposed
-    KEPT["Retained: governed history under retention"]:::proposed
-    NAT["Preserved: native Areas, People, devices, App data"]:::native
+    GONE["Removed: entry, htbw.household, htbw.people, recovery Store, Core devices, entities, labels, Repairs"]:::proposed
+    KEPT["Retained, inert: htbw.trust, governed records, Explainability archive, until retention or DL-136 erasure"]:::proposed
+    REINST["Reinstall: nothing resurrected; Owner adopts or erases retained history"]:::proposed
+    NAT["Preserved: native Areas, Floors, Labels, People, other devices, App, appliance and Asset Intelligence data"]:::native
     DEL --> RECR --> RESTORE
+    SNAP --> RECR
     REMOVE --> GONE
     REMOVE --> KEPT
     REMOVE --> NAT
+    KEPT --> REINST
 ```
 
 ## VIEW-N Deployment and operations
@@ -438,7 +489,8 @@ flowchart LR
 ## VIEW-P Development dependency map
 
 Scope: work-package prerequisites and decision gates on the critical path (development-plan.md section
-5). Sources: [work-packages.json](registers/work-packages.json). Phases: PH-0 to PH-8.
+5). Revised 2026-12-16: DEC-24 (Foundation approval) gates WP-13; the proposed Foundation sequence is
+foundation-architecture.md section 20. Sources: [work-packages.json](registers/work-packages.json). Phases: PH-0 to PH-8.
 
 ```mermaid
 flowchart LR
@@ -467,7 +519,10 @@ flowchart LR
     WP70["WP-70 Gold and WP-72 removal"]:::approved
     WP81["WP-81 Extended Intelligence, Release 2.0"]:::proposed
     D01["DEC-01 and DEC-23"]:::unresolved
-    D03 --> WP13 --> WP15 --> WP20 --> WP21 --> WP23 --> WP24 --> WP60 --> WP61 --> WP70
+    D24["DEC-24 Foundation architecture approval"]:::unresolved
+    D03 --> D24
+    D09 --> D24
+    D24 --> WP13 --> WP15 --> WP20 --> WP21 --> WP23 --> WP24 --> WP60 --> WP61 --> WP70
     WP24 --> WP83
     WP23 --> WP91
     D09 --> WP30 --> WP31 --> WP40 --> WP41

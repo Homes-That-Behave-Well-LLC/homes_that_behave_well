@@ -481,6 +481,21 @@
    "release_consequence": "Release readiness evidence",
    "resolution": "Test-by-test behaviour mapping, starting with Slice 2 acceptance tests. 2026-12-16: requirement-level links exist for 9 requirements (Quality Scale evidence and the curated test-requirement-map.json); WP-03 makes tests carry BW-REQ references, which the builder links automatically.",
    "decision": null
+  },
+  {
+   "id": "GAP-34",
+   "kind": "missing-decision",
+   "title": "Store helper reads a corrupt file as empty",
+   "evidence": "homeassistant/helpers/storage.py (dev, read 2026-12-16): a corrupt JSON file is renamed to <path>.corrupt.<time>, a CRITICAL repair issue is created and load returns None, the value a missing file returns; atomic_writes defaults to False. DL-92 records the Store as verified durable with documented corruption recovery but does not state that Core must distinguish a corrupt store from a new one.",
+   "impact": "Without an initialization marker a corrupt configuration Store would be loaded as an empty household and silently overwritten on the next save.",
+   "components": [
+    "CMP-CORE",
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "release_consequence": "Release 1.0 blocking for the Store-based configuration layer (WP-13)",
+   "resolution": "Integrity protocol in foundation-architecture.md section 4: atomic_writes=True, initialization markers in the config entry, fail closed with ConfigEntryError and Repairs, read-back verification.",
+   "decision": "DEC-03"
   }
  ]
 }

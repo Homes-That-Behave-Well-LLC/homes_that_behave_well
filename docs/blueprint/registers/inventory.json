@@ -36,7 +36,7 @@
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 85,
-   "PROPOSED": 11,
+   "PROPOSED": 12,
    "UNVERIFIED": 61
   },
   "decision": {
@@ -79,7 +79,7 @@
    "DEFECT": 0,
    "RESEARCH-FINDING": 0,
    "OPERATIONAL-WORK": 20,
-   "GOVERNANCE-RECORD": 35,
+   "GOVERNANCE-RECORD": 36,
    "SUPERSEDED": 85,
    "EXPLORATORY-PROPOSAL": 0,
    "UNCLASSIFIED": 15
@@ -826,6 +826,13 @@
    "type": "document",
    "id": "docs/blueprint/diagrams.md",
    "status": "Operational — PROPOSED architecture views, not Owner-approved",
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
+  },
+  {
+   "type": "document",
+   "id": "docs/blueprint/foundation-architecture.md",
+   "status": "Operational — PROPOSED Foundation architecture for Owner decision DEC-24, not",
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },

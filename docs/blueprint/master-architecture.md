@@ -121,6 +121,13 @@ DL-153).
 
 ## 6. Data architecture
 
+> **Foundation architecture (2026-12-16, PROPOSED).** The recommended Foundation, including Core
+> configuration persistence across the whole product (DEC-03 option D: `htbw.household`, `htbw.people`,
+> `htbw.trust`), the data lifecycle separation, the Explainability storage split (DEC-09), the removal
+> table (DEC-04) and the requirements coverage report, is in
+> [foundation-architecture.md](foundation-architecture.md). It finalizes, for Owner decision DEC-24, what
+> this section and sections 8, 13 and 14 leave open.
+
 Fifteen data categories with authority, placement, durability, transactions, retention, privacy,
 authorization, backup, recovery, availability, versioning, removal and consumers are in
 [data-categories.json](registers/data-categories.json) (Deliverable 5). The directive's categories map

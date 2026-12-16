@@ -4,7 +4,9 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.2.0-proposed, 2026-12-15 (release reconciliation on baseline `1833813`).
+> Version 0.3.0-proposed, 2026-12-16 (Foundation architecture on `2bbf82c`: GAP-34 and DEC-24 added; the
+> recommendations for DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are in
+> [foundation-architecture.md](foundation-architecture.md) section 19).
 
 ---
 
@@ -27,7 +29,7 @@
 | Missing decisions | GAP-01 consolidated roadmap approval · GAP-29 Advanced Analytics definition · GAP-30 placement of V1-excluded and unplaced items · GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority |
 | Missing interfaces | GAP-06 Extended Intelligence · GAP-07 automation catalog · GAP-17 delivery acknowledgement |
 | Missing targets | GAP-04 performance · GAP-18 Explainability backup procedure |
-| Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks |
+| Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks · GAP-34 Store helper reads a corrupt file as empty |
 | Defects | GAP-21 narrow-screen navigation |
 | Stale records | GAP-14 season-1 blocker table (superseded as a release question by release-reconciliation.md) |
 | Inventory limits | GAP-16 no prior machine traceability · GAP-27 cross-repository reconciliation (file-level inventory now exists) · GAP-28 production behavior mapping · GAP-32 governed capability inventory completeness · GAP-33 test-case behaviour mapping |
@@ -53,6 +55,7 @@ order (DEC-19, DEC-21, DEC-01, DEC-03, DEC-16) was changed.
 | Order | Decision | Why now |
 |---|---|---|
 | 1 – 3 | DEC-03 persistence, with DEC-05 individual Place recovery and DEC-04 removal | Blocks WP-13, therefore the Slice 2 review and everything after it |
+| 3a | DEC-24 Foundation architecture approval (with DEC-08, DEC-09, DEC-10, DEC-12 as recommended in foundation-architecture.md) | Added 2026-12-16: the Owner requires the Foundation designed against the whole product before another foundational implementation decision; gates WP-13 |
 | 4 | DEC-16 HA-DEV clean baseline | Verifies WP-13 |
 | 5 – 8 | DEC-13 environmental authority · DEC-15 narrow-nav fix · DEC-07 Gold reconfiguration · DEC-06 Add hub | The other blockers of WP-15 |
 | 9 | DEC-08 People storage | Before People Slice 3 |

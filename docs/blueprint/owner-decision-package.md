@@ -127,41 +127,42 @@ No database engine is selected here, and no storage change is made.
 Each entry gives the title, governing requirement, alternatives, recommendation, dependencies, release
 impact, consequence of deferral, critical-path impact and the exact Owner approval required.
 
-### 1. DEC-03 — Room configuration persistence (review D1-D3)
+<!-- generated:owner_decisions -->
+### 1. DEC-03 — Core configuration persistence across the whole Foundation (review D1-D3)
 
-- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-08
+- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-08, GAP-34
 - **Governing requirement:** DL-151 placement row (Room / Merged-Room configuration -> Config Subentry); #162 Owner decision B; DL-179 snapshot design; ledger note recording the Owner's target of integration-owned storage (review Part XXV)
-- **Alternatives:** A: keep config subentries and accept Home Assistant's visible Rename and Delete actions; B: integration-owned Store with native objects unchanged (amends DL-151, #162 B, DL-179); C: hybrid (subentries as index, Store as content)
-- **Recommendation:** B, as the only option that meets the Owner's target without an unsupported Home Assistant dependency; requires an explicit DL-175 deviation record for the Store placement
+- **Alternatives:** A. Keep Room and Merged Room config subentries: Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): fails one gear and no Room rows, keeps a duplicate Room workflow, and offers no home for People (DEC-08 rejects People subentries); B. Everything in config entry options: Supported for small settings only: every commissioning edit rewrites the shared core.config_entries file and triggers the entry update listener, which today reloads Core; no migration or partition by lifecycle; C. One Store for all Core configuration: Supported, but mixes trust records that recovery must never restore with Person-private data and Places; one corrupt file stops the whole household; D. One Store per owning responsibility: htbw.household, htbw.people, htbw.trust (plus the existing recovery Store): Recommended. Each file matches one lifecycle and authorization class; cross-file links are by stable ID only; E. One Store per Place or per Person: Rejected: Merged Place membership, vocabulary uniqueness and capability inheritance (DL-159) span Places and would need multi-file transactions the Store helper does not provide; F. A database for configuration: Rejected: no native precedent for configuration; bespoke migration and backup; a material DL-175 deviation without a requirement that needs it
+- **Recommendation:** D. Keep one household config entry (no subentries) for installation and provider-connection settings, with a household-level reconfigure step. Hold Core configuration in Store files per owning responsibility: htbw.household (Home identity, Places, Merged Places, vocabulary, commissioning, Room Interaction, environmental authority, Delivery Surface declarations), htbw.people (Person extensions, private), htbw.trust (consent, grants, policy, holds, delivery escalation policy; private). Every Store uses atomic_writes=True, read-back verification, a schema version with a migrate func, and an initialization marker in the entry data so an initialized store that loads as None fails closed. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** none
-- **Release impact:** Release 1.0 foundation (CAP-003, CAP-004, CAP-009, CAP-112)
+- **Release impact:** Release 1.0 foundation (CAP-112, CAP-003, CAP-004, CAP-009, CAP-012, CAP-021 to CAP-025, CAP-082)
 - **Consequence of deferral:** WP-13 stays blocked, so the formal Slice 2 review (WP-15), People Slice 3 and every later phase wait
 - **Critical-path impact:** On the critical path: first decision
-- **Exact Owner approval required:** Approve Option A, B or C, and approve the amendments of DL-151, #162 decision B and DL-179 that the chosen option needs
+- **Exact Owner approval required:** Approve option D and the amendments it needs: the DL-151 decision-tree row placing household, Person and Room configuration in config entries or subentries; the DL-162 placement of Room and Merged Room configuration in subentries; #162 Owner decision B; the DL-179 snapshot source; and the room-configuration contract's subentry-deletion recovery wording (foundation-architecture.md section 18). Confirm that the Store placement is recorded as a Native-First assessment (Store is a supported helper) rather than a DL-175 deviation, or direct a deviation record.
 
 ### 2. DEC-05 — Individual Place recovery (review D5)
 
 - **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-09
 - **Governing requirement:** DL-179 section 5 (M-5 direction) and Not authorized list
-- **Alternatives:** Write the bounded requirement now and place it in Release 1.0; Decide with DEC-03: Option B may remove the native deletion path that creates the risk; Defer explicitly
-- **Recommendation:** Decide together with DEC-03
+- **Alternatives:** Merged Places only (today): Leaves individual Places unprotected (GAP-09); All configuration stores (htbw.household, htbw.people): Recommended; Include htbw.trust: Rejected: recovery must never restore permissions, consent or revoked access
+- **Recommendation:** Extend the OWNER ACCEPTED P-09 Recovery Foundation to snapshot htbw.household and htbw.people before destructive governed changes; exclude htbw.trust. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-03
 - **Release impact:** CAP-010 is UNVERIFIED until decided
 - **Consequence of deferral:** Individual Places stay unprotected against native subentry deletion while subentries hold them
 - **Critical-path impact:** Not blocking if decided with DEC-03
-- **Exact Owner approval required:** Approve the bounded requirement and its release, or record that DEC-03 makes it unnecessary
+- **Exact Owner approval required:** Approve the recovery scope and the trust exclusion.
 
 ### 3. DEC-04 — Removal semantics (extends review D4)
 
 - **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-10
 - **Governing requirement:** DL-45, DL-47, DL-92, DL-132, DL-136, DL-179 M-6
-- **Alternatives:** Remove active configuration, projections and recovery records; keep governed history under DL-47 and DL-132 with erasure through DL-136; Remove everything on Integration removal; Keep everything
-- **Recommendation:** The first alternative
+- **Alternatives:** Remove everything Core ever wrote: Rejected: contradicts DL-92 (entry removal is not governed-record deletion) and DL-47 retention; cannot erase Recorder history or backups; Remove configuration; retain governed records under declared retention; never resurrect configuration: Recommended; Remove nothing: Rejected: leaves Core-owned configuration and devices behind (docs-removal-instructions)
+- **Recommendation:** On removal delete htbw.household, htbw.people, the recovery Store, Core-owned devices, entities, managed labels and Repairs issues; retain htbw.trust and governed record Stores and the Explainability archive under declared retention until expiry or a DL-136 erasure; on reinstall never re-apply retained trust records or configuration, and offer the Owner an explicit choice to adopt retained history or erase it. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-03
 - **Release impact:** Release 1.0 Gold evidence (CAP-131)
 - **Consequence of deferral:** WP-72 stays blocked; Gold removal evidence incomplete
 - **Critical-path impact:** Shapes WP-13; decide with DEC-03
-- **Exact Owner approval required:** Approve the removal contract in master-architecture.md section 13
+- **Exact Owner approval required:** Approve the removal table (foundation-architecture.md section 14) and the reinstall rule.
 
 ### 4. DEC-16 — HA-DEV clean baseline scope and execution authorization
 
@@ -227,21 +228,17 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 - **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** none
 - **Governing requirement:** DL-151; DL-179 section 9 (future People direction)
-- **Alternatives:** Governed storage; Config subentries
-- **Recommendation:** Approve governed storage, consistent with DEC-03
+- **Alternatives:** Store htbw.people (with DEC-03 D): Recommended; Person config subentries: Rejected: visible per-Person rows, the same defect as Room subentries
+- **Recommendation:** Approve htbw.people as part of DEC-03 option D. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-03
 - **Release impact:** Release 1.0 foundation (CAP-020, CAP-021)
 - **Consequence of deferral:** People Slice 3 design cannot start
 - **Critical-path impact:** Before WP-20
-- **Exact Owner approval required:** Approve the People extension placement
+- **Exact Owner approval required:** Approve the People extension placement.
 
 ### 10. DEC-01 — Approve the consolidated release roadmap derived from existing governed decisions
 
-> **Narrowed 2026-12-16 (DL-181).** The Owner recorded the Release 1.0 default as the governing planning
-> baseline and directed that existing committed requirements are not reclassified. What remains of DEC-01
-> is placing the open-release features: CAP-112 (CONFLICTING); CAP-010, CAP-150 and CAP-180
-> (UNVERIFIED); CAP-034, CAP-083, CAP-151, CAP-152 and CAP-161 (UNASSIGNED; DEC-22 covers the four V1
-> exclusions). The analysis below is retained as history.
+> **Status note.** 2026-12-16: the Owner recorded the Release 1.0 default as the governing planning baseline (DL-181) and directed that existing committed requirements are not reclassified. DEC-01 is narrowed to placing the open-release features: CAP-112 (CONFLICTING); CAP-010, CAP-150, CAP-180 (UNVERIFIED); CAP-034, CAP-083, CAP-151, CAP-152, CAP-161 (UNASSIGNED; DEC-22 covers the four V1 exclusions).
 
 - **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-01, GAP-14, GAP-31
 - **Governing requirement:** Owner release direction 2026-12-15; DL-50, DL-80, DL-81, DL-83, DL-131, DL-153, DL-155; distribution and quality standard sections 6 and 11; #210
@@ -251,7 +248,7 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 - **Release impact:** Fixes the Release 1.0 baseline (54 capabilities as proposed)
 - **Consequence of deferral:** Planning continues on the PROPOSED mapping; release readiness cannot be assessed against an approved scope
 - **Critical-path impact:** Not blocking PH-1 (approved under #226); needed before PH-2 commitments and any release-status advance
-- **Exact Owner approval required:** Approve the consolidated mapping (with any named changes) for recording in the ledger
+- **Exact Owner approval required:** Place the open-release features named in status_note (or confirm they stay open); the Release 1.0 baseline itself is already governed by DL-181
 
 ### 11. DEC-23 — Advanced Analytics: identify the governing record or approve a capability definition
 
@@ -293,13 +290,13 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 - **Timing:** INTERFACE NOW, IMPLEMENTATION LATER · **Gaps:** GAP-03, GAP-18
 - **Governing requirement:** DL-129, DL-137, DL-151; connected-storage.md
-- **Alternatives:** (a) SQLite on the share, single writer, rollback journal, verified locking; (b) local SQLite on the host with governed export or replication to Connected Storage; (c) a client/server database; (d) the Storage helper (JSON) per DL-151's default
-- **Recommendation:** Authorize the evaluation only; no engine or location is chosen in this assignment. Any change of location or engine amends DL-137 or DL-129
+- **Alternatives:** (a) SQLite on the share, single writer, rollback journal: Matches DL-137 but depends on NAS locking (NF-12); unverified; (b) Local working store on the host plus sealed immutable archive segments published to Connected Storage: Recommended split: no live database on a network filesystem; capture continues offline; archive in Connected Storage as DL-129 requires for durable history; (c) Store-helper JSON segments on the share: No multi-record transactions; scan-only retrieval; (d) Client/server database: Heaviest deviation; a new service to operate
+- **Recommendation:** Approve the responsibility split of (b): logical authority is the single Explainability repository owned by Core; transactional working storage is local, single writer, bounded by a declared window; the durable archive is sealed, immutable segments in the Connected Storage namespace, opened read-only for retrieval; backups use async_pre_backup to make the working store consistent. Keep the engine choice (SQLite, per DL-137, is the default) subject to the bounded evaluation: single-writer write rate, segment size, power-loss and offline tests. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-23
 - **Release impact:** Release 1.0 (CAP-091, CAP-090)
 - **Consequence of deferral:** WP-30 cannot start; PH-3 waits
 - **Critical-path impact:** Before WP-30
-- **Exact Owner approval required:** Authorize the evaluation and its test matrix
+- **Exact Owner approval required:** Approve the split, the amendment of DL-129's location for the working window, and the evaluation test matrix; the engine stays DL-137's SQLite unless the evaluation fails.
 
 ### 15. DEC-02 — Performance targets
 
@@ -317,25 +314,25 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 - **Timing:** INTERFACE NOW, IMPLEMENTATION LATER · **Gaps:** GAP-06, GAP-23
 - **Governing requirement:** Owner statements 2026-12-15; DL-41, DL-81, DL-93, DL-131, DL-153
-- **Alternatives:** Approve the IF-11 requirements in master-architecture.md section 18; Defer the interface to Release 2.0
-- **Recommendation:** Approve the requirements; schedule research #186 and #190 afterwards
+- **Alternatives:** Define IF-11 now, implement the appliance in Release 2.0: Recommended; Defer the interface to Release 2.0: Rejected: Release 2.0 would redesign Core authorization and Explainability
+- **Recommendation:** Approve the IF-11 requirements in master-architecture.md section 18 (versioning, Person and purpose authorization, minimal data, provenance, DL-104 correlation, typed failures, revocation, auditability, appliance-local storage). (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-01
 - **Release impact:** Release 1.0 R2-DEPENDENCY (CAP-162); Release 2.0 (CAP-160)
 - **Consequence of deferral:** Release 2.0 may require Core rework
 - **Critical-path impact:** Before WP-80
-- **Exact Owner approval required:** Approve the IF-11 requirements and the Release 1.0 / 2.0 split
+- **Exact Owner approval required:** Approve IF-11 as a Release 1.0 deliverable.
 
 ### 17. DEC-12 — Automation output catalog principles; Delivery Surface declaration placement; acknowledgement verification
 
 - **Timing:** INTERFACE NOW, IMPLEMENTATION LATER · **Gaps:** GAP-07, GAP-17, GAP-24
 - **Governing requirement:** DL-46, DL-53, DL-55, DL-114, DL-156
-- **Alternatives:** Approve the principles in master-architecture.md sections 9 and 11; Amend
-- **Recommendation:** Approve the principles
+- **Alternatives:** Expose every internal fact as an entity: Rejected by DL-61 and privacy; Catalog rule plus native shapes: entities for durable state, event entities for momentary signals, actions for commands, devices to anchor them: Recommended; Custom bus events only: Rejected: not discoverable in the automation editor; no entity lifecycle
+- **Recommendation:** Expose an output only when a governed record owns its meaning, an automation has a real use and nothing private about a Person is revealed. Anchor household outputs to one household service device, Asset outputs to Asset Devices, and Place outputs to a Place service device created only when a Place exposes an entity (so native Area assignment works). Use event entities, not bus events, for delivery outcomes. Register actions in async_setup with typed errors. Keep record references out of Recorder with _unrecorded_attributes. Derive surface capability from native supported_features and declare only perceptibility and location privacy, keyed by entity_id in htbw.household. Treat acknowledgement as supported only where the surface provides it (NF-6). (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
 - **Dependencies:** DEC-21
 - **Release impact:** Release 1.0 (CAP-122, CAP-082)
 - **Consequence of deferral:** WP-41 stays UNRESOLVED
 - **Critical-path impact:** Before WP-41
-- **Exact Owner approval required:** Approve or amend the principles
+- **Exact Owner approval required:** Approve the catalog rule, the device anchoring, the event-entity choice and the Delivery Surface declaration placement.
 
 ### 18. DEC-20 — Privacy of Person Environmental Requirement outputs
 
@@ -397,3 +394,15 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 - **Critical-path impact:** Before WP-75
 - **Exact Owner approval required:** Approve the criteria
 
+### 23. DEC-24 — Approve the Foundation architecture as the design basis for implementation
+
+- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** none
+- **Governing requirement:** Owner directive 2026-12-16 (Foundation architecture, sections 32 and 33); DL-175, DL-180, DL-181, DL-182
+- **Alternatives:** Approve as recommended: Recommended once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided; Approve with amendments: Each amendment is applied to foundation.json and re-validated; Reject: Foundational implementation stays paused
+- **Recommendation:** Approve the Foundation architecture in foundation-architecture.md and foundation.json as the governing design basis, record it in the decision ledger, and then finalize the development sequence. (Foundation architecture, foundation-architecture.md section 19, 2026-12-16; PROPOSED)
+- **Dependencies:** DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10, DEC-12
+- **Release impact:** Release 1.0 Foundation; Release 2.0 boundary; Release 3.0 extension rules
+- **Consequence of deferral:** Foundational implementation stays paused; the development sequence cannot be finalized
+- **Critical-path impact:** On the critical path: gates F1 (WP-13) and the final development sequence
+- **Exact Owner approval required:** Approve, amend or reject the Foundation architecture; the decision is recorded in the ledger only by the Owner.
+<!-- /generated:owner_decisions -->

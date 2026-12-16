@@ -35,6 +35,7 @@ ID_PATTERNS = {
     "owner-decisions": r"DEC-\d{2}",
     "architecture-decisions": r"ADX-\d{2}",
     "scenarios": r"SCN-\d{2}",
+    "foundation": r"FR-\d{2}",
 }
 RELEASES = {
     "R1-COMMITTED",
@@ -78,7 +79,7 @@ READINESS = {"yes", "no", "partial"}
 CLASSIFICATIONS = ("MAPPED", "CONFLICTING", "ORPHANED", "SUPERSEDED", "PROPOSED", "UNVERIFIED")
 REF = re.compile(
     r"\b(?:CMP-[A-Z]+|IF-\d{2}|DAT-\d{2}|CAP-\d{3}|WP-\d{2}|GAP-\d{2}|DEC-\d{2}|ADX-\d{2}"
-    r"|SCN-\d{2}|PH-\d|VIEW-[A-P])\b"
+    r"|SCN-\d{2}|PH-\d|VIEW-[A-P]|FR-\d{2})\b"
 )
 LEDGER_REF = re.compile(r"\b(?:DL|OD)-\d+\b")
 ISSUE_REF = re.compile(r"#(\d{1,3})\b")
@@ -708,6 +709,7 @@ def validate(strict: bool) -> int:
             errors.append(f"{md.name}: not in document-register.md")
 
     validate_requirements(registers, errors, warnings)
+    validate_foundation(registers, errors, warnings)
 
     inventory_path = REGISTERS / "inventory.json"
     print("BehavesWell Master Blueprint validation (report-only)")
@@ -735,6 +737,158 @@ def validate(strict: bool) -> int:
     for error in errors:
         print(f"    - {error}")
     return 1 if (strict and errors) else 0
+
+
+FOUNDATION_DECISION_FIELDS = (
+    "title", "features", "native_mechanism", "alternatives", "recommendation", "rationale",
+    "tradeoffs", "failure", "security", "quality", "release_1", "release_2", "release_3",
+    "verification", "approval_required",
+)  # fmt: skip
+LIFECYCLE_FIELDS = (
+    "category", "data", "authority", "ownership", "persistence", "durability", "retention",
+    "authorization", "backup", "recovery", "failure", "removal", "status",
+)  # fmt: skip
+RELEASE_ROLES = {"R1 home", "R2 Foundation interface", "R3 extension point"}
+
+
+def validate_foundation(registers: dict, errors: list[str], warnings: list[str]) -> None:
+    """Foundation architecture checks (directive of 2026-12-16, section 39).
+
+    Coverage, provenance, release consistency and no approval claims; a zero-error result is
+    not architecture approval."""
+    fnd = registers.get("foundation")
+    if fnd is None:
+        return
+    caps = {c["id"]: c for c in registers["capabilities"]["entries"]}
+    decisions = {d["id"] for d in registers["owner-decisions"]["entries"]}
+    ledger_ids = {r["id"] for r in ledger_entries()}
+    statuses = set(fnd["status_vocabulary"])
+    classes = set(fnd["failure_classes"])
+    primary: dict[str, list[str]] = {}
+    letters: set[str] = set()
+    for fr in fnd["entries"]:
+        fid = fr["id"]
+        letters.update(fr["checklist"])
+        for cid in fr["features"]:
+            primary.setdefault(cid, []).append(fid)
+        for cid in fr["features"] + fr["secondary_features"]:
+            if cid not in caps:
+                errors.append(f"{fid}: unknown feature {cid}")
+        if fr["status"] not in statuses:
+            errors.append(f"{fid}: status {fr['status']} not in the status vocabulary")
+        if fr["release_role"] not in RELEASE_ROLES:
+            errors.append(f"{fid}: release_role {fr['release_role']} unknown")
+        for scenario in fnd["required_scenarios"]:
+            if scenario not in fr["failure"]:
+                errors.append(f"{fid}: failure behaviour for {scenario} not defined")
+        for scenario, value in fr["failure"].items():
+            if scenario not in fnd["failure_scenarios"]:
+                errors.append(f"{fid}: unknown failure scenario {scenario}")
+            if value.split(":")[0] not in classes:
+                errors.append(f"{fid}: {scenario} does not start with a failure class")
+        for dec in fr["decisions"]:
+            if dec not in decisions:
+                errors.append(f"{fid}: unknown decision {dec}")
+        if fr["status"] == "OWNER ACCEPTED" and not any(
+            caps[c]["readiness"].get("owner_accepted") == "yes" for c in fr["features"]
+        ):
+            errors.append(f"{fid}: OWNER ACCEPTED without an Owner-accepted feature")
+        if not fr["removal"] or not fr["owns"]:
+            errors.append(f"{fid}: ownership or removal not defined")
+    for cid, cap in caps.items():
+        homes = primary.get(cid, [])
+        if len(homes) != 1:
+            errors.append(f"{cid}: {len(homes)} primary Foundation responsibilities (must be 1)")
+            continue
+        role = next(fr["release_role"] for fr in fnd["entries"] if fr["id"] == homes[0])
+        if cap["release"].startswith("R2") and role != "R2 Foundation interface":
+            errors.append(f"{cid}: Release 2.0 feature not behind a Release 2.0 boundary")
+        if cap["release"].startswith("R3") and role != "R3 extension point":
+            errors.append(f"{cid}: Release 3.0 feature not at an extension point")
+        if cap["release"].startswith("R1") and role != "R1 home":
+            errors.append(f"{cid}: Release 1.0 feature without a Release 1.0 home")
+    missing = {chr(c) for c in range(ord("A"), ord("Y"))} - letters
+    if missing:
+        errors.append(f"foundation: checklist items without a home: {sorted(missing)}")
+    sources = fnd["native_sources"]
+    for nf in fnd["native_findings"]:
+        if nf["source"] not in sources:
+            errors.append(f"foundation: {nf['id']} cites unknown source {nf['source']}")
+    for d in fnd["decisions"]:
+        did = d["id"]
+        if did not in decisions:
+            errors.append(f"foundation: decision {did} not in owner-decisions")
+        for field in FOUNDATION_DECISION_FIELDS:
+            if not d.get(field):
+                errors.append(f"foundation: {did} has no {field}")
+        if len(d["alternatives"]) < 2:
+            errors.append(f"foundation: {did} considers fewer than two alternatives")
+        if d.get("status") != "PROPOSED":
+            errors.append(f"foundation: {did} status {d.get('status')} (only the Owner approves)")
+        for dl in d["amends"]:
+            if dl not in ledger_ids:
+                errors.append(f"foundation: {did} amends unknown ledger entry {dl}")
+        for cid in d["features"]:
+            if cid not in caps:
+                errors.append(f"foundation: {did} unknown feature {cid}")
+    cats = {lc["category"] for lc in fnd["lifecycles"]}
+    if len(cats) != 10:
+        errors.append(f"foundation: {len(cats)} data lifecycle categories (directive lists 10)")
+    for lc in fnd["lifecycles"]:
+        for field in LIFECYCLE_FIELDS:
+            if not lc.get(field):
+                errors.append(f"foundation: {lc['id']} has no {field}")
+    fams = fnd["impact"]["families"]
+    for row in fnd["impact"]["rows"]:
+        for fam in fams:
+            if fam not in row["verdicts"]:
+                errors.append(f"foundation: impact of {row['decision']} on {fam} not assessed")
+    fr_ids = {fr["id"] for fr in fnd["entries"]}
+    reqs_path = REGISTERS / "requirements.json"
+    if reqs_path.exists():
+        reqs = json.loads(reqs_path.read_text(encoding="utf-8"))
+        rules = {
+            r["quality"]["rule"]
+            for r in reqs["entries"]
+            if r.get("quality") and r["status"] == "ACTIVE"
+        }
+        homes = fnd["quality_rule_homes"]
+        for rule in sorted(rules - set(homes)):
+            errors.append(f"foundation: Quality Scale rule {rule} has no architectural home")
+        for rule, home in homes.items():
+            if home not in fr_ids:
+                errors.append(f"foundation: rule {rule} homed in unknown {home}")
+        active = [r for r in reqs["entries"] if r["status"] == "ACTIVE"]
+        for r in active:
+            known = r.get("requirement_class") in reqs["requirement_classes"]
+            if not r.get("architecture") or not known:
+                errors.append(f"{r['id']}: no architecture coverage or class")
+                break
+        r1 = [r for r in active if r["release"] == "1.0"]
+        uncovered = [r["id"] for r in r1 if r["architecture"]["coverage"] == "NOT COVERED"]
+        if uncovered:
+            warnings.append(f"foundation: {len(uncovered)} Release 1.0 requirements NOT COVERED")
+        arch = reqs["counts"]["architecture"]
+        warnings.append(
+            "foundation: Release 1.0 coverage "
+            + ", ".join(f"{k} {v}" for k, v in arch["release_1_by_coverage"].items())
+            + " (foundation-architecture.md section 18)"
+        )
+    doc = BLUEPRINT / "foundation-architecture.md"
+    if doc.exists():
+        text = doc.read_text(encoding="utf-8")
+        if "not Owner-approved" not in re.sub(r"[\s>]+", " ", text[:900]):
+            errors.append("foundation-architecture.md: banner must state not Owner-approved")
+        for name, body in re.findall(
+            r"<!-- generated:(\w+) -->\n(.*?)<!-- /generated:\1 -->", text, flags=re.S
+        ):
+            if not body.strip():
+                errors.append(f"foundation-architecture.md: generated block {name} is empty")
+        claims = re.findall(
+            r"(?i)\b(?:architecture|foundation) (?:is|has been) (?:owner[- ])?approved\b", text
+        )
+        if claims:
+            errors.append(f"foundation-architecture.md: unsupported approval claim {claims[0]!r}")
 
 
 def validate_requirements(registers: dict, errors: list[str], warnings: list[str]) -> None:
