@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 1983 |
-| Release 1.0 | 1940 |
+| Numbered requirements (active) | 2004 |
+| Release 1.0 | 1961 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 32 |
-| Product requirements | 1929 |
+| Product requirements | 1950 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 104 |
 | Compound (decompose) | 65 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1183 / 220 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1204 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -52,7 +52,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 3 | 1 | no | Not accepted | #226 |
 | BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 38 | 0 | no | Not accepted | #225 |
 | BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 5 | 0 | no | Not accepted | — |
-| BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 51 | 0 | no | Not accepted | — |
+| BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 58 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-024 Person Environmental Requirements (governed replacement for 'People Health') | 1.0 | 7 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-025 Delegated Access Grants (proxy) | 1.0 | 5 | 0 | no | Not accepted | — |
 | BW-FN-05 Devices & Capabilities | CAP-005 Devices & Capabilities commissioning and capability inventory | 1.0 | 42 | 1 | yes | Not accepted | #226 |
@@ -65,7 +65,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-09 Truth: Room and People evidence | CAP-114 Assessment-to-Platform: materialized assessment artifact and reassessment cadence | 1.0 | 15 | 0 | no | Not accepted | — |
 | BW-FN-10 Identity and Voice | CAP-030 Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous) | 1.0 | 121 | 0 | no | Not accepted | #219 |
 | BW-FN-10 Identity and Voice | CAP-031 Voice enrollment | 1.0 | 31 | 0 | partial | Not accepted | #163 #225 |
-| BW-FN-10 Identity and Voice | CAP-032 Voice Evidence App runtime and Core connection | 1.0 | 195 | 0 | yes | Not accepted | — |
+| BW-FN-10 Identity and Voice | CAP-032 Voice Evidence App runtime and Core connection | 1.0 | 209 | 0 | yes | Not accepted | — |
 | BW-FN-10 Identity and Voice | CAP-033 Runtime voice matching, channel-aware enrollment, multi-speaker evidence | 1.0 | 17 | 0 | no | Not accepted | #163 #164 #165 #166 #167 |
 | BW-FN-10 Identity and Voice | CAP-034 Passive conversation-state evidence | Unassigned | 9 | 0 | no | Not accepted | — |
 | BW-FN-11 Communication and multi-surface delivery | CAP-081 Communication and delivery lifecycle (the directive's 'messaging') | 1.0 | 85 | 0 | no | Not accepted | — |
@@ -115,23 +115,23 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 status | Requirements |
 |---|---|
 | AUTOMATED VERIFIED | 4 |
-| IMPLEMENTED | 470 |
-| NOT STARTED | 1314 |
+| IMPLEMENTED | 484 |
+| NOT STARTED | 1321 |
 | OWNER ACCEPTED | 9 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 114 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
-| FEATURE-LEVEL ONLY | 555 |
-| NONE | 1376 |
+| FEATURE-LEVEL ONLY | 569 |
+| NONE | 1383 |
 | REQUIREMENT-LEVEL | 9 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 588 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 602 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 38 |
-| NOT APPLICABLE (not implemented) | 1357 |
+| NOT APPLICABLE (not implemented) | 1364 |
 
 **Owner-accepted requirements: 9**, all through feature-level acceptance: CAP-009, CAP-110.
 
@@ -274,7 +274,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 44 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 38 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 226 | — | APPROVED_NOT_BUILT |
+| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 240 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 147 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | — | APPROVED_NOT_BUILT |
@@ -295,13 +295,14 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
 | PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 96 | — | APPROVED_NOT_BUILT |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 | APPROVED_NOT_BUILT |
-| PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 106 | — | APPROVED_NOT_BUILT |
+| PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 113 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 8 | DEC-04 | BLOCKED |
 | PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-74 | Distribution repository split | UNVERIFIED | CAP-180 | 1 | — | FUTURE_EXTENSION |
 | PH-7 | WP-75 | Predecessor retirement criteria | R1-FOUNDATION | — | 0 | DEC-18 | UNRESOLVED |
+| PH-7 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | R1-COMMITTED | CAP-032 CAP-091 | 225 | DEC-09 | UNRESOLVED |
 | PH-8 | WP-81 | Extended Intelligence implementation (appliance and Core client) | R2-COMMITTED | CAP-160 | 5 | — | FUTURE_EXTENSION |
 | PH-8 | WP-82 | Household Knowledge Provider ingestion | UNASSIGNED | CAP-151 | 1 | — | FUTURE_EXTENSION |
 | PH-8 | WP-84 | Coding AI appliance boundary record | UNASSIGNED | CAP-161 | 1 | DEC-11 | UNRESOLVED |

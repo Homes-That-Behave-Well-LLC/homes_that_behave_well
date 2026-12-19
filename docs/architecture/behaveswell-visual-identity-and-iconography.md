@@ -498,8 +498,14 @@ at home-assistant/frontend `119e077` (§5). Single-ink variants are in `subjects
   Identity glyph and carries no Interlock geometry.
 - **Extended Intelligence A**: a stable centre, its bounded field, and an outer field with one
   controlled opening and one authorized source. It is not Stewardship, Concierge or a Framework stage.
-- Both are drawn on a 48-unit grid in `currentColor`. They are independent products: their masters in
-  this canon are the source for adoption, and adoption is performed by each product (§15.10).
+- **Explainability A** (Owner selection 2026-12-19, Issue #226, DL-186): three evidence nodes converge
+  on one larger explanation node inside the record ring Voice Evidence uses (r 20, stroke 2.6), composed
+  to centre optically in the ring. It is not network or hub imagery: the lines converge on one outcome,
+  never connect peers. Concepts B and C were rejected; design history in
+  `design/prototypes/issue-226-explainability/`. It is a canon master only until the Explainability App
+  is authorized; no runtime asset or App manifest carries it.
+- All three are drawn on a 48-unit grid in `currentColor`. They are independent products: their masters
+  in this canon are the source for adoption, and adoption is performed by each product (§15.10).
 
 ### 15.6 Typeface and icon provenance
 

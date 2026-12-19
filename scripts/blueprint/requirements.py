@@ -309,6 +309,26 @@ PEER_COLUMN_HEADERS: frozenset[tuple[str, ...]] = frozenset(
 )
 
 
+# Owner-approved split of the peer-column rows (DL-186, Issue #226; mapping in
+# foundation-decision-package.md section 17). Each peer row yields one requirement per non-empty
+# cell: the existing ID keeps the first cell and the second cell takes the pinned new ID. Pinned
+# explicitly, never by fuzzy matching, so the mapping cannot drift.
+SPLIT_IDS: dict[str, str] = {
+    **{f"BW-REQ-{327 + i:04d}": f"BW-REQ-{1984 + i:04d}" for i in range(7)},
+    **{f"BW-REQ-{642 + i:04d}": f"BW-REQ-{1991 + i:04d}" for i in range(5)},
+    **{f"BW-REQ-{663 + i:04d}": f"BW-REQ-{1996 + i:04d}" for i in range(9)},
+}
+SPLIT_DECISION = "DL-186"
+
+
+def peer_cells(unit: dict[str, Any]) -> list[str]:
+    """One labelled statement per non-empty cell of a PEER_COLUMN_HEADERS row, else []."""
+    cells, header = unit["cells"], unit["header"]
+    if tuple(header) in PEER_COLUMN_HEADERS and len(header) == len(cells):
+        return [f"{h}: {c}" for h, c in zip(header, cells, strict=True) if c]
+    return []
+
+
 def row_statement(unit: dict[str, Any]) -> str:
     cells, header = unit["cells"], unit["header"]
     if tuple(header) in PEER_COLUMN_HEADERS and len(header) == len(cells):
@@ -340,32 +360,47 @@ def contract_candidates() -> list[dict[str, Any]]:
             statement = row_statement(unit) if unit["kind"] == "row" else unit["text"]
             if statement.rstrip().endswith(":") or len(clean(statement)) < 20:
                 continue
+            parts = peer_cells(unit) if unit["kind"] == "row" else []
             if unit["kind"] == "para" and not NORMATIVE.search(statement) and "**" not in statement:
                 continue
             feature = default
             for key, cap in overrides + ALL_CONTRACT_OVERRIDES:
                 if any(key.lower() in h.lower() for h in path):
                     feature = cap
-            out.append(
-                {
-                    "statement": clean(statement),
-                    "feature": feature,
-                    "type": "PRODUCT",
-                    "source": {
-                        "repository": "homes_that_behave_well",
-                        "path": rel,
-                        "section": " > ".join(path),
-                        "line": unit["line"],
-                        "existing_id": None,
-                        "decision_status": status.group(1).strip() if status else "unknown",
-                        "revision": BASELINE_SHA,
-                        "kind": f"contract {unit['kind']}",
-                    },
-                    "contract": rel,
-                    "extraction_confidence": "HIGH (contract unit)",
-                }
-            )
+            for part, cell in enumerate(parts or [statement]):
+                cand = contract_candidate(cell, feature, rel, path, unit, status)
+                if len(parts) > 1:
+                    cand["split_from"] = clean(statement)
+                    cand["split_part"] = part
+                out.append(cand)
     return out
+
+
+def contract_candidate(
+    statement: str,
+    feature: str,
+    rel: str,
+    path: list[str],
+    unit: dict[str, Any],
+    status: re.Match[str] | None,
+) -> dict[str, Any]:
+    return {
+        "statement": clean(statement),
+        "feature": feature,
+        "type": "PRODUCT",
+        "source": {
+            "repository": "homes_that_behave_well",
+            "path": rel,
+            "section": " > ".join(path),
+            "line": unit["line"],
+            "existing_id": None,
+            "decision_status": status.group(1).strip() if status else "unknown",
+            "revision": BASELINE_SHA,
+            "kind": f"contract {unit['kind']}",
+        },
+        "contract": rel,
+        "extraction_confidence": "HIGH (contract unit)",
+    }
 
 
 def ledger_rows() -> dict[str, tuple[int, str]]:
@@ -598,6 +633,28 @@ def assign_ids(
         else:
             pending.append(cand)
     unmatched = [r for r in old.values() if r["id"] not in used and r.get("status") != "SUPERSEDED"]
+    by_statement = {(r["source"]["path"], norm(r["statement"])): r for r in unmatched}
+    for cand in [c for c in pending if "split_from" in c]:
+        source = by_statement.get((cand["source"]["path"], norm(cand["split_from"])))
+        if source is None or source["id"] not in SPLIT_IDS:
+            raise SystemExit(f"split row without an approved mapping: {cand['split_from'][:80]}")
+        cand["id"] = source["id"] if cand["split_part"] == 0 else SPLIT_IDS[source["id"]]
+        if cand["id"] in used:
+            raise SystemExit(f"split mapping reuses {cand['id']}")
+        cand["amendments"] = list(source.get("amendments", [])) if cand["split_part"] == 0 else []
+        cand["amendments"].append(
+            {
+                "previous_statement": source["statement"],
+                "split": f"{source['id']} -> {source['id']} + {SPLIT_IDS[source['id']]}",
+                "decision": SPLIT_DECISION,
+            }
+        )
+        used.add(cand["id"])
+        next_n = max(next_n, int(SPLIT_IDS[source["id"]][7:]) + 1)
+    pending = [c for c in pending if "id" not in c]
+    for cand in cands:
+        cand.pop("split_from", None)
+        cand.pop("split_part", None)
     for cand in pending:
         best, ratio = None, 0.0
         for r in unmatched:
@@ -1535,6 +1592,11 @@ def package_blocks(
             f"- **Proposed text:** {a['proposed']}",
             f"- **Rationale:** {a['rationale']}",
             *([f"- **Disposition:** {a['disposition']}"] if a.get("disposition") else []),
+            *(
+                [f"- **Approval status:** {a['approval_status']}"]
+                if a.get("approval_status")
+                else []
+            ),
             f'- **Owner approval:** "{a["approval"]}"',
             "",
         ]
@@ -1547,7 +1609,10 @@ def package_blocks(
             ("Decision", "decision"),
             ("Current wording", "current"),
             ("Proposed wording", "proposed"),
+            ("Rationale", "rationale"),
             ("Requirements", "requirements"),
+            ("Approval status", "approval_status"),
+            ("Remaining contradiction", "contradiction"),
         ],
     )
     blocks["pkg_gold"] = table(
@@ -1582,6 +1647,11 @@ def package_blocks(
         ]
     )
     blocks["pkg_unknowns"] = "\n".join(f"- {u}" for u in res["unknowns"])
+    # DEC-24 integrated approval package (DL-186): the seven statements, in decision order.
+    blocks["pkg_approval_statements"] = "\n".join(
+        f'{n}. **{d["id"]}** ({d["status"]}): "{d["approval_required"]}"'
+        for n, d in enumerate((d for d in fnd["decisions"] if d["id"] != "DEC-24"), 1)
+    )
     r1 = arch["release_1_by_coverage"]
     blocks["pkg_coverage"] = md_table(
         ["Release 1.0 coverage", "Requirements"], [[k, v] for k, v in r1.items()]
@@ -1661,7 +1731,9 @@ def build() -> dict[str, Any]:
         "id_rules": "BW-REQ-NNNN, permanent and never reused. An ID survives file moves, implementation "
         "changes and release changes. A changed source keeps its ID when matched (same source section, "
         "similarity >= 0.6, recorded in amendments). A requirement whose source disappears stays as "
-        "SUPERSEDED. Issue numbers, ledger IDs, component IDs, test names and phases are related "
+        "SUPERSEDED. A row of a peer-column table yields one requirement per cell; the Owner-approved "
+        "split (DL-186) keeps the existing ID on the first cell and pins the new ID of the second "
+        "(SPLIT_IDS), recorded in amendments. Issue numbers, ledger IDs, component IDs, test names and phases are related "
         "references, not requirement IDs.",
         "extraction_rules": {
             "contracts": "Every bullet, table row and normative paragraph under the normative sections of "

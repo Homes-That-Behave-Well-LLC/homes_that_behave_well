@@ -32,6 +32,13 @@ Agent's progress checkpoint, which quotes the direction verbatim:
   B/B2, and the Interlock with Foundation as Layer 0 and six stages.
 - **Owner selections (same day):** Operational Trust glyph **A2**, Foundation glyph **F1**, Interlock
   proportions **family B**, Assets **B2**.
+- **Explainability A (2026-12-19, Issue #226, recorded as DL-186):** "Explainability Concept A is the
+  Owner-selected visual direction", with the direction to finalize it in dark and light themes, record
+  it in the visual canon and asset register, preserve the Voice Evidence and Extended Intelligence assets,
+  keep Concepts B and C as rejected alternatives, and not modify App manifests, deploy the App or
+  publish runtime assets before the App implementation is authorized. This is the one canon master
+  accepted on #226 rather than #202; the design history is
+  [../../design/prototypes/issue-226-explainability/README.md](../../design/prototypes/issue-226-explainability/README.md).
 
 ## How the canon is built
 
@@ -64,13 +71,23 @@ independently. **Runtime** files are the copies a shipped component loads.
 | `subjects/derived/*-mono.svg` | Derived | Single-ink variants for monochrome and high contrast |
 | `products/voice-evidence.svg` | Master | Voice Evidence product mark A (canon copy; the App's own icon is unchanged) |
 | `products/extended-intelligence.svg` | Master | Extended Intelligence product mark A (canon copy for transfer to its repository) |
+| `products/explainability.svg` | Master | Explainability product mark A, Evidence and Causality (DL-186). Canon only: not a runtime asset until the Explainability App is authorized |
 | `wordmark/behaveswell.svg` | Master | BehavesWell master wordmark, outlined Barlow (Regular + SemiBold) |
 | `wordmark/behaveswell-core.svg` | Master | BehavesWell Core wordmark, option B inline qualifier |
 | `png/framework/{stage}-{light,dark}-{16..128}.png` | Derived | 98 glyph exports at 16, 20, 24, 32, 48, 64 and 128 px |
 | `png/subjects/{subject}-{16..128}.png` | Derived | 28 subject exports at the same sizes |
-| `png/products/{mark}-{light,dark}-{16..128}.png` | Derived | 28 product mark exports |
+| `png/products/{mark}-{light,dark}-{16..128}.png` | Derived | 42 product mark exports (the 14 Explainability exports were rasterised with Pillow, see below) |
 | `png/wordmark/{wordmark}-{light,dark}-h{32,64,128}.png` | Derived | 12 wordmark exports by height |
 | `validation/board-*.png`, `validation/validation.txt` | Evidence | Five validation boards and the numeric build report |
 | `../../custom_components/htbw/brand/{,dark_}logo{,@2x}.png` | Runtime (derived) | Home Assistant brand logo: BehavesWell Core wordmark |
 
 The integration's `icon.png` and `dark_icon.png` remain the transitional icon and are not generated here.
+
+**Explainability exports (2026-12-19).** Headless Edge returned no output on the authoring workstation,
+so the 14 `png/products/explainability-*` exports were rasterised from the canon master by the 8x
+supersampled Pillow rasteriser in
+[../../design/prototypes/issue-226-explainability/build_concepts.py](../../design/prototypes/issue-226-explainability/build_concepts.py),
+at the canon's sizes, inks and transparent background. The next `--render` run regenerates them with
+Edge like every other export. Validation board 4 (product identity) was not re-rendered and does not yet
+show Explainability; its finalization board is
+[../../design/prototypes/issue-226-explainability/concept-A-final-board.png](../../design/prototypes/issue-226-explainability/concept-A-final-board.png).

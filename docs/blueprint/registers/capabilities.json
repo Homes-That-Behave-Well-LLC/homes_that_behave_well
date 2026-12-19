@@ -1348,7 +1348,8 @@
    ],
    "open_decisions": [],
    "work_packages": [
-    "WP-22"
+    "WP-22",
+    "WP-76"
    ],
    "release_evidence": [
     {
@@ -2675,7 +2676,8 @@
     "GAP-03"
    ],
    "work_packages": [
-    "WP-30"
+    "WP-30",
+    "WP-76"
    ],
    "release_evidence": [
     {

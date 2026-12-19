@@ -1,6 +1,10 @@
 # Issue #226 Explainability App Product-Mark Concepts (NOT CANONICAL)
 
-> **Document status: Operational — experimental prototypes.**
+> **Document status: Operational — experimental prototypes (design history).**
+> **Outcome (Owner direction DL-186, 2026-12-19):** the Owner selected **Concept A, Evidence and
+> Causality**. Its final master is `products/explainability.svg` in
+> [../../../docs/visual-canon/](../../../docs/visual-canon/README.md); Concepts **B and C are rejected
+> alternatives**, kept here as design history. The files below remain prototypes.
 > Three proposed product marks for the optional **BehavesWell Explainability App** (Owner direction
 > recorded as DL-185), for Owner visual review on Issue **#226**. **Nothing in this folder is
 > canonical, accepted, deployed or released**, and it creates no authority. No accepted icon, brand
@@ -20,7 +24,9 @@
 - `png/explainability-{A,B,C}-{light,dark}-{16,20,24,32,48,64,128}.png`: small-size previews at the
   canon's export sizes, transparent background.
 - `comparison-board.png`: the three concepts beside the accepted Voice Evidence A and Extended
-  Intelligence A marks, on dark and light, at every export size.
+  Intelligence A marks, on dark and light, at every export size (the review board, unchanged).
+- `concept-A-final-board.png`: finalization evidence for Concept A: the canon exports themselves beside
+  the prototype and the accepted marks, with 6x pixel views at 16, 20 and 24 px.
 
 **Rendering note.** The canon build renders with headless Edge, which returned no output on the
 authoring workstation. The previews are therefore drawn by a small Pillow rasteriser in
@@ -57,7 +63,20 @@ ink only, exactly as the canon exports.
 | Avoids imagery the specification rejects | **Weak**: converging nodes read as a network or "share" hub, which §8.3 rejects for Extended Intelligence | Yes | Yes |
 | Says what the App does | Causality, but not memory | Memory, but not evidence of change | Change history, the changed-fields-only model DL-184 preserves |
 
-## Recommendation (PROPOSED, not approved)
+## Owner selection and finalization (DL-186)
+
+The Owner selected **Concept A**: several pieces of evidence converging into one coherent explanation.
+It was finalized without redesign. One optical-alignment refinement was made: the composition is
+translated 2 units right. In the prototype the visual mass centroid sat at x 21.7 of 48 (2.3 left of the
+ring's centre) and the left evidence nodes were about 1 px from the ring at 16 px; the final centroid is
+x 23.7, with 5.6 and 6.2 units of clear space left and right inside the ring. Ring (r 20, stroke 2.6,
+the Voice Evidence outer ring), node radii (2.6 and 5) and the 2-unit connecting lines are unchanged:
+heavier lines were tested and merged the nodes at 16 to 20 px. At 16 px the three evidence nodes read
+as one fan converging on the explanation node; the ring and the node structure hold from 16 px, and the
+individual nodes from 24 px. The finalized master and its 14 exports are recorded in the visual canon;
+no App manifest, brand folder or runtime asset is changed.
+
+## Earlier recommendation (superseded by the Owner's selection)
 
 **Concept C, Change and Traceability.** It is the most distinct of the three beside both accepted
 marks, it holds at 16 px, and it expresses the Owner's governing principle for Explainability, *record

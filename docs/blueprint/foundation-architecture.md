@@ -6,10 +6,10 @@
 > Every amendment a recommendation needs is named under its decision; nothing is amended here. Tables
 > between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json) and
 > [registers/requirements.json](registers/requirements.json) by `python scripts/blueprint/blueprint.py
-> inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.7.0-proposed,
-> 2026-12-19, on baseline `b4e76c2` (section 25 follows the Owner directions recorded as DL-184 and
-> DL-185, the optional Explainability App; section 26 is the Specialized App Standard; earlier version
-> 0.6.0 on `21fee92`). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
+> inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.8.0-proposed,
+> 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
+> RD-4 and RD-5 as directed, GAP-37 assigned to WP-76, GAP-38 recorded; earlier version 0.7.0 on
+> `b4e76c2` for DL-184 and DL-185). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
 > DEC-09, DEC-10, DEC-12) are resolved for Owner decision in
 > [foundation-decision-package.md](foundation-decision-package.md)**; where the two differ, the package
 > states the current recommendation (notably: two configuration Stores, not three).
@@ -90,10 +90,10 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-01 | Native subject reference and provisioning | A C D | Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013). | none (native registries) | CAP-001 CAP-002 CAP-011 CAP-013 CAP-020 | 85 (85) | **IMPLEMENTED** — Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17. |
 | FR-02 | Core configuration persistence and the household entry | B S V | Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration. | Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery. | CAP-112 | 8 (3) | **PROPOSED** — Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation. |
 | FR-03 | Places commissioning | C E F G H | Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id. | htbw.household | CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-012 | 275 (275) | **IMPLEMENTED** — Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 open. |
-| FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 101 (101) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
+| FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 108 (108) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
 | FR-05 | Truth: observations, Facts and evidence foundation | M R H | Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations. | Store htbw.truth (Current Projections and Change Records, DL-92) | CAP-050 CAP-051 CAP-052 CAP-114 | 204 (204) | **APPROVED BUT NOT BUILT** — Room Environment projection exists in FR-03; the Truth responsibility itself is not built. |
 | FR-06 | Stewardship evaluations | H Q R | Evaluation results and Stewardship records. | Store htbw.stewardship | CAP-061 CAP-063 CAP-064 | 101 (101) | **APPROVED BUT NOT BUILT** — At Risk semantics depend on OD-98 (#220). |
-| FR-07 | Identity and Voice Evidence | I | Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle. | Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage | CAP-030 CAP-031 CAP-032 CAP-033 CAP-034 | 375 (366) | **IMPLEMENTED** — App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built. |
+| FR-07 | Identity and Voice Evidence | I | Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle. | Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage | CAP-030 CAP-031 CAP-032 CAP-033 CAP-034 | 389 (380) | **IMPLEMENTED** — App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built. |
 | FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 201 (201) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
 | FR-09 | Communication and delivery | K | Communications and Delivery Attempts (DL-28, DL-142). | Store htbw.communication (Communications and Delivery Attempts; committed before any deferred delivery, DL-142) | CAP-081 CAP-082 | 95 (95) | **APPROVED BUT NOT BUILT** — Nothing built; acknowledgement per surface unverified (GAP-17). |
 | FR-10 | Concierge, Continuity and General Reasoning | G L | Orchestration decisions; no data authority of its own beyond session state. | Transient session state; Continuity records in Store htbw.truth or htbw.household (Person partition) per owner | CAP-070 CAP-080 CAP-083 CAP-150 CAP-151 CAP-152 | 166 (151) | **APPROVED BUT NOT BUILT** — CAP-083, CAP-151, CAP-152 have no release (DEC-22); CAP-150 unverified. |
@@ -110,7 +110,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-21 | Quality, performance and release evidence | V | Evidence, not behaviour. | n/a | CAP-140 CAP-190 | 123 (123) | **IMPLEMENTED** — Gates run in CI; Gold not claimed; performance targets DEC-02. |
 <!-- /generated:responsibilities -->
 
-**Not one component per requirement.** 1,983 requirements map onto 21 responsibilities. One requirement
+**Not one component per requirement.** 2,004 requirements map onto 21 responsibilities. One requirement
 may involve several (the register lists secondary responsibilities per feature).
 
 ---
@@ -571,8 +571,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 716 |
-| CONFIRMED REQUIREMENT | 464 |
+| ARCHITECTURAL CONSTRAINT | 721 |
+| CONFIRMED REQUIREMENT | 480 |
 | DEFINITION GAP | 104 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 9 |
@@ -582,16 +582,16 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
 | AMENDMENT REQUIRED | 8 |
-| HOME | 1516 |
-| HOME, CONDITIONAL ON A DECISION | 317 |
+| HOME | 1328 |
+| HOME, CONDITIONAL ON A DECISION | 526 |
 | NOT ASSESSABLE (DEFINITION GAP) | 99 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | AMENDMENT REQUIRED | 8 |
 | EXTENSION POINT | 4 |
-| HOME | 1516 |
-| HOME, CONDITIONAL ON A DECISION | 317 |
+| HOME | 1328 |
+| HOME, CONDITIONAL ON A DECISION | 526 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 104 |
 | NOT COMMITTED (HOME AVAILABLE) | 29 |
@@ -602,7 +602,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 | DEC-04 | 112 | Removal semantics for the whole Foundation |
 | DEC-05 | 104 | Recovery scope: every configuration store, never trust |
 | DEC-08 | 3 | People boundary: Person configuration in htbw.household, authority in htbw.trust |
-| DEC-09 | 46 | Explainability evidence memory: Core reconstruction and the optional Explainability App |
+| DEC-09 | 255 | Explainability evidence memory: Core reconstruction and the optional Explainability App |
 | DEC-10 | 3 | IF-11 Extended Intelligence interface as a Release 1.0 deliverable |
 | DEC-12 | 112 | Automation outputs, projection devices and Delivery Surface declarations |
 | DEC-13 | 29 | existing Owner decision (owner-decision-package.md) |
@@ -650,7 +650,7 @@ decision's full record; DEC-24 is new.
 ### DEC-03 — Core configuration persistence and cross-store consistency
 
 - **Status:** PROPOSED (not Owner-approved)
-- **Governing requirements:** 354 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 361 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Config entry, Store helper and Repairs (NF-1 to NF-5, NF-13, NF-16, NF-18). Home Assistant's own registries persist through the same Store helper.
 - **Alternatives considered:**
   - A. Keep Room and Merged Room config subentries: Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): it fails the one-gear target, keeps a second Room workflow, and has no home for People.
@@ -673,7 +673,7 @@ decision's full record; DEC-24 is new.
 ### DEC-08 — People boundary: Person configuration in htbw.household, authority in htbw.trust
 
 - **Status:** PROPOSED (not Owner-approved)
-- **Governing requirements:** 104 requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); first IDs BW-REQ-0327, BW-REQ-0328, BW-REQ-0329, BW-REQ-0330, BW-REQ-0331, BW-REQ-0332, BW-REQ-0333, BW-REQ-0334 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 111 requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); first IDs BW-REQ-0327, BW-REQ-0328, BW-REQ-0329, BW-REQ-0330, BW-REQ-0331, BW-REQ-0332, BW-REQ-0333, BW-REQ-0334 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Person and User by reference; Store helper.
 - **Alternatives considered:**
   - Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups.
@@ -752,7 +752,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Mode A reconstruction with the Core features of CAP-090 to CAP-093; WP-30A evaluation and verification of the App backup and lifecycle UNKNOWNs, then WP-30B outbox, WP-30C App, WP-30D retention and backup consistency. · **Release 2.0:** Extended Intelligence and Advanced Analytics consume authorized, read-only evidence through IF-11 evidence requests answered by Core; derived patterns and recommendations need their own governed retention before Release 2.0. · **Release 3.0:** Record and segment formats are versioned; the service interface hides the engine.
 - **Verification obligations:** Performance acceptance plan PT-1 to PT-11; HA-independence acceptance tests HI-1 (Mode B) and HI-2 (Mode A labelling); availability-state transitions; power-loss, App-restart and duplicate-delivery tests; native backup and restore drill with the backup_pre snapshot (GAP-18).
 - **Ledger entries amended if approved:** DL-92, DL-129, DL-137
-- **Exact Owner approval required:** I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-5, the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement.
+- **Exact Owner approval required:** I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement.
 
 ### DEC-10 — IF-11 Extended Intelligence interface as a Release 1.0 deliverable
 
@@ -1030,14 +1030,15 @@ is never recorded as committed; credentials, biometric templates and secrets are
 the compact `room_environment` snapshot → evaluation inputs (DL-129 clause 5). The 200-entry ring
 buffer is not carried (DL-92). The household activity view is reproduced without redesign.
 
-**Historical baseline (RD-4, Owner direction).** Explanations use the configuration effective at the
+**Historical baseline (RD-4, Owner direction DL-185 and DL-186 clause 7).** Explanations use the configuration effective at the
 time. Change records carry history; where a retained record cannot be interpreted without earlier
 state, the App keeps a **retention-bound baseline**: for each object that retained records still
 reference, only the governed properties those records need, as of the oldest retained record. It
 advances as records expire, holds no expired event history, is never a full snapshot per change, and
 is deleted when no retained record needs it; household-directed erasure removes it with the records.
-It is therefore not an "indefinite shadow summary" (DL-137) and needs no ledger amendment. Exact
-approval wording is in the decision package, section 22.
+It is therefore not an "indefinite shadow summary" (DL-137) and needs no ledger amendment; retention
+periods are unchanged. The Owner's directed wording and its DL-137 reconciliation are in the decision
+package, section 22.3.
 
 ### 25.5 HA-independence acceptance test (Mode B)
 
@@ -1076,14 +1077,15 @@ EXPIRED (Tombstone) or ERASED.
 
 | Situation | Ordinary authorized home control, messaging, evaluations | Identity-sensitive actions, private information access, Extended Intelligence requests |
 |---|---|---|
-| Mode A (App absent or not enabled) | CONTINUE | Proceed only after the owning responsibility's governed record is committed (Identity Assertion in `htbw.identity`, authorization outcome in `htbw.trust` history, disclosure in `htbw.communication`); if that commit fails, **STOP SAFELY**. Reconstruction never satisfies the requirement (RD-5) |
-| Mode B, outbox commit succeeds | CONTINUE | CONTINUE: evidence is DURABLY COMMITTED |
+| Mode A (App absent or not enabled) | CONTINUE | Proceed only after the responsible Core component durably commits the complete minimum evidence the action's governing audit and authorization contract requires (for example the Identity Assertion in `htbw.identity`, the authorization outcome in `htbw.trust` history, the disclosure's Communication record in `htbw.communication`); a configuration record alone does not qualify unless it meets that requirement; if the commit fails, **STOP SAFELY**. Reconstruction never satisfies the requirement (RD-5, DL-186). The minimum evidence per action class is not yet enumerated by the contracts (GAP-38) |
+| Mode B, outbox commit succeeds | CONTINUE | CONTINUE: evidence is DURABLY COMMITTED, provided the record holds the same minimum evidence and the outbox meets its durability contract (25.6) |
 | Mode B, outbox cannot commit (unwritable, corrupt, full) | CONTINUE with a gap record | **STOP SAFELY** |
 | Mode B, App unavailable or recovering, or Connected Storage or backup unavailable | CONTINUE | CONTINUE (evidence already committed locally) |
 
 An absent App never stops ordinary household functions. Operational Trust is not weakened: every
-sensitive action has a committed governed record before it proceeds, in either mode. DL-129 clause 2
-is amended as LA-2.
+sensitive action has its complete minimum evidence durably committed before it proceeds, in either
+mode. DL-129 clause 2 ("never stops the underlying governed action") is amended as LA-2; until that
+amendment is approved, DL-129 prevails and nothing is built against it.
 
 ### 25.8 Backup and restore contract
 
@@ -1183,7 +1185,7 @@ hides the engine; the live database never runs on Connected Storage. The engine 
 
 ## 26. Specialized App Standard (Voice Evidence and Explainability)
 
-> Added 2026-12-19 (Owner direction DL-185). One standard for both specialized Apps, derived from the
+> Added 2026-12-19 (Owner direction DL-185; accepted in principle, DL-186). One standard for both specialized Apps, derived from the
 > **implemented** Voice Evidence App (`apps/htbw_voice_evidence`, version 0.1.5, Contract A 1.0 and
 > Contract D). Voice Evidence state is from the repository; nothing is claimed without a file.
 > Explainability is PROPOSED throughout.
@@ -1199,21 +1201,23 @@ hides the engine; the live database never runs on Connected Storage. The engine 
 | 7 | App-owned persistence | IMPLEMENTED: private `/data`; Voiceprints in the Voice Identity branch of Connected Storage (DL-151) | Repository on private `/data` only; never on Connected Storage | Private `/data` for live state; a live transactional database never on network storage | Difference justified: Voiceprints are low-rate atomic files; the evidence repository is a transactional database |
 | 8 | Retention enforcement | IMPLEMENTED: `retain_enrollment_recordings` applied by the App, verified before reporting | Household policy applied by the App, verified | Core sets, the App enforces and verifies | None |
 | 9 | Backup and restore | IMPLEMENTED: `backup_exclude: models/*`; atomic writes (`fsutil.atomic_write_bytes`: temp file, fsync, `os.replace`); restore re-validation of every Voiceprint | Hot backup with a `backup_pre` SQLite snapshot (25.8) | Native Home Assistant backup; each App states its consistency mechanism and validates on restore | None for Voice Evidence: atomic file writes are consistent per file |
-| 10 | Schema migration | PARTIAL: records carry `encoder_version` and `audio_contract_version`; household-authorized encoder migration; no explicit on-disk storage-format version found | Explicit `schema_version`; forward migration on start; refuse newer | Every App-owned store carries a format version; forward-only migration; refuse unknown newer formats | **Implementation gap (minor), GAP-37**: add a storage-format version to Voice Evidence under a separate authorized App issue |
+| 10 | Schema migration | PARTIAL: records carry `encoder_version` and `audio_contract_version`; household-authorized encoder migration; no explicit on-disk storage-format version found | Explicit `schema_version`; forward migration on start; refuse newer | Every App-owned store carries a format version; forward-only migration; refuse unknown newer formats | **Implementation gap (minor), GAP-37 → WP-76**: add a storage-format version to Voice Evidence under a separate authorized App issue |
 | 11 | Error handling | IMPLEMENTED: reason codes; fail closed (no fallback to private storage); verify-then-report deletion | Same | Reason codes; fail closed; verify before reporting | None |
 | 12 | Logging and diagnostics | IMPLEMENTED: stderr to the Supervisor through `SecretRedactionFilter`; no secrets, audio, embeddings or person identifiers in paths; Core diagnostics redaction | Same; no record content in logs | Redacted structured logs; Core diagnostics without personal content | None |
 | 13 | Independent packaging | IMPLEMENTED: own `config.yaml`, `Dockerfile` (pinned HA Debian base), `rootfs/`, `translations/`, `CHANGELOG.md`, `DOCS.md`; shared root `repository.yaml` | Same layout | Per-App packaging; one shared App repository manifest until extraction | None |
-| 14 | Independent tests | IMPLEMENTED: App pytest and Ruff gates (`apps/htbw_voice_evidence/tests`, CI job `app`); Core-side client tests (`tests/components/htbw/test_voice_evidence.py`, `test_contract_d.py`) | Same | Each App has its own gates and CI job; Core tests its client against the contract | **Test gap (minor), GAP-37**: no shared contract fixture checked on both sides |
+| 14 | Independent tests | IMPLEMENTED: App pytest and Ruff gates (`apps/htbw_voice_evidence/tests`, CI job `app`); Core-side client tests (`tests/components/htbw/test_voice_evidence.py`, `test_contract_d.py`) | Same | Each App has its own gates and CI job; Core tests its client against the contract | **Test gap (minor), GAP-37 → WP-76**: no shared contract fixture checked on both sides |
 | 15 | Release compatibility | IMPLEMENTED: `contract_compatible` (major version) in Core; status reports versions | Same | Core accepts a compatible major contract; the App reports App and contract versions | None |
-| 16 | Repository extraction readiness | PARTIAL: self-contained folder and package; depends on the root `repository.yaml` and a path-scoped CI job; no written extraction checklist | Same | A written extraction checklist for both Apps | **Documentation gap, GAP-37** |
-| 17 | Installation and removal | IMPLEMENTED: install from the repository; Core offers the install link (`VOICE_EVIDENCE_INSTALL_URL`); Repairs only when Voice Identity is enabled. Uninstall data effect not documented in DOCS | Same; DOCS warns that uninstall removes the repository | Optional App; no nagging; DOCS states the uninstall effect | **Documentation gap, GAP-37**: state the uninstall effect in Voice Evidence DOCS |
-| 18 | Upgrade | IMPLEMENTED: versioned releases (0.1.0 to 0.1.5) with CHANGELOG; data persistence across updates not documented | Same, with schema migration | CHANGELOG per release; persistence across updates verified and documented | **Documentation gap, GAP-37** |
+| 16 | Repository extraction readiness | PARTIAL: self-contained folder and package; depends on the root `repository.yaml` and a path-scoped CI job; no written extraction checklist | Same | A written extraction checklist for both Apps | **Documentation gap, GAP-37 → WP-76** |
+| 17 | Installation and removal | IMPLEMENTED: install from the repository; Core offers the install link (`VOICE_EVIDENCE_INSTALL_URL`); Repairs only when Voice Identity is enabled. Uninstall data effect not documented in DOCS | Same; DOCS warns that uninstall removes the repository | Optional App; no nagging; DOCS states the uninstall effect | **Documentation gap, GAP-37 → WP-76**: state the uninstall effect in Voice Evidence DOCS |
+| 18 | Upgrade | IMPLEMENTED: versioned releases (0.1.0 to 0.1.5) with CHANGELOG; data persistence across updates not documented | Same, with schema migration | CHANGELOG per release; persistence across updates verified and documented | **Documentation gap, GAP-37 → WP-76** |
 | 19 | Household-facing status | IMPLEMENTED: status reasons table in DOCS; Core Repairs issues prefixed `voice_evidence_` | States of 25.2; Repairs prefixed `explainability_` | Core presents App state; the App never addresses the household directly | None |
 | 20 | Native Home Assistant integration | IMPLEMENTED: Supervisor App, discovery, watchdog, `hassio.app_stdin`, translations, internal network only, no host privileges, `map: share` only | Same, no `map` needed | Native App mechanisms only; no host packages; least privilege | None |
 
 **Result.** No conflicting conventions: Explainability adopts the Voice Evidence pattern in every row,
 differing only where its capability needs it (item 7, transactional database on local storage; item 9,
-snapshot before backup). Voice Evidence needs no runtime change; the bounded remediation is GAP-37.
+snapshot before backup). Voice Evidence needs no runtime change; the bounded remediation is GAP-37,
+assigned to the one work item WP-76 for both Apps (DL-186 clause 3): App data lifecycle documentation,
+shared Core/App contract tests, and explicit stored-data format versioning.
 Material changes to Voice Evidence contracts need explicit Owner approval; none is proposed.
 
 ### 26.1 Configuration ownership
@@ -1235,7 +1239,7 @@ The App enforces policy received from Core and never establishes household autho
 
 Develop the App in this repository as `apps/htbw_explainability/`, beside `apps/htbw_voice_evidence/`,
 with its own package, packaging, tests, CI job, CHANGELOG and DOCS, and a Core client module. The
-extraction checklist (GAP-37) applies to both Apps: no import across the boundary, a versioned contract
+extraction checklist (GAP-37, WP-76) applies to both Apps: no import across the boundary, a versioned contract
 in `docs/contracts/`, self-contained tests, the App linter, its own release notes, and a manifest
 ready to move from the shared `repository.yaml`. No new repository is created now; the split happens
 at the release milestone the Owner chooses.

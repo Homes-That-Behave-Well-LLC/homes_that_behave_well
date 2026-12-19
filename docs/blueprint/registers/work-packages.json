@@ -1260,6 +1260,33 @@
     "#190"
    ],
    "status": "FUTURE_EXTENSION"
+  },
+  {
+   "id": "WP-76",
+   "phase": "PH-7",
+   "title": "Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37)",
+   "components": [
+    "CMP-VE",
+    "CMP-APP",
+    "CMP-EXP"
+   ],
+   "release": "R1-COMMITTED",
+   "capabilities": [
+    "CAP-032",
+    "CAP-091"
+   ],
+   "contracts": [],
+   "prerequisites": [
+    "WP-22"
+   ],
+   "decisions": [
+    "DEC-09"
+   ],
+   "scope": "One bounded work item for both specialized Apps under the one Specialized App Standard (foundation-architecture.md section 26; DL-185, DL-186): (1) App data lifecycle documentation in each App's DOCS: the effect of App update and uninstall on App data, household-directed erasure, backup inclusion; (2) shared Core/App contract tests: one versioned contract fixture per App contract, exercised by the App's tests and by Core's client tests; (3) explicit stored-data format versioning: every App-owned store carries a format version, forward-only migration, refusal of an unknown newer format. Voice Evidence: applied under a separately authorized App issue without changing its accepted behaviour. Explainability: built in from WP-30C. Any material Voice Evidence contract change needs explicit Owner approval.",
+   "tests": "Contract fixtures pass on both sides; format-version refusal test; DOCS review; App update and uninstall behaviour verified on HA-DEV by the Owner",
+   "acceptance": "Owner",
+   "issues": [],
+   "status": "UNRESOLVED"
   }
  ]
 }

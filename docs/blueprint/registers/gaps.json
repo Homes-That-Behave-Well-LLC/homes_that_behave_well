@@ -507,7 +507,7 @@
         "CMP-CNT"
       ],
       "release_consequence": "None (traceability record; no implementation affected)",
-      "resolution": "Corrected under DL-183 clause 7 (BW-REQ-0327 to BW-REQ-0333) and, on 2026-12-19, for the identity-contract tables (BW-REQ-0642 to BW-REQ-0647, BW-REQ-0663 to BW-REQ-0672): PEER_COLUMN_HEADERS in scripts/blueprint/requirements.py labels every cell; IDs, cardinality and source lines unchanged; each changed record keeps its previous statement in amendments. Splitting the rows needs 21 new IDs (BW-REQ-1984 to BW-REQ-2004, mapping in foundation-decision-package.md section 17) and waits for explicit Owner approval.",
+      "resolution": "Corrected under DL-183 clause 7 (BW-REQ-0327 to BW-REQ-0333) and, on 2026-12-19, for the identity-contract tables (BW-REQ-0642 to BW-REQ-0647, BW-REQ-0663 to BW-REQ-0672): PEER_COLUMN_HEADERS in scripts/blueprint/requirements.py labels every cell; IDs, cardinality and source lines unchanged; each changed record keeps its previous statement in amendments. Splitting the rows needs 21 new IDs (BW-REQ-1984 to BW-REQ-2004, mapping in foundation-decision-package.md section 17) and waits for explicit Owner approval. Split applied 2026-12-19 under the Owner direction DL-186 after mapping verification: 21 new requirements BW-REQ-1984 to BW-REQ-2004 for the second cells; existing IDs keep the first cell; BW-REQ-0647 and BW-REQ-0672 unchanged; pinned in requirements.py SPLIT_IDS.",
       "decision": null
     },
     {
@@ -534,9 +534,24 @@
         "CMP-VE",
         "CMP-APP"
       ],
-      "release_consequence": "Release 1.0 quality (App documentation and test hygiene); not blocking DEC-24",
-      "resolution": "Bounded remediation under a separately authorized Voice Evidence issue: document the uninstall and update effects in DOCS.md; add a storage-format version; add a shared contract fixture; write the extraction checklist for both Apps. Any material Voice Evidence contract change needs explicit Owner approval; none is proposed.",
+      "release_consequence": "Release 1.0 quality (WP-76); not blocking DEC-24",
+      "resolution": "Bounded remediation work item WP-76 (both specialized Apps, one standard): App data lifecycle documentation; shared Core/App contract tests; explicit stored-data format versioning. Voice Evidence under a separately authorized App issue with no change to accepted behaviour; Explainability from WP-30C. Any material Voice Evidence contract change needs explicit Owner approval.",
       "decision": null
+    },
+    {
+      "id": "GAP-38",
+      "kind": "missing-interface",
+      "title": "Minimum durable evidence per sensitive action is not enumerated by the governing contracts",
+      "evidence": "Owner direction DL-186 (RD-5): without the Explainability App, a sensitive action may proceed only if the responsible Core component durably commits the complete minimum evidence required by the action's governing audit and authorization contract; a configuration record alone is not sufficient unless it meets that requirement. identity-contract.md, operational-trust-contract.md and communication-contract.md define the Identity Assertion, the authorization outcome and the Communication record, but no contract enumerates the minimum evidence set per sensitive action class (identity-sensitive action, private information access, Extended Intelligence request).",
+      "impact": "Without the enumeration the STOP SAFELY gate cannot be implemented or tested in either mode.",
+      "components": [
+        "CMP-EXP",
+        "CMP-OPT",
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: must be defined before WP-30B implements sensitive-action gating; not blocking DEC-24 (it changes no store ownership or location)",
+      "resolution": "Define, per sensitive action class, the minimum durable evidence (fields and owning Store) in the Explainability record contract to be written in WP-30B, with the matching additions to the operational-trust, identity and communication contracts; contract changes need Owner approval.",
+      "decision": "DEC-09"
     }
   ]
 }

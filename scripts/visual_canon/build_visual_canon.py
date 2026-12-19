@@ -359,7 +359,7 @@ def subject_mono_svg(key: str) -> str:
 
 
 # ===========================================================================
-# Product marks (Owner selections: Voice Evidence A, Extended Intelligence A); 48-unit box
+# Product marks (Owner selections: Voice Evidence A, Extended Intelligence A, Explainability A); 48-unit box
 # ===========================================================================
 def m_voice_evidence() -> str:
     """Voice + Comparison Field: an asymmetric sample signature inside two comparison rings."""
@@ -388,12 +388,31 @@ def m_extended_intelligence() -> str:
     )
 
 
+def m_explainability() -> str:
+    """Evidence and Causality (Concept A, Owner selection DL-186, Issue #226): three evidence nodes
+    converge on one larger explanation node inside the family's record ring (Voice Evidence outer
+    ring: r 20, stroke 2.6). Finalized from the prototype by one optical-alignment refinement: the
+    composition is translated 2 units right so its visual mass centres in the ring (prototype mass
+    centroid x 21.7, final 23.7) and the left evidence nodes keep clear of the ring at 16 px."""
+    points = [(15.5, 16.5), (13.5, 24.0), (15.5, 31.5)]
+    node = (31.5, 24.0)
+    lines = "".join(f'<path d="M{x:g} {y:g} L{node[0]:g} {node[1]:g}"/>' for x, y in points)
+    dots = "".join(f'<circle cx="{x:g}" cy="{y:g}" r="2.6"/>' for x, y in points)
+    return (
+        '<g fill="none" stroke="currentColor" stroke-linecap="round">'
+        '<circle cx="24" cy="24" r="20" stroke-width="2.6"/>'
+        f'<g stroke-width="2">{lines}</g></g>'
+        f'<g fill="currentColor">{dots}<circle cx="{node[0]:g}" cy="{node[1]:g}" r="5"/></g>'
+    )
+
+
 PRODUCTS = {
     "voice-evidence": ("BehavesWell Voice Evidence product mark", m_voice_evidence),
     "extended-intelligence": (
         "BehavesWell Extended Intelligence product mark",
         m_extended_intelligence,
     ),
+    "explainability": ("BehavesWell Explainability product mark", m_explainability),
 }
 
 

@@ -20,7 +20,10 @@
 > from the `resolution` section of [registers/foundation.json](registers/foundation.json). Revised
 > 2026-12-19 on `b4e76c2` for the Owner's second Explainability direction (DL-185): the Explainability
 > App is optional, Core reconstructs on demand, and Voice Evidence and Explainability share one
-> Specialized App Standard (foundation-architecture.md sections 25 and 26).
+> Specialized App Standard (foundation-architecture.md sections 25 and 26). Revised 2026-12-19 on
+> `b0e6364` for DL-186: directions accepted in principle, the requirement split applied (2,004
+> requirements) and the integrated DEC-24 approval package (foundation-decision-package.md section 23);
+> DEC-24 is not approved.
 
 ---
 

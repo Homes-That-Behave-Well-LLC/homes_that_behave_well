@@ -288,6 +288,78 @@ def board_png(files):
     return img
 
 
+def final_board():
+    """Finalization evidence for the Owner-selected Concept A (DL-186): the canon exports
+    themselves (docs/visual-canon/png/products), not re-rendered, beside the prototype and the
+    accepted Voice Evidence and Extended Intelligence exports; plus 6x pixel views at 16-24 px."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    png = CANON / "png" / "products"
+    rows = [
+        ("Explainability A - final (canon export)", "explainability"),
+        ("Explainability A - prototype (superseded)", None),
+        ("Voice Evidence A (accepted)", "voice-evidence"),
+        ("Extended Intelligence A (accepted)", "extended-intelligence"),
+    ]
+    proto = masters()["explainability-A-evidence-causality"]
+    label_w, pad, cell, zoom = 300, 10, 140, 6
+    width = label_w + len(SIZES) * (cell + 4) + 2 * pad
+    zoom_h = 24 * zoom + 40
+    height = 84 + 2 * (40 + len(rows) * (cell + 4) + zoom_h) + pad
+    img = Image.new("RGB", (width, height), "#FFFFFF")
+    d = ImageDraw.Draw(img)
+    font, small = ImageFont.load_default(16), ImageFont.load_default(13)
+    d.text(
+        (pad + 8, 14),
+        "BehavesWell Explainability product mark A - finalized (Owner selection DL-186, #226)",
+        fill="#1A1A1A",
+        font=ImageFont.load_default(20),
+    )
+    d.text(
+        (pad + 8, 46),
+        "Final: the prototype translated 2 units right for optical centring; geometry, strokes, "
+        "ring and nodes otherwise unchanged. Not a runtime asset.",
+        fill="#1A1A1A",
+        font=small,
+    )
+    y = 76
+    for theme in ("dark", "light"):
+        d.text(
+            (pad + 8, y + 12),
+            f"{theme.capitalize()} theme (ink {INK[theme]})",
+            fill="#1A1A1A",
+            font=font,
+        )
+        for j, n in enumerate(SIZES):
+            d.text(
+                (label_w + pad + j * (cell + 4) + 4, y + 14), f"{n}px", fill="#1A1A1A", font=small
+            )
+        y += 40
+        for label, slug in rows:
+            d.text((pad + 8, y + cell // 2 - 8), label, fill="#1A1A1A", font=small)
+            for j, n in enumerate(SIZES):
+                tile = Image.new("RGB", (cell, cell), BG[theme])
+                icon = (
+                    Image.open(png / f"{slug}-{theme}-{n}.png").convert("RGBA")
+                    if slug
+                    else raster(proto, INK[theme], n)
+                )
+                tile.paste(icon, ((cell - n) // 2, (cell - n) // 2), icon)
+                img.paste(tile, (label_w + pad + j * (cell + 4), y))
+            y += cell + 4
+        d.text((pad + 8, y + 10), "Final at 16, 20, 24 px (6x pixels)", fill="#1A1A1A", font=small)
+        x = label_w + pad
+        for n in (16, 20, 24):
+            icon = Image.open(png / f"explainability-{theme}-{n}.png").convert("RGBA")
+            tile = Image.new("RGBA", icon.size, BG[theme])
+            tile.alpha_composite(icon)
+            big = tile.convert("RGB").resize((n * zoom, n * zoom), Image.NEAREST)
+            img.paste(big, (x, y + 8))
+            x += n * zoom + 20
+        y += zoom_h
+    return img
+
+
 def render(files: dict[str, str]) -> None:
     out = HERE / "png"
     out.mkdir(exist_ok=True)
@@ -298,7 +370,8 @@ def render(files: dict[str, str]) -> None:
                 raster(text, INK[theme], n).save(out / f"{slug}-{theme}-{n}.png")
                 count += 1
     board_png(files).save(HERE / "comparison-board.png")
-    print(f"PNG previews: {count}; board: comparison-board.png")
+    final_board().save(HERE / "concept-A-final-board.png")
+    print(f"PNG previews: {count}; boards: comparison-board.png, concept-A-final-board.png")
 
 
 def main() -> None:

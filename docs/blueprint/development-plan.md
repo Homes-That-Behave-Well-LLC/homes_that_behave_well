@@ -3,7 +3,8 @@
 > **Document status: Operational — PROPOSED development plan, not Owner-approved.**
 > The sequence is dependency-driven, not issue-number order. No implementation issue is created from
 > it until the Owner approves the plan (directive §48). GitHub issues remain execution records.
-> Index: [README.md](README.md). Version 0.2.2-proposed, 2026-12-19 (WP-30 revised for the optional
+> Index: [README.md](README.md). Version 0.2.3-proposed, 2026-12-19 (WP-76 added for GAP-37, DL-186);
+> 0.2.2-proposed, 2026-12-19 (WP-30 revised for the optional
 > Explainability App, DL-185); 0.2.1-proposed, 2026-12-19 (WP-30 split proposed for the DEC-09
 > revision, DL-184); 0.2.0-proposed, 2026-12-15 (release reconciliation on baseline `1833813`).
 
@@ -81,7 +82,7 @@ development commitment.
 | PH-4 Truth, automation and Release 2.0 dependency interfaces | WP-40 Truth · WP-41 automation interfaces · WP-42 Assessment-to-Platform · WP-80 Core-side Extended Intelligence boundary (IF-11) | Owner automation on a governed entity; IF-11 contract tests against a stubbed appliance |
 | PH-5 Stewardship and Assets | WP-50 #222 · WP-51 adoption · WP-52 Person requirements · WP-53 obligations | Owner parity review (#155 parity rule) |
 | PH-6 Concierge | WP-60 resolution · WP-61 Communication · WP-62 Continuity | Owner multi-surface run |
-| PH-7 Release hardening | WP-70 Gold · WP-71 portability · WP-72 removal · WP-73 icons · WP-74 distribution (UNVERIFIED release) · WP-75 predecessor retirement | Gold review; Owner release-status decision (standard section 11) |
+| PH-7 Release hardening | WP-70 Gold · WP-71 portability · WP-72 removal · WP-73 icons · WP-74 distribution (UNVERIFIED release) · WP-75 predecessor retirement · WP-76 Specialized App Standard conformance, Voice Evidence and Explainability (GAP-37) | Gold review; Owner release-status decision (standard section 11) |
 | PH-8 Release 2.0 and items awaiting placement | WP-81 Extended Intelligence implementation · WP-85 Advanced Analytics definition · WP-82 Household Knowledge Provider (UNASSIGNED) · WP-84 coding AI record (UNASSIGNED) · WP-92 Home Intelligence (UNVERIFIED) | Owner 2.0 acceptance |
 | PH-9 Release 3.0 extension points | WP-90 additional Editions | Extension points only |
 
@@ -114,7 +115,7 @@ release-gate findings to the end of it:
   creates no entities or devices, and the Release 1.0 Asset Device (CAP-060, WP-50) and automation
   interfaces (CAP-122, WP-41) end that exemption; 2 more need re-assessment and `reconfiguration-flow`
   is at risk until DEC-03 and WP-14 (requirements-baseline.md section 7). WP-70 must close all 16.
-- **Requirement-level verification is minimal.** 9 of 1,983 requirements have a requirement-level test
+- **Requirement-level verification is minimal.** 9 of 2,004 requirements have a requirement-level test
   link. WP-03 makes tests name the requirements they verify, so later Owner acceptance can be judged per
   requirement.
 

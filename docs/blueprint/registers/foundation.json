@@ -1926,7 +1926,7 @@
    "release_2": "Extended Intelligence and Advanced Analytics consume authorized, read-only evidence through IF-11 evidence requests answered by Core; derived patterns and recommendations need their own governed retention before Release 2.0.",
    "release_3": "Record and segment formats are versioned; the service interface hides the engine.",
    "verification": "Performance acceptance plan PT-1 to PT-11; HA-independence acceptance tests HI-1 (Mode B) and HI-2 (Mode A labelling); availability-state transitions; power-loss, App-restart and duplicate-delivery tests; native backup and restore drill with the backup_pre snapshot (GAP-18).",
-   "approval_required": "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-5, the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement.",
+   "approval_required": "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement.",
    "amends": [
     "DL-92",
     "DL-129",
@@ -1956,9 +1956,10 @@
     "Whether a household can leave one App out of automatic backups, and whether Core can see which backups contain the App",
     "When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it",
     "The significance rule for measurement changes (Asset Intelligence groups snapshot changes)",
-    "Retention for derived patterns and recommendations (Release 2.0; Owner decision RD-2)"
+    "Retention for derived patterns and recommendations (Release 2.0; Owner decision RD-2)",
+    "The minimum durable evidence per sensitive action class (GAP-38; defined in WP-30B)"
    ],
-   "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: Explainability is the Home's governed short-term and long-term evidence memory, a BehavesWell capability governed by BehavesWell, following the Voice Evidence precedent (bounded responsibility, explicit contracts, independent technical lifecycle where justified, governed access, defined retention and removal, performance as an acceptance criterion). It must stay useful after Home Assistant purges its history and traces, cover operational, configuration, identity and authorization, lifecycle and governance evidence, and preserve the Asset Intelligence change-audit model. Failure policy (X-2): sensitive actions requiring evidence stop safely when that evidence cannot be durably captured; ordinary authorized home control continues under its governed policy; external archive unavailability does not stop a sensitive action whose evidence is already durably committed locally. No live transactional database on network storage without a verified, explicitly approved justification; no new retention timeframe. Owner direction of 2026-12-19, second direction, recorded as DL-185: the Explainability App is optional and never a mandatory prerequisite; Core Explainability reconstructs on demand from available Home Assistant evidence, limited by source availability, preserving uncertainty; Extended Explainability adds a self-contained repository, indexed retrieval, longer household-governed retention and governed future intelligence access; reconstructed evidence is never represented as repository-backed; household-facing retention settings stay in Core and the App enforces them; native Home Assistant backup is the default with no BehavesWell scheduler; the outbox is used only when the App is configured; reconstruction never satisfies a durable-evidence requirement; the historical baseline is retention-bound (RD-4); Voice Evidence and Explainability follow one Specialized App Standard; the App is developed in this repository with independent boundaries."
+   "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: Explainability is the Home's governed short-term and long-term evidence memory, a BehavesWell capability governed by BehavesWell, following the Voice Evidence precedent (bounded responsibility, explicit contracts, independent technical lifecycle where justified, governed access, defined retention and removal, performance as an acceptance criterion). It must stay useful after Home Assistant purges its history and traces, cover operational, configuration, identity and authorization, lifecycle and governance evidence, and preserve the Asset Intelligence change-audit model. Failure policy (X-2): sensitive actions requiring evidence stop safely when that evidence cannot be durably captured; ordinary authorized home control continues under its governed policy; external archive unavailability does not stop a sensitive action whose evidence is already durably committed locally. No live transactional database on network storage without a verified, explicitly approved justification; no new retention timeframe. Owner direction of 2026-12-19, second direction, recorded as DL-185: the Explainability App is optional and never a mandatory prerequisite; Core Explainability reconstructs on demand from available Home Assistant evidence, limited by source availability, preserving uncertainty; Extended Explainability adds a self-contained repository, indexed retrieval, longer household-governed retention and governed future intelligence access; reconstructed evidence is never represented as repository-backed; household-facing retention settings stay in Core and the App enforces them; native Home Assistant backup is the default with no BehavesWell scheduler; the outbox is used only when the App is configured; reconstruction never satisfies a durable-evidence requirement; the historical baseline is retention-bound (RD-4); Voice Evidence and Explainability follow one Specialized App Standard; the App is developed in this repository with independent boundaries. Owner direction of 2026-12-19, third direction, recorded as DL-186: the optional-App architecture, the one Specialized App Standard, native Home Assistant backup and the Concept A icon are accepted in principle; exact amendments still need the approval statements. RD-5 as directed: without the App, a sensitive action may proceed only if the responsible Core component durably commits the complete minimum evidence required by the action's governing audit and authorization contract; a configuration record alone is not sufficient unless it meets that requirement; reconstruction is never a substitute; with the App, the outbox may satisfy the requirement when its durability contract is met. RD-4 as directed: the smallest retention-bound baseline needed to interpret retained change records."
   },
   {
    "id": "DEC-10",
@@ -3025,20 +3026,20 @@
    },
    {
     "class": "Identity-sensitive actions",
-    "local_capture_unavailable": "STOP SAFELY (Mode A: the owner's governed record cannot be committed; Mode B: the outbox cannot commit)",
+    "local_capture_unavailable": "STOP SAFELY (Mode A: the responsible component cannot durably commit the complete minimum evidence its contract requires; Mode B: the outbox cannot commit)",
     "archive_unavailable": "CONTINUE (evidence already durably committed)",
     "window_full": "STOP SAFELY",
     "recovery": "RECOVER",
-    "basis": "Owner direction, DL-184 (X-2); amends DL-129 clause 2; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185)",
+    "basis": "Owner direction, DL-184 (X-2); amends DL-129 clause 2; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185, DL-186; minimum evidence per GAP-38)",
     "owner_choice": false
    },
    {
     "class": "Private information access",
-    "local_capture_unavailable": "STOP SAFELY (Mode A: the owner's governed record cannot be committed; Mode B: the outbox cannot commit)",
+    "local_capture_unavailable": "STOP SAFELY (Mode A: the responsible component cannot durably commit the complete minimum evidence its contract requires; Mode B: the outbox cannot commit)",
     "archive_unavailable": "CONTINUE (evidence already durably committed)",
     "window_full": "STOP SAFELY",
     "recovery": "RECOVER",
-    "basis": "Owner direction, DL-184 (X-2); amends DL-129 clause 2; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185)",
+    "basis": "Owner direction, DL-184 (X-2); amends DL-129 clause 2; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185, DL-186; minimum evidence per GAP-38)",
     "owner_choice": false
    },
    {
@@ -3061,11 +3062,11 @@
    },
    {
     "class": "Extended Intelligence requests",
-    "local_capture_unavailable": "STOP SAFELY (Mode A: the owner's governed record cannot be committed; Mode B: the outbox cannot commit)",
+    "local_capture_unavailable": "STOP SAFELY (Mode A: the responsible component cannot durably commit the complete minimum evidence its contract requires; Mode B: the outbox cannot commit)",
     "archive_unavailable": "CONTINUE (evidence already durably committed)",
     "window_full": "STOP SAFELY",
     "recovery": "RECOVER",
-    "basis": "New rule in IF-11 (DEC-10): household data never leaves Core without a captured record; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185)",
+    "basis": "New rule in IF-11 (DEC-10): household data never leaves Core without a captured record; reconstruction never satisfies it, and an absent App does not stop it (RD-5, DL-185, DL-186; minimum evidence per GAP-38)",
     "owner_choice": false
    }
   ],
@@ -3324,7 +3325,8 @@
     "proposed": "Authoritative location: the single Explainability repository (DL-137), held by the optional BehavesWell Explainability App on its local storage, outside Home Assistant's configuration directory and never on Connected Storage. While the App is enabled, Core captures through a durable local outbox, which is a delivery mechanism, not a second repository. Without the App, Core reconstructs explanations on demand and keeps no Explainability repository. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created.",
     "rationale": "Owner directions: no live database on network storage (X-7); the App is optional (DL-185); the Voice Evidence precedent for a separately run service; replaces the Storage-helper wording already superseded by DL-137's SQLite repository.",
     "approval": "Approve the amended DL-129 clause 1 (ledger amendment LA-1) as proposed in DEC-09.",
-    "disposition": "REVISED to the optional App (DL-185)"
+    "disposition": "REVISED to the optional App (DL-185)",
+    "approval_status": "PROPOSED: applied only with the DEC-09 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1587",
@@ -3333,7 +3335,8 @@
     "proposed": "Durable capture is the local outbox commit (DURABLY COMMITTED) where the optional Explainability App is enabled, and the owning responsibility's governed record commit (DL-92) for sensitive actions where it is not; reconstruction never counts as durable capture. Connected Storage absence or outage, App unavailability and backup unavailability delay ingestion or backup only: reported, never rendered as a trust, identity or permission failure, and never stopping the governed action, non-action, suppression or refusal. Where evidence cannot be durably committed, ordinary home control, messaging and automation-facing evaluations continue with a gap record; identity-sensitive actions, private information access and Extended Intelligence requests stop safely. An absent App never stops an ordinary function, and a sensitive action whose evidence is durably committed is never stopped by App or storage unavailability.",
     "rationale": "Owner directions X-2 (DL-184) and DL-185 clause 12. The accepted CONTINUE guarantee stands for storage, App and backup outages; the stop applies only when no durable commit is possible.",
     "approval": "Approve the amended DL-129 clause 2 (ledger amendment LA-2).",
-    "disposition": "REVISED to the optional App (DL-185)"
+    "disposition": "REVISED to the optional App (DL-185)",
+    "approval_status": "PROPOSED: applied only with the DEC-09 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1825",
@@ -3342,7 +3345,8 @@
     "proposed": "A Place configuration record is created in htbw.household only when the household commissions and saves configuration, never merely because an Area appears or joins a merge; the household-facing status of an Area with none is No BehavesWell Setup Yet, a commissioning status, not an error.",
     "rationale": "Same rule; the record moves from a Room subentry to htbw.household.",
     "approval": "Approve the amended DL-162 sentence 2.",
-    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)"
+    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)",
+    "approval_status": "PROPOSED: applied only with the DEC-03 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1827",
@@ -3351,7 +3355,8 @@
     "proposed": "It is persisted as one Merged Place record in htbw.household (DEC-03), never a parallel persistence subsystem; its Floor is read live from its members and never stored (DL-125 sections 2 and 9).",
     "rationale": "Same rule; the record moves from a Merged Room subentry to htbw.household.",
     "approval": "Approve the amended DL-162 sentence 4.",
-    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)"
+    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)",
+    "approval_status": "PROPOSED: applied only with the DEC-03 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-0143",
@@ -3360,7 +3365,8 @@
     "proposed": "Not guaranteed: recovery of a Place or Merged Place whose configuration was lost before protection began, and a complete Change Record of recovery (Configuration history below; the recovery event history is interim). Recovery of an individual Place's configuration is provided by the Configuration Recovery Foundation (DEC-05).",
     "rationale": "Room subentries no longer exist, and DEC-05 extends recovery to individual Places.",
     "approval": "Approve the amended Room Configuration contract paragraph.",
-    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)"
+    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)",
+    "approval_status": "PROPOSED: applied only with the DEC-03 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1836",
@@ -3369,7 +3375,8 @@
     "proposed": "Residuals (not decided here): whether Areas with no native Floor may merge with one another (the implementation refuses them, pending Owner confirmation); how a constituent's later native Floor move is resolved (reported as needing attention, never dissolving the Merged Place); and partial membership editing (ui-patterns.md section 23 Composite Edit). A Merged Place can no longer be deleted from the Integration page, because it is not a config subentry (DEC-03); its unexpected loss is handled by DEC-05 recovery.",
     "rationale": "The fourth residual disappears with subentries; the other three are unchanged.",
     "approval": "Approve the amended DL-162 sentence 21.",
-    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)"
+    "disposition": "RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)",
+    "approval_status": "PROPOSED: applied only with the DEC-03 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1596",
@@ -3378,7 +3385,8 @@
     "proposed": "Unchanged text, with one added sentence: Where the optional Explainability App is enabled, an App, Connected Storage or backup outage delays ingestion or backup without creating a coverage gap; a gap record is created only for intervals with no durable commit, or for records lost with the host or a restore before an off-host backup held them.",
     "rationale": "The honest-gap rule stands; fewer situations create a gap.",
     "approval": "Approve the added sentence to DL-129 clause 11 (ledger amendment LA-6).",
-    "disposition": "REVISED to the optional App (DL-185)"
+    "disposition": "REVISED to the optional App (DL-185)",
+    "approval_status": "PROPOSED: applied only with the DEC-09 approval statement; direction accepted in principle (DL-186)"
    },
    {
     "requirement": "BW-REQ-1685",
@@ -3387,7 +3395,8 @@
     "proposed": "Unchanged text, with one added sentence: Where the household installs the optional Explainability App, its repository is included in native Home Assistant backups through a consistent snapshot, and Core shows its size and Core's outbox is bounded by an Owner-set limit, so neither is a silent Backup-size driver.",
     "rationale": "Native Home Assistant backup is the default (DL-185); visibility, not exclusion, keeps growth from being silent.",
     "approval": "Approve the added sentence to DL-137 sentence 12 (ledger amendment LA-5) and set the outbox bound.",
-    "disposition": "REVISED to native Home Assistant backup (DL-185)"
+    "disposition": "REVISED to native Home Assistant backup (DL-185)",
+    "approval_status": "PROPOSED: applied only with the DEC-09 approval statement; direction accepted in principle (DL-186)"
    }
   ],
   "gold_platinum": [
@@ -3507,7 +3516,7 @@
    {
     "id": "X-2",
     "text": "DL-129 clause 2 says trace persistence never stops a governed action; STOP SAFELY for identity-sensitive actions and private disclosure would amend it.",
-    "resolution": "Resolved by Owner direction (DL-184): STOP SAFELY for sensitive actions when evidence cannot be durably committed; the DL-129 clause 2 wording amendment needs approval"
+    "resolution": "Resolved by Owner direction (DL-184): STOP SAFELY for sensitive actions when evidence cannot be durably committed; the DL-129 clause 2 wording amendment needs approval; RD-5 as directed (DL-186); minimum evidence per sensitive action to define (GAP-38)"
    },
    {
     "id": "X-3",
@@ -3573,7 +3582,10 @@
     "decision": "DEC-09",
     "current": "Authoritative location: Connected Storage, reusing DL-92's persistence mechanism, never a competing one. The Decision Trace is persisted durably in Connected Storage (one governed JSON-backed record class per DL-92's Storage-helper mechanism, deployed as the External History Retention extension, DL-42).",
     "proposed": "Authoritative location: the single Explainability repository (DL-137), held by the optional BehavesWell Explainability App on its local storage, outside Home Assistant's configuration directory and never on Connected Storage. While the App is enabled, Core captures through a durable local outbox, which is a delivery mechanism, not a second repository. Without the App, Core reconstructs explanations on demand and keeps no Explainability repository. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created.",
-    "requirements": "BW-REQ-1586"
+    "requirements": "BW-REQ-1586",
+    "rationale": "Owner directions: no live database on network storage (DL-184 clause 10); the App is optional (DL-185, DL-186).",
+    "contradiction": "Resolves X-7 (with LA-5)",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-2",
@@ -3581,7 +3593,10 @@
     "decision": "DEC-09",
     "current": "Durable Decision Trace capture is a Connected-Storage capability dependency (DL-41) ... this never stops the underlying governed action, non-action, suppression, or refusal from proceeding according to its own governance.",
     "proposed": "As the BW-REQ-1587 amendment (revised for Mode A and Mode B, DL-185).",
-    "requirements": "BW-REQ-1587"
+    "requirements": "BW-REQ-1587",
+    "rationale": "Owner direction X-2 and RD-5 (DL-184 clause 9, DL-186): sensitive actions stop safely without durable evidence; an absent App stops nothing ordinary.",
+    "contradiction": "Resolves X-2; RD-5 needs the minimum-evidence enumeration (GAP-38) before implementation",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-3",
@@ -3589,7 +3604,10 @@
     "decision": "DEC-09",
     "current": "A Decision Trace is created when HTBW participates in a governed evaluation, never merely because a raw entity or sensor state changed. A repeated sensor fluctuation causing no governed evaluation creates no trace (Home Assistant's own history is sufficient).",
     "proposed": "Unchanged for Decision Traces, with an added sentence: Separately, Explainability records change records for operational activity, configuration, identity and authorization, lifecycle and governance changes of resources under BehavesWell governance (DEC-09 coverage A to E), including manual operations, as changed-field records; a measurement creates a change record only under a governed significance rule (for example a tolerance crossing or the Asset Intelligence measurement-change grouping), so a repeated fluctuation still creates none. Home Assistant history is supplementary provenance, never the explanation.",
-    "requirements": "None flagged (the clause is extracted under CAP-090; coverage unchanged)"
+    "requirements": "None flagged (the clause is extracted under CAP-090; coverage unchanged)",
+    "rationale": "Complete coverage in Mode B (DL-184 clauses 7 and 8) needs change records beyond governed evaluations.",
+    "contradiction": "Resolves X-6 (with LA-4)",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-4",
@@ -3597,7 +3615,10 @@
     "decision": "DEC-09 and DEC-04",
     "current": "No second Recorder is created: this decision persists only the governed meaning Home Assistant does not already represent (DL-46), never a copy of native Recorder, Logbook or statistics data. Config-entry removal is distinguished from governed-record deletion: removing or reinstalling the config entry does not, by itself, delete or recreate governed records.",
     "proposed": "Recorder sentence unchanged, with an added sentence: Explainability change records (DEC-09) hold governed meaning (changed fields with before and after values, actor where established, source, correlation and outcome) for resources under BehavesWell governance, not a copy of the Recorder stream. Removal sentence replaced: Removing BehavesWell Core deletes its active configuration, recovery evidence and authorization records and ends its governed operational records with their lifecycle (DEC-04); historical Explainability evidence follows its own retention and household-directed erasure, never restores authorization, and is never adopted as configuration on reinstall.",
-    "requirements": "BW-REQ-1360 (no second Recorder) stays HOME: the added sentence is compatible"
+    "requirements": "BW-REQ-1360 (no second Recorder) stays HOME: the added sentence is compatible",
+    "rationale": "Change records hold governed meaning, not a Recorder copy; removal semantics as directed (DL-184 clause 2).",
+    "contradiction": "Resolves X-6 and X-3",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-5",
@@ -3605,7 +3626,10 @@
     "decision": "DEC-09",
     "current": "The Explainability database resides in Connected Storage (DL-129's authoritative location, unchanged); Connected Storage Backup coverage must be deliberately configured ... multi-year Explainability growth is never a silent Backup-size driver.",
     "proposed": "The Explainability database, when the household installs the optional App, resides on the App's local storage and is protected by native Home Assistant backup through a consistent snapshot (never a copy of the live file); Connected Storage may be the household's backup destination through Home Assistant. Sentence 12 as the BW-REQ-1685 amendment. SQLite, origins and the household-configured retention are unchanged.",
-    "requirements": "BW-REQ-1685"
+    "requirements": "BW-REQ-1685",
+    "rationale": "Native Home Assistant backup (DL-185, DL-186 H); the repository leaves Connected Storage.",
+    "contradiction": "Resolves X-7 (with LA-1)",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-6",
@@ -3613,7 +3637,10 @@
     "decision": "DEC-09",
     "current": "External-storage outage produces an honest coverage-gap record on recovery, never fabricated traces.",
     "proposed": "As the BW-REQ-1596 amendment.",
-    "requirements": "BW-REQ-1596"
+    "requirements": "BW-REQ-1596",
+    "rationale": "The honest-gap rule stands; the outbox and native backup narrow when a gap arises.",
+    "contradiction": "None",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    },
    {
     "id": "LA-7",
@@ -3621,7 +3648,10 @@
     "decision": "DEC-09",
     "current": "There is exactly one durable Explainability repository ... every on-demand invocation is persisted (the on_demand_decision_trace origin).",
     "proposed": "Unchanged where the optional Explainability App is enabled. Added: Where the household has not enabled the App, Core Explainability keeps no Explainability repository; on-demand explanations are reconstructed, labelled as reconstructed, and not retained as Explainability Records, while records an owning responsibility must keep (for example a disclosure's Communication record, DL-142) stay in that owner's Store under its own retention.",
-    "requirements": "None flagged (the on-demand origin is extracted under CAP-090; coverage unchanged; verify in WP-30A)"
+    "requirements": "None flagged (the on-demand origin is extracted under CAP-090; coverage unchanged; verify in WP-30A)",
+    "rationale": "Optional App (DL-185, DL-186 F): without it Core keeps no Explainability repository.",
+    "contradiction": "Resolves X-8",
+    "approval_status": "Direction accepted in principle (DL-186); wording PROPOSED, applied only with the DEC-09 (and for LA-4, DEC-04) approval statement"
    }
   ]
  }
