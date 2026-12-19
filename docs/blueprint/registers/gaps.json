@@ -64,7 +64,7 @@
         "CMP-XST"
       ],
       "release_consequence": "Blocks CAP-090/CAP-091 implementation design",
-      "resolution": "Owner direction DL-184: no live transactional database on network storage without a verified, approved justification. DEC-09 (revised 2026-12-19) recommends the live SQLite repository on the Explainability service's local storage, with sealed archive segments and backups in Connected Storage; the DL-129 clause 1 and DL-137 location amendments (LA-1, LA-5) need Owner approval. WP-30A measures the design.",
+      "resolution": "RESOLVED (DL-194): no live Explainability database on Connected Storage; the optional App's repository is on its local storage, protected by native Home Assistant backup. Owner direction DL-184: no live transactional database on network storage without a verified, approved justification. DEC-09 (revised 2026-12-19) recommends the live SQLite repository on the Explainability service's local storage, with sealed archive segments and backups in Connected Storage; the DL-129 clause 1 and DL-137 location amendments (LA-1, LA-5) need Owner approval. WP-30A measures the design.",
       "decision": "DEC-09"
     },
     {
@@ -108,7 +108,7 @@
         "CMP-EXP"
       ],
       "release_consequence": "Release 2.0 readiness",
-      "resolution": "Define IF-11 now (interface now, implementation later): version field, timeout budget, failure vocabulary, revocation, provenance, correlation.",
+      "resolution": "RESOLVED at the architectural contract level (DL-195): IF-11 with its twelve additions and the eight Release 1.0 contracts approved; stub-tested Core implementation in Release 1.0 (WP-80). Define IF-11 now (interface now, implementation later): version field, timeout budget, failure vocabulary, revocation, provenance, correlation.",
       "decision": "DEC-10"
     },
     {
@@ -121,7 +121,7 @@
         "CMP-PRJ"
       ],
       "release_consequence": "Release 1.0 automation exposure undefined",
-      "resolution": "Adopt the output catalog principles in master-architecture.md section 11 and approve the first entries.",
+      "resolution": "RESOLVED (DL-196): automation catalog AC-01 to AC-10 approved, with AC-03, AC-04 (until OD-98) and AC-05 withheld. Adopt the output catalog principles in master-architecture.md section 11 and approve the first entries.",
       "decision": "DEC-12"
     },
     {
@@ -135,7 +135,7 @@
         "CMP-REC"
       ],
       "release_consequence": "Slice 2 acceptance",
-      "resolution": "D1-D3 (review section 182).",
+      "resolution": "RESOLVED (DL-191): DEC-03 option D2 approved; configuration in htbw.household, one config entry without subentries. Implementation: WP-13A, WP-13. D1-D3 (review section 182).",
       "decision": "DEC-03"
     },
     {
@@ -163,7 +163,7 @@
         "CMP-REC"
       ],
       "release_consequence": "Gold removal evidence",
-      "resolution": "Removal contract in master-architecture.md section 13 separates active configuration (removed) from governed history (retained per DL-47/DL-132, erasable via DL-136).",
+      "resolution": "RESOLVED (DL-192): DEC-04 approved (RM-1 to RM-9 and the removal rules; the DL-92 removal sentence amended). Preservation Holds (OD-36, X-4) stay an explicit deferred decision. Verification: WP-72. Removal contract in master-architecture.md section 13 separates active configuration (removed) from governed history (retained per DL-47/DL-132, erasable via DL-136).",
       "decision": "DEC-04"
     },
     {
@@ -228,7 +228,7 @@
         "CMP-FND"
       ],
       "release_consequence": "Reduces WP-13 scope if confirmed",
-      "resolution": "Owner confirms that no installation other than HA-DEV holds Room configuration, or keeps the lossless migration for other installs.",
+      "resolution": "HA-DEV part settled by the Owner's greenfield direction (DL-197): experimental HA-DEV data needs no migration and no migration tooling. Production household data is outside that direction: its deletion, abandonment or migration is not authorized, and the Asset Intelligence production migration stays separately governed (#222). Owner confirms that no installation other than HA-DEV holds Room configuration, or keeps the lossless migration for other installs.",
       "decision": "DEC-16"
     },
     {
@@ -267,7 +267,7 @@
         "CMP-XST"
       ],
       "release_consequence": "Operations",
-      "resolution": "Native Home Assistant backup with a consistent SQLite snapshot in backup_pre (backup cold as the fallback), restore validation by the App, and a backup and restore drill on HA-DEV in WP-30A and WP-30D (DEC-09, DL-185). No BehavesWell scheduler or archive.",
+      "resolution": "RESOLVED at the architectural contract level (DL-194); the App backup and lifecycle UNKNOWNs are verified on HA-DEV in WP-30A. Native Home Assistant backup with a consistent SQLite snapshot in backup_pre (backup cold as the fallback), restore validation by the App, and a backup and restore drill on HA-DEV in WP-30A and WP-30D (DEC-09, DL-185). No BehavesWell scheduler or archive.",
       "decision": "DEC-09"
     },
     {
@@ -335,7 +335,7 @@
         "CMP-HI"
       ],
       "release_consequence": "Release 2.0",
-      "resolution": "Schedule after DEC-10.",
+      "resolution": "DEC-10 approved (DL-195); the Release 2.0 research prerequisites remain open and unscheduled. Schedule after DEC-10.",
       "decision": "DEC-10"
     },
     {
@@ -349,7 +349,7 @@
         "CMP-SURF"
       ],
       "release_consequence": "CAP-082",
-      "resolution": "Proposed: declarations are configuration keyed by native entity_id in the place-configuration Store (or subentries if D1 is declined).",
+      "resolution": "RESOLVED (DL-191): Delivery Surface declarations are configuration in htbw.household (DEC-03 store table). Proposed: declarations are configuration keyed by native entity_id in the place-configuration Store (or subentries if D1 is declined).",
       "decision": "DEC-12"
     },
     {
@@ -494,7 +494,7 @@
         "CMP-REC"
       ],
       "release_consequence": "Release 1.0 blocking for the Store-based configuration layer (WP-13)",
-      "resolution": "Integrity protocol in foundation-architecture.md section 4: atomic_writes=True, initialization markers in the config entry, fail closed with ConfigEntryError and Repairs, read-back verification.",
+      "resolution": "RESOLVED at the architectural contract level (DL-191): C1 to C10 approved and incorporated in the Foundation contract; implementation and tests in WP-13A. Integrity protocol in foundation-architecture.md section 4: atomic_writes=True, initialization markers in the config entry, fail closed with ConfigEntryError and Repairs, read-back verification.",
       "decision": "DEC-03"
     },
     {
@@ -550,7 +550,7 @@
         "CMP-IDN"
       ],
       "release_consequence": "Release 1.0: the Foundation envelope (ME-1 to ME-10, owner Store per field) completes LA-2 and is proposed for decision with DEC-09/LA-2, which DEC-24 already depends on (no new DEC-24 blocker); the per-action enumerations must be defined before each feature implements sensitive-action gating (WP-30B, #163, #225)",
-      "resolution": "Reconciled under DL-187 (identity-evidence-privacy-reconciliation.md section 20, CA-3): the Foundation defines the minimum evidence envelope ME-1 to ME-10 (action class and contract version, times, initiating mechanism and surface, authenticated User reference, resolution outcome, subject Persons, purpose, authorization outcome with policy version and the consent or grant version relied on, result and reason, correlation identifier), each field committed in its owner's Store (htbw.identity, htbw.trust history, htbw.communication) and never a biometric payload; feature contracts enumerate the sensitive actions and any additional fields (enrollment, evidence authorization, historical access, IF-11 requests, Contract D deletion). Contract changes need Owner approval.",
+      "resolution": "Foundation part RESOLVED (DL-194): the minimum durable-evidence envelope ME-1 to ME-10 is approved and incorporated in the Foundation contract; the per-action enumerations stay with the feature contracts (WP-30B, #163, #225). Reconciled under DL-187 (identity-evidence-privacy-reconciliation.md section 20, CA-3): the Foundation defines the minimum evidence envelope ME-1 to ME-10 (action class and contract version, times, initiating mechanism and surface, authenticated User reference, resolution outcome, subject Persons, purpose, authorization outcome with policy version and the consent or grant version relied on, result and reason, correlation identifier), each field committed in its owner's Store (htbw.identity, htbw.trust history, htbw.communication) and never a biometric payload; feature contracts enumerate the sensitive actions and any additional fields (enrollment, evidence authorization, historical access, IF-11 requests, Contract D deletion). Contract changes need Owner approval.",
       "decision": "DEC-09"
     },
     {
@@ -578,7 +578,7 @@
         "CMP-IDN"
       ],
       "release_consequence": "Release 1.0: clarification within DEC-08 (already required by DEC-24); before WP-20 and WP-21",
-      "resolution": "Two rows added to the PROPOSED People boundary table (identity-evidence-privacy-reconciliation.md CA-1): personal device association in the Person partition (confers nothing); identity-evidence authorization in htbw.trust, one record per Person, source and purpose, never bundled, never recovered, revalidated after restore.",
+      "resolution": "PARTLY RESOLVED (DL-193): the two People boundary rows are approved with the table; the feature-level work (device association issue, #225) stays open. Two rows added to the PROPOSED People boundary table (identity-evidence-privacy-reconciliation.md CA-1): personal device association in the Person partition (confers nothing); identity-evidence authorization in htbw.trust, one record per Person, source and purpose, never bundled, never recovered, revalidated after restore.",
       "decision": "DEC-08"
     },
     {

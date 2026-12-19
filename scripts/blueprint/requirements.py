@@ -39,7 +39,24 @@ BASELINE_SHA = "7c43fd3"
 # Canonical contracts (and the Active performance contract that governs CAP-190): default feature,
 # then section overrides matched against any heading in the unit's heading path.
 CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
-    "foundation": ("CAP-013", []),
+    # Foundation platform contracts (Owner-approved DEC-03 to DEC-12, DL-191 to DL-196): sections are
+    # listed broad first, so a subsection key overrides its section's key.
+    "foundation": (
+        "CAP-013",
+        [
+            ("Configuration persistence and consistency", "CAP-112"),
+            ("Recovery adaptation", "CAP-009"),
+            ("Removal (DEC-04", "CAP-131"),
+            ("People boundary (DEC-08", "CAP-021"),
+            ("Explainability evidence memory", "CAP-091"),
+            ("Core reconstruction fallback", "CAP-092"),
+            ("Failure policy", "CAP-090"),
+            ("Minimum durable evidence", "CAP-090"),
+            ("Extended Intelligence interface", "CAP-162"),
+            ("Coding AI appliance", "CAP-161"),
+            ("Automation interface", "CAP-122"),
+        ],
+    ),
     "room-configuration": (
         "CAP-003",
         [
@@ -323,6 +340,38 @@ SPLIT_IDS: dict[str, str] = {
     **{f"BW-REQ-{663 + i:04d}": f"BW-REQ-{1996 + i:04d}" for i in range(9)},
 }
 SPLIT_DECISION = "DL-186"
+
+
+def approved_amendments(
+    cands: list[dict[str, Any]], previous: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Owner-approved requirement amendments (DL-191, DL-194; DL-182 rule 6).
+
+    Ledger rows are never rewritten, so the amended text from the Foundation amendment table
+    replaces the extracted statement of the ledger unit it amends; an amended contract paragraph
+    is matched by its new text. Each keeps its ID through a pin, never by fuzzy matching."""
+    old = {r["id"]: r for r in previous.get("entries", [])}
+    pinned = []
+    for a in load("foundation")["resolution"]["amendments"]:
+        if not str(a.get("approval_status", "")).startswith(OWNER_APPROVED):
+            continue
+        source = old[a["requirement"]]["source"]
+        ledger = source["path"] == "docs/governance/decision-ledger.md"
+        target = norm(a["amended_statement"])
+        matches = [
+            c
+            for c in cands
+            if c["source"]["path"] == source["path"]
+            and c["source"]["section"] == source["section"]
+            and (ledger or norm(c["statement"]) == target)
+        ]
+        if len(matches) != 1:
+            raise SystemExit(f"approved amendment {a['requirement']}: {len(matches)} source units")
+        cand = matches[0]
+        cand["statement"] = clean(a["amended_statement"])
+        cand["pinned"] = {"id": a["requirement"], "decision": a["approved_by"]}
+        pinned.append(cand)
+    return pinned
 
 
 def peer_cells(unit: dict[str, Any]) -> list[str]:
@@ -620,6 +669,7 @@ def assign_ids(
     cands: list[dict[str, Any]], previous: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], int]:
     old = {r["key"]: r for r in previous.get("entries", [])}
+    old_by_id = {r["id"]: r for r in previous.get("entries", [])}
     used: set[str] = set()
     next_n = previous.get("next_number", 1)
     pending = []
@@ -655,10 +705,40 @@ def assign_ids(
         )
         used.add(cand["id"])
         next_n = max(next_n, int(SPLIT_IDS[source["id"]][7:]) + 1)
+    for cand in [c for c in pending if "pinned" in c and "id" not in c]:
+        source = old_by_id[cand["pinned"]["id"]]
+        if source["id"] in used:
+            raise SystemExit(f"approved amendment reuses {source['id']}")
+        cand["id"] = source["id"]
+        cand["amendments"] = list(source.get("amendments", []))
+        cand["amendments"].append(
+            {"previous_statement": source["statement"], "decision": cand["pinned"]["decision"]}
+        )
+        used.add(cand["id"])
+    # A feature-level placeholder whose feature now has a governed source keeps its ID on the
+    # feature's first new requirement: the source defines the obligation the placeholder held open.
+    placeholders = {
+        r["feature"]: r
+        for r in unmatched
+        if r["source"]["kind"] == "feature-level placeholder" and r["id"] not in used
+    }
+    for cand in pending:
+        source = placeholders.get(cand["feature"])
+        if "id" in cand or source is None or source["id"] in used:
+            continue
+        if cand["source"]["kind"] == "feature-level placeholder":
+            continue
+        cand["id"] = source["id"]
+        cand["amendments"] = list(source.get("amendments", []))
+        cand["amendments"].append(
+            {"previous_statement": source["statement"], "definition": "placeholder resolved"}
+        )
+        used.add(cand["id"])
     pending = [c for c in pending if "id" not in c]
     for cand in cands:
         cand.pop("split_from", None)
         cand.pop("split_part", None)
+        cand.pop("pinned", None)
     for cand in pending:
         best, ratio = None, 0.0
         for r in unmatched:
@@ -1097,7 +1177,10 @@ def architecture_coverage(entries: list[dict[str, Any]]) -> dict[str, Any]:
         home = rule_home.get((r.get("quality") or {}).get("rule", "")) or primary.get(r["feature"])
         homes = [h for h in [home, *secondary.get(r["feature"], [])] if h]
         homes = list(dict.fromkeys(homes))
-        amend = sorted({dec for pat, dec in AMENDED_BY if pat.search(r["statement"])})
+        # An approved decision's amendments are applied (DL-191, DL-194), so it flags nothing.
+        amend = sorted(
+            {dec for pat, dec in AMENDED_BY if dec in shaping and pat.search(r["statement"])}
+        )
         conditions = sorted(set(r.get("required_decisions") or []) & shaping)
         role = roles.get(home or "", "")
         if not home:
@@ -1708,6 +1791,7 @@ def build() -> dict[str, Any]:
         dls.update(re.findall(r"DL-\d+", cand["source"]["section"]))
     cands += ledger_candidates(caps, covered)
     cands += quality_candidates()
+    approved_amendments(cands, previous)
     have = {c["feature"] for c in cands}
     for cid, cap in caps.items():
         if cid in have:

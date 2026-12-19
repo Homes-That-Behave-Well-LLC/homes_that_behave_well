@@ -248,7 +248,7 @@ Release 3.0. Both moves are corrected:
 | CAP-150 Home Intelligence hosting | UNVERIFIED | DL-86: optional product, never required; release unstated |
 | CAP-180 distribution repository split | UNVERIFIED | #210: a gate before Marketplace catalog submission; whether Release 1.0 includes submission is undecided |
 | CAP-010 individual Place recovery | UNVERIFIED | DL-179 M-5: directed, not authorized, requirement not written |
-| CAP-112 Room configuration consolidation | CONFLICTING | Owner target versus DL-151, #162 decision B and DL-179, which "stand unchanged until the Owner decides" |
+| CAP-112 Room configuration consolidation | CONFLICTING (resolved 2026-12-19: R1-FOUNDATION, DL-191) | Owner target versus DL-151, #162 decision B and DL-179, which "stand unchanged until the Owner decides"; the Owner decided DEC-03 (DL-191), which amends them |
 
 The four UNASSIGNED items excluded from V1 are not Release 2.0 by inference. Assigning them is DEC-22.
 

@@ -32,7 +32,9 @@
 > package section 26). Revised 2026-12-19 on `3690e96` for DL-190: **DEC-05 Owner-approved**; contract
 > incorporated into the Operational Trust contract (BW-REQ-2005 to BW-REQ-2042; package section 27). Revised
 > 2026-12-19 on `3bf17ea`: readiness review of the six remaining component decisions (package section 28);
-> none approved.
+> none approved. Revised 2026-12-19 on `98e84c3` for DL-191 to DL-197: **DEC-03, DEC-04, DEC-08, DEC-09,
+> DEC-10 and DEC-12 Owner-approved** and incorporated in the Foundation contract (BW-REQ-2043 to
+> BW-REQ-2232; package section 29); greenfield development baseline recorded; DEC-24 not approved.
 
 ---
 

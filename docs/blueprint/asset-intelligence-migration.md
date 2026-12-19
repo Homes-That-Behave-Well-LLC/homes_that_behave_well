@@ -4,12 +4,19 @@
 > Governing decisions: DL-51, DL-52, DL-110, DL-121 (adoption), DL-150, DL-158 (Model B), DL-61, DL-75;
 > execution issue #222 (with its #155 parity rule and row numbering). This plan adds the migration
 > mechanics that #222 item 16 cites as "the #155 §10 Asset-by-Asset migration", and it does not
-> restate #222's implementation list. Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-15
+> restate #222's implementation list. Index: [README.md](README.md). Version 0.2.1-proposed, 2026-12-19
+> (production boundary of the Owner's greenfield direction, DL-197); 0.2.0-proposed, 2026-12-15
 > (source findings re-verified on 2026-12-15).
 
 **The experimental HA-DEV Room reset authorization (directive §29) does not apply to Asset Intelligence
 records.** Established Asset data is preserved, and the predecessor is never modified or removed by
 Core.
+
+**Neither does the Owner's greenfield development direction (DL-197, 2026-12-19).** That direction lets
+experimental HA-DEV configuration be abandoned without migration. It "does not authorize deletion,
+abandonment or migration of Production household data", and the Owner directed that this separate,
+governed Asset Intelligence production-data migration be preserved. This plan therefore stays the only
+route for established Asset data, under its own verification, rollback and retirement criteria.
 
 ---
 

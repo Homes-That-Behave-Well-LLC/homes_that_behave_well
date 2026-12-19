@@ -571,9 +571,7 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-08"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-13"
    ],
@@ -2597,7 +2595,7 @@
    "explainability": "Self",
    "automation_exposure": "None",
    "recovery": "Capture unavailable during storage outage; decision continues (DL-129)",
-   "removal": "GAP-10",
+   "removal": "RM-5 (DL-192)",
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
@@ -2608,9 +2606,7 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "GAP-03"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-30",
     "WP-31"
@@ -2638,8 +2634,8 @@
   },
   {
    "id": "CAP-091",
-   "name": "Explainability Record repository (SQLite in Connected Storage)",
-   "description": "Stores Explainability Records durably in Connected Storage.",
+   "name": "Explainability Record repository (SQLite in the optional Explainability App)",
+   "description": "Stores Explainability Records durably in the optional Explainability App; not in Connected Storage (DL-194).",
    "component": "CMP-EXP",
    "governing": [
     "DL-137",
@@ -2660,8 +2656,8 @@
    "evidence": "n/a",
    "explainability": "Self",
    "automation_exposure": "None",
-   "recovery": "Connected Storage rules",
-   "removal": "GAP-10",
+   "recovery": "Native Home Assistant backup with a consistent snapshot (DL-194)",
+   "removal": "RM-5 (DL-192)",
    "readiness": {
     "defined": "partial",
     "owner_approved": "yes",
@@ -2672,9 +2668,7 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "GAP-03"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-30",
     "WP-76"
@@ -2952,7 +2946,7 @@
     "DL-175",
     "docs/governance/behaveswell-core-architecture-consolidation-review.md#part-xxv"
    ],
-   "release": "CONFLICTING",
+   "release": "R1-FOUNDATION",
    "data": [
     "DAT-02"
    ],
@@ -2969,11 +2963,11 @@
    "evidence": "n/a",
    "explainability": "n/a",
    "automation_exposure": "None",
-   "recovery": "Premigration backup",
-   "removal": "Store removed with entry (D4)",
+   "recovery": "Configuration Recovery Foundation (DEC-05, DL-190)",
+   "removal": "RM-1: the config entry and htbw.household are deleted (DL-192)",
    "readiness": {
     "defined": "partial",
-    "owner_approved": "no",
+    "owner_approved": "yes",
     "implemented": "no",
     "automated_verified": "no",
     "ha_dev_runtime_verified": "no",
@@ -2983,13 +2977,16 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-08"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-13"
    ],
    "release_evidence": [
+    {
+     "rank": 1,
+     "source": "DL-191 (Owner approval of DEC-03, 2026-12-19, #226)",
+     "statement": "One household config entry without subentries; configuration in htbw.household; resolves the conflict with DL-151, #162 decision B and DL-179, which DL-191 amends"
+    },
     {
      "rank": 1,
      "source": "Decision ledger note (Owner direction, review Part XXV)",
@@ -3262,7 +3259,7 @@
    "removal": "Entities removed with entry",
    "readiness": {
     "defined": "partial",
-    "owner_approved": "partial",
+    "owner_approved": "yes",
     "implemented": "no",
     "automated_verified": "no",
     "ha_dev_runtime_verified": "no",
@@ -3270,9 +3267,7 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "GAP-07"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-41"
    ],
@@ -3424,7 +3419,7 @@
    "removal": "Self",
    "readiness": {
     "defined": "partial",
-    "owner_approved": "partial",
+    "owner_approved": "yes",
     "implemented": "partial",
     "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
@@ -3434,9 +3429,7 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-10"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-72"
    ],
@@ -3849,15 +3842,15 @@
     "IF-11"
    ],
    "depends_on": [],
-   "authorization": "As governed by the cited entries; not yet designed in this blueprint",
+   "authorization": "Explicit authorization; the interface stays dormant unless a compatible appliance is explicitly configured and authorized (DL-195)",
    "evidence": "Not assessed in this pass",
    "explainability": "Not assessed in this pass",
    "automation_exposure": "None proposed",
    "recovery": "Not assessed in this pass",
-   "removal": "Not assessed in this pass",
+   "removal": "RM-8: Core removal deletes the pairing (DL-192)",
    "readiness": {
     "defined": "partial",
-    "owner_approved": "partial",
+    "owner_approved": "yes",
     "implemented": "no",
     "automated_verified": "no",
     "ha_dev_runtime_verified": "no",
@@ -3865,13 +3858,16 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "GAP-06"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-80"
    ],
    "release_evidence": [
+    {
+     "rank": 1,
+     "source": "DL-195 (Owner approval of DEC-10, 2026-12-19, #226)",
+     "statement": "'Release 1.0 shall deliver the Core-side IF-11 interface contracts and a stub-tested Core implementation. The actual Extended Intelligence appliance remains a Release 2.0 deliverable.'"
+    },
     {
      "rank": 1,
      "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",

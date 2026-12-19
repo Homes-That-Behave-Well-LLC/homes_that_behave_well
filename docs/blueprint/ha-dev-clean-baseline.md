@@ -6,19 +6,59 @@
 > current test configuration quickly."* This plan prepares that clean baseline for the recommended
 > Foundation ([foundation-architecture.md](foundation-architecture.md) section 4). **It is not executed;
 > HA-DEV is not reset; Production is not touched; Asset Intelligence records are out of scope.**
-> Index: [README.md](README.md). Version 0.3.0-proposed, 2026-12-16 (revised for the two-Store layout
+> Index: [README.md](README.md). Version 0.4.0-proposed, 2026-12-19: the Owner's greenfield development
+> direction (DL-197) and the approvals of DEC-03, DEC-04, DEC-05 and DEC-08 (DL-190 to DL-193); DEC-24 is
+> not approved. Version 0.3.0-proposed, 2026-12-16 (revised for the two-Store layout
 > of [foundation-decision-package.md](foundation-decision-package.md) on `5f2a03e`; 0.2.0 on `2bbf82c`;
 > first version 2026-12-15).
+
+## Greenfield development baseline (Owner direction DL-197)
+
+The Owner directed on 2026-12-19:
+
+- All experimental configuration and test setup created under the earlier development architecture may
+  be abandoned, and HA-DEV will be reconfigured using the approved Foundation architecture.
+- There is no requirement to migrate experimental development configuration. This covers disposable
+  test People, test Rooms, test associations, experimental authorization records, test device
+  relationships, experimental configuration entries, test enrollment state and other development-only
+  setup data.
+- No migration tooling is designed for disposable HA-DEV data, and obsolete configuration is not kept
+  merely because it exists.
+- The Foundation architecture is the authoritative configuration baseline for future development and
+  testing.
+
+**Preserved:** validated behavioural findings, test results and evidence, accepted requirements,
+architectural decisions, defect findings, lessons learned, reusable implementation patterns and relevant
+acceptance scenarios. These live in the repository (ledger, contracts, registers, reviews and tests),
+not in HA-DEV's configuration.
+
+**Production boundary:** the direction applies to experimental and development data only. It does not
+authorize deleting, abandoning or migrating Production household data, and the Asset Intelligence
+production-data migration ([asset-intelligence-migration.md](asset-intelligence-migration.md), #222)
+stays separately governed.
+
+**Not authorized by the direction:** an HA-DEV reset, or the deletion of any data. The steps below
+still run only under their own explicit authorization.
+
+The discard scope in step 4 widens accordingly. It covers every experimental BehavesWell record on
+HA-DEV that the steps remove: Room and Merged Room configuration, P-09 recovery records, test People
+setup, associations, authorization records, device relationships and enrollment state. Native objects
+and separately owned data stay out of it.
+
+## Clean-baseline steps
 
 **Preconditions:**
 - DEC-03 option D2 approved (the household config entry plus `htbw.household`, with its Person
   partition, and `htbw.trust`; the recovery Store keeps its key), with DEC-04, DEC-05, DEC-08 and DEC-24.
+  DEC-03, DEC-04, DEC-05 and DEC-08 are approved (DL-190 to DL-193); DEC-24 is not.
 - WP-13A (Store persistence layer) accepted by the Owner as a no-change check on HA-DEV.
 - DEC-16 confirmed: HA-DEV is the only installation holding Room configuration.
 - An implemented, gate-verified Store-based build, deployed to HA-DEV by `scripts/deploy-to-ha.ps1` (dry
   run first; H: verified as HA-DEV).
 
-Without DEC-16, the lossless migration in review §177 remains required (GAP-15).
+Without DEC-16, the lossless migration in review §177 remains required (GAP-15). For HA-DEV, the
+greenfield direction (DL-197) removes that requirement: experimental HA-DEV data is never migrated. Any
+other installation holding BehavesWell configuration is outside that direction and is not decided here.
 
 | Step | Action | Who | Evidence |
 |---|---|---|---|

@@ -3,6 +3,8 @@
 > **Document status: Canonical contract.**
 > Responsibility: **Foundation**. Model:
 > [../models/room-configuration.md](../models/room-configuration.md).
+> Revised 2026-12-19 (DL-191, Issue #226): the *Not guaranteed* paragraph of *Merged Place recovery after
+> unexpected deletion* is amended as the Owner approved with DEC-03.
 
 ---
 
@@ -280,6 +282,12 @@ the ordinary path (DL-62)*.
 
 ### Merged Place recovery after unexpected deletion (DL-179)
 
+> Owner-approved DEC-03 (DL-191, 2026-12-19): configuration moves from config subentries to
+> `htbw.household`, the recovery snapshot source becomes `htbw.household`, and the subentry-deletion
+> trigger is replaced by member-Area deletion and Store loss. The guarantees below describe the current
+> implementation, for which P-09 acceptance continues; the adapted trigger requires separate Owner
+> runtime acceptance after implementation.
+
 A Merged Place's configuration subentry remains its only authority. Home Assistant allows an
 administrator to delete it from the Integration page with no veto, so Room Configuration guarantees:
 
@@ -291,9 +299,7 @@ administrator to delete it from the Integration page with no veto, so Room Confi
 | Restoration is exact or nothing | The same identity, name, Areas and configuration, verified against the copy. Different Areas or names are never substituted; a mismatch or refusal keeps the evidence |
 | Unmerge is not deletion | A governed Unmerge distributes configuration as before and raises no recovery report |
 
-**Not guaranteed:** recovery of a Merged Place deleted before protection began (DL-179 §7); recovery of an
-individual Place's own configuration after native Room subentry deletion (DL-179 §5, future); a complete
-Change Record of recovery (*Configuration history* below; the recovery event history is interim).
+**Not guaranteed:** recovery of a Place or Merged Place whose configuration was lost before protection began, and a complete Change Record of recovery (*Configuration history* below; the recovery event history is interim). Recovery of an individual Place's configuration is provided by the Configuration Recovery Foundation (DEC-05).
 
 ---
 

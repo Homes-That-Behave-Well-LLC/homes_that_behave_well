@@ -3,7 +3,9 @@
 > **Document status: Operational — PROPOSED development plan, not Owner-approved.**
 > The sequence is dependency-driven, not issue-number order. No implementation issue is created from
 > it until the Owner approves the plan (directive §48). GitHub issues remain execution records.
-> Index: [README.md](README.md). Version 0.2.3-proposed, 2026-12-19 (WP-76 added for GAP-37, DL-186);
+> Index: [README.md](README.md). Version 0.2.4-proposed, 2026-12-19 (greenfield development baseline,
+> DL-197; DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 approved, DL-191 to DL-196);
+> 0.2.3-proposed, 2026-12-19 (WP-76 added for GAP-37, DL-186);
 > 0.2.2-proposed, 2026-12-19 (WP-30 revised for the optional
 > Explainability App, DL-185); 0.2.1-proposed, 2026-12-19 (WP-30 split proposed for the DEC-09
 > revision, DL-184); 0.2.0-proposed, 2026-12-15 (release reconciliation on baseline `1833813`).
@@ -27,6 +29,14 @@ Registers: [capabilities.json](registers/capabilities.json) (release capability 
 | **Unresolved** | Owner approval of the consolidated release mapping (DEC-01), Advanced Analytics definition (DEC-23), placement of V1-excluded items (DEC-22), performance targets, Explainability store physical design, automation catalog, Extended Intelligence interface acceptance, coding AI boundary, OD-97 – OD-100 |
 
 ## 2. Planning rules
+
+- **Greenfield development baseline (Owner direction DL-197).** The approved Foundation architecture is
+  the authoritative configuration baseline for development and testing. Experimental HA-DEV
+  configuration and test setup may be abandoned and rebuilt. No work package migrates disposable HA-DEV
+  data or builds migration tooling for it. Engineering knowledge is preserved in the repository.
+  Production household data is excluded, and the Asset Intelligence production migration (#222) keeps
+  its own governed plan. An HA-DEV reset still needs its own authorization
+  ([ha-dev-clean-baseline.md](ha-dev-clean-baseline.md)).
 
 1. A work package starts only when its prerequisites are complete and its decisions are recorded.
 2. Foundational decisions are made before any implementation that would be expensive to reverse.

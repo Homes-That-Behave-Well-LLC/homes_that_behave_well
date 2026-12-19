@@ -983,7 +983,12 @@ def validate_resolution(fnd: dict, errors: list[str]) -> None:
             for r in reqs["entries"]
             if r["status"] == "ACTIVE" and r["architecture"]["coverage"] == "AMENDMENT REQUIRED"
         }
-        listed = {a["requirement"] for a in res["amendments"]}
+        # An Owner-approved amendment is applied (DL-191, DL-194), so it is no longer flagged.
+        listed = {
+            a["requirement"]
+            for a in res["amendments"]
+            if not str(a.get("approval_status", "")).startswith("OWNER APPROVED")
+        }
         if flagged != listed:
             errors.append(
                 "foundation: amendment table differs from AMENDMENT REQUIRED requirements: "

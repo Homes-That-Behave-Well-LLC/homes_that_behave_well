@@ -4,7 +4,10 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.3.8-proposed, 2026-12-19 (DL-190: DEC-05 approved; GAP-39 resolved at the architectural contract level; G-1 to G-3 open).
+> Version 0.3.9-proposed, 2026-12-19 (DL-191 to DL-197: DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 approved by the Owner;
+> GAP-03, GAP-07, GAP-08, GAP-10, GAP-24 and GAP-34 resolved, GAP-06 and GAP-18 resolved at the contract level, GAP-38 and GAP-40
+> partly resolved, GAP-15 HA-DEV part settled; DEC-24 not approved).
+> Previously 0.3.8-proposed, 2026-12-19 (DL-190: DEC-05 approved; GAP-39 resolved at the architectural contract level; G-1 to G-3 open).
 > Previously 0.3.7-proposed, 2026-12-19 (DL-189: GAP-39 resolution revised to the Owner's restore model; contract 0.2.0).
 > Previously 0.3.6-proposed, 2026-12-19 (DL-188: GAP-39 resolution proposed in [authorization-restore-integrity.md](authorization-restore-integrity.md);
 > GAP-45 and GAP-49 refined). Previously 0.3.5-proposed, 2026-12-19 (DL-187: GAP-39 to GAP-50 added; GAP-38 reconciled into a Foundation

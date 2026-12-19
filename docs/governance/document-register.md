@@ -198,8 +198,8 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | File | Status | Disposition |
 |---|---|---|
 | `README.md` | Canonical | New |
-| `foundation-contract.md` | Canonical | New |
-| `room-configuration-contract.md` | Canonical | New |
+| `foundation-contract.md` | Canonical | New. **Revised 2026-12-19 (DL-191 to DL-196, Issue #226):** adds *Foundation platform contracts* from the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 (BW-REQ-2043 to BW-REQ-2232) |
+| `room-configuration-contract.md` | Canonical | New. **Revised 2026-12-19 (DL-191, Issue #226):** the *Not guaranteed* paragraph of Merged Place recovery amended as approved with DEC-03 (BW-REQ-0143) |
 | `contextual-vocabulary-contract.md` | Canonical | New |
 | `identity-contract.md` | Canonical | New |
 | `truth-contract.md` | Canonical | New |
@@ -429,6 +429,21 @@ and Completeness* (Issue #226). It added two files and the generated `test-cases
 no roadmap is recorded as accepted.
 
 **Revised 2026-12-19 (readiness review of six component decisions; Issue #226).** `foundation-decision-package.md` (0.9.0: section 28) reviews DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12. None is approved: DL-184 and DL-186 require the Owner's own statements. DEC-10 and DEC-12 each need one Owner answer. `foundation.json` and `owner-decisions.json`: the DEC-04 statement names RM-9 as approved with DEC-05; the duplicate contradiction X-6 is corrected (the restore contradiction is now X-9); the DEC-08 identity-evidence row cites DL-190. No ledger entry, contract or requirement changed.
+
+**Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
+
+- `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);
+- `foundation-architecture.md` (section 21 greenfield note; section 25 approval note);
+- `ha-dev-clean-baseline.md` (0.4.0), `development-plan.md` (0.2.4) and `asset-intelligence-migration.md` (0.2.1): the greenfield direction and its Production boundary;
+- `gaps-and-decisions.md` (0.3.9), `release-reconciliation.md` (CAP-112 row) and `README.md`.
+
+The following registers are updated:
+
+- `foundation.json` and `owner-decisions.json` mark the six decisions OWNER APPROVED (DL-191 to DL-196) and the amendments approved.
+- `capabilities.json` resolves CAP-112 to R1-FOUNDATION.
+- `gaps.json` records the gaps resolved.
+
+`../contracts/foundation-contract.md` gains *Foundation platform contracts*, which generates BW-REQ-2043 to BW-REQ-2232. `../contracts/room-configuration-contract.md` amends one paragraph. `decision-ledger.md` gains DL-191 to DL-197 and the DL-191 – DL-197 annotation. No runtime code changed, and DEC-24 is not approved.
 
 **Revised 2026-12-19 (DEC-05 approved, DL-190; Issue #226).** No new file. The following are revised in place:
 
@@ -1794,6 +1809,11 @@ nothing is approved.
 
 **Updated 2026-12-19 (Issue #226, readiness review)**: no new Markdown document; every classification and
 count is unchanged; nothing is approved.
+
+**Updated 2026-12-19 (Issue #226, six component decisions approved; DL-191 to DL-197)**: no new Markdown
+document; every classification count is unchanged. `foundation-contract.md` and
+`room-configuration-contract.md` are revised; `decision-ledger.md` gains DL-191 to DL-197. No ADR or
+application code changed.
 
 **Updated 2026-12-19 (Issue #226, DEC-05 approved; DL-190)**: no new Markdown document; every
 classification count is unchanged. `authorization-restore-integrity.md` moves from PROPOSED to

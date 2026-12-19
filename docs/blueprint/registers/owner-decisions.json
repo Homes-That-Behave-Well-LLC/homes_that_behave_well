@@ -2,7 +2,7 @@
  "register": "owner-decisions",
  "schema_version": 1,
  "blueprint_version": "0.2.0-proposed",
- "status": "PROPOSED - none of these is decided except DEC-05, approved by the Owner on 2026-12-19 (DL-190); the blueprint records no other Owner decision",
+ "status": "PROPOSED - none of these is decided except DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12, approved by the Owner on 2026-12-19 (DL-190 to DL-196); the blueprint records no other Owner decision",
  "timing_vocabulary": [
   "FOUNDATIONAL DECISION NOW",
   "IMPLEMENTATION NOW",
@@ -33,7 +33,9 @@
    "release_impact": "Release 1.0 foundation (CAP-112, CAP-003, CAP-004, CAP-009, CAP-012, CAP-021 to CAP-025, CAP-082)",
    "deferral_consequence": "WP-13 stays blocked, so the formal Slice 2 review (WP-15), People Slice 3 and every later phase wait",
    "critical_path": "On the critical path: first decision",
-   "approval_required": "I approve DEC-03 option D2: one household config entry without subentries; configuration in htbw.household with a private Person partition; authority in htbw.trust; recovery evidence in htbw.merged_place_recovery with its schema versioned forward; the consistency contract CR-1 to CR-9; and the corruption protocol C1 to C10. I approve the amendments to DL-151 (placement row), DL-162 sentences 2, 4 and 21, #162 decision B, DL-179 (snapshot source and the subentry-deletion trigger) and the Room Configuration contract paragraph, as listed in the amendment table. I confirm that Store placement is a Native-First assessment (a supported helper), not a DL-175 deviation. I understand that the P-09 acceptance continues for the current implementation and that the adapted recovery trigger needs my runtime acceptance after implementation."
+   "approval_required": "I approve DEC-03 option D2: one household config entry without subentries; configuration in htbw.household with a private Person partition; authority in htbw.trust; recovery evidence in htbw.merged_place_recovery with its schema versioned forward; the consistency contract CR-1 to CR-9; and the corruption protocol C1 to C10. I approve the amendments to DL-151 (placement row), DL-162 sentences 2, 4 and 21, #162 decision B, DL-179 (snapshot source and the subentry-deletion trigger) and the Room Configuration contract paragraph, as listed in the amendment table. I confirm that Store placement is a Native-First assessment (a supported helper), not a DL-175 deviation. I understand that the P-09 acceptance continues for the current implementation and that the adapted recovery trigger needs my runtime acceptance after implementation.",
+   "approved_by": "DL-191",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-05",
@@ -83,7 +85,9 @@
    "release_impact": "Release 1.0 Gold evidence (CAP-131)",
    "deferral_consequence": "WP-72 stays blocked; Gold removal evidence incomplete",
    "critical_path": "Shapes WP-13; decide with DEC-03",
-   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
+   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table.",
+   "approved_by": "DL-192",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-16",
@@ -207,7 +211,9 @@
    "release_impact": "Release 1.0 foundation (CAP-020, CAP-021)",
    "deferral_consequence": "People Slice 3 design cannot start",
    "critical_path": "Before WP-20",
-   "approval_required": "I approve DEC-08: the People boundary table, with Person configuration in the private Person partition of htbw.household and every access-granting record in htbw.trust, never recovered; and the amendment of DL-151's Person placement row."
+   "approval_required": "I approve DEC-08: the People boundary table, with Person configuration in the private Person partition of htbw.household and every access-granting record in htbw.trust, never recovered; and the amendment of DL-151's Person placement row.",
+   "approved_by": "DL-193",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-01",
@@ -325,7 +331,9 @@
    "release_impact": "Release 1.0 (CAP-091, CAP-090)",
    "deferral_consequence": "WP-30 cannot start; PH-3 waits",
    "critical_path": "Before WP-30",
-   "approval_required": "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement."
+   "approval_required": "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement.",
+   "approved_by": "DL-194",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-02",
@@ -368,7 +376,9 @@
    "release_impact": "Release 1.0 R2-DEPENDENCY (CAP-162); Release 2.0 (CAP-160)",
    "deferral_consequence": "Release 2.0 may require Core rework",
    "critical_path": "Before WP-80",
-   "approval_required": "I approve DEC-10: IF-11 with the additions in the IF-11 review table and the eight Release 1.0 contracts, and the coding AI appliance boundary as stated."
+   "approval_required": "I approve DEC-10: IF-11 with the additions in the IF-11 review table and the eight Release 1.0 contracts, and the coding AI appliance boundary as stated.",
+   "approved_by": "DL-195",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-12",
@@ -393,7 +403,9 @@
    "release_impact": "Release 1.0 (CAP-122, CAP-082)",
    "deferral_consequence": "WP-41 stays UNRESOLVED",
    "critical_path": "Before WP-41",
-   "approval_required": "I approve DEC-12: the automation catalog AC-01 to AC-10, the device anchoring, the event entity for outcomes and the withholding of AC-03 and AC-05."
+   "approval_required": "I approve DEC-12: the automation catalog AC-01 to AC-10, the device anchoring, the event entity for outcomes and the withholding of AC-03 and AC-05.",
+   "approved_by": "DL-196",
+   "status": "OWNER APPROVED"
   },
   {
    "id": "DEC-20",
