@@ -941,8 +941,8 @@ def validate_resolution(fnd: dict, errors: list[str]) -> None:
             if not row.get(field):
                 errors.append(f"foundation: {row['id']} has no {field}")
     homes = set(res["people_homes"])
-    if len(res["people_boundary"]) != 12:
-        errors.append("foundation: People boundary must assign the 12 directive items")
+    if len(res["people_boundary"]) < 12:
+        errors.append("foundation: People boundary must assign at least the 12 directive items")
     for row in res["people_boundary"]:
         if row["home"] not in homes:
             errors.append(f"foundation: People item {row['item']} has unknown home {row['home']}")

@@ -1,528 +1,528 @@
 {
- "register": "gaps",
- "schema_version": 1,
- "blueprint_version": "0.2.0-proposed",
- "status": "PROPOSED - not Owner-approved",
- "kinds": [
-  "conflict",
-  "missing-decision",
-  "missing-interface",
-  "missing-target",
-  "risk",
-  "defect",
-  "stale-record",
-  "inventory"
- ],
- "request_class_by_kind": {
-  "conflict": "GOVERNANCE",
-  "missing-decision": "GOVERNANCE",
-  "missing-interface": "ENGINEERING",
-  "missing-target": "ENGINEERING",
-  "risk": "ENGINEERING",
-  "defect": "DEFECT",
-  "stale-record": "GOVERNANCE",
-  "inventory": "GOVERNANCE"
- },
- "request_class_note": "Primary request classification (AGENTS.md, Request Classification Gate; DL-180) of each gap kind. A research item may carry research_outcome (ANSWERED, PROMOTED, DEFERRED, CLOSED; null while open). Historical gaps that are unmapped block no unrelated implementation unless they reveal a material contradiction, security or privacy risk, data-loss risk, violated requirement, release-blocking quality deficiency or missing approval.",
- "entries": [
-  {
-   "id": "GAP-01",
-   "kind": "missing-decision",
-   "title": "Release commitments exist across governed documentation, but a single authoritative consolidated roadmap has not yet been established",
-   "evidence": "Corrected 2026-12-15 (Owner challenge). (A) Existing commitments, distributed: the Owner's release direction of 2026-12-15 (Release 1.0 default for governed committed requirements; Advanced Analytics and Extended Intelligence are Release 2.0); DL-80 and DL-83 ('Zero V1 implementation is authorized'); DL-81 ('no V1 implementation mandate'); DL-50 (passive conversation-state evidence is a North Star, no implementation authorised); DL-155 and the distribution and quality standard section 6.1 (Gold is the minimum release gate); the same standard section 11 (release-status lifecycle Development, Private Preview, Public Preview, Release Candidate, Production; current status Development; advances only by explicit Owner decision); #210 (distribution split is a release-readiness gate before Marketplace catalog submission). (B) Conflicting assignments: the Season 1 snapshot's Post-launch and North Star classes for 11 capabilities (GAP-31); the Room persistence target (CAP-112). (C) Approved requirements without an explicit release label: 54 capabilities, placed in Release 1.0 by the Owner default. (D) Exploratory material: DL-131 directional families, home_steward scenarios and research, #186, #187, #190. (E) Truly missing decisions: Advanced Analytics definition (GAP-29), placement of V1-excluded and unplaced items (GAP-30), and whether Release 1.0 includes Marketplace catalog submission. The first draft's statement that no governed roadmap exists conflated the absence of one consolidated document with the absence of release decisions.",
-   "impact": "Owner gate criterion 1 can now be evaluated against a derived, evidence-backed Release 1.0 baseline, pending Owner approval of the consolidation.",
-   "components": [
-    "CMP-CORE"
-   ],
-   "release_consequence": "Release 1.0 baseline derived (54 capabilities); consolidation not yet Owner-approved",
-   "resolution": "Owner approves, amends or rejects the consolidated mapping in release-reconciliation.md (DEC-01). Until then the mapping is PROPOSED.",
-   "decision": "DEC-01"
+  "register": "gaps",
+  "schema_version": 1,
+  "blueprint_version": "0.2.0-proposed",
+  "status": "PROPOSED - not Owner-approved",
+  "kinds": [
+    "conflict",
+    "missing-decision",
+    "missing-interface",
+    "missing-target",
+    "risk",
+    "defect",
+    "stale-record",
+    "inventory"
+  ],
+  "request_class_by_kind": {
+    "conflict": "GOVERNANCE",
+    "missing-decision": "GOVERNANCE",
+    "missing-interface": "ENGINEERING",
+    "missing-target": "ENGINEERING",
+    "risk": "ENGINEERING",
+    "defect": "DEFECT",
+    "stale-record": "GOVERNANCE",
+    "inventory": "GOVERNANCE"
   },
-  {
-   "id": "GAP-02",
-   "kind": "conflict",
-   "title": "Directive terms Room Health, People Health, Asset Health are rejected governed terms",
-   "evidence": "DL-61: 'A Room has no intrinsic universal health state'; 'no asset-health or room-health scale is invented'; 'Room Health, Room Confidence, and People Health are rejected as authoritative terms'; 'HTBW invents and validates no clinical or medical threshold'. Room Health decomposes into Room Environment Facts (Truth), Environmental Coverage, Configuration Completeness and an Environmental Stewardship Summary; Room Environmental Status is a non-authoritative projection. Asset Intelligence 9309771 has no 'Asset Health' construct: it has the asset At Risk evaluation and a room 'human_health' evaluation with built-in MVP thresholds (evaluation.py DEFAULT_HUMAN_HEALTH_PROFILE). asset_intelligence#12 dropped the 'room health' and 'people health' assumptions under DL-61 when it closed.",
-   "impact": "Using the directive's names would introduce a construct the architecture deliberately lacks.",
-   "components": [
-    "CMP-STW",
-    "CMP-TRU",
-    "CMP-FND"
-   ],
-   "release_consequence": "None if mapped",
-   "resolution": "Finding: the terms are historical predecessor terminology for responsibilities that exist under governed names, plus one genuinely rejected concept (an aggregate health verdict). They are not different lifecycle stages or delivery mechanisms. Proposed: keep the governed terms; map 'Asset Health' in the migration to the At Risk evaluation (CAP-061, OD-98). Adopting any 'Health' term needs an Owner-approved amendment of DL-61.",
-   "decision": "DEC-21"
-  },
-  {
-   "id": "GAP-03",
-   "kind": "risk",
-   "title": "Explainability SQLite database on a network filesystem",
-   "evidence": "DL-129 places durable Decision Trace persistence in Connected Storage; DL-137 sets SQLite as the default Explainability persistence technology 'following Home Assistant's own verified Recorder-uses-SQLite precedent'; DL-151 keeps it as the 'sole, non-precedential exception' and makes a Share-usage network-storage connection the default for every Connected Storage class. Connected Storage is a Home Assistant NFS or CIFS mount (connected-storage.md). The Recorder precedent is a database on the host's configuration directory, not on a network share. SQLite's documentation (useovernet.html) says its locks are 'known to operate incorrectly for some network filesystems' and advises a client/server database or same-host access. No accepted decision assesses transactional durability on the share.",
-   "impact": "Possible corruption or lost Decision Trace records; affects every explainable capability.",
-   "components": [
-    "CMP-EXP",
-    "CMP-XST"
-   ],
-   "release_consequence": "Blocks CAP-090/CAP-091 implementation design",
-   "resolution": "Bounded technical evaluation before implementation: (a) SQLite on the share with single writer, rollback journal and verified locking; (b) local SQLite on the HA host with governed export or replication to Connected Storage; (c) Storage-helper JSON segments on the share. Option (b) amends the DL-137 location and needs Owner approval.",
-   "decision": "DEC-09"
-  },
-  {
-   "id": "GAP-04",
-   "kind": "missing-target",
-   "title": "No numeric performance targets",
-   "evidence": "performance-contract.md (Active, subordinate) states qualitative goals only; no ledger entry fixes latency budgets.",
-   "impact": "Performance cannot be accepted or regressed against.",
-   "components": [
-    "CMP-CON",
-    "CMP-IDN",
-    "CMP-EXP"
-   ],
-   "release_consequence": "Release acceptance criteria incomplete",
-   "resolution": "Owner sets targets for the measures listed in master-architecture.md section 16.",
-   "decision": "DEC-02"
-  },
-  {
-   "id": "GAP-05",
-   "kind": "missing-decision",
-   "title": "Private coding AI appliance boundary is not recorded",
-   "evidence": "Directive section 21 names it; no document in homes_that_behave_well or home_steward records it (search 2026-12-15).",
-   "impact": "Knowledge exchange between appliances has no governance.",
-   "components": [
-    "CMP-CODEAI",
-    "CMP-EI"
-   ],
-   "release_consequence": "Release 2.0 boundary incomplete",
-   "resolution": "Record the boundary as a governed decision; default: no exchange.",
-   "decision": "DEC-11"
-  },
-  {
-   "id": "GAP-06",
-   "kind": "missing-interface",
-   "title": "Extended Intelligence interface not accepted or versioned",
-   "evidence": "home_steward htbw-integration-contract.md is marked 'Proposed integration boundary; not an accepted transport/schema or implemented API'. Release 2.0 assignment exists only in the Owner directive.",
-   "impact": "Core cannot design request coordination, timeouts or revocation.",
-   "components": [
-    "CMP-EI",
-    "CMP-CON",
-    "CMP-EXP"
-   ],
-   "release_consequence": "Release 2.0 readiness",
-   "resolution": "Define IF-11 now (interface now, implementation later): version field, timeout budget, failure vocabulary, revocation, provenance, correlation.",
-   "decision": "DEC-10"
-  },
-  {
-   "id": "GAP-07",
-   "kind": "missing-interface",
-   "title": "No governed catalog of automation outputs",
-   "evidence": "custom_components/htbw/__init__.py PLATFORMS is empty; no events fired; DL-61 and DL-114 give principles only.",
-   "impact": "Governed outputs cannot be used by native automations.",
-   "components": [
-    "CMP-PRJ"
-   ],
-   "release_consequence": "Release 1.0 automation exposure undefined",
-   "resolution": "Adopt the output catalog principles in master-architecture.md section 11 and approve the first entries.",
-   "decision": "DEC-12"
-  },
-  {
-   "id": "GAP-08",
-   "kind": "missing-decision",
-   "title": "Room configuration persistence target (Store versus config subentries)",
-   "evidence": "Review Part XXV: Home Assistant cannot hide subentry rows; target needs integration-owned Store.",
-   "impact": "Owner target experience not met; P-09 adaptation needed.",
-   "components": [
-    "CMP-FND",
-    "CMP-REC"
-   ],
-   "release_consequence": "Slice 2 acceptance",
-   "resolution": "D1-D3 (review section 182).",
-   "decision": "DEC-03"
-  },
-  {
-   "id": "GAP-09",
-   "kind": "missing-decision",
-   "title": "Individual Place deletion and recovery unprotected",
-   "evidence": "Review section 188 gate L; D5.",
-   "impact": "Accidental deletion loses configuration.",
-   "components": [
-    "CMP-REC"
-   ],
-   "release_consequence": "Slice 2",
-   "resolution": "Decided with GAP-08; under Option B the subentry deletion path disappears.",
-   "decision": "DEC-05"
-  },
-  {
-   "id": "GAP-10",
-   "kind": "conflict",
-   "title": "Removal semantics for governed records",
-   "evidence": "Directive section 25 asks removal to delete Core-owned recovery evidence and other active artifacts. DL-92 states config-entry removal does not by itself delete governed records; DL-47 retention and DL-132 Preservation Holds govern them; M-6 Option A covers recovery records; D4 open for the proposed Store.",
-   "impact": "Removal behavior for Decision Trace, Communications and history is ambiguous.",
-   "components": [
-    "CMP-CORE",
-    "CMP-EXP",
-    "CMP-REC"
-   ],
-   "release_consequence": "Gold removal evidence",
-   "resolution": "Removal contract in master-architecture.md section 13 separates active configuration (removed) from governed history (retained per DL-47/DL-132, erasable via DL-136).",
-   "decision": "DEC-04"
-  },
-  {
-   "id": "GAP-11",
-   "kind": "risk",
-   "title": "Asset Intelligence source risks for adoption",
-   "evidence": "Verified 2026-12-15 against asset_intelligence 9309771 (= origin/main = remote head): storage.py async_load treats any non-dict payload as an empty inventory without saving; it replaces any non-dict asset or room record with {} and saves during load (forward-only normalization); Store version 1, no migrate function. Home Assistant 2026.11 Store renames a JSON-corrupt file to '<key>.corrupt.<UTC time>' and raises a storage_corruption Repair, so the data survives on disk but the integration then runs on an empty inventory and the next save persists it. Rooms carry a 'human_health' evaluation with built-in MVP thresholds (temperature, humidity, CO2, PM2.5, VOC), which DL-61 forbids as an HTBW authority. Entity unique_ids are asset_intelligence_<asset_id>.",
-   "impact": "Silent data loss or unauthorized health semantics during adoption.",
-   "components": [
-    "CMP-AI",
-    "CMP-STW"
-   ],
-   "release_consequence": "#222 adoption",
-   "resolution": "asset-intelligence-migration.md: read-only source; abort when the store is empty while a '.corrupt.*' sibling or a storage_corruption Repair exists; count-reconcile before and after; never adopt human_health thresholds as authority; explicit automation-impact report.",
-   "decision": "DEC-17"
-  },
-  {
-   "id": "GAP-12",
-   "kind": "missing-decision",
-   "title": "No retirement criteria for Voice Identity and Concierge predecessors",
-   "evidence": "DL-51 states both sunset; no work package or criteria.",
-   "impact": "Indefinite coexistence.",
-   "components": [
-    "CMP-VI",
-    "CMP-CC"
-   ],
-   "release_consequence": "Release readiness",
-   "resolution": "WP-75 defines criteria.",
-   "decision": "DEC-18"
-  },
-  {
-   "id": "GAP-13",
-   "kind": "conflict",
-   "title": "Directive term 'messaging/message' is superseded",
-   "evidence": "DL-28 and DL-101: Notification and Message are superseded HTBW domain terms; Communication and Delivery are canonical.",
-   "impact": "Terminology drift.",
-   "components": [
-    "CMP-CON"
-   ],
-   "release_consequence": "None if mapped",
-   "resolution": "Finding: not conflicting definitions. DL-28 and DL-101 supersede Notification and Message as HTBW domain terms; they remain legitimate as Home Assistant platform vocabulary (notify, persistent_notification) and as externally owned provider content. The directive's 'messaging' names the Communication domain object plus Delivery and Delivery Attempt (delivery mechanism). Proposed: keep the governed terms; no rename.",
-   "decision": "DEC-21"
-  },
-  {
-   "id": "GAP-14",
-   "kind": "stale-record",
-   "title": "Season-1 baseline blocker table is stale",
-   "evidence": "season-1-architectural-baseline.md section 11 lists OD-43, OD-06, OD-84, OD-77, OD-29, OD-52, OD-83, OD-82 as blockers; all are resolved or closed in the ledger.",
-   "impact": "Misleading if read as current.",
-   "components": [],
-   "release_consequence": "None",
-   "resolution": "Superseded as a release question by release-reconciliation.md (the Season 1 tiers are recorded as GAP-31 conflicts, not releases). The snapshot itself is not rewritten.",
-   "decision": "DEC-01"
-  },
-  {
-   "id": "GAP-15",
-   "kind": "missing-decision",
-   "title": "Scope of the HA-DEV clean-baseline direction",
-   "evidence": "Owner directive 2026-12-15 section 29: experimental HA-DEV Room commissioning does not require complex legacy migration. Review section 177 designed a lossless migration. Production read-only status (#224) does not establish whether BehavesWell Core is installed in Production.",
-   "impact": "Whether the lossless migration is still required.",
-   "components": [
-    "CMP-FND"
-   ],
-   "release_consequence": "Reduces WP-13 scope if confirmed",
-   "resolution": "Owner confirms that no installation other than HA-DEV holds Room configuration, or keeps the lossless migration for other installs.",
-   "decision": "DEC-16"
-  },
-  {
-   "id": "GAP-16",
-   "kind": "inventory",
-   "title": "No machine-readable traceability existed",
-   "evidence": "Before this blueprint, traceability lived in prose matrices (season-1-traceability-matrix.md, review matrices).",
-   "impact": "Coverage cannot be computed.",
-   "components": [],
-   "release_consequence": "None",
-   "resolution": "This blueprint's registers and validator; staged enforcement (development-plan.md section 8).",
-   "decision": "DEC-19"
-  },
-  {
-   "id": "GAP-17",
-   "kind": "missing-interface",
-   "title": "Delivery acknowledgement and retry per surface unverified",
-   "evidence": "DL-97 defines escalation; native acknowledgement support differs by surface (Companion App actionable notifications versus media players) and has not been verified in home-assistant-boundary.md.",
-   "impact": "Escalation cannot rely on acknowledgement.",
-   "components": [
-    "CMP-CON",
-    "CMP-SURF"
-   ],
-   "release_consequence": "CAP-081 design",
-   "resolution": "Native-First verification pass before WP-61.",
-   "decision": "DEC-12"
-  },
-  {
-   "id": "GAP-18",
-   "kind": "missing-target",
-   "title": "Explainability database backup procedure",
-   "evidence": "DL-137: Connected Storage backup coverage must be deliberately configured and verified; no procedure exists.",
-   "impact": "Unprotected history.",
-   "components": [
-    "CMP-EXP",
-    "CMP-XST"
-   ],
-   "release_consequence": "Operations",
-   "resolution": "Operational procedure in WP-30.",
-   "decision": "DEC-09"
-  },
-  {
-   "id": "GAP-19",
-   "kind": "conflict",
-   "title": "Two Asset Intelligence working copies differ",
-   "evidence": "Re-verified 2026-12-15: C:\\HomesPlatformRepos\\asset_intelligence HEAD 9309771 = origin/main = remote refs/heads/main (v1.0.13, 2026-12-06), with two uncommitted deploy-script changes (not touched); r:\\HomesPlatformRepos\\asset_intelligence at 07ddb86 (2026-11-08) is stale and is not used as evidence.",
-   "impact": "Analysis against a stale copy.",
-   "components": [
-    "CMP-AI"
-   ],
-   "release_consequence": "None",
-   "resolution": "Blueprint cites 9309771 (origin/main). The uncommitted changes were not touched.",
-   "decision": null
-  },
-  {
-   "id": "GAP-20",
-   "kind": "missing-decision",
-   "title": "Privacy of Person Environmental Requirement outputs",
-   "evidence": "DL-61 forbids inferring sensitive conditions; automation exposure of Person-scoped evaluations is not decided.",
-   "impact": "Possible disclosure through entity state history.",
-   "components": [
-    "CMP-STW",
-    "CMP-PRJ"
-   ],
-   "release_consequence": "CAP-024",
-   "resolution": "Default: no Person-scoped entity; Owner decides.",
-   "decision": "DEC-20"
-  },
-  {
-   "id": "GAP-21",
-   "kind": "defect",
-   "title": "Narrow-screen navigation overflow",
-   "evidence": "Review section 190.",
-   "impact": "Slice 2 gate F.",
-   "components": [
-    "CMP-APP"
-   ],
-   "release_consequence": "Slice 2",
-   "resolution": "Bounded fix after authorization.",
-   "decision": "DEC-15"
-  },
-  {
-   "id": "GAP-22",
-   "kind": "missing-decision",
-   "title": "Gold reconfiguration-flow evidence after Room flow retirement",
-   "evidence": "Review section 186; D7.",
-   "impact": "Gold claim.",
-   "components": [
-    "CMP-CORE"
-   ],
-   "release_consequence": "Gold gate",
-   "resolution": "Exemption (recommended) or household reconfigure step.",
-   "decision": "DEC-07"
-  },
-  {
-   "id": "GAP-23",
-   "kind": "missing-decision",
-   "title": "Release 2.0 research prerequisites open",
-   "evidence": "#186 Household Knowledge Provider mechanics and #190 Home Intelligence mechanics are open non-decision research; home_steward issue #3 research incomplete. Music Assistant MCP exploration (natural-language discovery, recommendations, library and playlist exploration, read-only MCP tool access, provider-specific tools) is deferred to Release 2.0 Extended Intelligence by DL-183: a research opportunity, not an approved dependency, not an implementation commitment and not a Release 1.0 blocker; the transport (native HA, direct Music Assistant API, built-in MCP, community extension or a governed hybrid) is not selected. IF-11 needs no change for it; open research items: an iterative Core catalog-lookup pattern and the knowledge-source class of a Music Assistant catalog result (music-assistant-mcp-impact-assessment.md section 0).",
-   "impact": "Extended Intelligence implementation timing.",
-   "components": [
-    "CMP-EI",
-    "CMP-HKP",
-    "CMP-HI"
-   ],
-   "release_consequence": "Release 2.0",
-   "resolution": "Schedule after DEC-10.",
-   "decision": "DEC-10"
-  },
-  {
-   "id": "GAP-24",
-   "kind": "missing-decision",
-   "title": "Physical placement of Delivery Surface declarations",
-   "evidence": "DL-53 requires declarations; DL-151 decision tree does not list them; no competing surface registry is allowed.",
-   "impact": "Risk of a parallel surface registry.",
-   "components": [
-    "CMP-CON",
-    "CMP-SURF"
-   ],
-   "release_consequence": "CAP-082",
-   "resolution": "Proposed: declarations are configuration keyed by native entity_id in the place-configuration Store (or subentries if D1 is declined).",
-   "decision": "DEC-12"
-  },
-  {
-   "id": "GAP-25",
-   "kind": "missing-decision",
-   "title": "Knowledge exchange between Extended Intelligence and other appliances",
-   "evidence": "No governed exchange rules; directive requires intentional, governed exchange.",
-   "impact": "Unrestricted sharing risk.",
-   "components": [
-    "CMP-EI",
-    "CMP-CODEAI"
-   ],
-   "release_consequence": "Release 2.0",
-   "resolution": "Default deny; exchange only by explicit Owner-approved source authorization.",
-   "decision": "DEC-11"
-  },
-  {
-   "id": "GAP-26",
-   "kind": "missing-decision",
-   "title": "Environmental authority decisions open",
-   "evidence": "Review sections 59.1-59.5; Slice 2 gates B and C.",
-   "impact": "Room Environment authority for single and Merged Places.",
-   "components": [
-    "CMP-FND"
-   ],
-   "release_consequence": "Slice 2",
-   "resolution": "Owner decisions.",
-   "decision": "DEC-13"
-  },
-  {
-   "id": "GAP-27",
-   "kind": "inventory",
-   "title": "Cross-repository artifact-level inventory incomplete",
-   "evidence": "Progress 2026-12-15: file-level inventory of 1,331 tracked files in asset_intelligence (9309771, 77), home_steward (0bec5b8, 710), voice_identity (e78c3d5, 229) and concierge (5700be2, 315) in registers/cross-repository.json, each with role, document status and classification. Most files remain UNVERIFIED: inventoried but not reconciled to capabilities.",
-   "impact": "Blueprint is INCOMPLETE on criterion 4 for those repositories.",
-   "components": [
-    "CMP-VI",
-    "CMP-CC",
-    "CMP-EI"
-   ],
-   "release_consequence": "None",
-   "resolution": "Reconcile home_steward architecture documents to CAP-160/162/163 and concierge production-behaviour documents to GAP-28 next.",
-   "decision": null
-  },
-  {
-   "id": "GAP-28",
-   "kind": "inventory",
-   "title": "Production behavior preservation mapping not reconciled",
-   "evidence": "docs/reference-home/production-behavior-preservation/production-to-htbw-reconciliation-matrix.csv exists; not reconciled to capability IDs in this pass.",
-   "impact": "Concierge capability preservation (Concierge V1 ADR) not traced to work packages.",
-   "components": [
-    "CMP-CON"
-   ],
-   "release_consequence": "Release readiness",
-   "resolution": "Continuation plan.",
-   "decision": null
-  },
-  {
-   "id": "GAP-29",
-   "kind": "missing-decision",
-   "title": "Advanced Analytics has no governing record or capability definition",
-   "evidence": "The Owner states Advanced Analytics was explicitly excluded from Release 1.0 and assigned to Release 2.0 (directive 2026-12-15). Searches on 2026-12-15 found no occurrence of 'Advanced Analytics' in homes_that_behave_well, asset_intelligence, home_steward, voice_identity or concierge, and no organization issue or comment containing it; 'analytics' appears only as the native Home Assistant analytics integration and as a prohibited use in DL-133. The original release decision could not be located.",
-   "impact": "CAP-165 is R2-COMMITTED on the Owner's statement alone; its Release 1.0 dependency interfaces cannot be derived.",
-   "components": [
-    "CMP-CORE",
-    "CMP-EI"
-   ],
-   "release_consequence": "Release 2.0 scope incomplete; possible unidentified Release 1.0 interfaces",
-   "resolution": "Owner identifies the original record or approves a capability definition (DEC-23); R2-DEPENDENCY entries are then derived.",
-   "decision": "DEC-23"
-  },
-  {
-   "id": "GAP-30",
-   "kind": "missing-decision",
-   "title": "Release placement of V1-excluded and unplaced capabilities",
-   "evidence": "Accepted decisions exclude compound intent (DL-80), the Household Knowledge Provider (DL-81), generated behavior authoring (DL-83) and passive conversation-state evidence (DL-50) from V1 without naming a later release. Home Intelligence (DL-86) is optional and unplaced. Whether Release 1.0 includes official Marketplace catalog submission (and therefore #210) is undecided. The coding AI appliance boundary has no capability record.",
-   "impact": "CAP-034, CAP-083, CAP-150, CAP-151, CAP-152, CAP-161 and CAP-180 cannot be scheduled.",
-   "components": [
-    "CMP-CON",
-    "CMP-HKP",
-    "CMP-HI",
-    "CMP-IDN",
-    "CMP-CORE"
-   ],
-   "release_consequence": "Release 2.0 and 3.0 scope incomplete; Release 1.0 distribution scope open",
-   "resolution": "Owner assigns each to Release 2.0, Release 3.0 or no release (DEC-22).",
-   "decision": "DEC-22"
-  },
-  {
-   "id": "GAP-31",
-   "kind": "conflict",
-   "title": "Season 1 snapshot classes differ from the Release 1.0 default for 11 capabilities",
-   "evidence": "season-1-architectural-baseline.md section 9 (Operational, 2026-08-25, 'creates no authority') classes CAP-031, CAP-032, CAP-051, CAP-063 and CAP-070 as Post-launch, CAP-033 and CAP-093 as North Star (both underlying open decisions since resolved by DL-147 and DL-135), and parts of CAP-041, CAP-064, CAP-081 and CAP-092 as Post-launch; CAP-034 (DL-50) is North Star in both the snapshot and the ledger. The ledger adopts none of these tiers as releases, and 'Season 1' in the ledger names the article series.",
-   "impact": "Release 1.0 scope is larger than the Season 1 Day-1 set; the Owner should confirm.",
-   "components": [
-    "CMP-IDN",
-    "CMP-TRU",
-    "CMP-STW",
-    "CMP-CNT",
-    "CMP-CON",
-    "CMP-EXP"
-   ],
-   "release_consequence": "Release 1.0 size",
-   "resolution": "Classified R1-COMMITTED under the Owner default with each conflict recorded in release_conflicts; Owner confirms or defers specific items in DEC-01.",
-   "decision": "DEC-01"
-  },
-  {
-   "id": "GAP-32",
-   "kind": "inventory",
-   "title": "Governed capability inventory not yet complete",
-   "evidence": "Reconciling the 45 previously unlinked DL entries found four governed capabilities missing from the first draft (now CAP-012, CAP-093, CAP-114, CAP-125). No systematic extraction of capabilities from every accepted entry, contract and model has been performed; capabilities are coarse-grained (for example Preservation Hold, DL-132, sits inside CAP-092).",
-   "impact": "Owner gate criterion 1 may still have capabilities without an entry.",
-   "components": [
-    "CMP-CORE"
-   ],
-   "release_consequence": "Release 1.0 scope may be understated",
-   "resolution": "Contract-by-contract capability extraction (continuation plan). 2026-12-16: CAP-013 (Foundation object model) added from the canonical Foundation contract; the numbered Requirements Baseline (requirements.json, 1,983 requirements) now inventories the obligations of every feature from contracts, decisions and Quality Scale rules. Models, ADR text and other-repository proposals are not decomposed (requirements-baseline.md section 13).",
-   "decision": null
-  },
-  {
-   "id": "GAP-33",
-   "kind": "inventory",
-   "title": "Individual test cases mapped to files, not to behaviours",
-   "evidence": "registers/test-cases.json lists every Python and Node test case with a stable identifier. Mapping to component and capability is inherited from the test file; only test cases whose docstrings cite a ledger entry, issue or checkpoint carry a requirement link.",
-   "impact": "No requirement can be marked verified from test presence alone.",
-   "components": [
-    "CMP-CORE"
-   ],
-   "release_consequence": "Release readiness evidence",
-   "resolution": "Test-by-test behaviour mapping, starting with Slice 2 acceptance tests. 2026-12-16: requirement-level links exist for 9 requirements (Quality Scale evidence and the curated test-requirement-map.json); WP-03 makes tests carry BW-REQ references, which the builder links automatically.",
-   "decision": null
-  },
-  {
-   "id": "GAP-34",
-   "kind": "missing-decision",
-   "title": "Store helper reads a corrupt file as empty",
-   "evidence": "homeassistant/helpers/storage.py (dev, read 2026-12-16): a corrupt JSON file is renamed to <path>.corrupt.<time>, a CRITICAL repair issue is created and load returns None, the value a missing file returns; atomic_writes defaults to False. DL-92 records the Store as verified durable with documented corruption recovery but does not state that Core must distinguish a corrupt store from a new one.",
-   "impact": "Without an initialization marker a corrupt configuration Store would be loaded as an empty household and silently overwritten on the next save.",
-   "components": [
-    "CMP-CORE",
-    "CMP-FND",
-    "CMP-REC"
-   ],
-   "release_consequence": "Release 1.0 blocking for the Store-based configuration layer (WP-13)",
-   "resolution": "Integrity protocol in foundation-architecture.md section 4: atomic_writes=True, initialization markers in the config entry, fail closed with ConfigEntryError and Repairs, read-back verification.",
-   "decision": "DEC-03"
-  },
-  {
-   "id": "GAP-35",
-   "kind": "defect",
-   "title": "Requirements extraction dropped the scope label of peer-column table rows",
-   "evidence": "continuity-contract.md Scope rules is a two-column table of peer lists (Person-scoped | Room-scoped). row_statement() treated the first column as a row key, so BW-REQ-0327 to BW-REQ-0333 read '<Person-scoped item> — Room-scoped: <Room-scoped item>' (verified 2026-12-19 against the source). The source contract is correct. Two identity-contract tables with the same peer-column shape ('HTBW Integration (acting for Identity) owns | The App owns ...', 'The provider returns | The provider never returns'; 16 rows) show the same pattern and were not changed: outside DL-183's bounded scope.",
-   "impact": "Read literally, the register presented Person-scoped preferences as Room-scoped, contrary to DL-100 and DL-112 clause 7.",
-   "components": [
-    "CMP-CNT"
-   ],
-   "release_consequence": "None (traceability record; no implementation affected)",
-   "resolution": "Corrected under DL-183 clause 7: PEER_COLUMN_HEADERS in scripts/blueprint/requirements.py labels every cell; the seven requirements keep their IDs, cardinality and source lines, each records its previous statement in amendments, and amendment history now persists across rebuilds. Splitting a row into two requirements, or extending the rule to the identity-contract tables, needs an Owner decision.",
-   "decision": null
-  },
-  {
-   "id": "GAP-36",
-   "kind": "risk",
-   "title": "Production MCP re-serves Music Assistant tools through an administrator per-API URL",
-   "evidence": "Music Assistant 2.11 (blog 2026-12-16; 2.11.1 released 2026-12-18) announces its built-in MCP server to Home Assistant through Supervisor discovery; Home Assistant's MCP Client imports it as LLM API mcp-<app slug> and Home Assistant's MCP Server re-serves it at /api/mcp/<API ID>. Per #224 (verified on 2026.11.3), per-API URLs ignore Read-only for an administrator credential. The built-in tool set includes write tools (play, control_player including clear_queue, set_volume, add_favorite, remove_favorite, add_to_playlist, group_players). Evidence state: EXPOSED (endpoint label observed by the Owner); AUTHENTICATED, AUTHORIZED, EXECUTABLE and OBSERVED EXECUTION not established.",
-   "impact": "A second control path to household players and the music library, outside Concierge authorization and the Decision Trace, if the investigation confirms it is executable.",
-   "components": [
-    "CMP-HA",
-    "CMP-SURF"
-   ],
-   "release_consequence": "Not release-bound (OPERATIONS, environment PRODUCTION; #224)",
-   "resolution": "Bounded security investigation under #224 (DL-183 clause 6). Conditional recommendation: if the path provides broadly accessible administrator-level write capability without adequate authorization boundaries, restrict or disable it until its purpose and controls are explicitly approved, through a separate controlled Production action. No Production change is authorized by this record.",
-   "decision": null
-  }
- ]
+  "request_class_note": "Primary request classification (AGENTS.md, Request Classification Gate; DL-180) of each gap kind. A research item may carry research_outcome (ANSWERED, PROMOTED, DEFERRED, CLOSED; null while open). Historical gaps that are unmapped block no unrelated implementation unless they reveal a material contradiction, security or privacy risk, data-loss risk, violated requirement, release-blocking quality deficiency or missing approval.",
+  "entries": [
+    {
+      "id": "GAP-01",
+      "kind": "missing-decision",
+      "title": "Release commitments exist across governed documentation, but a single authoritative consolidated roadmap has not yet been established",
+      "evidence": "Corrected 2026-12-15 (Owner challenge). (A) Existing commitments, distributed: the Owner's release direction of 2026-12-15 (Release 1.0 default for governed committed requirements; Advanced Analytics and Extended Intelligence are Release 2.0); DL-80 and DL-83 ('Zero V1 implementation is authorized'); DL-81 ('no V1 implementation mandate'); DL-50 (passive conversation-state evidence is a North Star, no implementation authorised); DL-155 and the distribution and quality standard section 6.1 (Gold is the minimum release gate); the same standard section 11 (release-status lifecycle Development, Private Preview, Public Preview, Release Candidate, Production; current status Development; advances only by explicit Owner decision); #210 (distribution split is a release-readiness gate before Marketplace catalog submission). (B) Conflicting assignments: the Season 1 snapshot's Post-launch and North Star classes for 11 capabilities (GAP-31); the Room persistence target (CAP-112). (C) Approved requirements without an explicit release label: 54 capabilities, placed in Release 1.0 by the Owner default. (D) Exploratory material: DL-131 directional families, home_steward scenarios and research, #186, #187, #190. (E) Truly missing decisions: Advanced Analytics definition (GAP-29), placement of V1-excluded and unplaced items (GAP-30), and whether Release 1.0 includes Marketplace catalog submission. The first draft's statement that no governed roadmap exists conflated the absence of one consolidated document with the absence of release decisions.",
+      "impact": "Owner gate criterion 1 can now be evaluated against a derived, evidence-backed Release 1.0 baseline, pending Owner approval of the consolidation.",
+      "components": [
+        "CMP-CORE"
+      ],
+      "release_consequence": "Release 1.0 baseline derived (54 capabilities); consolidation not yet Owner-approved",
+      "resolution": "Owner approves, amends or rejects the consolidated mapping in release-reconciliation.md (DEC-01). Until then the mapping is PROPOSED.",
+      "decision": "DEC-01"
+    },
+    {
+      "id": "GAP-02",
+      "kind": "conflict",
+      "title": "Directive terms Room Health, People Health, Asset Health are rejected governed terms",
+      "evidence": "DL-61: 'A Room has no intrinsic universal health state'; 'no asset-health or room-health scale is invented'; 'Room Health, Room Confidence, and People Health are rejected as authoritative terms'; 'HTBW invents and validates no clinical or medical threshold'. Room Health decomposes into Room Environment Facts (Truth), Environmental Coverage, Configuration Completeness and an Environmental Stewardship Summary; Room Environmental Status is a non-authoritative projection. Asset Intelligence 9309771 has no 'Asset Health' construct: it has the asset At Risk evaluation and a room 'human_health' evaluation with built-in MVP thresholds (evaluation.py DEFAULT_HUMAN_HEALTH_PROFILE). asset_intelligence#12 dropped the 'room health' and 'people health' assumptions under DL-61 when it closed.",
+      "impact": "Using the directive's names would introduce a construct the architecture deliberately lacks.",
+      "components": [
+        "CMP-STW",
+        "CMP-TRU",
+        "CMP-FND"
+      ],
+      "release_consequence": "None if mapped",
+      "resolution": "Finding: the terms are historical predecessor terminology for responsibilities that exist under governed names, plus one genuinely rejected concept (an aggregate health verdict). They are not different lifecycle stages or delivery mechanisms. Proposed: keep the governed terms; map 'Asset Health' in the migration to the At Risk evaluation (CAP-061, OD-98). Adopting any 'Health' term needs an Owner-approved amendment of DL-61.",
+      "decision": "DEC-21"
+    },
+    {
+      "id": "GAP-03",
+      "kind": "risk",
+      "title": "Explainability SQLite database on a network filesystem",
+      "evidence": "DL-129 places durable Decision Trace persistence in Connected Storage; DL-137 sets SQLite as the default Explainability persistence technology 'following Home Assistant's own verified Recorder-uses-SQLite precedent'; DL-151 keeps it as the 'sole, non-precedential exception' and makes a Share-usage network-storage connection the default for every Connected Storage class. Connected Storage is a Home Assistant NFS or CIFS mount (connected-storage.md). The Recorder precedent is a database on the host's configuration directory, not on a network share. SQLite's documentation (useovernet.html) says its locks are 'known to operate incorrectly for some network filesystems' and advises a client/server database or same-host access. No accepted decision assesses transactional durability on the share.",
+      "impact": "Possible corruption or lost Decision Trace records; affects every explainable capability.",
+      "components": [
+        "CMP-EXP",
+        "CMP-XST"
+      ],
+      "release_consequence": "Blocks CAP-090/CAP-091 implementation design",
+      "resolution": "Owner direction DL-184: no live transactional database on network storage without a verified, approved justification. DEC-09 (revised 2026-12-19) recommends the live SQLite repository on the Explainability service's local storage, with sealed archive segments and backups in Connected Storage; the DL-129 clause 1 and DL-137 location amendments (LA-1, LA-5) need Owner approval. WP-30A measures the design.",
+      "decision": "DEC-09"
+    },
+    {
+      "id": "GAP-04",
+      "kind": "missing-target",
+      "title": "No numeric performance targets",
+      "evidence": "performance-contract.md (Active, subordinate) states qualitative goals only; no ledger entry fixes latency budgets.",
+      "impact": "Performance cannot be accepted or regressed against.",
+      "components": [
+        "CMP-CON",
+        "CMP-IDN",
+        "CMP-EXP"
+      ],
+      "release_consequence": "Release acceptance criteria incomplete",
+      "resolution": "Owner sets targets for the measures listed in master-architecture.md section 16.",
+      "decision": "DEC-02"
+    },
+    {
+      "id": "GAP-05",
+      "kind": "missing-decision",
+      "title": "Private coding AI appliance boundary is not recorded",
+      "evidence": "Directive section 21 names it; no document in homes_that_behave_well or home_steward records it (search 2026-12-15).",
+      "impact": "Knowledge exchange between appliances has no governance.",
+      "components": [
+        "CMP-CODEAI",
+        "CMP-EI"
+      ],
+      "release_consequence": "Release 2.0 boundary incomplete",
+      "resolution": "Record the boundary as a governed decision; default: no exchange.",
+      "decision": "DEC-11"
+    },
+    {
+      "id": "GAP-06",
+      "kind": "missing-interface",
+      "title": "Extended Intelligence interface not accepted or versioned",
+      "evidence": "home_steward htbw-integration-contract.md is marked 'Proposed integration boundary; not an accepted transport/schema or implemented API'. Release 2.0 assignment exists only in the Owner directive.",
+      "impact": "Core cannot design request coordination, timeouts or revocation.",
+      "components": [
+        "CMP-EI",
+        "CMP-CON",
+        "CMP-EXP"
+      ],
+      "release_consequence": "Release 2.0 readiness",
+      "resolution": "Define IF-11 now (interface now, implementation later): version field, timeout budget, failure vocabulary, revocation, provenance, correlation.",
+      "decision": "DEC-10"
+    },
+    {
+      "id": "GAP-07",
+      "kind": "missing-interface",
+      "title": "No governed catalog of automation outputs",
+      "evidence": "custom_components/htbw/__init__.py PLATFORMS is empty; no events fired; DL-61 and DL-114 give principles only.",
+      "impact": "Governed outputs cannot be used by native automations.",
+      "components": [
+        "CMP-PRJ"
+      ],
+      "release_consequence": "Release 1.0 automation exposure undefined",
+      "resolution": "Adopt the output catalog principles in master-architecture.md section 11 and approve the first entries.",
+      "decision": "DEC-12"
+    },
+    {
+      "id": "GAP-08",
+      "kind": "missing-decision",
+      "title": "Room configuration persistence target (Store versus config subentries)",
+      "evidence": "Review Part XXV: Home Assistant cannot hide subentry rows; target needs integration-owned Store.",
+      "impact": "Owner target experience not met; P-09 adaptation needed.",
+      "components": [
+        "CMP-FND",
+        "CMP-REC"
+      ],
+      "release_consequence": "Slice 2 acceptance",
+      "resolution": "D1-D3 (review section 182).",
+      "decision": "DEC-03"
+    },
+    {
+      "id": "GAP-09",
+      "kind": "missing-decision",
+      "title": "Individual Place deletion and recovery unprotected",
+      "evidence": "Review section 188 gate L; D5.",
+      "impact": "Accidental deletion loses configuration.",
+      "components": [
+        "CMP-REC"
+      ],
+      "release_consequence": "Slice 2",
+      "resolution": "Decided with GAP-08; under Option B the subentry deletion path disappears.",
+      "decision": "DEC-05"
+    },
+    {
+      "id": "GAP-10",
+      "kind": "conflict",
+      "title": "Removal semantics for governed records",
+      "evidence": "Directive section 25 asks removal to delete Core-owned recovery evidence and other active artifacts. DL-92 states config-entry removal does not by itself delete governed records; DL-47 retention and DL-132 Preservation Holds govern them; M-6 Option A covers recovery records; D4 open for the proposed Store.",
+      "impact": "Removal behavior for Decision Trace, Communications and history is ambiguous.",
+      "components": [
+        "CMP-CORE",
+        "CMP-EXP",
+        "CMP-REC"
+      ],
+      "release_consequence": "Gold removal evidence",
+      "resolution": "Removal contract in master-architecture.md section 13 separates active configuration (removed) from governed history (retained per DL-47/DL-132, erasable via DL-136).",
+      "decision": "DEC-04"
+    },
+    {
+      "id": "GAP-11",
+      "kind": "risk",
+      "title": "Asset Intelligence source risks for adoption",
+      "evidence": "Verified 2026-12-15 against asset_intelligence 9309771 (= origin/main = remote head): storage.py async_load treats any non-dict payload as an empty inventory without saving; it replaces any non-dict asset or room record with {} and saves during load (forward-only normalization); Store version 1, no migrate function. Home Assistant 2026.11 Store renames a JSON-corrupt file to '<key>.corrupt.<UTC time>' and raises a storage_corruption Repair, so the data survives on disk but the integration then runs on an empty inventory and the next save persists it. Rooms carry a 'human_health' evaluation with built-in MVP thresholds (temperature, humidity, CO2, PM2.5, VOC), which DL-61 forbids as an HTBW authority. Entity unique_ids are asset_intelligence_<asset_id>.",
+      "impact": "Silent data loss or unauthorized health semantics during adoption.",
+      "components": [
+        "CMP-AI",
+        "CMP-STW"
+      ],
+      "release_consequence": "#222 adoption",
+      "resolution": "asset-intelligence-migration.md: read-only source; abort when the store is empty while a '.corrupt.*' sibling or a storage_corruption Repair exists; count-reconcile before and after; never adopt human_health thresholds as authority; explicit automation-impact report.",
+      "decision": "DEC-17"
+    },
+    {
+      "id": "GAP-12",
+      "kind": "missing-decision",
+      "title": "No retirement criteria for Voice Identity and Concierge predecessors",
+      "evidence": "DL-51 states both sunset; no work package or criteria.",
+      "impact": "Indefinite coexistence.",
+      "components": [
+        "CMP-VI",
+        "CMP-CC"
+      ],
+      "release_consequence": "Release readiness",
+      "resolution": "WP-75 defines criteria.",
+      "decision": "DEC-18"
+    },
+    {
+      "id": "GAP-13",
+      "kind": "conflict",
+      "title": "Directive term 'messaging/message' is superseded",
+      "evidence": "DL-28 and DL-101: Notification and Message are superseded HTBW domain terms; Communication and Delivery are canonical.",
+      "impact": "Terminology drift.",
+      "components": [
+        "CMP-CON"
+      ],
+      "release_consequence": "None if mapped",
+      "resolution": "Finding: not conflicting definitions. DL-28 and DL-101 supersede Notification and Message as HTBW domain terms; they remain legitimate as Home Assistant platform vocabulary (notify, persistent_notification) and as externally owned provider content. The directive's 'messaging' names the Communication domain object plus Delivery and Delivery Attempt (delivery mechanism). Proposed: keep the governed terms; no rename.",
+      "decision": "DEC-21"
+    },
+    {
+      "id": "GAP-14",
+      "kind": "stale-record",
+      "title": "Season-1 baseline blocker table is stale",
+      "evidence": "season-1-architectural-baseline.md section 11 lists OD-43, OD-06, OD-84, OD-77, OD-29, OD-52, OD-83, OD-82 as blockers; all are resolved or closed in the ledger.",
+      "impact": "Misleading if read as current.",
+      "components": [],
+      "release_consequence": "None",
+      "resolution": "Superseded as a release question by release-reconciliation.md (the Season 1 tiers are recorded as GAP-31 conflicts, not releases). The snapshot itself is not rewritten.",
+      "decision": "DEC-01"
+    },
+    {
+      "id": "GAP-15",
+      "kind": "missing-decision",
+      "title": "Scope of the HA-DEV clean-baseline direction",
+      "evidence": "Owner directive 2026-12-15 section 29: experimental HA-DEV Room commissioning does not require complex legacy migration. Review section 177 designed a lossless migration. Production read-only status (#224) does not establish whether BehavesWell Core is installed in Production.",
+      "impact": "Whether the lossless migration is still required.",
+      "components": [
+        "CMP-FND"
+      ],
+      "release_consequence": "Reduces WP-13 scope if confirmed",
+      "resolution": "Owner confirms that no installation other than HA-DEV holds Room configuration, or keeps the lossless migration for other installs.",
+      "decision": "DEC-16"
+    },
+    {
+      "id": "GAP-16",
+      "kind": "inventory",
+      "title": "No machine-readable traceability existed",
+      "evidence": "Before this blueprint, traceability lived in prose matrices (season-1-traceability-matrix.md, review matrices).",
+      "impact": "Coverage cannot be computed.",
+      "components": [],
+      "release_consequence": "None",
+      "resolution": "This blueprint's registers and validator; staged enforcement (development-plan.md section 8).",
+      "decision": "DEC-19"
+    },
+    {
+      "id": "GAP-17",
+      "kind": "missing-interface",
+      "title": "Delivery acknowledgement and retry per surface unverified",
+      "evidence": "DL-97 defines escalation; native acknowledgement support differs by surface (Companion App actionable notifications versus media players) and has not been verified in home-assistant-boundary.md.",
+      "impact": "Escalation cannot rely on acknowledgement.",
+      "components": [
+        "CMP-CON",
+        "CMP-SURF"
+      ],
+      "release_consequence": "CAP-081 design",
+      "resolution": "Native-First verification pass before WP-61.",
+      "decision": "DEC-12"
+    },
+    {
+      "id": "GAP-18",
+      "kind": "missing-target",
+      "title": "Explainability database backup procedure",
+      "evidence": "DL-137: Connected Storage backup coverage must be deliberately configured and verified; no procedure exists.",
+      "impact": "Unprotected history.",
+      "components": [
+        "CMP-EXP",
+        "CMP-XST"
+      ],
+      "release_consequence": "Operations",
+      "resolution": "Service backups (snapshot plus sealed segments) to Connected Storage and a restore drill in WP-30D (DEC-09 revision).",
+      "decision": "DEC-09"
+    },
+    {
+      "id": "GAP-19",
+      "kind": "conflict",
+      "title": "Two Asset Intelligence working copies differ",
+      "evidence": "Re-verified 2026-12-15: C:\\HomesPlatformRepos\\asset_intelligence HEAD 9309771 = origin/main = remote refs/heads/main (v1.0.13, 2026-12-06), with two uncommitted deploy-script changes (not touched); r:\\HomesPlatformRepos\\asset_intelligence at 07ddb86 (2026-11-08) is stale and is not used as evidence.",
+      "impact": "Analysis against a stale copy.",
+      "components": [
+        "CMP-AI"
+      ],
+      "release_consequence": "None",
+      "resolution": "Blueprint cites 9309771 (origin/main). The uncommitted changes were not touched.",
+      "decision": null
+    },
+    {
+      "id": "GAP-20",
+      "kind": "missing-decision",
+      "title": "Privacy of Person Environmental Requirement outputs",
+      "evidence": "DL-61 forbids inferring sensitive conditions; automation exposure of Person-scoped evaluations is not decided.",
+      "impact": "Possible disclosure through entity state history.",
+      "components": [
+        "CMP-STW",
+        "CMP-PRJ"
+      ],
+      "release_consequence": "CAP-024",
+      "resolution": "Default: no Person-scoped entity; Owner decides.",
+      "decision": "DEC-20"
+    },
+    {
+      "id": "GAP-21",
+      "kind": "defect",
+      "title": "Narrow-screen navigation overflow",
+      "evidence": "Review section 190.",
+      "impact": "Slice 2 gate F.",
+      "components": [
+        "CMP-APP"
+      ],
+      "release_consequence": "Slice 2",
+      "resolution": "Bounded fix after authorization.",
+      "decision": "DEC-15"
+    },
+    {
+      "id": "GAP-22",
+      "kind": "missing-decision",
+      "title": "Gold reconfiguration-flow evidence after Room flow retirement",
+      "evidence": "Review section 186; D7.",
+      "impact": "Gold claim.",
+      "components": [
+        "CMP-CORE"
+      ],
+      "release_consequence": "Gold gate",
+      "resolution": "Exemption (recommended) or household reconfigure step.",
+      "decision": "DEC-07"
+    },
+    {
+      "id": "GAP-23",
+      "kind": "missing-decision",
+      "title": "Release 2.0 research prerequisites open",
+      "evidence": "#186 Household Knowledge Provider mechanics and #190 Home Intelligence mechanics are open non-decision research; home_steward issue #3 research incomplete. Music Assistant MCP exploration (natural-language discovery, recommendations, library and playlist exploration, read-only MCP tool access, provider-specific tools) is deferred to Release 2.0 Extended Intelligence by DL-183: a research opportunity, not an approved dependency, not an implementation commitment and not a Release 1.0 blocker; the transport (native HA, direct Music Assistant API, built-in MCP, community extension or a governed hybrid) is not selected. IF-11 needs no change for it; open research items: an iterative Core catalog-lookup pattern and the knowledge-source class of a Music Assistant catalog result (music-assistant-mcp-impact-assessment.md section 0).",
+      "impact": "Extended Intelligence implementation timing.",
+      "components": [
+        "CMP-EI",
+        "CMP-HKP",
+        "CMP-HI"
+      ],
+      "release_consequence": "Release 2.0",
+      "resolution": "Schedule after DEC-10.",
+      "decision": "DEC-10"
+    },
+    {
+      "id": "GAP-24",
+      "kind": "missing-decision",
+      "title": "Physical placement of Delivery Surface declarations",
+      "evidence": "DL-53 requires declarations; DL-151 decision tree does not list them; no competing surface registry is allowed.",
+      "impact": "Risk of a parallel surface registry.",
+      "components": [
+        "CMP-CON",
+        "CMP-SURF"
+      ],
+      "release_consequence": "CAP-082",
+      "resolution": "Proposed: declarations are configuration keyed by native entity_id in the place-configuration Store (or subentries if D1 is declined).",
+      "decision": "DEC-12"
+    },
+    {
+      "id": "GAP-25",
+      "kind": "missing-decision",
+      "title": "Knowledge exchange between Extended Intelligence and other appliances",
+      "evidence": "No governed exchange rules; directive requires intentional, governed exchange.",
+      "impact": "Unrestricted sharing risk.",
+      "components": [
+        "CMP-EI",
+        "CMP-CODEAI"
+      ],
+      "release_consequence": "Release 2.0",
+      "resolution": "Default deny; exchange only by explicit Owner-approved source authorization.",
+      "decision": "DEC-11"
+    },
+    {
+      "id": "GAP-26",
+      "kind": "missing-decision",
+      "title": "Environmental authority decisions open",
+      "evidence": "Review sections 59.1-59.5; Slice 2 gates B and C.",
+      "impact": "Room Environment authority for single and Merged Places.",
+      "components": [
+        "CMP-FND"
+      ],
+      "release_consequence": "Slice 2",
+      "resolution": "Owner decisions.",
+      "decision": "DEC-13"
+    },
+    {
+      "id": "GAP-27",
+      "kind": "inventory",
+      "title": "Cross-repository artifact-level inventory incomplete",
+      "evidence": "Progress 2026-12-15: file-level inventory of 1,331 tracked files in asset_intelligence (9309771, 77), home_steward (0bec5b8, 710), voice_identity (e78c3d5, 229) and concierge (5700be2, 315) in registers/cross-repository.json, each with role, document status and classification. Most files remain UNVERIFIED: inventoried but not reconciled to capabilities.",
+      "impact": "Blueprint is INCOMPLETE on criterion 4 for those repositories.",
+      "components": [
+        "CMP-VI",
+        "CMP-CC",
+        "CMP-EI"
+      ],
+      "release_consequence": "None",
+      "resolution": "Reconcile home_steward architecture documents to CAP-160/162/163 and concierge production-behaviour documents to GAP-28 next.",
+      "decision": null
+    },
+    {
+      "id": "GAP-28",
+      "kind": "inventory",
+      "title": "Production behavior preservation mapping not reconciled",
+      "evidence": "docs/reference-home/production-behavior-preservation/production-to-htbw-reconciliation-matrix.csv exists; not reconciled to capability IDs in this pass.",
+      "impact": "Concierge capability preservation (Concierge V1 ADR) not traced to work packages.",
+      "components": [
+        "CMP-CON"
+      ],
+      "release_consequence": "Release readiness",
+      "resolution": "Continuation plan.",
+      "decision": null
+    },
+    {
+      "id": "GAP-29",
+      "kind": "missing-decision",
+      "title": "Advanced Analytics has no governing record or capability definition",
+      "evidence": "The Owner states Advanced Analytics was explicitly excluded from Release 1.0 and assigned to Release 2.0 (directive 2026-12-15). Searches on 2026-12-15 found no occurrence of 'Advanced Analytics' in homes_that_behave_well, asset_intelligence, home_steward, voice_identity or concierge, and no organization issue or comment containing it; 'analytics' appears only as the native Home Assistant analytics integration and as a prohibited use in DL-133. The original release decision could not be located.",
+      "impact": "CAP-165 is R2-COMMITTED on the Owner's statement alone; its Release 1.0 dependency interfaces cannot be derived.",
+      "components": [
+        "CMP-CORE",
+        "CMP-EI"
+      ],
+      "release_consequence": "Release 2.0 scope incomplete; possible unidentified Release 1.0 interfaces",
+      "resolution": "Owner identifies the original record or approves a capability definition (DEC-23); R2-DEPENDENCY entries are then derived.",
+      "decision": "DEC-23"
+    },
+    {
+      "id": "GAP-30",
+      "kind": "missing-decision",
+      "title": "Release placement of V1-excluded and unplaced capabilities",
+      "evidence": "Accepted decisions exclude compound intent (DL-80), the Household Knowledge Provider (DL-81), generated behavior authoring (DL-83) and passive conversation-state evidence (DL-50) from V1 without naming a later release. Home Intelligence (DL-86) is optional and unplaced. Whether Release 1.0 includes official Marketplace catalog submission (and therefore #210) is undecided. The coding AI appliance boundary has no capability record.",
+      "impact": "CAP-034, CAP-083, CAP-150, CAP-151, CAP-152, CAP-161 and CAP-180 cannot be scheduled.",
+      "components": [
+        "CMP-CON",
+        "CMP-HKP",
+        "CMP-HI",
+        "CMP-IDN",
+        "CMP-CORE"
+      ],
+      "release_consequence": "Release 2.0 and 3.0 scope incomplete; Release 1.0 distribution scope open",
+      "resolution": "Owner assigns each to Release 2.0, Release 3.0 or no release (DEC-22).",
+      "decision": "DEC-22"
+    },
+    {
+      "id": "GAP-31",
+      "kind": "conflict",
+      "title": "Season 1 snapshot classes differ from the Release 1.0 default for 11 capabilities",
+      "evidence": "season-1-architectural-baseline.md section 9 (Operational, 2026-08-25, 'creates no authority') classes CAP-031, CAP-032, CAP-051, CAP-063 and CAP-070 as Post-launch, CAP-033 and CAP-093 as North Star (both underlying open decisions since resolved by DL-147 and DL-135), and parts of CAP-041, CAP-064, CAP-081 and CAP-092 as Post-launch; CAP-034 (DL-50) is North Star in both the snapshot and the ledger. The ledger adopts none of these tiers as releases, and 'Season 1' in the ledger names the article series.",
+      "impact": "Release 1.0 scope is larger than the Season 1 Day-1 set; the Owner should confirm.",
+      "components": [
+        "CMP-IDN",
+        "CMP-TRU",
+        "CMP-STW",
+        "CMP-CNT",
+        "CMP-CON",
+        "CMP-EXP"
+      ],
+      "release_consequence": "Release 1.0 size",
+      "resolution": "Classified R1-COMMITTED under the Owner default with each conflict recorded in release_conflicts; Owner confirms or defers specific items in DEC-01.",
+      "decision": "DEC-01"
+    },
+    {
+      "id": "GAP-32",
+      "kind": "inventory",
+      "title": "Governed capability inventory not yet complete",
+      "evidence": "Reconciling the 45 previously unlinked DL entries found four governed capabilities missing from the first draft (now CAP-012, CAP-093, CAP-114, CAP-125). No systematic extraction of capabilities from every accepted entry, contract and model has been performed; capabilities are coarse-grained (for example Preservation Hold, DL-132, sits inside CAP-092).",
+      "impact": "Owner gate criterion 1 may still have capabilities without an entry.",
+      "components": [
+        "CMP-CORE"
+      ],
+      "release_consequence": "Release 1.0 scope may be understated",
+      "resolution": "Contract-by-contract capability extraction (continuation plan). 2026-12-16: CAP-013 (Foundation object model) added from the canonical Foundation contract; the numbered Requirements Baseline (requirements.json, 1,983 requirements) now inventories the obligations of every feature from contracts, decisions and Quality Scale rules. Models, ADR text and other-repository proposals are not decomposed (requirements-baseline.md section 13).",
+      "decision": null
+    },
+    {
+      "id": "GAP-33",
+      "kind": "inventory",
+      "title": "Individual test cases mapped to files, not to behaviours",
+      "evidence": "registers/test-cases.json lists every Python and Node test case with a stable identifier. Mapping to component and capability is inherited from the test file; only test cases whose docstrings cite a ledger entry, issue or checkpoint carry a requirement link.",
+      "impact": "No requirement can be marked verified from test presence alone.",
+      "components": [
+        "CMP-CORE"
+      ],
+      "release_consequence": "Release readiness evidence",
+      "resolution": "Test-by-test behaviour mapping, starting with Slice 2 acceptance tests. 2026-12-16: requirement-level links exist for 9 requirements (Quality Scale evidence and the curated test-requirement-map.json); WP-03 makes tests carry BW-REQ references, which the builder links automatically.",
+      "decision": null
+    },
+    {
+      "id": "GAP-34",
+      "kind": "missing-decision",
+      "title": "Store helper reads a corrupt file as empty",
+      "evidence": "homeassistant/helpers/storage.py (dev, read 2026-12-16): a corrupt JSON file is renamed to <path>.corrupt.<time>, a CRITICAL repair issue is created and load returns None, the value a missing file returns; atomic_writes defaults to False. DL-92 records the Store as verified durable with documented corruption recovery but does not state that Core must distinguish a corrupt store from a new one.",
+      "impact": "Without an initialization marker a corrupt configuration Store would be loaded as an empty household and silently overwritten on the next save.",
+      "components": [
+        "CMP-CORE",
+        "CMP-FND",
+        "CMP-REC"
+      ],
+      "release_consequence": "Release 1.0 blocking for the Store-based configuration layer (WP-13)",
+      "resolution": "Integrity protocol in foundation-architecture.md section 4: atomic_writes=True, initialization markers in the config entry, fail closed with ConfigEntryError and Repairs, read-back verification.",
+      "decision": "DEC-03"
+    },
+    {
+      "id": "GAP-35",
+      "kind": "defect",
+      "title": "Requirements extraction dropped the scope label of peer-column table rows",
+      "evidence": "continuity-contract.md Scope rules is a two-column table of peer lists (Person-scoped | Room-scoped). row_statement() treated the first column as a row key, so BW-REQ-0327 to BW-REQ-0333 read '<Person-scoped item> — Room-scoped: <Room-scoped item>' (verified 2026-12-19 against the source). The source contract is correct. Two identity-contract tables with the same peer-column shape ('HTBW Integration (acting for Identity) owns | The App owns ...', 'The provider returns | The provider never returns'; 16 rows) showed the same pattern; corrected 2026-12-19 under the Owner direction of DL-184 (clause 13), verified against identity-contract.md lines 109 to 114 and 164 to 173.",
+      "impact": "Read literally, the register presented Person-scoped preferences as Room-scoped, contrary to DL-100 and DL-112 clause 7.",
+      "components": [
+        "CMP-CNT"
+      ],
+      "release_consequence": "None (traceability record; no implementation affected)",
+      "resolution": "Corrected under DL-183 clause 7 (BW-REQ-0327 to BW-REQ-0333) and, on 2026-12-19, for the identity-contract tables (BW-REQ-0642 to BW-REQ-0647, BW-REQ-0663 to BW-REQ-0672): PEER_COLUMN_HEADERS in scripts/blueprint/requirements.py labels every cell; IDs, cardinality and source lines unchanged; each changed record keeps its previous statement in amendments. Splitting the rows needs 21 new IDs (BW-REQ-1984 to BW-REQ-2004, mapping in foundation-decision-package.md section 17) and waits for explicit Owner approval.",
+      "decision": null
+    },
+    {
+      "id": "GAP-36",
+      "kind": "risk",
+      "title": "Production MCP re-serves Music Assistant tools through an administrator per-API URL",
+      "evidence": "Music Assistant 2.11 (blog 2026-12-16; 2.11.1 released 2026-12-18) announces its built-in MCP server to Home Assistant through Supervisor discovery; Home Assistant's MCP Client imports it as LLM API mcp-<app slug> and Home Assistant's MCP Server re-serves it at /api/mcp/<API ID>. Per #224 (verified on 2026.11.3), per-API URLs ignore Read-only for an administrator credential. The built-in tool set includes write tools (play, control_player including clear_queue, set_volume, add_favorite, remove_favorite, add_to_playlist, group_players). Evidence state: EXPOSED (endpoint label observed by the Owner); AUTHENTICATED, AUTHORIZED, EXECUTABLE and OBSERVED EXECUTION not established.",
+      "impact": "A second control path to household players and the music library, outside Concierge authorization and the Decision Trace, if the investigation confirms it is executable.",
+      "components": [
+        "CMP-HA",
+        "CMP-SURF"
+      ],
+      "release_consequence": "Not release-bound (OPERATIONS, environment PRODUCTION; #224)",
+      "resolution": "Bounded security investigation under #224 (DL-183 clause 6). Conditional recommendation: if the path provides broadly accessible administrator-level write capability without adequate authorization boundaries, restrict or disable it until its purpose and controls are explicitly approved, through a separate controlled Production action. No Production change is authorized by this record.",
+      "decision": null
+    }
+  ]
 }

@@ -200,7 +200,7 @@ process is master-architecture.md section 22.
     - foundation-architecture.md and foundation-decision-package.md state they are not
       Owner-approved, make no approval claim and have no empty generated table;
     - the decision resolution has every section: consistency questions A to N, durability questions A
-      to P, the seven removal categories with every field, the twelve People items, six failure-policy
+      to P, the seven removal categories with every field, at least the twelve People items, six failure-policy
       classes using the policy words, twelve IF-11 topics, every catalog field, a Gold/Platinum row per
       decision, and an amendment table identical to the AMENDMENT REQUIRED requirements.
 - **Warnings it keeps reporting:** every CONFLICTING, UNVERIFIED or UNASSIGNED release; every Release

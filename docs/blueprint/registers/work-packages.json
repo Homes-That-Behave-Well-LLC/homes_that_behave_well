@@ -546,14 +546,15 @@
   {
    "id": "WP-30",
    "phase": "PH-3",
-   "title": "Explainability Record repository (design evaluation, then build)",
+   "title": "Explainability evidence memory: outbox, service and repository (evaluation, then build)",
    "components": [
     "CMP-EXP",
     "CMP-XST"
    ],
    "release": "R1-COMMITTED",
    "capabilities": [
-    "CAP-091"
+    "CAP-091",
+    "CAP-090"
    ],
    "contracts": [],
    "prerequisites": [
@@ -562,8 +563,8 @@
    "decisions": [
     "DEC-09"
    ],
-   "scope": "GAP-03 evaluation; schema; backup procedure",
-   "tests": "Durability, outage, migration tests",
+   "scope": "Proposed split after the DEC-09 revision (DL-184): 30A evaluation and benchmark (HA-DEV event rate, workloads W-1 to W-4, PT-1 to PT-10, HI-1, outbox power loss); 30B Core outbox and capture API; 30C Explainability service App (SQLite repository, ingestion, retrieval, retention); 30D archive, backup and erasure. Change-audit contract with the Asset Intelligence mapping.",
+   "tests": "PT-1 to PT-10 against Owner-set thresholds; HI-1 HA-independence test; outbox power-loss, duplicate and out-of-order delivery; failure policy per action class; restore drill (GAP-18)",
    "acceptance": "Owner",
    "issues": [],
    "status": "UNRESOLVED"

@@ -5,7 +5,8 @@
 > [north-star.md](../architecture/north-star.md) and [dependency-view.md](../architecture/dependency-view.md)).
 > Diagrams are evidence of the proposed blueprint; canon prevails
 > ([document-lifecycle.md](../governance/document-lifecycle.md) *Visual artifacts*). Index:
-> [README.md](README.md). Version 0.4.0-proposed, 2026-12-16 (VIEW-E, VIEW-G, VIEW-J, VIEW-K and VIEW-M
+> [README.md](README.md). Version 0.5.0-proposed, 2026-12-19 (VIEW-F and VIEW-R revised to the
+> DEC-09 service and outbox model after the Owner direction recorded as DL-184; earlier: VIEW-E, VIEW-G, VIEW-J, VIEW-K and VIEW-M
 > revised and VIEW-Q and VIEW-R added for the Foundation decision package on `5f2a03e`; VIEW-C, VIEW-F and
 > VIEW-P revised for the Foundation architecture on `2bbf82c`; other views unchanged). The presentation
 > items map to views in [foundation-decision-package.md](foundation-decision-package.md) section 10.
@@ -214,9 +215,9 @@ flowchart TB
     TRU["Store htbw.trust, private: consent, grants, associations, delegated access, policy, holds"]:::proposed
     RSTORE["DAT-11 recovery Store htbw.merged_place_recovery, schema versioned forward"]:::accepted
     GSTORE["DAT-03, DAT-04, DAT-07, DAT-08, DAT-15 governed-record Stores"]:::approved
-    WORK["DAT-06 local Explainability working store"]:::proposed
-    ARCH["DAT-06 sealed archive segments in Connected Storage"]:::proposed
-    RISK["GAP-03 evaluation: write rate, power loss, offline"]:::unresolved
+    WORK["DAT-06 Core outbox, then Explainability service repository (App)"]:::proposed
+    ARCH["DAT-06 sealed archive segments and repository backups in Connected Storage"]:::proposed
+    RISK["WP-30A measurement: write rate, power loss, restore drill"]:::unresolved
     NAT["Native registries: Areas, Floors, Persons, Users, devices"]:::native
     VP["DAT-12 Voiceprints, App-owned"]:::native
     SUB -.->|"clean baseline, DEC-16"| HH
@@ -234,8 +235,8 @@ flowchart TB
 
 ## VIEW-F Evidence and Explainability
 
-Scope: one Explainability record for every capability, and the DEC-09 storage split. Sources: DL-15,
-DL-104, DL-129, DL-137, DL-140. Phases: PH-3. Revised 2026-12-16.
+Scope: one Explainability evidence memory for every capability, and the DEC-09 service and outbox
+model. Sources: DL-15, DL-104, DL-129, DL-137, DL-140, DL-184. Phases: PH-3. Revised 2026-12-19.
 
 ```mermaid
 flowchart LR
@@ -251,20 +252,24 @@ flowchart LR
     ACT["Selected action"]:::approved
     DEL["Delivery Attempts and outcomes"]:::approved
     EIK["Extended Intelligence result, Release 2.0"]:::proposed
+    CHG["Change records: changed fields, actor, source, outcome"]:::proposed
     REC["Explainability Record: Governed References, unknowns"]:::approved
-    WORK["Local working store, single writer, bounded"]:::proposed
-    ARCH["Sealed archive in Connected Storage"]:::proposed
-    ASSIST["Explanation through Assist, governed retrieval"]:::approved
+    OUT["Core durable outbox, bounded (DURABLY COMMITTED)"]:::proposed
+    SVC["Explainability service App: SQLite repository, indexes, retention"]:::proposed
+    ARCH["Sealed segments and repository backups in Connected Storage"]:::proposed
+    ASSIST["Explanation through Assist, governed retrieval by Core"]:::approved
     OBS --> REC
     IDA --> REC
     AUTH --> REC
     ACT --> REC
     DEL --> REC
+    CHG --> REC
     EIK -.-> REC
-    REC --> WORK
-    WORK -->|"export when storage is available"| ARCH
-    WORK --> ASSIST
-    ARCH --> ASSIST
+    REC --> OUT
+    OUT -->|"acknowledged, idempotent delivery"| SVC
+    SVC -->|"seal, verify"| ARCH
+    SVC --> ASSIST
+    OUT -.->|"undelivered records merged"| ASSIST
 ```
 
 ## VIEW-G Identity and authorization
@@ -462,7 +467,7 @@ flowchart TB
     PREP["Panel: prepare to remove, household choices"]:::proposed
     REMOVE["Integration removal"]:::proposed
     GONE["RM-1 to RM-3 deleted: entry, htbw.household, recovery Store, Core devices, entities, labels, Repairs"]:::proposed
-    CHOICE["RM-4, RM-5 keep inert or erase; default is an Owner decision"]:::unresolved
+    CHOICE["RM-4, RM-5 trust and Core operational records deleted; history follows its own retention"]:::proposed
     ARCH["RM-6 archives never silently deleted"]:::proposed
     SEP["RM-7, RM-8 App and appliance data: only on explicit request"]:::native
     NAT["Preserved: native Areas, Floors, Persons, Users, other devices"]:::native
@@ -593,24 +598,29 @@ sequenceDiagram
     Note over T: Until revoked, records naming a missing Person grant nothing (CR-5)
 ```
 
-## VIEW-R Explainability archival lifecycle
+## VIEW-R Explainability evidence lifecycle
 
-Scope: the record and segment states of DEC-09 (foundation-decision-package.md section 5.1). Sources:
-DL-129, DL-137; NF-9, NF-14. Phases: PH-3. New 2026-12-16, PROPOSED.
+Scope: the evidence states of DEC-09 (foundation-architecture.md section 25.2). Sources: DL-129, DL-137,
+DL-184; NF-9, NF-14. Phases: PH-3. New 2026-12-16; revised 2026-12-19 to the service and outbox model,
+PROPOSED.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Captured: committed to local working store
-    Captured --> Sealed: size or age, pre-backup, shutdown, removal
-    Sealed --> Exporting: Connected Storage available
-    Sealed --> Sealed: storage unavailable, backlog reported
-    Exporting --> ArchivedVerified: partial written, renamed, read back, hash verified
-    Exporting --> Sealed: interrupted, retried by the same segment id
-    Exporting --> Incident: same id, different hash
-    ArchivedVerified --> Pruned: local copy removed after the grace period
-    Pruned --> Compacted: retention or hold requires it
-    Pruned --> Deleted: all records expired, no Preservation Hold
-    Incident --> [*]: Repairs and gap record, never overwritten
-    Captured --> Lost: host lost before archival
+    [*] --> Constructed: Core assembles the record in memory
+    Constructed --> DurablyCommitted: outbox commit, full synchronous write
+    Constructed --> NotCommitted: outbox unwritable, corrupt or full
+    NotCommitted --> [*]: ordinary control continues with a gap record; sensitive action stops safely
+    DurablyCommitted --> Ingested: service commits and acknowledges record_id
+    DurablyCommitted --> DurablyCommitted: service unavailable, retried in order
+    Ingested --> Archived: sealed segment written, read back, hash verified
+    Ingested --> Ingested: Connected Storage unavailable, backlog reported
+    Archived --> Retained: within household-configured retention
+    Ingested --> Retained
+    Retained --> Expired: retention ends, Tombstone kept
+    Retained --> Erased: household-directed erasure, segments rewritten
+    DurablyCommitted --> Lost: host lost before delivery
+    Ingested --> Lost: host lost before archive or backup
     Lost --> [*]: gap record (DL-129 clause 11)
+    Expired --> [*]
+    Erased --> [*]
 ```

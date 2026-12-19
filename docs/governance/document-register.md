@@ -427,6 +427,8 @@ and Completeness* (Issue #226). It added two files and the generated `test-cases
 `cross-repository.json` registers, and it revised the existing files. Everything is still PROPOSED;
 no roadmap is recorded as accepted.
 
+**Revised 2026-12-19 (Foundation directions, DL-184; Issue #226).** `foundation-decision-package.md` (0.2.0: DEC-04 and DEC-09 revised to the Owner directions; ledger amendment table LA-1 to LA-6; sections 15 to 21 added), `foundation-architecture.md` (0.6.0: section 25, Explainability evidence memory), `diagrams.md` (0.5.0: VIEW-F and VIEW-R revised), `gaps-and-decisions.md` (0.3.2), `development-plan.md` (WP-30 split proposed) and `README.md` are revised in place; `foundation.json`, `owner-decisions.json`, `work-packages.json`, `gaps.json` and the generated requirement registers are updated (16 identity-contract requirement statements relabelled; IDs and counts unchanged). `decision-ledger.md` gains DL-184 and its notes. No ADR, contract, code or test changed; nothing is approved.
+
 **Revised 2026-12-16 (Foundation decision package; Issue #226).** Adds `foundation-decision-package.md`
 (Deliverable 17, PROPOSED; generated from the new `resolution` section of `foundation.json`): Group A
 (Stores, cross-store consistency, corruption, removal matrix, recovery adaptation, People boundary),

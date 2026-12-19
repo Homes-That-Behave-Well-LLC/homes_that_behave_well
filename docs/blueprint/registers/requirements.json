@@ -40757,7 +40757,7 @@
    }
   },
   {
-   "statement": "A complete Person-associated comparison result — one stable person_id and one ordinal Voiceprint Match Level for every eligible enrolled Voiceprint, never a truncated top-N (reconciled by Phase 1, #161 — see Voice Evidence App boundary) — The provider never returns: A resolved Person (DL-06, DL-32)",
+   "statement": "The provider returns: A complete Person-associated comparison result — one stable person_id and one ordinal Voiceprint Match Level for every eligible enrolled Voiceprint, never a truncated top-N (reconciled by Phase 1, #161 — see Voice Evidence App boundary); The provider never returns: A resolved Person (DL-06, DL-32)",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -40772,10 +40772,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "8f33bff4a1d18e7f",
+   "key": "a0f7d183142b6944",
    "id": "BW-REQ-0642",
+   "amendments": [
+    {
+     "previous_statement": "A complete Person-associated comparison result — one stable person_id and one ordinal Voiceprint Match Level for every eligible enrolled Voiceprint, never a truncated top-N (reconciled by Phase 1, #161 — see Voice Evidence App boundary) — The provider never returns: A resolved Person (DL-06, DL-32)",
+     "similarity": 0.96
+    }
+   ],
    "status": "ACTIVE",
-   "title": "A complete Person-associated comparison result — one stable person_id and one ordinal Voiceprint Match Leve...",
+   "title": "The provider returns: A complete Person-associated comparison result — one stable person_id and one ordinal...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -40839,7 +40845,7 @@
    }
   },
   {
-   "statement": "Nothing further about separation or ambiguity — Identity evaluates both from the complete result (DL-38 F8) — The provider never returns: A confidence band — bands are Identity's output (DL-39)",
+   "statement": "The provider returns: Nothing further about separation or ambiguity — Identity evaluates both from the complete result (DL-38 F8); The provider never returns: A confidence band — bands are Identity's output (DL-39)",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -40854,10 +40860,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "543a0e601b504674",
+   "key": "1c7fe34d25fe6fd1",
    "id": "BW-REQ-0643",
+   "amendments": [
+    {
+     "previous_statement": "Nothing further about separation or ambiguity — Identity evaluates both from the complete result (DL-38 F8) — The provider never returns: A confidence band — bands are Identity's output (DL-39)",
+     "similarity": 0.95
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Nothing further about separation or ambiguity — Identity evaluates both from the complete result (DL-38 F8)...",
+   "title": "The provider returns: Nothing further about separation or ambiguity — Identity evaluates both from the comp...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -40920,7 +40932,7 @@
    }
   },
   {
-   "statement": "Encoder family, encoder version, and audio-contract version, reported through handshake/synchronization and bound to each result by its Voiceprint Compatibility Contract identifier (DL-145) — The provider never returns: Fused confidence (DL-32)",
+   "statement": "The provider returns: Encoder family, encoder version, and audio-contract version, reported through handshake/synchronization and bound to each result by its Voiceprint Compatibility Contract identifier (DL-145); The provider never returns: Fused confidence (DL-32)",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -40935,10 +40947,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "684de5c2f2aaa200",
+   "key": "d225749b15b55885",
    "id": "BW-REQ-0644",
+   "amendments": [
+    {
+     "previous_statement": "Encoder family, encoder version, and audio-contract version, reported through handshake/synchronization and bound to each result by its Voiceprint Compatibility Contract identifier (DL-145) — The provider never returns: Fused confidence (DL-32)",
+     "similarity": 0.96
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Encoder family, encoder version, and audio-contract version, reported through handshake/synchronization and...",
+   "title": "The provider returns: Encoder family, encoder version, and audio-contract version, reported through handsha...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -41001,7 +41019,7 @@
    }
   },
   {
-   "statement": "An optional coarse observation-quality summary, and one result per qualified speech region where speech-region segmentation is in use (DL-147) — The provider never returns: A threshold verdict — Operational Trust owns every threshold (DL-36)",
+   "statement": "The provider returns: An optional coarse observation-quality summary, and one result per qualified speech region where speech-region segmentation is in use (DL-147); The provider never returns: A threshold verdict — Operational Trust owns every threshold (DL-36)",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -41016,10 +41034,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "520cc997d37947aa",
+   "key": "728368daab533e9d",
    "id": "BW-REQ-0645",
+   "amendments": [
+    {
+     "previous_statement": "An optional coarse observation-quality summary, and one result per qualified speech region where speech-region segmentation is in use (DL-147) — The provider never returns: A threshold verdict — Operational Trust owns every threshold (DL-36)",
+     "similarity": 0.96
+    }
+   ],
    "status": "ACTIVE",
-   "title": "An optional coarse observation-quality summary, and one result per qualified speech region where speech-reg...",
+   "title": "The provider returns: An optional coarse observation-quality summary, and one result per qualified speech r...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -41082,7 +41106,7 @@
    }
   },
   {
-   "statement": "unavailable, incompatible, comparison_failed, and no_usable_observation technical outcomes. *No match* is the lowest Match Level, not a separate outcome — The provider never returns: Authorization, permission, a Trust outcome, or a Concierge outcome",
+   "statement": "The provider returns: unavailable, incompatible, comparison_failed, and no_usable_observation technical outcomes. *No match* is the lowest Match Level, not a separate outcome; The provider never returns: Authorization, permission, a Trust outcome, or a Concierge outcome",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -41097,10 +41121,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "5c3bb8aa1fc840e8",
+   "key": "9758ca814c6b6902",
    "id": "BW-REQ-0646",
+   "amendments": [
+    {
+     "previous_statement": "unavailable, incompatible, comparison_failed, and no_usable_observation technical outcomes. *No match* is the lowest Match Level, not a separate outcome — The provider never returns: Authorization, permission, a Trust outcome, or a Concierge outcome",
+     "similarity": 0.96
+    }
+   ],
    "status": "ACTIVE",
-   "title": "unavailable, incompatible, comparison_failed, and no_usable_observation technical outcomes.",
+   "title": "The provider returns: unavailable, incompatible, comparison_failed, and no_usable_observation technical out...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -41160,7 +41190,7 @@
    }
   },
   {
-   "statement": "— The provider never returns: A raw numeric similarity or distance, an embedding, the Voiceprint artifact, or a storage path",
+   "statement": "The provider never returns: A raw numeric similarity or distance, an embedding, the Voiceprint artifact, or a storage path",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -41178,7 +41208,7 @@
    "key": "5a57220a6088467e",
    "id": "BW-REQ-0647",
    "status": "ACTIVE",
-   "title": "— The provider never returns: A raw numeric similarity or distance, an embedding, the Voiceprint artifact,...",
+   "title": "The provider never returns: A raw numeric similarity or distance, an embedding, the Voiceprint artifact, or...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42440,7 +42470,7 @@
    }
   },
   {
-   "statement": "Person Setup / Person Configuration, and the stable HTBW person_id — The App owns, as authoritative technical store and lifecycle executor: Receipt of the handed-off enrollment recordings",
+   "statement": "HTBW Integration (acting for Identity) owns: Person Setup / Person Configuration, and the stable HTBW person_id; The App owns, as authoritative technical store and lifecycle executor: Receipt of the handed-off enrollment recordings",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42455,10 +42485,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "fa247fb5f2fe3785",
+   "key": "2bbebdd669dec7b8",
    "id": "BW-REQ-0663",
+   "amendments": [
+    {
+     "previous_statement": "Person Setup / Person Configuration, and the stable HTBW person_id — The App owns, as authoritative technical store and lifecycle executor: Receipt of the handed-off enrollment recordings",
+     "similarity": 0.65
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Person Setup / Person Configuration, and the stable HTBW person_id — The App owns, as authoritative technic...",
+   "title": "HTBW Integration (acting for Identity) owns: Person Setup / Person Configuration, and the stable HTBW perso...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42518,7 +42554,7 @@
    }
   },
   {
-   "statement": "The Voice Identity consent gate (DL-56) — The App owns, as authoritative technical store and lifecycle executor: Encoder execution and the Voiceprint Compatibility Contract it implements (DL-145 §11)",
+   "statement": "HTBW Integration (acting for Identity) owns: The Voice Identity consent gate (DL-56); The App owns, as authoritative technical store and lifecycle executor: Encoder execution and the Voiceprint Compatibility Contract it implements (DL-145 §11)",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42533,10 +42569,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "739f54253163168b",
+   "key": "3da1ac1e2aa4f054",
    "id": "BW-REQ-0664",
+   "amendments": [
+    {
+     "previous_statement": "The Voice Identity consent gate (DL-56) — The App owns, as authoritative technical store and lifecycle executor: Encoder execution and the Voiceprint Compatibility Contract it implements (DL-145 §11)",
+     "similarity": 0.9
+    }
+   ],
    "status": "ACTIVE",
-   "title": "The Voice Identity consent gate (DL-56) — The App owns, as authoritative technical store and lifecycle exec...",
+   "title": "HTBW Integration (acting for Identity) owns: The Voice Identity consent gate (DL-56); The App owns, as auth...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42599,7 +42641,7 @@
    }
   },
   {
-   "statement": "The enrollment UX and capture of exactly ten enrollment recordings, then their handoff with person_id. Its responsibility for those recordings ends at successful handoff — The App owns, as authoritative technical store and lifecycle executor: Voiceprint creation, and technical enforcement of one Voiceprint per person_id",
+   "statement": "HTBW Integration (acting for Identity) owns: The enrollment UX and capture of exactly ten enrollment recordings, then their handoff with person_id. Its responsibility for those recordings ends at successful handoff; The App owns, as authoritative technical store and lifecycle executor: Voiceprint creation, and technical enforcement of one Voiceprint per person_id",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42614,10 +42656,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "aa64d787c953126c",
+   "key": "feb6fb6f0e6364e4",
    "id": "BW-REQ-0665",
+   "amendments": [
+    {
+     "previous_statement": "The enrollment UX and capture of exactly ten enrollment recordings, then their handoff with person_id. Its responsibility for those recordings ends at successful handoff — The App owns, as authoritative technical store and lifecycle executor: Voiceprint creation, and technical enforcement of one Voiceprint per person_id",
+     "similarity": 0.94
+    }
+   ],
    "status": "ACTIVE",
-   "title": "The enrollment UX and capture of exactly ten enrollment recordings, then their handoff with person_id.",
+   "title": "HTBW Integration (acting for Identity) owns: The enrollment UX and capture of exactly ten enrollment record...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42677,7 +42725,7 @@
    }
   },
   {
-   "statement": "Establishing the household retention policy as governed Integration configuration (DL-145 §2, placed by DL-148). It does not instruct the App on any recording's disposition — The App owns, as authoritative technical store and lifecycle executor: Biometric Voiceprint storage, and storage of handed-off and retained recordings",
+   "statement": "HTBW Integration (acting for Identity) owns: Establishing the household retention policy as governed Integration configuration (DL-145 §2, placed by DL-148). It does not instruct the App on any recording's disposition; The App owns, as authoritative technical store and lifecycle executor: Biometric Voiceprint storage, and storage of handed-off and retained recordings",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42692,10 +42740,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "7892993f42d989e5",
+   "key": "5f62d1812bdc5815",
    "id": "BW-REQ-0666",
+   "amendments": [
+    {
+     "previous_statement": "Establishing the household retention policy as governed Integration configuration (DL-145 §2, placed by DL-148). It does not instruct the App on any recording's disposition — The App owns, as authoritative technical store and lifecycle executor: Biometric Voiceprint storage, and storage of handed-off and retained recordings",
+     "similarity": 0.94
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Establishing the household retention policy as governed Integration configuration (DL-145 §2, placed by DL-...",
+   "title": "HTBW Integration (acting for Identity) owns: Establishing the household retention policy as governed Integr...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42758,7 +42812,7 @@
    }
   },
   {
-   "statement": "The live voice-assistant interaction, its correlation, and the observation timestamp — The App owns, as authoritative technical store and lifecycle executor: Reading the governed household retention policy, and disposing of or retaining recordings after handoff accordingly",
+   "statement": "HTBW Integration (acting for Identity) owns: The live voice-assistant interaction, its correlation, and the observation timestamp; The App owns, as authoritative technical store and lifecycle executor: Reading the governed household retention policy, and disposing of or retaining recordings after handoff accordingly",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42773,10 +42827,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "db8c4c5ad42b9cad",
+   "key": "dd3b8debb80cb9e7",
    "id": "BW-REQ-0667",
+   "amendments": [
+    {
+     "previous_statement": "The live voice-assistant interaction, its correlation, and the observation timestamp — The App owns, as authoritative technical store and lifecycle executor: Reading the governed household retention policy, and disposing of or retaining recordings after handoff accordingly",
+     "similarity": 0.71
+    }
+   ],
    "status": "ACTIVE",
-   "title": "The live voice-assistant interaction, its correlation, and the observation timestamp — The App owns, as aut...",
+   "title": "HTBW Integration (acting for Identity) owns: The live voice-assistant interaction, its correlation, and the...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42836,7 +42896,7 @@
    }
   },
   {
-   "statement": "All contextual evidence: Room, occupancy, presence, BLE, personal devices, relationships — The App owns, as authoritative technical store and lifecycle executor: Voiceprint rebuild after an encoder change, where retained recordings permit",
+   "statement": "HTBW Integration (acting for Identity) owns: All contextual evidence: Room, occupancy, presence, BLE, personal devices, relationships; The App owns, as authoritative technical store and lifecycle executor: Voiceprint rebuild after an encoder change, where retained recordings permit",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42851,10 +42911,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "c32f9cf9ef1b9e54",
+   "key": "94b861894dca2ec4",
    "id": "BW-REQ-0668",
+   "amendments": [
+    {
+     "previous_statement": "All contextual evidence: Room, occupancy, presence, BLE, personal devices, relationships — The App owns, as authoritative technical store and lifecycle executor: Voiceprint rebuild after an encoder change, where retained recordings permit",
+     "similarity": 0.92
+    }
+   ],
    "status": "ACTIVE",
-   "title": "All contextual evidence: Room, occupancy, presence, BLE, personal devices, relationships — The App owns, as...",
+   "title": "HTBW Integration (acting for Identity) owns: All contextual evidence: Room, occupancy, presence, BLE, perso...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42914,7 +42980,7 @@
    }
   },
   {
-   "statement": "Identity: evidence qualification, fusion, separation, disambiguation, confidence, Person resolution, unknown/ambiguous outcomes, and correction history — The App owns, as authoritative technical store and lifecycle executor: Cleanup when a rebuild is impossible, and all other App-owned cleanup",
+   "statement": "HTBW Integration (acting for Identity) owns: Identity: evidence qualification, fusion, separation, disambiguation, confidence, Person resolution, unknown/ambiguous outcomes, and correction history; The App owns, as authoritative technical store and lifecycle executor: Cleanup when a rebuild is impossible, and all other App-owned cleanup",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -42929,10 +42995,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "fe075ff5a5a7e6ef",
+   "key": "c843e2e35f01a4eb",
    "id": "BW-REQ-0669",
+   "amendments": [
+    {
+     "previous_statement": "Identity: evidence qualification, fusion, separation, disambiguation, confidence, Person resolution, unknown/ambiguous outcomes, and correction history — The App owns, as authoritative technical store and lifecycle executor: Cleanup when a rebuild is impossible, and all other App-owned cleanup",
+     "similarity": 0.93
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Identity: evidence qualification, fusion, separation, disambiguation, confidence, Person resolution, unknow...",
+   "title": "HTBW Integration (acting for Identity) owns: Identity: evidence qualification, fusion, separation, disambig...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -42992,7 +43064,7 @@
    }
   },
   {
-   "statement": "Breaking Identity Update governance: compelling reason, classification, administrator acknowledgement, Communications (DL-145 §13–§23, DL-146) — The App owns, as authoritative technical store and lifecycle executor: Runtime utterance encoding",
+   "statement": "HTBW Integration (acting for Identity) owns: Breaking Identity Update governance: compelling reason, classification, administrator acknowledgement, Communications (DL-145 §13–§23, DL-146); The App owns, as authoritative technical store and lifecycle executor: Runtime utterance encoding",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -43007,10 +43079,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "7603cce0e4170fcf",
+   "key": "21d8c20bd7819a42",
    "id": "BW-REQ-0670",
+   "amendments": [
+    {
+     "previous_statement": "Breaking Identity Update governance: compelling reason, classification, administrator acknowledgement, Communications (DL-145 §13–§23, DL-146) — The App owns, as authoritative technical store and lifecycle executor: Runtime utterance encoding",
+     "similarity": 0.92
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Breaking Identity Update governance: compelling reason, classification, administrator acknowledgement, Comm...",
+   "title": "HTBW Integration (acting for Identity) owns: Breaking Identity Update governance: compelling reason, classi...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -43073,7 +43151,7 @@
    }
   },
   {
-   "statement": "Operational Trust handoff, and the UI presentation of enrollment availability — The App owns, as authoritative technical store and lifecycle executor: Comparison against the full eligible Voiceprint population, and production of ordinal Match Levels",
+   "statement": "HTBW Integration (acting for Identity) owns: Operational Trust handoff, and the UI presentation of enrollment availability; The App owns, as authoritative technical store and lifecycle executor: Comparison against the full eligible Voiceprint population, and production of ordinal Match Levels",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -43088,10 +43166,16 @@
    },
    "contract": "docs/contracts/identity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "d8f2e5259f6655e3",
+   "key": "52e03482db7f405f",
    "id": "BW-REQ-0671",
+   "amendments": [
+    {
+     "previous_statement": "Operational Trust handoff, and the UI presentation of enrollment availability — The App owns, as authoritative technical store and lifecycle executor: Comparison against the full eligible Voiceprint population, and production of ordinal Match Levels",
+     "similarity": 0.92
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Operational Trust handoff, and the UI presentation of enrollment availability — The App owns, as authoritat...",
+   "title": "HTBW Integration (acting for Identity) owns: Operational Trust handoff, and the UI presentation of enrollme...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",
@@ -43151,7 +43235,7 @@
    }
   },
   {
-   "statement": "— The App owns, as authoritative technical store and lifecycle executor: App health, version, capability, and compatibility reporting",
+   "statement": "The App owns, as authoritative technical store and lifecycle executor: App health, version, capability, and compatibility reporting",
    "feature": "CAP-032",
    "type": "PRODUCT",
    "source": {
@@ -43169,7 +43253,7 @@
    "key": "a7f8ef81f0bae1a4",
    "id": "BW-REQ-0672",
    "status": "ACTIVE",
-   "title": "— The App owns, as authoritative technical store and lifecycle executor: App health, version, capability, a...",
+   "title": "The App owns, as authoritative technical store and lifecycle executor: App health, version, capability, and...",
    "function": "BW-FN-10",
    "product": "BehavesWell Voice Evidence App",
    "release_class": "R1-COMMITTED",

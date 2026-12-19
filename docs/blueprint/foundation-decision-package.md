@@ -7,8 +7,9 @@
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
 > (section `resolution`) and [registers/requirements.json](registers/requirements.json) by
 > `python scripts/blueprint/blueprint.py inventory`. Companion to
-> [foundation-architecture.md](foundation-architecture.md). Version 0.1.0-proposed, 2026-12-16, on
-> baseline `5f2a03e`.
+> [foundation-architecture.md](foundation-architecture.md). Version 0.2.0-proposed, 2026-12-19, on
+> baseline `21fee92`: revised to the Owner directions recorded as DL-184 (sections 15 to 21 added;
+> DEC-04 and DEC-09 revised). Version 0.1.0 was on `5f2a03e`.
 
 **Classification:** ENGINEERING (secondary: ARCHITECTURE GOVERNANCE) · **Release relationship:** Release
 1.0 Foundation, Release 2.0 boundary · **Requirements:** the eight AMENDMENT REQUIRED requirements
@@ -42,23 +43,27 @@ become native-object deletion, Store loss and incomplete operations, because sub
 Configuration recovery is not authorization recovery: grants, consent, credentials, voice authorization
 and User privileges are never restored.
 
-**Removal (DEC-04).** Configuration and recovery evidence are deleted. Trust records and history follow
-the household's recorded choice. Archives are never silently deleted. App and appliance data are deleted
-only on the household's explicit request. The default when no choice was recorded is the Owner's
-decision.
+**Removal (DEC-04, Owner direction).** Configuration, recovery evidence, trust records and Core's
+governed operational records are deleted. Historical Explainability evidence follows its own retention
+and household-directed erasure and never restores authorization. Archives are never silently deleted.
+App and appliance data are deleted only on the household's explicit request.
 
-**Explainability (DEC-09).** Records are captured locally and archived as sealed, verified segments. Home
-control never waits for an explanation. Extended Intelligence never runs without a captured record.
-The Owner chooses the rule for identity-sensitive actions and private disclosure. Seven numeric targets
-are left to the Owner, none invented.
+**Explainability (DEC-09, revised to the Owner direction).** Explainability is the Home's governed
+evidence memory. Core commits every record to a durable local outbox and delivers it to a dedicated
+Explainability service (a Home Assistant App with a SQLite repository); Connected Storage holds sealed
+archives and backups, never the live database. Records hold changed fields only, in the Asset
+Intelligence model, and stay explainable after Home Assistant purges its history. Ordinary home control
+never waits for an explanation; sensitive actions stop safely only when evidence cannot be durably
+committed. Performance thresholds are proposed, none measured.
 
 **Extended Intelligence (DEC-10) and automation (DEC-12).** IF-11 gains a handshake, knowledge-source
 classes, revocation acknowledgement and capture before disclosure; the appliance never touches Core
 storage. Ten automation outputs are catalogued; Person and identity outputs are withheld, because Home
 Assistant cannot limit an entity to authorized users.
 
-**What the Owner decides:** the seven approval statements in section 3, three explicit choices inside
-them (marked `[ ... ]`), and then DEC-24.
+**What the Owner decides:** the seven approval statements in section 3 (no choice remains inside them
+after the directions of DL-184), and then DEC-24. The full list, including choices that do not block
+DEC-24, is section 20.
 
 ## 2. Decision summary
 
@@ -66,10 +71,10 @@ them (marked `[ ... ]`), and then DEC-24.
 | Decision | Group | Title | Proposed change | Owner choice inside | Status |
 |---|---|---|---|---|---|
 | DEC-03 | A | Core configuration persistence and cross-store consistency | Two configuration Stores instead of subentries or three Stores: htbw.household with a private Person partition, and htbw.trust; the recovery Store keeps its key. A consistency contract (CR-1 to CR-9) and a corruption protocol (C1 to C10). | no | **PROPOSED** |
-| DEC-08 | A | People boundary: Person configuration in htbw.household, authority in htbw.trust | Twelve People items assigned (people_boundary): configuration in the Person partition of htbw.household; consent, associations, delegated access and Voiceprint associations in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched. | no | **PROPOSED** |
-| DEC-04 | A | Removal semantics for the whole Foundation | An eight-row removal matrix (RM-1 to RM-8); an explicit household choice before removal; a default for removal without a choice; persistent notification of residual data. | yes | **PROPOSED** |
+| DEC-08 | A | People boundary: Person configuration in htbw.household, authority in htbw.trust | Thirteen People items assigned (people_boundary; the Voiceprint association is split into an identity association in the Person partition and voice authorization in htbw.trust): configuration in the Person partition of htbw.household; consent, associations that grant access, delegated access and voice authorization in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched. | no | **PROPOSED** |
+| DEC-04 | A | Removal semantics for the whole Foundation | Removal deletes configuration, recovery evidence, trust and Core's operational records; historical Explainability evidence follows its own retention and erasure; App and appliance data follow their own lifecycles. | no | **PROPOSED** |
 | DEC-05 | A | Recovery scope: every configuration store, never trust | Recovery for every configuration record kind (Places, Merged Places, People), triggered by native-object deletion, Store loss and incomplete operations; whole-configuration restore after corruption; an explicit list of what is never restored. | no | **PROPOSED** |
-| DEC-09 | B | Explainability storage responsibility split | Local working store plus sealed archive segments; a durability model (A to P); an archival protocol; a failure policy for six action classes; seven numeric targets left to the Owner. | yes | **PROPOSED** |
+| DEC-09 | B | Explainability evidence memory: repository, service and durable ingestion | A dedicated Explainability service (App, SQLite) fed by a durable Core outbox; Connected Storage for archives and backups only; complete evidence coverage with change semantics; the failure policy as directed; a performance acceptance plan with proposed thresholds. | no | **PROPOSED** |
 | DEC-10 | B | IF-11 Extended Intelligence interface as a Release 1.0 deliverable | Twelve IF-11 topics reviewed, with additions: handshake, request identifier, identity band, authorization reference, versioned field allowlist, knowledge-source classes, cancellation, health probe, revocation acknowledgement, capture before disclosure, native pairing. Eight Release 1.0 contracts. | no | **PROPOSED** |
 | DEC-12 | B | Automation outputs, projection devices and Delivery Surface declarations | A ten-row catalog (AC-01 to AC-10) with meaning, freshness, unknown and unavailable behaviour, authorization, Explainability, Gold rules and lifecycle; Person outputs and identity status withheld. | no | **PROPOSED** |
 | DEC-24 | C | Approve the Foundation architecture as the design basis for implementation | Approve the integrated Foundation (Groups A and B) as the design basis. | no | **PROPOSED** |
@@ -84,6 +89,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 
 - **A. Title:** Core configuration persistence and cross-store consistency
 - **B. Governing requirements:** 354 active requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); amended: BW-REQ-1825, BW-REQ-1827, BW-REQ-0143, BW-REQ-1836; ledger: DL-151, DL-162, DL-179
+- **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: the Owner accepts the architectural direction of option D2. htbw.household owns household configuration, including private Person configuration; htbw.trust owns authorization and relationships that confer or govern access; the recovery store remains separately governed; no htbw.people without demonstrated necessity and explicit Owner approval; ownership follows the semantics of each relationship, because a relationship involving a Person does not by itself confer authority; the single-write consistency contract and fail-safe handling of missing or corrupt stores are preserved, never initializing empty stores over unreadable authoritative data. Direction is not approval: DEC-03 stays PROPOSED until the Owner makes its approval statement.
 - **C. Current approved architecture:** Accepted ledger: Room and Merged Room configuration in config subentries (DL-151, DL-162, #162 B); Merged Place recovery after subentry deletion (DL-179, OWNER ACCEPTED P-09). Proposed at 5f2a03e: three Stores (htbw.household, htbw.people, htbw.trust).
 - **D. Proposed change:** Two configuration Stores instead of subentries or three Stores: htbw.household with a private Person partition, and htbw.trust; the recovery Store keeps its key. A consistency contract (CR-1 to CR-9) and a corruption protocol (C1 to C10).
 - **E. Native mechanism and Native-First assessment:** Config entry, Store helper and Repairs (NF-1 to NF-5, NF-13, NF-16, NF-18). Home Assistant's own registries persist through the same Store helper. Native-first: config entry plus the supported Store helper; no subentries because NF-4 makes them visible rows; no private storage-file access. Not a deviation.
@@ -108,14 +114,15 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 
 - **A. Title:** People boundary: Person configuration in htbw.household, authority in htbw.trust
 - **B. Governing requirements:** 104 active requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); ledger: DL-151
+- **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: accept the combined household configuration store. Person configuration belongs in the private Person partition of htbw.household; relationships that confer or govern access belong in htbw.trust; Person-related relationships are not placed in trust merely because they reference a Person; each item has one authoritative owner; the Voice Evidence App and Core split is preserved and Voiceprints and biometric evidence never move into a configuration store.
 - **C. Current approved architecture:** No accepted People persistence (DL-151 places Person configuration in config entries or subentries). Proposed at 5f2a03e: htbw.people holding configuration and external associations.
-- **D. Proposed change:** Twelve People items assigned (people_boundary): configuration in the Person partition of htbw.household; consent, associations, delegated access and Voiceprint associations in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.
+- **D. Proposed change:** Thirteen People items assigned (people_boundary; the Voiceprint association is split into an identity association in the Person partition and voice authorization in htbw.trust): configuration in the Person partition of htbw.household; consent, associations that grant access, delegated access and voice authorization in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.
 - **E. Native mechanism and Native-First assessment:** Person and User by reference; Store helper. Native Person and User remain authoritative and are never copied or written. Not a deviation.
 - **F. Alternatives:**
   - Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups.
   - htbw.people holding configuration and associations (5f2a03e): Associations would be recovered with configuration, restoring access the household may have revoked.
   - Person config subentries: Rejected: visible per-Person rows.
-- **G. Recommendation:** Assign every People item as in the People boundary table: Person Setup, preferences, messaging preferences and Person Environmental Requirements in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and Voiceprint associations in htbw.trust; Identity Assertions in htbw.identity, referenced by Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.
+- **G. Recommendation:** Assign every People item as in the People boundary table (13 rows after the Owner-directed review): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.
 - **H. Trade-offs:** Person erasure spans three Stores through OP-06.
 - **I. Failure and removal:** As DEC-03; trust failure fails People authorization closed while configuration continues. Security: private=True; self-service fields limited to the Person; proxy fails closed; redaction.
 - **J. Release 1.0:** Required before WP-20 and WP-21.
@@ -128,29 +135,31 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 ### DEC-04 — Removal semantics for the whole Foundation (Group A, PROPOSED)
 
 - **A. Title:** Removal semantics for the whole Foundation
-- **B. Governing requirements:** 51 active requirements of CAP-131 (Integration removal contract), CAP-130 (Data portability and erasure); ledger: no ledger entry amended
+- **B. Governing requirements:** 51 active requirements of CAP-131 (Integration removal contract), CAP-130 (Data portability and erasure); ledger: DL-92
+- **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184 (resolves X-3): removing BehavesWell Core removes active Core-owned configuration and authorization records; Core-owned operational artifacts are removed according to their governed lifecycle; native Home Assistant objects and independently owned Voice Evidence and Extended Intelligence data are preserved; historical Explainability evidence follows its separately governed retention and household-directed deletion; historical records never restore active authorization. DL-92's removal sentence needs the amendment in the ledger amendment table.
 - **C. Current approved architecture:** Accepted: DL-45 parent removal, DL-92 (entry removal is not governed-record deletion), DL-47 retention, DL-136 erasure. Proposed at 5f2a03e: delete configuration, retain trust and records.
-- **D. Proposed change:** An eight-row removal matrix (RM-1 to RM-8); an explicit household choice before removal; a default for removal without a choice; persistent notification of residual data.
+- **D. Proposed change:** Removal deletes configuration, recovery evidence, trust and Core's operational records; historical Explainability evidence follows its own retention and erasure; App and appliance data follow their own lifecycles.
 - **E. Native mechanism and Native-First assessment:** async_remove_entry, Store.async_remove, entry-scoped device and entity cleanup, recorder.purge_entities (NF-15), persistent notification (NF-17). Native removal flow and cleanup; the pre-removal choice is a panel step because the native removal dialog has no options. Not a deviation.
 - **F. Alternatives:**
   - Remove everything Core ever wrote: Contradicts DL-92 and DL-47; cannot reach backups or App and appliance data.
   - Matrix with household choice; default keep, inert and notified: Recommended: follows accepted DL-92 when no choice was made and never overrides a recorded erase choice.
   - Matrix with household choice; default erase: Honours removal intent most strongly but is irreversible and contradicts DL-92 unless amended.
   - Remove nothing: Leaves Core configuration and devices behind.
-- **G. Recommendation:** Adopt the removal matrix: configuration, recovery evidence and Core's entities, devices, Repairs and labels are deleted; trust, governed records and Explainability history follow the household's recorded choice (keep or erase); Connected Storage archives are never silently deleted; App and appliance data are deleted only on an explicit household request. Without a recorded choice, keep RM-4 and RM-5 inert and post a persistent notification saying what remains and how to erase it. Never re-apply anything on reinstall.
+- **G. Recommendation:** Adopt the removal matrix as revised by the Owner direction: configuration (RM-1), recovery evidence (RM-2), Core's entities, devices, Repairs and labels (RM-3) and trust records (RM-4) are deleted when Core is removed; Core's governed operational records end with Core and are deleted, their explanatory content already held by Explainability (RM-5); the Core outbox is drained when possible and deleted, with undelivered records reported (RM-5); historical Explainability evidence stays with the Explainability service under its own retention and household-directed erasure (RM-5, RM-6); App and appliance data are deleted only on an explicit household request (RM-7, RM-8). Reinstall never re-applies configuration or authorization and never adopts historical evidence as active configuration.
 - **H. Trade-offs:** Removal through the native page alone keeps history; the household must read the notification.
 - **I. Failure and removal:** A failed deletion is named in the notification and never re-applied. Security: Retained trust records are inert; nothing is granted from them.
 - **J. Release 1.0:** Required for CAP-131.
 - **K. Release 2.0:** Pairing deleted; appliance data separately owned. Release 3.0: Each new Store declares its removal row.
 - **L. Gold/Platinum:** docs-removal-instructions must describe every row.
-- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-04: the removal matrix RM-1 to RM-8, the pre-removal household choice, and [keep inert with notification | erase] as the default when no choice was recorded."
+- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19, and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
 - **N. Required implementation tests:** Removal with each household choice and with none; Reinstall resurrects nothing; Native objects survive; Notification names residual data; Purge called only with Core entity_ids.
-- **O. Open assumptions:** Whether recorder.purge_entities also removes long-term statistics (RM-3); The persistent_notification.async_create signature (NF-17); OD-36 Preservation Holds.
+- **O. Open assumptions:** Whether recorder.purge_entities also removes long-term statistics (RM-3); OD-36 (Preservation Holds) for evidence under hold at erasure.
 
 ### DEC-05 — Recovery scope: every configuration store, never trust (Group A, PROPOSED)
 
 - **A. Title:** Recovery scope: every configuration store, never trust
 - **B. Governing requirements:** 7 active requirements of CAP-009 (Configuration Recovery: Merged Places (P-09)), CAP-010 (Configuration Recovery: individual Places); ledger: no ledger entry amended
+- **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: preserve the Owner-accepted P-09 behaviour and adapt its triggers to the D2 storage direction (native Area or Person deletion, configuration-store loss, interrupted operations, incomplete cleanup, corrupt configuration). Never recreate native Areas or People, never associate records with another native object because its name matches, keep stable identifiers, and require explicit household resolution where the native reference no longer exists. CONFIGURATION RECOVERY IS NOT AUTHORIZATION RECOVERY: never restore revoked grants, credentials, consent, voice authorization or native User privileges. X-1 stays the HA-DEV runtime gate.
 - **C. Current approved architecture:** OWNER ACCEPTED P-09 (DL-179): recovery of Merged Places after subentry deletion; individual Places unprotected (GAP-09).
 - **D. Proposed change:** Recovery for every configuration record kind (Places, Merged Places, People), triggered by native-object deletion, Store loss and incomplete operations; whole-configuration restore after corruption; an explicit list of what is never restored.
 - **E. Native mechanism and Native-First assessment:** Store helper; Repairs fix flows. Repairs fix flows and the Store helper. Not a deviation.
@@ -168,27 +177,29 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 - **N. Required implementation tests:** P-09 tests unchanged and passing; Restore and Remove permanently per subject; Whole-configuration restore after C2; Trust never restored; Evidence generation consistency (question N).
 - **O. Open assumptions:** Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it); Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).
 
-### DEC-09 — Explainability storage responsibility split (Group B, PROPOSED)
+### DEC-09 — Explainability evidence memory: repository, service and durable ingestion (Group B, PROPOSED)
 
-- **A. Title:** Explainability storage responsibility split
-- **B. Governing requirements:** 92 active requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in Connected Storage)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); amended: BW-REQ-1586, BW-REQ-1587, BW-REQ-1596, BW-REQ-1685; ledger: DL-129
-- **C. Current approved architecture:** Accepted: DL-129 (Decision Trace in Connected Storage; outage never stops a decision; honest gaps), DL-137 (one SQLite repository).
-- **D. Proposed change:** Local working store plus sealed archive segments; a durability model (A to P); an archival protocol; a failure policy for six action classes; seven numeric targets left to the Owner.
-- **E. Native mechanism and Native-First assessment:** No native mechanism holds governed explanation records (DL-129 verified); backup hooks (NF-9); network storage mounts (DL-44). No native mechanism holds governed explanation records (DL-129 verified); backup hooks (NF-9) are native; the archive uses the Connected Storage foundation. Not a deviation beyond the accepted DL-42 extension.
+- **A. Title:** Explainability evidence memory: repository, service and durable ingestion
+- **B. Governing requirements:** 92 active requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in Connected Storage)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); amended: BW-REQ-1586, BW-REQ-1587, BW-REQ-1596, BW-REQ-1685; ledger: DL-92, DL-129, DL-137
+- **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: Explainability is the Home's governed short-term and long-term evidence memory, a BehavesWell capability governed by BehavesWell, following the Voice Evidence precedent (bounded responsibility, explicit contracts, independent technical lifecycle where justified, governed access, defined retention and removal, performance as an acceptance criterion). It must stay useful after Home Assistant purges its history and traces, cover operational, configuration, identity and authorization, lifecycle and governance evidence, and preserve the Asset Intelligence change-audit model. Failure policy (X-2): sensitive actions requiring evidence stop safely when that evidence cannot be durably captured; ordinary authorized home control continues under its governed policy; external archive unavailability does not stop a sensitive action whose evidence is already durably committed locally. No live transactional database on network storage without a verified, explicitly approved justification; no new retention timeframe.
+- **C. Current approved architecture:** Accepted: DL-129 (Decision Trace persisted in Connected Storage; capture never stops a governed action; evaluation-triggered capture; honest gaps), DL-137 (one SQLite repository residing in Connected Storage; household-configured retention), DL-92 (no copy of Recorder data). The earlier DEC-09 proposal (local working store in the configuration directory plus sealed segments) is superseded by this revision.
+- **D. Proposed change:** A dedicated Explainability service (App, SQLite) fed by a durable Core outbox; Connected Storage for archives and backups only; complete evidence coverage with change semantics; the failure policy as directed; a performance acceptance plan with proposed thresholds.
+- **E. Native mechanism and Native-First assessment:** No native mechanism keeps governed evidence after Recorder purge (DL-129 verified); Home Assistant Apps run separately managed services under the Supervisor (the Voice Evidence App precedent: discovery, internal network, watchdog, backup exclusions); the Store helper rewrites a whole file per save, so it offers no durable append queue; backup hooks (NF-9); network storage mounts (DL-44). No native mechanism holds governed evidence independent of Recorder purge; an App is Home Assistant's supported way to run a separate service (Voice Evidence precedent); the outbox is a SQLite file because the Store helper has no append queue. Both are material deviations under DL-175, named in the approval statement.
 - **F. Alternatives:**
-  - (a) SQLite on the share, single writer, rollback journal: Matches DL-137 but depends on NAS locking (NF-12); unverified.
-  - (b) Local working store on the host plus sealed immutable archive segments published to Connected Storage: Recommended split: no live database on a network filesystem; capture continues offline; archive in Connected Storage as DL-129 requires for durable history.
-  - (c) Store-helper JSON segments on the share: No multi-record transactions; scan-only retrieval.
-  - (d) Client/server database: Heaviest deviation; a new service to operate.
-- **G. Recommendation:** Approve the split: one logical Explainability repository owned by Core; a bounded local single-writer working store in the configuration directory; sealed, immutable, hash-chained segments in Connected Storage, written as .partial, renamed, read back and verified before local pruning; read-only retrieval; backup hooks that seal and checkpoint. Apply the failure policy (CONTINUE for home control, messaging and evaluations; STOP SAFELY for Extended Intelligence without local capture; the Owner's choice for identity-sensitive actions and private disclosure). Keep SQLite (DL-137) unless the evaluation fails. The Owner sets the numeric targets after the evaluation.
-- **H. Trade-offs:** Retrieval spans two places; the working window is in Home Assistant backups and must be bounded; host loss before archival loses unarchived records (recorded as a gap).
-- **I. Failure and removal:** As the failure policy and durability answers C, D, H, I and J. Security: Access only through Core; encryption at rest is the NAS's (DL-44); retrieval governed by DL-130.
-- **J. Release 1.0:** Unblocks WP-30 design after the evaluation.
-- **K. Release 2.0:** Extended Intelligence results are recorded by reference with DL-104 correlation; the appliance never reads the repository. Release 3.0: Segment format is versioned.
-- **L. Gold/Platinum:** No new entity rules; diagnostics must report working-store and export state without record content.
-- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-09: the working-store and archive split, the durability model, the archival protocol and the failure policy with [STOP SAFELY | CONTINUE] for identity-sensitive actions and private disclosure when local capture is unavailable; the amendments to DL-129 clauses 1, 2 and 11 and DL-137 sentence 12 as listed; and the evaluation matrix. I will set the numeric targets after the evaluation."
-- **N. Required implementation tests:** Evaluation matrix on the household NAS (write rate, power loss, offline); Archive protocol G to J, including duplicates and partials; Failure policy per action class; Backup and restore drill (GAP-18).
-- **O. Open assumptions:** When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14), and the working store's file name must not match it; The numeric Explainability targets (owner_targets); GAP-03 evaluation result.
+  - A. Embedded SQLite inside Home Assistant (Core opens the repository in the configuration directory): Least to install, but the repository shares Home Assistant's process, disk and failure domain; multi-year growth lands in every Home Assistant backup (against DL-137's backup-size sentence); long-horizon and Release 2.0 queries compete with the event loop's executor; retention and indexing work runs inside Home Assistant. Kept for the outbox only.
+  - B. Dedicated BehavesWell Explainability service using SQLite (recommended): Separate process, lifecycle and backup lifecycle on household-controlled local storage; SQLite (DL-137) in WAL mode with full synchronous commits and a single writer; readers do not block the writer; no server to administer, no host packages; portable as one container image. Limits: one writer (adequate for a household's write rate, to be measured), analytical scans share the process, so Release 2.0 workloads are bounded by the performance plan.
+  - C. Dedicated BehavesWell Explainability service using PostgreSQL: Strong concurrency and analytical SQL, but a database server to operate inside the App: memory footprint, tuning, and major-version upgrades that need a dump and restore or pg_upgrade on household hardware. No evidence shows the household write rate needs it. Held as the measured fallback: the service interface hides the engine, so moving to C changes no contract.
+  - D. Other: live SQLite on Connected Storage, Store-helper JSON segments, a time-series or analytical engine: Live database on network storage is rejected by Owner direction without a verified justification (NF-12, GAP-03); JSON segments give no transactions and scan-only retrieval; a time-series or columnar engine suits Release 2.0 analytics but not record retrieval and adds a second engine. No material advantage shown.
+  - E. Durable local outbox in Core (delivery mechanism, evaluated with A to D): A bounded SQLite file in the configuration directory, written in an executor with full synchronous commits; the commit is the DURABLY COMMITTED point that gates sensitive actions; delivered in order with idempotent, acknowledged upserts; deleted on acknowledgement. Not a second repository: it holds only undelivered records and answers no explanation query.
+- **G. Recommendation:** Approve option B with the outbox E. Explainability is one logical repository (DL-137) held by a dedicated BehavesWell Explainability service, packaged as a Home Assistant App on the same physical host by default (the same image may run on a separate household appliance), with a SQLite repository on the App's local storage. Core captures every record into its durable local outbox and delivers it with acknowledged, idempotent upserts. The service seals verified archive segments and repository backups into Connected Storage, never the live database. Evidence states: CONSTRUCTED, DURABLY COMMITTED, INGESTED, ARCHIVED, RETAINED, then EXPIRED or ERASED. Records follow the change-audit contract (changed fields only, Asset Intelligence compatible) with the smallest baseline for historical configuration. Failure policy as the Owner directed. Retention unchanged (DL-137); the performance thresholds are proposals the Owner sets after measurement.
+- **H. Trade-offs:** A second runtime to package, update and monitor (the Voice Evidence App already sets the pattern); App installation is a Supervisor feature, so Container installations run the same image themselves; records not yet archived or backed up are lost with the host (gap record); PostgreSQL's analytical headroom is deferred until measurement shows it is needed.
+- **I. Failure and removal:** As the failure policy, durability answers A to P and the failure model in section 25. Security: The service API is reachable only on the Supervisor internal network with a provisioned secret (Voice Evidence precedent); no client receives database credentials; records hold no credentials, biometric templates or secrets; retrieval governed by DL-130 and DL-34; archive encryption at rest is the NAS's (DL-44).
+- **J. Release 1.0:** WP-30A evaluation, then WP-30B outbox, WP-30C service, WP-30D archive and retention.
+- **K. Release 2.0:** Extended Intelligence and Advanced Analytics consume authorized, read-only evidence through IF-11 evidence requests answered by Core; derived patterns and recommendations need their own governed retention before Release 2.0. Release 3.0: Record and segment formats are versioned; the service interface hides the engine.
+- **L. Gold/Platinum:** No new entity rules; Core's outbox and service client run off the event loop (async-dependency, Platinum); diagnostics report outbox depth, ingestion lag and archive state without record content; the service is an App, outside the integration's Quality Scale.
+- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-09: Explainability as the Home's governed evidence memory, held by a dedicated BehavesWell Explainability service packaged as a Home Assistant App with a SQLite repository on the App's local storage (option B), fed by Core's durable local outbox with acknowledged, idempotent delivery (E); Connected Storage holding sealed archive segments and repository backups, never the live database; the evidence lifecycle; the change-audit contract and historical context model; the failure policy as I directed; the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed; and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers. I will set the numeric thresholds after measurement."
+- **N. Required implementation tests:** HA-independence acceptance test (section 25.5): answers from retained evidence with Recorder, Logbook and traces purged; Performance plan PT-1 to PT-10 on the Reference Home host class; Outbox power-loss, corruption and backlog tests; duplicate and out-of-order delivery; Failure policy per action class, including STOP SAFELY gating at the durable commit; Asset Intelligence change-audit mapping round-trip; Archive, retention and erasure across repository, indexes, outbox, segments and backups; Backup and restore drill (GAP-18).
+- **O. Open assumptions:** The household event rate and data volume (WP-30A measures them; no figure is assumed); Whether the Reference Home host meets the proposed thresholds with SQLite (WP-30A); How Container installations without the Supervisor are supported (same image, household-run); When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it; The significance rule for measurement changes (Asset Intelligence groups snapshot changes); Retention for derived patterns and recommendations (Release 2.0; Owner decision RD-2).
 
 ### DEC-10 — IF-11 Extended Intelligence interface as a Release 1.0 deliverable (Group B, PROPOSED)
 
@@ -242,7 +253,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
   - Approve as recommended: Recommended once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided.
   - Approve with amendments: Each amendment is applied to foundation.json and re-validated.
   - Reject: Foundational implementation stays paused.
-- **G. Recommendation:** Approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md and foundation.json) once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided, including the choices in X-1 to X-3; then finalize the development sequence, starting with WP-13A.
+- **G. Recommendation:** Approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md and foundation.json) once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided and the ledger amendments are approved; the Owner directions of DL-184 already settle X-2 and X-3. OD-36 and OD-98 do not block it (DEC-24 readiness in the decision package). Then finalize the development sequence, starting with WP-13A.
 - **H. Trade-offs:** None beyond the individual decisions.
 - **I. Failure and removal:** n/a Security: n/a
 - **J. Release 1.0:** Releases the proposed sequence for authorization.
@@ -261,11 +272,11 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 | Store | Owner | Holds | Why this boundary | File mode | Recovery | Removal |
 |---|---|---|---|---|---|---|
 | Household config entry | FR-02 | Installation settings, provider-connection settings (Connected Storage root, Voice Evidence App connection, IF-11 pairing in Release 2.0) and one initialization marker per Store. | Native lifecycle object; every update rewrites core.config_entries and fires the update listener, so it holds only rarely changed settings. | Home Assistant core file | Not by Core (Home Assistant backup) | Deleted by Home Assistant |
-| htbw.household | FR-02 (partitions FR-03, FR-04) | Home identity, Places, Merged Places, vocabulary, commissioning state, Room Interaction, environmental authority, Delivery Surface declarations, and the Person partition: Person Setup, preferences, messaging preferences, Person Environmental Requirements. A generation counter and the pending-operations list. | All configuration the household commissions and recovery may restore. One file means one commit for any configuration change, including the Person-to-Place and Person-to-surface references. | private=True (contains Person data) | Yes: every record kind (DEC-05) | Deleted (RM-1) |
-| htbw.trust | FR-08 | Consent, grants and roles beyond native admin, General Questions authorization, external-resource authorizations, Voiceprint associations, delegated access, private-delivery and escalation policy, Preservation Holds. Governed record with history (DL-92). | Authority that recovery must never restore, that must be audited with history, and whose failure must fail closed without stopping home control. | private=True | Never | Household removal choice (RM-4) |
+| htbw.household | FR-02 (partitions FR-03, FR-04) | Home identity, Places, Merged Places, vocabulary, commissioning state, Room Interaction, environmental authority, Delivery Surface declarations, and the Person partition: Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association, not authorization). A generation counter and the pending-operations list. | All configuration the household commissions and recovery may restore. One file means one commit for any configuration change, including the Person-to-Place and Person-to-surface references. | private=True (contains Person data) | Yes: every record kind (DEC-05) | Deleted (RM-1) |
+| htbw.trust | FR-08 | Consent, grants and roles beyond native admin, General Questions authorization, external-resource authorizations, voice authorization, delegated access, private-delivery and escalation policy, Preservation Holds. Governed record with history (DL-92). | Authority that recovery must never restore, that must be audited with history, and whose failure must fail closed without stopping home control. | private=True | Never | Deleted at Core removal (RM-4, Owner direction) |
 | htbw.merged_place_recovery (key unchanged) | FR-14 | Recovery evidence for every recoverable configuration record, the household generation it reflects, open recovery cases and the bounded event history (M-3). | DL-179 M-2 forbids evidence inside what it protects; the evidence must survive loss of htbw.household. The OWNER ACCEPTED key is kept and its schema is versioned forward rather than replaced. | private=True (now holds Person snapshots) | Is the recovery source | Deleted (RM-2) |
-| htbw.truth, htbw.identity, htbw.stewardship, htbw.communication | FR-05, FR-07, FR-06/FR-13, FR-09 | Governed operational records with history (DL-92), unchanged by this resolution. | Operational state, not configuration; one Store per owning responsibility. | private=True where Person data is held | Never (records, not configuration) | Household removal choice (RM-5) |
-| Explainability working store and archive | FR-11, FR-15 | Explainability Records: local single-writer working store; sealed segments in Connected Storage (DEC-09). | Different engine, write pattern and durability model from configuration. | Host file mode; NAS protection for the archive (DL-44) | Never restored; gaps recorded (DL-129 clause 11) | RM-5 and RM-6 |
+| htbw.truth, htbw.identity, htbw.stewardship, htbw.communication | FR-05, FR-07, FR-06/FR-13, FR-09 | Governed operational records with history (DL-92), unchanged by this resolution. | Operational state, not configuration; one Store per owning responsibility. | private=True where Person data is held | Never (records, not configuration) | Deleted at Core removal; explanatory content already in Explainability (RM-5) |
+| Explainability repository (service) and Core outbox | FR-11, FR-15 | Explainability Records in the service's SQLite repository on the App's local storage; undelivered records in Core's bounded outbox; sealed archive segments and repository backups in Connected Storage (DEC-09). | Evidence memory, not configuration: different engine, write pattern, process, backup lifecycle and failure domain. | App storage; outbox file in the configuration directory; NAS protection (DL-44) | Never restored as configuration or authorization; gaps recorded (DL-129 cl. 11) | Outbox: RM-5; repository: the App's lifecycle (RM-5); archives: RM-6 |
 | Native registries | Home Assistant | Areas, Floors, Persons, Users, devices, entities, labels. | Core references native objects by identifier and never copies them. | Home Assistant | Never by Core | Never removed by Core except Core's own devices, entities and labels |
 
 **Rejected storage alternatives:**
@@ -322,7 +333,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 | OP-07 | Consent or grant change | htbw.trust | htbw.trust write | None | Not acknowledged; the previous authority stands (fail closed for new grants). |
 | OP-08 | Voice enrollment association | App, then htbw.trust | htbw.trust write of the Core-minted voice subject identifier | Reconciliation reports App Voiceprints with no association | An App Voiceprint without an association is never used for recognition. |
 | OP-09 | Restore from recovery evidence | recovery Store, htbw.household | htbw.household write after validation and household authorization | Verify against the snapshot; close the case | No partial restore; the case and its evidence stay. |
-| OP-10 | Integration removal | All Core Stores | Home Assistant removes the entry | async_remove_entry applies the removal matrix and the household's recorded choice | A failed file removal is reported in a persistent notification; never re-applied on reinstall. |
+| OP-10 | Integration removal | All Core Stores | Home Assistant removes the entry | async_remove_entry applies the removal matrix (Owner direction, DL-184) | A failed file removal is reported in a persistent notification; never re-applied on reinstall. |
 | OP-11 | Asset Record with Asset Device | htbw.stewardship, device registry | htbw.stewardship write | Device get-or-create by identifiers | Device creation is idempotent; an orphan Core device is removed by reconciliation. |
 <!-- /generated:pkg_consistency -->
 
@@ -344,7 +355,7 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | C7 | Stored version newer than the code (UnsupportedStorageVersionError) | ConfigEntryError; never overwritten. | None | Issue: install a compatible BehavesWell version | Upgrade |
 | C8 | Migration fails | ConfigEntryError; the stored file is left as it was. | None | Issue with the failing version | Fixed release |
 | C9 | Write fails or read-back differs | Change not acknowledged; memory returns to the last verified state; no further writes to that Store until a verified write succeeds. | Blocked | Issue explaining the unsaved change | Next verified write |
-| C10 | Explainability working store unreadable | Capture unavailable; the failure policy applies; Core's own file is set aside unchanged. | None to the old file | Fixable issue: start a new working store after acknowledgement; a gap record follows (DL-129 clause 11). | New working store |
+| C10 | Explainability outbox unreadable or corrupt | Evidence cannot be durably committed; the failure policy applies (sensitive actions STOP SAFELY); Core's file is quarantined unchanged. | None to the old file | Fixable issue: start a new outbox after acknowledgement; a gap record follows (DL-129 clause 11). | New outbox; undelivered records in the quarantined file are reported |
 <!-- /generated:pkg_corruption -->
 
 ### 4.4 Removal matrix
@@ -355,17 +366,18 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | RM-1 | Active configuration | Core (FR-02) | Household config entry; htbw.household | Deleted at removal | None: configuration has no retention | Prepare-to-remove summary in the panel; docs-removal-instructions | Home Assistant deletes the entry; async_remove_entry calls Store.async_remove | Removal test: files gone, native objects intact; reinstall test: nothing resurrected | Home Assistant backups (NF-14) |
 | RM-2 | Recovery evidence | Core (FR-14) | htbw.merged_place_recovery | Deleted at removal | None: its purpose ends with the configuration, and it holds Person snapshots | As RM-1 | Store.async_remove in async_remove_entry | As RM-1 | Home Assistant backups |
 | RM-3 | Operational entities | Core (FR-12, FR-16) | Device and entity registries; Repairs; labels Core created | Home Assistant removes the entry's devices and entities; Core deletes its Repairs issues and the labels it created that nothing else uses | Recorder keeps past states under its own purge settings | Summary states that entity history stays unless purged | Optional household choice before removal: recorder.purge_entities for Core entities (NF-15) | Registry assertions; purge called with Core entity_ids only | Recorder history if not purged; long-term statistics (to verify) |
-| RM-4 | Trust records | Core (FR-08) | htbw.trust | Household choice: keep (inert, nothing granted from it) or erase | DL-92 and DL-47 retention; Preservation Holds (OD-36, open) | Choice before removal; persistent notification after removal (NF-17) naming what remains | Store.async_remove when erase is chosen | Reinstall test: no grant, consent or association is re-applied | Home Assistant backups |
-| RM-5 | Explainability history and governed records | Core (FR-11, FR-05, FR-06, FR-07, FR-09) | Local working store; htbw.truth, htbw.identity, htbw.stewardship, htbw.communication | Household choice: keep or erase | DL-47 retention; Preservation Holds (OD-36) | As RM-4 | Delete Core's own files when erase is chosen; keep archives as RM-6 | File assertions per choice | Home Assistant backups |
-| RM-6 | Connected Storage archives | Core logically; household storage physically | Core namespace in Connected Storage | Never silently deleted. Erase deletes Core's segments if storage is reachable and no Preservation Hold applies | DL-47; DL-129; holds | Notification names what could not be deleted and where | Segment deletion by Core with household confirmation | Listing of Core's namespace after erase | NAS snapshots and the household's NAS backups |
+| RM-4 | Trust records | Core (FR-08) | htbw.trust | Deleted at Core removal (Owner direction) | None after removal: authorization ends with Core; its history is Explainability evidence (category C) | Prepare-to-remove summary names what is deleted; persistent notification after removal (NF-17) | Store.async_remove in async_remove_entry | Removal test: file gone; reinstall test: no grant, consent, voice authorization or association is re-applied | Home Assistant backups |
+| RM-5 | Explainability history and governed records | Core (FR-05, FR-06, FR-07, FR-09, FR-11); Explainability service | htbw.truth, htbw.identity, htbw.stewardship, htbw.communication; Core outbox; service repository | Core's governed operational records and the outbox end with Core and are deleted (the outbox is drained first when the service is reachable). Historical Explainability evidence stays in the service under its own retention and household-directed erasure | DL-137 household-configured retention for Explainability; Preservation Holds (OD-36) | Summary states that Explainability history remains under its retention and how to erase it; undelivered outbox records are reported | Store.async_remove for the four Stores; outbox drain then delete; erasure request to the service only when the household asks | Files gone; outbox drained or its loss recorded; service still enforces retention; reinstall adopts nothing as configuration or authorization | Home Assistant backups; the service repository and its backups until retention or erasure |
+| RM-6 | Connected Storage archives | Explainability service logically; household storage physically | Core namespace in Connected Storage | Never silently deleted. Retention and erasure are applied by the service, including segment rewrite; if the App is removed, archives remain and the household is told where | DL-137 retention; Preservation Holds (OD-36) | Notification names what could not be deleted and where | Segment rewrite or deletion by the service; household confirmation for bulk erasure | Listing of Core's namespace after erase | NAS snapshots and the household's NAS backups |
 | RM-7 | Separately owned App data | Voice Evidence App | App storage and the App's branch of Connected Storage | Core removal never deletes it | The App's own lifecycle | Summary says Voiceprints stay with the App | Optional household choice: Core sends an IF-07 deletion request for Core-associated Voiceprints; the App confirms | App confirmation recorded before removal | Everything not requested; App backups |
 | RM-8 | Separately owned appliance data | Extended Intelligence appliance (Release 2.0) | Appliance-local | Core removal deletes the pairing, which ends access; appliance data stays | The appliance's own lifecycle | Summary says the appliance keeps its knowledge | Optional IF-11 deletion request | Pairing absent; appliance acknowledgement if requested | Appliance knowledge store |
 
 - Native Areas, Floors, Persons, Users, labels Core did not create and other integrations' devices are never removed.
-- The household's choice is recorded in htbw.household through the panel before removal and read by async_remove_entry; removing through the native Integrations page alone applies the default.
-- Default without a recorded choice (Owner decision): keep RM-4 and RM-5 inert, as DL-92 requires (entry removal is not governed-record deletion), and post a persistent notification saying what remains and how to erase it. The alternative default is erase. Retention never silently overrides a recorded erase choice.
-- Reinstall never re-applies configuration or trust; retained history is adopted or erased only by explicit household choice.
-- Removing Core never authorizes deleting App or appliance data; only an explicit household request does.
+- Core removal deletes active configuration (RM-1), recovery evidence (RM-2) and authorization records (RM-4), and ends Core's governed operational records with their lifecycle (RM-5) (Owner direction, DL-184).
+- Historical Explainability evidence follows its own retention and household-directed erasure, independently of Core removal; retention never silently overrides a household erasure request.
+- Historical evidence never restores active authorization; reinstall never re-applies configuration or trust and never adopts history as configuration.
+- Removing Core never authorizes deleting Voice Evidence, Explainability service or appliance data; only an explicit household request does.
+- Distinct operations: Core removal, historical evidence retention, household-directed erasure, reinstallation, configuration recovery (DEC-05), authorization recovery (never automatic) and App and appliance lifecycles (RM-7, RM-8).
 <!-- /generated:pkg_removal -->
 
 ### 4.5 Recovery adaptation (P-09 preserved)
@@ -401,8 +413,9 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | Preferences | Household (Person partition) | FR-04 | The Person; admin | Interaction and Continuity preferences; learned Continuity records stay in htbw.truth. |
 | External-resource associations | Trust | FR-08 | The Person with consent | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |
 | General Questions authorization | Trust | FR-08 (DL-93, CAP-042) | Admin | Person-only scope; Room scope open (OD-100). |
-| Identity evidence | Explainability | FR-07 (Identity Assertions in htbw.identity, short retention) | Core | Referenced by Explainability Records; never configuration. |
-| Voiceprint associations | Trust | FR-08; Voiceprints in App storage (FR-07) | Enrollment flow (OP-08) | Core-minted voice subject identifier to Person; the App holds the Voiceprint. |
+| Identity evidence | Explainability | FR-07 (Identity Assertions in htbw.identity, short retention) | Core | Identity Assertions in htbw.identity (short retention); captured into Explainability as evidence, never configuration or authorization. |
+| Voiceprint associations (identity association) | Household (Person partition) | FR-04; Voiceprints in App storage (FR-07) | Enrollment flow (OP-08) | Core-minted voice subject identifier to Person: says whose voice it is, confers no authority. Recovered only with explicit household confirmation; the App holds the Voiceprint. |
+| Voice authorization | Trust | FR-08 | Admin; the Person with consent | Whether a voice-identified Person may act or receive private content by voice. Never recovered (DEC-05). |
 | Delegated access | Trust | FR-08 | Admin; the delegating Person | Never recovered. |
 | Messaging preferences | Household (Person partition) | FR-04 | The Person | Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy. |
 | Person Environmental Requirements | Household (Person partition) | FR-04 | The Person; admin with consent | Sensitive: redacted in diagnostics; no entity without DEC-20. |
@@ -415,24 +428,24 @@ unsafe writes resume; never touch native objects; no private storage-file access
 <!-- generated:pkg_durability -->
 | Q | Question | Answer | Owner target |
 |---|---|---|---|
-| A | What is authoritative? | The record committed to the local working store is authoritative from commit. A sealed, verified segment is its durable copy; Core never edits a sealed record. One logical repository (DL-137) spans both, unique by record identifier. | — |
-| B | When is a record durable? | Captured: durable against process crash and power loss on the host once the working-store transaction commits (power-loss test required). Archived-verified: durable against host loss. | — |
-| C | Host fails before archival? | Captured, unarchived records are lost with the host unless a Home Assistant backup holds the working store (NF-14). After recovery a gap record covers the interval from the archive's last verified segment (DL-129 clause 11). | — |
-| D | Connected Storage unavailable? | Capture and sealing continue locally; export waits; Review & Readiness shows the backlog; Repairs once the backlog passes the Owner's alert threshold. | yes |
-| E | Maximum unarchived exposure? | The lesser of the working-window bound and the time since the last verified archive. No number is proposed: the Owner sets it after the evaluation. | yes |
-| F | How are segments created? | Sealed by size or age, and on pre-backup, shutdown and removal. Header: format version, household identifier, deterministic segment identifier from its first and last sequence numbers, record count, content hash, previous segment hash. | yes |
-| G | How is archival confirmed? | Write <id>.partial, flush, rename to the final name, read it back and verify the hash, then mark archived-verified in the local manifest. Local copies are pruned only after that and a grace period. | yes |
-| H | Duplicate archives? | The same identifier and hash is an idempotent success. The same identifier with a different hash is an integrity incident: never overwritten, kept beside it, Repairs raised. | — |
-| I | Interrupted writes? | Readers ignore .partial files; the next attempt replaces only Core's own partial with the same identifier; the working store uses transactions. | — |
-| J | Integrity? | Per-record and per-segment hashes with a chain to the previous segment, verified on archival, on retrieval and by periodic sampling. A failure raises Repairs and a gap record; a sealed segment is never rewritten to repair it. | yes |
-| K | Retention? | Per record class (DL-47), applied per segment: a segment is deleted when all its records have expired and no Preservation Hold applies; otherwise it is compacted into a new sealed segment with a manifest of what was removed. | yes |
-| L | Sensitive evidence? | Records hold governed references and minimal content (DL-129), never raw audio or credentials; Person-private fields are marked for redaction on retrieval. Encryption at rest is the NAS's responsibility (DL-44): a residual risk, recorded. Segment encryption by Core is not recommended now because the key would be lost with the host. | — |
-| M | Backups? | async_pre_backup seals and checkpoints the working store and pauses writes until async_post_backup (NF-9); the working store sits in the configuration directory, so it is in Home Assistant backups (NF-14). The archive is backed up by the household's NAS backup, which the household configures deliberately (BW-REQ-1685). | — |
-| N | Retrieval? | One query over the working store and an index of archived segments; segments are opened read-only in a format that needs no network-filesystem locking (an evaluation item). | — |
+| A | What is authoritative? | The service repository is authoritative for history from ingestion; before that, the durably committed outbox entry is the record (same record identifier). Sealed segments and backups are copies. One logical repository (DL-137). | — |
+| B | When is a record durable? | DURABLY COMMITTED when the outbox transaction commits with full synchronous writes on the host's local disk (power-loss test required); INGESTED when the service acknowledges its own committed transaction; ARCHIVED when a sealed segment holding it is read back and verified in Connected Storage. | — |
+| C | Host fails before archival? | Records not yet in a verified segment or repository backup are lost with the host. After recovery a gap record covers the interval from the last verified segment or backup (DL-129 clause 11). | — |
+| D | Connected Storage unavailable? | Archival waits; ingestion and retrieval continue; Repairs once the archive backlog passes the Owner's threshold. No action stops for archive unavailability. | yes |
+| E | Maximum unarchived exposure? | Exposure to host loss is the time since the last verified segment or backup; a proposed bound is in the performance plan, set by the Owner after measurement. | yes |
+| F | How are segments created? | The service seals segments by size or age and before backup and removal. Header: format version, household identifier, segment identifier, record count, content hash, previous segment hash. | yes |
+| G | How is archival confirmed? | Write <id>.partial, flush, rename, read back and verify the hash, then mark ARCHIVED in the service manifest. | yes |
+| H | Duplicate archives? | Delivery: the record identifier is the idempotency key; a repeat is acknowledged without a second row. Archive: same identifier and hash is success; a different hash is an integrity incident kept beside the original, with Repairs. | — |
+| I | Interrupted writes? | Outbox and repository use transactions; readers ignore .partial files; interrupted delivery resumes from the oldest unacknowledged record. | — |
+| J | Integrity? | Per-record and per-segment hashes chained to the previous segment, verified on archival and by sampling; outbox and repository integrity checks at start. A failure raises Repairs and a gap record; corrupt files are quarantined, never silently replaced. | yes |
+| K | Retention? | Per record class under DL-137's household-configured retention: expiry deletes the record from the repository, its indexes and derived artifacts and leaves a Tombstone; segments holding expired or erased records are rewritten without them. | yes |
+| L | Sensitive evidence? | Records hold governed references and minimal content, never credentials, biometric templates or raw audio; Person-private fields are marked for redaction on retrieval; sensitive values are represented safely. | — |
+| M | Backups? | The live repository is excluded from Home Assistant backups and backed up by the service to Connected Storage (snapshot plus sealed segments); the bounded outbox is inside Home Assistant backups; backup copies age out by the household's backup rotation, stated honestly. | — |
+| N | Retrieval? | Core retrieves through the service's retrieval and explanation interfaces; recent undelivered records are read from the outbox and merged by record identifier. | — |
 | O | Removal? | RM-5 and RM-6. | — |
-| P | Extended Intelligence access? | The appliance never has archive-share access. It asks Core through an authorized IF-11 evidence request; Core retrieves the minimal records, redacts them for the purpose and records the disclosure. | — |
+| P | Extended Intelligence access? | The appliance never has repository or archive access. It asks Core through an authorized IF-11 evidence request; Core asks the service for the minimal records, redacts them for the purpose and records the disclosure. | — |
 
-**Numeric targets the Owner sets (none invented):** Maximum unarchived exposure (time); Working-window bound (records, bytes or days); Segment seal size and age; Archive backlog alert threshold for Repairs; Local grace period before pruning archived records; Retention per record class (DL-47 classes); Integrity sampling frequency.
+**Numeric targets the Owner sets (none invented):** Outbox backlog bound (records or bytes); Maximum exposure to host loss (time since last verified segment or backup); Segment seal size and age; Archive backlog alert threshold for Repairs; Performance thresholds PT-1 to PT-10 (proposals in section 25.8); Retention per record class (DL-47 classes; unchanged, household-configured); Integrity sampling frequency.
 <!-- /generated:pkg_durability -->
 
 ### 5.2 Explainability failure policy
@@ -440,14 +453,14 @@ unsafe writes resume; never touch native objects; no private storage-file access
 Policy words: CONTINUE, DEGRADE, STOP SAFELY, RECOVER, EXPLAIN.
 
 <!-- generated:pkg_policy -->
-| Action class | Local capture unavailable | Connected Storage unavailable | Working window full | Afterwards | Basis |
+| Action class | Evidence cannot be durably committed | Connected Storage or service unavailable | Outbox backlog full | Afterwards | Basis |
 |---|---|---|---|---|---|
-| Ordinary home control | CONTINUE + EXPLAIN | CONTINUE | CONTINUE + EXPLAIN | RECOVER: gap record; export catch-up | DL-129 clause 2 (accepted) |
-| Identity-sensitive actions | STOP SAFELY (recommended) or CONTINUE + EXPLAIN | CONTINUE | STOP SAFELY (recommended) or CONTINUE + EXPLAIN | RECOVER | New rule; DL-129 clause 2 says trace persistence never stops a governed action, so STOP SAFELY amends it |
-| Private information access | STOP SAFELY (recommended) or CONTINUE + EXPLAIN | CONTINUE | STOP SAFELY (recommended) or CONTINUE + EXPLAIN | RECOVER | As above; disclosure without an audit record cannot be explained later |
+| Ordinary home control | CONTINUE + EXPLAIN | CONTINUE | CONTINUE + EXPLAIN | RECOVER: gap record; export catch-up | DL-129 clause 2; Owner direction DL-184 |
+| Identity-sensitive actions | STOP SAFELY | CONTINUE (evidence already durably committed) | STOP SAFELY | RECOVER | Owner direction, DL-184 (X-2); amends DL-129 clause 2 |
+| Private information access | STOP SAFELY | CONTINUE (evidence already durably committed) | STOP SAFELY | RECOVER | Owner direction, DL-184 (X-2); amends DL-129 clause 2 |
 | Messaging | CONTINUE + EXPLAIN | CONTINUE | CONTINUE + EXPLAIN | RECOVER | DL-129 clause 2; the Communication record itself is committed before deferred delivery (DL-142), and its failure STOPS deferred delivery SAFELY |
 | Automation-facing evaluations | CONTINUE | CONTINUE | DEGRADE: evaluation references omitted | RECOVER | Entity state is the output; the trace is supplementary |
-| Extended Intelligence requests | STOP SAFELY | CONTINUE | STOP SAFELY | RECOVER | New rule in IF-11 (DEC-10): household data never leaves Core without a captured record |
+| Extended Intelligence requests | STOP SAFELY | CONTINUE (evidence already durably committed) | STOP SAFELY | RECOVER | New rule in IF-11 (DEC-10): household data never leaves Core without a captured record |
 <!-- /generated:pkg_policy -->
 
 ### 5.3 IF-11 review
@@ -501,10 +514,12 @@ Policy words: CONTINUE, DEGRADE, STOP SAFELY, RECOVER, EXPLAIN.
 
 ## 6. Group C: integrated readiness for DEC-24
 
-Groups A and B were checked against each other. Explainability Records reference Place and Person
-identifiers that stay stable through recovery. Trust revocation reaches IF-11. The removal matrix
-covers the archive. The failure policy uses the same fail-closed rule as trust corruption. No
-contradiction remains between the groups. The items below are open choices or existing open decisions.
+Groups A and B were checked against each other, and again after the revision of 2026-12-19.
+Explainability Records reference Place and Person identifiers that stay stable through recovery. Trust
+revocation reaches IF-11. The removal matrix covers the outbox, the service repository and the archive.
+The failure policy uses the same fail-closed rule as trust corruption. No contradiction remains between
+the groups. The items below are open choices, settled directions or existing open decisions; readiness
+is assessed in section 19.
 
 <!-- generated:pkg_readiness -->
 | Area | Integrated support |
@@ -512,12 +527,12 @@ contradiction remains between the groups. The items below are open choices or ex
 | Places | htbw.household; OP-01 to OP-04; recovery extended; accepted behaviours preserved |
 | People | Person partition plus trust boundary (DEC-08); erasure OP-06 |
 | Messaging | Preferences in the Person partition, policy in trust, records in htbw.communication; AC-06, AC-08 |
-| Identity | Voiceprint associations in trust (OP-08); identity never exposed as an entity (AC-05) |
+| Identity | Voice subject association in the Person partition, voice authorization in trust (OP-08); identity never exposed as an entity (AC-05) |
 | Environmental authority | htbw.household; AC-01, AC-02; Person outputs withheld (AC-03) |
-| Evidence and Explainability | Durability model A to P; failure policy; Place and Person identifiers stay stable through recovery, so records keep resolving |
+| Evidence and Explainability | Service and outbox (DEC-09); evidence lifecycle; change-audit contract; durability A to P; failure policy as directed; stable Place and Person identifiers keep records resolving |
 | Recovery | DEC-05 adaptation; configuration recovery never restores authorization |
 | Asset absorption | OP-11; AC-04, AC-10; governed migration unchanged |
-| Removal | Removal matrix RM-1 to RM-8 |
+| Removal | Removal matrix RM-1 to RM-8 as directed (DL-184) |
 | External Storage | Archive protocol; RM-6 |
 | Automation | Catalog AC-01 to AC-10 |
 | Release 2.0 | IF-11 additions; evidence request; no archive access; trust revocation reaches the appliance |
@@ -526,17 +541,22 @@ contradiction remains between the groups. The items below are open choices or ex
 
 | ID | Contradiction | Resolution |
 |---|---|---|
-| X-1 | P-09 acceptance covers recovery after Merged Place subentry deletion; DEC-03 removes subentries. The machinery is reused, but the adapted trigger needs new Owner runtime acceptance after implementation. | Owner decision in the DEC-03 and DEC-05 approval statements |
-| X-2 | DL-129 clause 2 says trace persistence never stops a governed action; STOP SAFELY for identity-sensitive actions and private disclosure would amend it. | Owner choice in DEC-09 |
-| X-3 | DL-92 says entry removal is not governed-record deletion; the directive warns that retention must not override removal intent. | Owner choice of removal default in DEC-04 |
-| X-4 | Preservation Holds (OD-36) are open, but removal, retention and compaction depend on them. | Existing Owner decision OD-36 |
-| X-5 | At Risk meaning (OD-98) is open; AC-04 can be built but not given meaning. | Existing Owner decision OD-98 |
+| X-1 | P-09 acceptance covers recovery after Merged Place subentry deletion; DEC-03 removes subentries. The machinery is reused, but the adapted trigger needs new Owner runtime acceptance after implementation. | Owner direction (DL-184): P-09 preserved, triggers adapted; X-1 stays the HA-DEV runtime acceptance gate after implementation |
+| X-2 | DL-129 clause 2 says trace persistence never stops a governed action; STOP SAFELY for identity-sensitive actions and private disclosure would amend it. | Resolved by Owner direction (DL-184): STOP SAFELY for sensitive actions when evidence cannot be durably committed; the DL-129 clause 2 wording amendment needs approval |
+| X-3 | DL-92 says entry removal is not governed-record deletion; the directive warns that retention must not override removal intent. | Resolved by Owner direction (DL-184): removal deletes configuration and authorization; the DL-92 removal amendment needs approval |
+| X-4 | Preservation Holds (OD-36) are open, but removal, retention and compaction depend on them. | OD-36 stays open; affects erasure and retention under hold in WP-30D, not DEC-24 |
+| X-5 | At Risk meaning (OD-98) is open; AC-04 can be built but not given meaning. | OD-98 stays open; affects AC-04 meaning, not DEC-24 |
+| X-6 | Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data). | Ledger amendments LA-3 and LA-4: change records of governed resources hold governed meaning (changed fields, actor, source, correlation, outcome), not a Recorder stream; Owner approval in DEC-09 |
+| X-7 | DL-129 clause 1 and DL-137 place the live Explainability database in Connected Storage; the Owner directs no live transactional database on network storage without an approved justification. | Ledger amendments LA-1 and LA-5: the live repository is local to the service; Connected Storage holds archives and backups; Owner approval in DEC-09 |
 <!-- /generated:pkg_readiness -->
 
 ## 7. Requirements coverage and the eight amendments
 
-Coverage is unchanged by this package (the counts were verified against `5f2a03e`); approving the
-amendments changes the governing text, not the requirement IDs (DL-182 rule 6).
+Coverage is unchanged by this package (the counts were verified against `5f2a03e` and again on
+2026-12-19); approving the amendments changes the governing text, not the requirement IDs (DL-182
+rule 6). The four DEC-03 amendments are retained unchanged; the four DEC-09 amendments are revised to
+the service and outbox model. The DEC-09 revision also needs ledger-level amendments whose clauses carry
+no AMENDMENT REQUIRED requirement; they are listed in section 7.1.
 
 <!-- generated:pkg_coverage -->
 | Release 1.0 coverage | Requirements |
@@ -554,17 +574,19 @@ Total Release 1.0: 1940. Amendments by decision: DEC-03 4, DEC-09 4. Every AMEND
 
 - **Source:** docs/governance/decision-ledger.md, DL-129 clause 1
 - **Current text:** 1. Authoritative location: Connected Storage, reusing DL-92's persistence mechanism, never a competing one. The Decision Trace is persisted durably in Connected Storage (one governed JSON-backed record class per DL-92's already-accepted Storage-helper-based mechanism, deployed as the already-accepted External History Retention extension, DL-42, because Decision Trace needs longer-than-native-practical retention, no per-record purge exemption natively, and a structured record native Activity cannot represent — exactly the gap connected-storage.md already lists). Native Home Assistant Activity/Logbook is never the authoritative Decision Trace; no second Explainability model, no second Recorder, no HTBW Activity responsibility or store is created.
-- **Proposed text:** Authoritative location: the single Explainability repository owned by Core (DL-137), held as a bounded local single-writer working store in the Home Assistant configuration directory for records not yet archived, and as sealed, immutable archive segments in Connected Storage for durable history. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created.
-- **Rationale:** Removes the live database on a network filesystem (NF-12, GAP-03), lets capture continue offline and keeps one logical repository; replaces the Storage-helper wording already superseded by DL-137's SQLite repository.
-- **Owner approval:** "Approve the amended DL-129 clause 1 as proposed in DEC-09."
+- **Proposed text:** Authoritative location: the single Explainability repository (DL-137), held by the BehavesWell Explainability service on household-controlled local storage outside Home Assistant's configuration directory. Core captures through a durable local outbox, which is a delivery mechanism, not a second repository. Connected Storage holds sealed archive segments and repository backups, never the live database. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created.
+- **Rationale:** Owner direction: no live database on network storage (X-7); the Voice Evidence precedent for a separately run service; replaces the Storage-helper wording already superseded by DL-137's SQLite repository.
+- **Disposition:** REVISED to the service and outbox model
+- **Owner approval:** "Approve the amended DL-129 clause 1 (ledger amendment LA-1) as proposed in DEC-09."
 
 #### BW-REQ-1587 — AMENDMENT (DEC-09)
 
 - **Source:** docs/governance/decision-ledger.md, DL-129 clause 2
 - **Current text:** 2. Durable Decision Trace capture is therefore a Connected-Storage capability dependency (DL-41), and this governs only itself. Where Connected Storage is absent or unconfigured, durable Decision Trace persistence is unavailable as an ordinary dependency outcome — reported, never rendered as a trust, identity, or permission failure. CRITICAL: this never stops the underlying governed action, non-action, suppression, or refusal from proceeding according to its own governance. Explainability capture and the Home's governed operation are separate; a storage-dependent capability that itself requires storage (for example, saving an Asset document) still depends on storage per DL-41 unchanged — only durable trace *persistence* degrades, never the decision the trace would have explained.
-- **Proposed text:** Durable archival of the Decision Trace is a Connected Storage capability dependency (DL-41). Where Connected Storage is absent or unavailable, records are captured in the local working store and archived when it returns; the delay is reported, never rendered as a trust, identity or permission failure, and never stops the governed action, non-action, suppression or refusal. Where the local working store cannot capture, the Explainability failure policy applies.
-- **Rationale:** Connected Storage absence no longer prevents capture; the accepted CONTINUE guarantee is kept for storage outages. If the Owner chooses STOP SAFELY for identity-sensitive actions and private disclosure, the last sentence carries that exception.
-- **Owner approval:** "Approve the amended DL-129 clause 2, and choose CONTINUE or STOP SAFELY for identity-sensitive actions and private disclosure when local capture is unavailable."
+- **Proposed text:** Durable capture is the local outbox commit (DURABLY COMMITTED). Connected Storage absence or outage, and service unavailability, delay archival or ingestion only: reported, never rendered as a trust, identity or permission failure, and never stopping the governed action, non-action, suppression or refusal. Where evidence cannot be durably committed, ordinary home control, messaging and automation-facing evaluations continue with a gap record; identity-sensitive actions, private information access and Extended Intelligence requests stop safely. A sensitive action whose evidence is durably committed is never stopped by archive or service unavailability.
+- **Rationale:** Owner direction X-2 (DL-184). The accepted CONTINUE guarantee stands for storage and service outages; the stop applies only when no durable local commit is possible.
+- **Disposition:** REVISED: Owner choice replaced by the Owner direction
+- **Owner approval:** "Approve the amended DL-129 clause 2 (ledger amendment LA-2)."
 
 #### BW-REQ-1825 — AMENDMENT (DEC-03)
 
@@ -572,6 +594,7 @@ Total Release 1.0: 1940. Amendments by decision: DEC-03 4, DEC-09 4. Every AMEND
 - **Current text:** A Room subentry is created only when the household commissions and saves configuration — never merely because an Area appears or joins a merge; the household-facing status of an Area with none is *No BehavesWell Setup Yet*, a commissioning status, not an error.
 - **Proposed text:** A Place configuration record is created in htbw.household only when the household commissions and saves configuration, never merely because an Area appears or joins a merge; the household-facing status of an Area with none is No BehavesWell Setup Yet, a commissioning status, not an error.
 - **Rationale:** Same rule; the record moves from a Room subentry to htbw.household.
+- **Disposition:** RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)
 - **Owner approval:** "Approve the amended DL-162 sentence 2."
 
 #### BW-REQ-1827 — AMENDMENT (DEC-03)
@@ -580,6 +603,7 @@ Total Release 1.0: 1940. Amendments by decision: DEC-03 4, DEC-09 4. Every AMEND
 - **Current text:** It is persisted as one Merged Room config subentry beneath the household entry (the DL-148/DL-151 placement for Merged-Room configuration), never a parallel persistence subsystem; its Floor is read live from its members and never stored (DL-125 §2, §9).
 - **Proposed text:** It is persisted as one Merged Place record in htbw.household (DEC-03), never a parallel persistence subsystem; its Floor is read live from its members and never stored (DL-125 sections 2 and 9).
 - **Rationale:** Same rule; the record moves from a Merged Room subentry to htbw.household.
+- **Disposition:** RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)
 - **Owner approval:** "Approve the amended DL-162 sentence 4."
 
 #### BW-REQ-0143 — AMENDMENT RESOLVING A RESIDUAL (DEC-03)
@@ -588,6 +612,7 @@ Total Release 1.0: 1940. Amendments by decision: DEC-03 4, DEC-09 4. Every AMEND
 - **Current text:** Not guaranteed: recovery of a Merged Place deleted before protection began (DL-179 §7); recovery of an individual Place's own configuration after native Room subentry deletion (DL-179 §5, future); a complete Change Record of recovery (*Configuration history* below; the recovery event history is interim).
 - **Proposed text:** Not guaranteed: recovery of a Place or Merged Place whose configuration was lost before protection began, and a complete Change Record of recovery (Configuration history below; the recovery event history is interim). Recovery of an individual Place's configuration is provided by the Configuration Recovery Foundation (DEC-05).
 - **Rationale:** Room subentries no longer exist, and DEC-05 extends recovery to individual Places.
+- **Disposition:** RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)
 - **Owner approval:** "Approve the amended Room Configuration contract paragraph."
 
 #### BW-REQ-1836 — AMENDMENT RESOLVING A RESIDUAL (DEC-03)
@@ -596,24 +621,42 @@ Total Release 1.0: 1940. Amendments by decision: DEC-03 4, DEC-09 4. Every AMEND
 - **Current text:** Residuals (not decided here): whether Areas with no native Floor may merge with one another (the implementation refuses them, the most conservative reading of rule 2, pending Owner confirmation); how a constituent's later native Floor move is resolved (the implementation reports it as needing attention and never dissolves the Merged Place); partial membership editing (ui-patterns.md §23 *Composite Edit*); and a Merged Place subentry deleted directly from the integration page, which bypasses the unmerge distribution
 - **Proposed text:** Residuals (not decided here): whether Areas with no native Floor may merge with one another (the implementation refuses them, pending Owner confirmation); how a constituent's later native Floor move is resolved (reported as needing attention, never dissolving the Merged Place); and partial membership editing (ui-patterns.md section 23 Composite Edit). A Merged Place can no longer be deleted from the Integration page, because it is not a config subentry (DEC-03); its unexpected loss is handled by DEC-05 recovery.
 - **Rationale:** The fourth residual disappears with subentries; the other three are unchanged.
+- **Disposition:** RETAINED unchanged: consistent with the Owner's D2 direction (DL-184)
 - **Owner approval:** "Approve the amended DL-162 sentence 21."
 
 #### BW-REQ-1596 — COMPATIBLE; SCOPE NARROWS (DEC-09)
 
 - **Source:** docs/governance/decision-ledger.md, DL-129 clause 11
 - **Current text:** 11. External-storage outage produces an honest coverage-gap record on recovery, never fabricated traces. When Connected Storage returns after an outage, Explainability creates a durable recovery/gap record identifying the affected interval with only the temporal precision the evidence actually supports (a known last-successful write, or a Truth-held storage-unavailable Fact, where either exists) — it never invents an exact boundary it does not have evidence for, and it never retroactively fabricates traces for the gap. A later question about an event inside that interval is answered honestly: durable Explainability coverage was unavailable for that interval, and HTBW may attempt the clause-10 diagnostic fallback from surviving evidence, never presented as the missing historical trace.
-- **Proposed text:** Unchanged text, with one added sentence: With the local working store (DEC-09), a Connected Storage outage delays archival without creating a coverage gap; a gap record is created for intervals with no local capture, or for records lost with the host before archival.
+- **Proposed text:** Unchanged text, with one added sentence: With the outbox and the Explainability service (DEC-09), a Connected Storage or service outage delays archival or ingestion without creating a coverage gap; a gap record is created only for intervals with no durable commit, or for records lost with the host before archival or backup.
 - **Rationale:** The honest-gap rule stands; fewer situations create a gap.
-- **Owner approval:** "Approve the added sentence to DL-129 clause 11."
+- **Disposition:** REVISED to the service and outbox model
+- **Owner approval:** "Approve the added sentence to DL-129 clause 11 (ledger amendment LA-6)."
 
 #### BW-REQ-1685 — COMPATIBLE; CONSTRAINS THE DESIGN (DEC-09)
 
 - **Source:** docs/governance/decision-ledger.md, DL-137 sentence 12
 - **Current text:** Connected Storage Backup coverage must be deliberately configured/verified by the household and is never assumed included in ordinary Home Assistant Backup merely because the database is reachable; multi-year Explainability growth is therefore never a silent Backup-size driver.
-- **Proposed text:** Unchanged text, with one added sentence: The local working window is inside Home Assistant backups (NF-14) and is bounded by an Owner-set limit, so it is never a silent Backup-size driver either.
-- **Rationale:** The working store is in the configuration directory and therefore in every backup.
-- **Owner approval:** "Approve the added sentence to DL-137 sentence 12 and set the working-window bound."
+- **Proposed text:** Unchanged text, with one added sentence: The live repository is excluded from ordinary Home Assistant backup and backed up by the service to Connected Storage; Core's outbox is inside Home Assistant backups and bounded by an Owner-set limit, so neither is a silent Backup-size driver.
+- **Rationale:** The repository moves out of the configuration directory; only the bounded outbox stays in Home Assistant backups.
+- **Disposition:** REVISED to the service and outbox model
+- **Owner approval:** "Approve the added sentence to DL-137 sentence 12 (ledger amendment LA-5) and set the outbox bound."
 <!-- /generated:pkg_amendments -->
+
+### 7.1 Ledger amendments (DEC-04 and DEC-09)
+
+Exact wording for the accepted ledger clauses the DEC-09 revision and the DEC-04 direction touch. Nothing is applied until the Owner approves the decision that lists it.
+
+<!-- generated:pkg_ledger_amendments -->
+| ID | Ledger entry | Decision | Current wording | Proposed wording | Requirements |
+|---|---|---|---|---|---|
+| LA-1 | DL-129 clause 1 | DEC-09 | Authoritative location: Connected Storage, reusing DL-92's persistence mechanism, never a competing one. The Decision Trace is persisted durably in Connected Storage (one governed JSON-backed record class per DL-92's Storage-helper mechanism, deployed as the External History Retention extension, DL-42). | Authoritative location: the single Explainability repository (DL-137), held by the BehavesWell Explainability service on household-controlled local storage outside Home Assistant's configuration directory. Core captures through a durable local outbox, which is a delivery mechanism, not a second repository. Connected Storage holds sealed archive segments and repository backups, never the live database. Native Activity and Logbook are never the authoritative Decision Trace; no second Explainability model, no second Recorder and no HTBW Activity responsibility or store is created. | BW-REQ-1586 |
+| LA-2 | DL-129 clause 2 | DEC-09 | Durable Decision Trace capture is a Connected-Storage capability dependency (DL-41) ... this never stops the underlying governed action, non-action, suppression, or refusal from proceeding according to its own governance. | As the BW-REQ-1587 amendment. | BW-REQ-1587 |
+| LA-3 | DL-129 clause 7 | DEC-09 | A Decision Trace is created when HTBW participates in a governed evaluation, never merely because a raw entity or sensor state changed. A repeated sensor fluctuation causing no governed evaluation creates no trace (Home Assistant's own history is sufficient). | Unchanged for Decision Traces, with an added sentence: Separately, Explainability records change records for operational activity, configuration, identity and authorization, lifecycle and governance changes of resources under BehavesWell governance (DEC-09 coverage A to E), including manual operations, as changed-field records; a measurement creates a change record only under a governed significance rule (for example a tolerance crossing or the Asset Intelligence measurement-change grouping), so a repeated fluctuation still creates none. Home Assistant history is supplementary provenance, never the explanation. | None flagged (the clause is extracted under CAP-090; coverage unchanged) |
+| LA-4 | DL-92 (Recorder sentence and removal sentence) | DEC-09 and DEC-04 | No second Recorder is created: this decision persists only the governed meaning Home Assistant does not already represent (DL-46), never a copy of native Recorder, Logbook or statistics data. Config-entry removal is distinguished from governed-record deletion: removing or reinstalling the config entry does not, by itself, delete or recreate governed records. | Recorder sentence unchanged, with an added sentence: Explainability change records (DEC-09) hold governed meaning (changed fields with before and after values, actor where established, source, correlation and outcome) for resources under BehavesWell governance, not a copy of the Recorder stream. Removal sentence replaced: Removing BehavesWell Core deletes its active configuration, recovery evidence and authorization records and ends its governed operational records with their lifecycle (DEC-04); historical Explainability evidence follows its own retention and household-directed erasure, never restores authorization, and is never adopted as configuration on reinstall. | BW-REQ-1360 (no second Recorder) stays HOME: the added sentence is compatible |
+| LA-5 | DL-137 (location sentence and sentence 12) | DEC-09 | The Explainability database resides in Connected Storage (DL-129's authoritative location, unchanged); Connected Storage Backup coverage must be deliberately configured ... multi-year Explainability growth is never a silent Backup-size driver. | The Explainability database resides on the Explainability service's household-controlled local storage; its sealed archive segments and backups reside in Connected Storage. Sentence 12 as the BW-REQ-1685 amendment. SQLite, origins and the household-configured retention are unchanged. | BW-REQ-1685 |
+| LA-6 | DL-129 clause 11 | DEC-09 | External-storage outage produces an honest coverage-gap record on recovery, never fabricated traces. | As the BW-REQ-1596 amendment. | BW-REQ-1596 |
+<!-- /generated:pkg_ledger_amendments -->
 
 ## 8. Home Assistant Gold and Platinum
 
@@ -624,10 +667,10 @@ only on evidence against the official rules, never from passing tests.
 | Decision | Current compliance | Release 1.0 applicability | Future applicability | Blocking deficiency | Valid exemptions |
 |---|---|---|---|---|---|
 | DEC-03 | config-flow, unique-config-entry, runtime-data and config-entry-unloading evidenced today; reconfiguration rests on subentries | reconfiguration-flow through a household reconfigure step; diagnostics with redaction of the Person partition; test-coverage of C1 to C10 | strict-typing (Platinum) unchanged | None, if diagnostics redaction and the corruption tests land with WP-13A | None |
-| DEC-04 | docs-removal-instructions partial | docs-removal-instructions names retained data and erasure; stale-devices | None | Removal default (Owner) | None |
+| DEC-04 | docs-removal-instructions partial | docs-removal-instructions names retained data and erasure; stale-devices | None | None: removal default settled by Owner direction (DL-184) | None |
 | DEC-05 | repair-issues evidenced by P-09 | repair-issues for C2 to C5 and OP-04 | None | None | None |
 | DEC-08 | No People entities | diagnostics redaction | Entity rules if DEC-20 allows Person entities | None | Person entity rules EXEMPT while no Person entity exists |
-| DEC-09 | None | async-dependency (Platinum): database work off the event loop; diagnostics report export state without record content | None | GAP-03 evaluation | Entity rules do not apply |
+| DEC-09 | None: not built | async-dependency (Platinum): outbox writes and service calls off the event loop; diagnostics (Gold) report outbox depth, ingestion lag and archive state without record content; repair-issues (Gold) for backlog and integrity; docs-removal-instructions (Bronze) explain RM-5 and RM-6 | inject-websession (Platinum) if the service client uses HTTP | WP-30A measurement against the proposed thresholds | Entity rules do not apply; the App is outside the integration Quality Scale |
 | DEC-10 | None | Client-side only: inject-websession and async-dependency (Platinum) | discovery, reauthentication-flow when the appliance exists (Release 2.0) | None for Release 1.0 | reauthentication-flow EXEMPT until credentials exist |
 | DEC-12 | Repairs only; entity rules EXEMPT because no entities exist | devices, dynamic-devices, stale-devices, entity-category, entity-device-class, entity-disabled-by-default, entity-translations, icon-translations, exception-translations, action-setup, action-exceptions | None | OD-98 for AC-04 meaning | AC-03 and AC-05 withheld: EXEMPT, not failures |
 <!-- /generated:pkg_gold -->
@@ -659,7 +702,7 @@ The diagrams are in [diagrams.md](diagrams.md) and are not repeated here:
 |---|---|---|
 | Configuration and lifecycle | [VIEW-E](diagrams.md#view-e-configuration-and-persistence) (revised) | Entry, two configuration Stores, recovery evidence, record Stores, Explainability |
 | Cross-store consistency | [VIEW-Q](diagrams.md#view-q-cross-store-consistency) (new) | Commit point, follow-ups, restart and reconciliation |
-| Explainability archival lifecycle | [VIEW-R](diagrams.md#view-r-explainability-archival-lifecycle) (new) | Captured, sealed, archived-verified, pruned; failure states |
+| Explainability evidence lifecycle | [VIEW-R](diagrams.md#view-r-explainability-evidence-lifecycle) (revised 2026-12-19), with [VIEW-F](diagrams.md#view-f-evidence-and-explainability) | Constructed, durably committed, ingested, archived, retained, expired or erased; failure states |
 | Identity and authorization | [VIEW-G](diagrams.md#view-g-identity-and-authorization) (revised) | Trust as the single authority; nothing restored by recovery |
 | Automation interface | [VIEW-J](diagrams.md#view-j-home-assistant-automation-interfaces) (revised) | Catalog AC-01 to AC-10 and withheld outputs |
 | Release 1.0 to 2.0 extension | [VIEW-K](diagrams.md#view-k-extended-intelligence) (revised) | IF-11 additions; the appliance never reaches Core storage |
@@ -674,7 +717,7 @@ The diagrams are in [diagrams.md](diagrams.md) and are not repeated here:
 - **Retire:** Room subentry flows and the subentry-deletion recovery trigger, only after the replacement
   is accepted at runtime.
 - **Dependencies:** DEC-24 before any of it; OD-36 before retention and removal of records; OD-98
-  before AC-04 meaning; DEC-20 before any Person entity; the GAP-03 evaluation before WP-30.
+  before AC-04 meaning; DEC-20 before any Person entity; WP-30A measurement before WP-30B to 30D.
 - **Critical path:** not finalized before DEC-24. Historical document reconciliation is not the next
   priority.
 
@@ -713,7 +756,159 @@ package changes them; WP-13 must re-verify each before the subentry code is reti
 - Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).
 - Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).
 - Whether recorder.purge_entities also removes long-term statistics (RM-3).
-- When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14), and the working store's file name must not match it.
-- The numeric Explainability targets (owner_targets).
 - The persistent_notification.async_create signature (NF-17).
+- When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it.
+- The household event rate and data volume, and SQLite's margin on the Reference Home host (WP-30A).
 <!-- /generated:pkg_unknowns -->
+
+## 15. Consolidated Owner decision record (2026-12-19)
+
+The Owner's directions of 2026-12-19 are recorded in the ledger as **DL-184** (the Owner's wording; no
+agent decided anything). A direction is not approval: every DEC below stays **PROPOSED** until the Owner
+makes its approval statement in section 3.
+
+| Decision | Owner direction (DL-184) | Effect on this package |
+|---|---|---|
+| DEC-03 | D2 accepted as the direction: `htbw.household` (with the private Person partition) and `htbw.trust`; recovery store separate; no `htbw.people` | Recommendation unchanged; approval statement unchanged |
+| DEC-04, X-3 | Removal deletes active configuration and authorization records; operational artifacts follow their governed lifecycle; history follows its own retention and erasure; never restores authorization | Choice removed from the approval statement; RM-4 and RM-5 revised; DL-92 amendment LA-4 prepared |
+| DEC-05 | P-09 preserved, triggers adapted; no recreation of native objects, no name matching, household resolution; configuration recovery is not authorization recovery; X-1 is the runtime gate | Recommendation unchanged; voice authorization split from the voice association (section 4.6) |
+| DEC-08 | Person configuration in the Person partition, access relationships in trust; one owner per item; Voiceprints stay in the App | People boundary reviewed: 12 items become 13 (below) |
+| DEC-09, X-2 | Explainability is the Home's governed evidence memory; HA-independent; complete coverage; Asset Intelligence change audit; sensitive actions stop safely without durable capture; no live database on network storage; retention unchanged | DEC-09 rewritten (section 3; design in [foundation-architecture.md](foundation-architecture.md) section 25) |
+| Music Assistant | DL-183 authoritative, not reopened | Section 16 |
+| Requirements | Independently governed requirements independently traceable; new IDs only with explicit approval | Section 17 |
+
+**People boundary review (DEC-08).** Eleven of the twelve items already had one owner each. The
+twelfth, "Voiceprint associations", combined two relationships with different semantics, which the
+direction says to keep distinct: the **identity association** (which Person a Core-minted voice subject
+belongs to) confers no authority, so it moves to the Person partition of `htbw.household` and is
+recovered only with explicit household confirmation; **voice authorization** (whether that Person may
+act or receive private content by voice) confers access, so it stays in `htbw.trust` and is never
+recovered. Identity evidence stays in `htbw.identity`, captured into Explainability as evidence.
+Voiceprints and biometric evidence stay in the App. The table in section 4.6 has 13 rows; each has one
+owner.
+
+## 16. Music Assistant reconciliation (DL-183)
+
+DL-183 is authoritative and is not reopened. The revised Foundation is consistent with it:
+
+- **Configuration.** Person-scoped music preferences sit in the Person partition of `htbw.household`
+  (DEC-08); Room-scoped music settings sit with the Place (DEC-03); a music-library or account access
+  relationship would sit in `htbw.trust`. A music queue is not a Person preference record.
+- **Explainability.** Music operations are category A operational evidence; Concierge decisions about
+  music are Decision Traces. Music Assistant owns the queue, so Explainability records Concierge's
+  request and the observed outcome, never a copy of the queue.
+- **Release 2.0.** Extended Intelligence reads music evidence only through IF-11 evidence requests
+  (section 25.11 of the architecture); it never bypasses Concierge playback authority. GAP-23 is
+  preserved. IF-11 needs no amendment for Music Assistant MCP.
+- **Security.** #224 owns the Production MCP investigation (EXPOSED, AUTHENTICATED, AUTHORIZED,
+  EXECUTABLE, OBSERVED EXECUTION stay distinct); nothing here duplicates it.
+- **Runtime acceptance.** WP-60 and WP-62 keep the HA-DEV music acceptance items; none was run.
+
+## 17. Requirements remediation
+
+**Identity contract tables (GAP-35), corrected.** The two tables in
+[identity-contract.md](../contracts/identity-contract.md) (lines 109 to 114 and 164 to 173) have peer
+columns ("The provider returns" / "The provider never returns"; "HTBW Integration (acting for
+Identity) owns" / "The App owns, as authoritative technical store and lifecycle executor"). The
+extractor dropped the first column's label, so each statement read as if the second column qualified
+the first. The extractor now labels both cells. Sixteen requirements were corrected: BW-REQ-0642 to
+BW-REQ-0647 and BW-REQ-0663 to BW-REQ-0672. Identifiers, source lines, cardinality and every register
+count are unchanged; each changed record keeps its previous statement in `amendments` (BW-REQ-0647 and
+BW-REQ-0672 have one cell, so their key did not change). The source contract was not changed.
+
+**Split proposal (needs Owner approval; not applied).** In all three tables the two cells of a row are
+independent obligations placed side by side; the pairing carries no meaning. Making each independently
+traceable needs **21 new identifiers**. The existing ID keeps the first cell, whose meaning is unchanged;
+the second cell gets a new ID. No ID is renumbered.
+
+| Existing ID keeps | New ID | Second cell |
+|---|---|---|
+| BW-REQ-0327 Person-scoped: Preferred artist | BW-REQ-1984 | Room-scoped: Last song played in the room |
+| BW-REQ-0328 Person-scoped: Preferred genre | BW-REQ-1985 | Room-scoped: Last genre played in the room |
+| BW-REQ-0329 Person-scoped: Preferred album | BW-REQ-1986 | Room-scoped: Music volume |
+| BW-REQ-0330 Person-scoped: Preferred playlist | BW-REQ-1987 | Room-scoped: Duck volume |
+| BW-REQ-0331 Person-scoped: Personal media defaults | BW-REQ-1988 | Room-scoped: TTS volume |
+| BW-REQ-0332 Person-scoped: Personal Follow-Me setting | BW-REQ-1989 | Room-scoped: Current room experience |
+| BW-REQ-0333 Person-scoped: Current personal media session | BW-REQ-1990 | Room-scoped: Room-specific resume state |
+| BW-REQ-0642 The provider returns (complete result) | BW-REQ-1991 | The provider never returns (its row's cell) |
+| BW-REQ-0643 The provider returns (nothing further) | BW-REQ-1992 | The provider never returns: a confidence band |
+| BW-REQ-0644 The provider returns (encoder versions) | BW-REQ-1993 | The provider never returns (its row's cell) |
+| BW-REQ-0645 The provider returns (quality summary) | BW-REQ-1994 | The provider never returns: a threshold verdict |
+| BW-REQ-0646 The provider returns (technical outcomes) | BW-REQ-1995 | The provider never returns: authorization, permission |
+| BW-REQ-0663 Integration owns: Person Setup and person_id | BW-REQ-1996 | The App owns: receipt of the handed-off recordings |
+| BW-REQ-0664 Integration owns: the consent gate | BW-REQ-1997 | The App owns: encoder execution |
+| BW-REQ-0665 Integration owns: enrollment UX and handoff | BW-REQ-1998 | The App owns (its row's cell) |
+| BW-REQ-0666 Integration owns: the retention policy | BW-REQ-1999 | The App owns (its row's cell) |
+| BW-REQ-0667 Integration owns: the live interaction | BW-REQ-2000 | The App owns: reading the household policy |
+| BW-REQ-0668 Integration owns: contextual evidence | BW-REQ-2001 | The App owns: Voiceprint rebuild |
+| BW-REQ-0669 Integration owns: Identity fusion and resolution | BW-REQ-2002 | The App owns (its row's cell) |
+| BW-REQ-0670 Integration owns: Breaking Identity Update governance | BW-REQ-2003 | The App owns (its row's cell) |
+| BW-REQ-0671 Integration owns: Operational Trust handoff | BW-REQ-2004 | The App owns: comparison against the eligible set |
+
+BW-REQ-0647 and BW-REQ-0672 have one cell and stay as they are. The new numbers assume nothing else is
+added first; the generator would pin the mapping explicitly rather than rely on fuzzy matching. The
+Owner may approve the continuity split alone (7 IDs), the identity split alone (14 IDs), both, or
+neither.
+
+## 18. Blueprint technical-debt baseline
+
+`mypy` on `scripts/blueprint` reports 19 errors, all typing-only. None changes what the generator writes
+or what the validator checks: every flagged value has the runtime type the code expects.
+
+| Count | File and kind | Cause | Correctness impact |
+|---|---|---|---|
+| 13 | `blueprint.py` type-arg | Bare `dict` annotations | None |
+| 1 | `blueprint.py` no-any-return | `json.loads` returns `Any` | None |
+| 2 | `blueprint.py` union-attr | A heterogeneous row dict; `id` is always a string | None |
+| 1 | `blueprint.py` dict-item | An integer file count in a dict inferred as string-valued | None (print summary only) |
+| 1 | `blueprint.py` assignment | The name `row` reused in the validate summary | None |
+| 1 | `requirements.py` var-annotated | Unannotated local `rel` | None |
+
+The scripts are outside the strict-mypy gate, which covers `custom_components/htbw`. No material
+correctness defect was found. Remediation is not part of this package.
+
+## 19. DEC-24 readiness
+
+| Item | Blocks DEC-24? | Reason |
+|---|---|---|
+| X-1 P-09 adapted trigger | No | Runtime acceptance after implementation (Owner direction) |
+| X-2 failure policy, X-3 removal default | No | Settled by Owner direction; the wording amendments are approved with DEC-09 and DEC-04 |
+| X-6 coverage against DL-129 clause 7 and DL-92 | No, if LA-3 and LA-4 are approved with DEC-09 | Wording prepared |
+| X-7 live database location | No, if LA-1 and LA-5 are approved with DEC-09 | Wording prepared |
+| OD-36 Preservation Holds | **No** | Affects erasure and retention under hold (WP-30D) and RM-4 history, not where anything lives or who owns it; the Hold record already has a home in `htbw.trust` |
+| OD-98 At Risk meaning | **No** | Affects AC-04's meaning and the Asset evaluation rules, not the AC-04 entity's home or the Foundation |
+| Performance thresholds | No | Set after WP-30A measurement; the architecture does not depend on their values |
+| Requirement split (21 IDs) | No | Traceability improvement; the obligations already have homes |
+
+**Assessment.** DEC-24 is ready for the Owner once the seven decision statements in section 3 are made.
+Nothing in this package approves it.
+
+## 20. Remaining Owner decisions
+
+1. The approval statements for DEC-03, DEC-08, DEC-04, DEC-05, DEC-09, DEC-10 and DEC-12 (section 3),
+   including the ledger amendments LA-1 to LA-6 and the eight requirement amendments (section 7). The
+   DEC-09 statement also covers the two Native-First deviations (the Explainability App and the outbox
+   file, DL-175).
+2. DEC-24, after item 1.
+3. The requirement split: 7 continuity IDs, 14 identity IDs, both or neither (section 17).
+4. Explainability options that do not block DEC-24: **RD-1** a separate historical retention tier
+   (default: none; the household's preset governs); **RD-2** retention for derived patterns and
+   recommendations (before Release 2.0); **RD-3** how long backups may hold erased evidence before
+   rotation (stated honestly in the panel); **RD-4** the horizon baseline (architecture section 25.4;
+   default without it: the oldest explainable configuration is the retention horizon).
+5. The numeric thresholds PT-1 to PT-10 and the outbox bound, after WP-30A measures them.
+6. Existing open decisions: OD-36 and OD-98.
+
+## 21. Recommended first implementation work packages
+
+Proposed, not authorized; each needs DEC-24 and its own implementation authorization.
+
+1. **WP-13A Store persistence layer** stays first (section 11): it unblocks every configuration
+   decision and changes nothing the household sees.
+2. **WP-30A Explainability evaluation and benchmark:** measure the HA-DEV event rate, build the
+   synthetic workloads W-1 to W-4, run PT-1 to PT-10 and HI-1 against a SQLite prototype outside Home
+   Assistant, and a power-loss test of the outbox. Output: measurements for the Owner's thresholds and
+   the B-or-C confirmation. No deployment, no Production.
+3. Then **WP-30B** Core outbox and capture API, **WP-30C** Explainability service App (repository,
+   ingestion, retrieval, retention), **WP-30D** archive, backup and erasure, and **WP-31** onto the
+   capture API. The Asset Intelligence change-audit mapping (architecture section 25.3) is a WP-30C test.

@@ -66,13 +66,13 @@
    "gaps": [
     "GAP-10"
    ],
-   "recommendation": "Adopt the removal matrix: configuration, recovery evidence and Core's entities, devices, Repairs and labels are deleted; trust, governed records and Explainability history follow the household's recorded choice (keep or erase); Connected Storage archives are never silently deleted; App and appliance data are deleted only on an explicit household request. Without a recorded choice, keep RM-4 and RM-5 inert and post a persistent notification saying what remains and how to erase it. Never re-apply anything on reinstall. (Foundation decision package, foundation-decision-package.md, 2026-12-16; PROPOSED)",
-   "governing": "DL-45, DL-47, DL-92, DL-132, DL-136, DL-179 M-6",
+   "recommendation": "Adopt the removal matrix as revised by the Owner direction: configuration (RM-1), recovery evidence (RM-2), Core's entities, devices, Repairs and labels (RM-3) and trust records (RM-4) are deleted when Core is removed; Core's governed operational records end with Core and are deleted, their explanatory content already held by Explainability (RM-5); the Core outbox is drained when possible and deleted, with undelivered records reported (RM-5); historical Explainability evidence stays with the Explainability service under its own retention and household-directed erasure (RM-5, RM-6); App and appliance data are deleted only on an explicit household request (RM-7, RM-8). Reinstall never re-applies configuration or authorization and never adopts historical evidence as active configuration. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)",
+   "governing": "DL-45, DL-47, DL-92, DL-132, DL-136, DL-179 M-6; DL-184 (Owner direction)",
    "alternatives": [
-    "Remove everything Core ever wrote: Contradicts DL-92 and DL-47; cannot reach backups or App and appliance data",
-    "Matrix with household choice; default keep, inert and notified: Recommended: follows accepted DL-92 when no choice was made and never overrides a recorded erase choice",
-    "Matrix with household choice; default erase: Honours removal intent most strongly but is irreversible and contradicts DL-92 unless amended",
-    "Remove nothing: Leaves Core configuration and devices behind"
+    "Remove everything Core ever wrote: Would also erase historical Explainability evidence and App and appliance data, against the Owner direction",
+    "Remove configuration, recovery evidence, authorization and Core's operational records; history follows its own retention and erasure: Recommended; the Owner direction of 2026-12-19 (DL-184); needs the DL-92 removal amendment",
+    "Matrix with household keep-or-erase choice for trust and governed records: Superseded by the Owner direction",
+    "Remove nothing: Leaves Core configuration and authorization behind"
    ],
    "dependencies": [
     "DEC-03"
@@ -80,7 +80,7 @@
    "release_impact": "Release 1.0 Gold evidence (CAP-131)",
    "deferral_consequence": "WP-72 stays blocked; Gold removal evidence incomplete",
    "critical_path": "Shapes WP-13; decide with DEC-03",
-   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8, the pre-removal household choice, and [keep inert with notification | erase] as the default when no choice was recorded."
+   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19, and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
   },
   {
    "id": "DEC-16",
@@ -189,7 +189,7 @@
    "title": "People boundary: Person configuration in htbw.household, authority in htbw.trust (review D8)",
    "timing": "FOUNDATIONAL DECISION NOW",
    "gaps": [],
-   "recommendation": "Assign every People item as in the People boundary table: Person Setup, preferences, messaging preferences and Person Environmental Requirements in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and Voiceprint associations in htbw.trust; Identity Assertions in htbw.identity, referenced by Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core. (Foundation decision package, foundation-decision-package.md, 2026-12-16; PROPOSED)",
+   "recommendation": "Assign every People item as in the People boundary table (13 rows after the Owner-directed review): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)",
    "governing": "DL-151; DL-179 section 9 (future People direction)",
    "alternatives": [
     "Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups",
@@ -297,19 +297,20 @@
   {
    "id": "DEC-09",
    "order": 14,
-   "title": "Explainability database: authorize a bounded technical evaluation of physical placement and durability",
+   "title": "Explainability evidence memory: repository, service and durable ingestion",
    "timing": "INTERFACE NOW, IMPLEMENTATION LATER",
    "gaps": [
     "GAP-03",
     "GAP-18"
    ],
-   "recommendation": "Approve the split: one logical Explainability repository owned by Core; a bounded local single-writer working store in the configuration directory; sealed, immutable, hash-chained segments in Connected Storage, written as .partial, renamed, read back and verified before local pruning; read-only retrieval; backup hooks that seal and checkpoint. Apply the failure policy (CONTINUE for home control, messaging and evaluations; STOP SAFELY for Extended Intelligence without local capture; the Owner's choice for identity-sensitive actions and private disclosure). Keep SQLite (DL-137) unless the evaluation fails. The Owner sets the numeric targets after the evaluation. (Foundation decision package, foundation-decision-package.md, 2026-12-16; PROPOSED)",
-   "governing": "DL-129, DL-137, DL-151; connected-storage.md",
+   "recommendation": "Approve option B with the outbox E. Explainability is one logical repository (DL-137) held by a dedicated BehavesWell Explainability service, packaged as a Home Assistant App on the same physical host by default (the same image may run on a separate household appliance), with a SQLite repository on the App's local storage. Core captures every record into its durable local outbox and delivers it with acknowledged, idempotent upserts. The service seals verified archive segments and repository backups into Connected Storage, never the live database. Evidence states: CONSTRUCTED, DURABLY COMMITTED, INGESTED, ARCHIVED, RETAINED, then EXPIRED or ERASED. Records follow the change-audit contract (changed fields only, Asset Intelligence compatible) with the smallest baseline for historical configuration. Failure policy as the Owner directed. Retention unchanged (DL-137); the performance thresholds are proposals the Owner sets after measurement. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)",
+   "governing": "DL-92, DL-129, DL-137, DL-151, DL-184 (Owner direction); connected-storage.md",
    "alternatives": [
-    "(a) SQLite on the share, single writer, rollback journal: Matches DL-137 but depends on NAS locking (NF-12); unverified",
-    "(b) Local working store on the host plus sealed immutable archive segments published to Connected Storage: Recommended split: no live database on a network filesystem; capture continues offline; archive in Connected Storage as DL-129 requires for durable history",
-    "(c) Store-helper JSON segments on the share: No multi-record transactions; scan-only retrieval",
-    "(d) Client/server database: Heaviest deviation; a new service to operate"
+    "A. Embedded SQLite inside Home Assistant (Core opens the repository in the configuration directory): Least to install, but the repository shares Home Assistant's process, disk and failure domain; multi-year growth lands in every Home Assistant backup (against DL-137's backup-size sentence); long-horizon and Release 2.0 queries compete with the event loop's executor; retention and indexing work runs inside Home Assistant. Kept for the outbox only.",
+    "B. Dedicated BehavesWell Explainability service using SQLite (recommended): Separate process, lifecycle and backup lifecycle on household-controlled local storage; SQLite (DL-137) in WAL mode with full synchronous commits and a single writer; readers do not block the writer; no server to administer, no host packages; portable as one container image. Limits: one writer (adequate for a household's write rate, to be measured), analytical scans share the process, so Release 2.0 workloads are bounded by the performance plan.",
+    "C. Dedicated BehavesWell Explainability service using PostgreSQL: Strong concurrency and analytical SQL, but a database server to operate inside the App: memory footprint, tuning, and major-version upgrades that need a dump and restore or pg_upgrade on household hardware. No evidence shows the household write rate needs it. Held as the measured fallback: the service interface hides the engine, so moving to C changes no contract.",
+    "D. Other: live SQLite on Connected Storage, Store-helper JSON segments, a time-series or analytical engine: Live database on network storage is rejected by Owner direction without a verified justification (NF-12, GAP-03); JSON segments give no transactions and scan-only retrieval; a time-series or columnar engine suits Release 2.0 analytics but not record retrieval and adds a second engine. No material advantage shown.",
+    "E. Durable local outbox in Core (delivery mechanism, evaluated with A to D): A bounded SQLite file in the configuration directory, written in an executor with full synchronous commits; the commit is the DURABLY COMMITTED point that gates sensitive actions; delivered in order with idempotent, acknowledged upserts; deleted on acknowledgement. Not a second repository: it holds only undelivered records and answers no explanation query."
    ],
    "dependencies": [
     "DEC-23"
@@ -317,7 +318,7 @@
    "release_impact": "Release 1.0 (CAP-091, CAP-090)",
    "deferral_consequence": "WP-30 cannot start; PH-3 waits",
    "critical_path": "Before WP-30",
-   "approval_required": "I approve DEC-09: the working-store and archive split, the durability model, the archival protocol and the failure policy with [STOP SAFELY | CONTINUE] for identity-sensitive actions and private disclosure when local capture is unavailable; the amendments to DL-129 clauses 1, 2 and 11 and DL-137 sentence 12 as listed; and the evaluation matrix. I will set the numeric targets after the evaluation."
+   "approval_required": "I approve DEC-09: Explainability as the Home's governed evidence memory, held by a dedicated BehavesWell Explainability service packaged as a Home Assistant App with a SQLite repository on the App's local storage (option B), fed by Core's durable local outbox with acknowledged, idempotent delivery (E); Connected Storage holding sealed archive segments and repository backups, never the live database; the evidence lifecycle; the change-audit contract and historical context model; the failure policy as I directed; the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed; and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers. I will set the numeric thresholds after measurement."
   },
   {
    "id": "DEC-02",
@@ -504,7 +505,7 @@
    "title": "Approve the Foundation architecture as the design basis for implementation",
    "timing": "FOUNDATIONAL DECISION NOW",
    "gaps": [],
-   "recommendation": "Approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md and foundation.json) once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided, including the choices in X-1 to X-3; then finalize the development sequence, starting with WP-13A. (Foundation decision package, foundation-decision-package.md, 2026-12-16; PROPOSED)",
+   "recommendation": "Approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md and foundation.json) once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided and the ledger amendments are approved; the Owner directions of DL-184 already settle X-2 and X-3. OD-36 and OD-98 do not block it (DEC-24 readiness in the decision package). Then finalize the development sequence, starting with WP-13A. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)",
    "governing": "Owner directive 2026-12-16 (Foundation architecture, sections 32 and 33); DL-175, DL-180, DL-181, DL-182",
    "alternatives": [
     "Approve as recommended: Recommended once DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are decided",

@@ -295,8 +295,18 @@ def markdown_units(text: str) -> list[dict[str, Any]]:
 
 # Tables whose columns are peer lists, not a key column followed by attributes. Each cell is
 # labelled with its own header, so no cell loses its classification. Bounded to the verified
-# case (continuity-contract.md "Scope rules", DL-100 / DL-112 clause 7; BW-REQ-0327..0333).
-PEER_COLUMN_HEADERS: frozenset[tuple[str, ...]] = frozenset({("Person-scoped", "Room-scoped")})
+# cases (GAP-35): continuity-contract.md "Scope rules" (DL-100 / DL-112 clause 7;
+# BW-REQ-0327..0333) and the two identity-contract boundary tables.
+PEER_COLUMN_HEADERS: frozenset[tuple[str, ...]] = frozenset(
+    {
+        ("Person-scoped", "Room-scoped"),
+        ("The provider returns", "The provider never returns"),
+        (
+            "HTBW Integration (acting for Identity) owns",
+            "The App owns, as authoritative technical store and lifecycle executor",
+        ),
+    }
+)
 
 
 def row_statement(unit: dict[str, Any]) -> str:
@@ -311,7 +321,7 @@ def row_statement(unit: dict[str, Any]) -> str:
 
 def is_peer_row(statement: str) -> bool:
     """Whether a statement was extracted from a PEER_COLUMN_HEADERS table row."""
-    return any(statement.startswith(f"{h[0]}: ") for h in PEER_COLUMN_HEADERS)
+    return any(statement.startswith(f"{c}: ") for h in PEER_COLUMN_HEADERS for c in h)
 
 
 def contract_candidates() -> list[dict[str, Any]]:
@@ -1350,6 +1360,11 @@ def package_blocks(
             + (f"; amended: {', '.join(amended)}" if amended else "")
             + "; ledger: "
             + (", ".join(d["amends"]) or "no ledger entry amended"),
+            *(
+                [f"- **Owner direction:** {d['owner_direction']}"]
+                if d.get("owner_direction")
+                else []
+            ),
             f"- **C. Current approved architecture:** {d['current']}",
             f"- **D. Proposed change:** {d['proposed_change']}",
             f"- **E. Native mechanism and Native-First assessment:** {d['native_mechanism']} "
@@ -1468,9 +1483,9 @@ def package_blocks(
         "explainability_policy",
         [
             ("Action class", "class"),
-            ("Local capture unavailable", "local_capture_unavailable"),
-            ("Connected Storage unavailable", "archive_unavailable"),
-            ("Working window full", "window_full"),
+            ("Evidence cannot be durably committed", "local_capture_unavailable"),
+            ("Connected Storage or service unavailable", "archive_unavailable"),
+            ("Outbox backlog full", "window_full"),
             ("Afterwards", "recovery"),
             ("Basis", "basis"),
         ],
@@ -1519,10 +1534,22 @@ def package_blocks(
             f"- **Current text:** {r['statement']}",
             f"- **Proposed text:** {a['proposed']}",
             f"- **Rationale:** {a['rationale']}",
+            *([f"- **Disposition:** {a['disposition']}"] if a.get("disposition") else []),
             f'- **Owner approval:** "{a["approval"]}"',
             "",
         ]
     blocks["pkg_amendments"] = "\n".join(amend_lines).rstrip()
+    blocks["pkg_ledger_amendments"] = table(
+        "ledger_amendments",
+        [
+            ("ID", "id"),
+            ("Ledger entry", "entry"),
+            ("Decision", "decision"),
+            ("Current wording", "current"),
+            ("Proposed wording", "proposed"),
+            ("Requirements", "requirements"),
+        ],
+    )
     blocks["pkg_gold"] = table(
         "gold_platinum",
         [
