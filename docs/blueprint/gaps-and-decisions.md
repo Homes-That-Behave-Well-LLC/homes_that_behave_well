@@ -4,7 +4,8 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.3.0-proposed, 2026-12-16 (Foundation architecture on `2bbf82c`: GAP-34 and DEC-24 added; the
+> Version 0.3.1-proposed, 2026-12-19 (GAP-35 and GAP-36 added and GAP-23 updated for DL-183, the Release 1.0
+> music decision). Previously 0.3.0-proposed, 2026-12-16 (Foundation architecture on `2bbf82c`: GAP-34 and DEC-24 added; the
 > recommendations for DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are in
 > [foundation-architecture.md](foundation-architecture.md) section 19).
 
@@ -29,8 +30,8 @@
 | Missing decisions | GAP-01 consolidated roadmap approval · GAP-29 Advanced Analytics definition · GAP-30 placement of V1-excluded and unplaced items · GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority |
 | Missing interfaces | GAP-06 Extended Intelligence · GAP-07 automation catalog · GAP-17 delivery acknowledgement |
 | Missing targets | GAP-04 performance · GAP-18 Explainability backup procedure |
-| Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks · GAP-34 Store helper reads a corrupt file as empty |
-| Defects | GAP-21 narrow-screen navigation |
+| Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks · GAP-34 Store helper reads a corrupt file as empty · GAP-36 Production MCP re-serves Music Assistant tools through an administrator per-API URL (#224; not release-bound) |
+| Defects | GAP-21 narrow-screen navigation · GAP-35 requirements extraction dropped the scope label of peer-column table rows (corrected, DL-183 clause 7) |
 | Stale records | GAP-14 season-1 blocker table (superseded as a release question by release-reconciliation.md) |
 | Inventory limits | GAP-16 no prior machine traceability · GAP-27 cross-repository reconciliation (file-level inventory now exists) · GAP-28 production behavior mapping · GAP-32 governed capability inventory completeness · GAP-33 test-case behaviour mapping |
 

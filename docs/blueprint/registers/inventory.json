@@ -32,7 +32,7 @@
  },
  "counts": {
   "document": {
-   "MAPPED": 105,
+   "MAPPED": 106,
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 85,
@@ -40,7 +40,7 @@
    "UNVERIFIED": 61
   },
   "decision": {
-   "MAPPED": 269,
+   "MAPPED": 270,
    "CONFLICTING": 9,
    "ORPHANED": 0,
    "SUPERSEDED": 0,
@@ -82,7 +82,7 @@
    "GOVERNANCE-RECORD": 37,
    "SUPERSEDED": 85,
    "EXPLORATORY-PROPOSAL": 0,
-   "UNCLASSIFIED": 15
+   "UNCLASSIFIED": 16
   },
   "decision": {
    "COMMITTED-REQUIREMENT": 0,
@@ -90,7 +90,7 @@
    "DEFECT": 0,
    "RESEARCH-FINDING": 0,
    "OPERATIONAL-WORK": 0,
-   "GOVERNANCE-RECORD": 282,
+   "GOVERNANCE-RECORD": 283,
    "SUPERSEDED": 0,
    "EXPLORATORY-PROPOSAL": 0,
    "UNCLASSIFIED": 0
@@ -649,6 +649,13 @@
    "id": "docs/architecture/implementation-verification-checklist.md",
    "status": "Operational",
    "classification": "UNVERIFIED",
+   "traceability_category": "UNCLASSIFIED"
+  },
+  {
+   "type": "document",
+   "id": "docs/architecture/music-assistant-mcp-impact-assessment.md",
+   "status": "Active — subordinate to the HTBW canonical architecture",
+   "classification": "MAPPED",
    "traceability_category": "UNCLASSIFIED"
   },
   {
@@ -3482,9 +3489,17 @@
   },
   {
    "type": "decision",
+   "id": "DL-183",
+   "status": "Accepted",
+   "line": 368,
+   "classification": "MAPPED",
+   "traceability_category": "GOVERNANCE-RECORD"
+  },
+  {
+   "type": "decision",
    "id": "OD-01",
    "status": "Resolved",
-   "line": 384,
+   "line": 385,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3492,7 +3507,7 @@
    "type": "decision",
    "id": "OD-02",
    "status": "Resolved",
-   "line": 385,
+   "line": 386,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-43"
@@ -3501,7 +3516,7 @@
    "type": "decision",
    "id": "OD-03",
    "status": "Resolved",
-   "line": 386,
+   "line": 387,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-42"
@@ -3510,7 +3525,7 @@
    "type": "decision",
    "id": "OD-04",
    "status": "Closed",
-   "line": 387,
+   "line": 388,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-126"
@@ -3519,7 +3534,7 @@
    "type": "decision",
    "id": "OD-05",
    "status": "Resolved",
-   "line": 388,
+   "line": 389,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-137"
@@ -3528,7 +3543,7 @@
    "type": "decision",
    "id": "OD-06",
    "status": "Resolved",
-   "line": 389,
+   "line": 390,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3536,7 +3551,7 @@
    "type": "decision",
    "id": "OD-07",
    "status": "Resolved",
-   "line": 390,
+   "line": 391,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-120"
@@ -3545,7 +3560,7 @@
    "type": "decision",
    "id": "OD-08",
    "status": "Resolved",
-   "line": 391,
+   "line": 392,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-39"
@@ -3554,7 +3569,7 @@
    "type": "decision",
    "id": "OD-09",
    "status": "Resolved",
-   "line": 392,
+   "line": 393,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-136"
@@ -3563,7 +3578,7 @@
    "type": "decision",
    "id": "OD-10",
    "status": "Closed",
-   "line": 393,
+   "line": 394,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-125"
@@ -3572,7 +3587,7 @@
    "type": "decision",
    "id": "OD-11",
    "status": "Resolved",
-   "line": 394,
+   "line": 395,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-67"
@@ -3581,7 +3596,7 @@
    "type": "decision",
    "id": "OD-12",
    "status": "Resolved",
-   "line": 395,
+   "line": 396,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-103"
@@ -3590,7 +3605,7 @@
    "type": "decision",
    "id": "OD-13",
    "status": "Resolved",
-   "line": 396,
+   "line": 397,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-70"
@@ -3599,7 +3614,7 @@
    "type": "decision",
    "id": "OD-14",
    "status": "Resolved",
-   "line": 397,
+   "line": 398,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-156"
@@ -3608,7 +3623,7 @@
    "type": "decision",
    "id": "OD-15",
    "status": "Resolved",
-   "line": 398,
+   "line": 399,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-64"
@@ -3617,7 +3632,7 @@
    "type": "decision",
    "id": "OD-16",
    "status": "Resolved",
-   "line": 399,
+   "line": 400,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-38"
@@ -3626,7 +3641,7 @@
    "type": "decision",
    "id": "OD-17",
    "status": "Resolved",
-   "line": 400,
+   "line": 401,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-62"
@@ -3635,7 +3650,7 @@
    "type": "decision",
    "id": "OD-18",
    "status": "Resolved",
-   "line": 401,
+   "line": 402,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-59"
@@ -3644,7 +3659,7 @@
    "type": "decision",
    "id": "OD-19",
    "status": "Resolved",
-   "line": 402,
+   "line": 403,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-63"
@@ -3653,7 +3668,7 @@
    "type": "decision",
    "id": "OD-20",
    "status": "Resolved",
-   "line": 403,
+   "line": 404,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-121"
@@ -3662,7 +3677,7 @@
    "type": "decision",
    "id": "OD-21",
    "status": "Resolved",
-   "line": 404,
+   "line": 405,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-75"
@@ -3671,7 +3686,7 @@
    "type": "decision",
    "id": "OD-22",
    "status": "Resolved",
-   "line": 405,
+   "line": 406,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3679,7 +3694,7 @@
    "type": "decision",
    "id": "OD-23",
    "status": "Resolved",
-   "line": 406,
+   "line": 407,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-117"
@@ -3688,7 +3703,7 @@
    "type": "decision",
    "id": "OD-24",
    "status": "Closed",
-   "line": 407,
+   "line": 408,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-127"
@@ -3697,7 +3712,7 @@
    "type": "decision",
    "id": "OD-25",
    "status": "Closed",
-   "line": 408,
+   "line": 409,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-128"
@@ -3706,7 +3721,7 @@
    "type": "decision",
    "id": "OD-26",
    "status": "Resolved",
-   "line": 409,
+   "line": 410,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-122"
@@ -3715,7 +3730,7 @@
    "type": "decision",
    "id": "OD-27",
    "status": "Resolved",
-   "line": 410,
+   "line": 411,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-102"
@@ -3724,7 +3739,7 @@
    "type": "decision",
    "id": "OD-28",
    "status": "Closed",
-   "line": 411,
+   "line": 412,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-123"
@@ -3733,7 +3748,7 @@
    "type": "decision",
    "id": "OD-29",
    "status": "Closed",
-   "line": 412,
+   "line": 413,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3741,7 +3756,7 @@
    "type": "decision",
    "id": "OD-30",
    "status": "Resolved",
-   "line": 413,
+   "line": 414,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-140"
@@ -3750,7 +3765,7 @@
    "type": "decision",
    "id": "OD-31",
    "status": "Resolved",
-   "line": 414,
+   "line": 415,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-105"
@@ -3759,7 +3774,7 @@
    "type": "decision",
    "id": "OD-32",
    "status": "Resolved",
-   "line": 415,
+   "line": 416,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-107"
@@ -3768,7 +3783,7 @@
    "type": "decision",
    "id": "OD-33",
    "status": "Resolved",
-   "line": 416,
+   "line": 417,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-43"
@@ -3777,7 +3792,7 @@
    "type": "decision",
    "id": "OD-34",
    "status": "Resolved",
-   "line": 417,
+   "line": 418,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-42"
@@ -3786,7 +3801,7 @@
    "type": "decision",
    "id": "OD-35",
    "status": "Closed",
-   "line": 418,
+   "line": 419,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-130"
@@ -3795,7 +3810,7 @@
    "type": "decision",
    "id": "OD-36",
    "status": "Resolved (per DL-133)",
-   "line": 419,
+   "line": 420,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3803,7 +3818,7 @@
    "type": "decision",
    "id": "OD-37",
    "status": "Resolved",
-   "line": 420,
+   "line": 421,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-106"
@@ -3812,7 +3827,7 @@
    "type": "decision",
    "id": "OD-38",
    "status": "Resolved",
-   "line": 421,
+   "line": 422,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-104"
@@ -3821,7 +3836,7 @@
    "type": "decision",
    "id": "OD-39",
    "status": "Resolved (per DL-132)",
-   "line": 422,
+   "line": 423,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-132"
@@ -3830,7 +3845,7 @@
    "type": "decision",
    "id": "OD-40",
    "status": "Resolved (per DL-135)",
-   "line": 423,
+   "line": 424,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3838,7 +3853,7 @@
    "type": "decision",
    "id": "OD-41",
    "status": "Resolved",
-   "line": 424,
+   "line": 425,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-134"
@@ -3847,7 +3862,7 @@
    "type": "decision",
    "id": "OD-42",
    "status": "Resolved",
-   "line": 425,
+   "line": 426,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-142"
@@ -3856,7 +3871,7 @@
    "type": "decision",
    "id": "OD-43",
    "status": "Resolved",
-   "line": 426,
+   "line": 427,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3864,7 +3879,7 @@
    "type": "decision",
    "id": "OD-44",
    "status": "Resolved",
-   "line": 427,
+   "line": 428,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-95"
@@ -3873,7 +3888,7 @@
    "type": "decision",
    "id": "OD-45",
    "status": "Resolved",
-   "line": 428,
+   "line": 429,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3881,7 +3896,7 @@
    "type": "decision",
    "id": "OD-46",
    "status": "Resolved",
-   "line": 429,
+   "line": 430,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-77"
@@ -3890,7 +3905,7 @@
    "type": "decision",
    "id": "OD-47",
    "status": "Resolved",
-   "line": 430,
+   "line": 431,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-141"
@@ -3899,7 +3914,7 @@
    "type": "decision",
    "id": "OD-48",
    "status": "Resolved",
-   "line": 431,
+   "line": 432,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3907,7 +3922,7 @@
    "type": "decision",
    "id": "OD-49",
    "status": "Resolved",
-   "line": 432,
+   "line": 433,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-138"
@@ -3916,7 +3931,7 @@
    "type": "decision",
    "id": "OD-50",
    "status": "Resolved",
-   "line": 433,
+   "line": 434,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "OD-22"
@@ -3925,7 +3940,7 @@
    "type": "decision",
    "id": "OD-51",
    "status": "Resolved",
-   "line": 434,
+   "line": 435,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-76"
@@ -3934,7 +3949,7 @@
    "type": "decision",
    "id": "OD-52",
    "status": "Resolved",
-   "line": 435,
+   "line": 436,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -3942,7 +3957,7 @@
    "type": "decision",
    "id": "OD-53",
    "status": "Resolved",
-   "line": 436,
+   "line": 437,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-78"
@@ -3951,7 +3966,7 @@
    "type": "decision",
    "id": "OD-54",
    "status": "Resolved",
-   "line": 437,
+   "line": 438,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-98"
@@ -3960,7 +3975,7 @@
    "type": "decision",
    "id": "OD-55",
    "status": "Resolved",
-   "line": 438,
+   "line": 439,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-54"
@@ -3969,7 +3984,7 @@
    "type": "decision",
    "id": "OD-56",
    "status": "Resolved",
-   "line": 439,
+   "line": 440,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-79"
@@ -3978,7 +3993,7 @@
    "type": "decision",
    "id": "OD-57",
    "status": "Resolved",
-   "line": 440,
+   "line": 441,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-94"
@@ -3987,7 +4002,7 @@
    "type": "decision",
    "id": "OD-58",
    "status": "Resolved",
-   "line": 441,
+   "line": 442,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-101"
@@ -3996,7 +4011,7 @@
    "type": "decision",
    "id": "OD-59",
    "status": "Resolved",
-   "line": 442,
+   "line": 443,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-66"
@@ -4005,7 +4020,7 @@
    "type": "decision",
    "id": "OD-60",
    "status": "Resolved",
-   "line": 443,
+   "line": 444,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-65"
@@ -4014,7 +4029,7 @@
    "type": "decision",
    "id": "OD-61",
    "status": "Resolved",
-   "line": 444,
+   "line": 445,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-60"
@@ -4023,7 +4038,7 @@
    "type": "decision",
    "id": "OD-62",
    "status": "Resolved",
-   "line": 445,
+   "line": 446,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-69"
@@ -4032,7 +4047,7 @@
    "type": "decision",
    "id": "OD-63",
    "status": "Resolved",
-   "line": 446,
+   "line": 447,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-73"
@@ -4041,7 +4056,7 @@
    "type": "decision",
    "id": "OD-64",
    "status": "Resolved",
-   "line": 447,
+   "line": 448,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-111"
@@ -4050,7 +4065,7 @@
    "type": "decision",
    "id": "OD-65",
    "status": "Resolved",
-   "line": 448,
+   "line": 449,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-112"
@@ -4059,7 +4074,7 @@
    "type": "decision",
    "id": "OD-66",
    "status": "Resolved",
-   "line": 449,
+   "line": 450,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-118"
@@ -4068,7 +4083,7 @@
    "type": "decision",
    "id": "OD-67",
    "status": "Resolved",
-   "line": 450,
+   "line": 451,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4076,7 +4091,7 @@
    "type": "decision",
    "id": "OD-68",
    "status": "Resolved",
-   "line": 451,
+   "line": 452,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-150"
@@ -4085,7 +4100,7 @@
    "type": "decision",
    "id": "OD-69",
    "status": "Resolved",
-   "line": 452,
+   "line": 453,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-61"
@@ -4094,7 +4109,7 @@
    "type": "decision",
    "id": "OD-70",
    "status": "Resolved",
-   "line": 453,
+   "line": 454,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-68"
@@ -4103,7 +4118,7 @@
    "type": "decision",
    "id": "OD-71",
    "status": "Resolved",
-   "line": 454,
+   "line": 455,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-72"
@@ -4112,7 +4127,7 @@
    "type": "decision",
    "id": "OD-72",
    "status": "Resolved",
-   "line": 455,
+   "line": 456,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-74"
@@ -4121,7 +4136,7 @@
    "type": "decision",
    "id": "OD-73",
    "status": "Resolved",
-   "line": 456,
+   "line": 457,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-113"
@@ -4130,7 +4145,7 @@
    "type": "decision",
    "id": "OD-74",
    "status": "Resolved",
-   "line": 457,
+   "line": 458,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-58"
@@ -4139,7 +4154,7 @@
    "type": "decision",
    "id": "OD-75",
    "status": "Resolved",
-   "line": 458,
+   "line": 459,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-48"
@@ -4148,7 +4163,7 @@
    "type": "decision",
    "id": "OD-76",
    "status": "Resolved",
-   "line": 459,
+   "line": 460,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-57"
@@ -4157,7 +4172,7 @@
    "type": "decision",
    "id": "OD-77",
    "status": "Resolved",
-   "line": 461,
+   "line": 462,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4165,7 +4180,7 @@
    "type": "decision",
    "id": "OD-78",
    "status": "Closed",
-   "line": 462,
+   "line": 463,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4173,7 +4188,7 @@
    "type": "decision",
    "id": "OD-79",
    "status": "Resolved",
-   "line": 464,
+   "line": 465,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-100"
@@ -4182,7 +4197,7 @@
    "type": "decision",
    "id": "OD-80",
    "status": "Resolved",
-   "line": 466,
+   "line": 467,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-50"
@@ -4191,7 +4206,7 @@
    "type": "decision",
    "id": "OD-81",
    "status": "Resolved",
-   "line": 467,
+   "line": 468,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-114"
@@ -4200,7 +4215,7 @@
    "type": "decision",
    "id": "OD-82",
    "status": "Resolved",
-   "line": 468,
+   "line": 469,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4208,7 +4223,7 @@
    "type": "decision",
    "id": "OD-83",
    "status": "Closed",
-   "line": 469,
+   "line": 470,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4216,7 +4231,7 @@
    "type": "decision",
    "id": "OD-84",
    "status": "Closed",
-   "line": 470,
+   "line": 471,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4224,7 +4239,7 @@
    "type": "decision",
    "id": "OD-85",
    "status": "Resolved",
-   "line": 471,
+   "line": 472,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4232,7 +4247,7 @@
    "type": "decision",
    "id": "OD-86",
    "status": "Closed",
-   "line": 472,
+   "line": 473,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-143"
@@ -4241,7 +4256,7 @@
    "type": "decision",
    "id": "OD-87",
    "status": "Closed",
-   "line": 473,
+   "line": 474,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-146"
@@ -4250,7 +4265,7 @@
    "type": "decision",
    "id": "OD-88",
    "status": "Resolved",
-   "line": 474,
+   "line": 475,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-55"
@@ -4259,7 +4274,7 @@
    "type": "decision",
    "id": "OD-89",
    "status": "Resolved",
-   "line": 475,
+   "line": 476,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-108"
@@ -4268,7 +4283,7 @@
    "type": "decision",
    "id": "OD-90",
    "status": "Resolved",
-   "line": 476,
+   "line": 477,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-115"
@@ -4277,7 +4292,7 @@
    "type": "decision",
    "id": "OD-91",
    "status": "Closed",
-   "line": 477,
+   "line": 478,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-149"
@@ -4286,7 +4301,7 @@
    "type": "decision",
    "id": "OD-92",
    "status": "Resolved",
-   "line": 478,
+   "line": 479,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-109"
@@ -4295,7 +4310,7 @@
    "type": "decision",
    "id": "OD-93",
    "status": "Closed",
-   "line": 479,
+   "line": 480,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-148"
@@ -4304,7 +4319,7 @@
    "type": "decision",
    "id": "OD-94",
    "status": "Resolved",
-   "line": 480,
+   "line": 481,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-116"
@@ -4313,7 +4328,7 @@
    "type": "decision",
    "id": "OD-95",
    "status": "Resolved",
-   "line": 481,
+   "line": 482,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-119"
@@ -4322,7 +4337,7 @@
    "type": "decision",
    "id": "OD-96",
    "status": "Resolved",
-   "line": 482,
+   "line": 483,
    "classification": "MAPPED",
    "traceability_category": "GOVERNANCE-RECORD",
    "mapped_via": "DL-145"
@@ -4331,7 +4346,7 @@
    "type": "decision",
    "id": "OD-97",
    "status": "Open",
-   "line": 483,
+   "line": 484,
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4339,7 +4354,7 @@
    "type": "decision",
    "id": "OD-98",
    "status": "Open",
-   "line": 484,
+   "line": 485,
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4347,7 +4362,7 @@
    "type": "decision",
    "id": "OD-99",
    "status": "Open",
-   "line": 485,
+   "line": 486,
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },
@@ -4355,7 +4370,7 @@
    "type": "decision",
    "id": "OD-100",
    "status": "Open",
-   "line": 486,
+   "line": 487,
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },

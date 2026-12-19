@@ -21930,7 +21930,7 @@
    }
   },
   {
-   "statement": "Preferred artist — Room-scoped: Last song played in the room",
+   "statement": "Person-scoped: Preferred artist; Room-scoped: Last song played in the room",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -21945,10 +21945,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "516a1ea82eb70abc",
+   "key": "cfaaf8e2a3cb2c7b",
    "id": "BW-REQ-0327",
+   "amendments": [
+    {
+     "previous_statement": "Preferred artist — Room-scoped: Last song played in the room",
+     "similarity": 0.89
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Preferred artist — Room-scoped: Last song played in the room",
+   "title": "Person-scoped: Preferred artist; Room-scoped: Last song played in the room",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -21989,7 +21995,7 @@
    }
   },
   {
-   "statement": "Preferred genre — Room-scoped: Last genre played in the room",
+   "statement": "Person-scoped: Preferred genre; Room-scoped: Last genre played in the room",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22004,10 +22010,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "40962c46252a9290",
+   "key": "613fcad2e0340fcd",
    "id": "BW-REQ-0328",
+   "amendments": [
+    {
+     "previous_statement": "Preferred genre — Room-scoped: Last genre played in the room",
+     "similarity": 0.89
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Preferred genre — Room-scoped: Last genre played in the room",
+   "title": "Person-scoped: Preferred genre; Room-scoped: Last genre played in the room",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -22048,7 +22060,7 @@
    }
   },
   {
-   "statement": "Preferred album — Room-scoped: Music volume",
+   "statement": "Person-scoped: Preferred album; Room-scoped: Music volume",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22063,10 +22075,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "1feba11cd56263f0",
+   "key": "f14aa0d8a19bd4d9",
    "id": "BW-REQ-0329",
+   "amendments": [
+    {
+     "previous_statement": "Preferred album — Room-scoped: Music volume",
+     "similarity": 0.85
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Preferred album — Room-scoped: Music volume",
+   "title": "Person-scoped: Preferred album; Room-scoped: Music volume",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -22107,7 +22125,7 @@
    }
   },
   {
-   "statement": "Preferred playlist — Room-scoped: Duck volume",
+   "statement": "Person-scoped: Preferred playlist; Room-scoped: Duck volume",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22122,10 +22140,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "25eef546b76eca6b",
+   "key": "0f437d2207584b5c",
    "id": "BW-REQ-0330",
+   "amendments": [
+    {
+     "previous_statement": "Preferred playlist — Room-scoped: Duck volume",
+     "similarity": 0.86
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Preferred playlist — Room-scoped: Duck volume",
+   "title": "Person-scoped: Preferred playlist; Room-scoped: Duck volume",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -22166,7 +22190,7 @@
    }
   },
   {
-   "statement": "Personal media defaults — Room-scoped: TTS volume",
+   "statement": "Person-scoped: Personal media defaults; Room-scoped: TTS volume",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22181,10 +22205,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "13aa5457ee6db221",
+   "key": "16f07c7c77d598b9",
    "id": "BW-REQ-0331",
+   "amendments": [
+    {
+     "previous_statement": "Personal media defaults — Room-scoped: TTS volume",
+     "similarity": 0.87
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Personal media defaults — Room-scoped: TTS volume",
+   "title": "Person-scoped: Personal media defaults; Room-scoped: TTS volume",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -22225,7 +22255,7 @@
    }
   },
   {
-   "statement": "Personal Follow-Me setting — Room-scoped: Current room experience",
+   "statement": "Person-scoped: Personal Follow-Me setting; Room-scoped: Current room experience",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22240,10 +22270,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "efdff4b04b670972",
+   "key": "21ac703fdce5a909",
    "id": "BW-REQ-0332",
+   "amendments": [
+    {
+     "previous_statement": "Personal Follow-Me setting — Room-scoped: Current room experience",
+     "similarity": 0.9
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Personal Follow-Me setting — Room-scoped: Current room experience",
+   "title": "Person-scoped: Personal Follow-Me setting; Room-scoped: Current room experience",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
@@ -22284,7 +22320,7 @@
    }
   },
   {
-   "statement": "Current personal media session — Room-scoped: Room-specific resume state",
+   "statement": "Person-scoped: Current personal media session; Room-scoped: Room-specific resume state",
    "feature": "CAP-023",
    "type": "PRODUCT",
    "source": {
@@ -22299,10 +22335,16 @@
    },
    "contract": "docs/contracts/continuity-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "dec78f45ac0e5d70",
+   "key": "32c04d44296a905c",
    "id": "BW-REQ-0333",
+   "amendments": [
+    {
+     "previous_statement": "Current personal media session — Room-scoped: Room-specific resume state",
+     "similarity": 0.91
+    }
+   ],
    "status": "ACTIVE",
-   "title": "Current personal media session — Room-scoped: Room-specific resume state",
+   "title": "Person-scoped: Current personal media session; Room-scoped: Room-specific resume state",
    "function": "BW-FN-04",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",

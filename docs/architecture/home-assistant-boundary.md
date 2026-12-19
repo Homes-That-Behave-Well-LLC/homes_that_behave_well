@@ -1670,6 +1670,29 @@ store. The finding resolves to *consume a native/ecosystem capability* under the
 named here because Music Assistant is the specific capability the desired household music experience
 depends on.
 
+**Release 1.0 music decision and Music Assistant MCP (DL-183, Owner decision 2026-12-19).**
+Re-verified against Music Assistant 2.11.1 and Home Assistant 2026.12.2
+([music-assistant-mcp-impact-assessment.md](music-assistant-mcp-impact-assessment.md); research
+outcome ANSWERED). Music Assistant now has a built-in MCP server. Home Assistant's MCP Client imports
+it and Home Assistant's MCP Server serves it again. **That changes no row of this review.**
+
+- **Home Assistant** provides the native control boundary: media player entities and actions, Music
+  Assistant actions, player availability and state.
+- **Music Assistant** owns the music experience engine: library, discovery, providers, queues,
+  playback, grouping and queue transfer.
+- **Concierge** owns the household experience: intent, Person and Room context, Person preferences,
+  authorization, output selection, orchestration, Continuity, conflict resolution and explainability.
+- **Room Configuration** stays the authority for input and output device relationships.
+- **Continuity** reuses supported Music Assistant capabilities. `music_assistant.transfer_queue` is
+  the native mechanism to evaluate for moving a listening experience. Queue transfer has **not**
+  passed BehavesWell runtime acceptance.
+- **MCP.** Music Assistant MCP is not a Release 1.0 Core dependency, and Core adds no MCP client
+  (#185). Exploration is deferred to Release 2.0 Extended Intelligence as research only.
+- **Production.** The Production MCP exposure is a separate security investigation under #224.
+- **Production reference behaviour.** The pause, duck, TTS and resume scripts on Production are
+  reference behaviour. They are not implemented Core functionality and have no Owner runtime
+  acceptance as Core.
+
 ### Video and general media/content resolution
 
 **No official Home Assistant or HTBW-adjacent capability review was found that establishes a

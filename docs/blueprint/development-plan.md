@@ -194,6 +194,25 @@ Each work package's `tests` and `acceptance` fields in the register are its obli
 evidence is re-assessed whenever a package introduces entities, devices or actions (section 21 of
 the master architecture).
 
+**Music acceptance evidence (DL-183, 2026-12-19).** Music Assistant MCP adds **no Release 1.0
+implementation dependency and no work package**. Core uses the native Home Assistant Music Assistant
+integration, and WP-60 (Concierge) and WP-62 (Continuity) are unchanged. When those packages are
+authorized, and not before, their HA-DEV runtime evidence includes:
+- native playback and music discovery through the Music Assistant actions;
+- queue transfer (`music_assistant.transfer_queue`): position preservation, playback continuity,
+  transfer between players and involving speaker groups, interrupted transfers;
+- player grouping and player unavailability;
+- Sonos announcements: duck versus pause and resume, and announcement interruption;
+- Person-scoped preferences and Person-specific continuity;
+- Room-scoped settings (last song and genre, music, duck and TTS volume);
+- competing household experiences and conflict resolution;
+- end-to-end latency (an acceptance criterion; targets per DEC-02);
+- failure recovery.
+
+The Production pause, duck, TTS and resume scripts are reference behaviour. They are not implemented
+Core functionality. Detail: [../architecture/music-assistant-mcp-impact-assessment.md](../architecture/music-assistant-mcp-impact-assessment.md)
+sections 0, 9, 10 and 19.
+
 ## 8. Staged traceability enforcement (proposal, DEC-19)
 
 | Stage | Behavior | Trigger |
@@ -218,6 +237,11 @@ No blocking CI gate is enabled by this assignment.
 
 None of these requires Extended Intelligence to exist first. Its knowledge store never moves into
 Core.
+
+**Music Assistant MCP (DL-183).** This is a Release 2.0 research opportunity, explored when Extended
+Intelligence development begins. It is not an approved dependency, not an implementation commitment
+and not a Release 1.0 blocker. The transport is not selected, and IF-11 needs no change for it
+(GAP-23).
 
 **Release 2.0 Advanced Analytics:** no Release 1.0 dependency can be derived until it is defined
 (GAP-29, DEC-23). Historical Truth and Explainability Record access are candidates only (UNVERIFIED).

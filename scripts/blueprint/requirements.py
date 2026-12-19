@@ -221,8 +221,9 @@ def norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", clean(text).lower()).strip()
 
 
-def title_of(text: str) -> str:
-    first = re.split(r"(?<=[.;])\s", clean(text), maxsplit=1)[0]
+def title_of(text: str, peer: bool = False) -> str:
+    # A peer-column row keeps every labelled cell: splitting at ";" would drop all but the first.
+    first = clean(text) if peer else re.split(r"(?<=[.;])\s", clean(text), maxsplit=1)[0]
     return first if len(first) <= 110 else first[:107].rstrip() + "..."
 
 
@@ -292,12 +293,25 @@ def markdown_units(text: str) -> list[dict[str, Any]]:
     return out
 
 
+# Tables whose columns are peer lists, not a key column followed by attributes. Each cell is
+# labelled with its own header, so no cell loses its classification. Bounded to the verified
+# case (continuity-contract.md "Scope rules", DL-100 / DL-112 clause 7; BW-REQ-0327..0333).
+PEER_COLUMN_HEADERS: frozenset[tuple[str, ...]] = frozenset({("Person-scoped", "Room-scoped")})
+
+
 def row_statement(unit: dict[str, Any]) -> str:
     cells, header = unit["cells"], unit["header"]
+    if tuple(header) in PEER_COLUMN_HEADERS and len(header) == len(cells):
+        return "; ".join(f"{h}: {c}" for h, c in zip(header, cells, strict=True) if c)
     if header and len(header) == len(cells):
         parts = [cells[0]] + [f"{h}: {c}" for h, c in zip(header[1:], cells[1:], strict=True) if c]
         return " — ".join([parts[0], "; ".join(parts[1:])]) if len(parts) > 1 else parts[0]
     return " | ".join(cells)
+
+
+def is_peer_row(statement: str) -> bool:
+    """Whether a statement was extracted from a PEER_COLUMN_HEADERS table row."""
+    return any(statement.startswith(f"{h[0]}: ") for h in PEER_COLUMN_HEADERS)
 
 
 def contract_candidates() -> list[dict[str, Any]]:
@@ -567,6 +581,9 @@ def assign_ids(
         cand["key"] = base if seen[base] == 1 else f"{base}#{seen[base]}"
         if cand["key"] in old and old[cand["key"]]["id"] not in used:
             cand["id"] = old[cand["key"]]["id"]
+            # Amendment history persists across rebuilds (DL-182 rule 6; id_rules).
+            if old[cand["key"]].get("amendments"):
+                cand["amendments"] = old[cand["key"]]["amendments"]
             used.add(cand["id"])
         else:
             pending.append(cand)
@@ -585,7 +602,8 @@ def assign_ids(
                 best, ratio = r, score
         if best and ratio >= 0.6:
             cand["id"] = best["id"]
-            cand.setdefault("amendments", []).append(
+            cand["amendments"] = list(best.get("amendments", []))
+            cand["amendments"].append(
                 {"previous_statement": best["statement"], "similarity": round(ratio, 2)}
             )
             used.add(best["id"])
@@ -669,7 +687,7 @@ def enrich(
             continue
         cap = caps[r["feature"]]
         r["status"] = "ACTIVE"
-        r["title"] = title_of(r["statement"])
+        r["title"] = title_of(r["statement"], peer=is_peer_row(r["statement"]))
         r["function"] = functions[r["feature"]]
         r["product"] = product["by_component"].get(cap["component"], product["default"])
         r["release_class"] = cap["release"]
