@@ -4,7 +4,8 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.3.6-proposed, 2026-12-19 (DL-188: GAP-39 resolution proposed in [authorization-restore-integrity.md](authorization-restore-integrity.md);
+> Version 0.3.7-proposed, 2026-12-19 (DL-189: GAP-39 resolution revised to the Owner's restore model; contract 0.2.0).
+> Previously 0.3.6-proposed, 2026-12-19 (DL-188: GAP-39 resolution proposed in [authorization-restore-integrity.md](authorization-restore-integrity.md);
 > GAP-45 and GAP-49 refined). Previously 0.3.5-proposed, 2026-12-19 (DL-187: GAP-39 to GAP-50 added; GAP-38 reconciled into a Foundation
 > envelope and feature-level enumerations; detail in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)).
 > Previously 0.3.4-proposed, 2026-12-19 (DL-186: GAP-35 split applied; GAP-37 assigned to WP-76; GAP-38 added).
@@ -27,7 +28,7 @@
 | GAP-02 | Room/People/Asset Health versus DL-61 rejected terms | DL-61; glossary *Rejected terms*; Asset Intelligence has no "Asset Health" construct | Governed terms; evidence in owner-decision-package.md section 2 | DEC-21 |
 | GAP-13 | Messaging versus DL-28/DL-101 superseded terms | DL-28, DL-101 | Communication and Delivery terms; evidence in owner-decision-package.md section 3 | DEC-21 |
 | GAP-10 | Directive removal list versus DL-92 governed-record retention | DL-92, DL-47, M-6 | Removal contract, master-architecture.md section 13 | DEC-04 |
-| GAP-39 | DEC-05 and DL-186 (C) say authorization is never restored, but a native Home Assistant restore returns `htbw.trust` to the backup's state | DEC-05; DL-186; DL-187 clause 12; identity-contract restore revalidation covers Voiceprints only | Authorization-restore integrity contract ([authorization-restore-integrity.md](authorization-restore-integrity.md), DL-188; supersedes TR-1 to TR-7) | DEC-05 |
+| GAP-39 | DEC-05 and DL-186 (C) say authorization is never restored, but a native Home Assistant restore returns `htbw.trust` to the backup's state | DEC-05; DL-186; DL-187 clause 12; identity-contract restore revalidation covers Voiceprints only | Authorization-restore integrity contract ([authorization-restore-integrity.md](authorization-restore-integrity.md) 0.2.0, DL-188, DL-189; supersedes TR-1 to TR-7; Voice Evidence reuses Contract A and D) | DEC-05 |
 | GAP-19 | Two Asset Intelligence working copies (`r:` stale `07ddb86`; `C:` `9309771` = origin) and an earlier session summary citing `07ddb86` | `git log` in both copies | Cite `9309771` | none |
 
 ## 2. Gaps by class

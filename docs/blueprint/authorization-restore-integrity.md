@@ -5,8 +5,12 @@
 > Creates no architecture authority: the [decision ledger](../governance/decision-ledger.md), accepted
 > contracts and [authority order](../governance/authority-order.md) prevail. It supersedes the earlier
 > proposal TR-1 to TR-7 in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)
-> (CA-2). Nothing is implemented. Version 0.1.0-proposed, 2026-12-19, on baseline `1601e8b`. Index:
-> [README.md](README.md).
+> (CA-2). Nothing is implemented. Version 0.2.0-proposed, 2026-12-19, on `e2a789c`: the Owner's restore
+> model (DL-189) is recorded in section 0; Voice Evidence restoration is verified against the code and
+> rewritten (section 9); the reference's necessity is assessed per authorization class (section 4.1);
+> Connected Storage is described as the governed storage it is; scenarios 16 to 19 and the Owner's
+> acceptance criteria are added (section 13); the approval wording is revised (section 16). Version
+> 0.1.0-proposed on `1601e8b`. Index: [README.md](README.md).
 
 **Request classification (DL-180).** ENGINEERING (architecture governance). Secondary: security,
 privacy, recovery, identity authorization, cross-capability contract reconciliation. Release 1.0
@@ -19,7 +23,45 @@ Foundation. Runtime implementation not authorized.
 - Restoration never invents unknown history.
 - A revocation reference may invalidate a grant but never grants authority.
 
+**Governing principles added by DL-189:**
+- Restored consent does not recreate a deleted Voiceprint.
+- Voice Evidence uses the Voiceprints actually present.
+- Restoration reuses the existing revocation and deletion logic.
+- Connected Storage remains outside the Home Assistant backup and restore boundary.
+- Core owns authorization; Voice Evidence owns biometrics; Explainability owns historical evidence.
+
 ---
+
+## 0. Owner restore model (DL-189)
+
+The Owner accepted this model on 2026-12-19. This section restates it; it is not a new decision.
+
+| Responsibility | Owner of it | Restore behaviour |
+|---|---|---|
+| Backup and restoration of Core configuration and authorization records | Home Assistant | Restored from the chosen backup |
+| Retained data on Connected Storage | The capability that owns each branch | Outside the backup and restore boundary: an older Home Assistant backup does not overwrite it |
+| Voiceprints and their lifecycle | Voice Evidence | Never restored from Core configuration. The App uses the Voiceprints actually present |
+| Person association, authorization and identity resolution | Core | Reconciled after a restore (sections 5 and 6) |
+| Historical evidence | Explainability, when its optional App is installed | Its own restore and retention rules; never current authority |
+
+**Four kinds of data stay distinct:**
+1. Home Assistant backup data. Core's `.storage` and config entries are in every full backup. Each
+   App's own `/data` is in that App's part of a backup.
+2. App-owned historical or biometric data. Voiceprints and retained enrollment recordings are on
+   Connected Storage (verified, section 9). Explainability history is held by its App.
+3. Connected Storage. This is the governed BehavesWell household storage (P22; connected-storage.md;
+   DL-151), reached through Home Assistant's own network storage. It holds asset documentation
+   (Document Management) and the Voice Identity branch. It is not a recovery feature and not an
+   unrelated option, and this contract creates no new storage foundation.
+4. App-local technical storage. Voice Evidence's `/data` holds the model cache (excluded from App
+   backups), App lifecycle state and the API secret, and nothing biometric.
+
+**Backup standard.**
+- Home Assistant owns backup scheduling and orchestration. Apps own their database consistency and
+  their data lifecycle.
+- There is no BehavesWell backup scheduler, no backup destination selector and no recovery-only App.
+- Backup inclusion, restore ordering and App data persistence are verified in HA-DEV acceptance tests
+  (section 13).
 
 ## 1. Verified Home Assistant restore capabilities (directive section 6)
 
@@ -65,8 +107,8 @@ One design, three parts. Every part is native or an already-governed placement.
    alternative is that a backup was interrupted by a crash, and the reconciliation treats both
    cases the same way.
 2. **Revocation reference (household Connected Storage).** A small append-only, integrity-protected log
-   in a new branch of the HTBW governed namespace on the Connected Storage the household already
-   selected (DL-151). Home Assistant backups do not contain it (section 1, H). It records only what is
+   in a new branch of the HTBW governed namespace on the household's Connected Storage (P22, DL-151):
+   one new artifact class on existing storage, not a new storage foundation. Home Assistant backups do not contain it (section 1, H). It records only what is
    needed to recognize a later revocation (section 4). It never grants authority.
 3. **Reconciliation gate (Core, at setup).** Before `htbw.trust` serves any sensitive purpose, Core runs
    the reconciliation in section 6. It compares the restored records with the reference by stable
@@ -109,13 +151,31 @@ reference's own append order.
 |---|---|
 | Purpose | Only to identify known later revocations that invalidate restored grants (DL-188 clause 4) |
 | Content | A lineage header and append-only entries. **Head:** the trust head version identifier. **Revocation:** the authorization identifier, `person_id`, evidence source reference, purpose, revoked version identifier, new version identifier, actor class (self, proxy, system), and the time (display only). **Narrowing:** a household-policy change that reduces sensitive processing (Voice Identity disabled; recording retention changed from keep to delete; an emergency suspension, GAP-49). **Erasure:** a `person_id` whose authorizations and Core data were erased (DL-136). **Backup:** a backup nonce and the head at that backup. Every entry carries a sequence number and an integrity code |
-| Never contains | Grants, consent text, Voiceprints or recordings, BLE or presence history, credentials, Person configuration, display names, Explainability records |
+| Never contains | Grants, consent text, Voiceprints or recordings, BLE or presence history, credentials, Person configuration, display names, Explainability records. **No Voice Evidence-specific entries** (DL-189): no Voiceprint existence, deletion result or App state. A Person's voice consent withdrawal is an ordinary Core authorization revocation, recorded like any other purpose |
 | Integrity | An HMAC over each entry, chained to the previous entry. The key is a random secret created with the household config entry and held in the entry's data. The lineage identifier is created with `htbw.trust` and restored with it. An entry that fails the check, or a chain break, makes the evidence untrustworthy (state D), never verified |
-| Location | Connected Storage, in a new branch of the single HTBW namespace (connected-storage.md, "Governed namespace"), named by stable identifier only. It is introduced with the complete lifecycle declaration below, as DL-43 requires for a new artifact class |
+| Location | Connected Storage, in a new branch of the single HTBW namespace (connected-storage.md, "Governed namespace"), named by stable identifier only. It is one new artifact class on the governed storage (P22), introduced with the complete lifecycle declaration below, as DL-43 requires |
 | Write rule | The trust commit is authoritative and never waits for the reference. A revocation is committed in `htbw.trust` and takes effect at once; the reference entry is appended after it, with retries. If the append fails, Repairs reports it. A revocation is never blocked or delayed because Connected Storage is unavailable |
 | Lifecycle | Created when Connected Storage is first selected, or when the first trust change is committed with storage present. Kept for the life of the trust lineage. Head entries may be compacted, but the head recorded at each backup entry and every entry after the oldest backup entry still listed are kept. Revocation, narrowing and erasure entries are kept for the lineage's life (they are small and hold no personal content beyond identifiers). Deleted with the integration (DEC-04, as a new removal matrix row) and when the household removes HTBW's Connected Storage selection after confirmation (DL-151) |
 | Without Connected Storage | No reference exists. Every restore is Scenario A (section 7). Voice Identity already requires Connected Storage, so the reference exists whenever a Voiceprint can exist |
 | Rejected locations | See section 15 |
+
+### 4.1 Is the reference needed? (DL-189 clause 5)
+
+The reference is needed only where a revocation would otherwise leave no surviving trace outside the
+Home Assistant backup.
+
+| Authorization | Surviving trace without the reference | Reference needed? |
+|---|---|---|
+| Use of Voice Evidence for a Person | Yes. The withdrawal ran Contract D, so the Voiceprint is gone from Connected Storage. Use needs both a valid authorization and an existing eligible Voiceprint (section 9) | **No.** The existing lifecycle already prevents use |
+| New voice enrollment after a withdrawal | No. Restored consent reads as granted, and the absence of a Voiceprint does not prove a withdrawal | Yes, as an ordinary authorization entry (otherwise Scenario A with review; see the Owner question in section 9) |
+| Personal-device identity-evidence purposes (phone, watch, BLE) | No. The purpose lives only in `htbw.trust` | **Yes.** This is the verified gap |
+| Delegated access, voice authorization, General Questions, historical access | No. Core-only records | Yes |
+| Household narrowings: Voice Identity disabled, recording retention changed from keep to delete, emergency suspension | Partly. The biometric deletion survives on Connected Storage, but the restored setting reverts. A restored "keep" is mirrored to the App, and a restored "enabled" re-provisions the branch (section 9, gap G-1) | Yes, for the Core household setting only |
+| Person erasure | No. Core-owned data | Yes |
+
+Without the reference, every row that says "Yes" falls back to Scenario A: the backup's state is
+restored with notice A and household review. The Voice Evidence use row is unaffected, because it
+relies on the Voiceprints actually present.
 
 ## 5. Restore state classification
 
@@ -150,9 +210,10 @@ proceeds and reconciles when the reference becomes reachable.
 ## 6. Reconciliation sequence
 
 1. **Identify.** At setup, load `htbw.trust`. A restore marker, or a head that differs from the
-   reference's latest head, means "restored". Enter the gate: sensitive purposes fail closed.
+   reference's latest head, means "restored". Enter the gate: sensitive purposes fail closed. Capability
+   branches are not provisioned again until household narrowings are reconciled (gap G-1).
 2. **Obtain evidence.** Read the reference. Verify the lineage and the integrity chain. Read the Voice
-   Evidence App's Contract A state where configured. Read Explainability (optional, corroboration only;
+   Evidence App's Contract A state where configured: the Voiceprints actually present, never inferred. Read Explainability (optional, corroboration only;
    section 10).
 3. **Compare.** Compare each restored grant with the reference entries after the restored head
    (section 3).
@@ -200,23 +261,75 @@ There is no second deletion implementation.
 | Historical access or attribution | Purpose withdrawal; past records are not rewritten | Records under their own retention and individual-rights rules (DL-122, DL-136) |
 | Person erasure | DL-136 erasure of Core-owned data (OP-06), re-run; Contract D | The native Person, which Core never deletes; Repairs tells the household |
 
-## 9. Voice Evidence restoration
+## 9. Voice Evidence restoration (DL-189)
 
-Voiceprints and retained recordings live on Connected Storage (DL-151), which Home Assistant backups
-do not contain (section 1, H). **A Home Assistant restore therefore never brings back a deleted
-Voiceprint.** The App may still be restored from a different point than Core (section 1, F). The App
-already revalidates every Voiceprint after a restore (identity contract, BW-REQ-0769).
+**Rule.** Core may use Voice Evidence for a Person only when both of these hold at the time of use:
+1. a valid authorization: reconciled Voice Identity consent (DL-56), with Voice Identity enabled for the
+   household;
+2. an existing eligible Voiceprint: the App reports it through Contract A as existing and current.
 
-| Restored Core trust | App (current) | Reference | Outcome |
+Restored consent is never proof that a Voiceprint exists. A deleted Voiceprint is never recreated from
+restored Core configuration. Voice Evidence uses the Voiceprints actually present.
+
+### 9.1 Existing implementation, verified at `e2a789c`
+
+Read-only inspection; nothing was changed.
+
+| Concern | Verified behaviour | Where |
+|---|---|---|
+| Voiceprint storage location | Voiceprints (`voiceprints/<hashed person key>/`) and retained recordings live only below the Voice Identity branch of HTBW Connected Storage, with no fallback: while no branch is attached, nothing biometric is written anywhere | `apps/htbw_voice_evidence/htbw_voice_evidence/storage.py` (module docstring, `BiometricStorageUnavailableError`); `external_storage.py`; `config.yaml` (`map: share`) |
+| App-local storage | `/data` holds `models/` (excluded from App backups by `backup_exclude`), `state/app_state.json` and `auth/`. Legacy Phase 2 biometric artifacts in `/data` are counted but never read, promoted or migrated | `storage.py`, `runtime.py` `_init_storage`, `config.yaml` |
+| Startup initialization and branch attach | At startup and periodically, the App discovers the branch by the opaque root identifier Core mirrors into its options, and fails closed on no match or several matches. On every attach, including after a restore or reinstall, it revalidates every Voiceprint before any is reported | `runtime.py` `refresh_external_storage`, `_revalidate_voiceprints`; `external_storage.py` `discover_branch` |
+| App health | `/v1/health` and the Contract A status report availability; Core projects it into a Repairs issue, at most one, after repeated transient failures | `runtime.py` `availability`, `health_payload`; `custom_components/htbw/voice_evidence.py` `async_project_issue` |
+| Voiceprint inventory | Contract A lists only revalidated Voiceprints, and only while the App is available. The state is `current` or `incompatible` | `runtime.py` `_voiceprints_payload` |
+| Person association | Keyed by the stable `person_id`, hashed for paths; one Voiceprint per Person (a second requires deletion first) | `storage.py`, `VoiceprintAlreadyExistsError` |
+| Existence as Core sees it | App-authoritative: `voiceprint_exists` returns None (unknown) unless the App is available, and is never read as "not enrolled" | `voice_evidence.py` `VoiceEvidenceManager.voiceprint_exists` |
+| Enrollment state and re-enrollment eligibility | Enrollment is offered only when storage and the App are healthy, Voice Identity is enabled, consent is granted and no Voiceprint exists | `custom_components/htbw/voice_enrollment.py` `evaluate_enrollment_readiness` |
+| Consent | No canonical consent record exists yet, so consent is always NOT_GIVEN and enrollment is never available (#225) | `voice_enrollment.py` `voice_identity_consent` |
+| Missing Voiceprint | Absent from Contract A. Nothing is inferred, and no Voiceprint is rebuilt from Core data (Core holds none) | as above |
+| Deletion lifecycle | Contract D per Person and per household. It is confirmed only by the App's `deleted` answer followed by a Contract A report without the Person. Household deletion blocks biometric writes until a branch is provisioned again | `voice_evidence.py` `async_delete_enrollment`, `async_delete_household`; `lifecycle.py` `delete_household_verified`, `allow_biometric_writes` |
+| Retention | Core mirrors the household setting into the App's options, and the App reports it as applied only after verified disposal | `voice_evidence.py` `_async_reconcile_retention`; `lifecycle.py` `apply_retention` |
+| Use (comparison) | Not implemented: the App API has only status, health and deletion (#163) | `api.py` |
+
+**Conclusion.** The existing design already gives the Owner's Voice Evidence restore behaviour for
+biometrics. A restore cannot bring a Voiceprint back, because it is not in the backup. Core reads
+existence from the App and never infers it. Deletion is verified. The App revalidates whatever is
+present. **This is reused and not redesigned. No Voice Evidence recovery infrastructure is added.**
+
+### 9.2 Outcomes
+
+| Restored Core authorization | App (current) | Later revocation known? | Outcome |
 |---|---|---|---|
-| Voice consent granted | No Voiceprint | Withdrawal after the restored head | B: withdrawal re-applied; nothing to delete; verified absent |
-| Voice consent granted | No Voiceprint | Nothing later | A: consent shown as restored; re-enrollment only by the Person through E-1 to E-9 |
-| Voice consent granted | Voiceprint exists | Withdrawal after the restored head | B: withdrawal; Contract D deletes the Voiceprint and recordings; verified |
-| No voice consent (the backup predates it) | Voiceprint exists | Nothing (a grant is never in the reference) | C: the Voiceprint is never used (consent gates eligibility, BW-REQ-0626). The Person chooses "confirm my consent" (a new grant) or "remove my Voiceprint" (Contract D). Nothing is deleted automatically, because that would invent a revocation |
-| Retention: keep (restored) | Recordings already deleted | Narrowing to delete after the head | B: the delete policy is re-applied; the App reports none remain |
+| Consent granted | No Voiceprint | No | A: consent restored with notice A. Voice Evidence is not used, because no Voiceprint exists. Re-enrollment: see the Owner question below |
+| Consent granted | No Voiceprint | Yes | B: withdrawal re-applied; nothing to delete; absence verified through Contract A |
+| Consent granted | Current Voiceprint | No | A: usable, because both conditions hold, with notice A and review |
+| Consent granted | Current Voiceprint | Yes | B: inactive at once; Contract D deletes the Voiceprint and recordings; verified |
+| No consent (the backup predates it) | Voiceprint exists | — (a grant is never in the reference) | C: never used, because the authorization is missing. The Person chooses "confirm my consent" (a new grant) or "remove my Voiceprint" (Contract D). Nothing is deleted automatically |
+| Any | App unavailable | Any | Existence unknown: Voice Evidence is not used, and nothing is inferred or deleted. Reconciled when the App reports |
+| Voice Identity enabled (restored) | Branch removed after a later disable | Yes (narrowing entry) | B: Voice Identity stays disabled and the branch is not provisioned again (requires remediation G-1) |
+| Voice Identity enabled (restored) | Branch removed after a later disable | No | A: Voice Identity restored as enabled with notice A. The branch is provisioned empty, and nothing biometric returns |
+| Retention keep (restored) | Recordings already deleted | Yes (narrowing entry) | B: delete re-applied; the App reports none remain |
 
 The one-Voiceprint rule (I1) is unchanged. Core never holds Voiceprints. Explainability never decides
 Voiceprint state.
+
+### 9.3 Gaps found (documented only, not implemented)
+
+| ID | Gap | Effect | Smallest remediation |
+|---|---|---|---|
+| G-1 | At setup, Core re-provisions every enabled capability's branch (`external_storage.py` `async_refresh`, with Voice Identity enabled from the restored configuration) before any restore reconciliation. When the App sees the branch again, it lifts its household-deletion write block (`allow_biometric_writes`) | A restore taken before a household Voice Identity disable turns Voice Identity back on with an empty branch. No Voiceprint is recreated, and enrollment still needs per-Person consent | An ordering rule in the reconciliation gate (section 6, step 1): reconcile household narrowings before capability provisioning, and do not re-provision a branch whose disable is known. No new subsystem |
+| G-2 | The canonical consent record does not exist (#225) | Restored-consent behaviour cannot run or be tested yet. The current code fails closed | Implement the consent record under #225 with the restore fields this contract names (stable identity, DL-104 versions). No change here |
+| G-3 | No comparison request exists (#163) | The two-condition rule has nothing to guard yet | When comparison is implemented, check both conditions per request: reconciled authorization, and Contract A existence in state `current`. Treat unknown as not eligible |
+
+**Owner question (re-enrollment after an unreviewed restore).** Restored consent with no Voiceprint
+passes today's enrollment prerequisites once #225 exists. Scenario A keeps restored grants active with
+review, but enrollment creates a new biometric.
+
+Recommendation: a restored voice consent that has not been reviewed does not satisfy the enrollment
+prerequisite. It does not block use of a Voiceprint that already exists. The change is one prerequisite
+in the existing enrollment gate.
+
+This question is listed in section 16 and is not decided here.
 
 ## 10. Explainability restoration
 
@@ -287,6 +400,35 @@ Automated tests are not acceptance.
 | 13 | App and Core restored from different backups | Core per the reference; App revalidates (BW-REQ-0769); a mismatch is C | Both | Gate | Contract D only on B | No resurrection; no use without consent |
 | 14 | Restored grant requested before reconciliation completes | Denied with reason "restore check in progress" | Gate state | Gate | — | Request refused; ordinary control unaffected |
 | 15 | Household review after notice A | Each review a new event by the subject | Review records | Self-service rules (DL-56) | — | An administrator cannot confirm another adult's consent |
+| 16 | Restored consent, no Voiceprint (deleted after the backup), no later revocation known | A: consent restored; Voice Evidence not used | Contract A shows no Voiceprint | Use requires both conditions | None | No Voiceprint recreated; notice A; enrollment per the Owner question in section 9 |
+| 17 | Restored consent, current Voiceprint, no later revocation known | A: usable | Contract A `current` | Both conditions checked before use | None | Notice A; review offered |
+| 18 | Voice Evidence App unavailable after a restore | Voice Evidence not used; existence unknown | Contract A unavailable | Unknown is not eligible | None; nothing deleted | Reconciled when the App reports |
+| 19 | Connected Storage unavailable after a restore | Reference-dependent authorizations: state H; Voice Evidence unavailable (no biometric storage) | Reachability | Gate | None | Reconciled when storage returns, or the household's explicit choice is recorded |
+
+**Owner acceptance criteria (DL-189) mapped to scenarios.** None has passed. All are future HA-DEV
+verification and Owner acceptance gates.
+
+| Criterion | Scenarios |
+|---|---|
+| Restored consent with no Voiceprint | 16 |
+| Restored consent with a valid Voiceprint | 17 |
+| Known later revocation | 1, 5 |
+| Unknown later revocation | 2 |
+| Contradictory authorization evidence | 6 |
+| Interrupted revocation cleanup | 7, 8 |
+| Core-only installation | 2, 9 |
+| Voice Evidence App available | 10, 17 |
+| Voice Evidence App unavailable | 18 |
+| Connected Storage unavailable | 19 |
+| Partial Core and App restoration | 13 |
+| Household review notification | 2, 15 |
+| Authorization reconciliation before use | 14 |
+
+HA-DEV verification also covers the facts this contract relies on:
+- the backup hooks run, and the marker is on disk before the copy;
+- network-storage mounts are not in backups;
+- Core and Apps can be restored in either order;
+- App `/data` persists across App updates and restores.
 
 ## 14. Foundation reconciliation
 
@@ -295,7 +437,7 @@ Automated tests are not acceptance.
 | DEC-03 | `htbw.trust` gains a lineage identifier, a head version identifier and the backup marker field; the config entry's data gains the reference key. Schema versioned forward |
 | DEC-04 | New removal matrix row: the revocation reference is removed with the integration, and with the Connected Storage selection after confirmation |
 | DEC-05 | Carries this contract (replacing TR-1 to TR-7) |
-| DEC-08 | Unchanged (CA-1 rows stand) |
+| DEC-08 | Unchanged (CA-1 rows stand). Core owns Person association and authorization; Voice Evidence owns biometrics (DL-189) |
 | DEC-09 | Explainability is corroboration only and never a prerequisite; the outcome is recorded under RD-5 |
 | DEC-10 | IF-11 requests are served from reconciled trust only (the gate) |
 | DEC-12 | None (no automation entity) |
@@ -304,8 +446,9 @@ Automated tests are not acceptance.
 | DL-57 | Revocation stays immediate and prospective; the reference never grants |
 | DL-92, DL-129, DL-137 | The reconciliation is a governed change in the owner Store; no new repository |
 | DL-104 | Ordering by opaque versions and log order, never a counter or a clock |
-| DL-151, connected-storage.md | A new namespace branch with a complete lifecycle declaration (section 4) |
-| DL-175 | **Native-First assessment:** native backup hooks are used, and no native mechanism keeps integration data outside a restore (section 1). Writing a Core-owned reference to Connected Storage is a placement outside `.storage`, so it is recorded as a deviation for this one use case and needs explicit Owner approval |
+| DL-151, connected-storage.md, P22 | One new artifact class in the governed namespace, with a complete lifecycle declaration (section 4). No new storage foundation. The Voice Identity branch is unchanged |
+| DL-189 | Owner restore model (section 0), Voice Evidence rule (section 9), reference scope (section 4.1) |
+| DL-175 | **Native-First assessment.** Home Assistant's backup hooks and network storage are used, and Home Assistant keeps backup scheduling and orchestration. No native mechanism keeps integration data outside a restore (section 1). The reference is a Core-owned record placed on the governed Connected Storage (P22) rather than in `.storage`. That placement departs from Home Assistant's default for integration data, so the approval statement names it explicitly for this use case only, and nothing is inferred |
 | Requirements | None created now. On approval, the contract text moves into the Operational Trust contract (a new section, "Authorization restore integrity"), which generates its requirements |
 
 ## 15. Alternatives rejected
@@ -321,20 +464,30 @@ Automated tests are not acceptance.
 | The optional Explainability App | Optional; restored with its own backups; historical evidence is not authority |
 | Order by timestamps | Clocks can be wrong; DL-104 rejects counters across restore |
 | A new service | Not needed; the reference is a file on existing storage |
+| Voice Evidence-specific recovery records (Voiceprint existence or deletion mirrored in Core or in the reference) | Redundant: Voiceprints already live outside the backup, and the App reports what is present (DL-189) |
+| A BehavesWell backup scheduler, destination selector or recovery App | Home Assistant owns backup orchestration (DL-189) |
 
 ## 16. Exact Owner approval wording (proposed)
 
-"I approve the authorization-restore integrity contract (authorization-restore-integrity.md) as part of
-DEC-05. It has three parts:
+"I approve the authorization-restore integrity contract (authorization-restore-integrity.md, version
+0.2.0) as part of DEC-05. It applies the restore model I set out in DL-189:
 - a restore marker written through Home Assistant's backup hooks;
-- a revocation reference on the household's Connected Storage, which records only trust heads,
-  revocations, policy narrowings, erasures and backup markers, never grants;
-- a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement,
-  restores unknown cases as they were with a review notice, and fails closed on contradictory,
-  untrustworthy or unavailable evidence for the authorizations concerned.
+- a revocation reference on the household's Connected Storage. It records only trust heads, Core
+  authorization revocations, household-policy narrowings, erasures and backup markers. It never
+  grants, and it holds no Voice Evidence-specific records;
+- a reconciliation gate that runs before capability storage is provisioned again. The gate:
+  - blocks known-revoked restored grants without waiting for acknowledgement;
+  - restores unknown cases as they were, with a review notice;
+  - keeps sensitive permissions inactive on contradictory, untrustworthy or unavailable evidence for
+    the authorizations concerned.
 
-Known revocations are re-applied through the ordinary revocation lifecycle. I approve placing the
-revocation reference on Connected Storage as a Native-First deviation for this use case only."
+Core uses Voice Evidence only with a valid authorization and an existing eligible Voiceprint. Restored
+consent never recreates a deleted Voiceprint. Known revocations are re-applied through the existing
+revocation and deletion lifecycles. I approve placing the revocation reference on Connected Storage for
+this use case only."
+
+**Separate Owner question (section 9):** "A restored Voice Identity consent that has not been reviewed
+[does / does not] satisfy the enrollment prerequisite." Recommended: does not.
 
 GAP-41 to GAP-50 remain separate decisions; section 17 records only how this contract affects them.
 

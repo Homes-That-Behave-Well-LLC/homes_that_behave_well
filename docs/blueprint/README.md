@@ -27,7 +27,9 @@
 > [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) (identity-evidence
 > privacy, consent and authorization; GAP-39 to GAP-50; no DEC-24 blocker added). Revised 2026-12-19 on
 > `1601e8b` for DL-188: [authorization-restore-integrity.md](authorization-restore-integrity.md) (GAP-39 authorization
-> restore and revocation integrity; supersedes TR-1 to TR-7; no DEC-24 blocker added).
+> restore and revocation integrity; supersedes TR-1 to TR-7; no DEC-24 blocker added). Revised 2026-12-19 on
+> `e2a789c` for DL-189: the Owner's restore model and the Voice Evidence restoration rule (contract 0.2.0;
+> package section 26).
 
 ---
 

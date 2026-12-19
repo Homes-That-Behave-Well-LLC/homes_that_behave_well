@@ -8,7 +8,8 @@
 > [registers/requirements.json](registers/requirements.json) by `python scripts/blueprint/blueprint.py
 > inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.9.0-proposed,
 > 2026-12-19, on `c222994` (DL-187: identity-evidence privacy notes in sections 8 and 14; GAP-39, GAP-40);
-> section 14 note revised on `1601e8b` for DL-188 (authorization restore integrity).
+> section 14 note revised on `1601e8b` for DL-188 (authorization restore integrity) and on `e2a789c` for
+> DL-189 (Owner restore model; Voice Evidence restoration).
 > Version 0.8.0-proposed, 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
 > RD-4 and RD-5 as directed, GAP-37 assigned to WP-76, GAP-38 recorded; earlier version 0.7.0 on
 > `b4e76c2` for DL-184 and DL-185). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
@@ -470,6 +471,11 @@ Known later revocations are re-applied through the ordinary lifecycle. Unknown c
 were, with a review notice. Contradictory or unavailable evidence fails closed for the authorizations
 concerned. Removal: RM-9.
 
+Under the Owner's restore model (DL-189), Home Assistant restores Core configuration and authorization.
+Connected Storage, including the Voice Identity branch, lies outside the restore. A restore therefore
+never recreates a Voiceprint, and Core uses Voice Evidence only with a valid authorization and an
+existing eligible Voiceprint.
+
 ---
 
 ## 15. Failure and degradation (directive section 24)
@@ -730,7 +736,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Required for CAP-131. · **Release 2.0:** Pairing deleted; appliance data separately owned. · **Release 3.0:** Each new Store declares its removal row.
 - **Verification obligations:** As tests.
 - **Ledger entries amended if approved:** DL-92
-- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19, and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
+- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
 
 ### DEC-05 — Recovery scope: every configuration store, never trust
 
@@ -741,7 +747,7 @@ decision's full record; DEC-24 is new.
   - Merged Places only (today): Leaves Places and People unprotected; the subentry trigger disappears with DEC-03.
   - Every configuration record kind, never trust: Recommended.
   - Include htbw.trust: Rejected: configuration recovery is not authorization recovery.
-- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed authorization-restore integrity contract (authorization-restore-integrity.md, GAP-39, DL-188) detects a restore through the native backup hooks, compares the restored trust with a revocation reference kept on the household's Connected Storage (outside Home Assistant backups), blocks known-revoked grants through the ordinary revocation lifecycle, and restores unknown cases as they were with a review notice.
+- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed authorization-restore integrity contract (authorization-restore-integrity.md, GAP-39, DL-188, DL-189) detects a restore through the native backup hooks, compares the restored trust with a revocation reference kept on the household's Connected Storage (outside Home Assistant backups), blocks known-revoked grants through the ordinary revocation lifecycle, and restores unknown cases as they were with a review notice. Under the Owner's restore model (DL-189), Voiceprints stay on Connected Storage outside Home Assistant backups, so a restore never recreates one; Core uses Voice Evidence only with a valid authorization and an existing eligible Voiceprint, reusing the existing Contract A and Contract D lifecycle with no Voice Evidence-specific recovery records.
 - **Rationale:** Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.
 - **Trade-offs:** Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).
 - **Failure behaviour:** No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.
@@ -750,7 +756,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Closes GAP-09. · **Release 2.0:** n/a · **Release 3.0:** New record kinds opt in by declaration.
 - **Verification obligations:** As tests.
 - **Ledger entries amended if approved:** none
-- **Exact Owner approval required:** I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md): a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, revocations, policy narrowings, erasures and backup markers, never grants; and a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and fails closed on contradictory, untrustworthy or unavailable evidence for the authorizations concerned, re-applying known revocations through the ordinary revocation lifecycle. I approve placing the revocation reference on Connected Storage as a Native-First deviation for this use case only.
+- **Exact Owner approval required:** I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md, version 0.2.0), which applies the restore model I set out in DL-189: a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, Core authorization revocations, household-policy narrowings, erasures and backup markers, never grants and no Voice Evidence-specific records; and a reconciliation gate, run before capability storage is provisioned again, that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and keeps sensitive permissions inactive on contradictory, untrustworthy or unavailable evidence for the authorizations concerned. Core uses Voice Evidence only with a valid authorization and an existing eligible Voiceprint; restored consent never recreates a deleted Voiceprint; known revocations are re-applied through the existing revocation and deletion lifecycles. I approve placing the revocation reference on Connected Storage for this use case only.
 
 ### DEC-09 — Explainability evidence memory: Core reconstruction and the optional Explainability App
 
