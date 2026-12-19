@@ -1851,7 +1851,7 @@
      "assessment": "Rejected: configuration recovery is not authorization recovery."
     }
    ],
-   "recommendation": "Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed trust-restore contract (TR-1 to TR-7, GAP-39) keeps a withdrawal or revocation made after the backup from being silently reactivated.",
+   "recommendation": "Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed authorization-restore integrity contract (authorization-restore-integrity.md, GAP-39, DL-188) detects a restore through the native backup hooks, compares the restored trust with a revocation reference kept on the household's Connected Storage (outside Home Assistant backups), blocks known-revoked grants through the ordinary revocation lifecycle, and restores unknown cases as they were with a review notice.",
    "rationale": "Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.",
    "tradeoffs": "Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).",
    "failure": "No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.",
@@ -1861,7 +1861,7 @@
    "release_2": "n/a",
    "release_3": "New record kinds opt in by declaration.",
    "verification": "As tests.",
-   "approval_required": "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime.",
+   "approval_required": "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md): a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, revocations, policy narrowings, erasures and backup markers, never grants; and a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and fails closed on contradictory, untrustworthy or unavailable evidence for the authorizations concerned, re-applying known revocations through the ordinary revocation lifecycle. I approve placing the revocation reference on Connected Storage as a Native-First deviation for this use case only.",
    "amends": [],
    "status": "PROPOSED",
    "group": "A",
@@ -1873,12 +1873,13 @@
     "Restore and Remove permanently per subject",
     "Whole-configuration restore after C2",
     "Trust never restored",
-    "Evidence generation consistency (question N)"
+    "Evidence generation consistency (question N)",
+    "Authorization restore integrity scenarios 1 to 15 (authorization-restore-integrity.md section 13)"
    ],
    "unknowns": [
     "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).",
     "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).",
-    "Native Home Assistant restore of htbw.trust: trust-restore contract TR-1 to TR-7 proposed (GAP-39, DL-187)"
+    "Authorization restore integrity (GAP-39, DL-188): whether the pre-backup Store write is on disk before the Supervisor copies the folder, and the network-mount exclusion, to verify on HA-DEV"
    ],
    "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: preserve the Owner-accepted P-09 behaviour and adapt its triggers to the D2 storage direction (native Area or Person deletion, configuration-store loss, interrupted operations, incomplete cleanup, corrupt configuration). Never recreate native Areas or People, never associate records with another native object because its name matches, keep stable identifiers, and require explicit household resolution where the native reference no longer exists. CONFIGURATION RECOVERY IS NOT AUTHORIZATION RECOVERY: never restore revoked grants, credentials, consent, voice authorization or native User privileges. X-1 stays the HA-DEV runtime gate."
   },
@@ -2730,6 +2731,18 @@
     "cleanup": "Optional IF-11 deletion request",
     "verification": "Pairing absent; appliance acknowledgement if requested",
     "residual": "Appliance knowledge store"
+   },
+   {
+    "id": "RM-9",
+    "category": "Authorization revocation reference",
+    "owner": "Core (FR-08)",
+    "storage": "Connected Storage, HTBW namespace branch (proposed, GAP-39)",
+    "removal": "Deleted at integration removal, and when the household removes HTBW's Connected Storage selection after confirmation",
+    "retention_authority": "None: lives for the trust lineage; holds identifiers only",
+    "notice": "Included in the prepare-to-remove summary",
+    "cleanup": "async_remove_entry deletes the branch when the storage is reachable; otherwise Repairs names the residual file",
+    "verification": "Removal test: branch gone; reinstall creates a new lineage and ignores any residual reference",
+    "residual": "Household-made copies of its own storage"
    }
   ],
   "removal_rules": [
@@ -2915,7 +2928,7 @@
     "home": "Trust",
     "authority": "FR-08 (DL-56)",
     "writer": "The Person (self); proxy only through a DL-57 grant (fails closed)",
-    "note": "One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; revalidated after a native restore (proposed, GAP-39, GAP-40, DL-187)."
+    "note": "One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (proposed, GAP-39, GAP-40, DL-187, DL-188)."
    }
   ],
   "people_homes": [
@@ -3552,7 +3565,7 @@
    {
     "id": "X-6",
     "text": "Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data).",
-    "resolution": "Ledger amendments LA-3 and LA-4: change records of governed resources hold governed meaning (changed fields, actor, source, correlation, outcome), not a Recorder stream; Owner approval in DEC-09"
+    "resolution": "Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39)"
    },
    {
     "id": "X-7",
@@ -3567,7 +3580,7 @@
    {
     "id": "X-6",
     "text": "DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup.",
-    "resolution": "Open: proposed trust-restore contract TR-1 to TR-7 for decision with DEC-05 (GAP-39, DL-187)"
+    "resolution": "Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39)"
    }
   ],
   "work_package": {
@@ -3595,7 +3608,7 @@
    "When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it.",
    "The household event rate and data volume, and SQLite's margin on the Reference Home host (WP-30A).",
    "Whether App /data is included in and restored from native backups, persists across App updates and is removed on uninstall (WP-30A, HA-DEV).",
-   "Whether Home Assistant exposes a supported restore signal to an integration, and whether a Connected Storage share is included in a native backup (GAP-39, GAP-45; verify on HA-DEV)."
+   "Restore behaviour verified from source, to observe on HA-DEV: no integration restore hook exists; backup hooks run for every backup; the pre-backup Store write reaches disk before the copy; network-storage mounts are excluded from backups; App and Core can restore from different backups (GAP-39, authorization-restore-integrity.md section 1)."
   ],
   "ledger_amendments": [
    {

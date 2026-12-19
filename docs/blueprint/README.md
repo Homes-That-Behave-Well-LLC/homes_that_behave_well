@@ -25,7 +25,9 @@
 > requirements) and the integrated DEC-24 approval package (foundation-decision-package.md section 23);
 > DEC-24 is not approved. Revised 2026-12-19 on `c222994` for DL-187:
 > [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) (identity-evidence
-> privacy, consent and authorization; GAP-39 to GAP-50; no DEC-24 blocker added).
+> privacy, consent and authorization; GAP-39 to GAP-50; no DEC-24 blocker added). Revised 2026-12-19 on
+> `1601e8b` for DL-188: [authorization-restore-integrity.md](authorization-restore-integrity.md) (GAP-39 authorization
+> restore and revocation integrity; supersedes TR-1 to TR-7; no DEC-24 blocker added).
 
 ---
 
@@ -131,6 +133,7 @@ flowchart LR
 | 16 | Foundation architecture (PROPOSED for DEC-24): responsibilities FR-01 – FR-21, Native-First assessment, configuration persistence, data lifecycles, Explainability split, failure and removal, cross-capability impact, requirements architecture coverage, decision packages, proposed sequence, reuse/refactor/retire | [foundation-architecture.md](foundation-architecture.md); [registers/foundation.json](registers/foundation.json); requirement classes and coverage in [registers/requirements.json](registers/requirements.json) |
 | 17 | Foundation decision package (PROPOSED): Group A (Stores, cross-store consistency, corruption, removal matrix, recovery adaptation, People boundary), Group B (Explainability durability and failure policy, IF-11 review, automation catalog), Group C (DEC-24 readiness), the eight amendments with current and proposed text, Gold/Platinum, approval statements, first work package | [foundation-decision-package.md](foundation-decision-package.md); `resolution` in [registers/foundation.json](registers/foundation.json); VIEW-Q and VIEW-R in [diagrams.md](diagrams.md) |
 | 18 | Identity-evidence privacy, consent and authorization reconciliation (PROPOSED; DL-187): traceability, enrollment authorization, device consent, Explainability attribution and access, backup and restore, UI placement, open decisions, legal research limits | [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) |
+| 19 | Authorization restore and revocation integrity (PROPOSED; DL-188): verified Home Assistant restore behaviour, restore marker, revocation reference, reconciliation states, cleanup reuse, Voice Evidence and Explainability interaction, household notices, security scenarios | [authorization-restore-integrity.md](authorization-restore-integrity.md) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).

@@ -563,8 +563,8 @@
         "CMP-FND",
         "CMP-OPT"
       ],
-      "release_consequence": "Release 1.0: Foundation contract within DEC-05 (already required by DEC-24); shapes htbw.trust before WP-13A",
-      "resolution": "Proposed trust-restore contract TR-1 to TR-7 (identity-evidence-privacy-reconciliation.md section 20, CA-2): opaque trust generation; restore detection through a supported Home Assistant signal (UNKNOWN, verify) or App witnesses; sensitive purposes enter restore-unconfirmed and fail closed until the subject reconfirms; residual risk where detection is impossible is an Owner choice. Needs Owner approval (touches DL-56's never-expires wording).",
+      "release_consequence": "Release 1.0: Foundation contract within DEC-05 (already required by DEC-24); shapes htbw.trust and the config entry before WP-13A; no new DEC-24 blocker",
+      "resolution": "Proposed under DL-188 (authorization-restore-integrity.md), superseding TR-1 to TR-7: restore marker through the documented backup hooks; append-only, integrity-protected revocation reference on the household's Connected Storage (excluded from Home Assistant backups, verified in Supervisor source) recording trust heads, revocations, policy narrowings, erasures and backup markers, never grants; reconciliation gate with states A to H: known later revocations re-applied through the ordinary lifecycle without acknowledgement (Owner Scenario B), unknown cases restored as they were with a review notice (Owner Scenario A), contradictory, untrustworthy or unavailable evidence fail closed for the authorizations concerned. Core-only without Connected Storage: Scenario A. Needs Owner approval with DEC-05, including a DL-175 deviation for the Connected Storage placement.",
       "decision": "DEC-05"
     },
     {
@@ -640,7 +640,7 @@
       "id": "GAP-45",
       "kind": "missing-decision",
       "title": "Biometric material in native backups",
-      "evidence": "DL-120, DL-145; identity-contract restore revalidation; whether a Connected Storage share is in a native backup is UNKNOWN.",
+      "evidence": "DL-120, DL-145; identity-contract restore revalidation; whether a Connected Storage share is in a native backup is UNKNOWN. Verified 2026-12-19 (DL-188): the Supervisor excludes network-storage mounts under share and media from backups, so Voiceprints and retained recordings on Connected Storage are not in Home Assistant backups.",
       "impact": "Host-loss recovery versus biometric copies off the host.",
       "components": [
         "CMP-IDN"
@@ -700,7 +700,7 @@
         "CMP-OPT"
       ],
       "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
-      "resolution": "Recommended: an administrator may suspend (fail closed) but never grant; household-wide disable remains (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "resolution": "Recommended: an administrator may suspend (fail closed) but never grant; household-wide disable remains (identity-evidence-privacy-reconciliation.md section 14). Owner decision required. An emergency suspension is recorded in the revocation reference, so a restore cannot undo it (authorization-restore-integrity.md).",
       "decision": null
     },
     {

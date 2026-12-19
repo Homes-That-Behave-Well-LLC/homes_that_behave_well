@@ -7,7 +7,9 @@
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
 > (section `resolution`) and [registers/requirements.json](registers/requirements.json) by
 > `python scripts/blueprint/blueprint.py inventory`. Companion to
-> [foundation-architecture.md](foundation-architecture.md). Version 0.5.0-proposed, 2026-12-19, on
+> [foundation-architecture.md](foundation-architecture.md). Version 0.6.0-proposed, 2026-12-19, on
+> `1601e8b`: section 25 added for authorization restore integrity (DL-188); the DEC-05 recommendation and
+> approval statement gain the contract; section 24's GAP-39 row is superseded. Version 0.5.0-proposed, 2026-12-19, on
 > `c222994`: section 24 added for the identity-evidence privacy direction (DL-187); no decision or
 > approval statement changed except the DEC-05 recommendation sentence on native restore. Version
 > 0.4.0-proposed, 2026-12-19, on
@@ -175,15 +177,15 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
   - Merged Places only (today): Leaves Places and People unprotected; the subentry trigger disappears with DEC-03.
   - Every configuration record kind, never trust: Recommended.
   - Include htbw.trust: Rejected: configuration recovery is not authorization recovery.
-- **G. Recommendation:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed trust-restore contract (TR-1 to TR-7, GAP-39) keeps a withdrawal or revocation made after the backup from being silently reactivated.
+- **G. Recommendation:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed authorization-restore integrity contract (authorization-restore-integrity.md, GAP-39, DL-188) detects a restore through the native backup hooks, compares the restored trust with a revocation reference kept on the household's Connected Storage (outside Home Assistant backups), blocks known-revoked grants through the ordinary revocation lifecycle, and restores unknown cases as they were with a review notice.
 - **H. Trade-offs:** Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).
 - **I. Failure and removal:** No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue. Security: Trust excluded; Person evidence erased with the Person.
 - **J. Release 1.0:** Closes GAP-09.
 - **K. Release 2.0:** n/a Release 3.0: New record kinds opt in by declaration.
 - **L. Gold/Platinum:** repair-issues evidence for each subject.
-- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime."
-- **N. Required implementation tests:** P-09 tests unchanged and passing; Restore and Remove permanently per subject; Whole-configuration restore after C2; Trust never restored; Evidence generation consistency (question N).
-- **O. Open assumptions:** Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it); Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot); Native Home Assistant restore of htbw.trust: trust-restore contract TR-1 to TR-7 proposed (GAP-39, DL-187).
+- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md): a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, revocations, policy narrowings, erasures and backup markers, never grants; and a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and fails closed on contradictory, untrustworthy or unavailable evidence for the authorizations concerned, re-applying known revocations through the ordinary revocation lifecycle. I approve placing the revocation reference on Connected Storage as a Native-First deviation for this use case only."
+- **N. Required implementation tests:** P-09 tests unchanged and passing; Restore and Remove permanently per subject; Whole-configuration restore after C2; Trust never restored; Evidence generation consistency (question N); Authorization restore integrity scenarios 1 to 15 (authorization-restore-integrity.md section 13).
+- **O. Open assumptions:** Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it); Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot); Authorization restore integrity (GAP-39, DL-188): whether the pre-backup Store write is on disk before the Supervisor copies the folder, and the network-mount exclusion, to verify on HA-DEV.
 
 ### DEC-09 — Explainability evidence memory: Core reconstruction and the optional Explainability App (Group B, PROPOSED)
 
@@ -380,6 +382,7 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | RM-6 | Connected Storage archives | None in Release 1.0 (no BehavesWell archive); Home Assistant for backups the household stores there | Home Assistant backup locations the household chose, possibly on Connected Storage | BehavesWell writes no archive to Connected Storage in Release 1.0 (DL-185: native backup); Home Assistant backups the household stores there are never deleted by BehavesWell | Home Assistant backup retention, set by the household; DL-137 for the live repository | Erasure confirmation states that copies in existing backups age out by the household's backup rotation | None by BehavesWell; the household's backup rotation | No BehavesWell files in Connected Storage outside the Voice Evidence branch | Home Assistant backups, NAS snapshots and the household's NAS backups |
 | RM-7 | Separately owned App data | Voice Evidence App | App storage and the App's branch of Connected Storage | Core removal never deletes it | The App's own lifecycle | Summary says Voiceprints stay with the App | Optional household choice: Core sends an IF-07 deletion request for Core-associated Voiceprints; the App confirms | App confirmation recorded before removal | Everything not requested; App backups |
 | RM-8 | Separately owned appliance data | Extended Intelligence appliance (Release 2.0) | Appliance-local | Core removal deletes the pairing, which ends access; appliance data stays | The appliance's own lifecycle | Summary says the appliance keeps its knowledge | Optional IF-11 deletion request | Pairing absent; appliance acknowledgement if requested | Appliance knowledge store |
+| RM-9 | Authorization revocation reference | Core (FR-08) | Connected Storage, HTBW namespace branch (proposed, GAP-39) | Deleted at integration removal, and when the household removes HTBW's Connected Storage selection after confirmation | None: lives for the trust lineage; holds identifiers only | Included in the prepare-to-remove summary | async_remove_entry deletes the branch when the storage is reachable; otherwise Repairs names the residual file | Removal test: branch gone; reinstall creates a new lineage and ignores any residual reference | Household-made copies of its own storage |
 
 - Native Areas, Floors, Persons, Users, labels Core did not create and other integrations' devices are never removed.
 - Core removal deletes active configuration (RM-1), recovery evidence (RM-2) and authorization records (RM-4), and ends Core's governed operational records with their lifecycle (RM-5) (Owner direction, DL-184).
@@ -429,7 +432,7 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | Messaging preferences | Household (Person partition) | FR-04 | The Person | Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy. |
 | Person Environmental Requirements | Household (Person partition) | FR-04 | The Person; admin with consent | Sensitive: redacted in diagnostics; no entity without DEC-20. |
 | Personal device associations (identity association) | Household (Person partition) | FR-04 (DL-56) | The Person; admin with the Person's recorded consent | Which Person a phone, watch, tablet or BLE tag belongs to. Confers no authority and contributes no identity evidence without a current authorization in htbw.trust. Recovered only with explicit household confirmation (proposed, GAP-40, DL-187). |
-| Identity-evidence authorization | Trust | FR-08 (DL-56) | The Person (self); proxy only through a DL-57 grant (fails closed) | One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; revalidated after a native restore (proposed, GAP-39, GAP-40, DL-187). |
+| Identity-evidence authorization | Trust | FR-08 (DL-56) | The Person (self); proxy only through a DL-57 grant (fails closed) | One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (proposed, GAP-39, GAP-40, DL-187, DL-188). |
 <!-- /generated:pkg_people -->
 
 ## 5. Group B: Explainability, Extended Intelligence, automation
@@ -557,10 +560,10 @@ is assessed in section 19.
 | X-3 | DL-92 says entry removal is not governed-record deletion; the directive warns that retention must not override removal intent. | Resolved by Owner direction (DL-184): removal deletes configuration and authorization; the DL-92 removal amendment needs approval |
 | X-4 | Preservation Holds (OD-36) are open, but removal, retention and compaction depend on them. | OD-36 stays open; affects erasure and retention under hold in WP-30D, not DEC-24 |
 | X-5 | At Risk meaning (OD-98) is open; AC-04 can be built but not given meaning. | OD-98 stays open; affects AC-04 meaning, not DEC-24 |
-| X-6 | Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data). | Ledger amendments LA-3 and LA-4: change records of governed resources hold governed meaning (changed fields, actor, source, correlation, outcome), not a Recorder stream; Owner approval in DEC-09 |
+| X-6 | Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data). | Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39) |
 | X-7 | DL-129 clause 1 and DL-137 place the live Explainability database in Connected Storage; the Owner directs no live transactional database on network storage without an approved justification. | Ledger amendments LA-1 and LA-5: the live repository is local to the optional App and protected by native Home Assistant backup; Owner approval in DEC-09 |
 | X-8 | DL-137 provides exactly one durable Explainability repository and persists every on-demand trace; with the App optional (DL-185), a household without it has no repository, and durable evidence for sensitive actions must come from somewhere other than the outbox. | Ledger amendment LA-7 narrows DL-137 for Mode A; RD-5 names the owning responsibility's governed record (DL-92) as the durable evidence in Mode A; Owner approval in DEC-09 |
-| X-6 | DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup. | Open: proposed trust-restore contract TR-1 to TR-7 for decision with DEC-05 (GAP-39, DL-187) |
+| X-6 | DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup. | Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39) |
 <!-- /generated:pkg_readiness -->
 
 ## 7. Requirements coverage and the eight amendments
@@ -782,7 +785,7 @@ package changes them; WP-13 must re-verify each before the subentry code is reti
 - When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it.
 - The household event rate and data volume, and SQLite's margin on the Reference Home host (WP-30A).
 - Whether App /data is included in and restored from native backups, persists across App updates and is removed on uninstall (WP-30A, HA-DEV).
-- Whether Home Assistant exposes a supported restore signal to an integration, and whether a Connected Storage share is included in a native backup (GAP-39, GAP-45; verify on HA-DEV).
+- Restore behaviour verified from source, to observe on HA-DEV: no integration restore hook exists; backup hooks run for every backup; the pre-backup Store write reaches disk before the copy; network-storage mounts are excluded from backups; App and Core can restore from different backups (GAP-39, authorization-restore-integrity.md section 1).
 <!-- /generated:pkg_unknowns -->
 
 ## 15. Consolidated Owner decision record (2026-12-19)
@@ -1065,7 +1068,7 @@ evidence for each is in section 3.
 1. **DEC-03** (PROPOSED): "I approve DEC-03 option D2: one household config entry without subentries; configuration in htbw.household with a private Person partition; authority in htbw.trust; recovery evidence in htbw.merged_place_recovery with its schema versioned forward; the consistency contract CR-1 to CR-9; and the corruption protocol C1 to C10. I approve the amendments to DL-151 (placement row), DL-162 sentences 2, 4 and 21, #162 decision B, DL-179 (snapshot source and the subentry-deletion trigger) and the Room Configuration contract paragraph, as listed in the amendment table. I confirm that Store placement is a Native-First assessment (a supported helper), not a DL-175 deviation. I understand that the P-09 acceptance continues for the current implementation and that the adapted recovery trigger needs my runtime acceptance after implementation."
 2. **DEC-08** (PROPOSED): "I approve DEC-08: the People boundary table, with Person configuration in the private Person partition of htbw.household and every access-granting record in htbw.trust, never recovered; and the amendment of DL-151's Person placement row."
 3. **DEC-04** (PROPOSED): "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19, and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
-4. **DEC-05** (PROPOSED): "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime."
+4. **DEC-05** (PROPOSED): "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md): a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, revocations, policy narrowings, erasures and backup markers, never grants; and a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and fails closed on contradictory, untrustworthy or unavailable evidence for the authorizations concerned, re-applying known revocations through the ordinary revocation lifecycle. I approve placing the revocation reference on Connected Storage as a Native-First deviation for this use case only."
 5. **DEC-09** (PROPOSED): "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement."
 6. **DEC-10** (PROPOSED): "I approve DEC-10: IF-11 with the additions in the IF-11 review table and the eight Release 1.0 contracts, and the coding AI appliance boundary as stated."
 7. **DEC-12** (PROPOSED): "I approve DEC-12: the automation catalog AC-01 to AC-10, the device anchoring, the event entity for outcomes and the withholding of AC-03 and AC-05."
@@ -1123,10 +1126,41 @@ Three findings affect Foundation contracts. Each sits inside a decision DEC-24 a
 
 | Finding | Inside | Proposed | Approval |
 |---|---|---|---|
-| GAP-39: a native Home Assistant restore returns `htbw.trust` to the backup's state and could reactivate a later withdrawal or revocation (X-6) | DEC-05 | Trust-restore contract TR-1 to TR-7 (CA-2): trust generation; restore detection (UNKNOWN, verify); sensitive purposes restore-unconfirmed and fail closed until the subject reconfirms | Approve with DEC-05, or separately before WP-13A; TR-4 touches DL-56's never-expires wording |
+| GAP-39: a native Home Assistant restore returns `htbw.trust` to the backup's state and could reactivate a later withdrawal or revocation (X-6) | DEC-05 | **Superseded by section 25 (DL-188).** Was: trust-restore contract TR-1 to TR-7 (CA-2): trust generation; restore detection (UNKNOWN, verify); sensitive purposes restore-unconfirmed and fail closed until the subject reconfirms | Approve with DEC-05, or separately before WP-13A; TR-4 touches DL-56's never-expires wording |
 | GAP-40: no People boundary row for personal-device association or purpose-scoped identity-evidence authorization | DEC-08 | Two rows added to the PROPOSED table (section 4.6; CA-1) | Covered by the DEC-08 statement ("the People boundary table") |
 | GAP-38: the minimum durable evidence for sensitive actions | LA-2 (DEC-09) | Foundation envelope ME-1 to ME-10, each field in its owner Store (CA-3); per-action enumerations in feature contracts before each feature | Approve with DEC-09/LA-2, or separately before WP-30B |
 
 Everything else in DL-187 is already governed (DL-56, DL-57, DL-108, DL-120, DL-145 to DL-147, DL-166,
 DL-73, DL-34, DL-130), is a feature-level decision before implementation (GAP-41 to GAP-46, GAP-48 to
 GAP-50; CA-4 to CA-6), or needs jurisdiction-specific legal review (GAP-47), which never blocks DEC-24.
+
+## 25. Authorization restore integrity (DL-188)
+
+> Added 2026-12-19. Resolves GAP-39 at the contract level under the Owner direction recorded as DL-188.
+> Detail: [authorization-restore-integrity.md](authorization-restore-integrity.md). It supersedes the trust-restore proposal TR-1 to TR-7 in section 24's GAP-39 row.
+> **Nothing here is approved.**
+
+- **Verified Home Assistant behaviour (official sources, 2026-12-19).** Integrations get backup hooks
+  (`async_pre_backup`, `async_post_backup`) but no restore hook. A restore replaces the configuration
+  folder, then Home Assistant starts. Integrations cannot add to the backup exclusion lists. The
+  Supervisor leaves network-storage mounts out of backups.
+- **Proposed design.** Three parts:
+  - a restore marker written through the backup hooks;
+  - a revocation reference on the household's Connected Storage, outside Home Assistant backups. It is
+    append-only and integrity-chained. It can invalidate a grant but never grants, and it holds no
+    biometrics, location history, credentials or Person configuration;
+  - a reconciliation gate at setup.
+- **Outcomes.**
+  - A known later revocation takes precedence. The authorization stays inactive, and the ordinary
+    revocation lifecycle runs without waiting for household acknowledgement.
+  - Where no later revocation is known, the backup's state is restored with a review notice; no
+    revocation is invented.
+  - Contradictory or untrustworthy evidence fails closed for the authorizations concerned only.
+  - Without Connected Storage, every restore is treated as having no later evidence, and the notice
+    says so.
+- **Explainability.** The optional Explainability App is never a restore prerequisite. Its evidence
+  corroborates only.
+- **Approval.** The DEC-05 approval statement now includes the contract and one Native-First deviation:
+  the reference's Connected Storage placement, for this use case only (DL-175). Removal is RM-9.
+- **DEC-24.** No decision is added to DEC-24's blocking set. HA-DEV verification of the backup-hook
+  timing and the network-mount exclusion is listed in DEC-05's unknowns.

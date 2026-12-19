@@ -5,7 +5,9 @@
 > authority: the [decision ledger](../governance/decision-ledger.md), accepted contracts and
 > [authority order](../governance/authority-order.md) prevail. Every contract amendment here is proposed
 > and not applied. Open questions stay open (GAP-41 to GAP-50). The legal summary is research, not
-> legal advice, and makes no compliance claim. Version 0.1.0-proposed, 2026-12-19, on baseline `c222994`.
+> legal advice, and makes no compliance claim. Version 0.2.0-proposed, 2026-12-19, on `1601e8b`: CA-2
+> (TR-1 to TR-7) is superseded by the authorization-restore integrity contract in
+> [authorization-restore-integrity.md](authorization-restore-integrity.md) (Owner direction DL-188). Version 0.1.0-proposed on `c222994`.
 > Index: [README.md](README.md).
 
 **Request classification (DL-180).** Primary: GOVERNANCE. Secondary: privacy and security requirements;
@@ -217,6 +219,12 @@ No universal deletion rule is set; jurisdiction questions are in GAP-47.
 | Explainability App repository | App `/data` | Expected with the App (UNKNOWN, WP-30A) | Snapshot promoted, integrity checked (section 25.8 of the architecture) | Must not reactivate authorization (DL-186) |
 | Identity Assertions | `htbw.identity` (short retention) | Yes | Historical only | None |
 
+**Superseded (DL-188).** The trust-restore proposal below is replaced by the authorization-restore
+integrity contract in [authorization-restore-integrity.md](authorization-restore-integrity.md). That contract keeps restored authorizations active with a review notice where no
+later revocation is known, and blocks known later revocations. Home Assistant has no integration restore
+hook, and network-storage mounts are not in backups; both are verified there. The text below is kept as
+history.
+
 **Trust restore contract (CA-2, proposed).** TR-1 to TR-7 in section 20. The recommendation is restore
 detection plus revalidation of sensitive purposes. Detection is UNKNOWN: whether Home Assistant exposes a
 supported restore signal to an integration must be verified (added to the Foundation unknowns). The
@@ -266,7 +274,7 @@ satisfies any law, and is not jurisdiction-specific (GAP-47).
 | Evidence eligibility | Identity | Source, purpose, current DL-56 record | Record absent, not granted, or restore-unconfirmed |
 | Historical access | Operational Trust at the query boundary (DL-130) | Requester resolution, class, grants, audience | Class undetermined, insufficient band, or no grant |
 | App requests | The App, verifying Core's bearer authentication | Core-issued request carrying an authorization reference | Missing or invalid reference; the App never authorizes |
-| Trust restore | Core (TR-1 to TR-7) | Restore signal, witnesses | Restore detected and not yet revalidated |
+| Trust restore | Core (authorization-restore integrity contract; supersedes TR-1 to TR-7) | Restore marker, revocation reference | Known later revocation, contradictory, untrustworthy or unavailable evidence for the authorization concerned |
 
 ## 14. Open decision register (GAP-41 to GAP-50)
 
@@ -396,7 +404,7 @@ validation on HA-DEV. None has run.
 | 9 | Shared explanation | "Why did this happen?" on a dashboard | Any household member | Class A | Query boundary | Event explained without restricted detail | Disclosure record | n/a |
 | 10 | Restricted personal history | Explainability history | Another member | Class C without a grant | Query boundary | Refused; existence not disclosed | Refusal recorded | n/a |
 | 11 | Kiosk voice request | Shared kiosk with voice | Unresolved speaker | Class A only | Audience composition (DL-34) | Shared answer only | Recorded | Ambiguous speaker: class A |
-| 12 | Restore after revocation | Native restore | Household | Restored record predates the withdrawal | TR-1 to TR-7 | Sensitive purposes `restore-unconfirmed`, fail closed; the Person reconfirms | Restore event | Detection unavailable: residual risk shown (TR-7) |
+| 12 | Restore after revocation | Native restore | Household | Restored record predates the withdrawal | Restore reconciliation (DL-188) | Known later revocation: inactive, re-applied through the ordinary lifecycle; unknown: restored with a review notice | Reconciliation record | Reference unavailable: paused for review (state H) |
 | 13 | App unavailable | Voice Identity | The Person | Granted | Readiness gate | "Voice Evidence is unavailable" (named); no recording | None | n/a |
 | 14 | Person deletion | Native Person deleted | Administrator | n/a | Contract D; erasure (OP-06) | Voiceprint deleted; trust records removed; floor retained | Deletion facts | `delete_failed`: Repairs |
 | 15 | Attribution correction | Explainability record | The Person | Class B | #219 mechanics | A new correction event, linked; the original is unchanged | Correction record | n/a |
@@ -415,7 +423,7 @@ validation on HA-DEV. None has run.
   attribution), each with its own history. Never bundled. Never recovered. Revalidated after a restore
   (CA-2).
 
-**CA-2 (DEC-05; trust-restore contract):**
+**CA-2 (DEC-05; trust-restore contract): superseded by [authorization-restore-integrity.md](authorization-restore-integrity.md) (DL-188); kept as history.**
 
 - TR-1. A native Home Assistant restore is not configuration recovery. It may return `htbw.trust` to an
   earlier state.
@@ -481,9 +489,10 @@ of section 8 on every record. Comparison results are retained only as GAP-46 dec
 
 ## 21. Remaining unknowns
 
-- Whether Home Assistant exposes a supported restore signal to an integration (TR-3), to verify on
-  HA-DEV.
-- Whether a Connected Storage share is included in a native Home Assistant backup (GAP-45).
+- Restore signal: resolved (DL-188). No supported integration restore hook exists; detection uses the
+  documented backup hooks.
+- Connected Storage in backups: resolved (DL-188). The Supervisor excludes network-storage mounts from
+  backups (GAP-45).
 - Whether Home Assistant allows one User to be linked to two Persons (scenario 4; `linked_person_id`
   already refuses it).
 - The full text of G.T. v. Samsung and of each statute marked unverified in section 15.

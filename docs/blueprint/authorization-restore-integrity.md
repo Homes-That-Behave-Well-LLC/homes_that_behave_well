@@ -1,0 +1,349 @@
+# Authorization Restore Integrity (GAP-39)
+
+> **Document status: Operational — PROPOSED, not Owner-approved.** Proposed authorization-restore
+> contract resolving GAP-39 under the Owner direction recorded as DL-188 (2026-12-19, Issue #226).
+> Creates no architecture authority: the [decision ledger](../governance/decision-ledger.md), accepted
+> contracts and [authority order](../governance/authority-order.md) prevail. It supersedes the earlier
+> proposal TR-1 to TR-7 in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)
+> (CA-2). Nothing is implemented. Version 0.1.0-proposed, 2026-12-19, on baseline `1601e8b`. Index:
+> [README.md](README.md).
+
+**Request classification (DL-180).** ENGINEERING (architecture governance). Secondary: security,
+privacy, recovery, identity authorization, cross-capability contract reconciliation. Release 1.0
+Foundation. Runtime implementation not authorized.
+
+**Governing principles (DL-188):**
+- Current trust is authoritative when available and trustworthy.
+- A known later revocation overrides an older restored authorization.
+- No evidence is not proof that no revocation occurred.
+- Restoration never invents unknown history.
+- A revocation reference may invalidate a grant but never grants authority.
+
+---
+
+## 1. Verified Home Assistant restore capabilities (directive section 6)
+
+Sources read 2026-12-19:
+- the contributor documentation for the integration backup platform
+  (https://contributors.home-assistant.io/core/integrations/backup/);
+- Home Assistant Core `homeassistant/components/backup/{manager,websocket,const}.py`,
+  `homeassistant/backup_restore.py` and `homeassistant/components/hassio/backup.py` (branch `dev`);
+- Supervisor `supervisor/homeassistant/module.py` and `supervisor/backups/{backup,manager}.py`
+  (branch `main`);
+- the user documentation on backups and network storage.
+
+| Question | Finding | Status |
+|---|---|---|
+| A. Supported pre-restore callback | None. The backup platform documents `async_pre_backup(hass)` ("Prepare for a backup") and `async_post_backup(hass)` ("Resume after a backup"). No restore hook exists in the documentation or in the restore code paths | VERIFIED (no hook) |
+| B. Is Core running during restore? | No. Supervisor: `restore_homeassistant` calls `core.stop(remove_container=True)` before the configuration folder is replaced, and the manager starts Core in a `finally` block. Core installation: `CoreBackupReaderWriter` writes `.HA_RESTORE` and restarts; `backup_restore.restore_backup` restores during startup ("Restore complete, restarting") | VERIFIED |
+| C. Pre-restore snapshot of current state | Not possible through a supported mechanism: no hook, and Core is stopped (Supervisor) or not yet running (Core installation) when the folder is replaced | VERIFIED |
+| D. Restore detected after startup | Only through internal mechanisms: `.HA_RESTORE_RESULT`, the `SUPERVISOR_RESTORE_JOB_ID` environment variable, and the backup manager's `RestoreBackupEvent` and `last_action_event`, used by the backup integration itself. None is documented for other integrations. A restore started outside Core may not produce them | VERIFIED (internal only; not a supported contract) |
+| E. Generation metadata in the restored config entry | Home Assistant adds none. The restored `.storage` files are exactly the backup's | VERIFIED |
+| F. Do App and Core data restore together? | Not necessarily. Supervisor `do_restore_partial` takes Home Assistant, Apps and folders as independent options, and the restore dialog lets each part be chosen | VERIFIED |
+| G. Can backup scope exclude a narrow recovery reference? | Integrations cannot add exclusions: `EXCLUDE_FROM_BACKUP`, `EXCLUDE_DATABASE_FROM_BACKUP` and Supervisor `HOMEASSISTANT_BACKUP_EXCLUDE` are fixed lists. A Supervisor restore replaces the whole configuration folder (`remove_folder(..., content_only=True)`); a Core restore keeps only `backups` and optionally the database | VERIFIED |
+| H. Supported way to keep evidence outside the restored set | Yes, on Home Assistant OS and Supervised: the Supervisor excludes network-storage mounts under `share` and `media` from backups (`_folder_save`: "Ignoring %s because it is a network mount"). Content on the household's Connected Storage is therefore not replaced by a Home Assistant restore. Container and Core installations have no network storage | VERIFIED (source); behaviour on HA-DEV not yet observed |
+
+**Also verified.** Supervisor backups call Core's `backup/start` and `backup/end` (`begin_backup` and
+`end_backup` in `module.py`). These are handled by `handle_backup_start` and `handle_backup_end`, which
+call the manager's `async_pre_backup_actions` and `async_post_backup_actions`. Core-installation
+backups call the same actions in `_async_create_backup`. **So an integration's pre and post backup hooks
+run for every Home Assistant backup.** Two details are not verified:
+- the literal WebSocket type strings in Supervisor's constants, which were not read;
+- whether the pre-backup hook's Store write is on disk before the Supervisor copies the folder. The
+  hook is awaited before the copy begins, but this must be tested.
+
+## 2. Recommended design
+
+One design, three parts. Every part is native or an already-governed placement.
+
+1. **Restore marker (native backup hooks).** `async_pre_backup` writes to `htbw.trust`:
+   - a marker that this exact file state is being captured into a backup;
+   - an opaque backup nonce and the trust head version (DL-104).
+
+   `async_post_backup` removes the marker. In normal operation the marker is never present at
+   startup, so a loaded `htbw.trust` that carries the marker was restored from that backup. The
+   alternative is that a backup was interrupted by a crash, and the reconciliation treats both
+   cases the same way.
+2. **Revocation reference (household Connected Storage).** A small append-only, integrity-protected log
+   in a new branch of the HTBW governed namespace on the Connected Storage the household already
+   selected (DL-151). Home Assistant backups do not contain it (section 1, H). It records only what is
+   needed to recognize a later revocation (section 4). It never grants authority.
+3. **Reconciliation gate (Core, at setup).** Before `htbw.trust` serves any sensitive purpose, Core runs
+   the reconciliation in section 6. It compares the restored records with the reference by stable
+   authorization identity and by log order, never by wall-clock time.
+
+## 3. Current-versus-backup comparison
+
+Current state cannot be captured before a restore (section 1, A to C). The design therefore preserves
+the two parts of current state that matter outside the restored set:
+
+- **the current trust head**, an opaque version identifier recorded in the reference at every
+  committed trust change;
+- **every revocation**, recorded at the moment it is committed.
+
+A restored `htbw.trust` is compared with those:
+
+| Restored | Reference | Meaning |
+|---|---|---|
+| Head H equals the reference's latest head | — | No rollback; nothing to reconcile |
+| Head H found earlier in the reference log, at position p | Revocations after p | The restored state is older. Every revocation logged after p is a known later revocation (Scenario B) |
+| Head H found at p | No revocation after p | Older state, no later revocation known: Scenario A, with the honest notice |
+| Head H not in the reference | — | Order cannot be established (the reference may be from another installation, rolled back on the storage itself, or lost). No revocation is invented; any revocation it names for a restored grant is untrustworthy evidence (state D) |
+
+**Compared fields, by stable identity:**
+- the authorization identifier (opaque; DL-56 record identity);
+- the stable `person_id`;
+- the evidence source or resource reference;
+- the purpose;
+- the grant or revocation state;
+- the record version identifier and the version it supersedes (DL-104 chain);
+- the policy version.
+
+The effective timestamp is recorded and shown to the household but **never used for ordering**. Clocks
+can be wrong or set back, and DL-104 rejects monotonic counters across restore. Order comes from the
+reference's own append order.
+
+## 4. Revocation reference
+
+| Aspect | Contract |
+|---|---|
+| Purpose | Only to identify known later revocations that invalidate restored grants (DL-188 clause 4) |
+| Content | A lineage header and append-only entries. **Head:** the trust head version identifier. **Revocation:** the authorization identifier, `person_id`, evidence source reference, purpose, revoked version identifier, new version identifier, actor class (self, proxy, system), and the time (display only). **Narrowing:** a household-policy change that reduces sensitive processing (Voice Identity disabled; recording retention changed from keep to delete; an emergency suspension, GAP-49). **Erasure:** a `person_id` whose authorizations and Core data were erased (DL-136). **Backup:** a backup nonce and the head at that backup. Every entry carries a sequence number and an integrity code |
+| Never contains | Grants, consent text, Voiceprints or recordings, BLE or presence history, credentials, Person configuration, display names, Explainability records |
+| Integrity | An HMAC over each entry, chained to the previous entry. The key is a random secret created with the household config entry and held in the entry's data. The lineage identifier is created with `htbw.trust` and restored with it. An entry that fails the check, or a chain break, makes the evidence untrustworthy (state D), never verified |
+| Location | Connected Storage, in a new branch of the single HTBW namespace (connected-storage.md, "Governed namespace"), named by stable identifier only. It is introduced with the complete lifecycle declaration below, as DL-43 requires for a new artifact class |
+| Write rule | The trust commit is authoritative and never waits for the reference. A revocation is committed in `htbw.trust` and takes effect at once; the reference entry is appended after it, with retries. If the append fails, Repairs reports it. A revocation is never blocked or delayed because Connected Storage is unavailable |
+| Lifecycle | Created when Connected Storage is first selected, or when the first trust change is committed with storage present. Kept for the life of the trust lineage. Head entries may be compacted, but the head recorded at each backup entry and every entry after the oldest backup entry still listed are kept. Revocation, narrowing and erasure entries are kept for the lineage's life (they are small and hold no personal content beyond identifiers). Deleted with the integration (DEC-04, as a new removal matrix row) and when the household removes HTBW's Connected Storage selection after confirmation (DL-151) |
+| Without Connected Storage | No reference exists. Every restore is Scenario A (section 7). Voice Identity already requires Connected Storage, so the reference exists whenever a Voiceprint can exist |
+| Rejected locations | See section 15 |
+
+## 5. Restore state classification
+
+States apply per restored authorization. "Sensitive purposes" are:
+- the DL-56 identity-evidence and biometric purposes;
+- voice authorization;
+- delegated access;
+- General Questions authorization;
+- historical access grants.
+
+| State | Active? | Sensitive use | Household notice | Cleanup | Retry and Repairs | Evidence recorded | Final verification |
+|---|---|---|---|---|---|---|---|
+| A. No later revocation evidence | Yes, as restored (Owner Scenario A) | Permitted | Notice A: restored, please review | None | None | Reconciliation record: restored head, reference coverage (present, absent, unreachable), outcome | The restored record unchanged; notice delivered |
+| B. Verified later revocation | **No.** The revocation is re-applied as a new version that references the reference entry | Blocked immediately | Notice B | The existing revocation lifecycle for that purpose (section 8) | Retried until verified; Repairs on failure (state F) | Reconciliation record with the reference entry | Purpose inactive; dependent data state verified (for example Contract D `deleted`) |
+| C. Contradictory evidence | **No** for the named authorization | Blocked | Notice C, with a review action | None until the household decides; nothing deleted | Repairs until resolved | Both versions of the evidence | The household's decision recorded as a new event |
+| D. Untrustworthy evidence | **No** for the authorizations the untrustworthy entry names; others as in A | Blocked for those | Notice C | None; nothing deleted | Repairs | The failed check | The household reviews, or the reference is repaired and re-read |
+| E. Cleanup in progress | No | Blocked | None until complete or failed | Running | Automatic retry with backoff | Progress | Moves to G or F |
+| F. Cleanup failed | No (the revocation stands) | Blocked | Notice D | Retried | Repairs, never shown as complete | Failure reason | The issue stays open until verified |
+| G. Reconciled | As decided: B → inactive; A → active | Per outcome | Notice E (summary) | Done | Repairs closed | Final record | All authorizations in a terminal state |
+| H. Pending (reference configured but unreachable after a detected restore) | Restored grants not yet usable for sensitive purposes; ordinary home control continues | Blocked | Notice F; the Repairs fix flow offers "retry" or "continue without the revocation reference" (an administrator's explicit choice, then state A) | None | Retried while the storage returns | Reachability | Reconciled once reachable, or the household's choice recorded |
+
+**Contradiction (C)** covers these cases:
+- the same authorization identifier with a different Person, source or purpose;
+- a Voiceprint the App holds for a Person whose restored trust has no voice consent (section 9);
+- an Explainability record of a later revocation that the reference does not hold (section 10).
+
+**Restored grant used before reconciliation (scenario 14).** The gate runs during setup, before any
+sensitive purpose is served. Until a restored state reaches A, B or G, sensitive purposes fail closed
+with a named reason (DL-41). On a normal start with no marker and the storage not yet reachable, Core
+proceeds and reconciles when the reference becomes reachable.
+
+## 6. Reconciliation sequence
+
+1. **Identify.** At setup, load `htbw.trust`. A restore marker, or a head that differs from the
+   reference's latest head, means "restored". Enter the gate: sensitive purposes fail closed.
+2. **Obtain evidence.** Read the reference. Verify the lineage and the integrity chain. Read the Voice
+   Evidence App's Contract A state where configured. Read Explainability (optional, corroboration only;
+   section 10).
+3. **Compare.** Compare each restored grant with the reference entries after the restored head
+   (section 3).
+4. **Classify.** Give each authorization one state, A to H.
+5. **Prevent.** States B, C, D and H are inactive at once. No household acknowledgement is required
+   to disable a known-revoked permission (DL-188 clause 3).
+6. **Revoke.** For B, run the existing revocation lifecycle for that purpose (section 8).
+7. **Clean up.** Run the purpose's dependent cleanup (Contract D for voice; nothing extra for device
+   purposes).
+8. **Verify.** Confirm the dependent state, for example the App's `deleted` result or the purpose's
+   absence from eligibility.
+9. **Record.** Commit the reconciliation outcome in `htbw.trust` history as a governed change. It
+   meets the GAP-38 envelope (CA-3) and is captured into Explainability where the App is enabled.
+   Append a head entry to the reference.
+10. **Notify.** Notices A to F (section 12), through Repairs and a governed System Communication
+    (DL-142).
+11. **Review.** Present states A, C, D and H for household review. Each decision is a new event, made
+    by the subject for their own records (DL-56, DL-57).
+
+Afterwards the backup marker is cleared and trust continues from the restored head with new
+version identifiers (DL-104 opaque identity, so no counter collides).
+
+## 7. Core-only behaviour (no Apps, possibly no Connected Storage)
+
+| Situation | What Core can compare | What may be lost | Behaviour |
+|---|---|---|---|
+| Connected Storage selected, no Apps | Restored trust against the reference | Revocations made while the storage was unreachable and never appended | Full design; states A to H |
+| No Connected Storage | Nothing outside the restored set | Every change after the backup | The marker identifies the restore, or an interrupted backup. Every restored authorization is state A with notice A. Nothing is invented and nothing is claimed |
+| Restore of a backup made before this feature existed | No marker; the reference (if any) has heads | — | Detected by head mismatch when a reference exists; otherwise not detectable. Disclosed as a residual limit |
+
+No Explainability App is needed in any row. Core never claims to have detected a revocation whose
+evidence no longer exists. Notice A says that changes after the backup may not be shown.
+
+## 8. Revocation cleanup reuses the ordinary lifecycle
+
+Restoration reconciliation calls the same governed operation as an ordinary withdrawal or revocation.
+There is no second deletion implementation.
+
+| Purpose | Ordinary lifecycle reused | Not affected |
+|---|---|---|
+| Device identity evidence, presence or room context (for example a watch) | DL-56 purpose withdrawal: that purpose's evidence becomes ineligible | The device association and other authorized purposes stay |
+| Voice enrollment and use | DL-56 withdrawal: evidence ineligible immediately; Contract D deletes the Voiceprint and retained recordings, verified (BW-REQ-0743) | Other identity sources |
+| Recording retention (narrowing) | DL-145 keep-to-delete transition: recordings deleted, verified by the App | The Voiceprint |
+| Delegated access, voice authorization, General Questions authorization | DL-57 revocation: immediate and prospective | Past actions stay attributed to the grant valid at the time |
+| Historical access or attribution | Purpose withdrawal; past records are not rewritten | Records under their own retention and individual-rights rules (DL-122, DL-136) |
+| Person erasure | DL-136 erasure of Core-owned data (OP-06), re-run; Contract D | The native Person, which Core never deletes; Repairs tells the household |
+
+## 9. Voice Evidence restoration
+
+Voiceprints and retained recordings live on Connected Storage (DL-151), which Home Assistant backups
+do not contain (section 1, H). **A Home Assistant restore therefore never brings back a deleted
+Voiceprint.** The App may still be restored from a different point than Core (section 1, F). The App
+already revalidates every Voiceprint after a restore (identity contract, BW-REQ-0769).
+
+| Restored Core trust | App (current) | Reference | Outcome |
+|---|---|---|---|
+| Voice consent granted | No Voiceprint | Withdrawal after the restored head | B: withdrawal re-applied; nothing to delete; verified absent |
+| Voice consent granted | No Voiceprint | Nothing later | A: consent shown as restored; re-enrollment only by the Person through E-1 to E-9 |
+| Voice consent granted | Voiceprint exists | Withdrawal after the restored head | B: withdrawal; Contract D deletes the Voiceprint and recordings; verified |
+| No voice consent (the backup predates it) | Voiceprint exists | Nothing (a grant is never in the reference) | C: the Voiceprint is never used (consent gates eligibility, BW-REQ-0626). The Person chooses "confirm my consent" (a new grant) or "remove my Voiceprint" (Contract D). Nothing is deleted automatically, because that would invent a revocation |
+| Retention: keep (restored) | Recordings already deleted | Narrowing to delete after the head | B: the delete policy is re-applied; the App reports none remain |
+
+The one-Voiceprint rule (I1) is unchanged. Core never holds Voiceprints. Explainability never decides
+Voiceprint state.
+
+## 10. Explainability restoration
+
+The optional App may hold authorization-change events as historical evidence. It is never current
+authority and never a prerequisite.
+
+- **Corroboration only.** An App record of a later revocation that the reference also holds adds
+  provenance. An App record that the reference lacks makes the authorization C (contradictory): it is
+  inactive and goes to review, with no destructive cleanup. A permission is never restored from a
+  historical record.
+- **Its own restore.** The App validates its snapshot and never reactivates authorization (DL-186;
+  architecture section 25.8). Its history follows its own retention and individual-rights rules.
+- **Record.** The reconciliation outcome is a governed change in `htbw.trust` history. It is captured
+  into Explainability where the App is enabled (Mode B), and otherwise kept in the owner Store
+  (Mode A, RD-5).
+
+## 11. Failure and recovery
+
+| Failure | Behaviour |
+|---|---|
+| Reference unreachable after a detected restore | State H; ordinary control continues; Repairs offers retry or an explicit choice to continue without it |
+| Reference integrity failure or chain break | State D for the entries concerned; Repairs; nothing deleted |
+| Reference from another lineage (reinstall) | Ignored for comparison and reported; Scenario A |
+| Reference older than the restored trust (storage rolled back) | The restored head is not in the reference: no invention; Repairs reports that the reference is behind |
+| Cleanup interrupted (restart) | Idempotent: the revocation is already committed; cleanup resumes at setup (E → G or F) |
+| Cleanup fails | State F; the revocation stands; Repairs until verified; never shown as complete |
+| Backup interrupted (marker without a restore) | Reconciled exactly as a restore. With a reference, the head matches and the result is G with no notice; without one, notice A says a restore "may have happened" |
+| Append to the reference fails at revocation time | The revocation stays in force; append retried; Repairs. If a restore happens before the append succeeds, that revocation is unknown (Scenario A, disclosed) |
+
+## 12. Household notifications (proposed wording)
+
+The wording is natural language, with no legal claim, and never implies that restored items were
+independently verified.
+
+- **A. Restored, no later changes known.** "BehavesWell was restored from a backup made on [date].
+  Permissions are as they were then. Changes made after that backup may not be shown here. Please
+  review the permissions for each person."
+- **B. Later revocation applied.** "After the backup, [Person] turned off [purpose]. That choice still
+  applies, so BehavesWell has turned it off again. [Voice profile removed. / Nothing else changed.]"
+- **C. Conflicting information.** "BehavesWell found conflicting information about [Person]'s
+  [purpose] after a restore. It is paused until it is reviewed. Nothing has been deleted."
+- **D. Cleanup could not finish.** "[Person]'s [purpose] is off, but BehavesWell could not finish
+  removing [voice profile / recordings]. It will keep trying. [Fix: check the storage connection.]"
+- **E. Completed.** "Restore check complete: [n] permissions restored for review, [m] turned off
+  again because they were turned off after the backup."
+- **F. Waiting for storage.** "BehavesWell was restored from a backup and is waiting for your storage
+  to check for later changes. Voice and device recognition are paused until then."
+
+## 13. Security acceptance scenarios
+
+None has run. Owner acceptance is the Owner's runtime validation on HA-DEV after implementation.
+Automated tests are not acceptance.
+
+| # | Setup | Expected authorization state | Required evidence | Backend enforcement | Cleanup | Verification |
+|---|---|---|---|---|---|---|
+| 1 | Grant, backup, revoke, restore; reference intact | B: inactive | Reference revocation after the restored head | Gate blocks before use | Ordinary lifecycle | Purpose ineligible; record and notice B |
+| 2 | Grant, backup, revoke, restore; no Connected Storage | A: active, flagged | Marker only | None beyond notice | None | Notice A; no invented revocation |
+| 3 | Current trust readable before restore | Not applicable: no pre-restore capture exists (section 1) | — | — | — | Documented limitation; the design does not depend on it |
+| 4 | Current trust corrupt before restore (C2) | Restored per the reference: B or A | Reference | Gate | As B | The corruption protocol and then the gate, in order |
+| 5 | Restored trust holds a grant the reference revoked | B | Reference entry | Gate | Lifecycle | As 1 |
+| 6 | Reference names the same identifier with a different Person or purpose | C | Both | Inactive | None | Review recorded |
+| 7 | Cleanup interrupted by a restart | E → G | Committed revocation | Inactive throughout | Resumed | Idempotent completion |
+| 8 | Contract D fails | F | App `delete_failed` | Inactive | Retried | Repairs open; never shown deleted |
+| 9 | Core only, reference present | A or B | Reference | Gate | Lifecycle | No App needed |
+| 10 | Voice Evidence App installed | Section 9 table | Contract A plus reference | Gate; App never used for an ineligible Person | Contract D | App reports the expected state |
+| 11 | Explainability App installed | Unchanged decision; corroboration | Reference (App optional) | Gate | — | The App record alone never revokes or grants |
+| 12 | Both Apps installed | As 10 and 11 | — | — | — | — |
+| 13 | App and Core restored from different backups | Core per the reference; App revalidates (BW-REQ-0769); a mismatch is C | Both | Gate | Contract D only on B | No resurrection; no use without consent |
+| 14 | Restored grant requested before reconciliation completes | Denied with reason "restore check in progress" | Gate state | Gate | — | Request refused; ordinary control unaffected |
+| 15 | Household review after notice A | Each review a new event by the subject | Review records | Self-service rules (DL-56) | — | An administrator cannot confirm another adult's consent |
+
+## 14. Foundation reconciliation
+
+| Item | Effect |
+|---|---|
+| DEC-03 | `htbw.trust` gains a lineage identifier, a head version identifier and the backup marker field; the config entry's data gains the reference key. Schema versioned forward |
+| DEC-04 | New removal matrix row: the revocation reference is removed with the integration, and with the Connected Storage selection after confirmation |
+| DEC-05 | Carries this contract (replacing TR-1 to TR-7) |
+| DEC-08 | Unchanged (CA-1 rows stand) |
+| DEC-09 | Explainability is corroboration only and never a prerequisite; the outcome is recorded under RD-5 |
+| DEC-10 | IF-11 requests are served from reconciled trust only (the gate) |
+| DEC-12 | None (no automation entity) |
+| DEC-24 | No new blocking decision: GAP-39 stays inside DEC-05 |
+| DL-56 | Scenario A keeps restored consent effective and flagged for review, so the earlier TR-4 tension with "never silently expires" is gone. A re-applied withdrawal references the original record's actor class; a proxy is never shown as self |
+| DL-57 | Revocation stays immediate and prospective; the reference never grants |
+| DL-92, DL-129, DL-137 | The reconciliation is a governed change in the owner Store; no new repository |
+| DL-104 | Ordering by opaque versions and log order, never a counter or a clock |
+| DL-151, connected-storage.md | A new namespace branch with a complete lifecycle declaration (section 4) |
+| DL-175 | **Native-First assessment:** native backup hooks are used, and no native mechanism keeps integration data outside a restore (section 1). Writing a Core-owned reference to Connected Storage is a placement outside `.storage`, so it is recorded as a deviation for this one use case and needs explicit Owner approval |
+| Requirements | None created now. On approval, the contract text moves into the Operational Trust contract (a new section, "Authorization restore integrity"), which generates its requirements |
+
+## 15. Alternatives rejected
+
+| Alternative | Why rejected |
+|---|---|
+| Capture current trust before restore | No supported hook; Core is stopped or not yet started (verified) |
+| Read internal restore signals (`.HA_RESTORE_RESULT`, `SUPERVISOR_RESTORE_JOB_ID`, backup manager events) | Not a documented integration contract; a restore started outside Core may not produce them |
+| Mirror the whole of `htbw.trust` off the host | A second authorization store (DL-188 clause 4) |
+| Fail closed on every sensitive purpose after any restore (the earlier TR-4) | Contradicts Owner Scenario A |
+| A local file in `/config`, `/share` or `/media` | Restored with the backup (folders are backup parts); exclusions cannot be added |
+| The Voice Evidence App's data folder | Restored with the App, possibly from a different backup |
+| The optional Explainability App | Optional; restored with its own backups; historical evidence is not authority |
+| Order by timestamps | Clocks can be wrong; DL-104 rejects counters across restore |
+| A new service | Not needed; the reference is a file on existing storage |
+
+## 16. Exact Owner approval wording (proposed)
+
+"I approve the authorization-restore integrity contract (authorization-restore-integrity.md) as part of
+DEC-05. It has three parts:
+- a restore marker written through Home Assistant's backup hooks;
+- a revocation reference on the household's Connected Storage, which records only trust heads,
+  revocations, policy narrowings, erasures and backup markers, never grants;
+- a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement,
+  restores unknown cases as they were with a review notice, and fails closed on contradictory,
+  untrustworthy or unavailable evidence for the authorizations concerned.
+
+Known revocations are re-applied through the ordinary revocation lifecycle. I approve placing the
+revocation reference on Connected Storage as a Native-First deviation for this use case only."
+
+GAP-41 to GAP-50 remain separate decisions; section 17 records only how this contract affects them.
+
+## 17. Effect on GAP-41 to GAP-50
+
+| Gap | Change in recommended disposition |
+|---|---|
+| GAP-41 | None. Each purpose is its own reference entry, so separate authorizations work as recommended |
+| GAP-45 | **Refined:** Home Assistant backups do not contain Voiceprints or recordings on Connected Storage (verified). Biometric copies exist only where the household backs up its own storage. Recommendation (c) stands, with this fact disclosed |
+| GAP-49 | **Refined:** an emergency suspension is a narrowing entry, so a restore cannot undo it |
+| GAP-50 | None (legal holds never resurrect) |
+| Others | None |

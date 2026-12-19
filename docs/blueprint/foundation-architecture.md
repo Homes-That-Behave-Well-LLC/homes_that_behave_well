@@ -7,7 +7,8 @@
 > between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json) and
 > [registers/requirements.json](registers/requirements.json) by `python scripts/blueprint/blueprint.py
 > inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.9.0-proposed,
-> 2026-12-19, on `c222994` (DL-187: identity-evidence privacy notes in sections 8 and 14; GAP-39, GAP-40).
+> 2026-12-19, on `c222994` (DL-187: identity-evidence privacy notes in sections 8 and 14; GAP-39, GAP-40);
+> section 14 note revised on `1601e8b` for DL-188 (authorization restore integrity).
 > Version 0.8.0-proposed, 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
 > RD-4 and RD-5 as directed, GAP-37 assigned to WP-76, GAP-38 recorded; earlier version 0.7.0 on
 > `b4e76c2` for DL-184 and DL-185). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
@@ -457,10 +458,17 @@ exists and offers an explicit choice: adopt it as history, or erase it through D
 covers every `htbw.household` record and never `htbw.trust` (DEC-05).
 
 **Native restore (GAP-39, DL-187).** A native Home Assistant restore is not configuration recovery: it
-returns `htbw.trust` to the backup's state. The proposed trust-restore contract (TR-1 to TR-7 in
-[identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) section 20) keeps a withdrawal or
-revocation made after the backup from being silently reactivated; restore detection is UNKNOWN until
-verified.
+returns `htbw.trust` to the backup's state. Home Assistant gives integrations backup hooks but no restore
+hook (verified, DL-188). The proposed authorization-restore integrity contract
+([authorization-restore-integrity.md](authorization-restore-integrity.md)) has three parts:
+
+- a restore marker written through the backup hooks;
+- a revocation reference on the household's Connected Storage, which Home Assistant backups exclude;
+- a reconciliation gate.
+
+Known later revocations are re-applied through the ordinary lifecycle. Unknown cases are restored as they
+were, with a review notice. Contradictory or unavailable evidence fails closed for the authorizations
+concerned. Removal: RM-9.
 
 ---
 
@@ -733,7 +741,7 @@ decision's full record; DEC-24 is new.
   - Merged Places only (today): Leaves Places and People unprotected; the subentry trigger disappears with DEC-03.
   - Every configuration record kind, never trust: Recommended.
   - Include htbw.trust: Rejected: configuration recovery is not authorization recovery.
-- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed trust-restore contract (TR-1 to TR-7, GAP-39) keeps a withdrawal or revocation made after the backup from being silently reactivated.
+- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed authorization-restore integrity contract (authorization-restore-integrity.md, GAP-39, DL-188) detects a restore through the native backup hooks, compares the restored trust with a revocation reference kept on the household's Connected Storage (outside Home Assistant backups), blocks known-revoked grants through the ordinary revocation lifecycle, and restores unknown cases as they were with a review notice.
 - **Rationale:** Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.
 - **Trade-offs:** Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).
 - **Failure behaviour:** No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.
@@ -742,7 +750,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Closes GAP-09. · **Release 2.0:** n/a · **Release 3.0:** New record kinds opt in by declaration.
 - **Verification obligations:** As tests.
 - **Ledger entries amended if approved:** none
-- **Exact Owner approval required:** I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime.
+- **Exact Owner approval required:** I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md): a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, revocations, policy narrowings, erasures and backup markers, never grants; and a reconciliation gate that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and fails closed on contradictory, untrustworthy or unavailable evidence for the authorizations concerned, re-applying known revocations through the ordinary revocation lifecycle. I approve placing the revocation reference on Connected Storage as a Native-First deviation for this use case only.
 
 ### DEC-09 — Explainability evidence memory: Core reconstruction and the optional Explainability App
 
