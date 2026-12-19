@@ -30,7 +30,9 @@
 > restore and revocation integrity; supersedes TR-1 to TR-7; no DEC-24 blocker added). Revised 2026-12-19 on
 > `e2a789c` for DL-189: the Owner's restore model and the Voice Evidence restoration rule (contract 0.2.0;
 > package section 26). Revised 2026-12-19 on `3690e96` for DL-190: **DEC-05 Owner-approved**; contract
-> incorporated into the Operational Trust contract (BW-REQ-2005 to BW-REQ-2042; package section 27).
+> incorporated into the Operational Trust contract (BW-REQ-2005 to BW-REQ-2042; package section 27). Revised
+> 2026-12-19 on `3bf17ea`: readiness review of the six remaining component decisions (package section 28);
+> none approved.
 
 ---
 

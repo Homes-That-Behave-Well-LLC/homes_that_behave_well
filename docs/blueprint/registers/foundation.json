@@ -1807,7 +1807,7 @@
    "release_2": "Pairing deleted; appliance data separately owned.",
    "release_3": "Each new Store declares its removal row.",
    "verification": "As tests.",
-   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table.",
+   "approval_required": "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table.",
    "amends": [
     "DL-92"
    ],
@@ -2929,7 +2929,7 @@
     "home": "Trust",
     "authority": "FR-08 (DL-56)",
     "writer": "The Person (self); proxy only through a DL-57 grant (fails closed)",
-    "note": "One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (proposed, GAP-39, GAP-40, DL-187, DL-188)."
+    "note": "One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (DEC-05 approved, DL-190; GAP-40 row proposed, DL-187)."
    }
   ],
   "people_homes": [
@@ -3566,7 +3566,7 @@
    {
     "id": "X-6",
     "text": "Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data).",
-    "resolution": "Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39)"
+    "resolution": "Ledger amendments LA-3 and LA-4: change records of governed resources hold governed meaning (changed fields, actor, source, correlation, outcome), not a Recorder stream; Owner approval in DEC-09"
    },
    {
     "id": "X-7",
@@ -3579,9 +3579,9 @@
     "resolution": "Ledger amendment LA-7 narrows DL-137 for Mode A; RD-5 names the owning responsibility's governed record (DL-92) as the durable evidence in Mode A; Owner approval in DEC-09"
    },
    {
-    "id": "X-6",
+    "id": "X-9",
     "text": "DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup.",
-    "resolution": "Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39)"
+    "resolution": "Resolved: DEC-05 approved by the Owner (DL-190); authorization-restore integrity contract v0.2.0 incorporated into the Operational Trust contract (BW-REQ-2005 to BW-REQ-2042; GAP-39). Numbered X-6 in error from DL-187 to DL-190; renumbered X-9."
    }
   ],
   "work_package": {

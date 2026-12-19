@@ -162,7 +162,7 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 - **Release impact:** Release 1.0 Gold evidence (CAP-131)
 - **Consequence of deferral:** WP-72 stays blocked; Gold removal evidence incomplete
 - **Critical-path impact:** Shapes WP-13; decide with DEC-03
-- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
+- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
 
 ### 4. DEC-16 — HA-DEV clean baseline scope and execution authorization
 

@@ -739,7 +739,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Required for CAP-131. · **Release 2.0:** Pairing deleted; appliance data separately owned. · **Release 3.0:** Each new Store declares its removal row.
 - **Verification obligations:** As tests.
 - **Ledger entries amended if approved:** DL-92
-- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
+- **Exact Owner approval required:** I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table.
 
 ### DEC-05 — Recovery scope: every configuration store, never trust
 

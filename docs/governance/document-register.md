@@ -428,6 +428,8 @@ and Completeness* (Issue #226). It added two files and the generated `test-cases
 `cross-repository.json` registers, and it revised the existing files. Everything is still PROPOSED;
 no roadmap is recorded as accepted.
 
+**Revised 2026-12-19 (readiness review of six component decisions; Issue #226).** `foundation-decision-package.md` (0.9.0: section 28) reviews DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12. None is approved: DL-184 and DL-186 require the Owner's own statements. DEC-10 and DEC-12 each need one Owner answer. `foundation.json` and `owner-decisions.json`: the DEC-04 statement names RM-9 as approved with DEC-05; the duplicate contradiction X-6 is corrected (the restore contradiction is now X-9); the DEC-08 identity-evidence row cites DL-190. No ledger entry, contract or requirement changed.
+
 **Revised 2026-12-19 (DEC-05 approved, DL-190; Issue #226).** No new file. The following are revised in place:
 
 - `authorization-restore-integrity.md`: Owner-approved status, Owner ruling, section 18 traceability;
@@ -1789,6 +1791,9 @@ change; nothing is approved.
 `../blueprint/authorization-restore-integrity.md` (Operational — PROPOSED: +1 to Operational and Total
 classified); `decision-ledger.md` gains DL-188. No ADR, contract, application code or test change;
 nothing is approved.
+
+**Updated 2026-12-19 (Issue #226, readiness review)**: no new Markdown document; every classification and
+count is unchanged; nothing is approved.
 
 **Updated 2026-12-19 (Issue #226, DEC-05 approved; DL-190)**: no new Markdown document; every
 classification count is unchanged. `authorization-restore-integrity.md` moves from PROPOSED to

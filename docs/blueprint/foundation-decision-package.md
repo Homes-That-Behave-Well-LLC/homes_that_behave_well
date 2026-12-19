@@ -7,7 +7,11 @@
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
 > (section `resolution`) and [registers/requirements.json](registers/requirements.json) by
 > `python scripts/blueprint/blueprint.py inventory`. Companion to
-> [foundation-architecture.md](foundation-architecture.md). Version 0.8.0-proposed, 2026-12-19, on
+> [foundation-architecture.md](foundation-architecture.md). Version 0.9.0-proposed, 2026-12-19, on
+> `3bf17ea`: section 28 reviews DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 for formal approval;
+> none is approved, because each needs the Owner's own statement (DL-184, DL-186). The DEC-04 statement
+> names RM-9 as approved with DEC-05; duplicate contradiction X-6 is corrected (the restore contradiction
+> is X-9). Version 0.8.0-proposed, 2026-12-19, on
 > `3690e96`: **DEC-05 is OWNER APPROVED (DL-190)**; section 27 records the approval and its traceability.
 > Every other decision, including DEC-24, stays PROPOSED. Version 0.7.0-proposed, 2026-12-19, on
 > `e2a789c`: section 26 prepares DEC-05 for final approval under the Owner's restore model (DL-189); the
@@ -165,7 +169,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 - **J. Release 1.0:** Required for CAP-131.
 - **K. Release 2.0:** Pairing deleted; appliance data separately owned. Release 3.0: Each new Store declares its removal row.
 - **L. Gold/Platinum:** docs-removal-instructions must describe every row.
-- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
+- **M. Exact approval statement (for the Owner to make or amend):** "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
 - **N. Required implementation tests:** Removal with each household choice and with none; Reinstall resurrects nothing; Native objects survive; Notification names residual data; Purge called only with Core entity_ids.
 - **O. Open assumptions:** Whether recorder.purge_entities also removes long-term statistics (RM-3); OD-36 (Preservation Holds) for evidence under hold at erasure.
 
@@ -436,7 +440,7 @@ unsafe writes resume; never touch native objects; no private storage-file access
 | Messaging preferences | Household (Person partition) | FR-04 | The Person | Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy. |
 | Person Environmental Requirements | Household (Person partition) | FR-04 | The Person; admin with consent | Sensitive: redacted in diagnostics; no entity without DEC-20. |
 | Personal device associations (identity association) | Household (Person partition) | FR-04 (DL-56) | The Person; admin with the Person's recorded consent | Which Person a phone, watch, tablet or BLE tag belongs to. Confers no authority and contributes no identity evidence without a current authorization in htbw.trust. Recovered only with explicit household confirmation (proposed, GAP-40, DL-187). |
-| Identity-evidence authorization | Trust | FR-08 (DL-56) | The Person (self); proxy only through a DL-57 grant (fails closed) | One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (proposed, GAP-39, GAP-40, DL-187, DL-188). |
+| Identity-evidence authorization | Trust | FR-08 (DL-56) | The Person (self); proxy only through a DL-57 grant (fails closed) | One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; reconciled against the revocation reference after a native restore (DEC-05 approved, DL-190; GAP-40 row proposed, DL-187). |
 <!-- /generated:pkg_people -->
 
 ## 5. Group B: Explainability, Extended Intelligence, automation
@@ -564,10 +568,10 @@ is assessed in section 19.
 | X-3 | DL-92 says entry removal is not governed-record deletion; the directive warns that retention must not override removal intent. | Resolved by Owner direction (DL-184): removal deletes configuration and authorization; the DL-92 removal amendment needs approval |
 | X-4 | Preservation Holds (OD-36) are open, but removal, retention and compaction depend on them. | OD-36 stays open; affects erasure and retention under hold in WP-30D, not DEC-24 |
 | X-5 | At Risk meaning (OD-98) is open; AC-04 can be built but not given meaning. | OD-98 stays open; affects AC-04 meaning, not DEC-24 |
-| X-6 | Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data). | Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39) |
+| X-6 | Complete evidence coverage (manual operations, measurements, configuration changes) conflicts with DL-129 clause 7 (no trace without a governed evaluation) and must be reconciled with DL-92 and DL-46 (no copy of Recorder data). | Ledger amendments LA-3 and LA-4: change records of governed resources hold governed meaning (changed fields, actor, source, correlation, outcome), not a Recorder stream; Owner approval in DEC-09 |
 | X-7 | DL-129 clause 1 and DL-137 place the live Explainability database in Connected Storage; the Owner directs no live transactional database on network storage without an approved justification. | Ledger amendments LA-1 and LA-5: the live repository is local to the optional App and protected by native Home Assistant backup; Owner approval in DEC-09 |
 | X-8 | DL-137 provides exactly one durable Explainability repository and persists every on-demand trace; with the App optional (DL-185), a household without it has no repository, and durable evidence for sensitive actions must come from somewhere other than the outbox. | Ledger amendment LA-7 narrows DL-137 for Mode A; RD-5 names the owning responsibility's governed record (DL-92) as the durable evidence in Mode A; Owner approval in DEC-09 |
-| X-6 | DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup. | Proposed for decision with DEC-05: authorization-restore integrity contract (authorization-restore-integrity.md, DL-188), superseding TR-1 to TR-7 (GAP-39) |
+| X-9 | DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup. | Resolved: DEC-05 approved by the Owner (DL-190); authorization-restore integrity contract v0.2.0 incorporated into the Operational Trust contract (BW-REQ-2005 to BW-REQ-2042; GAP-39). Numbered X-6 in error from DL-187 to DL-190; renumbered X-9. |
 <!-- /generated:pkg_readiness -->
 
 ## 7. Requirements coverage and the eight amendments
@@ -1071,7 +1075,7 @@ evidence for each is in section 3.
 <!-- generated:pkg_approval_statements -->
 1. **DEC-03** (PROPOSED): "I approve DEC-03 option D2: one household config entry without subentries; configuration in htbw.household with a private Person partition; authority in htbw.trust; recovery evidence in htbw.merged_place_recovery with its schema versioned forward; the consistency contract CR-1 to CR-9; and the corruption protocol C1 to C10. I approve the amendments to DL-151 (placement row), DL-162 sentences 2, 4 and 21, #162 decision B, DL-179 (snapshot source and the subentry-deletion trigger) and the Room Configuration contract paragraph, as listed in the amendment table. I confirm that Store placement is a Native-First assessment (a supported helper), not a DL-175 deviation. I understand that the P-09 acceptance continues for the current implementation and that the adapted recovery trigger needs my runtime acceptance after implementation."
 2. **DEC-08** (PROPOSED): "I approve DEC-08: the People boundary table, with Person configuration in the private Person partition of htbw.household and every access-granting record in htbw.trust, never recovered; and the amendment of DL-151's Person placement row."
-3. **DEC-04** (PROPOSED): "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference) only if I approve the authorization-restore integrity contract under DEC-05; and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
+3. **DEC-04** (PROPOSED): "I approve DEC-04: the removal matrix RM-1 to RM-8 and the removal rules as revised to my direction of 2026-12-19; RM-9 (the authorization revocation reference, approved with DEC-05 in DL-190); and the amendment of DL-92's removal sentence as listed in the ledger amendment table."
 4. **DEC-05** (OWNER APPROVED): "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md, version 0.2.0), which applies the restore model I set out in DL-189: a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, Core authorization revocations, household-policy narrowings, erasures and backup markers, never grants and no Voice Evidence-specific records; and a reconciliation gate, run before capability storage is provisioned again, that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and keeps sensitive permissions inactive on contradictory, untrustworthy or unavailable evidence for the authorizations concerned. Core uses Voice Evidence only with a valid authorization and an existing eligible Voiceprint; restored consent never recreates a deleted Voiceprint; known revocations are re-applied through the existing revocation and deletion lifecycles. I approve placing the revocation reference on Connected Storage for this use case only."
 5. **DEC-09** (PROPOSED): "I approve DEC-09: Explainability as the Home's governed evidence memory in two modes. Core Explainability, always present, reconstructs explanations on demand from available evidence and labels every statement's provenance. Extended Explainability is the optional BehavesWell Explainability App, a Home Assistant App with a SQLite repository on its local storage (option B), fed by Core's durable outbox with acknowledged, idempotent delivery only while the App is enabled (E), protected by native Home Assistant backup with a consistent snapshot, never with a live database on Connected Storage. I approve the six availability states and the Core fallback, the evidence lifecycle, the change-audit contract and retention-bound baseline, the failure policy as I directed with RD-4 and RD-5 as I directed (DL-186), the amendments to DL-92, DL-129 clauses 1, 2, 7 and 11 and DL-137 as listed (LA-1 to LA-7), and the performance acceptance plan. Packaging Explainability as an App and the outbox file are the Native-First deviations this approval covers, both for Extended Explainability only. I will set the numeric thresholds after measurement."
 6. **DEC-10** (PROPOSED): "I approve DEC-10: IF-11 with the additions in the IF-11 review table and the eight Release 1.0 contracts, and the coding AI appliance boundary as stated."
@@ -1130,7 +1134,7 @@ Three findings affect Foundation contracts. Each sits inside a decision DEC-24 a
 
 | Finding | Inside | Proposed | Approval |
 |---|---|---|---|
-| GAP-39: a native Home Assistant restore returns `htbw.trust` to the backup's state and could reactivate a later withdrawal or revocation (X-6) | DEC-05 | **Superseded by section 25 (DL-188).** Was: trust-restore contract TR-1 to TR-7 (CA-2): trust generation; restore detection (UNKNOWN, verify); sensitive purposes restore-unconfirmed and fail closed until the subject reconfirms | Approve with DEC-05, or separately before WP-13A; TR-4 touches DL-56's never-expires wording |
+| GAP-39: a native Home Assistant restore returns `htbw.trust` to the backup's state and could reactivate a later withdrawal or revocation (X-9; numbered X-6 in error until DL-190) | DEC-05 | **Superseded by section 25 (DL-188).** Was: trust-restore contract TR-1 to TR-7 (CA-2): trust generation; restore detection (UNKNOWN, verify); sensitive purposes restore-unconfirmed and fail closed until the subject reconfirms | Approve with DEC-05, or separately before WP-13A; TR-4 touches DL-56's never-expires wording |
 | GAP-40: no People boundary row for personal-device association or purpose-scoped identity-evidence authorization | DEC-08 | Two rows added to the PROPOSED table (section 4.6; CA-1) | Covered by the DEC-08 statement ("the People boundary table") |
 | GAP-38: the minimum durable evidence for sensitive actions | LA-2 (DEC-09) | Foundation envelope ME-1 to ME-10, each field in its owner Store (CA-3); per-action enumerations in feature contracts before each feature | Approve with DEC-09/LA-2, or separately before WP-30B |
 
@@ -1266,3 +1270,148 @@ contract's section 16, including the separate re-enrollment question.
   The traceability table is in [authorization-restore-integrity.md](authorization-restore-integrity.md) section 18.
 - **Verification and acceptance.** Scenarios 1 to 19 and the DL-189 criteria are future HA-DEV
   verification and Owner acceptance gates. None has run.
+
+## 28. Readiness review of the six remaining component decisions
+
+> Added 2026-12-19 under the Owner's directive *Final Owner Decision Reconciliation and Formal Closure of
+> Six Foundation Components* (Issue #226). **Nothing here is approved.**
+>
+> That directive authorizes recording an approval only where the repository's governance permits it
+> (its condition 6). The ledger does not: DL-184 and DL-186 state that DEC-03, DEC-04, DEC-08, DEC-09,
+> DEC-10, DEC-12 and DEC-24 "stay PROPOSED until the Owner makes the approval statements". Every decision
+> therefore stays PROPOSED until the Owner makes its decision-specific statement (section 23.1),
+> exactly as DEC-05 was approved (DL-190). An agent never records an approval the Owner has not stated
+> (AGENTS.md).
+
+| Decision | Owner direction already recorded | Requirements | Open Owner choice | Classification |
+|---|---|---|---|---|
+| DEC-03 Configuration storage | DL-184 (D2 two-store model), DL-186 | 361 | None | **READY FOR FORMAL APPROVAL**; needs the Owner's statement |
+| DEC-04 Removal | DL-184 (resolves X-3), DL-186, DL-190 (RM-9) | 51 | None | **READY FOR FORMAL APPROVAL**; needs the Owner's statement |
+| DEC-08 People and Trust | DL-184, DL-186, DL-187 (GAP-40 rows), DL-189, DL-190 | 111 | None | **READY FOR FORMAL APPROVAL**; needs the Owner's statement (with or after DEC-03) |
+| DEC-09 Explainability | DL-184, DL-185, DL-186 (RD-4, RD-5) | 92 | Optional: include the GAP-38 envelope (CA-3) now, or separately before WP-30B | **READY FOR FORMAL APPROVAL**; needs the Owner's statement |
+| DEC-10 Extended Intelligence interface | None on the IF-11 additions or the eight contracts | 8 | Release 1.0 scope of the Core-side IF-11 contracts (question 1) | **BLOCKED BY SPECIFIC OWNER DECISION** |
+| DEC-12 Automation interfaces | None on the catalog | 112 | AC-04 Asset At Risk while OD-98 is open (question 2) | **BLOCKED BY SPECIFIC OWNER DECISION** |
+
+### 28.1 Per-decision review
+
+**DEC-03 — Configuration storage.**
+- **Statement:** section 23.1, item 1.
+- **Direction:** DL-184 accepts D2 (htbw.household with a private Person partition; htbw.trust for
+  authority; the recovery store separately governed; no htbw.people), and DL-186 accepts it in
+  principle.
+- **Contracts:** the Room Configuration contract paragraph, and the DL-151, DL-162 and DL-179 amendments
+  (amendment table).
+- **Contradictions:** none open. The approved DEC-05 contract adds a lineage identifier, a head version
+  and a backup marker to htbw.trust, and a reference key to the config entry's data. These are schema
+  content inside the D2 model, versioned forward, so the statement needs no change.
+- **Unknowns:** Store cache read-back, `async_load` error wrapping and Repairs in SETUP_ERROR. All three
+  are WP-13A test items, not architectural choices.
+- **Implementation:** WP-13, plus G-1 (DEC-05).
+- **Verification:** WP-13A, and X-1 on HA-DEV.
+
+**DEC-04 — Removal.**
+- **Statement:** section 23.1, item 3, now naming RM-9 as approved with DEC-05 (DL-190).
+- **Direction:** DL-184 resolves X-3:
+  - removal deletes Core configuration and authorization;
+  - native objects and independently owned App data are preserved;
+  - historical evidence follows its own retention.
+- **Removal rules:** these cover integration, capability, Person and authorization removal, App data,
+  Connected Storage, retention, the revocation reference (RM-9), failure handling and idempotent
+  cleanup.
+- **Contradictions:** X-4 (OD-36, Preservation Holds) stays open. It affects erasure under a hold in
+  WP-30D, not the removal architecture or DEC-24.
+- **Unknowns:** whether `recorder.purge_entities` removes long-term statistics (RM-3). This is a WP-72
+  test item.
+- **Verification:** removal tests per RM row.
+
+**DEC-08 — People and Trust.**
+- **Statement:** section 23.1, item 2. "The People boundary table" includes the two GAP-40 rows (DL-187).
+- **Direction:** DL-184 sets the boundary: Person configuration in htbw.household, and access-granting
+  records in htbw.trust. The Voice Evidence and Core split is preserved, with Person-bound enrollment
+  and evidence-source authorization. DL-189 and DL-190 add the approved recovery model.
+- **Contracts:** the identity contract (Contracts A to D) already states that the App compares eligible
+  Voiceprints and returns match levels, and that Core combines evidence and resolves identity. No
+  change is needed.
+- **Unknowns:** DEC-20 (Person-scoped entities) is a separate decision; its output AC-03 is withheld
+  under DEC-12.
+- **Implementation:** WP-20 and WP-21 (#225), WP-22 (#163); G-2 and G-3.
+
+**DEC-09 — Explainability.**
+- **Statement:** section 23.1, item 5.
+- **Direction:** DL-184 sets evidence memory as a BehavesWell capability. DL-185 makes the App optional.
+  DL-186 sets the ownership split, RD-4 and RD-5, and the performance criteria.
+- **Contradictions:** X-2, X-6, X-7 and X-8 are resolved by direction. They are carried by LA-1 to LA-7,
+  which apply only on approval.
+- **Unknowns:** measurement and App-backup questions; these are WP-30A test items. RD-2 is Release 2.0.
+- **Dependencies:** DEC-23 (Advanced Analytics) sequences WP-30 and WP-40 design but does not change
+  the statement.
+- **Optional:** the Owner may add "and the Foundation minimum durable-evidence envelope ME-1 to ME-10
+  (GAP-38, CA-3)", or approve it separately before WP-30B.
+
+**DEC-10 — Extended Intelligence interface.**
+- **Statement:** section 23.1, item 6.
+- **Direction:** no earlier Owner direction covers the IF-11 additions or the eight Release 1.0 contracts.
+  The directive of 2026-12-19 states that Extended Intelligence is a Release 2.0 capability, and that
+  the Foundation accommodates it "without requiring Release 1.0 implementation" or "a mandatory
+  Release 1.0 dependency".
+- **The conflict:** the proposed statement makes the Core side of IF-11 a Release 1.0 deliverable,
+  implemented and tested against a stub appliance. Its eight contracts include pairing (discovery,
+  config flow, credentials) and the evidence request contract.
+- **Classification:** it is unclear whether "without requiring Release 1.0 implementation" excludes that
+  Core-side work. Choosing is an Owner decision, so DEC-10 stays blocked (question 1).
+- **Also open:** OD-100 (Room-scoped authorization), the DEC-02 timeout value and GAP-05 are parameters
+  of the interface, not blockers.
+
+**DEC-12 — Automation interfaces.**
+- **Statement:** section 23.1, item 7.
+- **Direction:** no earlier Owner direction covers the catalog. The directive of 2026-12-19 gives
+  principles: Native Home Assistant first, stable interfaces, and no redesign of working Concierge or
+  automation behaviour. The catalog follows those principles: native sensor, binary_sensor and event
+  entities, actions and service devices, with no deviation.
+- **The conflict:** the statement approves AC-01 to AC-10, including AC-04 Asset At Risk. AC-04's meaning
+  is "OD-98 semantics, unresolved" (X-5). Approving an output with an undefined meaning needs an Owner
+  choice (question 2).
+- **Dependencies:** DEC-21 (keep the governed terms) affects naming only. It can be confirmed with
+  DEC-12.
+- **Withheld outputs:** AC-03 (DEC-20) and AC-05 are not exposed, as proposed.
+
+### 28.2 Exact Owner questions
+
+1. **DEC-10, Release 1.0 scope of IF-11.** Choose one:
+   - "Release 1.0 delivers the Core-side IF-11 contracts and stub-tested Core implementation; the
+     appliance is Release 2.0" (the current recommendation);
+   - "Release 1.0 defines and versions the IF-11 contracts only; the Core-side implementation and the
+     appliance are Release 2.0".
+
+   The DEC-10 statement is then made with the chosen wording.
+2. **DEC-12, AC-04 Asset At Risk.** Choose one:
+   - decide OD-98's meaning now;
+   - approve the catalog with AC-04 withheld until OD-98 is decided: "…the automation catalog AC-01 to
+     AC-10, the device anchoring, the event entity for outcomes and the withholding of AC-03, AC-05 and,
+     until OD-98 is decided, AC-04".
+
+### 28.3 Cross-decision consistency
+
+- **DEC-05 (approved):**
+  - DEC-04 now names RM-9 without the condition.
+  - The DEC-08 identity-evidence row cites DL-190.
+  - The duplicate X-6 is corrected: X-6 is the evidence-coverage contradiction (LA-3 and LA-4, with
+    DEC-09), and the restore contradiction is X-9, resolved by DL-190.
+- **Two-store model:**
+  - DEC-03, DEC-04, DEC-05 and DEC-08 agree: configuration in htbw.household, authority in htbw.trust,
+    recovery separate, and no third authority.
+  - The restore reference is not an authority (BW-REQ-2017).
+- **Specialized Apps:** Voice Evidence (DEC-08, DEC-05) and Explainability (DEC-09) own their data. Core
+  owns policy and authorization. The two Apps never become authority (BW-REQ-2008).
+- **Connected Storage:** no live Explainability database on it (DEC-09). The Voice Identity branch and
+  the revocation reference are governed branches (DEC-05). Removal covers both (RM-9 and the capability
+  rows).
+- **Concierge and automation:** DEC-12 adds native outputs only. No working behaviour changes.
+- **Requirements:** no new requirement is generated, because no decision was approved. The 2,042 active
+  requirements keep their traceability.
+
+### 28.4 DEC-24 readiness
+
+DEC-24 needs the Owner's statements on DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12; DEC-05 is
+approved. DEC-03, DEC-04, DEC-08 and DEC-09 can be stated now. DEC-10 and DEC-12 each need one answer
+first (section 28.2). DEC-24 stays PROPOSED.
