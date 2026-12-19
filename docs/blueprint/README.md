@@ -23,7 +23,9 @@
 > Specialized App Standard (foundation-architecture.md sections 25 and 26). Revised 2026-12-19 on
 > `b0e6364` for DL-186: directions accepted in principle, the requirement split applied (2,004
 > requirements) and the integrated DEC-24 approval package (foundation-decision-package.md section 23);
-> DEC-24 is not approved.
+> DEC-24 is not approved. Revised 2026-12-19 on `c222994` for DL-187:
+> [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) (identity-evidence
+> privacy, consent and authorization; GAP-39 to GAP-50; no DEC-24 blocker added).
 
 ---
 
@@ -128,6 +130,7 @@ flowchart LR
 | 15 | Requirements Baseline and Release Delivery Inventory (DL-181; IDs authoritative under DL-182) | [requirements-baseline.md](requirements-baseline.md) (generated summary, views A – K); [requirements-inventory.html](requirements-inventory.html) (generated, filterable Owner view); [registers/requirements.json](registers/requirements.json) (BW-REQ IDs); [registers/functions.json](registers/functions.json) (BW-FN functions); [registers/test-requirement-map.json](registers/test-requirement-map.json); [registers/issue-traceability.json](registers/issue-traceability.json) |
 | 16 | Foundation architecture (PROPOSED for DEC-24): responsibilities FR-01 – FR-21, Native-First assessment, configuration persistence, data lifecycles, Explainability split, failure and removal, cross-capability impact, requirements architecture coverage, decision packages, proposed sequence, reuse/refactor/retire | [foundation-architecture.md](foundation-architecture.md); [registers/foundation.json](registers/foundation.json); requirement classes and coverage in [registers/requirements.json](registers/requirements.json) |
 | 17 | Foundation decision package (PROPOSED): Group A (Stores, cross-store consistency, corruption, removal matrix, recovery adaptation, People boundary), Group B (Explainability durability and failure policy, IF-11 review, automation catalog), Group C (DEC-24 readiness), the eight amendments with current and proposed text, Gold/Platinum, approval statements, first work package | [foundation-decision-package.md](foundation-decision-package.md); `resolution` in [registers/foundation.json](registers/foundation.json); VIEW-Q and VIEW-R in [diagrams.md](diagrams.md) |
+| 18 | Identity-evidence privacy, consent and authorization reconciliation (PROPOSED; DL-187): traceability, enrollment authorization, device consent, Explainability attribution and access, backup and restore, UI placement, open decisions, legal research limits | [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).

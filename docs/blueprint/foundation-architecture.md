@@ -6,8 +6,9 @@
 > Every amendment a recommendation needs is named under its decision; nothing is amended here. Tables
 > between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json) and
 > [registers/requirements.json](registers/requirements.json) by `python scripts/blueprint/blueprint.py
-> inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.8.0-proposed,
-> 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
+> inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.9.0-proposed,
+> 2026-12-19, on `c222994` (DL-187: identity-evidence privacy notes in sections 8 and 14; GAP-39, GAP-40).
+> Version 0.8.0-proposed, 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
 > RD-4 and RD-5 as directed, GAP-37 assigned to WP-76, GAP-38 recorded; earlier version 0.7.0 on
 > `b4e76c2` for DL-184 and DL-185). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
 > DEC-09, DEC-10, DEC-12) are resolved for Owner decision in
@@ -316,6 +317,12 @@ The governed terms stand; no "health" score is introduced (DL-61; DEC-21).
   Operational Trust.
 - **Identity evidence never authorizes** (DL-36). Configuration recovery never restores permissions,
   consent or revoked access, which is why trust records have their own Store.
+- **Authentication is not Person identity** (DL-166, DL-187): the User is authenticated, Identity
+  resolves the Person, Operational Trust authorizes. Enrollment requires the User, the associated
+  Person and the enrollee to match by `person_id`, enforced in the backend (proposed sequence E-1 to
+  E-9). A device association confers nothing; each evidence purpose is its own DL-56 record in
+  `htbw.trust` (proposed People boundary rows, GAP-40). Detail:
+  [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md).
 
 ---
 
@@ -448,6 +455,12 @@ for hypothetical expansion.**
 **Reinstall.** No configuration is resurrected. The config flow tells the Owner that retained history
 exists and offers an explicit choice: adopt it as history, or erase it through DL-136. **Recovery**
 covers every `htbw.household` record and never `htbw.trust` (DEC-05).
+
+**Native restore (GAP-39, DL-187).** A native Home Assistant restore is not configuration recovery: it
+returns `htbw.trust` to the backup's state. The proposed trust-restore contract (TR-1 to TR-7 in
+[identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) section 20) keeps a withdrawal or
+revocation made after the backup from being silently reactivated; restore detection is UNKNOWN until
+verified.
 
 ---
 
@@ -679,7 +692,7 @@ decision's full record; DEC-24 is new.
   - Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups.
   - htbw.people holding configuration and associations (5f2a03e): Associations would be recovered with configuration, restoring access the household may have revoked.
   - Person config subentries: Rejected: visible per-Person rows.
-- **Recommended approach:** Assign every People item as in the People boundary table (13 rows after the Owner-directed review): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.
+- **Recommended approach:** Assign every People item as in the People boundary table (15 rows: 13 after the Owner-directed review and 2 proposed under DL-187): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.
 - **Rationale:** Each item has exactly one authority; everything that grants access is in the Store that recovery never restores.
 - **Trade-offs:** Person erasure spans three Stores through OP-06.
 - **Failure behaviour:** As DEC-03; trust failure fails People authorization closed while configuration continues.
@@ -720,7 +733,7 @@ decision's full record; DEC-24 is new.
   - Merged Places only (today): Leaves Places and People unprotected; the subentry trigger disappears with DEC-03.
   - Every configuration record kind, never trust: Recommended.
   - Include htbw.trust: Rejected: configuration recovery is not authorization recovery.
-- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges.
+- **Recommended approach:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed trust-restore contract (TR-1 to TR-7, GAP-39) keeps a withdrawal or revocation made after the backup from being silently reactivated.
 - **Rationale:** Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.
 - **Trade-offs:** Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).
 - **Failure behaviour:** No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.

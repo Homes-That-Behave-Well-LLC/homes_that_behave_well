@@ -1740,7 +1740,7 @@
      "assessment": "Rejected: visible per-Person rows."
     }
    ],
-   "recommendation": "Assign every People item as in the People boundary table (13 rows after the Owner-directed review): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.",
+   "recommendation": "Assign every People item as in the People boundary table (15 rows: 13 after the Owner-directed review and 2 proposed under DL-187): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core.",
    "rationale": "Each item has exactly one authority; everything that grants access is in the Store that recovery never restores.",
    "tradeoffs": "Person erasure spans three Stores through OP-06.",
    "failure": "As DEC-03; trust failure fails People authorization closed while configuration continues.",
@@ -1757,7 +1757,7 @@
    "status": "PROPOSED",
    "group": "A",
    "current": "No accepted People persistence (DL-151 places Person configuration in config entries or subentries). Proposed at 5f2a03e: htbw.people holding configuration and external associations.",
-   "proposed_change": "Thirteen People items assigned (people_boundary; the Voiceprint association is split into an identity association in the Person partition and voice authorization in htbw.trust): configuration in the Person partition of htbw.household; consent, associations that grant access, delegated access and voice authorization in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.",
+   "proposed_change": "Fifteen People items assigned (13 after the Owner-directed review and 2 proposed under DL-187, GAP-40; people_boundary; the Voiceprint association is split into an identity association in the Person partition and voice authorization in htbw.trust): configuration in the Person partition of htbw.household; consent, associations that grant access, delegated access and voice authorization in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.",
    "native_first": "Native Person and User remain authoritative and are never copied or written. Not a deviation.",
    "tests": [
     "Person erasure removes partition entry, evidence and trust records (OP-06)",
@@ -1766,7 +1766,8 @@
     "Diagnostics redaction"
    ],
    "unknowns": [
-    "DEC-20 Person-scoped entities"
+    "DEC-20 Person-scoped entities",
+    "Personal-device association and identity-evidence authorization rows proposed (GAP-40, DL-187)"
    ],
    "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: accept the combined household configuration store. Person configuration belongs in the private Person partition of htbw.household; relationships that confer or govern access belong in htbw.trust; Person-related relationships are not placed in trust merely because they reference a Person; each item has one authoritative owner; the Voice Evidence App and Core split is preserved and Voiceprints and biometric evidence never move into a configuration store."
   },
@@ -1850,7 +1851,7 @@
      "assessment": "Rejected: configuration recovery is not authorization recovery."
     }
    ],
-   "recommendation": "Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges.",
+   "recommendation": "Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. A native Home Assistant restore is not configuration recovery: the proposed trust-restore contract (TR-1 to TR-7, GAP-39) keeps a withdrawal or revocation made after the backup from being silently reactivated.",
    "rationale": "Reuses accepted machinery, closes GAP-09 and survives the move away from subentries.",
    "tradeoffs": "Evidence grows with records; bounded history stays at 20 events (M-3, technical debt).",
    "failure": "No partial restore; Repairs keeps the case; evidence is never discarded by ignoring an issue.",
@@ -1876,7 +1877,8 @@
    ],
    "unknowns": [
     "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).",
-    "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot)."
+    "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).",
+    "Native Home Assistant restore of htbw.trust: trust-restore contract TR-1 to TR-7 proposed (GAP-39, DL-187)"
    ],
    "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: preserve the Owner-accepted P-09 behaviour and adapt its triggers to the D2 storage direction (native Area or Person deletion, configuration-store loss, interrupted operations, incomplete cleanup, corrupt configuration). Never recreate native Areas or People, never associate records with another native object because its name matches, keep stable identifiers, and require explicit household resolution where the native reference no longer exists. CONFIGURATION RECOVERY IS NOT AUTHORIZATION RECOVERY: never restore revoked grants, credentials, consent, voice authorization or native User privileges. X-1 stays the HA-DEV runtime gate."
   },
@@ -2900,6 +2902,20 @@
     "authority": "FR-04",
     "writer": "The Person; admin with consent",
     "note": "Sensitive: redacted in diagnostics; no entity without DEC-20."
+   },
+   {
+    "item": "Personal device associations (identity association)",
+    "home": "Household (Person partition)",
+    "authority": "FR-04 (DL-56)",
+    "writer": "The Person; admin with the Person's recorded consent",
+    "note": "Which Person a phone, watch, tablet or BLE tag belongs to. Confers no authority and contributes no identity evidence without a current authorization in htbw.trust. Recovered only with explicit household confirmation (proposed, GAP-40, DL-187)."
+   },
+   {
+    "item": "Identity-evidence authorization",
+    "home": "Trust",
+    "authority": "FR-08 (DL-56)",
+    "writer": "The Person (self); proxy only through a DL-57 grant (fails closed)",
+    "note": "One record per Person, evidence source and purpose (enrollment, recording retention, presence, room context, identity evidence, historical attribution), each with history; never bundled; never recovered; revalidated after a native restore (proposed, GAP-39, GAP-40, DL-187)."
    }
   ],
   "people_homes": [
@@ -3547,6 +3563,11 @@
     "id": "X-8",
     "text": "DL-137 provides exactly one durable Explainability repository and persists every on-demand trace; with the App optional (DL-185), a household without it has no repository, and durable evidence for sensitive actions must come from somewhere other than the outbox.",
     "resolution": "Ledger amendment LA-7 narrows DL-137 for Mode A; RD-5 names the owning responsibility's governed record (DL-92) as the durable evidence in Mode A; Owner approval in DEC-09"
+   },
+   {
+    "id": "X-6",
+    "text": "DEC-05 excludes htbw.trust from Core configuration recovery and DL-186 (C) says revoked authorization is never restored, but a native Home Assistant restore returns htbw.trust to the backup's state and could reactivate a withdrawal or revocation made after the backup.",
+    "resolution": "Open: proposed trust-restore contract TR-1 to TR-7 for decision with DEC-05 (GAP-39, DL-187)"
    }
   ],
   "work_package": {
@@ -3573,7 +3594,8 @@
    "The persistent_notification.async_create signature (NF-17).",
    "When EXCLUDE_DATABASE_FROM_BACKUP applies (NF-14); the outbox file name must not match it.",
    "The household event rate and data volume, and SQLite's margin on the Reference Home host (WP-30A).",
-   "Whether App /data is included in and restored from native backups, persists across App updates and is removed on uninstall (WP-30A, HA-DEV)."
+   "Whether App /data is included in and restored from native backups, persists across App updates and is removed on uninstall (WP-30A, HA-DEV).",
+   "Whether Home Assistant exposes a supported restore signal to an integration, and whether a Connected Storage share is included in a native backup (GAP-39, GAP-45; verify on HA-DEV)."
   ],
   "ledger_amendments": [
    {

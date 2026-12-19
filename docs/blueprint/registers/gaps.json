@@ -549,9 +549,173 @@
         "CMP-OPT",
         "CMP-IDN"
       ],
-      "release_consequence": "Release 1.0: must be defined before WP-30B implements sensitive-action gating; not blocking DEC-24 (it changes no store ownership or location)",
-      "resolution": "Define, per sensitive action class, the minimum durable evidence (fields and owning Store) in the Explainability record contract to be written in WP-30B, with the matching additions to the operational-trust, identity and communication contracts; contract changes need Owner approval.",
+      "release_consequence": "Release 1.0: the Foundation envelope (ME-1 to ME-10, owner Store per field) completes LA-2 and is proposed for decision with DEC-09/LA-2, which DEC-24 already depends on (no new DEC-24 blocker); the per-action enumerations must be defined before each feature implements sensitive-action gating (WP-30B, #163, #225)",
+      "resolution": "Reconciled under DL-187 (identity-evidence-privacy-reconciliation.md section 20, CA-3): the Foundation defines the minimum evidence envelope ME-1 to ME-10 (action class and contract version, times, initiating mechanism and surface, authenticated User reference, resolution outcome, subject Persons, purpose, authorization outcome with policy version and the consent or grant version relied on, result and reason, correlation identifier), each field committed in its owner's Store (htbw.identity, htbw.trust history, htbw.communication) and never a biometric payload; feature contracts enumerate the sensitive actions and any additional fields (enrollment, evidence authorization, historical access, IF-11 requests, Contract D deletion). Contract changes need Owner approval.",
       "decision": "DEC-09"
+    },
+    {
+      "id": "GAP-39",
+      "kind": "conflict",
+      "title": "A native Home Assistant restore can reactivate a withdrawn or revoked authorization in htbw.trust",
+      "evidence": "DEC-05 (PROPOSED) excludes htbw.trust from Core configuration recovery and DL-186 (C) states revoked authorization is never restored; but htbw.trust is a Store in the Home Assistant configuration directory, so a native Home Assistant backup restore returns it to the backup's state. A consent withdrawal (DL-56) or grant revocation (DL-57) made after the backup would then be in force again. The Voice Evidence App already revalidates Voiceprints after a restore (identity contract, BW-REQ-0769); no equivalent exists for trust records. DL-187 clause 12: a restored backup must never silently reactivate a withdrawn authorization.",
+      "impact": "Without a restore contract, biometric and identity-evidence purposes could resume for a Person who withdrew them.",
+      "components": [
+        "CMP-FND",
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: Foundation contract within DEC-05 (already required by DEC-24); shapes htbw.trust before WP-13A",
+      "resolution": "Proposed trust-restore contract TR-1 to TR-7 (identity-evidence-privacy-reconciliation.md section 20, CA-2): opaque trust generation; restore detection through a supported Home Assistant signal (UNKNOWN, verify) or App witnesses; sensitive purposes enter restore-unconfirmed and fail closed until the subject reconfirms; residual risk where detection is impossible is an Owner choice. Needs Owner approval (touches DL-56's never-expires wording).",
+      "decision": "DEC-05"
+    },
+    {
+      "id": "GAP-40",
+      "kind": "missing-target",
+      "title": "The People boundary has no row for personal-device association or purpose-scoped identity-evidence authorization",
+      "evidence": "DL-56 requires consent to associate a BLE, phone or watch device with a Person and scopes consent by evidence source and capability (BW-REQ-1213, BW-REQ-0629); DEC-08's 13-row People boundary places the voice identity association and voice authorization but names neither the device association nor the per-purpose evidence authorization. DL-187 clause 6.",
+      "impact": "Device evidence could be implemented with authority attached to the association, or in a second store.",
+      "components": [
+        "CMP-FND",
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: clarification within DEC-08 (already required by DEC-24); before WP-20 and WP-21",
+      "resolution": "Two rows added to the PROPOSED People boundary table (identity-evidence-privacy-reconciliation.md CA-1): personal device association in the Person partition (confers nothing); identity-evidence authorization in htbw.trust, one record per Person, source and purpose, never bundled, never recovered, revalidated after restore.",
+      "decision": "DEC-08"
+    },
+    {
+      "id": "GAP-41",
+      "kind": "missing-decision",
+      "title": "Real-time Person resolution versus historical attribution authorization",
+      "evidence": "DL-187 clause 11 and its open question; DL-56 capability-specific consent; BW-REQ-0527; DL-120; DL-122.",
+      "impact": "Historical records could name a Person who allowed only real-time recognition.",
+      "components": [
+        "CMP-IDN",
+        "CMP-EXP"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
+      "resolution": "Recommended: separate authorizations (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-42",
+      "kind": "missing-decision",
+      "title": "Voiceprint enrollment for adults without a Home Assistant account",
+      "evidence": "DL-166 (a Person may exist without a User); DL-187 clause 3 (User, associated Person and enrollee must match).",
+      "impact": "Such adults cannot enroll under the direction.",
+      "components": [
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
+      "resolution": "Recommended: enrollment only after the adult has their own non-admin User (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-43",
+      "kind": "missing-decision",
+      "title": "Minors and legally authorized representatives",
+      "evidence": "DL-57 allows proxy through an explicit grant and asserts no legal sufficiency; BW-REQ-1215; DL-187 clause 3.",
+      "impact": "Proxy enrollment stays unavailable (fails closed) until decided.",
+      "components": [
+        "CMP-IDN",
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); needs qualified legal review",
+      "resolution": "Recommended: no biometric enrollment of minors or represented persons in Release 1.0 (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-44",
+      "kind": "missing-decision",
+      "title": "Explainability access classification (shared, own, another's restricted, administrator, safety)",
+      "evidence": "DL-130 (classified before assembly), DL-34, DL-57, DL-79; DL-187 clause 9.",
+      "impact": "Contract E cannot fix access semantics.",
+      "components": [
+        "CMP-EXP",
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative) (WP-30B)",
+      "resolution": "Recommended: classes A to E with the administrator never reaching another Person's restricted history by the flag alone (identity-evidence-privacy-reconciliation.md section 8). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-45",
+      "kind": "missing-decision",
+      "title": "Biometric material in native backups",
+      "evidence": "DL-120, DL-145; identity-contract restore revalidation; whether a Connected Storage share is in a native backup is UNKNOWN.",
+      "impact": "Host-loss recovery versus biometric copies off the host.",
+      "components": [
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
+      "resolution": "Recommended: household choice; retained recordings off-host only by explicit choice; revalidation always (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-46",
+      "kind": "missing-decision",
+      "title": "Minimum retained identity evidence in Explainability (protection of comparison results)",
+      "evidence": "DL-120 (assertion carries no biometric payload), DL-108; DL-187 clause 8.",
+      "impact": "Per-candidate Match Levels would reveal comparisons with people who were not the subject.",
+      "components": [
+        "CMP-EXP",
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative) (WP-30B)",
+      "resolution": "Recommended: retain the resolution outcome, band and evidence categories only (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-47",
+      "kind": "missing-decision",
+      "title": "Jurisdiction-specific privacy obligations",
+      "evidence": "Legal research summary (identity-evidence-privacy-reconciliation.md section 15); no global compliance claim is made.",
+      "impact": "Commercial distribution may carry obligations the household-scoped design does not discharge.",
+      "components": [
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: jurisdiction-specific legal review; never a DEC-24 blocker",
+      "resolution": "Recommended: no jurisdiction engine in Release 1.0; qualified legal review before commercial distribution. Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-48",
+      "kind": "missing-decision",
+      "title": "Domestic employees and visitors",
+      "evidence": "DL-57 (minimal Person record for non-residents); DL-33 and DL-56 (guests are Unknown, never synthetic Persons).",
+      "impact": "Employer biometric duties and power imbalance.",
+      "components": [
+        "CMP-IDN",
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); needs qualified legal review",
+      "resolution": "Recommended: no biometric enrollment for non-residents in Release 1.0. Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-49",
+      "kind": "missing-decision",
+      "title": "Emergency revocation of another Person's evidence authorizations",
+      "evidence": "DL-57 (revocation immediate and prospective); DL-151 destructive household disable.",
+      "impact": "Who may stop processing for another Person in an emergency.",
+      "components": [
+        "CMP-OPT"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
+      "resolution": "Recommended: an administrator may suspend (fail closed) but never grant; household-wide disable remains (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-50",
+      "kind": "missing-decision",
+      "title": "Legal holds and identity evidence",
+      "evidence": "OD-36 and OD-39 open; DL-108 (a hold never resurrects or authorizes association).",
+      "impact": "Whether a hold may suspend Voiceprint or recording deletion.",
+      "components": [
+        "CMP-OPT",
+        "CMP-EXP"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); decided with OD-36",
+      "resolution": "Recommended: holds never suspend Voiceprint or recording deletion, pending qualified legal review. Owner decision required.",
+      "decision": null
     }
   ]
 }

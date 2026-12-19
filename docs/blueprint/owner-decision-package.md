@@ -142,7 +142,7 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 2. DEC-05 — Individual Place recovery (review D5)
 
-- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-09
+- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-09, GAP-39
 - **Governing requirement:** DL-179 section 5 (M-5 direction) and Not authorized list
 - **Alternatives:** Merged Places only (today): Leaves Places and People unprotected; the subentry trigger disappears with DEC-03; Every configuration record kind, never trust: Recommended; Include htbw.trust: Rejected: configuration recovery is not authorization recovery
 - **Recommendation:** Extend the OWNER ACCEPTED Configuration Recovery Foundation to every record in htbw.household, keeping M-1 to M-4 semantics (snapshot, fingerprint, Repairs, explicit Restore or Remove permanently, validation, verification). Triggers: native Area or Person deletion, Store loss (C2), incomplete operations. Never restore revoked permissions, consent, credentials, provider access, voice authorization, delegated access or native User privileges. (Foundation decision package, foundation-decision-package.md, 2026-12-16; PROPOSED)
@@ -226,10 +226,10 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 9. DEC-08 — People boundary: Person configuration in htbw.household, authority in htbw.trust (review D8)
 
-- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** none
+- **Timing:** FOUNDATIONAL DECISION NOW · **Gaps:** GAP-40
 - **Governing requirement:** DL-151; DL-179 section 9 (future People direction)
 - **Alternatives:** Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups; htbw.people holding configuration and associations (5f2a03e): Associations would be recovered with configuration, restoring access the household may have revoked; Person config subentries: Rejected: visible per-Person rows
-- **Recommendation:** Assign every People item as in the People boundary table (13 rows after the Owner-directed review): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)
+- **Recommendation:** Assign every People item as in the People boundary table (15 rows: 13 after the Owner-directed review and 2 proposed under DL-187): Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association) in the private Person partition of htbw.household; consent, external-resource associations, General Questions authorization, delegated access and voice authorization in htbw.trust; Identity Assertions in htbw.identity, captured into Explainability; Voiceprints in the App; native Person and User read by reference and never written by Core. (Foundation decision package, foundation-decision-package.md, revised 2026-12-19 to the Owner directions of DL-184; PROPOSED)
 - **Dependencies:** DEC-03
 - **Release impact:** Release 1.0 foundation (CAP-020, CAP-021)
 - **Consequence of deferral:** People Slice 3 design cannot start

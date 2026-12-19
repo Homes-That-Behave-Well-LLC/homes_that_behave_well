@@ -4,7 +4,9 @@
 > decisions the Owner must make. **No Owner decision is recorded here.** Detail:
 > [gaps.json](registers/gaps.json), [owner-decisions.json](registers/owner-decisions.json),
 > [architecture-decisions.json](registers/architecture-decisions.json). Index: [README.md](README.md).
-> Version 0.3.4-proposed, 2026-12-19 (DL-186: GAP-35 split applied; GAP-37 assigned to WP-76; GAP-38 added).
+> Version 0.3.5-proposed, 2026-12-19 (DL-187: GAP-39 to GAP-50 added; GAP-38 reconciled into a Foundation
+> envelope and feature-level enumerations; detail in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)).
+> Previously 0.3.4-proposed, 2026-12-19 (DL-186: GAP-35 split applied; GAP-37 assigned to WP-76; GAP-38 added).
 > Previously 0.3.3-proposed, 2026-12-19 (GAP-37 added and GAP-18 updated for the optional Explainability App, DL-185).
 > Previously 0.3.2-proposed, 2026-12-19 (GAP-35 extended to the identity-contract tables, corrected; GAP-03 and
 > GAP-18 updated for the DEC-09 revision after the Owner direction DL-184). Previously 0.3.1-proposed, 2026-12-19 (GAP-35 and GAP-36 added and GAP-23 updated for DL-183, the Release 1.0
@@ -24,15 +26,16 @@
 | GAP-02 | Room/People/Asset Health versus DL-61 rejected terms | DL-61; glossary *Rejected terms*; Asset Intelligence has no "Asset Health" construct | Governed terms; evidence in owner-decision-package.md section 2 | DEC-21 |
 | GAP-13 | Messaging versus DL-28/DL-101 superseded terms | DL-28, DL-101 | Communication and Delivery terms; evidence in owner-decision-package.md section 3 | DEC-21 |
 | GAP-10 | Directive removal list versus DL-92 governed-record retention | DL-92, DL-47, M-6 | Removal contract, master-architecture.md section 13 | DEC-04 |
+| GAP-39 | DEC-05 and DL-186 (C) say authorization is never restored, but a native Home Assistant restore returns `htbw.trust` to the backup's state | DEC-05; DL-186; DL-187 clause 12; identity-contract restore revalidation covers Voiceprints only | Trust-restore contract TR-1 to TR-7 ([identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md) CA-2) | DEC-05 |
 | GAP-19 | Two Asset Intelligence working copies (`r:` stale `07ddb86`; `C:` `9309771` = origin) and an earlier session summary citing `07ddb86` | `git log` in both copies | Cite `9309771` | none |
 
 ## 2. Gaps by class
 
 | Class | IDs |
 |---|---|
-| Missing decisions | GAP-01 consolidated roadmap approval · GAP-29 Advanced Analytics definition · GAP-30 placement of V1-excluded and unplaced items · GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority |
-| Missing interfaces | GAP-06 Extended Intelligence · GAP-07 automation catalog · GAP-17 delivery acknowledgement · GAP-38 minimum durable evidence per sensitive action (RD-5, DL-186) |
-| Missing targets | GAP-04 performance · GAP-18 Explainability backup procedure (native Home Assistant backup, DL-185) · GAP-37 Voice Evidence reconciliation against the Specialized App Standard (work item WP-76) |
+| Missing decisions | GAP-01 consolidated roadmap approval · GAP-29 Advanced Analytics definition · GAP-30 placement of V1-excluded and unplaced items · GAP-05 coding AI boundary · GAP-08 persistence · GAP-09 individual Place recovery · GAP-12 predecessor retirement · GAP-15 clean-baseline scope · GAP-20 Person requirement privacy · GAP-22 Gold reconfiguration · GAP-23 Release 2.0 research · GAP-24 surface declaration placement · GAP-25 inter-appliance exchange · GAP-26 environmental authority · GAP-41 to GAP-50 identity-evidence privacy questions (DL-187: real-time versus historical attribution, adults without accounts, minors and representatives, Explainability access classes, biometric backup, retained identity evidence, jurisdiction, employees and visitors, emergency revocation, legal holds; none blocks DEC-24) |
+| Missing interfaces | GAP-06 Extended Intelligence · GAP-07 automation catalog · GAP-17 delivery acknowledgement · GAP-38 minimum durable evidence per sensitive action (RD-5, DL-186; Foundation envelope ME-1 to ME-10 and feature-level enumerations, DL-187) |
+| Missing targets | GAP-04 performance · GAP-18 Explainability backup procedure (native Home Assistant backup, DL-185) · GAP-37 Voice Evidence reconciliation against the Specialized App Standard (work item WP-76) · GAP-40 People boundary rows for personal-device association and identity-evidence authorization (DEC-08, DL-187) |
 | Risks | GAP-03 SQLite on a network filesystem · GAP-11 Asset Intelligence source risks · GAP-34 Store helper reads a corrupt file as empty · GAP-36 Production MCP re-serves Music Assistant tools through an administrator per-API URL (#224; not release-bound) |
 | Defects | GAP-21 narrow-screen navigation · GAP-35 requirements extraction dropped the scope label of peer-column table rows (corrected: continuity table under DL-183 clause 7, identity tables 2026-12-19; split applied under DL-186: BW-REQ-1984 to BW-REQ-2004) |
 | Stale records | GAP-14 season-1 blocker table (superseded as a release question by release-reconciliation.md) |
