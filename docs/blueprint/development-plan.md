@@ -3,7 +3,8 @@
 > **Document status: Operational — PROPOSED development plan, not Owner-approved.**
 > The sequence is dependency-driven, not issue-number order. No implementation issue is created from
 > it until the Owner approves the plan (directive §48). GitHub issues remain execution records.
-> Index: [README.md](README.md). Version 0.2.1-proposed, 2026-12-19 (WP-30 split proposed for the DEC-09
+> Index: [README.md](README.md). Version 0.2.2-proposed, 2026-12-19 (WP-30 revised for the optional
+> Explainability App, DL-185); 0.2.1-proposed, 2026-12-19 (WP-30 split proposed for the DEC-09
 > revision, DL-184); 0.2.0-proposed, 2026-12-15 (release reconciliation on baseline `1833813`).
 
 Registers: [capabilities.json](registers/capabilities.json) (release capability register),
@@ -76,7 +77,7 @@ development commitment.
 | PH-0 Governance | WP-00 blueprint review · WP-01 consolidated release roadmap approval · WP-02 performance targets | DEC-19, DEC-01, DEC-02 recorded |
 | PH-1 Close Slice 2 | WP-10 procedures · WP-11 narrow nav · WP-12 environmental authority · WP-13 persistence move + HA-DEV clean baseline · WP-14 Gold reconfiguration · WP-15 Slice 2 review · WP-16 Floors | Owner Slice 2 acceptance |
 | PH-2 People and Identity | WP-20 Slice 3 · WP-21 consent (#225) · WP-22 voice enrollment (#163) · WP-23 Identity fusion · WP-24 policy, grants, adaptive-behaviour boundary · WP-25 associations · WP-26 Home identity · WP-83 General Reasoning authorization · WP-91 runtime matching and plurality | Owner People acceptance |
-| PH-3 Explainability | WP-30 evidence memory: 30A evaluation, 30B outbox, 30C service App, 30D archive (DEC-09 revision, DL-184) · WP-31 Decision Trace library · WP-32 explanation through Assist · WP-33 Evidence Packages | Owner asks "why" and gets a governed answer |
+| PH-3 Explainability | WP-30 evidence memory: 30A evaluation and App backup verification, 30B Core reconstruction and outbox, 30C optional App, 30D backup consistency and erasure (DEC-09 revision, DL-184, DL-185) · WP-31 Decision Trace library · WP-32 explanation through Assist · WP-33 Evidence Packages | Owner asks "why" and gets a governed answer |
 | PH-4 Truth, automation and Release 2.0 dependency interfaces | WP-40 Truth · WP-41 automation interfaces · WP-42 Assessment-to-Platform · WP-80 Core-side Extended Intelligence boundary (IF-11) | Owner automation on a governed entity; IF-11 contract tests against a stubbed appliance |
 | PH-5 Stewardship and Assets | WP-50 #222 · WP-51 adoption · WP-52 Person requirements · WP-53 obligations | Owner parity review (#155 parity rule) |
 | PH-6 Concierge | WP-60 resolution · WP-61 Communication · WP-62 Continuity | Owner multi-surface run |
@@ -143,7 +144,7 @@ WP-80 depend on it.
 | Advanced Analytics definition (DEC-23) | Release 1.0 interface design for analytics, if any | **INTERFACE NOW, IMPLEMENTATION LATER** | Release 1.0 interfaces may need rework if found later |
 | Identity and authorization (WP-23, WP-24, WP-83) | Communication, Concierge, Extended Intelligence, Person requirements | **IMPLEMENTATION NOW** (after Slice 3) | Every personal action depends on it |
 | Evidence and correlation contract (DL-104 IDs, Explainability Record shape) | All explainable capabilities, Release 2.0 | **INTERFACE NOW, IMPLEMENTATION LATER** | Retrofitting correlation IDs is a refactor of every feature |
-| Explainability storage (DEC-09) | WP-30, then WP-31 durability | **INTERFACE NOW, IMPLEMENTATION LATER** | WP-30A measures SQLite in the service against the proposed thresholds before data is written; no live database on network storage (DL-184) |
+| Explainability storage (DEC-09) | WP-30, then WP-31 durability | **INTERFACE NOW, IMPLEMENTATION LATER** | WP-30A measures SQLite in the optional App against the proposed thresholds and verifies the App backup lifecycle before data is written; no live database on network storage (DL-184); Core reconstruction needs no App (DL-185) |
 | Communication lifecycle | Concierge, Stewardship obligations | **SAFE TO DEFER** past PH-5, within Release 1.0 | Accepted decisions already fix the model |
 | Automation interfaces (DEC-12) | Asset At Risk, Room status | **INTERFACE NOW, IMPLEMENTATION LATER** | Entity IDs become household contracts once exposed |
 | Asset absorption (WP-50/51) | Retirement of the predecessor | **Within Release 1.0**, behind PH-1 and PH-3 | Predecessor keeps running (DL-110); OD-98/OD-99 open |

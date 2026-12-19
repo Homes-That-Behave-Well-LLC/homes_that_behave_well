@@ -5,8 +5,9 @@
 > [north-star.md](../architecture/north-star.md) and [dependency-view.md](../architecture/dependency-view.md)).
 > Diagrams are evidence of the proposed blueprint; canon prevails
 > ([document-lifecycle.md](../governance/document-lifecycle.md) *Visual artifacts*). Index:
-> [README.md](README.md). Version 0.5.0-proposed, 2026-12-19 (VIEW-F and VIEW-R revised to the
-> DEC-09 service and outbox model after the Owner direction recorded as DL-184; earlier: VIEW-E, VIEW-G, VIEW-J, VIEW-K and VIEW-M
+> [README.md](README.md). Version 0.6.0-proposed, 2026-12-19 (VIEW-E, VIEW-F and VIEW-R revised for the
+> optional Explainability App, Core reconstruction and native Home Assistant backup, Owner direction
+> DL-185; before that VIEW-F and VIEW-R revised to the DEC-09 service and outbox model after DL-184; earlier: VIEW-E, VIEW-G, VIEW-J, VIEW-K and VIEW-M
 > revised and VIEW-Q and VIEW-R added for the Foundation decision package on `5f2a03e`; VIEW-C, VIEW-F and
 > VIEW-P revised for the Foundation architecture on `2bbf82c`; other views unchanged). The presentation
 > items map to views in [foundation-decision-package.md](foundation-decision-package.md) section 10.
@@ -215,9 +216,9 @@ flowchart TB
     TRU["Store htbw.trust, private: consent, grants, associations, delegated access, policy, holds"]:::proposed
     RSTORE["DAT-11 recovery Store htbw.merged_place_recovery, schema versioned forward"]:::accepted
     GSTORE["DAT-03, DAT-04, DAT-07, DAT-08, DAT-15 governed-record Stores"]:::approved
-    WORK["DAT-06 Core outbox, then Explainability service repository (App)"]:::proposed
-    ARCH["DAT-06 sealed archive segments and repository backups in Connected Storage"]:::proposed
-    RISK["WP-30A measurement: write rate, power loss, restore drill"]:::unresolved
+    WORK["DAT-06 Core outbox, then the optional Explainability App repository (Mode B)"]:::proposed
+    ARCH["Native Home Assistant backup: consistent App snapshot, household-chosen location"]:::proposed
+    RISK["WP-30A: write rate, power loss, App backup inclusion and restore"]:::unresolved
     NAT["Native registries: Areas, Floors, Persons, Users, devices"]:::native
     VP["DAT-12 Voiceprints, App-owned"]:::native
     SUB -.->|"clean baseline, DEC-16"| HH
@@ -229,14 +230,15 @@ flowchart TB
     HH -->|"identifiers only"| NAT
     TRU -->|"identifiers only"| HH
     TRU -->|"voice subject identifier"| VP
-    WORK -->|"seal and export"| ARCH
+    WORK -->|"backup_pre snapshot"| ARCH
     WORK --- RISK
 ```
 
 ## VIEW-F Evidence and Explainability
 
-Scope: one Explainability evidence memory for every capability, and the DEC-09 service and outbox
-model. Sources: DL-15, DL-104, DL-129, DL-137, DL-140, DL-184. Phases: PH-3. Revised 2026-12-19.
+Scope: one Explainability evidence memory for every capability: Core reconstruction (Mode A, always)
+and the optional App with its outbox (Mode B), DEC-09. Sources: DL-15, DL-73, DL-104, DL-129, DL-137,
+DL-140, DL-184, DL-185. Phases: PH-3. Revised 2026-12-19 (DL-185).
 
 ```mermaid
 flowchart LR
@@ -254,10 +256,13 @@ flowchart LR
     EIK["Extended Intelligence result, Release 2.0"]:::proposed
     CHG["Change records: changed fields, actor, source, outcome"]:::proposed
     REC["Explainability Record: Governed References, unknowns"]:::approved
-    OUT["Core durable outbox, bounded (DURABLY COMMITTED)"]:::proposed
-    SVC["Explainability service App: SQLite repository, indexes, retention"]:::proposed
-    ARCH["Sealed segments and repository backups in Connected Storage"]:::proposed
-    ASSIST["Explanation through Assist, governed retrieval by Core"]:::approved
+    HAS["Home Assistant state, Recorder, Logbook, traces, context"]:::native
+    GOV["Core governed records, DL-92"]:::approved
+    RECON["Core reconstruction, Mode A: labelled reconstructed or unknown"]:::approved
+    OUT["Core durable outbox, bounded, Mode B only (DURABLY COMMITTED)"]:::proposed
+    SVC["Optional Explainability App: SQLite repository, indexes, retention enforcement"]:::proposed
+    BAK["Native Home Assistant backup with a consistent snapshot"]:::proposed
+    ASSIST["Explanation through Assist, governed retrieval by Core, provenance shown"]:::approved
     OBS --> REC
     IDA --> REC
     AUTH --> REC
@@ -265,11 +270,13 @@ flowchart LR
     DEL --> REC
     CHG --> REC
     EIK -.-> REC
-    REC --> OUT
+    REC -->|"App enabled"| OUT
     OUT -->|"acknowledged, idempotent delivery"| SVC
-    SVC -->|"seal, verify"| ARCH
-    SVC --> ASSIST
-    OUT -.->|"undelivered records merged"| ASSIST
+    SVC -->|"backup_pre snapshot"| BAK
+    SVC -->|"repository-backed"| ASSIST
+    HAS --> RECON
+    GOV --> RECON
+    RECON -->|"always; fallback when the App is absent or unavailable"| ASSIST
 ```
 
 ## VIEW-G Identity and authorization
@@ -600,9 +607,10 @@ sequenceDiagram
 
 ## VIEW-R Explainability evidence lifecycle
 
-Scope: the evidence states of DEC-09 (foundation-architecture.md section 25.2). Sources: DL-129, DL-137,
-DL-184; NF-9, NF-14. Phases: PH-3. New 2026-12-16; revised 2026-12-19 to the service and outbox model,
-PROPOSED.
+Scope: the evidence states of DEC-09 in Mode B, with the optional App (foundation-architecture.md
+sections 25.6 and 25.8). Sources: DL-129, DL-137, DL-184, DL-185; NF-9, NF-14; the App configuration
+reference (backup_pre). Phases: PH-3. New 2026-12-16; revised 2026-12-19 to native Home Assistant
+backup, PROPOSED. Mode A has no repository states: reconstructions are labelled and not retained.
 
 ```mermaid
 stateDiagram-v2
@@ -610,16 +618,15 @@ stateDiagram-v2
     Constructed --> DurablyCommitted: outbox commit, full synchronous write
     Constructed --> NotCommitted: outbox unwritable, corrupt or full
     NotCommitted --> [*]: ordinary control continues with a gap record; sensitive action stops safely
-    DurablyCommitted --> Ingested: service commits and acknowledges record_id
-    DurablyCommitted --> DurablyCommitted: service unavailable, retried in order
-    Ingested --> Archived: sealed segment written, read back, hash verified
-    Ingested --> Ingested: Connected Storage unavailable, backlog reported
+    DurablyCommitted --> Ingested: App commits and acknowledges record_id
+    DurablyCommitted --> DurablyCommitted: App unavailable or recovering, retried in order
+    Ingested --> Archived: consistent snapshot taken for a native backup (backup_post ran)
     Archived --> Retained: within household-configured retention
     Ingested --> Retained
     Retained --> Expired: retention ends, Tombstone kept
-    Retained --> Erased: household-directed erasure, segments rewritten
+    Retained --> Erased: household-directed erasure, verified; backup copies age out by rotation
     DurablyCommitted --> Lost: host lost before delivery
-    Ingested --> Lost: host lost before archive or backup
+    Ingested --> Lost: host lost before an off-host backup held it
     Lost --> [*]: gap record (DL-129 clause 11)
     Expired --> [*]
     Erased --> [*]

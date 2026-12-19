@@ -260,14 +260,14 @@
       "id": "GAP-18",
       "kind": "missing-target",
       "title": "Explainability database backup procedure",
-      "evidence": "DL-137: Connected Storage backup coverage must be deliberately configured and verified; no procedure exists.",
+      "evidence": "DL-137: backup coverage must be deliberately configured and verified; no procedure exists. DL-185: native Home Assistant backup is the default; the App backup options are documented (backup hot or cold, backup_pre, backup_post, backup_exclude), but /data inclusion, restore and the backup_pre time limit are not stated in the fetched reference.",
       "impact": "Unprotected history.",
       "components": [
         "CMP-EXP",
         "CMP-XST"
       ],
       "release_consequence": "Operations",
-      "resolution": "Service backups (snapshot plus sealed segments) to Connected Storage and a restore drill in WP-30D (DEC-09 revision).",
+      "resolution": "Native Home Assistant backup with a consistent SQLite snapshot in backup_pre (backup cold as the fallback), restore validation by the App, and a backup and restore drill on HA-DEV in WP-30A and WP-30D (DEC-09, DL-185). No BehavesWell scheduler or archive.",
       "decision": "DEC-09"
     },
     {
@@ -522,6 +522,20 @@
       ],
       "release_consequence": "Not release-bound (OPERATIONS, environment PRODUCTION; #224)",
       "resolution": "Bounded security investigation under #224 (DL-183 clause 6). Conditional recommendation: if the path provides broadly accessible administrator-level write capability without adequate authorization boundaries, restrict or disable it until its purpose and controls are explicitly approved, through a separate controlled Production action. No Production change is authorized by this record.",
+      "decision": null
+    },
+    {
+      "id": "GAP-37",
+      "kind": "missing-target",
+      "title": "Voice Evidence reconciliation against the proposed Specialized App Standard",
+      "evidence": "foundation-architecture.md section 26 compares the implemented Voice Evidence App (apps/htbw_voice_evidence 0.1.5) with the proposed standard: DOCS.md states no uninstall data effect and no persistence across updates; records carry encoder and audio contract versions but no explicit on-disk storage-format version; no shared contract fixture is checked by both the App and Core tests; no written repository-extraction checklist exists. No conflicting convention was found.",
+      "impact": "Documentation, test and minor implementation gaps only; no household-facing defect and no runtime change proposed.",
+      "components": [
+        "CMP-VE",
+        "CMP-APP"
+      ],
+      "release_consequence": "Release 1.0 quality (App documentation and test hygiene); not blocking DEC-24",
+      "resolution": "Bounded remediation under a separately authorized Voice Evidence issue: document the uninstall and update effects in DOCS.md; add a storage-format version; add a shared contract fixture; write the extraction checklist for both Apps. Any material Voice Evidence contract change needs explicit Owner approval; none is proposed.",
       "decision": null
     }
   ]

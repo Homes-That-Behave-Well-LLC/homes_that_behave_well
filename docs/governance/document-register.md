@@ -412,6 +412,7 @@ Canonical scenarios: [../scenarios/README.md](../scenarios/README.md).
 |---|---|---|
 | `docs/visual-canon/README.md` | Operational | **New 2026-12-08** (Issue #202, decision D4; Owner direction). The governed location for accepted BehavesWell SVG masters, with the rules for adding one and an inventory. **Revised 2026-12-08 (#202 production integration):** the inventory lists the Owner-accepted masters, derived exports and runtime brand logos, cites the Owner's direction, and documents the build. **Creates no authority** and accepts no asset itself |
 | `design/prototypes/issue-202/README.md` | Operational — experimental prototypes | **New 2026-12-08** (Issue #202 Stage 3). Describes the Stage 3 prototypes, their generator, and the validation method. **Nothing in the folder is canonical. Creates no authority** |
+| `design/prototypes/issue-226-explainability/README.md` | Operational — experimental prototypes | **New 2026-12-19** (Issue #226; Owner direction DL-185). Three proposed Explainability App icon concepts (A Evidence and Causality, B History and Understanding, C Change and Traceability) with light and dark variants, small-size previews, a comparison board against Voice Evidence and Extended Intelligence, and a recommendation (Concept C) for Owner review. **Nothing in the folder is canonical; no icon is approved, replaced or published. Creates no authority** |
 
 ## 18. `docs/blueprint/` — BehavesWell Master Architecture & Development Blueprint (PROPOSED)
 
@@ -426,6 +427,8 @@ Classification, Reconcile Existing Release Commitments, and Advance Master Archi
 and Completeness* (Issue #226). It added two files and the generated `test-cases.json` and
 `cross-repository.json` registers, and it revised the existing files. Everything is still PROPOSED;
 no roadmap is recorded as accepted.
+
+**Revised 2026-12-19 (optional Explainability App, DL-185; Issue #226).** `foundation-architecture.md` (0.7.0: section 25 rewritten for Core reconstruction and the optional App; section 26, the Specialized App Standard, added), `foundation-decision-package.md` (0.3.0: DEC-09 revised again; LA-7; section 22 added; sections 15, 17, 19 to 21 updated), `diagrams.md` (0.6.0: VIEW-E, VIEW-F and VIEW-R), `gaps-and-decisions.md` (0.3.3: GAP-37 added, GAP-18 updated), `development-plan.md` (0.2.2: WP-30) and the generated documents are revised in place; `foundation.json`, `owner-decisions.json`, `work-packages.json` and `gaps.json` are updated. `decision-ledger.md` gains DL-185 and its notes. Requirement identifiers, statements and counts unchanged. No ADR, contract, code, App, icon or test changed; nothing is approved.
 
 **Revised 2026-12-19 (Foundation directions, DL-184; Issue #226).** `foundation-decision-package.md` (0.2.0: DEC-04 and DEC-09 revised to the Owner directions; ledger amendment table LA-1 to LA-6; sections 15 to 21 added), `foundation-architecture.md` (0.6.0: section 25, Explainability evidence memory), `diagrams.md` (0.5.0: VIEW-F and VIEW-R revised), `gaps-and-decisions.md` (0.3.2), `development-plan.md` (WP-30 split proposed) and `README.md` are revised in place; `foundation.json`, `owner-decisions.json`, `work-packages.json`, `gaps.json` and the generated requirement registers are updated (16 identity-contract requirement statements relabelled; IDs and counts unchanged). `decision-ledger.md` gains DL-184 and its notes. No ADR, contract, code or test changed; nothing is approved.
 
@@ -1731,18 +1734,25 @@ contract, application code or test change; nothing is approved.
 One new document (`requirements-baseline.md`, Operational); two new decision rows (DL-181, DL-182); no
 ADR or contract change; no release reassignment; no application code or test change.
 
+**Updated 2026-12-19 (Issue #226, Music Assistant assessment and optional Explainability App; DL-183, DL-185)**:
+the counts are corrected for `../architecture/music-assistant-mcp-impact-assessment.md` (Active —
+subordinate, added 2026-12-19 without a count update: +1 to Active — subordinate and Total classified)
+and gain `../../design/prototypes/issue-226-explainability/README.md` (Operational — experimental
+prototypes, section 17: +1 to Operational and Total classified). `decision-ledger.md` gains DL-185. No
+ADR, contract, application code or test change; nothing is approved.
+
 | Category | Count |
 |---|---|
 | New canonical documents | 87 |
 | Revised in place | 3 (`README.md`, `concierge-contract.md`, `../contracts/identity-contract.md`) |
 | **Canonical total** (87 new + 3 revised) | **90** |
-| Marked Active — subordinate | 23 |
+| Marked Active — subordinate | 24 |
 | Marked Historical — superseded | 83 |
 | Marked Historical illustration (`examples/`) | 16 |
 | Marked Historical — planning/closure record | 2 |
 | **Historical total** | **101** |
-| Operational | 19 |
-| **Total classified** | **232** |
+| Operational | 20 |
+| **Total classified** | **234** |
 | **Unclassified** | **0** |
 | **Deleted** | **0** |
 

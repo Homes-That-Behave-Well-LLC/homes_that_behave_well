@@ -546,7 +546,7 @@
   {
    "id": "WP-30",
    "phase": "PH-3",
-   "title": "Explainability evidence memory: outbox, service and repository (evaluation, then build)",
+   "title": "Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build)",
    "components": [
     "CMP-EXP",
     "CMP-XST"
@@ -563,8 +563,8 @@
    "decisions": [
     "DEC-09"
    ],
-   "scope": "Proposed split after the DEC-09 revision (DL-184): 30A evaluation and benchmark (HA-DEV event rate, workloads W-1 to W-4, PT-1 to PT-10, HI-1, outbox power loss); 30B Core outbox and capture API; 30C Explainability service App (SQLite repository, ingestion, retrieval, retention); 30D archive, backup and erasure. Change-audit contract with the Asset Intelligence mapping.",
-   "tests": "PT-1 to PT-10 against Owner-set thresholds; HI-1 HA-independence test; outbox power-loss, duplicate and out-of-order delivery; failure policy per action class; restore drill (GAP-18)",
+   "scope": "Proposed split after the DEC-09 revisions (DL-184, DL-185): 30A evaluation and benchmark (HA-DEV event rate, workloads W-1 to W-4, PT-1 to PT-11, HI-1, HI-2, outbox power loss) and HA-DEV verification of the App backup and lifecycle UNKNOWNs (/data inclusion and restore, backup_pre time limit, update persistence, uninstall effect); 30B Core reconstruction (Mode A), outbox and capture API; 30C the optional Explainability App (a new App folder, slug htbw_explainability, beside Voice Evidence: SQLite repository, ingestion, retrieval, retention enforcement, availability states); 30D backup consistency (backup_pre snapshot), restore validation and erasure. Change-audit contract with the Asset Intelligence mapping; Specialized App Standard (foundation-architecture.md section 26).",
+   "tests": "PT-1 to PT-11 against Owner-set thresholds; HI-1 and HI-2; availability-state transitions; outbox power-loss, duplicate and out-of-order delivery; failure policy per action class in both modes; native backup and restore drill (GAP-18)",
    "acceptance": "Owner",
    "issues": [],
    "status": "UNRESOLVED"

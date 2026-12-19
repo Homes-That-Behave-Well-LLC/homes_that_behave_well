@@ -17,7 +17,10 @@
 > [foundation-architecture.md](foundation-architecture.md) and [registers/foundation.json](registers/foundation.json),
 > PROPOSED for Owner decision DEC-24. Revised 2026-12-16 on `5f2a03e` for the consequential Foundation
 > questions: [foundation-decision-package.md](foundation-decision-package.md) (Deliverable 17), generated
-> from the `resolution` section of [registers/foundation.json](registers/foundation.json).
+> from the `resolution` section of [registers/foundation.json](registers/foundation.json). Revised
+> 2026-12-19 on `b4e76c2` for the Owner's second Explainability direction (DL-185): the Explainability
+> App is optional, Core reconstructs on demand, and Voice Evidence and Explainability share one
+> Specialized App Standard (foundation-architecture.md sections 25 and 26).
 
 ---
 
@@ -73,7 +76,8 @@ The full analysis and sequence are in [owner-decision-package.md](owner-decision
    Owner assigns it to Release 2.0 (GAP-29).
 3. **The Explainability database may not be durable where it is placed.** It is SQLite on a network
    share, which SQLite's own documentation warns against, and its Recorder precedent sits on local disk
-   (GAP-03).
+   (GAP-03). The DEC-09 proposal moves it to the optional Explainability App's local storage, protected
+   by native Home Assistant backup (DL-185); not approved.
 4. **Gold exemptions will end inside Release 1.0.** Release 1.0 now includes Asset Devices and
    automation entities, so the entity and device exemptions that Gold rules currently pass on end there
    (master-architecture.md section 21).

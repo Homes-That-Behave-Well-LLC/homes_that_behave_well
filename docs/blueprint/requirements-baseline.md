@@ -281,7 +281,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | — | UNRESOLVED |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 | APPROVED_NOT_BUILT |
-| PH-3 | WP-30 | Explainability evidence memory: outbox, service and repository (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 46 | DEC-09 | UNRESOLVED |
+| PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 46 | DEC-09 | UNRESOLVED |
 | PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 30 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 32 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |

@@ -1483,9 +1483,9 @@ def package_blocks(
         "explainability_policy",
         [
             ("Action class", "class"),
-            ("Evidence cannot be durably committed", "local_capture_unavailable"),
-            ("Connected Storage or service unavailable", "archive_unavailable"),
-            ("Outbox backlog full", "window_full"),
+            ("Evidence cannot be durably committed (either mode)", "local_capture_unavailable"),
+            ("App unavailable or recovering, or backup unavailable", "archive_unavailable"),
+            ("Outbox backlog full (Mode B)", "window_full"),
             ("Afterwards", "recovery"),
             ("Basis", "basis"),
         ],
