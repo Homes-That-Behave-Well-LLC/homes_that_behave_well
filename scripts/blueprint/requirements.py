@@ -62,7 +62,11 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
     "stewardship": ("CAP-064", [("Cooperation with the asset model", "CAP-060")]),
     "operational-trust": (
         "CAP-041",
-        [("Consent, participation", "CAP-021"), ("Retention and preservation", "CAP-130")],
+        [
+            ("Consent, participation", "CAP-021"),
+            ("Retention and preservation", "CAP-130"),
+            ("Voice Evidence after a restore", "CAP-031"),
+        ],
     ),
     "identity": (
         "CAP-030",
@@ -1015,6 +1019,7 @@ AMENDED_BY = [
 ]
 # Decisions that change where or how a requirement is satisfied; others (targets, evidence,
 # sequencing) leave the architectural home unchanged.
+OWNER_APPROVED = "OWNER APPROVED"
 SHAPING_DECISIONS = {
     "DEC-03",
     "DEC-04",
@@ -1073,6 +1078,10 @@ def architecture_coverage(entries: list[dict[str, Any]]) -> dict[str, Any]:
             secondary.setdefault(cid, []).append(fr["id"])
     roles = {fr["id"]: fr["release_role"] for fr in foundation["entries"]}
     rule_home = foundation["quality_rule_homes"]
+    # A decision the Owner has approved (recorded in the ledger) no longer conditions coverage.
+    shaping = SHAPING_DECISIONS - {
+        d["id"] for d in foundation["decisions"] if d.get("status") == OWNER_APPROVED
+    }
     first_seen: dict[str, str] = {}
     for r in entries:
         if r["status"] != "ACTIVE" or r["type"] == "HA-QUALITY":
@@ -1089,7 +1098,7 @@ def architecture_coverage(entries: list[dict[str, Any]]) -> dict[str, Any]:
         homes = [h for h in [home, *secondary.get(r["feature"], [])] if h]
         homes = list(dict.fromkeys(homes))
         amend = sorted({dec for pat, dec in AMENDED_BY if pat.search(r["statement"])})
-        conditions = sorted(set(r.get("required_decisions") or []) & SHAPING_DECISIONS)
+        conditions = sorted(set(r.get("required_decisions") or []) & shaping)
         role = roles.get(home or "", "")
         if not home:
             coverage = "NOT COVERED"

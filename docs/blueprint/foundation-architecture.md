@@ -9,7 +9,7 @@
 > inventory`; edit the register, not the table. Index: [README.md](README.md). Version 0.9.0-proposed,
 > 2026-12-19, on `c222994` (DL-187: identity-evidence privacy notes in sections 8 and 14; GAP-39, GAP-40);
 > section 14 note revised on `1601e8b` for DL-188 (authorization restore integrity) and on `e2a789c` for
-> DL-189 (Owner restore model; Voice Evidence restoration).
+> DL-189 (Owner restore model; Voice Evidence restoration), and on `3690e96` for DL-190 (DEC-05 approved).
 > Version 0.8.0-proposed, 2026-12-19, on baseline `b0e6364` (Owner direction DL-186: the directions accepted in principle,
 > RD-4 and RD-5 as directed, GAP-37 assigned to WP-76, GAP-38 recorded; earlier version 0.7.0 on
 > `b4e76c2` for DL-184 and DL-185). **The consequential questions (DEC-03, DEC-04, DEC-05, DEC-08,
@@ -96,8 +96,8 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 108 (108) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
 | FR-05 | Truth: observations, Facts and evidence foundation | M R H | Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations. | Store htbw.truth (Current Projections and Change Records, DL-92) | CAP-050 CAP-051 CAP-052 CAP-114 | 204 (204) | **APPROVED BUT NOT BUILT** — Room Environment projection exists in FR-03; the Truth responsibility itself is not built. |
 | FR-06 | Stewardship evaluations | H Q R | Evaluation results and Stewardship records. | Store htbw.stewardship | CAP-061 CAP-063 CAP-064 | 101 (101) | **APPROVED BUT NOT BUILT** — At Risk semantics depend on OD-98 (#220). |
-| FR-07 | Identity and Voice Evidence | I | Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle. | Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage | CAP-030 CAP-031 CAP-032 CAP-033 CAP-034 | 389 (380) | **IMPLEMENTED** — App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built. |
-| FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 201 (201) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
+| FR-07 | Identity and Voice Evidence | I | Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle. | Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage | CAP-030 CAP-031 CAP-032 CAP-033 CAP-034 | 394 (385) | **IMPLEMENTED** — App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built. |
+| FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 234 (234) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
 | FR-09 | Communication and delivery | K | Communications and Delivery Attempts (DL-28, DL-142). | Store htbw.communication (Communications and Delivery Attempts; committed before any deferred delivery, DL-142) | CAP-081 CAP-082 | 95 (95) | **APPROVED BUT NOT BUILT** — Nothing built; acknowledgement per surface unverified (GAP-17). |
 | FR-10 | Concierge, Continuity and General Reasoning | G L | Orchestration decisions; no data authority of its own beyond session state. | Transient session state; Continuity records in Store htbw.truth or htbw.household (Person partition) per owner | CAP-070 CAP-080 CAP-083 CAP-150 CAP-151 CAP-152 | 166 (151) | **APPROVED BUT NOT BUILT** — CAP-083, CAP-151, CAP-152 have no release (DEC-22); CAP-150 unverified. |
 | FR-11 | Decision Trace and Explainability | N | Explainability Records (DAT-06). | Recommended: Mode A keeps no Explainability repository; Mode B: the optional App's repository on its local storage and a bounded outbox in the configuration directory; native Home Assistant backup (DEC-09) | CAP-090 CAP-091 CAP-092 CAP-093 | 92 (92) | **APPROVED BUT NOT BUILT** — DL-137 SQLite is accepted; DL-137's Connected Storage location conflicts with the Owner direction (X-7); Core reconstruction is approved canon, not built; the optional App and outbox model is PROPOSED (DL-185). |
@@ -476,6 +476,10 @@ Connected Storage, including the Voice Identity branch, lies outside the restore
 never recreates a Voiceprint, and Core uses Voice Evidence only with a valid authorization and an
 existing eligible Voiceprint.
 
+**DEC-05 is Owner-approved (DL-190).** The contract is now normative in the Operational Trust contract,
+section *Authorization restore integrity* (BW-REQ-2005 to BW-REQ-2042). Implementation obligations G-1
+to G-3 remain open, and approval is not implementation acceptance.
+
 ---
 
 ## 15. Failure and degradation (directive section 24)
@@ -598,8 +602,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 721 |
-| CONFIRMED REQUIREMENT | 480 |
+| ARCHITECTURAL CONSTRAINT | 742 |
+| CONFIRMED REQUIREMENT | 497 |
 | DEFINITION GAP | 104 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 9 |
@@ -609,7 +613,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
 | AMENDMENT REQUIRED | 8 |
-| HOME | 1328 |
+| HOME | 1366 |
 | HOME, CONDITIONAL ON A DECISION | 526 |
 | NOT ASSESSABLE (DEFINITION GAP) | 99 |
 
@@ -617,7 +621,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 |---|---|
 | AMENDMENT REQUIRED | 8 |
 | EXTENSION POINT | 4 |
-| HOME | 1328 |
+| HOME | 1366 |
 | HOME, CONDITIONAL ON A DECISION | 526 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 104 |
@@ -627,7 +631,6 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 |---|---|---|
 | DEC-03 | 104 | Core configuration persistence and cross-store consistency |
 | DEC-04 | 112 | Removal semantics for the whole Foundation |
-| DEC-05 | 104 | Recovery scope: every configuration store, never trust |
 | DEC-08 | 3 | People boundary: Person configuration in htbw.household, authority in htbw.trust |
 | DEC-09 | 255 | Explainability evidence memory: Core reconstruction and the optional Explainability App |
 | DEC-10 | 3 | IF-11 Extended Intelligence interface as a Release 1.0 deliverable |
@@ -740,7 +743,7 @@ decision's full record; DEC-24 is new.
 
 ### DEC-05 — Recovery scope: every configuration store, never trust
 
-- **Status:** PROPOSED (not Owner-approved)
+- **Status:** OWNER APPROVED (not Owner-approved)
 - **Governing requirements:** 7 requirements of CAP-009 (Configuration Recovery: Merged Places (P-09)), CAP-010 (Configuration Recovery: individual Places); first IDs BW-REQ-0138, BW-REQ-0139, BW-REQ-0140, BW-REQ-0141, BW-REQ-0142, BW-REQ-0143, BW-REQ-1976 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Store helper; Repairs fix flows.
 - **Alternatives considered:**

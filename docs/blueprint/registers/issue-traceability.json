@@ -2736,7 +2736,12 @@
     "BW-REQ-1760",
     "BW-REQ-1761",
     "BW-REQ-1762",
-    "BW-REQ-1763"
+    "BW-REQ-1763",
+    "BW-REQ-2038",
+    "BW-REQ-2039",
+    "BW-REQ-2040",
+    "BW-REQ-2041",
+    "BW-REQ-2042"
    ],
    "work_packages": [
     "WP-22",
@@ -4426,7 +4431,12 @@
     "BW-REQ-1770",
     "BW-REQ-1771",
     "BW-REQ-1772",
-    "BW-REQ-1773"
+    "BW-REQ-1773",
+    "BW-REQ-2038",
+    "BW-REQ-2039",
+    "BW-REQ-2040",
+    "BW-REQ-2041",
+    "BW-REQ-2042"
    ],
    "work_packages": [
     "WP-21",

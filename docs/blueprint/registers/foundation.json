@@ -1863,7 +1863,7 @@
    "verification": "As tests.",
    "approval_required": "I approve DEC-05: configuration recovery for Places, Merged Places and People as in the recovery table, keeping DL-179 M-1 to M-4, with the subentry trigger replaced; recovery never restores the listed authorization items. P-09 remains accepted for the current implementation until I accept the adapted behaviour at runtime. I also approve the authorization-restore integrity contract (authorization-restore-integrity.md, version 0.2.0), which applies the restore model I set out in DL-189: a restore marker written through Home Assistant's backup hooks; a revocation reference on the household's Connected Storage that records only trust heads, Core authorization revocations, household-policy narrowings, erasures and backup markers, never grants and no Voice Evidence-specific records; and a reconciliation gate, run before capability storage is provisioned again, that blocks known-revoked restored grants without waiting for acknowledgement, restores unknown cases as they were with a review notice, and keeps sensitive permissions inactive on contradictory, untrustworthy or unavailable evidence for the authorizations concerned. Core uses Voice Evidence only with a valid authorization and an existing eligible Voiceprint; restored consent never recreates a deleted Voiceprint; known revocations are re-applied through the existing revocation and deletion lifecycles. I approve placing the revocation reference on Connected Storage for this use case only.",
    "amends": [],
-   "status": "PROPOSED",
+   "status": "OWNER APPROVED",
    "group": "A",
    "current": "OWNER ACCEPTED P-09 (DL-179): recovery of Merged Places after subentry deletion; individual Places unprotected (GAP-09).",
    "proposed_change": "Recovery for every configuration record kind (Places, Merged Places, People), triggered by native-object deletion, Store loss and incomplete operations; whole-configuration restore after corruption; an explicit list of what is never restored.",
@@ -1874,15 +1874,15 @@
     "Whole-configuration restore after C2",
     "Trust never restored",
     "Evidence generation consistency (question N)",
-    "Authorization restore integrity scenarios 1 to 19 and the DL-189 acceptance criteria (authorization-restore-integrity.md section 13), as future HA-DEV verification and Owner acceptance gates"
+    "Authorization restore integrity scenarios 1 to 19 and the DL-189 acceptance criteria (authorization-restore-integrity.md section 13), as future HA-DEV verification and Owner acceptance gates; the requirements generated from the Operational Trust contract section Authorization restore integrity"
    ],
    "unknowns": [
     "Whether Repairs fix flows run while the entry is in SETUP_ERROR (test in WP-13A; C2 depends on it).",
     "Whether Core can recreate a native Person through a supported Core API (People recovery assumes it cannot).",
-    "Authorization restore integrity (GAP-39, DL-188): whether the pre-backup Store write is on disk before the Supervisor copies the folder, and the network-mount exclusion, to verify on HA-DEV; also restore ordering of Core and Apps and App data persistence (DL-189)",
-    "Owner question (DL-189, authorization-restore-integrity.md section 9): whether a restored Voice Identity consent that has not been reviewed satisfies the enrollment prerequisite (recommended: it does not)."
+    "Authorization restore integrity (GAP-39, DL-188): whether the pre-backup Store write is on disk before the Supervisor copies the folder, and the network-mount exclusion, to verify on HA-DEV; also restore ordering of Core and Apps and App data persistence (DL-189)"
    ],
-   "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: preserve the Owner-accepted P-09 behaviour and adapt its triggers to the D2 storage direction (native Area or Person deletion, configuration-store loss, interrupted operations, incomplete cleanup, corrupt configuration). Never recreate native Areas or People, never associate records with another native object because its name matches, keep stable identifiers, and require explicit household resolution where the native reference no longer exists. CONFIGURATION RECOVERY IS NOT AUTHORIZATION RECOVERY: never restore revoked grants, credentials, consent, voice authorization or native User privileges. X-1 stays the HA-DEV runtime gate."
+   "owner_direction": "Owner direction of 2026-12-19, recorded as DL-184: preserve the Owner-accepted P-09 behaviour and adapt its triggers to the D2 storage direction (native Area or Person deletion, configuration-store loss, interrupted operations, incomplete cleanup, corrupt configuration). Never recreate native Areas or People, never associate records with another native object because its name matches, keep stable identifiers, and require explicit household resolution where the native reference no longer exists. CONFIGURATION RECOVERY IS NOT AUTHORIZATION RECOVERY: never restore revoked grants, credentials, consent, voice authorization or native User privileges. X-1 stays the HA-DEV runtime gate. Owner approval of 2026-12-19, recorded verbatim as DL-190: DEC-05 and the authorization-restore integrity contract v0.2.0 approved; a restored consent record may support continued use of an existing, eligible Voiceprint, subject to valid authorization, and enrollment of a new Voiceprint requires renewed, Person-bound authorization confirmation; G-1 to G-3 remain implementation obligations; approval is not implementation acceptance. The contract is incorporated into the Operational Trust contract (Authorization restore integrity).",
+   "approved_by": "DL-190"
   },
   {
    "id": "DEC-09",

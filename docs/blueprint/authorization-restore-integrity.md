@@ -1,7 +1,10 @@
 # Authorization Restore Integrity (GAP-39)
 
-> **Document status: Operational — PROPOSED, not Owner-approved.** Proposed authorization-restore
-> contract resolving GAP-39 under the Owner direction recorded as DL-188 (2026-12-19, Issue #226).
+> **Document status: Operational — Owner-approved as part of DEC-05 (DL-190, 2026-12-19); not implemented.**
+> The normative text is incorporated into [operational-trust-contract.md](../contracts/operational-trust-contract.md) (*Authorization restore
+> integrity*), which generates BW-REQ-2005 to BW-REQ-2042. This document keeps the evidence, rationale and
+> traceability (section 18). Approval is not implementation acceptance.
+> It resolves GAP-39 under the Owner directions recorded as DL-188 and DL-189 (2026-12-19, Issue #226).
 > Creates no architecture authority: the [decision ledger](../governance/decision-ledger.md), accepted
 > contracts and [authority order](../governance/authority-order.md) prevail. It supersedes the earlier
 > proposal TR-1 to TR-7 in [identity-evidence-privacy-reconciliation.md](identity-evidence-privacy-reconciliation.md)
@@ -321,6 +324,11 @@ Voiceprint state.
 | G-2 | The canonical consent record does not exist (#225) | Restored-consent behaviour cannot run or be tested yet. The current code fails closed | Implement the consent record under #225 with the restore fields this contract names (stable identity, DL-104 versions). No change here |
 | G-3 | No comparison request exists (#163) | The two-condition rule has nothing to guard yet | When comparison is implemented, check both conditions per request: reconciled authorization, and Contract A existence in state `current`. Treat unknown as not eligible |
 
+**Answered by the Owner (DL-190):** "A restored consent record may support continued use of an existing,
+eligible Voiceprint, subject to valid authorization. However, enrollment of a new Voiceprint requires
+renewed, Person-bound authorization confirmation." (BW-REQ-2040, BW-REQ-2041.) The original question
+follows as history.
+
 **Owner question (re-enrollment after an unreviewed restore).** Restored consent with no Voiceprint
 passes today's enrollment prerequisites once #225 exists. Scenario A keeps restored grants active with
 review, but enrollment creates a new biometric.
@@ -467,7 +475,10 @@ HA-DEV verification also covers the facts this contract relies on:
 | Voice Evidence-specific recovery records (Voiceprint existence or deletion mirrored in Core or in the reference) | Redundant: Voiceprints already live outside the backup, and the App reports what is present (DL-189) |
 | A BehavesWell backup scheduler, destination selector or recovery App | Home Assistant owns backup orchestration (DL-189) |
 
-## 16. Exact Owner approval wording (proposed)
+## 16. Exact Owner approval wording (approved; DL-190)
+
+The Owner approved DEC-05 and this contract v0.2.0 on 2026-12-19 in their own words, recorded verbatim
+as DL-190. The proposed wording below is kept as history.
 
 "I approve the authorization-restore integrity contract (authorization-restore-integrity.md, version
 0.2.0) as part of DEC-05. It applies the restore model I set out in DL-189:
@@ -500,3 +511,31 @@ GAP-41 to GAP-50 remain separate decisions; section 17 records only how this con
 | GAP-49 | **Refined:** an emergency suspension is a narrowing entry, so a restore cannot undo it |
 | GAP-50 | None (legal holds never resurrect) |
 | Others | None |
+
+## 18. Traceability and implementation obligations (DL-190)
+
+**Chain.** DEC-05 (OWNER APPROVED) → DL-190 → GAP-39 (resolved at the architectural contract level) →
+the Operational Trust contract, *Authorization restore integrity* → BW-REQ-2005 to BW-REQ-2042 →
+implementation obligations → verification (scenarios 1 to 19, section 13) → Owner acceptance.
+
+| Contract subsection | Requirements | Feature (work package, issue) |
+|---|---|---|
+| Restore model | BW-REQ-2005 to BW-REQ-2008 | CAP-041 (WP-24) |
+| Knowledge-aware restoration | BW-REQ-2009 to BW-REQ-2014 | CAP-041 (WP-24) |
+| Restore detection and the revocation reference | BW-REQ-2015 to BW-REQ-2022 | CAP-041 (WP-24) |
+| Reconciliation gate, including the state table | BW-REQ-2023 to BW-REQ-2033 | CAP-041 (WP-24) |
+| Revocation lifecycle reuse | BW-REQ-2034 to BW-REQ-2037 | CAP-041 (WP-24) |
+| Voice Evidence after a restore | BW-REQ-2038 to BW-REQ-2042 | CAP-031 (WP-22, #163) |
+
+**Open implementation obligations.** Each is subject to verification and Owner acceptance. None is
+implemented.
+
+| ID | Obligation | Requirements | Work package and issue |
+|---|---|---|---|
+| G-1 | Run restore reconciliation before capability storage branches are provisioned again, and never re-provision a branch whose later disable is known | BW-REQ-2023, BW-REQ-2034 | WP-13 (DEC-05 Foundation implementation), #226 |
+| G-2 | Implement the canonical consent record (DL-56), including renewed, Person-bound authorization confirmation before a new Voiceprint is created | BW-REQ-2040, BW-REQ-2041 | WP-21, #225 |
+| G-3 | Check both conditions per Voice Evidence use: a valid, reconciled authorization and a Contract A `current` Voiceprint, with unknown treated as not eligible | BW-REQ-2038, BW-REQ-2039, BW-REQ-2042 | WP-22, #163 |
+
+The rest of the contract (BW-REQ-2005 to BW-REQ-2037) is implemented with the Core trust Store and
+recovery work. That work is WP-24 for policy evaluation and WP-13 for DEC-05. Requirement-level tests do
+not exist yet.

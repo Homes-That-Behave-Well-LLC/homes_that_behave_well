@@ -3,6 +3,8 @@
 > **Document status: Canonical contract.**
 > Responsibility: **Operational Trust**. Model:
 > [../models/operational-trust.md](../models/operational-trust.md).
+> Revised 2026-12-19 (DL-190, Issue #226): adds *Authorization restore integrity*, incorporating the
+> Owner-approved DEC-05 contract.
 
 ---
 
@@ -480,6 +482,114 @@ reason.
 
 A refusal must be explainable to the resident in household language, and — where safe — must state what
 would change the outcome.
+
+---
+
+## Authorization restore integrity (DL-188, DL-189, DL-190)
+
+> Owner-approved 2026-12-19 as part of DEC-05 (**DL-190**), incorporated from the approved
+> [authorization-restore integrity contract v0.2.0](../blueprint/authorization-restore-integrity.md), which keeps
+> the verified Home Assistant evidence, rationale, notices, scenarios and rejected alternatives. Not
+> implemented. Approval is not implementation acceptance; open implementation obligations G-1 to G-3
+> are listed there.
+
+### Restore model
+
+- Home Assistant owns backup scheduling, orchestration and the restoration of Core configuration and
+  authorization records; BehavesWell never provides a competing backup scheduler, backup destination
+  selector or recovery-only App.
+- Connected Storage is outside the Home Assistant backup and restore boundary; restoring an older Home
+  Assistant backup never overwrites the data retained there.
+- Voice Evidence owns Voiceprints and their lifecycle, Core owns Person association, authorization and
+  identity resolution, and the optional Explainability App owns historical evidence; these
+  responsibilities never merge.
+- Restoring authorization never depends on the optional Explainability App, and historical evidence is
+  only corroboration: it never restores, grants or revokes an authorization by itself.
+
+### Knowledge-aware restoration
+
+- A restored backup must never knowingly reactivate an authorization that was revoked after the backup
+  was taken.
+- A restore must never invent a revocation that cannot be established, and the absence of revocation
+  evidence is never presented as proof that no revocation occurred.
+- **No surviving later revocation evidence (Scenario A):** the last recoverable authorization state is
+  restored, the household is notified that permissions may reflect the backup date rather than later
+  changes, and household review is required.
+- **Verified later revocation (Scenario B):** the revocation overrides the restored grant and the grant
+  never becomes active; the household is notified, and no acknowledgement is required before the
+  permission is disabled; the existing governed revocation and deletion lifecycle runs, its result is
+  verified and the reconciliation is recorded.
+- **Contradictory or untrustworthy evidence (Scenario C):** the affected sensitive permissions remain
+  inactive until resolved, and authority is never silently granted.
+- Restored records are compared with later evidence by stable authorization identity, the opaque
+  version chain (DL-104) and the revocation reference's append order, never by timestamps alone.
+
+### Restore detection and the revocation reference
+
+- Core detects a restore only through a marker written by the documented integration backup hooks;
+  undocumented Home Assistant restore signals are never relied on.
+- Where the household has Connected Storage, Core keeps a revocation reference: an append-only,
+  integrity-chained log in the governed HTBW namespace that records only trust heads, Core
+  authorization revocations, household-policy narrowings, erasures and backup markers.
+- The revocation reference may invalidate a restored grant but never grants authority, and it never
+  becomes a second authorization store.
+- The revocation reference never contains grants, consent text, Voiceprints, recordings, BLE or
+  presence history, credentials, Person configuration, display names, historical evidence records or
+  Voice Evidence-specific records.
+- A revocation takes effect in `htbw.trust` at once and is never blocked or delayed because Connected
+  Storage is unavailable; its reference entry is appended afterwards with retries, and a failed append
+  is reported through Repairs.
+- An integrity failure, a chain break or a foreign lineage makes the reference's evidence untrustworthy,
+  never verified.
+- Without Connected Storage, every restore is treated as having no surviving later revocation evidence
+  (Scenario A).
+- The revocation reference is removed with the integration, and with the household's Connected Storage
+  selection after confirmation (removal matrix RM-9).
+
+### Reconciliation gate
+
+- After a detected restore, reconciliation runs during setup before any sensitive purpose is served and
+  before any capability storage branch is provisioned again.
+- Until a restored authorization is reconciled, its sensitive purposes fail closed with a named reason,
+  and ordinary home control continues.
+- Each reconciliation outcome is committed as a governed change in `htbw.trust` history, and each
+  household review decision is a new event made by the subject for their own records (DL-56, DL-57).
+
+| Reconciliation state | Authorization active | Required behaviour |
+|---|---|---|
+| No later revocation evidence | Yes, as restored | Household notice and review |
+| Verified later revocation | No | Ordinary revocation lifecycle runs at once, then verification and a reconciliation record |
+| Contradictory evidence | No, for the authorization concerned | Paused for household review; nothing is deleted |
+| Untrustworthy evidence | No, for the authorizations the evidence names | Paused for household review; nothing is deleted |
+| Cleanup in progress | No | Automatic retry until the cleanup is verified or fails |
+| Cleanup failed | No; the revocation stands | Repairs until verified; never shown as complete |
+| Reference unreachable after a detected restore | Not usable for sensitive purposes | Retried while storage returns; the household may explicitly continue without the reference, which is then treated as no later revocation evidence |
+| Reconciled | As decided | Repairs closed and a final reconciliation record |
+
+### Revocation lifecycle reuse
+
+- A known later revocation is re-applied through the same governed operation as an ordinary withdrawal
+  or revocation; restoration has no deletion logic of its own.
+- Withdrawing a device's identity-evidence purpose stops that evidence from being used for the withdrawn
+  purpose and never deletes the device association while other authorized purposes remain.
+- Voice Evidence deletion follows its own biometric lifecycle (identity contract, Contract D confirmed
+  through Contract A); historical evidence follows its own retention and individual-rights governance.
+- Revocation cleanup is idempotent, resumes after an interruption, is retried with Repairs on failure,
+  and is never reported complete until verified.
+
+### Voice Evidence after a restore
+
+- Restoring Core authorization never recreates a Voiceprint, and a deleted Voiceprint is never recreated
+  from restored Core configuration; Voice Evidence uses only the Voiceprints actually present.
+- Core uses Voice Evidence for a Person only when both a valid, reconciled authorization and an existing
+  eligible Voiceprint, reported current by the App through Contract A, exist; restored consent is never
+  treated as proof that a Voiceprint exists, and unknown existence is never eligible.
+- A restored consent record may support continued use of an existing eligible Voiceprint, subject to
+  valid authorization.
+- Creating a new Voiceprint requires renewed, Person-bound authorization confirmation; a restored
+  consent record alone never satisfies the enrollment prerequisite.
+- A Voiceprint present without a restored authorization is never used and never deleted automatically;
+  the Person either confirms consent anew or has the Voiceprint removed through Contract D.
 
 ---
 

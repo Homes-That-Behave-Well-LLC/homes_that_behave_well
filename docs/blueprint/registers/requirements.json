@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2005,
+ "next_number": 2043,
  "counts": {
-  "active": 2004,
+  "active": 2042,
   "superseded": 0,
   "by_release": {
-   "1.0": 1961,
+   "1.0": 1999,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -34,12 +34,12 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 1950
+   "PRODUCT": 1988
   },
   "by_source_kind": {
-   "contract bullet": 532,
+   "contract bullet": 562,
    "contract para": 178,
-   "contract row": 440,
+   "contract row": 448,
    "decision clause": 220,
    "decision sentence": 572,
    "feature-level placeholder": 8,
@@ -48,7 +48,7 @@
   "definition_gaps": 104,
   "compound": 65,
   "by_extraction_confidence": {
-   "HIGH": 1204,
+   "HIGH": 1242,
    "LOW": 572,
    "MEDIUM": 220,
    "NOT APPLICABLE": 8
@@ -56,40 +56,40 @@
   "decision_units_carried_by_contracts": 74,
   "with_requirement_level_tests": 9,
   "by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 574,
-   "NONE": 1421,
+   "FEATURE-LEVEL ONLY": 579,
+   "NONE": 1454,
    "REQUIREMENT-LEVEL": 9
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 602,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 607,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 38,
-   "NOT APPLICABLE (not implemented)": 1364
+   "NOT APPLICABLE (not implemented)": 1397
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 4,
    "IMPLEMENTED": 484,
-   "NOT STARTED": 1321,
+   "NOT STARTED": 1354,
    "OWNER ACCEPTED": 9,
    "OWNER RUNTIME VERIFIED": 29,
-   "PARTIAL": 114
+   "PARTIAL": 119
   },
   "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 569,
-   "NONE": 1383,
+   "FEATURE-LEVEL ONLY": 574,
+   "NONE": 1416,
    "REQUIREMENT-LEVEL": 9
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 4,
    "IMPLEMENTED": 484,
-   "NOT STARTED": 1364,
+   "NOT STARTED": 1397,
    "OWNER ACCEPTED": 9,
    "OWNER RUNTIME VERIFIED": 29,
-   "PARTIAL": 114
+   "PARTIAL": 119
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 721,
-    "CONFIRMED REQUIREMENT": 480,
+    "ARCHITECTURAL CONSTRAINT": 742,
+    "CONFIRMED REQUIREMENT": 497,
     "DEFINITION GAP": 104,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 9,
@@ -99,7 +99,7 @@
    "by_coverage": {
     "AMENDMENT REQUIRED": 8,
     "EXTENSION POINT": 4,
-    "HOME": 1328,
+    "HOME": 1366,
     "HOME, CONDITIONAL ON A DECISION": 526,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 104,
@@ -107,7 +107,7 @@
    },
    "release_1_by_coverage": {
     "AMENDMENT REQUIRED": 8,
-    "HOME": 1328,
+    "HOME": 1366,
     "HOME, CONDITIONAL ON A DECISION": 526,
     "NOT ASSESSABLE (DEFINITION GAP)": 99
    },
@@ -118,8 +118,8 @@
     "FR-04": 108,
     "FR-05": 204,
     "FR-06": 101,
-    "FR-07": 389,
-    "FR-08": 201,
+    "FR-07": 394,
+    "FR-08": 234,
     "FR-09": 95,
     "FR-10": 166,
     "FR-11": 92,
@@ -141,7 +141,6 @@
    "release_1_conditions": {
     "DEC-03": 104,
     "DEC-04": 112,
-    "DEC-05": 104,
     "DEC-08": 3,
     "DEC-09": 255,
     "DEC-10": 3,
@@ -3063,8 +3062,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3145,8 +3143,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3227,8 +3224,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3309,8 +3305,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3391,8 +3386,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3476,8 +3470,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3558,8 +3551,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3640,8 +3632,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3722,8 +3713,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3807,8 +3797,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3892,8 +3881,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -3974,8 +3962,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4058,8 +4045,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4140,8 +4126,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4222,8 +4207,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4304,8 +4288,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4386,8 +4369,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4468,8 +4450,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4550,8 +4531,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4632,8 +4612,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4714,8 +4693,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4796,8 +4774,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4878,8 +4855,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -4960,8 +4936,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -5042,8 +5017,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -5124,8 +5098,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -5208,8 +5181,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6334,8 +6306,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6416,8 +6387,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6498,8 +6468,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6580,8 +6549,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6662,8 +6630,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6744,8 +6711,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6826,8 +6792,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6908,8 +6873,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -6990,8 +6954,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7072,8 +7035,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7156,8 +7118,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7240,8 +7201,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7322,8 +7282,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7404,8 +7363,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7486,8 +7444,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7568,8 +7525,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7650,8 +7606,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7732,8 +7687,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": "BW-REQ-0028",
@@ -7814,8 +7768,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": "BW-REQ-0029",
@@ -7896,8 +7849,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -7978,8 +7930,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8060,8 +8011,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8144,8 +8094,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8226,8 +8175,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8308,8 +8256,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8390,8 +8337,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8472,8 +8418,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8554,8 +8499,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8636,8 +8580,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8718,8 +8661,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8800,8 +8742,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8882,8 +8823,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -8964,8 +8904,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9330,8 +9269,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9412,8 +9350,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9494,8 +9431,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9576,8 +9512,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9658,8 +9593,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9742,8 +9676,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9824,8 +9757,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9906,8 +9838,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -9988,8 +9919,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10070,8 +10000,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10153,8 +10082,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10233,8 +10161,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10314,8 +10241,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10395,8 +10321,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10474,8 +10399,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10550,8 +10474,7 @@
     "coverage": "AMENDMENT REQUIRED",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [
      "DEC-03"
@@ -10634,8 +10557,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10779,8 +10701,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10861,8 +10782,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -10943,8 +10863,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -11025,8 +10944,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -11107,8 +11025,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -11189,8 +11106,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -31036,7 +30952,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 59,
+    "line": 61,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31094,7 +31010,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 61,
+    "line": 63,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31152,7 +31068,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 62,
+    "line": 64,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31210,7 +31126,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 63,
+    "line": 65,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31268,7 +31184,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 64,
+    "line": 66,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31326,7 +31242,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 65,
+    "line": 67,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31384,7 +31300,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 66,
+    "line": 68,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31442,7 +31358,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 67,
+    "line": 69,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31500,7 +31416,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 68,
+    "line": 70,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31558,7 +31474,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 69,
+    "line": 71,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31616,7 +31532,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 70,
+    "line": 72,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31674,7 +31590,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust guarantees",
-    "line": 71,
+    "line": 73,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31732,7 +31648,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "The autonomy model and the ceiling rule",
-    "line": 85,
+    "line": 87,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31790,7 +31706,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "The autonomy model and the ceiling rule",
-    "line": 86,
+    "line": 88,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31848,7 +31764,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "The autonomy model and the ceiling rule",
-    "line": 87,
+    "line": 89,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31906,7 +31822,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "The autonomy model and the ceiling rule",
-    "line": 91,
+    "line": 93,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31964,7 +31880,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 101,
+    "line": 103,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32022,7 +31938,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 102,
+    "line": 104,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32080,7 +31996,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 103,
+    "line": 105,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32138,7 +32054,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 104,
+    "line": 106,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32196,7 +32112,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 106,
+    "line": 108,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32256,7 +32172,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 108,
+    "line": 110,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32314,7 +32230,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Identity confidence and action risk",
-    "line": 115,
+    "line": 117,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32372,7 +32288,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 121,
+    "line": 123,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32433,7 +32349,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 128,
+    "line": 130,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32493,7 +32409,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 129,
+    "line": 131,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32553,7 +32469,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 130,
+    "line": 132,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32613,7 +32529,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 131,
+    "line": 133,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32673,7 +32589,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 132,
+    "line": 134,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32733,7 +32649,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 133,
+    "line": 135,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32793,7 +32709,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 135,
+    "line": 137,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32856,7 +32772,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 139,
+    "line": 141,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32917,7 +32833,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 149,
+    "line": 151,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -32977,7 +32893,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 157,
+    "line": 159,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33037,7 +32953,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 167,
+    "line": 169,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33098,7 +33014,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 175,
+    "line": 177,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33160,7 +33076,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 182,
+    "line": 184,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33220,7 +33136,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Action-Risk Classes (DL-76)",
-    "line": 186,
+    "line": 188,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33281,7 +33197,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 198,
+    "line": 200,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33341,7 +33257,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 199,
+    "line": 201,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33401,7 +33317,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 200,
+    "line": 202,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33461,7 +33377,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 201,
+    "line": 203,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33521,7 +33437,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 203,
+    "line": 205,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33585,7 +33501,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Urgency Entitlement (DL-77)",
-    "line": 210,
+    "line": 212,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33651,7 +33567,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Communication Category (DL-78)",
-    "line": 224,
+    "line": 226,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33711,7 +33627,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 239,
+    "line": 241,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33775,7 +33691,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 247,
+    "line": 249,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33839,7 +33755,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 248,
+    "line": 250,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33903,7 +33819,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 249,
+    "line": 251,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -33967,7 +33883,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 250,
+    "line": 252,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34031,7 +33947,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 251,
+    "line": 253,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34095,7 +34011,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 252,
+    "line": 254,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34159,7 +34075,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Consent, participation, and available evidence",
-    "line": 263,
+    "line": 265,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34225,7 +34141,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Knowledge, disclosure, and audience > Disclosure is separate from knowledge",
-    "line": 275,
+    "line": 277,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34283,7 +34199,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Knowledge, disclosure, and audience > Audience awareness is a first-class input",
-    "line": 283,
+    "line": 285,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34341,7 +34257,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Knowledge, disclosure, and audience > Audience awareness is a first-class input",
-    "line": 287,
+    "line": 289,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34402,7 +34318,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Knowledge, disclosure, and audience > Explicit metadata is preferred over inferred sensitivity",
-    "line": 296,
+    "line": 298,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34460,7 +34376,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Knowledge, disclosure, and audience > Explicit metadata is preferred over inferred sensitivity",
-    "line": 301,
+    "line": 303,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34522,7 +34438,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 311,
+    "line": 313,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34580,7 +34496,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 316,
+    "line": 318,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34638,7 +34554,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 317,
+    "line": 319,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34696,7 +34612,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 318,
+    "line": 320,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34754,7 +34670,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 319,
+    "line": 321,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34812,7 +34728,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 320,
+    "line": 322,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34872,7 +34788,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 321,
+    "line": 323,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34930,7 +34846,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "\"Not now\" is a valid outcome",
-    "line": 323,
+    "line": 325,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -34990,7 +34906,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 331,
+    "line": 333,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35048,7 +34964,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 332,
+    "line": 334,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35106,7 +35022,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 333,
+    "line": 335,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35164,7 +35080,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 334,
+    "line": 336,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35222,7 +35138,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 335,
+    "line": 337,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35280,7 +35196,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 337,
+    "line": 339,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35338,7 +35254,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 338,
+    "line": 340,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35398,7 +35314,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What Operational Trust will never do",
-    "line": 340,
+    "line": 342,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35456,7 +35372,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers may rely upon",
-    "line": 349,
+    "line": 351,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35514,7 +35430,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers may rely upon",
-    "line": 350,
+    "line": 352,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35572,7 +35488,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers may rely upon",
-    "line": 351,
+    "line": 353,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35630,7 +35546,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers may rely upon",
-    "line": 352,
+    "line": 354,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35688,7 +35604,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers may rely upon",
-    "line": 353,
+    "line": 355,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35746,7 +35662,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 357,
+    "line": 359,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35804,7 +35720,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 358,
+    "line": 360,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35862,7 +35778,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 359,
+    "line": 361,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35920,7 +35836,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 360,
+    "line": 362,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -35978,7 +35894,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 361,
+    "line": 363,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36036,7 +35952,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 362,
+    "line": 364,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36094,7 +36010,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 363,
+    "line": 365,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36154,7 +36070,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 364,
+    "line": 366,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36212,7 +36128,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 365,
+    "line": 367,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36270,7 +36186,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 366,
+    "line": 368,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36328,7 +36244,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 367,
+    "line": 369,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36386,7 +36302,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 368,
+    "line": 370,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36444,7 +36360,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 369,
+    "line": 371,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36502,7 +36418,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 370,
+    "line": 372,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36560,7 +36476,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 371,
+    "line": 373,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36618,7 +36534,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 372,
+    "line": 374,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36676,7 +36592,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 373,
+    "line": 375,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36734,7 +36650,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 374,
+    "line": 376,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36792,7 +36708,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 375,
+    "line": 377,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36850,7 +36766,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 376,
+    "line": 378,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36908,7 +36824,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 377,
+    "line": 379,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -36966,7 +36882,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 378,
+    "line": 380,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37024,7 +36940,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 379,
+    "line": 381,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37082,7 +36998,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 380,
+    "line": 382,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37140,7 +37056,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 381,
+    "line": 383,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37198,7 +37114,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "What consumers must never assume",
-    "line": 382,
+    "line": 384,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37256,7 +37172,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Learned suggestion versus autonomous policy",
-    "line": 390,
+    "line": 392,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37314,7 +37230,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 399,
+    "line": 401,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37372,7 +37288,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 400,
+    "line": 402,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37430,7 +37346,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 401,
+    "line": 403,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37488,7 +37404,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 402,
+    "line": 404,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37546,7 +37462,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 403,
+    "line": 405,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37604,7 +37520,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 405,
+    "line": 407,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37662,7 +37578,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 407,
+    "line": 409,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37723,7 +37639,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 414,
+    "line": 416,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37781,7 +37697,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 422,
+    "line": 424,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37839,7 +37755,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 426,
+    "line": 428,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37897,7 +37813,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 427,
+    "line": 429,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -37955,7 +37871,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 428,
+    "line": 430,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38013,7 +37929,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 429,
+    "line": 431,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38071,7 +37987,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 430,
+    "line": 432,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38129,7 +38045,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 431,
+    "line": 433,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38187,7 +38103,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Privacy constraints",
-    "line": 437,
+    "line": 439,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38245,7 +38161,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Privacy constraints",
-    "line": 441,
+    "line": 443,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38303,7 +38219,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Privacy constraints",
-    "line": 446,
+    "line": 448,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38361,7 +38277,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 459,
+    "line": 461,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38420,7 +38336,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 460,
+    "line": 462,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38479,7 +38395,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 461,
+    "line": 463,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38538,7 +38454,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 462,
+    "line": 464,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38597,7 +38513,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 463,
+    "line": 465,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38656,7 +38572,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 464,
+    "line": 466,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38715,7 +38631,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 465,
+    "line": 467,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38774,7 +38690,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 467,
+    "line": 469,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38833,7 +38749,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Retention and preservation authority",
-    "line": 470,
+    "line": 472,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -38892,7 +38808,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/operational-trust-contract.md",
     "section": "Explainability contributions",
-    "line": 481,
+    "line": 483,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -82958,8 +82874,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83040,8 +82955,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83120,8 +83034,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83201,8 +83114,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83282,8 +83194,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83362,8 +83273,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83444,8 +83354,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83526,8 +83435,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83607,8 +83515,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -83689,8 +83596,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121037,8 +120943,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121117,8 +121022,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121198,8 +121102,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121279,8 +121182,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121578,8 +121480,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121728,8 +121629,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121808,8 +121708,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121888,8 +121787,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -121968,8 +121866,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -122119,8 +122016,7 @@
     "coverage": "HOME, CONDITIONAL ON A DECISION",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -122199,8 +122095,7 @@
     "coverage": "AMENDMENT REQUIRED",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [
      "DEC-03"
@@ -127954,8 +127849,7 @@
     "coverage": "NOT COMMITTED (HOME AVAILABLE)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -128031,8 +127925,7 @@
     "coverage": "NOT COMMITTED (HOME AVAILABLE)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -128108,8 +128001,7 @@
     "coverage": "NOT COMMITTED (HOME AVAILABLE)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -128187,8 +128079,7 @@
     "coverage": "NOT COMMITTED (HOME AVAILABLE)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -128264,8 +128155,7 @@
     "coverage": "NOT COMMITTED (HOME AVAILABLE)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -132342,8 +132232,7 @@
     "coverage": "NOT ASSESSABLE (DEFINITION GAP)",
     "conditions": [
      "DEC-03",
-     "DEC-04",
-     "DEC-05"
+     "DEC-04"
     ],
     "amended_by": [],
     "duplicate_of": null,
@@ -134499,6 +134388,2415 @@
     "conditions": [
      "DEC-09"
     ],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Home Assistant owns backup scheduling, orchestration and the restoration of Core configuration and authorization records; BehavesWell never provides a competing backup scheduler, backup destination selector or recovery-only App.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore model",
+    "line": 498,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "e37860f2b87cb3a0",
+   "id": "BW-REQ-2005",
+   "status": "ACTIVE",
+   "title": "Home Assistant owns backup scheduling, orchestration and the restoration of Core configuration and authoriz...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Connected Storage is outside the Home Assistant backup and restore boundary; restoring an older Home Assistant backup never overwrites the data retained there.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore model",
+    "line": 501,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "5ba935a57ec77688",
+   "id": "BW-REQ-2006",
+   "status": "ACTIVE",
+   "title": "Connected Storage is outside the Home Assistant backup and restore boundary;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Voice Evidence owns Voiceprints and their lifecycle, Core owns Person association, authorization and identity resolution, and the optional Explainability App owns historical evidence; these responsibilities never merge.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore model",
+    "line": 503,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "37312740351f594f",
+   "id": "BW-REQ-2007",
+   "status": "ACTIVE",
+   "title": "Voice Evidence owns Voiceprints and their lifecycle, Core owns Person association, authorization and identi...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Restoring authorization never depends on the optional Explainability App, and historical evidence is only corroboration: it never restores, grants or revokes an authorization by itself.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore model",
+    "line": 506,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "76616ea47176164c",
+   "id": "BW-REQ-2008",
+   "status": "ACTIVE",
+   "title": "Restoring authorization never depends on the optional Explainability App, and historical evidence is only c...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A restored backup must never knowingly reactivate an authorization that was revoked after the backup was taken.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 511,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "9966e7c5202aba46",
+   "id": "BW-REQ-2009",
+   "status": "ACTIVE",
+   "title": "A restored backup must never knowingly reactivate an authorization that was revoked after the backup was ta...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A restore must never invent a revocation that cannot be established, and the absence of revocation evidence is never presented as proof that no revocation occurred.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 513,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "adcbaaf47de39312",
+   "id": "BW-REQ-2010",
+   "status": "ACTIVE",
+   "title": "A restore must never invent a revocation that cannot be established, and the absence of revocation evidence...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "No surviving later revocation evidence (Scenario A): the last recoverable authorization state is restored, the household is notified that permissions may reflect the backup date rather than later changes, and household review is required.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 515,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "d40c648d045eae4c",
+   "id": "BW-REQ-2011",
+   "status": "ACTIVE",
+   "title": "No surviving later revocation evidence (Scenario A): the last recoverable authorization state is restored,...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Verified later revocation (Scenario B): the revocation overrides the restored grant and the grant never becomes active; the household is notified, and no acknowledgement is required before the permission is disabled; the existing governed revocation and deletion lifecycle runs, its result is verified and the reconciliation is recorded.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 518,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "2e4b3cb2c466c975",
+   "id": "BW-REQ-2012",
+   "status": "ACTIVE",
+   "title": "Verified later revocation (Scenario B): the revocation overrides the restored grant and the grant never bec...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Contradictory or untrustworthy evidence (Scenario C): the affected sensitive permissions remain inactive until resolved, and authority is never silently granted.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 522,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "5c1c57d091fd3378",
+   "id": "BW-REQ-2013",
+   "status": "ACTIVE",
+   "title": "Contradictory or untrustworthy evidence (Scenario C): the affected sensitive permissions remain inactive un...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Restored records are compared with later evidence by stable authorization identity, the opaque version chain (DL-104) and the revocation reference's append order, never by timestamps alone.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Knowledge-aware restoration",
+    "line": 524,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "fb638a83c742d343",
+   "id": "BW-REQ-2014",
+   "status": "ACTIVE",
+   "title": "Restored records are compared with later evidence by stable authorization identity, the opaque version chai...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-104",
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Core detects a restore only through a marker written by the documented integration backup hooks; undocumented Home Assistant restore signals are never relied on.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 529,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "e171f5f3a02df7e2",
+   "id": "BW-REQ-2015",
+   "status": "ACTIVE",
+   "title": "Core detects a restore only through a marker written by the documented integration backup hooks;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Where the household has Connected Storage, Core keeps a revocation reference: an append-only, integrity-chained log in the governed HTBW namespace that records only trust heads, Core authorization revocations, household-policy narrowings, erasures and backup markers.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 531,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "d0d75f4fe4029665",
+   "id": "BW-REQ-2016",
+   "status": "ACTIVE",
+   "title": "Where the household has Connected Storage, Core keeps a revocation reference: an append-only, integrity-cha...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "The revocation reference may invalidate a restored grant but never grants authority, and it never becomes a second authorization store.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 534,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "daab0460ae7cfdab",
+   "id": "BW-REQ-2017",
+   "status": "ACTIVE",
+   "title": "The revocation reference may invalidate a restored grant but never grants authority, and it never becomes a...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "The revocation reference never contains grants, consent text, Voiceprints, recordings, BLE or presence history, credentials, Person configuration, display names, historical evidence records or Voice Evidence-specific records.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 536,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "482343a4c563cb27",
+   "id": "BW-REQ-2018",
+   "status": "ACTIVE",
+   "title": "The revocation reference never contains grants, consent text, Voiceprints, recordings, BLE or presence hist...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A revocation takes effect in htbw.trust at once and is never blocked or delayed because Connected Storage is unavailable; its reference entry is appended afterwards with retries, and a failed append is reported through Repairs.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 539,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "5354680511a61715",
+   "id": "BW-REQ-2019",
+   "status": "ACTIVE",
+   "title": "A revocation takes effect in htbw.trust at once and is never blocked or delayed because Connected Storage i...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "An integrity failure, a chain break or a foreign lineage makes the reference's evidence untrustworthy, never verified.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 542,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "2894b8119c197865",
+   "id": "BW-REQ-2020",
+   "status": "ACTIVE",
+   "title": "An integrity failure, a chain break or a foreign lineage makes the reference's evidence untrustworthy, neve...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Without Connected Storage, every restore is treated as having no surviving later revocation evidence (Scenario A).",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 544,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "87f8fc5850cd089a",
+   "id": "BW-REQ-2021",
+   "status": "ACTIVE",
+   "title": "Without Connected Storage, every restore is treated as having no surviving later revocation evidence (Scena...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "The revocation reference is removed with the integration, and with the household's Connected Storage selection after confirmation (removal matrix RM-9).",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Restore detection and the revocation reference",
+    "line": 546,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "4a84962e1f914fa0",
+   "id": "BW-REQ-2022",
+   "status": "ACTIVE",
+   "title": "The revocation reference is removed with the integration, and with the household's Connected Storage select...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "After a detected restore, reconciliation runs during setup before any sensitive purpose is served and before any capability storage branch is provisioned again.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 551,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "e79c1669041f6925",
+   "id": "BW-REQ-2023",
+   "status": "ACTIVE",
+   "title": "After a detected restore, reconciliation runs during setup before any sensitive purpose is served and befor...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Until a restored authorization is reconciled, its sensitive purposes fail closed with a named reason, and ordinary home control continues.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 553,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "4de58a949dcdaee7",
+   "id": "BW-REQ-2024",
+   "status": "ACTIVE",
+   "title": "Until a restored authorization is reconciled, its sensitive purposes fail closed with a named reason, and o...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Each reconciliation outcome is committed as a governed change in htbw.trust history, and each household review decision is a new event made by the subject for their own records (DL-56, DL-57).",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 555,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "dd9b385d12e5a129",
+   "id": "BW-REQ-2025",
+   "status": "ACTIVE",
+   "title": "Each reconciliation outcome is committed as a governed change in htbw.trust history, and each household rev...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-56",
+    "DL-57",
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "No later revocation evidence — Authorization active: Yes, as restored; Required behaviour: Household notice and review",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 560,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "694134293d922038",
+   "id": "BW-REQ-2026",
+   "status": "ACTIVE",
+   "title": "No later revocation evidence — Authorization active: Yes, as restored;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Verified later revocation — Authorization active: No; Required behaviour: Ordinary revocation lifecycle runs at once, then verification and a reconciliation record",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 561,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "e4eab29ef543bec1",
+   "id": "BW-REQ-2027",
+   "status": "ACTIVE",
+   "title": "Verified later revocation — Authorization active: No;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Contradictory evidence — Authorization active: No, for the authorization concerned; Required behaviour: Paused for household review; nothing is deleted",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 562,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "ec27ed2822be2e1f",
+   "id": "BW-REQ-2028",
+   "status": "ACTIVE",
+   "title": "Contradictory evidence — Authorization active: No, for the authorization concerned;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Untrustworthy evidence — Authorization active: No, for the authorizations the evidence names; Required behaviour: Paused for household review; nothing is deleted",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 563,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "38a2a19030447dbf",
+   "id": "BW-REQ-2029",
+   "status": "ACTIVE",
+   "title": "Untrustworthy evidence — Authorization active: No, for the authorizations the evidence names;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Cleanup in progress — Authorization active: No; Required behaviour: Automatic retry until the cleanup is verified or fails",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 564,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "3a753215993704f0",
+   "id": "BW-REQ-2030",
+   "status": "ACTIVE",
+   "title": "Cleanup in progress — Authorization active: No;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Cleanup failed — Authorization active: No; the revocation stands; Required behaviour: Repairs until verified; never shown as complete",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 565,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "2975c43297c4cc5f",
+   "id": "BW-REQ-2031",
+   "status": "ACTIVE",
+   "title": "Cleanup failed — Authorization active: No;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Reference unreachable after a detected restore — Authorization active: Not usable for sensitive purposes; Required behaviour: Retried while storage returns; the household may explicitly continue without the reference, which is then treated as no later revocation evidence",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 566,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "71bfd4abf7613347",
+   "id": "BW-REQ-2032",
+   "status": "ACTIVE",
+   "title": "Reference unreachable after a detected restore — Authorization active: Not usable for sensitive purposes;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Reconciled — Authorization active: As decided; Required behaviour: Repairs closed and a final reconciliation record",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Reconciliation gate",
+    "line": 567,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "f1eb1ef63b408224",
+   "id": "BW-REQ-2033",
+   "status": "ACTIVE",
+   "title": "Reconciled — Authorization active: As decided;",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A known later revocation is re-applied through the same governed operation as an ordinary withdrawal or revocation; restoration has no deletion logic of its own.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Revocation lifecycle reuse",
+    "line": 571,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "b81df75f6e66bf62",
+   "id": "BW-REQ-2034",
+   "status": "ACTIVE",
+   "title": "A known later revocation is re-applied through the same governed operation as an ordinary withdrawal or rev...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Withdrawing a device's identity-evidence purpose stops that evidence from being used for the withdrawn purpose and never deletes the device association while other authorized purposes remain.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Revocation lifecycle reuse",
+    "line": 573,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "109cc8bc946a1952",
+   "id": "BW-REQ-2035",
+   "status": "ACTIVE",
+   "title": "Withdrawing a device's identity-evidence purpose stops that evidence from being used for the withdrawn purp...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Voice Evidence deletion follows its own biometric lifecycle (identity contract, Contract D confirmed through Contract A); historical evidence follows its own retention and individual-rights governance.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Revocation lifecycle reuse",
+    "line": 575,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "a0903f72bf07b937",
+   "id": "BW-REQ-2036",
+   "status": "ACTIVE",
+   "title": "Voice Evidence deletion follows its own biometric lifecycle (identity contract, Contract D confirmed throug...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Revocation cleanup is idempotent, resumes after an interruption, is retried with Repairs on failure, and is never reported complete until verified.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Revocation lifecycle reuse",
+    "line": 577,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "2e039dfccf07e268",
+   "id": "BW-REQ-2037",
+   "status": "ACTIVE",
+   "title": "Revocation cleanup is idempotent, resumes after an interruption, is retried with Repairs on failure, and is...",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Restoring Core authorization never recreates a Voiceprint, and a deleted Voiceprint is never recreated from restored Core configuration; Voice Evidence uses only the Voiceprints actually present.",
+   "feature": "CAP-031",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Voice Evidence after a restore",
+    "line": 582,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "f6d7b11b4c2880ed",
+   "id": "BW-REQ-2038",
+   "status": "ACTIVE",
+   "title": "Restoring Core authorization never recreates a Voiceprint, and a deleted Voiceprint is never recreated from...",
+   "function": "BW-FN-10",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-IDN",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    163,
+    225
+   ],
+   "work_packages": [
+    "WP-22"
+   ],
+   "native_ha": "Supervisor App (Wyoming-compatible runtime) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (49 feature test cases; mapping pending, WP-03)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": [
+     "apps/htbw_voice_evidence/htbw_voice_evidence/encoder.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/features.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py",
+     "custom_components/htbw/voice_enrollment.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-07",
+    "responsibilities": [
+     "FR-07",
+     "FR-04",
+     "FR-15"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Core uses Voice Evidence for a Person only when both a valid, reconciled authorization and an existing eligible Voiceprint, reported current by the App through Contract A, exist; restored consent is never treated as proof that a Voiceprint exists, and unknown existence is never eligible.",
+   "feature": "CAP-031",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Voice Evidence after a restore",
+    "line": 584,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "a5779886656e974b",
+   "id": "BW-REQ-2039",
+   "status": "ACTIVE",
+   "title": "Core uses Voice Evidence for a Person only when both a valid, reconciled authorization and an existing elig...",
+   "function": "BW-FN-10",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-IDN",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    163,
+    225
+   ],
+   "work_packages": [
+    "WP-22"
+   ],
+   "native_ha": "Supervisor App (Wyoming-compatible runtime) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (49 feature test cases; mapping pending, WP-03)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": [
+     "apps/htbw_voice_evidence/htbw_voice_evidence/encoder.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/features.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py",
+     "custom_components/htbw/voice_enrollment.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-07",
+    "responsibilities": [
+     "FR-07",
+     "FR-04",
+     "FR-15"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A restored consent record may support continued use of an existing eligible Voiceprint, subject to valid authorization.",
+   "feature": "CAP-031",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Voice Evidence after a restore",
+    "line": 587,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "aff9e7ffce48d79c",
+   "id": "BW-REQ-2040",
+   "status": "ACTIVE",
+   "title": "A restored consent record may support continued use of an existing eligible Voiceprint, subject to valid au...",
+   "function": "BW-FN-10",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-IDN",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    163,
+    225
+   ],
+   "work_packages": [
+    "WP-22"
+   ],
+   "native_ha": "Supervisor App (Wyoming-compatible runtime) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (49 feature test cases; mapping pending, WP-03)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": [
+     "apps/htbw_voice_evidence/htbw_voice_evidence/encoder.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/features.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py",
+     "custom_components/htbw/voice_enrollment.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-07",
+    "responsibilities": [
+     "FR-07",
+     "FR-04",
+     "FR-15"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Creating a new Voiceprint requires renewed, Person-bound authorization confirmation; a restored consent record alone never satisfies the enrollment prerequisite.",
+   "feature": "CAP-031",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Voice Evidence after a restore",
+    "line": 589,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "b6911cb434952bff",
+   "id": "BW-REQ-2041",
+   "status": "ACTIVE",
+   "title": "Creating a new Voiceprint requires renewed, Person-bound authorization confirmation;",
+   "function": "BW-FN-10",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-IDN",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    163,
+    225
+   ],
+   "work_packages": [
+    "WP-22"
+   ],
+   "native_ha": "Supervisor App (Wyoming-compatible runtime) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (49 feature test cases; mapping pending, WP-03)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": [
+     "apps/htbw_voice_evidence/htbw_voice_evidence/encoder.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/features.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py",
+     "custom_components/htbw/voice_enrollment.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-07",
+    "responsibilities": [
+     "FR-07",
+     "FR-04",
+     "FR-15"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "A Voiceprint present without a restored authorization is never used and never deleted automatically; the Person either confirms consent anew or has the Voiceprint removed through Contract D.",
+   "feature": "CAP-031",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/operational-trust-contract.md",
+    "section": "Authorization restore integrity (DL-188, DL-189, DL-190) > Voice Evidence after a restore",
+    "line": 591,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract bullet"
+   },
+   "contract": "docs/contracts/operational-trust-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "cc37e48b92ce61c8",
+   "id": "BW-REQ-2042",
+   "status": "ACTIVE",
+   "title": "A Voiceprint present without a restored authorization is never used and never deleted automatically;",
+   "function": "BW-FN-10",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-IDN",
+   "decisions": [
+    "DL-188",
+    "DL-189",
+    "DL-190"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    163,
+    225
+   ],
+   "work_packages": [
+    "WP-22"
+   ],
+   "native_ha": "Supervisor App (Wyoming-compatible runtime) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (49 feature test cases; mapping pending, WP-03)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
+    "modules": [
+     "apps/htbw_voice_evidence/htbw_voice_evidence/encoder.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/features.py",
+     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py",
+     "custom_components/htbw/voice_enrollment.py"
+    ]
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-07",
+    "responsibilities": [
+     "FR-07",
+     "FR-04",
+     "FR-15"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
     "amended_by": [],
     "duplicate_of": null,
     "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"

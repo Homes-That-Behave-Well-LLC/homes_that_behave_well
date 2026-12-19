@@ -840,7 +840,9 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
                 errors.append(f"foundation: {did} has no {field}")
         if len(d["alternatives"]) < 2:
             errors.append(f"foundation: {did} considers fewer than two alternatives")
-        if d.get("status") != "PROPOSED":
+        # Only the Owner approves: OWNER APPROVED needs the ledger entry recording the approval.
+        approved = d.get("status") == "OWNER APPROVED" and d.get("approved_by") in ledger_ids
+        if d.get("status") != "PROPOSED" and not approved:
             errors.append(f"foundation: {did} status {d.get('status')} (only the Owner approves)")
         for dl in d["amends"]:
             if dl not in ledger_ids:
@@ -892,6 +894,12 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
             + " (foundation-architecture.md section 18)"
         )
     validate_resolution(fnd, errors)
+    # A decision whose Owner approval is recorded in the ledger may be stated as approved.
+    approved_decisions = {
+        d["id"]
+        for d in fnd["decisions"]
+        if d.get("status") == "OWNER APPROVED" and d.get("approved_by") in ledger_ids
+    }
     for doc_name in PACKAGE_DOCS:
         doc = BLUEPRINT / doc_name
         if not doc.exists():
@@ -909,6 +917,7 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
             r"(?i)\b(?:architecture|foundation|DEC-\d{2}) (?:is|has been) (?:owner[- ])?approved\b",
             text,
         )
+        claims = [c for c in claims if c.split()[0].upper() not in approved_decisions]
         if claims:
             errors.append(f"{doc_name}: unsupported approval claim {claims[0]!r}")
 

@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 2004 |
-| Release 1.0 | 1961 |
+| Numbered requirements (active) | 2042 |
+| Release 1.0 | 1999 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 32 |
-| Product requirements | 1950 |
+| Product requirements | 1988 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 104 |
 | Compound (decompose) | 65 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1204 / 220 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1242 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -64,7 +64,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-09 Truth: Room and People evidence | CAP-052 Occupancy and presence | 1.0 | 29 | 0 | no | Not accepted | — |
 | BW-FN-09 Truth: Room and People evidence | CAP-114 Assessment-to-Platform: materialized assessment artifact and reassessment cadence | 1.0 | 15 | 0 | no | Not accepted | — |
 | BW-FN-10 Identity and Voice | CAP-030 Identity Assertion and fusion (purpose-scoped, four bands, unknown/ambiguous) | 1.0 | 121 | 0 | no | Not accepted | #219 |
-| BW-FN-10 Identity and Voice | CAP-031 Voice enrollment | 1.0 | 31 | 0 | partial | Not accepted | #163 #225 |
+| BW-FN-10 Identity and Voice | CAP-031 Voice enrollment | 1.0 | 36 | 0 | partial | Not accepted | #163 #225 |
 | BW-FN-10 Identity and Voice | CAP-032 Voice Evidence App runtime and Core connection | 1.0 | 209 | 0 | yes | Not accepted | — |
 | BW-FN-10 Identity and Voice | CAP-033 Runtime voice matching, channel-aware enrollment, multi-speaker evidence | 1.0 | 17 | 0 | no | Not accepted | #163 #164 #165 #166 #167 |
 | BW-FN-10 Identity and Voice | CAP-034 Passive conversation-state evidence | Unassigned | 9 | 0 | no | Not accepted | — |
@@ -82,7 +82,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-13 Explainability and Decision Trace | CAP-093 Evidence Packages | 1.0 | 14 | 0 | no | Not accepted | — |
 | BW-FN-14 Automation interfaces | CAP-122 Home Assistant automation interfaces (entities, events, actions) | 1.0 | 17 | 0 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-040 Command authorization (authenticated, admin writes, self; proxy fails closed) | 1.0 | 1 | 1 | yes | Not accepted | #226 |
-| BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 116 | 0 | no | Not accepted | — |
+| BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 149 | 0 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-125 Learning evidence eligibility and delegation boundary for external adaptive behaviour | 1.0 | 26 | 0 | no | Not accepted | — |
 | BW-FN-16 Recovery and Repairs | CAP-009 Configuration Recovery: Merged Places (P-09) | 1.0 | 6 | 0 | yes | Owner accepted | #226 |
 | BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | Unassigned (unverified) | 1 | 1 | no | Not accepted | #226 |
@@ -116,22 +116,22 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 4 |
 | IMPLEMENTED | 484 |
-| NOT STARTED | 1321 |
+| NOT STARTED | 1354 |
 | OWNER ACCEPTED | 9 |
 | OWNER RUNTIME VERIFIED | 29 |
-| PARTIAL | 114 |
+| PARTIAL | 119 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
-| FEATURE-LEVEL ONLY | 569 |
-| NONE | 1383 |
+| FEATURE-LEVEL ONLY | 574 |
+| NONE | 1416 |
 | REQUIREMENT-LEVEL | 9 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 602 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 607 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 38 |
-| NOT APPLICABLE (not implemented) | 1364 |
+| NOT APPLICABLE (not implemented) | 1397 |
 
 **Owner-accepted requirements: 9**, all through feature-level acceptance: CAP-009, CAP-110.
 
@@ -274,9 +274,9 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 44 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 38 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 240 | — | APPROVED_NOT_BUILT |
+| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 147 | — | APPROVED_NOT_BUILT |
+| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 180 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | — | UNRESOLVED |
