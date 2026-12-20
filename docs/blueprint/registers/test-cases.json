@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 683,
-  "cited": 23,
-  "file_level_only": 660
+  "cases": 676,
+  "cited": 26,
+  "file_level_only": 650
  },
  "entries": [
   {
@@ -987,312 +987,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_config_flow.py::test_room_reconfigure_sections_use_native_serialization_and_translations",
+   "id": "tests/components/htbw/test_config_flow.py::test_places_are_not_configured_on_the_integration_page",
    "file": "tests/components/htbw/test_config_flow.py",
    "runner": "pytest",
-   "behaviour": "Each function has one translated section with adjacent native alternatives.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_prior_version_records_populate_save_and_reload_without_loss",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_prior_version_records_populate_save_and_reload_without_loss",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_grouped_reconfigure_clears_references_without_changing_other_records",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_grouped_reconfigure_clears_references_without_changing_other_records",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_add_room_with_voice_input_and_response",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "A Room with independently-selected voice_input and spoken_response_output.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_add_room_only_is_valid",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "A Room with none of the four functions configured is a valid state (spec SS5).",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_add_room_area_not_found_shows_error",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "An area_id that does not resolve in the registry is a form error, never a guess.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-1927"
-   ],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_add_room_duplicate_area_aborts",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "The same Area cannot be configured as a second Room.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_reconfigure_adds_interface_and_physical_remote",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "The two optional functions are configured by reconfiguring the Room (spec SS5).",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_reconfigure_clearing_a_field_removes_the_assignment",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "Omitting a previously-configured function removes that assignment.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_multiple_assignments_and_timestamps_survive_reconfigure_save",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_multiple_assignments_and_timestamps_survive_reconfigure_save",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_reconfigure_preserves_excluded_records",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_reconfigure_preserves_excluded_records",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_reconfigure_does_not_discard_unsupported_native_reference",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_reconfigure_does_not_discard_unsupported_native_reference",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-112",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_config_flow.py::test_reconfigure_supports_native_devices_without_fabricated_entities",
-   "file": "tests/components/htbw/test_config_flow.py",
-   "runner": "pytest",
-   "behaviour": "test_reconfigure_supports_native_devices_without_fabricated_entities",
+   "behaviour": "Configuration placement: Places live in htbw.household, set up in the Places",
    "cites": [],
    "components": [
     "CMP-CORE"
@@ -2934,6 +2632,131 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_household.py::test_a_save_commits_once_without_reloading_the_entry",
+   "file": "tests/components/htbw/test_household.py",
+   "runner": "pytest",
+   "behaviour": "CR-2 and no reload per save: memory, disk and evidence agree straight away.",
+   "cites": [],
+   "components": [
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household.py::test_a_change_made_after_the_record_was_read_is_refused",
+   "file": "tests/components/htbw/test_household.py",
+   "runner": "pytest",
+   "behaviour": "Optimistic concurrency: the second writer is told, never silently overwrites.",
+   "cites": [],
+   "components": [
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household.py::test_a_new_record_for_a_configured_area_is_refused",
+   "file": "tests/components/htbw/test_household.py",
+   "runner": "pytest",
+   "behaviour": "One Place per Area: a second create for the same Area is a conflict.",
+   "cites": [],
+   "components": [
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household.py::test_an_unverified_write_changes_nothing_in_memory",
+   "file": "tests/components/htbw/test_household.py",
+   "runner": "pytest",
+   "behaviour": "C9: nothing is reported done, and the household's view stays as it was.",
+   "cites": [],
+   "components": [
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household.py::test_a_governed_removal_is_released_not_reported_lost",
+   "file": "tests/components/htbw/test_household.py",
+   "runner": "pytest",
+   "behaviour": "CR-3: evidence is released in the commit step; no recovery issue follows.",
+   "cites": [],
+   "components": [
+    "CMP-FND",
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_init.py::test_setup_and_unload_entry",
    "file": "tests/components/htbw/test_init.py",
    "runner": "pytest",
@@ -2962,7 +2785,7 @@
    "id": "tests/components/htbw/test_init.py::test_assignments_persist_across_reload",
    "file": "tests/components/htbw/test_init.py",
    "runner": "pytest",
-   "behaviour": "Configured Room assignments survive subentry updates and reload reconstruction.",
+   "behaviour": "Configured Room assignments survive record updates and reload reconstruction.",
    "cites": [],
    "components": [
     "CMP-CORE"
@@ -3491,8 +3314,10 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_snapshot_created_with_the_merged_place",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "1. Creating a Merged Place records it before any deletion can happen.",
-   "cites": [],
+   "behaviour": "M-2: every Place and Merged Place is recorded in the same step as its commit.",
+   "cites": [
+    "M-2"
+   ],
    "components": [
     "CMP-REC"
    ],
@@ -3516,7 +3341,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_snapshot_updated_after_governed_changes",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "2. Each committed change is recorded straight away, not only at the next setup.",
+   "behaviour": "Each committed change is recorded straight away, not only at the next setup.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3541,7 +3366,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_snapshot_survives_restart_and_reload",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "3, 4. Reload and restart keep the evidence and raise nothing.",
+   "behaviour": "Reload and restart keep the evidence and raise nothing.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3563,11 +3388,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_merged_recovery.py::test_native_deletion_is_detected_and_raises_an_integration_issue",
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_lost_record_is_detected_and_raises_an_integration_issue",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "5, 6, 7, 20. Detected after deletion; one fixable issue on the Integration.",
-   "cites": [],
+   "behaviour": "M-3: detected at setup; one fixable issue on the Integration; nothing else changes.",
+   "cites": [
+    "M-3"
+   ],
    "components": [
     "CMP-REC"
    ],
@@ -3588,10 +3415,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_merged_recovery.py::test_deletion_while_disabled_is_detected_after_enabling",
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_lost_place_is_detected_and_restored_with_its_identity",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "18. No BehavesWell code runs during the delete; the next setup detects it.",
+   "behaviour": "A Place is protected like a Merged Place: same identity and data, once.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3600,13 +3427,11 @@
     "CAP-009"
    ],
    "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-0139"
-   ],
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3616,7 +3441,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_evidence_and_issue_survive_restart_and_ignoring",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "11, 12. Restart re-raises the issue; ignoring it is never removal.",
+   "behaviour": "Restart re-raises the issue; ignoring it is never removal.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3642,7 +3467,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_governed_unmerge_raises_no_recovery_issue",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "17, 22. Unmerge is not a deletion: no record left, no issue, distribution unchanged.",
+   "behaviour": "CR-3: Unmerge is not a loss: evidence released, no issue, distribution unchanged.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3692,7 +3517,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_restore_requires_an_administrator_and_an_explicit_confirmation",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "8. A household user cannot open the fix flow; opening it restores nothing.",
+   "behaviour": "A household user cannot open the fix flow; opening it restores nothing.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3717,7 +3542,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_restore_recreates_the_place_with_its_identity_and_configuration",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "11, 12, 13, 15, 20. Same identity and data, verified, once; Areas untouched.",
+   "behaviour": "Same identity and data, verified, once; Areas untouched.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3742,7 +3567,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_restore_is_refused_when_the_household_relationships_changed",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "9, 10, 14. Nothing is substituted; the evidence, issue and reason are kept.",
+   "behaviour": "Nothing is substituted; the evidence, issue and reason are kept.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3767,7 +3592,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_a_failed_restore_keeps_the_evidence_and_claims_nothing",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "14. A Core refusal adds nothing; a mismatch is taken out again.",
+   "behaviour": "CR-2, C9: an unverified household write restores nothing and says so.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3792,8 +3617,10 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_remove_permanently_needs_confirmation_and_touches_nothing_else",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "16, 20. Only the chosen evidence is deleted, after an explicit confirmation.",
-   "cites": [],
+   "behaviour": "M-4: only the chosen evidence is deleted, after an explicit confirmation.",
+   "cites": [
+    "M-4"
+   ],
    "components": [
     "CMP-REC"
    ],
@@ -3814,10 +3641,171 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_deleted_area_opens_a_case_and_reattach_moves_the_place",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "The Place keeps its identity and configuration; only its Area changes, to an Area",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_reattach_refuses_an_area_that_already_has_a_place",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "test_reattach_refuses_an_area_that_already_has_a_place",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_remove_permanently_after_an_area_was_deleted_releases_the_evidence",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "The record goes with a governed removal: no 'missing' case follows.",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_deleted_member_area_is_reattached_under_the_merge_rules",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "A Merged Place replaces the deleted member with an Area the household chose, on the",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_removing_a_merged_place_whose_member_was_deleted_keeps_member_places",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "test_removing_a_merged_place_whose_member_was_deleted_keeps_member_places",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_lost_household_is_restored_whole_from_recovery_evidence",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "C2: every Place and Merged Place comes back exactly, with a later generation.",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_a_household_restore_is_never_partial",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "C2: one record that cannot be rebuilt exactly refuses the whole restore.",
+   "cites": [],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_merged_recovery.py::test_stale_and_invalid_records_are_handled_safely",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "19. The live subentry wins over a stale record; an invalid one is never restored.",
+   "behaviour": "The live record wins over a stale copy; an invalid one is never restored.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3843,7 +3831,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_an_unreadable_store_is_never_overwritten_and_protection_is_reported",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "19. A store of an unexpected shape stays untouched; changes say unprotected.",
+   "behaviour": "A store of an unexpected shape stays untouched; changes say unprotected.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3893,7 +3881,7 @@
    "id": "tests/components/htbw/test_merged_recovery.py::test_no_credentials_are_copied_and_diagnostics_are_minimal",
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
-   "behaviour": "21. Only the Merged Place subentry is copied; diagnostics carry counts only.",
+   "behaviour": "Only Place configuration is copied; diagnostics carry counts only.",
    "cites": [],
    "components": [
     "CMP-REC"
@@ -3990,10 +3978,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_migration.py::test_ha_dev_den_migrates_losslessly_in_place",
+   "id": "tests/components/htbw/test_migration.py::test_an_entry_from_before_the_store_is_refused_and_nothing_is_read",
    "file": "tests/components/htbw/test_migration.py",
    "runner": "pytest",
-   "behaviour": "test_ha_dev_den_migrates_losslessly_in_place",
+   "behaviour": "DEC-16: no migration. The entry stays as it was and no Store is created from it.",
    "cites": [],
    "components": [
     "CMP-CORE"
@@ -4013,10 +4001,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_migration.py::test_migration_does_not_repeat_across_reload_and_restart",
+   "id": "tests/components/htbw/test_migration.py::test_migration_refuses_every_earlier_version_and_accepts_the_current",
    "file": "tests/components/htbw/test_migration.py",
    "runner": "pytest",
-   "behaviour": "test_migration_does_not_repeat_across_reload_and_restart",
+   "behaviour": "test_migration_refuses_every_earlier_version_and_accepts_the_current",
    "cites": [],
    "components": [
     "CMP-CORE"
@@ -4036,10 +4024,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_migration.py::test_several_rooms_consolidate_into_one_household",
+   "id": "tests/components/htbw/test_migration.py::test_removing_a_refused_entry_leaves_no_store_behind",
    "file": "tests/components/htbw/test_migration.py",
    "runner": "pytest",
-   "behaviour": "test_several_rooms_consolidate_into_one_household",
+   "behaviour": "The household deletes the old entry and adds BehavesWell Core again.",
    "cites": [],
    "components": [
     "CMP-CORE"
@@ -4059,125 +4047,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_migration.py::test_household_settings_exist_only_on_the_parent",
-   "file": "tests/components/htbw/test_migration.py",
-   "runner": "pytest",
-   "behaviour": "test_household_settings_exist_only_on_the_parent",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_migration.py::test_invalid_legacy_data_is_preserved_not_migrated",
-   "file": "tests/components/htbw/test_migration.py",
-   "runner": "pytest",
-   "behaviour": "test_invalid_legacy_data_is_preserved_not_migrated",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_migration.py::test_conflicting_room_preserves_the_old_entry_and_reports_it",
-   "file": "tests/components/htbw/test_migration.py",
-   "runner": "pytest",
-   "behaviour": "test_conflicting_room_preserves_the_old_entry_and_reports_it",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_migration.py::test_already_copied_room_retires_the_old_entry",
-   "file": "tests/components/htbw/test_migration.py",
-   "runner": "pytest",
-   "behaviour": "Re-running after a copy (e.g. interrupted before removal) only retires the duplicate.",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_migration.py::test_legacy_repairs_issues_are_reconciled_after_migration",
-   "file": "tests/components/htbw/test_migration.py",
-   "runner": "pytest",
-   "behaviour": "test_legacy_repairs_issues_are_reconciled_after_migration",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_models.py::test_native_schemas_validate_multiple_references",
+   "id": "tests/components/htbw/test_models.py::test_native_selectors_validate_multiple_references",
    "file": "tests/components/htbw/test_models.py",
    "runner": "pytest",
-   "behaviour": "test_native_schemas_validate_multiple_references",
+   "behaviour": "The Places write path validates with the native selectors (spec SS18).",
    "cites": [],
    "components": [
     "CMP-FND"
@@ -4879,10 +4752,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_places.py::test_room_created_in_places_matches_add_room_exactly",
+   "id": "tests/components/htbw/test_places.py::test_room_created_in_places_is_one_household_record",
    "file": "tests/components/htbw/test_places.py",
    "runner": "pytest",
-   "behaviour": "test_room_created_in_places_matches_add_room_exactly",
+   "behaviour": "WP-13: Places writes one Place record to htbw.household; no subentry exists.",
    "cites": [],
    "components": [
     "CMP-APP",
@@ -5824,78 +5697,6 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_resilience_paths.py::test_failed_in_place_migration_verification_keeps_entry",
-   "file": "tests/components/htbw/test_resilience_paths.py",
-   "runner": "pytest",
-   "behaviour": "test_failed_in_place_migration_verification_keeps_entry",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-100"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_resilience_paths.py::test_migrated_entry_is_kept_when_household_copy_cannot_be_verified",
-   "file": "tests/components/htbw/test_resilience_paths.py",
-   "runner": "pytest",
-   "behaviour": "test_migrated_entry_is_kept_when_household_copy_cannot_be_verified",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-100"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_resilience_paths.py::test_invalid_legacy_payload_is_rejected",
-   "file": "tests/components/htbw/test_resilience_paths.py",
-   "runner": "pytest",
-   "behaviour": "test_invalid_legacy_payload_is_rejected",
-   "cites": [],
-   "components": [
-    "CMP-CORE"
-   ],
-   "capabilities": [
-    "CAP-003",
-    "CAP-100"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
    "id": "tests/components/htbw/test_room_environment.py::test_environment_derives_only_from_commissioned_sources",
    "file": "tests/components/htbw/test_room_environment.py",
    "runner": "pytest",
@@ -6565,6 +6366,27 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_stores.py::test_a_residual_store_from_an_earlier_installation_is_never_adopted",
+   "file": "tests/components/htbw/test_stores.py",
+   "runner": "pytest",
+   "behaviour": "C1, BW-REQ-2067 (WP-13; HA-DEV clean baseline): a new entry finds a Store with",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2067"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install",
    "file": "tests/components/htbw/test_stores.py",
    "runner": "pytest",
@@ -6862,10 +6684,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_stores.py::test_existing_installation_keeps_its_places_and_recovery_evidence",
+   "id": "tests/components/htbw/test_stores.py::test_existing_recovery_evidence_is_migrated_and_tracks_every_place",
    "file": "tests/components/htbw/test_stores.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2077: P-09 continues for the current implementation. An installation from",
+   "behaviour": "BW-REQ-2077, Recovery adaptation (P-09): evidence written by WP-13A (schema 1.1) is",
    "cites": [
     "P-09"
    ],
@@ -16102,8 +15924,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 638,
-  "REQUIREMENT": 40,
+  "FEATURE-LEVEL ONLY": 632,
+  "REQUIREMENT": 39,
   "UNRESOLVED": 5
  }
 }

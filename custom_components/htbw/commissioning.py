@@ -2,31 +2,30 @@
 
 A **Merged Place** is the DL-159 Merged Room overlay presented as a Place: a stable
 BehavesWell identity, a household name, and references to native Area IDs, stored as
-one ``merged_room`` config subentry (DL-148/DL-151 placement). It is never a Home
-Assistant Area, and its Floor is read live from its members, never stored (DL-125 §9).
+one Merged Place record in ``htbw.household`` (DEC-03, DL-191; ``storage.py``). It is
+never a Home Assistant Area, and its Floor is read live from its members, never stored
+(DL-125 §9).
 
 **Ownership (DL-162).** Each member Area keeps its own Room configuration. A
 configuration saved through a Merged Place is distributed, never moved into the overlay
 wholesale: an item already stored somewhere stays exactly where it is; a newly added
-resource whose native Area is a member is stored in that member's Room (the Room
-subentry is created only then, by that household save); anything else -- a resource in
+resource whose native Area is a member is stored in that member's Room (the Place
+record is created only then, by that household save); anything else -- a resource in
 another Area, with no Area, or a household name for a function -- is held by the overlay.
 Unmerging therefore leaves Area-bound configuration where it already is, replicates
 overlay names, and asks the household where each overlay-held item goes. Nothing is
-guessed and nothing is discarded; every write is validated in full first and applied
-as one unit, undone if any step fails.
+guessed and nothing is discarded; every write is validated in full first and committed
+as one unit: this module plans the record changes, and ``household.py`` commits them with
+one verified write to ``htbw.household`` (CR-2).
 """
 
 from __future__ import annotations
 
-import logging
 import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
-from types import MappingProxyType
 from typing import Any
 
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -40,8 +39,8 @@ from .const import (
     CONF_ROOM_ID,
     CONF_VOCABULARY,
     MERGED_ID_PREFIX,
-    SUBENTRY_TYPE_MERGED_ROOM,
-    SUBENTRY_TYPE_ROOM,
+    RECORD_MERGED,
+    RECORD_PLACE,
     InteractionFunction,
     ReferenceType,
 )
@@ -49,7 +48,7 @@ from .foundation import reference_exists
 from .interaction import DefaultChoice, apply_defaults, clear_stale_defaults
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .room_config import FIELD_REFERENCES, assignments_from_selections, current_by_field
-from .storage import merged_subentries, parse_assignments, room_subentries
+from .storage import PlaceRecord, RecordChange, new_place_id, parse_assignments, put, remove
 from .vocabulary import (
     NAME_MAX_LENGTH,
     VocabularyGroup,
@@ -57,8 +56,6 @@ from .vocabulary import (
     load_groups,
     normalize_name,
 )
-
-_LOGGER = logging.getLogger(__name__)
 
 DESTINATION_ALL = "all"
 
@@ -72,6 +69,35 @@ class CommissioningError(ValueError):
         self.code = code
 
 
+# --- Stored configuration --------------------------------------------------------------
+
+
+def household_records(entry: HTBWConfigEntry) -> list[PlaceRecord]:
+    """The household configuration as last verified in ``htbw.household``.
+
+    Empty while the entry is not loaded: configuration that cannot be read is never
+    guessed (fail closed).
+    """
+    runtime = getattr(entry, "runtime_data", None)
+    records: list[PlaceRecord] = getattr(runtime, "records", None) or []
+    return records
+
+
+def place_records(entry: HTBWConfigEntry) -> list[PlaceRecord]:
+    """Every Place record (one native Area's configuration each)."""
+    return [r for r in household_records(entry) if r.kind == RECORD_PLACE]
+
+
+def merged_records(entry: HTBWConfigEntry) -> list[PlaceRecord]:
+    """Every Merged Place record (DL-162)."""
+    return [r for r in household_records(entry) if r.kind == RECORD_MERGED]
+
+
+def place_record_for(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord | None:
+    """The Place record for an Area, if the household configured one."""
+    return next((r for r in place_records(entry) if r.key == area_id), None)
+
+
 # --- Stored configuration holders ------------------------------------------------------
 
 
@@ -81,7 +107,7 @@ class Holder:
 
     key: str  # The area_id of a Room, or the merged id of an overlay.
     room_id: str  # The room_id its assignment records carry.
-    subentry: ConfigSubentry | None
+    record: PlaceRecord | None
     assignments: list[RoomInteractionFunctionAssignment] = field(default_factory=list)
     groups: list[VocabularyGroup] = field(default_factory=list)
     function_names: dict[str, str] = field(default_factory=dict)
@@ -92,18 +118,18 @@ class Holder:
         return self.key.startswith(MERGED_ID_PREFIX)
 
 
-def load_holder(key: str, subentry: ConfigSubentry | None) -> Holder:
-    """A holder from its subentry (or an empty one); raises on malformed stored data."""
-    if subentry is None:
-        return Holder(key=key, room_id=key, subentry=None)
-    data = subentry.data
-    room_id = key if subentry.subentry_type == SUBENTRY_TYPE_MERGED_ROOM else data[CONF_ROOM_ID]
+def load_holder(key: str, record: PlaceRecord | None) -> Holder:
+    """A holder from its record (or an empty one); raises on malformed stored data."""
+    if record is None:
+        return Holder(key=key, room_id=key, record=None)
+    data = record.data
+    room_id = key if record.is_merged else data[CONF_ROOM_ID]
     if not isinstance(room_id, str):
         raise TypeError("room_id must be text")
     return Holder(
         key=key,
         room_id=room_id,
-        subentry=subentry,
+        record=record,
         assignments=parse_assignments(data),
         groups=load_groups(data),
         function_names=load_function_names(data),
@@ -111,12 +137,12 @@ def load_holder(key: str, subentry: ConfigSubentry | None) -> Holder:
 
 
 def holder_data(holder: Holder) -> dict[str, Any]:
-    """The holder's subentry data, keeping every other stored key.
+    """The holder's record data, keeping every other stored key.
 
     The vocabulary keys are written only when they hold something or were already
     stored, so a Room the household never named anything in keeps its exact data.
     """
-    data = dict(holder.subentry.data) if holder.subentry is not None else {}
+    data = dict(holder.record.data) if holder.record is not None else {}
     if not holder.is_overlay:
         data[CONF_ROOM_ID] = holder.room_id
     data[CONF_ASSIGNMENTS] = [a.to_dict() for a in holder.assignments]
@@ -134,37 +160,37 @@ def holder_data(holder: Holder) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class MergedPlace:
-    """A parsed Merged Place subentry."""
+    """A parsed Merged Place record."""
 
-    subentry: ConfigSubentry
+    record: PlaceRecord
     merged_id: str
     name: str
     area_ids: tuple[str, ...]
 
 
-def parse_merged(subentry: ConfigSubentry) -> MergedPlace:
-    """Parse a Merged Place subentry; raises on malformed stored data."""
-    area_ids = subentry.data[CONF_AREA_IDS]
+def parse_merged(record: PlaceRecord) -> MergedPlace:
+    """Parse a Merged Place record; raises on malformed stored data."""
+    if not record.is_merged:
+        raise TypeError("Not a Merged Place record")
+    area_ids = record.data[CONF_AREA_IDS]
     if not isinstance(area_ids, list) or not all(isinstance(a, str) for a in area_ids):
         raise TypeError("area_ids must be a list of text")
-    if not isinstance(subentry.unique_id, str):
-        raise TypeError("A Merged Place needs its identifier")
     return MergedPlace(
-        subentry=subentry,
-        merged_id=subentry.unique_id,
-        name=subentry.title,
+        record=record,
+        merged_id=record.key,
+        name=record.title,
         area_ids=tuple(area_ids),
     )
 
 
-def merged_places(entry: HTBWConfigEntry) -> list[tuple[ConfigSubentry, MergedPlace | None]]:
-    """Every Merged Place subentry, parsed, or None where its stored data is invalid."""
-    result: list[tuple[ConfigSubentry, MergedPlace | None]] = []
-    for subentry in merged_subentries(entry):
+def merged_places(entry: HTBWConfigEntry) -> list[tuple[PlaceRecord, MergedPlace | None]]:
+    """Every Merged Place record, parsed, or None where its stored data is invalid."""
+    result: list[tuple[PlaceRecord, MergedPlace | None]] = []
+    for record in merged_records(entry):
         try:
-            result.append((subentry, parse_merged(subentry)))
+            result.append((record, parse_merged(record)))
         except KeyError, TypeError, ValueError:
-            result.append((subentry, None))
+            result.append((record, None))
     return result
 
 
@@ -178,14 +204,9 @@ def merged_by_area(entry: HTBWConfigEntry) -> dict[str, MergedPlace]:
     }
 
 
-def merged_subentry(entry: HTBWConfigEntry, merged_id: str) -> ConfigSubentry | None:
-    """The Merged Place subentry with this identifier, if any."""
-    return next((s for s in merged_subentries(entry) if s.unique_id == merged_id), None)
-
-
-def room_subentry_for(entry: HTBWConfigEntry, area_id: str) -> ConfigSubentry | None:
-    """The existing Room subentry for an Area (``unique_id == area_id``), if any."""
-    return next((s for s in room_subentries(entry) if s.unique_id == area_id), None)
+def merged_record(entry: HTBWConfigEntry, merged_id: str) -> PlaceRecord | None:
+    """The Merged Place record with this identifier, if any."""
+    return next((r for r in merged_records(entry) if r.key == merged_id), None)
 
 
 def merged_floor(hass: HomeAssistant, area_ids: Iterable[str]) -> tuple[str | None, list[str]]:
@@ -220,8 +241,8 @@ def validate_name(entry: HTBWConfigEntry, raw: Any, *, merged_id: str | None = N
         raise CommissioningError("name_required")
     if len(name) > NAME_MAX_LENGTH:
         raise CommissioningError("name_too_long")
-    for subentry in merged_subentries(entry):
-        if subentry.unique_id != merged_id and subentry.title.casefold() == name.casefold():
+    for record in merged_records(entry):
+        if record.key != merged_id and record.title.casefold() == name.casefold():
             raise CommissioningError("name_taken")
     return name
 
@@ -256,21 +277,20 @@ def validate_merge(hass: HomeAssistant, entry: HTBWConfigEntry, area_ids: Any) -
     return members
 
 
-def create_merged(hass: HomeAssistant, entry: HTBWConfigEntry, area_ids: Any, name: Any) -> str:
-    """Create a Merged Place. Member Rooms are not created or changed (DL-162)."""
+def create_merged(
+    hass: HomeAssistant, entry: HTBWConfigEntry, area_ids: Any, name: Any
+) -> tuple[str, list[RecordChange]]:
+    """Plan a new Merged Place. Member Rooms are not created or changed (DL-162).
+
+    The identity is minted before the first write (CR-6).
+    """
     members = validate_merge(hass, entry, area_ids)
     title = validate_name(entry, name)
     merged_id = f"{MERGED_ID_PREFIX}{uuid.uuid4().hex}"
-    hass.config_entries.async_add_subentry(
-        entry,
-        ConfigSubentry(
-            data=MappingProxyType({CONF_AREA_IDS: members, CONF_ASSIGNMENTS: []}),
-            subentry_type=SUBENTRY_TYPE_MERGED_ROOM,
-            title=title,
-            unique_id=merged_id,
-        ),
+    record = PlaceRecord(
+        RECORD_MERGED, merged_id, merged_id, title, {CONF_AREA_IDS: members, CONF_ASSIGNMENTS: []}
     )
-    return merged_id
+    return merged_id, [put(record, None)]
 
 
 # --- Reading a Place's configuration ---------------------------------------------------
@@ -361,105 +381,57 @@ def place_holders(
     areas = ar.async_get(hass)
     members = []
     for area_id in merged.area_ids:
-        subentry = room_subentry_for(entry, area_id)
-        if subentry is None and areas.async_get_area(area_id) is None:
+        record = place_record_for(entry, area_id)
+        if record is None and areas.async_get_area(area_id) is None:
             continue
-        members.append(load_holder(area_id, subentry))
-    return members, load_holder(merged.merged_id, merged.subentry)
+        members.append(load_holder(area_id, record))
+    return members, load_holder(merged.merged_id, merged.record)
 
 
 # --- Writing ---------------------------------------------------------------------------
 
 
-@dataclass
-class _Op:
-    kind: str  # "add", "update" or "remove"
-    subentry: ConfigSubentry
-    data: dict[str, Any] | None = None
-    title: str | None = None
-
-
-def _apply(hass: HomeAssistant, entry: HTBWConfigEntry, op: _Op) -> Callable[[], object]:
-    """Apply one change and return the step that undoes it."""
-    manager = hass.config_entries
-    sid = op.subentry.subentry_id
-    if op.kind == "add":
-        manager.async_add_subentry(entry, op.subentry)
-
-        def undo_add() -> object:
-            return manager.async_remove_subentry(entry, sid)
-
-        return undo_add
-    if op.kind == "update":
-        current = entry.subentries[sid]
-        old_data, old_title = dict(current.data), current.title
-        manager.async_update_subentry(
-            entry,
-            current,
-            data=op.data if op.data is not None else old_data,
-            title=op.title if op.title is not None else old_title,
-        )
-
-        def undo_update() -> object:
-            return manager.async_update_subentry(
-                entry, entry.subentries[sid], data=old_data, title=old_title
-            )
-
-        return undo_update
-    removed = entry.subentries[sid]
-    manager.async_remove_subentry(entry, sid)
-
-    def undo_remove() -> object:
-        return manager.async_add_subentry(entry, removed)
-
-    return undo_remove
-
-
-def apply_atomically(hass: HomeAssistant, entry: HTBWConfigEntry, ops: list[_Op]) -> None:
-    """Apply subentry changes as one unit; on any failure, undo what was applied.
-
-    Runs synchronously in the event loop, so nothing interleaves with it.
-    """
-    undo: list[Callable[[], object]] = []
-    try:
-        for op in ops:
-            undo.append(_apply(hass, entry, op))
-    except Exception:
-        for step in reversed(undo):
-            try:
-                step()
-            except Exception:
-                _LOGGER.exception("Could not undo a BehavesWell Core Place change")
-        raise
-
-
-def _new_room(hass: HomeAssistant, holder: Holder) -> ConfigSubentry:
+def _new_place(hass: HomeAssistant, holder: Holder) -> PlaceRecord:
+    """A new Place record for an Area; its identity is minted now (CR-6)."""
     area = ar.async_get(hass).async_get_area(holder.key)
-    return ConfigSubentry(
-        data=MappingProxyType(holder_data(holder)),
-        subentry_type=SUBENTRY_TYPE_ROOM,
-        title=area.name if area else holder.key,
-        unique_id=holder.key,
+    return PlaceRecord(
+        RECORD_PLACE,
+        holder.key,
+        new_place_id(),
+        area.name if area else holder.key,
+        holder_data(holder),
     )
 
 
-def _holder_ops(
+def _holder_changes(
     hass: HomeAssistant, holders: list[Holder], *, title: str | None = None
-) -> list[_Op]:
-    """Subentry changes for holders whose data changed; a new Room only if non-empty."""
-    ops: list[_Op] = []
+) -> list[RecordChange]:
+    """Record changes for holders whose data changed; a new Place only if non-empty."""
+    areas = ar.async_get(hass)
+    changes: list[RecordChange] = []
     for holder in holders:
         data = holder_data(holder)
-        if holder.subentry is None:
+        if holder.record is None:
             if holder.assignments or holder.groups or holder.function_names:
-                ops.append(_Op("add", _new_room(hass, holder)))
+                changes.append(put(_new_place(hass, holder), None))
             continue
-        new_title = title if holder.is_overlay else None
-        if data != dict(holder.subentry.data) or (
-            new_title is not None and new_title != holder.subentry.title
+        # A Place's title follows its Area's current name, for display only (DL-31).
+        area = None if holder.is_overlay else areas.async_get_area(holder.key)
+        new_title = title if holder.is_overlay else area.name if area else None
+        if data != dict(holder.record.data) or (
+            new_title is not None and new_title != holder.record.title
         ):
-            ops.append(_Op("update", holder.subentry, data=data, title=new_title))
-    return ops
+            changes.append(
+                put(
+                    replace(
+                        holder.record,
+                        data=data,
+                        title=new_title if new_title is not None else holder.record.title,
+                    ),
+                    holder.record,
+                )
+            )
+    return changes
 
 
 def plan_place_save(
@@ -560,7 +532,6 @@ def plan_place_save(
 
 def save_place(
     hass: HomeAssistant,
-    entry: HTBWConfigEntry,
     members: list[Holder],
     overlay: Holder | None,
     selections: dict[str, list[str]],
@@ -569,14 +540,14 @@ def save_place(
     *,
     title: str | None = None,
     defaults: dict[InteractionFunction, DefaultChoice] | None = None,
-) -> None:
-    """Validate-then-apply one Place save, as one unit."""
+) -> list[RecordChange]:
+    """Validate one Place save in full and return its record changes, as one unit."""
     planned = plan_place_save(hass, members, overlay, selections, groups, function_names, defaults)
     for holder in planned:
         names = [g.name.casefold() for g in holder.groups]
         if len(names) != len(set(names)):
             raise CommissioningError("vocabulary_conflict", holder.key)
-    apply_atomically(hass, entry, _holder_ops(hass, planned, title=title))
+    return _holder_changes(hass, planned, title=title)
 
 
 # --- Unmerge ---------------------------------------------------------------------------
@@ -719,8 +690,8 @@ def unmerge(
     entry: HTBWConfigEntry,
     merged: MergedPlace,
     destinations: Any,
-) -> None:
-    """Dissolve a Merged Place losslessly, as one unit (DL-162).
+) -> list[RecordChange]:
+    """Plan dissolving a Merged Place losslessly, as one unit (DL-162).
 
     Native Areas, devices, entities and Assets are never touched.
     """
@@ -729,6 +700,4 @@ def unmerge(
     planned = plan_unmerge(
         members, overlay, destinations, lambda a: areas.async_get_area(a) is not None
     )
-    ops = _holder_ops(hass, planned)
-    ops.append(_Op("remove", merged.subentry))
-    apply_atomically(hass, entry, ops)
+    return [*_holder_changes(hass, planned), remove(merged.record)]

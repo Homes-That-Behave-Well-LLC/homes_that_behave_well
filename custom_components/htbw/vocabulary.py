@@ -4,8 +4,8 @@ The household defines what it calls things; Home Assistant establishes which
 capabilities and resources exist. A vocabulary group is a household name, one
 recognized capability, and at least one explicitly assigned native entity. Room
 Configuration persists the mapping (contextual-vocabulary.md, *Ownership*): the group
-list lives in the Room (or Merged Place) subentry's data under ``vocabulary``, beside
-the Room's assignments, and nowhere else.
+list lives in the Place (or Merged Place) record's data in ``htbw.household`` under
+``vocabulary``, beside the Room's assignments, and nowhere else.
 
 Capability eligibility comes only from Home Assistant: an entity's domain and, where a
 capability needs one, its device class or providing integration (the registry

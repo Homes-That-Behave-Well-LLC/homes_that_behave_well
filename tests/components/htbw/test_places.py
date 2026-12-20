@@ -1,6 +1,6 @@
 """Places: native Area discovery and Room configuration from the panel (#226, Slice 2).
 
-Home Assistant Areas are authoritative; a Place's Room is the existing Room subentry.
+Home Assistant Areas are authoritative; a Place's Room is its Place record in htbw.household.
 Synthetic Areas, entities and users only.
 """
 
@@ -24,11 +24,11 @@ from custom_components.htbw.const import (
     CONF_ASSIGNMENTS,
     CONF_ROOM_ID,
     DOMAIN,
-    SUBENTRY_TYPE_ROOM,
+    RECORD_PLACE,
 )
 from custom_components.htbw.panel import PANEL_URL_PATH
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, room_record, stored_household
 
 SPEAKER = "media_player.den_speaker"
 SATELLITE = "assist_satellite.den_satellite"
@@ -53,9 +53,7 @@ def _record(room_id: str, function: str, reference_id: str, state: str = "partic
 
 
 def _rooms(entry: MockConfigEntry) -> dict[str, Any]:
-    return {
-        s.unique_id: s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM
-    }
+    return {r.key: r for r in entry.runtime_data.records if r.kind == RECORD_PLACE}
 
 
 def _without_times(data: Any) -> dict[str, Any]:
@@ -91,7 +89,7 @@ async def household(hass: HomeAssistant, den_area: ar.AreaEntry) -> MockConfigEn
     """The household entry with the existing Den Room, made through the Integration."""
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 den_area.id,
                 "Den",
                 [
@@ -148,7 +146,7 @@ async def test_existing_den_room_is_read_unchanged(
     (reference,) = place["room"]["references"]
     assert reference["reference_id"] == SPEAKER and reference["exists"] is True
     assert dict(_rooms(household)[den_area.id].data) == before
-    assert _rooms(household)[den_area.id].unique_id == den_area.id
+    assert _rooms(household)[den_area.id].key == den_area.id
 
 
 async def test_area_without_a_room_offers_its_own_candidates(
@@ -369,7 +367,7 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     }
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 den_area.id,
                 "Den",
                 [
@@ -388,7 +386,7 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     den_room = _rooms(entry)[den_area.id]
-    subentry_id, before = den_room.subentry_id, dict(den_room.data)
+    place_id, before = den_room.record_id, dict(den_room.data)
 
     client = await hass_ws_client(hass)
     listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
@@ -412,7 +410,7 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
         assert detail["candidates"] == [] and detail["selected"] is None
     assert remote  # the remote's device exists; its entity is the stored record
 
-    # Saving the form unchanged writes the same Room subentry with the same records.
+    # Saving the form unchanged writes the same Place record with the same records.
     saved = await _call(
         client,
         {"type": "htbw/rooms/update", "area_id": den_area.id, "selections": place["current"]},
@@ -421,7 +419,7 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     await hass.async_block_till_done()
     rooms = _rooms(entry)
     assert list(rooms) == [den_area.id]  # no duplicate Den Room
-    assert rooms[den_area.id].subentry_id == subentry_id
+    assert rooms[den_area.id].record_id == place_id
     assert dict(rooms[den_area.id].data) == before  # nothing lost, nothing recreated
 
     # A stored record no vocabulary commissions cannot be selected: refused, unchanged.
@@ -484,7 +482,7 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
     assert confirmed["success"], confirmed
     await hass.async_block_till_done()
     rooms = _rooms(entry)
-    assert list(rooms) == [den_area.id] and rooms[den_area.id].subentry_id == subentry_id
+    assert list(rooms) == [den_area.id] and rooms[den_area.id].record_id == place_id
     after = rooms[den_area.id].data[CONF_ASSIGNMENTS]
     assert len(after) == len(before[CONF_ASSIGNMENTS])
     for old, new in zip(before[CONF_ASSIGNMENTS], after, strict=True):
@@ -501,12 +499,15 @@ async def test_den_regression_every_function_and_cross_area_assignment_survive_a
 # --- Room create and update ---------------------------------------------------------
 
 
-async def test_room_created_in_places_matches_add_room_exactly(
-    hass: HomeAssistant, household: MockConfigEntry, hass_ws_client: WebSocketGenerator
+async def test_room_created_in_places_is_one_household_record(
+    hass: HomeAssistant,
+    household: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    hass_storage: dict[str, Any],
 ) -> None:
+    """WP-13: Places writes one Place record to htbw.household; no subentry exists."""
     registry = ar.async_get(hass)
     places_area = registry.async_create("Study")
-    flow_area = registry.async_create("Office")
     client = await hass_ws_client(hass)
     response = await _call(
         client,
@@ -520,23 +521,18 @@ async def test_room_created_in_places_matches_add_room_exactly(
     assert response["success"], response
     await hass.async_block_till_done()
 
-    result = await hass.config_entries.subentries.async_init(
-        (household.entry_id, SUBENTRY_TYPE_ROOM), context={"source": config_entries.SOURCE_USER}
-    )
-    await hass.config_entries.subentries.async_configure(
-        result["flow_id"],
-        {"area_id": flow_area.id, "spoken_response_output": [SPEAKER], "voice_input": [SATELLITE]},
-    )
-    await hass.async_block_till_done()
-
-    rooms = _rooms(household)
-    from_places, from_flow = rooms[places_area.id], rooms[flow_area.id]
-    assert from_places.title == "Study" and from_flow.title == "Office"
-    normalized = _without_times(from_places.data)
-    flow_normalized = _without_times(from_flow.data)
-    for record in flow_normalized[CONF_ASSIGNMENTS]:
-        record["room_id"] = places_area.id
-    assert normalized == {**flow_normalized, CONF_ROOM_ID: places_area.id}
+    created = _rooms(household)[places_area.id]
+    assert created.title == "Study"
+    assert created.record_id.startswith("place~")
+    normalized = _without_times(created.data)
+    assert normalized[CONF_ROOM_ID] == places_area.id
+    assert {(a["function"], a["reference_id"]) for a in normalized[CONF_ASSIGNMENTS]} == {
+        ("spoken_response_output", SPEAKER),
+        ("voice_input", SATELLITE),
+    }
+    assert household.subentries == {}
+    stored = stored_household(hass_storage)["places"][places_area.id]
+    assert stored == {"id": created.record_id, "title": "Study", "data": dict(created.data)}
 
 
 async def test_room_update_preserves_untouched_records_and_persists(
@@ -743,11 +739,11 @@ async def test_places_never_deletes_native_areas_or_rooms() -> None:
     import custom_components.htbw.websocket as module
 
     source = open(module.__file__, encoding="utf-8").read()
-    for forbidden in ("async_delete", "async_remove_subentry", "area_registry/delete"):
+    for forbidden in ("async_delete", "area_registry/delete", "remove("):
         assert forbidden not in source
 
 
-# --- Panel stays registered while a Room change reloads the entry ------------------
+# --- A Room change needs no reload, and the panel stays registered -------------------
 
 
 async def test_room_change_reload_keeps_the_panel_registered(

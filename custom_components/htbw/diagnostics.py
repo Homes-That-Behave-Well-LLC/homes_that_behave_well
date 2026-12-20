@@ -21,12 +21,13 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
+from .commissioning import merged_records, place_records
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, DOMAIN, ParticipationState
 from .external_storage import ExternalStorageManager
 from .foundation import reference_exists
 from .models import HTBWConfigEntry
 from .recovery import recovery_for
-from .storage import load_assignments, room_subentries
+from .storage import load_assignments
 from .voice_enrollment import household_enrollment_blocker
 from .voice_evidence import (
     VoiceEvidenceConnection,
@@ -35,7 +36,7 @@ from .voice_evidence import (
 )
 from .websocket import async_integration_version
 
-TO_REDACT = {"config_entry_id", "room_id", "reference_id", "subentry_id", "person_id"}
+TO_REDACT = {"config_entry_id", "room_id", "reference_id", "place_id", "person_id"}
 
 
 def _external_storage_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
@@ -103,11 +104,15 @@ def _voice_evidence_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: HTBWConfigEntry
 ) -> dict[str, Any]:
-    """Return diagnostics for the household entry and its Room subentries."""
+    """Return diagnostics for the household entry and its Places (htbw.household)."""
     rooms_diag: list[dict[str, Any]] = []
-    for subentry in room_subentries(entry):
+    for record in place_records(entry):
         assignments_diag: list[dict[str, Any]] = []
-        for assignment in load_assignments(subentry):
+        try:
+            assignments = load_assignments(record)
+        except KeyError, TypeError, ValueError:
+            assignments = []
+        for assignment in assignments:
             exists = reference_exists(hass, assignment.reference_type, assignment.reference_id)
             assignments_diag.append(
                 {
@@ -126,9 +131,9 @@ async def async_get_config_entry_diagnostics(
             )
         rooms_diag.append(
             {
-                "subentry_id": subentry.subentry_id,
-                "title": subentry.title,
-                "room_id": subentry.data.get("room_id"),
+                "place_id": record.record_id,
+                "title": record.title,
+                "room_id": record.data.get("room_id"),
                 "assignments": assignments_diag,
             }
         )
@@ -161,6 +166,8 @@ async def async_get_config_entry_diagnostics(
                 else {"loaded": False}
             ),
             "rooms": rooms_diag,
+            # How many Merged Places are configured; their names and Areas stay private.
+            "merged_places": len(merged_records(entry)),
         },
         TO_REDACT,
     )

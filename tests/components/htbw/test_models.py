@@ -7,14 +7,10 @@ from unittest.mock import AsyncMock, Mock, patch
 import probatio
 import pytest
 from homeassistant.components.diagnostics import REDACTED
-from homeassistant.config_entries import ConfigSubentry
 
-from custom_components.htbw.config_flow import (
-    _build_initial_schema,
-    _build_options_schema,
-)
 from custom_components.htbw.const import (
     CONF_ASSIGNMENTS,
+    RECORD_PLACE,
     AssignmentResolution,
     InteractionFunction,
     ParticipationState,
@@ -26,6 +22,8 @@ from custom_components.htbw.models import HTBWRuntimeData, RoomInteractionFuncti
 from custom_components.htbw.room_config import (
     assignments_from_selections as _assignments_from_user_input,
 )
+from custom_components.htbw.room_config import validate_selections
+from custom_components.htbw.storage import PlaceRecord
 
 
 def _record(reference: str, state: ParticipationState) -> RoomInteractionFunctionAssignment:
@@ -40,47 +38,24 @@ def _record(reference: str, state: ParticipationState) -> RoomInteractionFunctio
     )
 
 
-def test_native_schemas_validate_multiple_references() -> None:
-    initial = _build_initial_schema()
-    data = {
-        "area_id": "configured_room",
-        "spoken_response_output": ["media_player.first", "media_player.second"],
-    }
-    assert initial(data) == data
-    with pytest.raises(probatio.Invalid):
-        initial({"area_id": "configured_room", "spoken_response_output": "media_player.first"})
-    with pytest.raises(probatio.Invalid):
-        initial({"area_id": "configured_room", "spoken_response_output": ["sensor.not_output"]})
-
-    options = _build_options_schema({})
+def test_native_selectors_validate_multiple_references() -> None:
+    """The Places write path validates with the native selectors (spec SS18)."""
     selections = {
         "voice_input": ["assist_satellite.input"],
-        "spoken_response_output": ["media_player.output"],
+        "spoken_response_output": ["media_player.first", "media_player.second"],
         "interface": ["native_device_id"],
         "physical_remote": ["remote.controller", "event.key", "button.action"],
         "voice_input_devices": ["native_input"],
         "spoken_response_output_devices": ["native_output"],
         "physical_remote_devices": ["native_remote"],
     }
-    grouped = {
-        "voice_input": {
-            "voice_input": selections["voice_input"],
-            "voice_input_devices": selections["voice_input_devices"],
-        },
-        "spoken_response_output": {
-            "spoken_response_output": selections["spoken_response_output"],
-            "spoken_response_output_devices": selections["spoken_response_output_devices"],
-        },
-        "interface": {"interface": selections["interface"]},
-        "physical_remote": {
-            "physical_remote": selections["physical_remote"],
-            "physical_remote_devices": selections["physical_remote_devices"],
-        },
-    }
-    assert options(grouped) == grouped
-    assert options({}) == {}
+    assert validate_selections(selections) == selections
+    with pytest.raises(probatio.Invalid):
+        validate_selections({"spoken_response_output": ["sensor.not_output"]})
+    with pytest.raises(ValueError):
+        validate_selections({"area_id": ["configured_room"]})
     records = _assignments_from_user_input("configured_room", selections)
-    assert len(records) == 9
+    assert len(records) == 10
     assert sum(a.reference_type is ReferenceType.DEVICE_ID for a in records) == 4
     assert {a.function for a in records} == set(InteractionFunction)
 
@@ -183,28 +158,30 @@ async def test_diagnostics_redact_identifiers_and_do_not_export_extra_data() -> 
     record = _record("media_player.private_reference", ParticipationState.DELIBERATELY_EXCLUDED)
     entry = Mock()
     entry.entry_id = "private_entry"
-    entry.version = 2
+    entry.version = 3
     entry.data = {
         "token": "synthetic_do_not_export",
         "voice_evidence": {"host": "private_host", "port": 8099, "api_secret": "x" * 43},
     }
     entry.options = {"password": "another_synthetic_value"}
-    entry.subentries = {
-        "private_subentry": ConfigSubentry(
-            data=MappingProxyType(
-                {
-                    "room_id": "private_room",
-                    "token": "room_synthetic_do_not_export",
-                    CONF_ASSIGNMENTS: [record.to_dict()],
-                }
-            ),
-            subentry_id="private_subentry",
-            subentry_type="room",
-            title="Private Room",
-            unique_id="private_room",
-        )
-    }
-    del entry.runtime_data
+    entry.runtime_data = Mock(
+        records=[
+            PlaceRecord(
+                RECORD_PLACE,
+                "private_room",
+                "place~private_place",
+                "Private Room",
+                MappingProxyType(
+                    {
+                        "room_id": "private_room",
+                        "token": "room_synthetic_do_not_export",
+                        CONF_ASSIGNMENTS: [record.to_dict()],
+                    }
+                ),
+            )
+        ],
+        stores=None,
+    )
     with (
         patch("custom_components.htbw.diagnostics.reference_exists", return_value=False),
         patch(
@@ -216,7 +193,7 @@ async def test_diagnostics_redact_identifiers_and_do_not_export_extra_data() -> 
     assert result["config_entry_id"] == REDACTED
     (room,) = result["rooms"]
     assert room["room_id"] == REDACTED
-    assert room["subentry_id"] == REDACTED
+    assert room["place_id"] == REDACTED
     (assignment,) = room["assignments"]
     assert assignment["reference_id"] == REDACTED
     assert assignment["reference_exists"] is False
@@ -224,7 +201,7 @@ async def test_diagnostics_redact_identifiers_and_do_not_export_extra_data() -> 
     for private_value in (
         "private_entry",
         "private_room",
-        "private_subentry",
+        "place~private_place",
         "private_host",
         "x" * 43,
         record.reference_id,

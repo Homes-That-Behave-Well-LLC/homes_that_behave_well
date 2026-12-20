@@ -2,26 +2,26 @@
 
 Every command requires a household user (authenticated, active, non-system), which
 Home Assistant's ``ws_require_user(allow_system_user=False)`` enforces. Writes also
-require an administrator (``require_admin``), as Home Assistant requires for config
-subentry flows. Results are minimized (Owner decision O3): never another user's Home
-Assistant user ID, secrets, credentials, storage paths or privileged configuration.
+require an administrator (``require_admin``). Every write is validated in full, then
+committed with one verified write to ``htbw.household`` (``household.async_commit``,
+CR-2); a write that cannot be verified is reported as not saved. Results are minimized
+(Owner decision O3): never another user's Home Assistant user ID, secrets, credentials,
+storage paths or privileged configuration.
 
 Native Areas are never created here: the panel calls Home Assistant's own
 ``config/area_registry/create`` (DL-149 Tier 1). There are no delete commands; Rooms
-are removed only where they are today, and native records never by BehavesWell Core.
-A Merged Place is created and dissolved here (DL-162); unmerging only ever adds
-configuration to member Rooms and removes the Merged Place's own subentry.
+are removed only through Repairs after their native Area was deleted, and native records
+never by BehavesWell Core. A Merged Place is created and dissolved here (DL-162);
+unmerging only ever adds configuration to member Rooms and removes the Merged Place's
+own record.
 """
 
 from __future__ import annotations
 
-from contextlib import nullcontext
-from types import MappingProxyType
 from typing import Any
 
 import probatio
 from homeassistant.components import websocket_api
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.loader import async_get_integration
@@ -35,10 +35,11 @@ from .commissioning import (
     create_merged,
     holder_data,
     load_holder,
-    merged_subentry,
+    merged_record,
     name_replication,
     parse_merged,
     place_holders,
+    place_record_for,
     plan_place_save,
     save_place,
     union_function_names,
@@ -47,14 +48,15 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .const import DOMAIN, SUBENTRY_TYPE_ROOM, InteractionFunction
+from .const import DOMAIN, RECORD_PLACE, InteractionFunction
 from .foundation import reference_exists
+from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
-from .recovery import RecoveryEvent, recovery_for
 from .room_config import unsupported_assignments, validate_selections
-from .subjects import get_place, household_entry, list_places, room_for_area
+from .storage import PlaceRecord, new_place_id, put
+from .subjects import get_place, household_entry, list_places
 from .subjects import reference_label as unmerge_label
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 
@@ -234,14 +236,15 @@ def _send_commissioning_error(
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
-@callback
-def ws_rooms_create(
+@websocket_api.async_response
+async def ws_rooms_create(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Make an existing Area a Room: the Add Room subentry, built the same way.
+    """Make an existing Area a Room: its Place record, created by this household save.
 
-    The Room subentry is created by this household save, never before (DL-162).
-    Synchronous from check to write, so two requests cannot both create the Room.
+    The Place record is created by this save, never before (DL-162), with its identity
+    minted first (CR-6). The commit refuses it if another request created the Place in
+    the meantime, so a Place is never created twice.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
@@ -251,7 +254,7 @@ def ws_rooms_create(
     if area is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Area")
         return
-    if room_for_area(entry, area_id) is not None:
+    if place_record_for(entry, area_id) is not None:
         connection.send_error(msg["id"], ERR_ALREADY_CONFIGURED, "This Area is already a Room")
         return
     if (selections := _validated(connection, msg)) is None:
@@ -264,15 +267,15 @@ def ws_rooms_create(
     ) is None:
         return
     (planned,) = plan_place_save(hass, [holder], None, selections, *vocabulary, defaults=defaults)
-    hass.config_entries.async_add_subentry(
-        entry,
-        ConfigSubentry(
-            data=MappingProxyType(holder_data(planned)),
-            subentry_type=SUBENTRY_TYPE_ROOM,
-            title=area.name,
-            unique_id=area_id,
-        ),
-    )
+    record = PlaceRecord(RECORD_PLACE, area_id, new_place_id(), area.name, holder_data(planned))
+    try:
+        await async_commit(hass, entry, [put(record, None)])
+    except CommissioningError as err:
+        if err.code == "changed":
+            connection.send_error(msg["id"], ERR_ALREADY_CONFIGURED, "This Area is already a Room")
+            return
+        _send_commissioning_error(connection, msg, err)
+        return
     connection.send_result(msg["id"], {"area_id": area_id})
 
 
@@ -281,21 +284,21 @@ def ws_rooms_create(
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
-@callback
-def ws_rooms_update(
+@websocket_api.async_response
+async def ws_rooms_update(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Change an existing Room: the Reconfigure Room write, plus household vocabulary."""
+    """Change an existing Room: its Room Interaction and household vocabulary."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     area_id = msg["area_id"]
-    subentry = room_for_area(entry, area_id)
-    if subentry is None:
+    record = place_record_for(entry, area_id)
+    if record is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Room")
         return
     try:
-        holder = load_holder(area_id, subentry)
+        holder = load_holder(area_id, record)
     except KeyError, TypeError, ValueError:
         connection.send_error(msg["id"], ERR_UNREADABLE_ROOM, "The Room's stored data is invalid")
         return
@@ -313,7 +316,11 @@ def ws_rooms_update(
     ) is None:
         return
     try:
-        save_place(hass, entry, [holder], None, selections, *vocabulary, defaults=defaults)
+        await async_commit(
+            hass,
+            entry,
+            save_place(hass, [holder], None, selections, *vocabulary, defaults=defaults),
+        )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
@@ -323,18 +330,6 @@ def ws_rooms_update(
 # --- Merged Places (DL-162) -------------------------------------------------------------
 
 
-async def _async_protect(hass: HomeAssistant, entry: HTBWConfigEntry, merged_id: str) -> bool:
-    """Record a committed Merged Place change as recovery evidence; True once verified.
-
-    Called straight after the commit, before any await, so the record and the subentry
-    change together. A change is reported as protected only when the write is confirmed.
-    """
-    if (recovery := recovery_for(hass, entry.entry_id)) is None:
-        return False
-    recovery.track_id(entry, merged_id)
-    return await recovery.async_commit(entry)
-
-
 def _merged(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> tuple[HTBWConfigEntry, MergedPlace, list[Holder], Holder] | None:
@@ -342,12 +337,12 @@ def _merged(
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return None
-    subentry = merged_subentry(entry, msg["merged_id"])
-    if subentry is None:
+    record = merged_record(entry, msg["merged_id"])
+    if record is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Merged Place")
         return None
     try:
-        merged = parse_merged(subentry)
+        merged = parse_merged(record)
         members, overlay = place_holders(hass, entry, merged)
     except KeyError, TypeError, ValueError:
         connection.send_error(msg["id"], ERR_UNREADABLE_ROOM, "The stored data is invalid")
@@ -378,11 +373,11 @@ async def ws_merged_create(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        merged_id = create_merged(hass, entry, msg["area_ids"], msg["name"])
+        merged_id, changes = create_merged(hass, entry, msg["area_ids"], msg["name"])
+        protected = await async_commit(hass, entry, changes)
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
-    protected = await _async_protect(hass, entry, merged_id)
     connection.send_result(msg["id"], {"merged_id": merged_id, "recovery_protected": protected})
 
 
@@ -424,13 +419,16 @@ async def ws_merged_update(
     ) is None:
         return
     try:
-        save_place(
-            hass, entry, members, overlay, selections, *vocabulary, title=title, defaults=defaults
+        protected = await async_commit(
+            hass,
+            entry,
+            save_place(
+                hass, members, overlay, selections, *vocabulary, title=title, defaults=defaults
+            ),
         )
     except CommissioningError as err:
         _send_commissioning_error(connection, msg, err)
         return
-    protected = await _async_protect(hass, entry, merged.merged_id)
     connection.send_result(
         msg["id"], {"merged_id": merged.merged_id, "recovery_protected": protected}
     )
@@ -497,29 +495,23 @@ async def ws_merged_unmerge(
 ) -> None:
     """Dissolve a Merged Place losslessly, as one unit; or change nothing.
 
-    A governed Unmerge is not a deletion: the Merged Place's recovery record is released
-    in the same step, before its subentry is removed, and put back if nothing changed.
+    A governed Unmerge is not a deletion: the Merged Place's recovery evidence is
+    released in the same commit step (CR-3), so it is never reported as lost. If the
+    commit is not verified, nothing changed and the evidence stays.
     """
     if (found := _merged(hass, connection, msg)) is None:
         return
     entry, merged, _, _ = found
-    recovery = recovery_for(hass, entry.entry_id)
-    with recovery.governed(merged.merged_id) if recovery else nullcontext():
-        released = recovery.release(merged.merged_id) if recovery else None
-        try:
-            unmerge(hass, entry, merged, msg["destinations"])
-        except CommissioningError as err:
-            if recovery:
-                recovery.reinstate(merged.merged_id, released)
-            _send_commissioning_error(connection, msg, err)
-            return
-        except Exception:
-            if recovery:
-                recovery.reinstate(merged.merged_id, released)
-            raise
-    if recovery:
-        recovery.store.event(RecoveryEvent.SNAPSHOT_RELEASED, merged.merged_id, "unmerge")
-        await recovery.async_commit(entry)
+    try:
+        await async_commit(
+            hass,
+            entry,
+            unmerge(hass, entry, merged, msg["destinations"]),
+            released={merged.merged_id: "unmerge"},
+        )
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
     connection.send_result(msg["id"], {"area_ids": list(merged.area_ids)})
 
 

@@ -13,7 +13,6 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -23,8 +22,6 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.htbw import async_migrate_entry
 from custom_components.htbw.const import (
-    CONF_MIGRATED_INTO,
-    CONF_ROOM_ID,
     DOMAIN,
     ISSUE_VOICE_EVIDENCE_PREFIX,
     VoiceEvidenceOutcome,
@@ -32,11 +29,11 @@ from custom_components.htbw.const import (
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
 from custom_components.htbw.foundation import get_room_assignments, reference_exists
 from custom_components.htbw.models import HTBWRuntimeData
+from custom_components.htbw.recovery import ISSUE_AREA_MISSING_PREFIX
 from custom_components.htbw.repairs_support import (
     async_check_assignment_health,
     async_project_voice_evidence_issue,
 )
-from custom_components.htbw.storage import legacy_room_payload
 from custom_components.htbw.voice_evidence import (
     MalformedStatusError,
     VoiceEvidenceConnection,
@@ -45,7 +42,7 @@ from custom_components.htbw.voice_evidence import (
     parse_status,
 )
 
-from .conftest import DEN_ROOM_ID, household_entry, legacy_room_entry, room_subentry_data
+from .conftest import DEN_ROOM_ID, household_entry, room_record
 from .test_voice_evidence import SECRET, URL, _provisioned, _status
 
 TS = "2026-01-01T00:00:00+00:00"
@@ -70,7 +67,12 @@ def _connection() -> VoiceEvidenceConnection:
 
 
 def _issues(hass: HomeAssistant) -> set[str]:
-    return {issue_id for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
+    """Issues other than the Area case of the seeded Den Place, whose Area is not created."""
+    return {
+        issue_id
+        for domain, issue_id in ir.async_get(hass).issues
+        if domain == DOMAIN and not issue_id.startswith(ISSUE_AREA_MISSING_PREFIX)
+    }
 
 
 # --- Voice Evidence connection and Contract A validation -------------------
@@ -212,7 +214,7 @@ async def test_unknown_reference_type_never_resolves(hass: HomeAssistant) -> Non
 
 async def test_unloaded_entries_contribute_no_assignments(hass: HomeAssistant) -> None:
     household_entry(
-        rooms=[room_subentry_data(DEN_ROOM_ID, "Den", [_record("entity_id", "light.x")])]
+        rooms=[room_record(DEN_ROOM_ID, "Den", [_record("entity_id", "light.x")])]
     ).add_to_hass(hass)
     assert get_room_assignments(hass, DEN_ROOM_ID) == []
 
@@ -247,7 +249,7 @@ async def test_device_removal_raises_and_restoration_clears_repair(hass: HomeAss
         config_entry_id=owner.entry_id, identifiers={("test", "den-display")}
     )
     entry = household_entry(
-        rooms=[room_subentry_data(DEN_ROOM_ID, "Den", [_record("device_id", device.id)])]
+        rooms=[room_record(DEN_ROOM_ID, "Den", [_record("device_id", device.id)])]
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -270,7 +272,7 @@ async def test_listeners_ignore_events_after_runtime_data_is_replaced(
     hass.states.async_set("media_player.den", "idle")
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 DEN_ROOM_ID,
                 "Den",
                 [_record("entity_id", "media_player.den"), _record("device_id", device.id)],
@@ -297,45 +299,4 @@ async def test_current_version_entry_needs_no_migration(hass: HomeAssistant) -> 
     entry = household_entry()
     entry.add_to_hass(hass)
     assert await async_migrate_entry(hass, entry) is True
-    assert entry.version == 2
-
-
-async def test_failed_in_place_migration_verification_keeps_entry(hass: HomeAssistant) -> None:
-    legacy = legacy_room_entry("den", "Den", [_record("entity_id", "light.x", room_id="den")])
-    legacy.add_to_hass(hass)
-    with patch("custom_components.htbw._room_subentry", return_value=None):
-        await hass.config_entries.async_setup(legacy.entry_id)
-        await hass.async_block_till_done()
-    assert legacy.state is ConfigEntryState.MIGRATION_ERROR
-    assert hass.config_entries.async_get_entry(legacy.entry_id) is not None
-
-
-async def test_migrated_entry_is_kept_when_household_copy_cannot_be_verified(
-    hass: HomeAssistant,
-) -> None:
-    orphan = MockConfigEntry(
-        domain=DOMAIN,
-        title="Den",
-        unique_id="den",
-        version=2,
-        minor_version=1,
-        data={CONF_ROOM_ID: "den", CONF_MIGRATED_INTO: "missing-household"},
-    )
-    orphan.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(orphan.entry_id)
-    await hass.async_block_till_done()
-    assert hass.config_entries.async_get_entry(orphan.entry_id) is not None
-    assert orphan.state is ConfigEntryState.LOADED
-
-
-@pytest.mark.parametrize(
-    ("room_id", "records"),
-    [
-        ("", []),
-        ("den", [_record("entity_id", "light.x", room_id="office")]),
-    ],
-    ids=["no_room_id", "record_for_other_room"],
-)
-def test_invalid_legacy_payload_is_rejected(room_id: str, records: list[dict[str, Any]]) -> None:
-    with pytest.raises(ValueError):
-        legacy_room_payload(legacy_room_entry(room_id, "Den", records))
+    assert entry.version == 3

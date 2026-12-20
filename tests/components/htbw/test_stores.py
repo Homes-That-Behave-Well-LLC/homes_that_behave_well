@@ -56,7 +56,7 @@ from custom_components.htbw.stores import (
     pending_issue_id,
 )
 
-from .conftest import INITIALIZED_MARKERS, household_entry, room_subentry_data
+from .conftest import INITIALIZED_MARKERS, household_entry, room_record
 
 SYNTHETIC_SECRET = "synthetic-app-secret-never-copied"
 
@@ -106,7 +106,15 @@ def _store_set(entry: MockConfigEntry) -> StoreSet:
 
 
 def _marked_entry(**kwargs: Any) -> MockConfigEntry:
-    return household_entry(data={CONF_STORE_MARKERS: dict(INITIALIZED_MARKERS)}, **kwargs)
+    """An entry whose Stores were all initialized before; none is on disk unless seeded."""
+    return household_entry(
+        data={CONF_STORE_MARKERS: dict(INITIALIZED_MARKERS)}, seed=False, **kwargs
+    )
+
+
+def _synthetic_places(title: str) -> dict[str, Any]:
+    """``htbw.household`` ``places`` content holding one synthetic Place."""
+    return {"area_synthetic": {"id": "place~synthetic", "title": title, "data": {}}}
 
 
 def _fail_reads(
@@ -158,7 +166,7 @@ async def test_first_run_initializes_each_store_then_marks_it_without_a_reload(
         return await original_reload(entry_id)
 
     monkeypatch.setattr(hass.config_entries, "async_reload", reload)
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert reloads == []
@@ -180,7 +188,7 @@ async def test_household_and_trust_stores_are_private_atomic_and_separate(
 ) -> None:
     """BW-REQ-2045, BW-REQ-2046, BW-REQ-2048, BW-REQ-2064 (CR-8), NF-1: the native Store
     helper with atomic_writes and private; one Store per responsibility; Places stay in
-    their subentries and are not copied (CR-1, BW-REQ-2057)."""
+    ``htbw.household`` and nowhere else (CR-1, BW-REQ-2057); the entry has no subentries."""
     entry = household_entry(data={"voice_evidence_secret": SYNTHETIC_SECRET})
     assert await _setup(hass, entry)
     stores = _store_set(entry)
@@ -191,18 +199,19 @@ async def test_household_and_trust_stores_are_private_atomic_and_separate(
         assert io._atomic_writes is True and io._private is True
     serialized = json.dumps({k: hass_storage[k] for k in (STORE_HOUSEHOLD, STORE_TRUST)})
     assert SYNTHETIC_SECRET not in serialized
-    assert "area_den" not in serialized and "Den" not in serialized
-    assert len(entry.subentries) == 1
+    assert "area_den" in json.dumps(hass_storage[STORE_HOUSEHOLD])
+    assert "area_den" not in json.dumps(hass_storage[STORE_TRUST])
+    assert "area_den" not in json.dumps(dict(entry.data)) and entry.subentries == {}
 
 
 async def test_existing_stores_load_unchanged_on_restart(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
     """BW-REQ-2084: a restart reads what was saved; nothing is reinitialized."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     result = await _store_set(entry).async_commit(
-        STORE_HOUSEHOLD, lambda content: content.update(home={"name": "Synthetic Home"})
+        STORE_HOUSEHOLD, lambda content: content.update(places=_synthetic_places("Synthetic Home"))
     )
     assert result.verified and result.generation == 1
     saved = copy.deepcopy(hass_storage[STORE_HOUSEHOLD])
@@ -217,13 +226,58 @@ async def test_existing_stores_load_unchanged_on_restart(
 async def test_a_store_written_before_its_marker_is_adopted_not_reset(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
-    """C1 ordering: a restart between the first write and the marker keeps the file."""
-    document = {**empty_document(), "generation": 4}
+    """C1 ordering: a restart between the first write and the marker keeps the file.
+
+    The first write is the initial document, so only that is adopted without a marker.
+    """
+    document = empty_document()
     hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, document)
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     assert hass_storage[STORE_HOUSEHOLD]["data"] == document
     assert entry.data[CONF_STORE_MARKERS] == INITIALIZED_MARKERS
+
+
+@pytest.mark.parametrize("key", [STORE_HOUSEHOLD, STORE_TRUST])
+async def test_a_residual_store_from_an_earlier_installation_is_never_adopted(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    repairs: None,
+    hass_client: ClientSessionGenerator,
+    key: str,
+) -> None:
+    """C1, BW-REQ-2067 (WP-13; HA-DEV clean baseline): a new entry finds a Store with
+    content it did not write. It is never adopted and never deleted automatically; the
+    household is told, and only an explicit confirmation starts it afresh."""
+    residual = {
+        "generation": 7,
+        "pending_operations": [],
+        "content": {"places": _synthetic_places("Synthetic Residual")}
+        if key == STORE_HOUSEHOLD
+        else {"synthetic": True},
+    }
+    hass_storage[key] = _envelope(key, copy.deepcopy(residual))
+    entry = household_entry(seed=False)
+    loaded = await _setup(hass, entry)
+    issue = issue_id(StoreCondition.RESIDUAL, key)
+    assert (found := _issue(hass, issue)) is not None and found.is_fixable
+    assert hass_storage[key]["data"] == residual
+    if key == STORE_HOUSEHOLD:
+        assert not loaded and entry.state is ConfigEntryState.SETUP_ERROR
+    else:
+        assert loaded and not _store_set(entry).trust_available
+    client = await hass_client()
+    flow = await start_repair_fix_flow(client, DOMAIN, issue)
+    assert flow["step_id"] == "start_empty"
+    refused = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": False})
+    assert refused["errors"] == {"confirm": "confirm_required"}
+    assert hass_storage[key]["data"] == residual
+    done = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass_storage[key]["data"] == empty_document()
+    assert _issue(hass, issue) is None
 
 
 # --- C2: htbw.household lost -------------------------------------------------------------
@@ -238,7 +292,7 @@ async def test_a_lost_household_store_is_never_a_fresh_install(
     cause: str,
 ) -> None:
     """C2, BW-REQ-2066, BW-REQ-2068: ConfigEntryError, nothing written, a fixable issue;
-    native objects and the Places subentries are untouched; the .corrupt copy is kept."""
+    native objects are untouched; the .corrupt copy is kept."""
     hass_storage[STORE_TRUST] = _envelope(STORE_TRUST, empty_document())
     moved: dict[str, Any] = {}
     if cause == "corrupt":
@@ -249,7 +303,6 @@ async def test_a_lost_household_store_is_never_a_fresh_install(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     assert entry.reason is not None and "missing or damaged" in entry.reason
     assert STORE_HOUSEHOLD not in hass_storage
-    assert len(entry.subentries) == 1
     issue = _issue(hass, issue_id(StoreCondition.LOST, STORE_HOUSEHOLD))
     assert issue is not None and issue.is_fixable
     if cause == "corrupt":
@@ -265,14 +318,16 @@ async def test_household_fix_flow_starts_again_only_after_confirmation(
 ) -> None:
     """C2: the household chooses, while the entry is in SETUP_ERROR; then it loads.
 
-    Places are kept in their subentries; nothing is restored from recovery evidence.
+    Starting empty restores nothing from recovery evidence and is never the default.
     """
     entry = _marked_entry()
     assert not await _setup(hass, entry)
     client = await hass_client()
     issue = issue_id(StoreCondition.LOST, STORE_HOUSEHOLD)
     flow = await start_repair_fix_flow(client, DOMAIN, issue)
-    assert flow["step_id"] == "init"
+    assert flow["type"] == "menu" and flow["menu_options"] == ["restore", "start_empty"]
+    flow = await process_repair_fix_flow(client, flow["flow_id"], {"next_step_id": "start_empty"})
+    assert flow["step_id"] == "start_empty"
     refused = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": False})
     assert refused["errors"] == {"confirm": "confirm_required"}
     assert STORE_HOUSEHOLD not in hass_storage
@@ -282,7 +337,7 @@ async def test_household_fix_flow_starts_again_only_after_confirmation(
     assert entry.state is ConfigEntryState.LOADED
     assert hass_storage[STORE_HOUSEHOLD]["data"] == empty_document()
     assert _issue(hass, issue) is None
-    assert len(entry.subentries) == 1
+    assert entry.runtime_data.records == []
 
 
 # --- C3: htbw.trust lost --------------------------------------------------------------------
@@ -364,7 +419,7 @@ async def test_a_lost_governed_record_store_fails_only_its_own_responsibility(
     """C5, BW-REQ-2071: that responsibility fails closed; others continue; nothing is
     fabricated. Governed-record Stores arrive with later work packages; a synthetic one
     exercises the shared classification."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
     governed = StoreSpec(f"{DOMAIN}.synthetic_records", StoreRole.GOVERNED, "synthetic records")
@@ -499,12 +554,12 @@ async def test_a_commit_is_acknowledged_only_after_a_verified_read_back(
 ) -> None:
     """CR-2 (BW-REQ-2058), CR-6 (BW-REQ-2062), BW-REQ-2049: one verified write, a higher
     generation, operation identifiers minted before the write and saved with it."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     stores = _store_set(entry)
     result = await stores.async_commit(
         STORE_HOUSEHOLD,
-        lambda content: content.update(home={"name": "Synthetic Home"}),
+        lambda content: content.update(places=_synthetic_places("Synthetic Home")),
         ({"kind": "synthetic_follow_up", "target": "synthetic"},),
     )
     assert result.verified and result.generation == 1
@@ -513,7 +568,7 @@ async def test_a_commit_is_acknowledged_only_after_a_verified_read_back(
     on_disk = await reader.async_load()
     assert on_disk is not None
     assert on_disk["generation"] == 1
-    assert on_disk["content"] == {"home": {"name": "Synthetic Home"}}
+    assert on_disk["content"] == {"places": _synthetic_places("Synthetic Home")}
     assert on_disk["pending_operations"] == [
         {"kind": "synthetic_follow_up", "target": "synthetic", "id": operation_id}
     ]
@@ -528,7 +583,7 @@ async def test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes
 ) -> None:
     """C9, BW-REQ-2075, BW-REQ-2086: memory returns to the last verified state, writes stop
     until a verified write succeeds (the next setup), and Repairs explains it."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     stores = _store_set(entry)
     household = stores.household
@@ -549,14 +604,18 @@ async def test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes
                 hass_storage[STORE_HOUSEHOLD]["data"]["content"] = {"altered": True}
 
         monkeypatch.setattr(io_class, "async_write", altered)
-    result = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 1}))
+    result = await stores.async_commit(
+        STORE_HOUSEHOLD, lambda c: c.update(places=_synthetic_places("Synthetic 1"))
+    )
     assert not result.verified and result.operation_ids == ()
     assert household.condition is StoreCondition.WRITE_BLOCKED
     assert household.document == before and household.generation == 0
     issue = issue_id(StoreCondition.WRITE_BLOCKED, STORE_HOUSEHOLD)
     assert _issue(hass, issue) is not None
     monkeypatch.undo()
-    refused = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 2}))
+    refused = await stores.async_commit(
+        STORE_HOUSEHOLD, lambda c: c.update(places=_synthetic_places("Synthetic 2"))
+    )
     assert not refused.verified
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -569,12 +628,14 @@ async def test_a_write_deferred_while_home_assistant_stops_is_not_acknowledged(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
     """C9 read-back through a second Store instance: a deferred write is not on disk."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     stores = _store_set(entry)
     hass.set_state(CoreState.stopping)
     try:
-        result = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 1}))
+        result = await stores.async_commit(
+            STORE_HOUSEHOLD, lambda c: c.update(places=_synthetic_places("Synthetic 1"))
+        )
     finally:
         hass.set_state(CoreState.running)
     assert not result.verified
@@ -586,7 +647,7 @@ async def test_pending_follow_ups_resume_at_every_setup(
 ) -> None:
     """CR-4 (BW-REQ-2060), BW-REQ-2087, CR-7: a follow-up travels with the commit, is
     resumed after a restart, raises Repairs while unresolved, and is removed once done."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     result = await _store_set(entry).async_commit(
         STORE_HOUSEHOLD, lambda c: None, ({"kind": "synthetic_follow_up"},)
@@ -623,30 +684,29 @@ async def test_pending_follow_ups_resume_at_every_setup(
 # --- Existing behaviour, diagnostics and removal -----------------------------------------------
 
 
-async def test_existing_installation_keeps_its_places_and_recovery_evidence(
+async def test_existing_recovery_evidence_is_migrated_and_tracks_every_place(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
-    """BW-REQ-2077: P-09 continues for the current implementation. An installation from
-    before WP-13A has recovery evidence and no markers: the evidence is adopted unchanged."""
+    """BW-REQ-2077, Recovery adaptation (P-09): evidence written by WP-13A (schema 1.1) is
+    migrated forward, its history kept, and every Place is tracked at its generation."""
     entry = household_entry(
         rooms=[
-            room_subentry_data("area_kitchen", "Kitchen", []),
-            room_subentry_data("area_hall", "Hall", []),
+            room_record("area_kitchen", "Kitchen", []),
+            room_record("area_hall", "Hall", []),
         ]
     )
-    evidence = {
-        "entries": {
-            entry.entry_id: {
-                "records": {},
-                "events": [{"at": "2026-12-15T00:00:00+00:00", "kind": "snapshot_created"}],
-            }
-        }
-    }
+    history = [{"at": "2026-12-15T00:00:00+00:00", "kind": "snapshot_created"}]
+    evidence = {"entries": {entry.entry_id: {"records": {}, "events": list(history)}}}
     hass_storage[RECOVERY_KEY] = _envelope(RECOVERY_KEY, evidence)
     assert await _setup(hass, entry)
-    assert hass_storage[RECOVERY_KEY]["data"] == evidence
+    saved = hass_storage[RECOVERY_KEY]
+    assert (saved["version"], saved["minor_version"]) == (1, 2)
+    section = saved["data"]["entries"][entry.entry_id]
+    assert section["events"][: len(history)] == history
+    assert set(section["records"]) == {"place~area_kitchen", "place~area_hall"}
+    assert {r["generation"] for r in section["records"].values()} == {1}
     assert entry.data[CONF_STORE_MARKERS][RECOVERY_KEY] == 1
-    assert {s.unique_id for s in entry.subentries.values()} == {"area_kitchen", "area_hall"}
+    assert {r.key for r in entry.runtime_data.records} == {"area_kitchen", "area_hall"}
     assert len(entry.runtime_data.rooms) == 2
 
 
@@ -654,11 +714,11 @@ async def test_diagnostics_report_conditions_and_counts_only(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
     """BW-REQ-2050 privacy: no configuration, Person or trust content in diagnostics."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     await _store_set(entry).async_commit(
         STORE_HOUSEHOLD,
-        lambda c: c.update(home={"name": "Synthetic Home"}),
+        lambda c: c.update(places=_synthetic_places("Synthetic Home")),
         ({"kind": "synthetic_follow_up", "target": "synthetic-target"},),
     )
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
@@ -681,7 +741,7 @@ async def test_deleting_the_integration_removes_its_stores(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
     """The Stores hold no configuration or trust content yet; deletion leaves none behind."""
-    entry = household_entry()
+    entry = household_entry(seed=False)
     assert await _setup(hass, entry)
     assert STORE_HOUSEHOLD in hass_storage and STORE_TRUST in hass_storage
     assert await hass.config_entries.async_remove(entry.entry_id)

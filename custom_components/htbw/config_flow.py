@@ -1,22 +1,17 @@
-"""Config, options, and Room subentry flows for HTBW Core.
+"""Config and options flows for HTBW Core.
 
-Configuration hierarchy (Issue #162, Owner decision B):
+Configuration hierarchy (WP-13; DEC-03, DL-191):
 
-- One household HTBW config entry: the Integration configuration authority. It
-  holds household/Integration-scoped settings only -- "Retain Enrollment
-  Recordings" (DL-145 SS2, placed in the Integration Options Flow by DL-148)
-  and the Voice Evidence App connection provisioned by Supervisor Discovery.
-- One native config subentry per HTBW Room: the Room Configuration authority.
-  Implements SS5 (Foundation Room Setup requirements), SS4.1 (atomic records),
-  and SS18 (native selectors) of
-  docs/architecture/foundation-room-interaction-roles-specification.md exactly
-  as #201 did; only the persistence carrier changed.
-
-Adding a Room collects the native Area context plus the two
-historically-integrated functions (voice_input, spoken_response_output), so
-optional setup does not block an initial, minimal configuration. `interface`
-and `physical_remote` are configured afterwards by reconfiguring the Room,
-consistent with "do not make optional functions block initial setup."
+- One household HTBW config entry, without subentries. It holds installation and
+  provider-connection settings only -- "Retain Enrollment Recordings" (DL-145 SS2,
+  placed in the Integration Options Flow by DL-148), Voice Identity enablement,
+  External Storage and the Voice Evidence App connection provisioned by Supervisor
+  Discovery -- and the Store initialization markers. Its options flow is the one
+  household gear.
+- Places, Merged Places, vocabulary and Room Interaction are household configuration
+  in the htbw.household Store, commissioned only in the BehavesWell Core Places
+  workspace (``websocket.py``). No subentry type is offered, so the integration page
+  shows no Room rows, no Add Room and no Room cog.
 """
 
 from __future__ import annotations
@@ -29,13 +24,9 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    ConfigSubentryFlow,
     OptionsFlow,
-    SubentryFlowResult,
 )
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import section
-from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import selector
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
@@ -46,18 +37,16 @@ from .const import (
     CONF_HOST,
     CONF_PORT,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
-    CONF_ROOM_ID,
     CONF_VOICE_EVIDENCE,
     CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
+    HOUSEHOLD_ENTRY_VERSION,
     HOUSEHOLD_TITLE,
     HOUSEHOLD_UNIQUE_ID,
     RETENTION_DELETE,
     RETENTION_RETAIN,
-    SUBENTRY_TYPE_ROOM,
     VOICE_IDENTITY_CAPABILITY_ID,
     ExternalStorageOutcome,
-    InteractionFunction,
 )
 from .external_storage import (
     CapabilityNotEmptyError,
@@ -66,57 +55,9 @@ from .external_storage import (
     is_media_path_sync,
 )
 from .repairs_support import async_project_voice_identity_disable_issue
-from .room_config import (
-    CONF_SPOKEN_RESPONSE_OUTPUT,
-    CONF_VOICE_INPUT,
-    FIELD_REFERENCES,
-    assignments_from_selections,
-    current_by_field,
-    field_selector,
-    unsupported_assignments,
-)
-from .storage import load_assignments, room_subentries, room_subentry_data
 from .voice_evidence import voice_identity_enabled
 
 CONF_CONFIRM = "confirm"
-
-
-def _build_initial_schema() -> probatio.Schema:
-    return probatio.Schema(
-        {
-            probatio.Required("area_id"): selector.AreaSelector(selector.AreaSelectorConfig()),
-            probatio.Optional(CONF_VOICE_INPUT): field_selector(CONF_VOICE_INPUT),
-            probatio.Optional(CONF_SPOKEN_RESPONSE_OUTPUT): field_selector(
-                CONF_SPOKEN_RESPONSE_OUTPUT
-            ),
-        }
-    )
-
-
-def _build_options_schema(current: dict[str, list[str]]) -> probatio.Schema:
-    fields = probatio.Schema(
-        {
-            probatio.Optional(
-                field, description={"suggested_value": current.get(field)}
-            ): field_selector(field)
-            for field in FIELD_REFERENCES
-        }
-    )
-    return probatio.Schema(
-        {
-            probatio.Optional(function.value): section(
-                probatio.Schema(
-                    {
-                        key: value
-                        for key, value in fields.schema.items()
-                        if FIELD_REFERENCES[key.schema][0] is function
-                    }
-                ),
-                {"collapsed": False},
-            )
-            for function in InteractionFunction
-        }
-    )
 
 
 def _retention_schema(default: str | None = None) -> probatio.Schema:
@@ -215,7 +156,7 @@ def _discovery_connection(discovery_info: HassioServiceInfo) -> dict[str, Any] |
 class HTBWConfigFlow(ConfigFlow, domain=DOMAIN):
     """Config flow for the single household HTBW entry."""
 
-    VERSION = 2
+    VERSION = HOUSEHOLD_ENTRY_VERSION
     MINOR_VERSION = 1
 
     def __init__(self) -> None:
@@ -271,14 +212,6 @@ class HTBWConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> HTBWOptionsFlow:
         """Return the household (Integration-scoped) options flow."""
         return HTBWOptionsFlow()
-
-    @classmethod
-    @callback
-    def async_get_supported_subentry_types(
-        cls, config_entry: ConfigEntry
-    ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Rooms are native config subentries of the household entry."""
-        return {SUBENTRY_TYPE_ROOM: RoomSubentryFlow}
 
 
 class HTBWOptionsFlow(OptionsFlow):
@@ -437,59 +370,3 @@ class HTBWOptionsFlow(OptionsFlow):
         except ExternalStorageUnavailableError, OSError:
             return "voice_identity_storage_unavailable", "folder_removal_failed"
         return None, None
-
-
-class RoomSubentryFlow(ConfigSubentryFlow):
-    """Add or reconfigure one HTBW Room's Interaction Function Assignments."""
-
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Add a Room (spec SS5): Area plus the two historically-integrated functions."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            area_id = user_input["area_id"]
-            entry = self._get_entry()
-            if any(s.unique_id == area_id for s in room_subentries(entry)):
-                return self.async_abort(reason="already_configured")
-            area_entry = ar.async_get(self.hass).async_get_area(area_id)
-            if area_entry is None:
-                errors["area_id"] = "area_not_found"
-            else:
-                assignments = assignments_from_selections(area_id, user_input)
-                return self.async_create_entry(
-                    title=area_entry.name,
-                    data=room_subentry_data(area_id, assignments),
-                    unique_id=area_id,
-                )
-
-        return self.async_show_form(
-            step_id="user", data_schema=_build_initial_schema(), errors=errors
-        )
-
-    async def async_step_reconfigure(
-        self, user_input: dict[str, Any] | None = None
-    ) -> SubentryFlowResult:
-        """Reconfigure any of the four Interaction Function Assignments (spec SS5)."""
-        entry = self._get_entry()
-        subentry = self._get_reconfigure_subentry()
-        room_id = subentry.data[CONF_ROOM_ID]
-        current_assignments = load_assignments(subentry)
-        errors: dict[str, str] = {}
-        if unsupported_assignments(current_assignments):
-            errors["base"] = "unsupported_reference_type"
-
-        if user_input is not None and not errors:
-            # Sections change only the form payload, not the persisted assignment shape.
-            selections = {
-                field: user_input.get(function.value, {}).get(field, [])
-                for field, (function, _) in FIELD_REFERENCES.items()
-            }
-            assignments = assignments_from_selections(room_id, selections, current_assignments)
-            return self.async_update_and_abort(
-                entry, subentry, data=room_subentry_data(room_id, assignments, subentry.data)
-            )
-
-        return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=_build_options_schema(current_by_field(current_assignments)),
-            errors=errors,
-        )

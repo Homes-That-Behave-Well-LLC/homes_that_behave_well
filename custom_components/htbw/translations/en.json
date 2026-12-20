@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Set up HTBW",
-        "description": "This creates your household's HTBW configuration. Rooms are added afterward, beneath it.\n\nRetain Enrollment Recordings decides whether the ten voice recordings captured when someone sets up Voice Identity are kept after their Voiceprint is created. Keeping them may let a future Voice Identity update rebuild a Voiceprint automatically; it is never a guarantee. Deleting them means a future incompatible update would require that person to enroll again. This setting never deletes a working Voiceprint, and you can change it later.",
+        "description": "This creates your household's HTBW configuration. Places are set up afterward in the BehavesWell Core panel.\n\nRetain Enrollment Recordings decides whether the ten voice recordings captured when someone sets up Voice Identity are kept after their Voiceprint is created. Keeping them may let a future Voice Identity update rebuild a Voiceprint automatically; it is never a guarantee. Deleting them means a future incompatible update would require that person to enroll again. This setting never deletes a working Voiceprint, and you can change it later.",
         "data": {
           "retain_enrollment_recordings": "Retain Enrollment Recordings"
         },
@@ -64,71 +64,6 @@
       "voice_identity_storage_locked": "External Storage cannot be changed or removed while Voice Identity is on, because Voiceprints are kept there. To change it: 1. turn off Voice Identity (the BehavesWell Voice Evidence App deletes all its biometric evidence); 2. wait for that to complete; 3. change External Storage; 4. turn Voice Identity back on. Earlier storage locations are never deleted automatically."
     }
   },
-  "config_subentries": {
-    "room": {
-      "initiate_flow": {
-        "user": "Add Room"
-      },
-      "entry_type": "Room",
-      "step": {
-        "user": {
-          "title": "Add an HTBW room",
-          "description": "Configure how this room participates in HTBW. Choose the room and, if applicable, its voice input and spoken response output. You can add an interface or physical remote afterward by reconfiguring the room.",
-          "data": {
-            "area_id": "Room (Area)",
-            "voice_input": "Voice input",
-            "spoken_response_output": "Spoken response output"
-          },
-          "data_description": {
-            "area_id": "The Home Assistant area this HTBW Room represents. Each area can be added once.",
-            "voice_input": "Entities that hear spoken requests in this room, such as an Assist satellite. Optional.",
-            "spoken_response_output": "Media players that speak responses in this room. Optional."
-          }
-        },
-        "reconfigure": {
-          "title": "Room interaction functions",
-          "description": "Select the native Home Assistant entities or devices assigned to each interaction function for this room. Multiple selections are independent assignments, not a priority or fallback order. Clear a field to remove its participating assignments.",
-          "sections": {
-            "voice_input": {
-              "name": "Voice input",
-              "data": {
-                "voice_input": "Entities",
-                "voice_input_devices": "Devices"
-              }
-            },
-            "spoken_response_output": {
-              "name": "Spoken response output",
-              "data": {
-                "spoken_response_output": "Entities",
-                "spoken_response_output_devices": "Devices"
-              }
-            },
-            "interface": {
-              "name": "Interface",
-              "description": "Select devices that provide this room's visual or manual interface.",
-              "data": {
-                "interface": "Devices"
-              }
-            },
-            "physical_remote": {
-              "name": "Physical remote",
-              "data": {
-                "physical_remote": "Entities",
-                "physical_remote_devices": "Devices"
-              }
-            }
-          }
-        }
-      },
-      "error": {
-        "area_not_found": "The selected room could not be found.",
-        "unsupported_reference_type": "A stored assignment uses a native reference type this form cannot edit. No assignments have been changed. Report this configuration limitation to the integration maintainer."
-      },
-      "abort": {
-        "already_configured": "This room is already configured."
-      }
-    }
-  },
   "selector": {
     "retain_enrollment_recordings": {
       "options": {
@@ -139,7 +74,7 @@
   },
   "exceptions": {
     "invalid_room_data": {
-      "message": "HTBW could not start because its stored Room configuration is invalid. Nothing was changed or deleted. Restore a Home Assistant backup taken before this happened, or report the problem on the HTBW issue tracker."
+      "message": "BehavesWell Core could not start because its saved household configuration is invalid. Nothing was changed or deleted. Restore a Home Assistant backup taken before this happened, or report the problem on the HTBW issue tracker."
     },
     "household_store_lost": {
       "message": "BehavesWell Core could not start because its saved household configuration was set up before but is now missing or damaged. It is not treated as a new installation and nothing was written. Open Settings > System > Repairs to choose what to do."
@@ -155,16 +90,15 @@
     },
     "store_migration_failed": {
       "message": "BehavesWell Core could not start because its saved {store} (schema {version}) could not be updated to this version. The saved file was left as it was. Install a fixed BehavesWell Core version."
+    },
+    "household_store_residual": {
+      "message": "BehavesWell Core could not start because it found household configuration from an earlier installation, which is never taken over. Nothing was written. Open Settings > System > Repairs to choose what to do."
     }
   },
   "issues": {
     "missing_reference": {
       "title": "A configured HTBW reference no longer exists",
       "description": "The {function} assignment for \"{entry_title}\" refers to {reference_id}, which no longer exists in Home Assistant. HTBW will not search for a replacement. Open this room's configuration under the HTBW integration and choose a new reference, or remove the assignment."
-    },
-    "room_migration_conflict": {
-      "title": "An HTBW room could not be moved into the household configuration",
-      "description": "The earlier HTBW room entry \"{entry_title}\" could not be moved under the household HTBW entry because a room with the same Area already exists there with different settings. Nothing was deleted: the earlier entry is kept so its settings can be recovered. Compare the two, keep the correct room configuration, and remove the other entry."
     },
     "voice_evidence_unreachable": {
       "title": "Voice evidence is unavailable: the BehavesWell Voice Evidence App cannot be reached",
@@ -235,12 +169,12 @@
       "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Biometric evidence is only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that the App did not confirm. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
     },
     "merged_place_deleted": {
-      "title": "Merged Place {name} was deleted",
+      "title": "Merged Place {name} is missing",
       "fix_flow": {
         "step": {
           "init": {
-            "title": "Merged Place {name} was deleted",
-            "description": "**{name}** was deleted from the BehavesWell Core integration settings without being unmerged. Its Areas ({areas}) are unchanged in Home Assistant and now appear as separate Places, and the settings saved in each Area's own Place were not affected.\n\nA recovery copy holds what belonged only to the Merged Place: its name and Areas, {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names.\n\nNothing changes until you choose.",
+            "title": "Merged Place {name} is missing",
+            "description": "**{name}** is no longer in the BehavesWell Core household configuration, although it was never unmerged (for example, an older copy of the configuration was restored). Its Areas ({areas}) are unchanged in Home Assistant and now appear as separate Places, and the settings saved in each Area's own Place were not affected.\n\nA recovery copy holds what belonged only to the Merged Place: its name and Areas, {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names.\n\nNothing changes until you choose.",
             "menu_options": {
               "restore": "Restore {name}",
               "remove": "Remove permanently"
@@ -270,8 +204,8 @@
           "restore_name_taken": "{name} cannot be restored: another Merged Place now uses that name. BehavesWell does not rename it for you. Rename the other Place, then try again. The recovery copy is kept.",
           "restore_already_active": "{name} is already active, so nothing was restored and no duplicate was created.",
           "restore_record_invalid": "The recovery copy of {name} is not complete or not valid, so it cannot be restored safely. It is kept; you can remove it permanently.",
-          "restore_failed": "{name} could not be restored. Nothing was changed, and the recovery copy and this repair are kept. Try again, or check the Home Assistant log.",
-          "verification_failed": "{name} was re-added but did not match the recovery copy, so it was taken out again. Nothing else was changed; the recovery copy and this repair are kept.",
+          "restore_failed": "{name} could not be restored because BehavesWell Core could not confirm the save. Nothing was changed, and the recovery copy and this repair are kept. Try again, or check the Home Assistant log.",
+          "verification_failed": "{name} was saved but did not match the recovery copy. The recovery copy and this repair are kept; check the Home Assistant log.",
           "storage_failed": "The recovery copy could not be updated, so it was not removed. Try again, or check the Home Assistant log."
         }
       }
@@ -286,7 +220,19 @@
         "step": {
           "init": {
             "title": "BehavesWell Core household configuration is missing or damaged",
-            "description": "BehavesWell Core saved its household configuration before, but the file is now missing or damaged, so BehavesWell Core did not start. It was not treated as a new installation and nothing was written. If the file was damaged, Home Assistant kept a copy marked \"corrupt\" in its storage folder and raised its own repair.\n\nYou can restore a Home Assistant backup taken before this happened. Or you can start again with empty household configuration: BehavesWell Core then starts, and the damaged copy is kept. Places, Merged Places and their settings are saved separately and are not affected.",
+            "description": "BehavesWell Core saved its household configuration before (Places, Merged Places and their settings), but the file is now missing or damaged, so BehavesWell Core did not start. It was not treated as a new installation and nothing was written. If the file was damaged, Home Assistant kept a copy marked \"corrupt\" in its storage folder and raised its own repair.\n\nYou can restore the configuration from BehavesWell's recovery copies, restore a Home Assistant backup taken before this happened, or start again with empty household configuration.",
+            "menu_options": {
+              "restore": "Restore from recovery copies",
+              "start_empty": "Start again with empty household configuration"
+            }
+          },
+          "restore": {
+            "title": "Restore the household configuration",
+            "description": "The recovery copies hold {places} Places and {merged} Merged Places. All of them are restored exactly as recorded, or none is. Trust records, consent and authorizations are never restored from recovery copies. BehavesWell Core then starts again."
+          },
+          "start_empty": {
+            "title": "Start again with empty household configuration",
+            "description": "BehavesWell Core starts with no Places or Merged Places configured; you set them up again in the Places panel. The damaged copy is kept.",
             "data": {
               "confirm": "Start again with empty household configuration"
             }
@@ -297,7 +243,10 @@
         },
         "abort": {
           "already_resolved": "This no longer needs attention.",
-          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log.",
+          "restore_no_evidence": "There are no recovery copies to restore from. You can restore a Home Assistant backup, or start again with empty household configuration.",
+          "restore_record_invalid": "A recovery copy is not complete or not valid, so nothing was restored: the configuration is restored whole or not at all. You can restore a Home Assistant backup, or start again with empty household configuration.",
+          "restore_conflict": "Two recovery copies claim the same Area or name, so nothing was restored: the configuration is restored whole or not at all. You can restore a Home Assistant backup, or start again with empty household configuration."
         }
       }
     },
@@ -305,7 +254,7 @@
       "title": "BehavesWell Core trust records are missing or damaged",
       "fix_flow": {
         "step": {
-          "init": {
+          "start_empty": {
             "title": "BehavesWell Core trust records are missing or damaged",
             "description": "BehavesWell Core saved its trust records before (consent, grants and authorizations), but the file is now missing or damaged. Everything that depends on them stays refused until this is resolved; home control continues. Trust records are never restored from recovery copies: after you start again, consent and authorizations must be given again.\n\nIf the file was damaged, Home Assistant kept a copy marked \"corrupt\" and raised its own repair.",
             "data": {
@@ -323,12 +272,12 @@
       }
     },
     "store_lost_recovery": {
-      "title": "Merged Place recovery copies are missing or damaged",
+      "title": "Place recovery copies are missing or damaged",
       "fix_flow": {
         "step": {
-          "init": {
-            "title": "Merged Place recovery copies are missing or damaged",
-            "description": "BehavesWell Core saved recovery copies of your Merged Places before, but they are now missing or damaged. Your Places and Merged Places are not affected, but a Merged Place deleted from the integration settings could not be recovered, and changes that need a recovery copy are refused.\n\nIf you continue, any open Merged Place recovery cases in the lost copies cannot be recovered, and new recovery copies are made from your current Merged Places.",
+          "start_empty": {
+            "title": "Place recovery copies are missing or damaged",
+            "description": "BehavesWell Core saved recovery copies of your Places and Merged Places before, but they are now missing or damaged. Your Places and Merged Places are not affected, but lost configuration could not be recovered, and changes that need a recovery copy are refused.\n\nIf you continue, any open recovery cases in the lost copies cannot be recovered, and new recovery copies are made from your current Places and Merged Places.",
             "data": {
               "confirm": "I understand that open recovery cases are lost; make new recovery copies"
             }
@@ -347,7 +296,7 @@
       "title": "BehavesWell Core {store} are missing or damaged",
       "fix_flow": {
         "step": {
-          "init": {
+          "start_empty": {
             "title": "BehavesWell Core {store} are missing or damaged",
             "description": "BehavesWell Core saved its {store} before, but the file is now missing or damaged. This function stays unavailable until you decide; everything else continues. Nothing is recreated or restored automatically.",
             "data": {
@@ -387,6 +336,178 @@
     "store_pending_unresolved": {
       "title": "BehavesWell Core has unfinished follow-up work",
       "description": "{count} follow-up steps saved with an earlier change to the {store} could not be completed. They are kept and tried again when BehavesWell Core starts or is reloaded. Check the Home Assistant log for details."
+    },
+    "place_deleted": {
+      "title": "Place {name} is missing",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Place {name} is missing",
+            "description": "The BehavesWell configuration of **{name}** is no longer in the household configuration, although nobody removed it (for example, an older copy of the configuration was restored). The Area itself ({areas}) is unchanged in Home Assistant.\n\nA recovery copy holds its configuration: {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names.\n\nNothing changes until you choose.",
+            "menu_options": {
+              "restore": "Restore {name}",
+              "remove": "Remove permanently"
+            }
+          },
+          "restore": {
+            "title": "Restore {name}",
+            "description": "Restoring puts the configuration in the recovery copy back on the Area {areas}: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair."
+          },
+          "remove": {
+            "title": "Remove {name} permanently",
+            "description": "This permanently deletes the recovery copy of the configuration of **{name}**: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. It cannot be restored afterwards. The Area itself, its devices and entities are kept.",
+            "data": {
+              "confirm": "I understand that this recovery copy will be deleted permanently"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to remove the recovery copy, or close this dialog to keep it."
+        },
+        "abort": {
+          "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",
+          "already_resolved": "This Place no longer needs recovery.",
+          "restore_areas_missing": "{name} cannot be restored: its Area no longer exists in Home Assistant. BehavesWell does not substitute another Area. The recovery copy is kept; you can remove it permanently.",
+          "restore_already_configured": "{name} cannot be restored: its Area already has a BehavesWell configuration. Nothing was replaced, and the recovery copy is kept.",
+          "restore_already_active": "{name} is already active, so nothing was restored and no duplicate was created.",
+          "restore_record_invalid": "The recovery copy of {name} is not complete or not valid, so it cannot be restored safely. It is kept; you can remove it permanently.",
+          "restore_failed": "{name} could not be restored because BehavesWell Core could not confirm the save. Nothing was changed, and the recovery copy and this repair are kept. Try again, or check the Home Assistant log.",
+          "verification_failed": "{name} was saved but did not match the recovery copy. The recovery copy and this repair are kept; check the Home Assistant log.",
+          "storage_failed": "The recovery copy could not be updated, so it was not removed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "place_area_missing": {
+      "title": "The Area of Place {name} was deleted",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "The Area of Place {name} was deleted",
+            "description": "The Home Assistant Area of **{name}** was deleted. Its BehavesWell configuration is kept: {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. BehavesWell never recreates an Area and never matches one by name.\n\nNothing changes until you choose.",
+            "menu_options": {
+              "reattach": "Reattach to an existing Area",
+              "remove": "Remove permanently"
+            }
+          },
+          "reattach": {
+            "title": "Reattach {name}",
+            "description": "Choose the existing Area this configuration belongs to. The Area must not already have its own BehavesWell configuration. Native Areas, devices and entities are not changed.",
+            "data": {
+              "area_id": "Area"
+            }
+          },
+          "remove": {
+            "title": "Remove {name} permanently",
+            "description": "This permanently deletes the BehavesWell configuration of **{name}** and its recovery copy: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. It cannot be restored afterwards. Devices and entities are not changed.",
+            "data": {
+              "confirm": "I understand that this configuration will be deleted permanently"
+            }
+          }
+        },
+        "error": {
+          "unknown_area": "Choose an Area that exists in Home Assistant.",
+          "already_configured": "That Area already has its own BehavesWell configuration. Choose another Area; nothing is replaced.",
+          "already_merged": "That Area already belongs to a Merged Place. Choose another Area.",
+          "no_floor": "That Area has no Floor. A Merged Place's Areas must all be on one Floor.",
+          "floor_mismatch": "That Area is on a different Floor from the other Areas of this Merged Place.",
+          "already_resolved": "This was resolved in the meantime; close this dialog.",
+          "not_saved": "BehavesWell Core could not confirm the save, so nothing was changed. Try again, or check the Home Assistant log.",
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",
+          "already_resolved": "This no longer needs attention.",
+          "unprotected": "BehavesWell Core cannot save recovery copies right now, so nothing is removed. Resolve the recovery copy repair first.",
+          "storage_failed": "BehavesWell Core could not confirm the save, so nothing was removed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "merged_place_area_missing": {
+      "title": "An Area of Merged Place {name} was deleted",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "An Area of Merged Place {name} was deleted",
+            "description": "An Area of **{name}** was deleted from Home Assistant. Its Areas are now: {areas}. The Merged Place and its configuration are kept: {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. BehavesWell never recreates an Area and never matches one by name.\n\nYou can also keep it as it is and use **Unmerge** in BehavesWell to give its configuration to the remaining Areas. Nothing changes until you choose.",
+            "menu_options": {
+              "reattach": "Replace the deleted Area with an existing Area",
+              "remove": "Remove permanently"
+            }
+          },
+          "reattach": {
+            "title": "Replace the deleted Area of {name}",
+            "description": "Choose the existing Area that takes the deleted Area's place in {name}. It must be on the same Floor as the other Areas and must not belong to another Merged Place. Native Areas, devices and entities are not changed.",
+            "data": {
+              "area_id": "Area"
+            }
+          },
+          "remove": {
+            "title": "Remove {name} permanently",
+            "description": "This permanently deletes **{name}** and its recovery copy: its name, {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names that belonged only to the Merged Place. It cannot be restored afterwards. The settings saved in each remaining Area's own Place are kept. To keep these items, close this dialog and use **Unmerge** in BehavesWell instead.",
+            "data": {
+              "confirm": "I understand that this Merged Place will be deleted permanently"
+            }
+          }
+        },
+        "error": {
+          "unknown_area": "Choose an Area that exists in Home Assistant.",
+          "already_configured": "That Area already has its own BehavesWell configuration. Choose another Area; nothing is replaced.",
+          "already_merged": "That Area already belongs to a Merged Place. Choose another Area.",
+          "no_floor": "That Area has no Floor. A Merged Place's Areas must all be on one Floor.",
+          "floor_mismatch": "That Area is on a different Floor from the other Areas of this Merged Place.",
+          "already_resolved": "This was resolved in the meantime; close this dialog.",
+          "not_saved": "BehavesWell Core could not confirm the save, so nothing was changed. Try again, or check the Home Assistant log.",
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",
+          "already_resolved": "This no longer needs attention.",
+          "unprotected": "BehavesWell Core cannot save recovery copies right now, so nothing is removed. Resolve the recovery copy repair first.",
+          "storage_failed": "BehavesWell Core could not confirm the save, so nothing was removed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_residual_household": {
+      "title": "BehavesWell Core found household configuration from an earlier installation",
+      "fix_flow": {
+        "step": {
+          "start_empty": {
+            "title": "Household configuration from an earlier installation",
+            "description": "BehavesWell Core found a saved household configuration that this installation did not create, for example one left behind when the integration was deleted earlier. It is never taken over, so BehavesWell Core did not start and nothing was written.\n\nYou can restore a Home Assistant backup instead. Or you can start with empty household configuration: the earlier file is replaced, and you set up your Places again in the Places panel.",
+            "data": {
+              "confirm": "Replace it and start with empty household configuration"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_residual_trust": {
+      "title": "BehavesWell Core found trust records from an earlier installation",
+      "fix_flow": {
+        "step": {
+          "start_empty": {
+            "title": "Trust records from an earlier installation",
+            "description": "BehavesWell Core found saved trust records (consent, grants and authorizations) that this installation did not create. They are never taken over: everything that depends on them stays refused; home control continues.\n\nIf you continue, the earlier file is replaced with empty trust records, and consent and authorizations must be given again.",
+            "data": {
+              "confirm": "Replace them and start with empty trust records"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
     }
   }
 }

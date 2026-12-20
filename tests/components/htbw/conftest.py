@@ -1,31 +1,39 @@
 """Pytest fixtures for HTBW Core tests.
 
-Issue #162 (Owner decision B): one household HTBW config entry with each Room as
-a native config subentry. `mock_config_entry` is that household entry with one
-Den Room subentry; Room-level helpers read and write the Den subentry exactly
-where #201's tests read and wrote the per-Room entry.
+WP-13 (DEC-03, DL-191; Issue #232): one household HTBW config entry (version 3) without
+subentries; the household configuration -- every Place and Merged Place -- is a record in
+the ``htbw.household`` Store. ``mock_config_entry`` is that household entry with one
+unconfigured Den Place. Seeded records are written to Home Assistant's mocked storage
+(``hass_storage``) before setup, with the initialization marker that says the Store was
+created by this installation. Room-level helpers read and write the Den Place through
+the governed commit path, as the Places workspace does.
 """
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
-from homeassistant import config_entries
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.htbw.const import (
+    CONF_AREA_IDS,
     CONF_ASSIGNMENTS,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
+    CONF_STORE_MARKERS,
     DOMAIN,
+    HOUSEHOLD_ENTRY_VERSION,
     HOUSEHOLD_TITLE,
     HOUSEHOLD_UNIQUE_ID,
+    RECORD_MERGED,
+    RECORD_PLACE,
     RETENTION_DELETE,
-    SUBENTRY_TYPE_ROOM,
+    STORE_HOUSEHOLD,
 )
+from custom_components.htbw.storage import PlaceRecord
 
 # The initialization markers a first setup records in the household entry (WP-13A, C1):
 # each Store's key and schema version. They are the entry's only data until a provider
@@ -33,7 +41,82 @@ from custom_components.htbw.const import (
 INITIALIZED_MARKERS = {"htbw.household": 1, "htbw.trust": 1, "htbw.merged_place_recovery": 1}
 
 DEN_ROOM_ID = "area_den"
-DEN_SUBENTRY_ID = "den_room_subentry"
+DEN_PLACE_ID = "place~area_den"
+
+# Home Assistant's mocked storage for the running test (``hass_storage``).
+_STORAGE: dict[str, Any] = {}
+
+
+@pytest.fixture(autouse=True)
+def _household_storage(hass_storage: dict[str, Any]) -> dict[str, Any]:
+    """Let ``household_entry`` seed ``htbw.household`` in the mocked storage."""
+    global _STORAGE  # noqa: PLW0603
+    _STORAGE = hass_storage
+    return hass_storage
+
+
+def room_record(
+    room_id: str,
+    title: str,
+    assignments: list[dict[str, Any]],
+    *,
+    place_id: str | None = None,
+    data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One Place record to seed: an Area's Room configuration."""
+    return {
+        "kind": RECORD_PLACE,
+        "key": room_id,
+        "id": place_id or f"place~{room_id}",
+        "title": title,
+        "data": data
+        if data is not None
+        else {CONF_ROOM_ID: room_id, CONF_ASSIGNMENTS: assignments},
+    }
+
+
+def merged_place_record(
+    merged_id: str,
+    title: str,
+    area_ids: list[str],
+    *,
+    data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One Merged Place record to seed (DL-162)."""
+    return {
+        "kind": RECORD_MERGED,
+        "key": merged_id,
+        "title": title,
+        "data": data if data is not None else {CONF_AREA_IDS: area_ids, CONF_ASSIGNMENTS: []},
+    }
+
+
+def household_content(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """``htbw.household`` content holding the given records."""
+    content: dict[str, Any] = {"places": {}, "merged": {}}
+    for record in records:
+        if record["kind"] == RECORD_MERGED:
+            content["merged"][record["key"]] = {
+                "title": record["title"],
+                "data": copy.deepcopy(record["data"]),
+            }
+        else:
+            content["places"][record["key"]] = {
+                "id": record["id"],
+                "title": record["title"],
+                "data": copy.deepcopy(record["data"]),
+            }
+    return content
+
+
+def seed_household(storage: dict[str, Any], records: list[dict[str, Any]]) -> None:
+    """Write ``htbw.household`` holding the records, as a verified Store would."""
+    storage[STORE_HOUSEHOLD] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": STORE_HOUSEHOLD,
+        "data": {"generation": 1, "pending_operations": [], "content": household_content(records)},
+    }
 
 
 def household_entry(
@@ -41,88 +124,86 @@ def household_entry(
     rooms: list[dict[str, Any]] | None = None,
     data: dict[str, Any] | None = None,
     options: dict[str, Any] | None = None,
+    seed: bool = True,
 ) -> MockConfigEntry:
-    """Build a household HTBW entry (version 2) with the given Room subentries."""
+    """Build the household HTBW entry and seed its configuration records.
+
+    ``rooms`` are ``room_record`` and ``merged_place_record`` results; by default, one
+    unconfigured Den Place. The household Store is marked as initialized by this
+    installation, as it is after a first setup. ``seed=False`` writes no Store and adds no
+    marker: a first installation, or a test that arranges the Stores itself.
+    """
+    entry_data = dict(data or {})
+    if seed:
+        records = rooms if rooms is not None else [room_record(DEN_ROOM_ID, "Den", [])]
+        seed_household(_STORAGE, records)
+        markers = dict(entry_data.get(CONF_STORE_MARKERS, {}))
+        markers.setdefault(STORE_HOUSEHOLD, 1)
+        entry_data[CONF_STORE_MARKERS] = markers
     return MockConfigEntry(
         domain=DOMAIN,
         title=HOUSEHOLD_TITLE,
         unique_id=HOUSEHOLD_UNIQUE_ID,
-        version=2,
+        version=HOUSEHOLD_ENTRY_VERSION,
         minor_version=1,
-        data=data or {},
+        data=entry_data,
         options=options
         if options is not None
         else {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE},
-        subentries_data=rooms
-        if rooms is not None
-        else [room_subentry_data(DEN_ROOM_ID, "Den", [], subentry_id=DEN_SUBENTRY_ID)],
     )
 
 
-def room_subentry_data(
-    room_id: str,
-    title: str,
-    assignments: list[dict[str, Any]],
-    *,
-    subentry_id: str | None = None,
-) -> dict[str, Any]:
-    """Return subentries_data for one Room."""
-    data: dict[str, Any] = {
-        "data": {CONF_ROOM_ID: room_id, CONF_ASSIGNMENTS: assignments},
-        "subentry_type": SUBENTRY_TYPE_ROOM,
-        "title": title,
-        "unique_id": room_id,
-    }
-    if subentry_id is not None:
-        data["subentry_id"] = subentry_id
-    return data
+def place(entry: MockConfigEntry, area_id: str) -> PlaceRecord | None:
+    """The live Place record for an Area, if any."""
+    return next(
+        (r for r in entry.runtime_data.records if not r.is_merged and r.key == area_id), None
+    )
 
 
-def den(entry: MockConfigEntry) -> ConfigSubentry:
-    """Return the Den Room subentry."""
-    return next(s for s in entry.subentries.values() if s.unique_id == DEN_ROOM_ID)
+def merged(entry: MockConfigEntry, merged_id: str | None = None) -> list[PlaceRecord]:
+    """The live Merged Place records (or the one with this identifier)."""
+    return [
+        r
+        for r in entry.runtime_data.records
+        if r.is_merged and (merged_id is None or r.key == merged_id)
+    ]
 
 
-def set_den_assignments(
+def den(entry: MockConfigEntry) -> PlaceRecord:
+    """Return the Den Place record."""
+    record = place(entry, DEN_ROOM_ID)
+    assert record is not None
+    return record
+
+
+async def set_den_assignments(
     hass: HomeAssistant, entry: MockConfigEntry, assignments: list[dict[str, Any]]
 ) -> None:
-    """Write the Den Room subentry's records (fires the entry's update listener)."""
-    subentry = den(entry)
-    hass.config_entries.async_update_subentry(
-        entry,
-        subentry,
-        data={CONF_ROOM_ID: subentry.data[CONF_ROOM_ID], CONF_ASSIGNMENTS: assignments},
+    """Write the Den Place's records through the governed commit path."""
+    from custom_components.htbw.household import async_commit  # noqa: PLC0415
+    from custom_components.htbw.storage import put  # noqa: PLC0415
+
+    current = den(entry)
+    record = PlaceRecord(
+        RECORD_PLACE,
+        current.key,
+        current.record_id,
+        current.title,
+        {**current.data, CONF_ROOM_ID: DEN_ROOM_ID, CONF_ASSIGNMENTS: assignments},
     )
+    await async_commit(hass, entry, [put(record, current)])
+    await hass.async_block_till_done()
 
 
-async def start_den_reconfigure(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, Any]:
-    """Open the Den Room reconfigure flow (the #201 Room options form)."""
-    return await hass.config_entries.subentries.async_init(
-        (entry.entry_id, SUBENTRY_TYPE_ROOM),
-        context={
-            "source": config_entries.SOURCE_RECONFIGURE,
-            "subentry_id": den(entry).subentry_id,
-        },
-    )
-
-
-def legacy_room_entry(
-    room_id: str, title: str, assignments: list[dict[str, Any]]
-) -> MockConfigEntry:
-    """A #201 (version 1) per-Room config entry, exactly as #201 stored it."""
-    return MockConfigEntry(
-        domain=DOMAIN,
-        title=title,
-        unique_id=room_id,
-        version=1,
-        data={CONF_ROOM_ID: room_id},
-        options={CONF_ASSIGNMENTS: assignments},
-    )
+def stored_household(storage: dict[str, Any]) -> dict[str, Any]:
+    """The ``htbw.household`` content on (mocked) disk."""
+    content: dict[str, Any] = storage[STORE_HOUSEHOLD]["data"]["content"]
+    return content
 
 
 @pytest.fixture
 def mock_config_entry() -> MockConfigEntry:
-    """Return the household HTBW entry with one unconfigured Den Room subentry."""
+    """Return the household HTBW entry with one unconfigured Den Place."""
     return household_entry()
 
 
@@ -136,3 +217,15 @@ async def setup_integration(
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     return mock_config_entry
+
+
+async def update_place_data(
+    hass: HomeAssistant, entry: MockConfigEntry, record: PlaceRecord, data: dict[str, Any]
+) -> None:
+    """Replace one record's data through the governed commit path."""
+    from custom_components.htbw.household import async_commit  # noqa: PLC0415
+    from custom_components.htbw.storage import put  # noqa: PLC0415
+
+    new = PlaceRecord(record.kind, record.key, record.record_id, record.title, data)
+    await async_commit(hass, entry, [put(new, record)])
+    await hass.async_block_till_done()

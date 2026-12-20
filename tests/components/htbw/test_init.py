@@ -9,7 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.htbw.const import CONF_ASSIGNMENTS, InteractionFunction
 from custom_components.htbw.foundation import get_room_interaction_assignments
 
-from .conftest import DEN_ROOM_ID, den, set_den_assignments
+from .conftest import DEN_ROOM_ID, den, household_entry, room_record, set_den_assignments
 
 
 async def test_setup_and_unload_entry(
@@ -19,7 +19,7 @@ async def test_setup_and_unload_entry(
     assert setup_integration.state is ConfigEntryState.LOADED
     assert setup_integration.runtime_data is not None
     assert setup_integration.runtime_data.assignments == []
-    assert list(setup_integration.runtime_data.rooms) == [den(setup_integration).subentry_id]
+    assert list(setup_integration.runtime_data.rooms) == [den(setup_integration).key]
 
     assert await hass.config_entries.async_unload(setup_integration.entry_id)
     await hass.async_block_till_done()
@@ -29,8 +29,8 @@ async def test_setup_and_unload_entry(
 async def test_assignments_persist_across_reload(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
-    """Configured Room assignments survive subentry updates and reload reconstruction."""
-    set_den_assignments(
+    """Configured Room assignments survive record updates and reload reconstruction."""
+    await set_den_assignments(
         hass,
         setup_integration,
         [
@@ -61,14 +61,12 @@ async def test_assignments_persist_across_reload(
     assert result.assignment.reference_id == "assist_satellite.den_satellite"
 
 
-async def test_invalid_stored_assignment_fails_setup_explicitly(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
-) -> None:
-    mock_config_entry.add_to_hass(hass)
-    set_den_assignments(hass, mock_config_entry, [{"function": "voice_input"}])
-    assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
+async def test_invalid_stored_assignment_fails_setup_explicitly(hass: HomeAssistant) -> None:
+    entry = household_entry(rooms=[room_record(DEN_ROOM_ID, "Den", [{"function": "voice_input"}])])
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
-    assert mock_config_entry.reason is not None
-    assert mock_config_entry.reason.startswith("HTBW could not start")
-    assert "Nothing was changed or deleted" in mock_config_entry.reason
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.reason is not None
+    assert entry.reason.startswith("BehavesWell Core could not start")
+    assert "Nothing was changed or deleted" in entry.reason

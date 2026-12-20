@@ -1,9 +1,8 @@
-"""Room configuration shared by the Room subentry flow and Places (Issue #226).
+"""Room configuration selectors and validation used by Places (Issue #226).
 
-Moved unchanged from ``config_flow.py`` so the integration page's **Add Room** and
-the BehavesWell Core Places workspace build identical Room subentry data with the
-same selectors and the same validation. Persistence stays the existing Room
-subentry (``storage.room_subentry_data``); nothing here stores anything.
+The native selectors (spec SS18) and the assignment rules every Places write uses.
+Persistence is the Place record in ``htbw.household`` (WP-13, ``storage.py``);
+nothing here stores anything.
 """
 
 from __future__ import annotations

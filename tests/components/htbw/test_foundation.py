@@ -25,11 +25,13 @@ from custom_components.htbw.foundation import (
     get_room_interaction_assignments,
 )
 
-from .conftest import DEN_ROOM_ID, den, household_entry, room_subentry_data, set_den_assignments
+from .conftest import DEN_ROOM_ID, den, household_entry, room_record, set_den_assignments
 
 
-def _set_assignments(hass: HomeAssistant, entry: MockConfigEntry, assignments: list[dict]) -> None:
-    set_den_assignments(hass, entry, assignments)
+async def _set_assignments(
+    hass: HomeAssistant, entry: MockConfigEntry, assignments: list[dict]
+) -> None:
+    await set_den_assignments(hass, entry, assignments)
 
 
 def _assignment(room_id: str, function: str, reference_type: str, reference_id: str) -> dict:
@@ -59,7 +61,7 @@ async def test_resolved_when_reference_exists(
     entity_registry = er.async_get(hass)
     entry = entity_registry.async_get_or_create("media_player", "test", "den_speaker_unique_id")
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "entity_id", entry.entity_id)],
@@ -78,7 +80,7 @@ async def test_missing_when_reference_no_longer_exists(
 ) -> None:
     """A configured reference that resolves to nothing is MISSING, never substituted."""
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "entity_id", "media_player.long_removed")],
@@ -108,7 +110,7 @@ async def test_unavailable_state_is_not_treated_as_missing(
     hass.states.async_set(entry.entity_id, "unavailable")
 
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "entity_id", entry.entity_id)],
@@ -133,7 +135,7 @@ async def test_voice_input_and_spoken_response_output_are_independent(
         "media_player", "test", "den_speaker_unique"
     )
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [
@@ -165,7 +167,7 @@ async def test_same_device_multiple_roles_only_when_explicitly_configured(
     room_id = DEN_ROOM_ID
 
     # Only spoken_response_output is explicitly configured.
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "entity_id", combo_entry.entity_id)],
@@ -175,7 +177,7 @@ async def test_same_device_multiple_roles_only_when_explicitly_configured(
     assert get_room_interaction_assignments(hass, room_id, InteractionFunction.VOICE_INPUT) == []
 
     # Now explicitly add voice_input for the same device too.
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [
@@ -205,7 +207,7 @@ async def test_device_id_reference_resolves_through_device_registry(
         name="Den Kiosk",
     )
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "interface", "device_id", device.id)],
@@ -251,7 +253,7 @@ async def test_explicit_cross_room_output_is_preserved(
     entities.async_update_entity(local_candidate.entity_id, area_id=context.id)
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 context.id,
                 context.name,
                 [
@@ -286,7 +288,7 @@ async def test_get_room_assignments_returns_every_configured_function(
 ) -> None:
     """get_room_assignments returns the full configured set for a Room."""
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [
@@ -314,7 +316,7 @@ async def test_multiple_records_return_every_reference_without_selection(
         _assignment(room_id, "spoken_response_output", "entity_id", "media_player.missing"),
         _assignment(room_id, "spoken_response_output", "entity_id", existing.entity_id),
     ]
-    _set_assignments(hass, setup_integration, records[::-1] if reverse else records)
+    await _set_assignments(hass, setup_integration, records[::-1] if reverse else records)
     await hass.async_block_till_done()
 
     results = get_room_interaction_assignments(
@@ -339,7 +341,7 @@ async def test_nonparticipating_records_are_not_returned(
     room_id = DEN_ROOM_ID
     record = _assignment(room_id, "spoken_response_output", "entity_id", "media_player.excluded")
     record["participation_state"] = participation_state.value
-    _set_assignments(hass, setup_integration, [record])
+    await _set_assignments(hass, setup_integration, [record])
     await hass.async_block_till_done()
 
     assert (
@@ -357,7 +359,7 @@ async def test_disabled_native_entity_still_exists(
         "media_player", "test", "disabled_output", disabled_by=er.RegistryEntryDisabler.USER
     )
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "entity_id", entity.entity_id)],
@@ -381,7 +383,7 @@ async def test_disabled_native_device_still_exists(
         disabled_by=dr.DeviceEntryDisabler.USER,
     )
     room_id = DEN_ROOM_ID
-    _set_assignments(
+    await _set_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "interface", "device_id", device.id)],

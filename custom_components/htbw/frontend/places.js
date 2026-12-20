@@ -2,8 +2,8 @@
 // markup, plus the small helpers the panel uses to build requests.
 //
 // A Place is a native Home Assistant Area (DL-09, DL-31); its BehavesWell Room is the
-// existing Room subentry for that Area. A Merged Place is the DL-159 overlay over
-// member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
+// Area's Place record in the household configuration (WP-13). A Merged Place is the
+// DL-159 overlay over member Areas (DL-162). Foundation (Layer 0) owns Room Interaction Function
 // Assignments and Room vocabulary, so both are shown under the Foundation perspective.
 
 import { nativeIcon } from "./area-icon.js";
@@ -119,6 +119,10 @@ const WRITE_ERRORS = Object.freeze({
   vocabulary_ineligible: "vocabulary_ineligible",
   vocabulary_invalid: "invalid",
   interaction_not_commissioned: "interaction_not_commissioned",
+  // WP-13: the save to the household configuration could not be confirmed, or another
+  // change saved first; nothing was changed in either case.
+  not_saved: "not_saved",
+  changed: "changed",
   interaction_no_default: "invalid",
   interaction_invalid: "invalid",
 });

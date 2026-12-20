@@ -10,9 +10,19 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.htbw.const import CONF_ASSIGNMENTS, DOMAIN
 from custom_components.htbw.models import RoomInteractionFunctionAssignment
+from custom_components.htbw.recovery import ISSUE_AREA_MISSING_PREFIX
 from custom_components.htbw.repairs_support import assignment_issue_id
 
 from .conftest import DEN_ROOM_ID, den, set_den_assignments
+
+
+def _reference_issues(hass: HomeAssistant) -> list[str]:
+    """Missing-reference issues; the seeded Den Place's Area case is not one of them."""
+    return [
+        issue_id
+        for domain, issue_id in ir.async_get(hass).issues
+        if domain == DOMAIN and not issue_id.startswith(ISSUE_AREA_MISSING_PREFIX)
+    ]
 
 
 def _assignment(room_id: str, function: str, reference_id: str) -> dict:
@@ -41,7 +51,7 @@ async def test_missing_reference_creates_a_standing_repairs_issue(
 ) -> None:
     """A configured reference that no longer exists becomes a Repairs issue."""
     room_id = DEN_ROOM_ID
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "media_player.long_removed")],
@@ -63,7 +73,7 @@ async def test_resolved_reference_creates_no_issue(
     entry = entity_registry.async_get_or_create("media_player", "test", "ok_speaker")
     room_id = DEN_ROOM_ID
 
-    set_den_assignments(
+    await set_den_assignments(
         hass, setup_integration, [_assignment(room_id, "spoken_response_output", entry.entity_id)]
     )
     await hass.async_block_till_done()
@@ -81,7 +91,7 @@ async def test_transient_offline_entity_creates_no_issue(
     hass.states.async_set(entry.entity_id, "unavailable")
     room_id = DEN_ROOM_ID
 
-    set_den_assignments(
+    await set_den_assignments(
         hass, setup_integration, [_assignment(room_id, "spoken_response_output", entry.entity_id)]
     )
     await hass.async_block_till_done()
@@ -97,7 +107,7 @@ async def test_issue_cleared_once_reference_is_corrected(
     room_id = DEN_ROOM_ID
     issue_id = _issue_id(setup_integration, "media_player.long_removed")
 
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", "media_player.long_removed")],
@@ -107,7 +117,7 @@ async def test_issue_cleared_once_reference_is_corrected(
 
     entity_registry = er.async_get(hass)
     fixed_entry = entity_registry.async_get_or_create("media_player", "test", "fixed_speaker")
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [_assignment(room_id, "spoken_response_output", fixed_entry.entity_id)],
@@ -126,7 +136,7 @@ async def test_multiple_missing_references_have_independent_repairs(
     records = [
         _assignment(DEN_ROOM_ID, "spoken_response_output", reference) for reference in references
     ]
-    set_den_assignments(hass, setup_integration, records[::-1] if reverse else records)
+    await set_den_assignments(hass, setup_integration, records[::-1] if reverse else records)
     await hass.async_block_till_done()
     registry = ir.async_get(hass)
     for reference in ("media_player.absent_one", "media_player.absent_two"):
@@ -134,7 +144,7 @@ async def test_multiple_missing_references_have_independent_repairs(
         assert issue is not None
         assert issue.config_entry_id == setup_integration.entry_id
     assert registry.async_get_issue(DOMAIN, _issue_id(setup_integration, entity.entity_id)) is None
-    assert len([key for key in registry.issues if key[0] == DOMAIN]) == 2
+    assert len(_reference_issues(hass)) == 2
 
 
 async def test_registry_restoration_clears_issue_without_reconfiguration(
@@ -142,7 +152,7 @@ async def test_registry_restoration_clears_issue_without_reconfiguration(
 ) -> None:
     reference = "media_player.returning_output"
     records = [_assignment(DEN_ROOM_ID, "spoken_response_output", reference)]
-    set_den_assignments(hass, setup_integration, records)
+    await set_den_assignments(hass, setup_integration, records)
     await hass.async_block_till_done()
     registry = ir.async_get(hass)
     issue_id = _issue_id(setup_integration, reference)
@@ -169,7 +179,7 @@ async def test_unregistered_entity_existence_is_reconciled_without_availability_
 ) -> None:
     reference = "media_player.state_only_output"
     hass.states.async_set(reference, "idle")
-    set_den_assignments(
+    await set_den_assignments(
         hass, setup_integration, [_assignment(DEN_ROOM_ID, "spoken_response_output", reference)]
     )
     await hass.async_block_till_done()
@@ -196,7 +206,7 @@ async def test_excluded_missing_reference_and_disabled_entity_do_not_raise_repai
     room_id = DEN_ROOM_ID
     excluded = _assignment(room_id, "spoken_response_output", "media_player.excluded")
     excluded["participation_state"] = "deliberately_excluded"
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [
@@ -205,7 +215,7 @@ async def test_excluded_missing_reference_and_disabled_entity_do_not_raise_repai
         ],
     )
     await hass.async_block_till_done()
-    assert not [key for key in ir.async_get(hass).issues if key[0] == DOMAIN]
+    assert not _reference_issues(hass)
 
 
 async def test_legacy_issue_reconciled_and_entry_removal_cleans_linked_issues(
@@ -221,7 +231,7 @@ async def test_legacy_issue_reconciled_and_entry_removal_cleans_linked_issues(
         severity=ir.IssueSeverity.ERROR,
         translation_key="missing_reference",
     )
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [

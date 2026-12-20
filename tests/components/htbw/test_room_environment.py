@@ -20,9 +20,7 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import SUBENTRY_TYPE_ROOM
-
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, place, room_record
 
 AUTHORITY = "sensor.den_air_temperature"
 PRESENCE_T = "sensor.den_presence_temperature"
@@ -62,7 +60,7 @@ async def den(hass: HomeAssistant) -> ar.AreaEntry:
 
 @pytest.fixture
 async def household(hass: HomeAssistant, den: ar.AreaEntry) -> MockConfigEntry:
-    entry = household_entry(rooms=[room_subentry_data(den.id, "Den", [])])
+    entry = household_entry(rooms=[room_record(den.id, "Den", [])])
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -90,11 +88,9 @@ async def _commission_temperature(client: Any, area_id: str) -> None:
 
 
 def _room_data(entry: MockConfigEntry, area_id: str) -> dict[str, Any]:
-    return next(
-        dict(s.data)
-        for s in entry.subentries.values()
-        if s.subentry_type == SUBENTRY_TYPE_ROOM and s.unique_id == area_id
-    )
+    record = place(entry, area_id)
+    assert record is not None
+    return dict(record.data)
 
 
 async def _set_vocabulary(client: Any, area_id: str, entity_ids: list[str]) -> None:

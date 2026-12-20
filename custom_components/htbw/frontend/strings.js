@@ -106,8 +106,8 @@ export const STRINGS = Object.freeze({
     unreadable: "Room configuration cannot be read",
     staleTitle: "Rooms whose Area was removed",
     staleIntro:
-      "These Rooms' configuration is kept. Restore the Area in Home Assistant, or remove " +
-      "the Room from the BehavesWell Core integration page.",
+      "These Rooms' configuration is kept. Settings > System > Repairs lets you reattach " +
+      "each one to an existing Area or remove it permanently.",
     // Native Area management (DL-173): the Create/Update Area modal writes Home
     // Assistant's own Area registry; BehavesWell keeps no Area record of its own.
     addPlace: "Add Place",
@@ -243,8 +243,8 @@ export const STRINGS = Object.freeze({
     attentionTag: "needs attention: no longer eligible",
     addTargetLabel: (group) => `Add to ${group}`,
     unreadableRoom:
-      "This Room's stored configuration cannot be read. It has not been changed. Check the " +
-      "BehavesWell Core integration page.",
+      "This Room's stored configuration cannot be read. It has not been changed. Check " +
+      "Settings > System > Repairs and the Home Assistant log.",
     staleArea:
       "This Area no longer exists in Home Assistant. Its BehavesWell Room configuration is kept " +
       "unchanged.",
@@ -418,11 +418,14 @@ export const STRINGS = Object.freeze({
     not_found: "This Place no longer exists in Home Assistant. Nothing was changed.",
     invalid: "One of the selections is not valid. Nothing was changed.",
     unsupported:
-      "This Room has an assignment this form cannot edit. Nothing was changed. Use the " +
-      "BehavesWell Core integration page.",
+      "This Room has an assignment this form cannot edit. Nothing was changed.",
     unreadable:
-      "This Room's stored configuration cannot be read. Nothing was changed. Check the " +
-      "BehavesWell Core integration page.",
+      "This Room's stored configuration cannot be read. Nothing was changed. Check " +
+      "Settings > System > Repairs and the Home Assistant log.",
+    not_saved:
+      "BehavesWell Core could not confirm the save, so nothing was changed. Your changes are " +
+      "kept here; try again.",
+    changed: "This Place was changed elsewhere in the meantime. Nothing was changed; reopen it.",
     not_loaded: "BehavesWell Core is not running. Nothing was changed.",
     connection: "The connection to Home Assistant was lost. Check the connection, then try again.",
     unknown: "Something went wrong and nothing was changed. Try again.",

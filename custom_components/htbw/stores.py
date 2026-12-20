@@ -1,9 +1,9 @@
 """Store persistence layer (WP-13A; DEC-03, DL-191; Issue #231).
 
 The accepted contract is foundation-contract.md, *Configuration persistence and
-consistency* (BW-REQ-2044 to BW-REQ-2090). This module builds the persistence layer only;
-nothing the household sees changes. Places, Merged Places, vocabulary and Room Interaction
-stay in their config subentries until WP-13 moves them.
+consistency* (BW-REQ-2044 to BW-REQ-2090). Since WP-13 (Issue #232) ``htbw.household`` holds
+the household configuration: Places, Merged Places, vocabulary and Room Interaction
+(``storage.py`` describes the records; ``household.py`` commits them).
 
 Native-First (DL-175): every Store is Home Assistant's own ``Store`` helper with
 ``atomic_writes=True`` (NF-1, NF-13), setup failures use ``ConfigEntryError`` and
@@ -30,6 +30,7 @@ household's explicit choice in Repairs.
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 import logging
@@ -61,7 +62,7 @@ from .const import (
 from .models import HTBWConfigEntry
 from .recovery import STORAGE_KEY as RECOVERY_KEY
 from .recovery import STORAGE_VERSION as RECOVERY_VERSION
-from .recovery import MergedPlaceRecovery
+from .recovery import ConfigurationRecovery
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -109,7 +110,7 @@ DEFAULT_SPECS = (
     StoreSpec(STORE_HOUSEHOLD, StoreRole.HOUSEHOLD, "household configuration"),
     StoreSpec(STORE_TRUST, StoreRole.TRUST, "trust records"),
 )
-RECOVERY_LABEL = "Merged Place recovery copies"
+RECOVERY_LABEL = "Place recovery copies"
 
 # Follow-up handlers by operation kind (CR-4). A handler completes one pending operation
 # idempotently and returns True once it is done. The work packages that commit operations
@@ -184,6 +185,9 @@ class GovernedStore:
         self.condition = StoreCondition.NOT_LOADED
         self.stored_version: str | None = None
         self._verified: dict[str, Any] | None = None
+        # One commit at a time: a commit starts from the last verified document, so two
+        # interleaved commits would otherwise lose one of the changes.
+        self._lock = asyncio.Lock()
 
     def _make_store(self) -> _VersionedStore:
         return _VersionedStore(
@@ -244,8 +248,13 @@ class GovernedStore:
                 # the marker tells a first run from a loss (NF-18).
                 self.condition = StoreCondition.LOST if marked else StoreCondition.NEW
             elif _valid_document(raw):
-                self._verified = _normalized(raw)
-                self.condition = StoreCondition.READY
+                if marked or _normalized(raw) == empty_document():
+                    # Unmarked and still initial: a restart came between the first write
+                    # and its marker (C1 resumed).
+                    self._verified = _normalized(raw)
+                    self.condition = StoreCondition.READY
+                else:
+                    self.condition = StoreCondition.RESIDUAL
             else:
                 self.condition = StoreCondition.INVALID
         if self.condition is StoreCondition.LOST:
@@ -263,6 +272,12 @@ class GovernedStore:
             )
         elif self.condition is StoreCondition.INVALID:
             _LOGGER.error("BehavesWell Core %s does not have the expected shape", self.key)
+        elif self.condition is StoreCondition.RESIDUAL:
+            _LOGGER.error(
+                "BehavesWell Core %s holds content from an earlier installation; it is not "
+                "adopted, and nothing is written to it until the household decides in Repairs",
+                self.key,
+            )
         return self.condition
 
     async def _async_write_verified(self, document: dict[str, Any]) -> bool:
@@ -309,20 +324,22 @@ class GovernedStore:
         commit in ``pending_operations`` (CR-4). If the write is not verified, memory stays
         at the last verified document and the Store accepts no further commit (C9).
         """
-        if self.condition is not StoreCondition.READY or self._verified is None:
-            return CommitResult(False, self.generation or 0)
-        candidate = copy.deepcopy(self._verified)
-        change(candidate["content"])
-        minted: list[str] = []
-        for follow_up in follow_ups:
-            operation = {**copy.deepcopy(dict(follow_up)), "id": uuid.uuid4().hex}
-            if not isinstance(operation.get("kind"), str):
-                raise ValueError("A pending operation needs a kind")
-            minted.append(operation["id"])
-            candidate["pending_operations"].append(operation)
-        candidate["generation"] += 1
-        verified = await self._async_write_verified(candidate)
-        return CommitResult(verified, self.generation or 0, tuple(minted) if verified else ())
+        async with self._lock:
+            if self.condition is not StoreCondition.READY or self._verified is None:
+                return CommitResult(False, self.generation or 0)
+            candidate = copy.deepcopy(self._verified)
+            # ``change`` may refuse by raising; nothing has been written then.
+            change(candidate["content"])
+            minted: list[str] = []
+            for follow_up in follow_ups:
+                operation = {**copy.deepcopy(dict(follow_up)), "id": uuid.uuid4().hex}
+                if not isinstance(operation.get("kind"), str):
+                    raise ValueError("A pending operation needs a kind")
+                minted.append(operation["id"])
+                candidate["pending_operations"].append(operation)
+            candidate["generation"] += 1
+            verified = await self._async_write_verified(candidate)
+            return CommitResult(verified, self.generation or 0, tuple(minted) if verified else ())
 
     async def async_complete_operation(self, operation_id: str) -> bool:
         """Remove one follow-up once it is verified done (CR-4). Not a household change."""
@@ -349,6 +366,16 @@ class GovernedStore:
         """
         return await self._async_write_verified(empty_document())
 
+    async def async_restore(self, content: dict[str, Any], generation: int) -> bool:
+        """C2: write configuration rebuilt from recovery evidence, on the household's choice.
+
+        Only the Repairs fix flow calls this, for a lost ``htbw.household``, after the whole
+        rebuild was validated (never partial). ``generation`` continues past the newest
+        generation the evidence reflects. Home Assistant's ``.corrupt`` copy is left alone.
+        """
+        document = {**empty_document(), "generation": generation, "content": content}
+        return await self._async_write_verified(document)
+
     @callback
     def hold_blocked(self, document: dict[str, Any] | None) -> None:
         """Resume C9 after a reload: keep the last verified document; write nothing yet."""
@@ -357,7 +384,7 @@ class GovernedStore:
         self.condition = StoreCondition.WRITE_BLOCKED
 
     async def async_remove(self) -> None:
-        """Delete the Store's file (Integration removal only)."""
+        """Delete the Store's file (Integration removal only, RM-1 and RM-4)."""
         await self._store.async_remove()
         self._verified = None
         self.condition = StoreCondition.NOT_LOADED
@@ -390,7 +417,7 @@ class StoreSet:
         self,
         hass: HomeAssistant,
         entry: HTBWConfigEntry,
-        recovery: MergedPlaceRecovery,
+        recovery: ConfigurationRecovery,
         specs: tuple[StoreSpec, ...] = DEFAULT_SPECS,
     ) -> None:
         """Bind the Stores; nothing is read until ``async_setup``."""
@@ -400,6 +427,9 @@ class StoreSet:
         self.specs = specs
         self.stores = {spec.key: store_for(hass, spec) for spec in specs}
         self._unresolved: dict[str, int] = {}
+        # Held for one whole governed configuration change: the commit, then its recovery
+        # evidence (CR-3), so no other change or evidence refresh sees a half-done one.
+        self.configuration_lock = asyncio.Lock()
 
     @property
     def household(self) -> GovernedStore:
@@ -417,9 +447,9 @@ class StoreSet:
     def destructive_changes_blocked(self) -> bool:
         """True while recovery evidence cannot be written (C4, CR-3).
 
-        A governed destructive change needs its evidence before the commit. No such change
-        reads this yet: today's governed Unmerge is lossless and releases its own evidence.
-        WP-13 consults it for the changes it adds.
+        A governed destructive change needs its evidence before the commit. Removing a
+        Place or a Merged Place permanently (Repairs) consults it; the governed Unmerge is
+        lossless and releases its own evidence.
         """
         return not self.recovery.protected
 
@@ -515,7 +545,11 @@ class StoreSet:
                     translation_domain=DOMAIN,
                     translation_key="household_store_unreadable",
                 )
-            if store.condition in (StoreCondition.LOST, StoreCondition.INVALID):
+            if store.condition in (
+                StoreCondition.LOST,
+                StoreCondition.INVALID,
+                StoreCondition.RESIDUAL,
+            ):
                 raise ConfigEntryError(
                     translation_domain=DOMAIN,
                     translation_key=f"household_store_{store.condition.value}",
@@ -548,11 +582,15 @@ class StoreSet:
         )
         for key, condition, role, label, version in conditions:
             placeholders = {"store": label, "version": version or "unknown"}
-            if condition is StoreCondition.LOST:
+            if condition in (StoreCondition.LOST, StoreCondition.RESIDUAL):
                 wanted[issue_id(condition, key)] = {
                     "is_fixable": True,
-                    "translation_key": f"store_lost_{role.value}",
-                    "data": {"entry_id": self.entry.entry_id, "store": key},
+                    "translation_key": f"store_{condition.value}_{role.value}",
+                    "data": {
+                        "entry_id": self.entry.entry_id,
+                        "store": key,
+                        "condition": condition.value,
+                    },
                     "severity": ir.IssueSeverity.ERROR,
                     "placeholders": placeholders,
                 }
@@ -680,8 +718,9 @@ async def async_remove_stores(
 ) -> None:
     """Delete this layer's Store files when the household deletes the Integration.
 
-    In WP-13A these Stores hold no configuration or trust content yet, so nothing the
-    household configured is lost; WP-72 completes the removal contract (RM-1 to RM-4).
+    Deleting the Integration is a deliberate administrator action that Home Assistant
+    confirms itself: active configuration (RM-1) and trust records (RM-4) are deleted with
+    it, and reinstalling starts afresh. WP-72 completes the removal contract (RM-1 to RM-9).
     """
     for spec in specs:
         await store_for(hass, spec).async_remove()

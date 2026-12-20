@@ -116,7 +116,7 @@
   {
    "n": 14,
    "metric": "Work packages BLOCKED by decisions",
-   "value": 9,
+   "value": 8,
    "source": "this register",
    "rule": "an open blocking decision"
   },
@@ -472,10 +472,8 @@
    "prerequisites": [
     "WP-13A"
    ],
-   "blocking_decisions": [
-    "DEC-16"
-   ],
-   "execution_status": "BLOCKED",
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/commissioning.py",
@@ -485,6 +483,8 @@
     "custom_components/htbw/foundation.py",
     "custom_components/htbw/frontend/merge.js",
     "custom_components/htbw/frontend/places.js",
+    "custom_components/htbw/household.py",
+    "custom_components/htbw/models.py",
     "custom_components/htbw/recovery.py",
     "custom_components/htbw/repairs.py",
     "custom_components/htbw/repairs_support.py",
@@ -502,6 +502,7 @@
     "custom_components/htbw/config_flow.py",
     "custom_components/htbw/diagnostics.py",
     "custom_components/htbw/foundation.py",
+    "custom_components/htbw/models.py",
     "custom_components/htbw/recovery.py",
     "custom_components/htbw/repairs.py",
     "custom_components/htbw/room_config.py",
@@ -1925,7 +1926,8 @@
    "classification": "REFACTOR",
    "modules": [
     "custom_components/htbw/recovery.py (REFACTOR)",
-    "custom_components/htbw/repairs.py (REFACTOR)"
+    "custom_components/htbw/repairs.py (REFACTOR)",
+    "custom_components/htbw/household.py (RETAIN)"
    ],
    "work_packages": [
     "WP-13"
@@ -2406,7 +2408,8 @@
    "classification": "REFACTOR",
    "modules": [
     "custom_components/htbw/config_flow.py (REFACTOR)",
-    "custom_components/htbw/stores.py (RETAIN)"
+    "custom_components/htbw/stores.py (RETAIN)",
+    "custom_components/htbw/household.py (RETAIN)"
    ],
    "work_packages": [
     "WP-13"
@@ -43976,8 +43979,8 @@
    "delivery": "VERIFICATION ONLY",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "IMPLEMENTED",
    "verification": [
     "WP-14",
     "WP-70",

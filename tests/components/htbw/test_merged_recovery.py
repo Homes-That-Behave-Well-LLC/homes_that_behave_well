@@ -1,8 +1,15 @@
-"""Merged Place recovery: the Configuration Recovery Foundation (#226, Owner M-1 – M-8).
+"""Place recovery: the Configuration Recovery Foundation, adapted (WP-13; P-09, #232).
 
-Native deletion of a Merged Place subentry is simulated with the same Core call the
-Integration page's delete command makes (``ConfigEntries.async_remove_subentry``).
-Synthetic Areas, entities and users only.
+foundation-contract.md, *Recovery adaptation*: every Place and Merged Place in
+``htbw.household`` is tracked; a record that leaves the household configuration without a
+governed change is **missing** (Restore or Remove permanently); a Place's native Area, or a
+Merged Place's member Area, that is deleted opens an **Area case** (Reattach to an Area the
+household chooses, or Remove permanently; DL-184: Areas are never recreated or matched by
+name); a lost ``htbw.household`` is restored **whole** from the evidence or not at all (C2).
+
+A record "lost without a governed change" is produced the only way it can be now: the
+``htbw.household`` file on disk no longer holds it (an external edit or an older copy put
+back), then Home Assistant restarts. Synthetic Areas, entities and users only.
 """
 
 from __future__ import annotations
@@ -13,7 +20,7 @@ from typing import Any
 
 import pytest
 from homeassistant.components.repairs.websocket_api import RepairsFlowIndexView
-from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
@@ -29,24 +36,29 @@ from pytest_homeassistant.components.repairs import (
 )
 from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
 
-from custom_components.htbw import recovery as recovery_module
 from custom_components.htbw.const import (
+    CONF_AREA_IDS,
+    CONF_ASSIGNMENTS,
     CONF_FUNCTION_NAMES,
+    CONF_ROOM_ID,
     CONF_VOCABULARY,
     DOMAIN,
-    SUBENTRY_TYPE_MERGED_ROOM,
-    SUBENTRY_TYPE_ROOM,
+    RECORD_MERGED,
+    STORE_HOUSEHOLD,
+    StoreCondition,
 )
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
 from custom_components.htbw.recovery import (
     DATA_RECOVERY,
     ISSUE_UNPROTECTED,
     STORAGE_KEY,
+    area_issue_id,
     deleted_issue_id,
     recovery_for,
 )
+from custom_components.htbw.stores import GovernedStore, issue_id
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, room_record, stored_household, update_place_data
 
 KITCHEN_SPEAKER = "media_player.kitchen_speaker"
 DINING_SPEAKER = "media_player.dining_speaker"
@@ -54,6 +66,7 @@ HALL_THERMOSTAT = "climate.hall_thermostat"
 KITCHEN_LIGHT = "light.kitchen_ceiling"
 DINING_LIGHT = "light.dining_pendant"
 SYNTHETIC_SECRET = "synthetic-app-secret-never-copied"
+KITCHEN_PLACE = "place~kitchen"
 
 
 def _entity(hass: HomeAssistant, entity_id: str, area_id: str | None) -> None:
@@ -71,19 +84,11 @@ async def _call(client: Any, message: dict[str, Any]) -> dict[str, Any]:
 
 
 def _merged(entry: MockConfigEntry) -> dict[str, Any]:
-    return {
-        s.unique_id: s
-        for s in entry.subentries.values()
-        if s.subentry_type == SUBENTRY_TYPE_MERGED_ROOM
-    }
+    return {r.key: r for r in entry.runtime_data.records if r.is_merged}
 
 
 def _rooms(entry: MockConfigEntry) -> dict[str, dict[str, Any]]:
-    return {
-        s.unique_id: dict(s.data)
-        for s in entry.subentries.values()
-        if s.subentry_type == SUBENTRY_TYPE_ROOM
-    }
+    return {r.key: dict(r.data) for r in entry.runtime_data.records if not r.is_merged}
 
 
 def _areas(hass: HomeAssistant) -> list[tuple[str, str, str | None]]:
@@ -101,7 +106,7 @@ def _kinds(section: dict[str, Any]) -> list[str]:
 
 @pytest.fixture
 async def home(hass: HomeAssistant, hass_storage: dict[str, Any]) -> dict[str, Any]:
-    """Ground Floor: Kitchen (a Room), Dining, Hall. Upper Floor: Bedroom."""
+    """Ground Floor: Kitchen (a Place), Dining, Hall. Upper Floor: Bedroom."""
     assert await async_setup_component(hass, "repairs", {})
     floors = fr.async_get(hass)
     ground = floors.async_create("Ground Floor", level=0)
@@ -120,7 +125,7 @@ async def home(hass: HomeAssistant, hass_storage: dict[str, Any]) -> dict[str, A
     ):
         _entity(hass, entity_id, area.id)
     entry = household_entry(
-        rooms=[room_subentry_data(kitchen.id, "Kitchen", [])],
+        rooms=[room_record(kitchen.id, "Kitchen", [], place_id=KITCHEN_PLACE)],
         data={"voice_evidence_secret": SYNTHETIC_SECRET},
     )
     entry.add_to_hass(hass)
@@ -129,6 +134,7 @@ async def home(hass: HomeAssistant, hass_storage: dict[str, Any]) -> dict[str, A
     return {
         "entry": entry,
         "ground": ground,
+        "upper": upper,
         "kitchen": kitchen,
         "dining": dining,
         "hall": hall,
@@ -178,26 +184,36 @@ async def _commissioned(hass: HomeAssistant, home: dict[str, Any], client: Any) 
     return merged_id
 
 
-async def _delete_natively(hass: HomeAssistant, entry: MockConfigEntry, merged_id: str) -> None:
-    """What the Integration page's delete does: Core removes the subentry, no veto."""
-    hass.config_entries.async_remove_subentry(entry, _merged(entry)[merged_id].subentry_id)
-    await hass.async_block_till_done()
-
-
-async def _restart(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def _restart(hass: HomeAssistant, entry: MockConfigEntry, *, loads: bool = True) -> None:
     """A fresh process: nothing in memory, non-persistent issues gone, storage kept."""
-    assert await hass.config_entries.async_unload(entry.entry_id)
+    if entry.state is ConfigEntryState.LOADED:
+        assert await hass.config_entries.async_unload(entry.entry_id)
     hass.data.pop(DATA_RECOVERY, None)
     registry = ir.async_get(hass)
-    for domain, issue_id in list(registry.issues):
-        if domain == DOMAIN and not registry.issues[(domain, issue_id)].is_persistent:
-            ir.async_delete_issue(hass, DOMAIN, issue_id)
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    for domain, issue in list(registry.issues):
+        if domain == DOMAIN and not registry.issues[(domain, issue)].is_persistent:
+            ir.async_delete_issue(hass, DOMAIN, issue)
+    assert await hass.config_entries.async_setup(entry.entry_id) is loads
     await hass.async_block_till_done()
 
 
-def _issue(hass: HomeAssistant, merged_id: str) -> ir.IssueEntry | None:
-    return ir.async_get(hass).async_get_issue(DOMAIN, deleted_issue_id(merged_id))
+async def _lose(hass: HomeAssistant, home: dict[str, Any], record_id: str) -> None:
+    """The record leaves htbw.household on disk without a governed change; then restart."""
+    content = stored_household(home["storage"])
+    if record_id.startswith("merged~"):
+        del content["merged"][record_id]
+    else:
+        (key,) = [k for k, v in content["places"].items() if v["id"] == record_id]
+        del content["places"][key]
+    await _restart(hass, home["entry"])
+
+
+def _issue(hass: HomeAssistant, record_id: str) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, deleted_issue_id(record_id))
+
+
+def _area_issue(hass: HomeAssistant, record_id: str) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, area_issue_id(record_id))
 
 
 # --- Evidence --------------------------------------------------------------------------------
@@ -206,7 +222,7 @@ def _issue(hass: HomeAssistant, merged_id: str) -> ir.IssueEntry | None:
 async def test_snapshot_created_with_the_merged_place(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """1. Creating a Merged Place records it before any deletion can happen."""
+    """M-2: every Place and Merged Place is recorded in the same step as its commit."""
     entry = home["entry"]
     client = await hass_ws_client(hass)
     created = await _call(
@@ -224,22 +240,24 @@ async def test_snapshot_created_with_the_merged_place(
     live = _merged(entry)[merged_id]
     assert record["state"] == "tracking"
     assert record["snapshot"] == {
-        "subentry_type": SUBENTRY_TYPE_MERGED_ROOM,
-        "unique_id": merged_id,
+        "kind": RECORD_MERGED,
+        "key": merged_id,
         "title": "Great Room",
         "data": dict(live.data),
     }
     assert record["fingerprint"].startswith("sha256:")
-    assert record["last_subentry_id"] == live.subentry_id
+    assert record["generation"] == entry.runtime_data.stores.household.generation
     assert record["missing_since"] is None and record["recorded_at"]
-    assert _kinds(section) == ["snapshot_created"]
-    assert home["storage"][STORAGE_KEY]["version"] == 1
+    assert section["records"][KITCHEN_PLACE]["snapshot"]["key"] == home["kitchen"].id
+    assert _kinds(section).count("snapshot_created") == 2
+    saved = home["storage"][STORAGE_KEY]
+    assert (saved["version"], saved["minor_version"]) == (1, 2)
 
 
 async def test_snapshot_updated_after_governed_changes(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """2. Each committed change is recorded straight away, not only at the next setup."""
+    """Each committed change is recorded straight away, not only at the next setup."""
     entry = home["entry"]
     client = await hass_ws_client(hass)
     merged_id = await _commissioned(hass, home, client)
@@ -260,13 +278,15 @@ async def test_snapshot_updated_after_governed_changes(
     assert renamed["result"]["recovery_protected"] is True
     section = _stored(home["storage"], entry)
     assert section["records"][merged_id]["snapshot"]["title"] == "Family Room"
-    assert _kinds(section).count("snapshot_updated") == 2
+    assert section["records"][merged_id]["generation"] == (
+        entry.runtime_data.stores.household.generation
+    )
 
 
 async def test_snapshot_survives_restart_and_reload(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """3, 4. Reload and restart keep the evidence and raise nothing."""
+    """Reload and restart keep the evidence and raise nothing."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
     before = json.dumps(_stored(home["storage"], entry)["records"], sort_keys=True)
@@ -280,17 +300,17 @@ async def test_snapshot_survives_restart_and_reload(
     assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_UNPROTECTED) is None
 
 
-# --- Detection and Repairs -----------------------------------------------------------------
+# --- A record lost without a governed change ---------------------------------------------
 
 
-async def test_native_deletion_is_detected_and_raises_an_integration_issue(
+async def test_a_lost_record_is_detected_and_raises_an_integration_issue(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """5, 6, 7, 20. Detected after deletion; one fixable issue on the Integration."""
+    """M-3: detected at setup; one fixable issue on the Integration; nothing else changes."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
     rooms_before, areas_before = _rooms(entry), _areas(hass)
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
 
     section = _stored(home["storage"], entry)
     record = section["records"][merged_id]
@@ -300,7 +320,7 @@ async def test_native_deletion_is_detected_and_raises_an_integration_issue(
     assert issue is not None and issue.is_fixable and not issue.is_persistent
     assert issue.config_entry_id == entry.entry_id
     assert issue.translation_key == "merged_place_deleted"
-    assert issue.data == {"entry_id": entry.entry_id, "merged_id": merged_id}
+    assert issue.data == {"entry_id": entry.entry_id, "record_id": merged_id}
     assert issue.translation_placeholders == {
         "name": "Great Room",
         "areas": "Kitchen, Dining",
@@ -309,37 +329,53 @@ async def test_native_deletion_is_detected_and_raises_an_integration_issue(
         "interaction": "0",
         "names": "1",
     }
-    # Only the Merged Place went: member Rooms and native Areas are unchanged.
+    # Only the Merged Place went: member Places and native Areas are unchanged.
     assert _rooms(entry) == rooms_before
     assert _areas(hass) == areas_before
 
 
-async def test_deletion_while_disabled_is_detected_after_enabling(
-    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+async def test_a_lost_place_is_detected_and_restored_with_its_identity(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
 ) -> None:
-    """18. No BehavesWell code runs during the delete; the next setup detects it."""
+    """A Place is protected like a Merged Place: same identity and data, once."""
     entry = home["entry"]
-    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
-    await hass.config_entries.async_set_disabled_by(entry.entry_id, ConfigEntryDisabler.USER)
+    before = dict(_rooms(entry)[home["kitchen"].id])
+    await _lose(hass, home, KITCHEN_PLACE)
+    assert home["kitchen"].id not in _rooms(entry)
+    issue = _issue(hass, KITCHEN_PLACE)
+    assert issue is not None and issue.translation_key == "place_deleted"
+    assert issue.translation_placeholders["areas"] == "Kitchen"
+
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(KITCHEN_PLACE))
+    assert flow["menu_options"] == ["restore", "remove"]
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {})
+    assert done["type"] == "create_entry", done
     await hass.async_block_till_done()
-    assert entry.state is ConfigEntryState.NOT_LOADED
-    await _delete_natively(hass, entry, merged_id)
-    assert _stored(home["storage"], entry)["records"][merged_id]["state"] == "tracking"
-    hass.data.pop(DATA_RECOVERY, None)  # and a restart while disabled
-    await hass.config_entries.async_set_disabled_by(entry.entry_id, None)
-    await hass.async_block_till_done()
-    assert entry.state is ConfigEntryState.LOADED
-    assert _stored(home["storage"], entry)["records"][merged_id]["state"] == "missing"
-    assert _issue(hass, merged_id) is not None
+    (record,) = [r for r in entry.runtime_data.records if not r.is_merged]
+    assert (record.record_id, record.key, dict(record.data)) == (
+        KITCHEN_PLACE,
+        home["kitchen"].id,
+        before,
+    )
+    assert _issue(hass, KITCHEN_PLACE) is None
+    place = await _call(
+        await hass_ws_client(hass), {"type": "htbw/places/get", "area_id": home["kitchen"].id}
+    )
+    assert place["result"]["room"] is not None
 
 
 async def test_evidence_and_issue_survive_restart_and_ignoring(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """11, 12. Restart re-raises the issue; ignoring it is never removal."""
+    """Restart re-raises the issue; ignoring it is never removal."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
     ir.async_ignore_issue(hass, DOMAIN, deleted_issue_id(merged_id), True)
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -352,7 +388,7 @@ async def test_evidence_and_issue_survive_restart_and_ignoring(
 async def test_governed_unmerge_raises_no_recovery_issue(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """17, 22. Unmerge is not a deletion: no record left, no issue, distribution unchanged."""
+    """CR-3: Unmerge is not a loss: evidence released, no issue, distribution unchanged."""
     entry = home["entry"]
     client = await hass_ws_client(hass)
     merged_id = await _commissioned(hass, home, client)
@@ -371,7 +407,7 @@ async def test_governed_unmerge_raises_no_recovery_issue(
     await hass.async_block_till_done()
     section = _stored(home["storage"], entry)
     assert merged_id not in section["records"]
-    assert _kinds(section)[-1] == "snapshot_released"
+    assert "snapshot_released" in _kinds(section)
     assert _issue(hass, merged_id) is None
     rooms = _rooms(entry)
     assert {"name": "HVAC", "capability": "climate", "entity_ids": [HALL_THERMOSTAT]} in rooms[
@@ -392,7 +428,7 @@ async def test_a_refused_unmerge_keeps_the_evidence(
     refused = await _call(client, {"type": "htbw/merged_places/unmerge", "merged_id": merged_id})
     assert refused["error"]["code"] == "destination_required"
     assert recovery_for(hass, entry.entry_id).store.records[merged_id] == before
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
     assert _issue(hass, merged_id) is not None
 
 
@@ -406,20 +442,18 @@ async def test_restore_requires_an_administrator_and_an_explicit_confirmation(
     hass_client: ClientSessionGenerator,
     hass_read_only_access_token: str,
 ) -> None:
-    """8. A household user cannot open the fix flow; opening it restores nothing."""
+    """A household user cannot open the fix flow; opening it restores nothing."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
-    await _delete_natively(hass, entry, merged_id)
-    issue_id = deleted_issue_id(merged_id)
+    await _lose(hass, home, merged_id)
+    issue = deleted_issue_id(merged_id)
 
     user = await hass_client(hass_read_only_access_token)
-    refused = await user.post(
-        RepairsFlowIndexView.url, json={"handler": DOMAIN, "issue_id": issue_id}
-    )
+    refused = await user.post(RepairsFlowIndexView.url, json={"handler": DOMAIN, "issue_id": issue})
     assert refused.status == HTTPStatus.UNAUTHORIZED
 
     admin = await hass_client()
-    flow = await start_repair_fix_flow(admin, DOMAIN, issue_id)
+    flow = await start_repair_fix_flow(admin, DOMAIN, issue)
     assert flow["type"] == "menu" and flow["menu_options"] == ["restore", "remove"]
     assert flow["description_placeholders"]["areas"] == "Kitchen, Dining"
     form = await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
@@ -435,17 +469,16 @@ async def test_restore_recreates_the_place_with_its_identity_and_configuration(
     hass_ws_client: WebSocketGenerator,
     hass_client: ClientSessionGenerator,
 ) -> None:
-    """11, 12, 13, 15, 20. Same identity and data, verified, once; Areas untouched."""
+    """Same identity and data, verified, once; Areas untouched."""
     entry = home["entry"]
     client = await hass_ws_client(hass)
     merged_id = await _commissioned(hass, home, client)
-    original = _merged(entry)[merged_id]
-    original_data, original_id = dict(original.data), original.subentry_id
+    original_data = dict(_merged(entry)[merged_id].data)
     place_before = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))[
         "result"
     ]
     areas_before = _areas(hass)
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
 
     admin = await hass_client()
     flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(merged_id))
@@ -458,12 +491,13 @@ async def test_restore_recreates_the_place_with_its_identity_and_configuration(
     assert list(restored) == [merged_id]
     live = restored[merged_id]
     assert live.title == "Great Room" and dict(live.data) == original_data
-    assert live.subentry_id != original_id  # Core's new subentry ID; identity is the unique_id
+    assert merged_id in stored_household(home["storage"])["merged"]
     assert _issue(hass, merged_id) is None
     section = _stored(home["storage"], entry)
-    record = section["records"][merged_id]
-    assert record["state"] == "tracking" and record["last_subentry_id"] == live.subentry_id
-    assert _kinds(section)[-2:] == ["restore_requested", "restore_succeeded"]
+    assert section["records"][merged_id]["state"] == "tracking"
+    assert _kinds(section)[-1] == "restore_succeeded"
+    assert "restore_requested" in _kinds(section)
+    client = await hass_ws_client(hass)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     assert place["vocabulary"] == place_before["vocabulary"]
     targets = [t["id"] for g in place["vocabulary"] for t in g["targets"]]
@@ -472,7 +506,7 @@ async def test_restore_recreates_the_place_with_its_identity_and_configuration(
 
     # A second restore adds nothing.
     recovery = recovery_for(hass, entry.entry_id)
-    assert recovery.restore(entry, merged_id) == "restore_already_active"
+    assert recovery.restore_problem(entry, merged_id) == "already_active"
     assert list(_merged(entry)) == [merged_id]
 
 
@@ -493,17 +527,16 @@ async def test_restore_is_refused_when_the_household_relationships_changed(
     change: str,
     reason: str,
 ) -> None:
-    """9, 10, 14. Nothing is substituted; the evidence, issue and reason are kept."""
+    """Nothing is substituted; the evidence, issue and reason are kept."""
     entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    await _lose(hass, home, merged_id)
     client = await hass_ws_client(hass)
-    merged_id = await _commissioned(hass, home, client)
-    await _delete_natively(hass, entry, merged_id)
     areas = ar.async_get(hass)
     if change == "delete_area":
         areas.async_delete(home["dining"].id)
     elif change == "move_floor":
-        upper = fr.async_get(hass).async_get_floor_by_name("Upper Floor")
-        areas.async_update(home["dining"].id, floor_id=upper.floor_id)
+        areas.async_update(home["dining"].id, floor_id=home["upper"].floor_id)
     else:
         members, name = [home["kitchen"].id, home["hall"].id], "Open Plan"
         if change == "take_name":
@@ -535,40 +568,27 @@ async def test_a_failed_restore_keeps_the_evidence_and_claims_nothing(
     hass_client: ClientSessionGenerator,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """14. A Core refusal adds nothing; a mismatch is taken out again."""
+    """CR-2, C9: an unverified household write restores nothing and says so."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
     admin = await hass_client()
 
-    real_add = hass.config_entries.async_add_subentry
+    async def unverified(*_: Any, **__: Any) -> bool:
+        return False
 
-    def refuse(*_: Any) -> bool:
-        raise ValueError("synthetic refusal")
-
-    monkeypatch.setattr(hass.config_entries, "async_add_subentry", refuse)
+    monkeypatch.setattr(GovernedStore, "_async_write_verified", unverified)
     flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(merged_id))
     await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
     failed = await process_repair_fix_flow(admin, flow["flow_id"], {})
     assert failed["type"] == "abort" and failed["reason"] == "restore_failed"
-    assert merged_id not in _merged(entry)
-
-    monkeypatch.setattr(hass.config_entries, "async_add_subentry", real_add)
-    real_snapshot = recovery_module.snapshot
-    monkeypatch.setattr(
-        recovery_module, "snapshot", lambda s: {**real_snapshot(s), "title": "Something Else"}
-    )
-    flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(merged_id))
-    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
-    mismatched = await process_repair_fix_flow(admin, flow["flow_id"], {})
-    assert mismatched["type"] == "abort" and mismatched["reason"] == "verification_failed"
     await hass.async_block_till_done()
-    assert merged_id not in _merged(entry)  # never kept as a partial or different result
+    assert merged_id not in _merged(entry)
+    assert merged_id not in stored_household(home["storage"])["merged"]
     section = _stored(home["storage"], entry)
     assert section["records"][merged_id]["state"] == "missing"
     assert [e.get("detail") for e in section["events"] if e["kind"] == "recovery_failed"] == [
-        "add_failed",
-        "verification_failed",
+        "not_saved"
     ]
     assert _issue(hass, merged_id) is not None
 
@@ -582,11 +602,11 @@ async def test_remove_permanently_needs_confirmation_and_touches_nothing_else(
     hass_ws_client: WebSocketGenerator,
     hass_client: ClientSessionGenerator,
 ) -> None:
-    """16, 20. Only the chosen evidence is deleted, after an explicit confirmation."""
+    """M-4: only the chosen evidence is deleted, after an explicit confirmation."""
     entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    await _lose(hass, home, merged_id)
     client = await hass_ws_client(hass)
-    merged_id = await _commissioned(hass, home, client)
-    await _delete_natively(hass, entry, merged_id)
     other = await _call(
         client,
         {
@@ -619,6 +639,249 @@ async def test_remove_permanently_needs_confirmation_and_touches_nothing_else(
     assert _rooms(entry) == rooms_before and _areas(hass) == areas_before
 
 
+# --- A deleted native Area (OP-04, DL-184) -------------------------------------------------
+
+
+async def test_a_deleted_area_opens_a_case_and_reattach_moves_the_place(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """The Place keeps its identity and configuration; only its Area changes, to an Area
+    the household chose. A new Area with the old name is never matched."""
+    entry = home["entry"]
+    kitchen = home["kitchen"].id
+    (current,) = [r for r in entry.runtime_data.records if not r.is_merged]
+    await update_place_data(
+        hass,
+        entry,
+        current,
+        {
+            CONF_ROOM_ID: kitchen,
+            CONF_ASSIGNMENTS: [
+                {
+                    "room_id": kitchen,
+                    "function": "spoken_response_output",
+                    "reference_type": "entity_id",
+                    "reference_id": KITCHEN_SPEAKER,
+                    "participation_state": "participating",
+                    "assigned_at": "2026-12-01T00:00:00+00:00",
+                    "updated_at": "2026-12-01T00:00:00+00:00",
+                }
+            ],
+        },
+    )
+    before = dict(_rooms(entry)[home["kitchen"].id])
+    ar.async_get(hass).async_delete(home["kitchen"].id)
+    await hass.async_block_till_done()
+
+    issue = _area_issue(hass, KITCHEN_PLACE)
+    assert issue is not None and issue.is_fixable
+    assert issue.translation_key == "place_area_missing"
+    assert issue.data == {"entry_id": entry.entry_id, "record_id": KITCHEN_PLACE}
+    assert _kinds(_stored(home["storage"], entry))[-2:] == [
+        "area_missing_detected",
+        "repairs_issue_created",
+    ]
+    # Another Area is never adopted: the household chooses (DL-184).
+    ar.async_get(hass).async_create("Scullery", floor_id=home["ground"].floor_id)
+    await hass.async_block_till_done()
+    assert _area_issue(hass, KITCHEN_PLACE) is not None
+    assert home["kitchen"].id not in [a[0] for a in _areas(hass)]
+
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(KITCHEN_PLACE))
+    assert flow["type"] == "menu" and flow["menu_options"] == ["reattach", "remove"]
+    form = await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "reattach"})
+    assert form["step_id"] == "reattach"
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["hall"].id})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+
+    (record,) = [r for r in entry.runtime_data.records if not r.is_merged]
+    assert (record.record_id, record.key) == (KITCHEN_PLACE, home["hall"].id)
+    assert record.data[CONF_ROOM_ID] == home["hall"].id
+    assert [a["reference_id"] for a in record.data["assignments"]] == [
+        a["reference_id"] for a in before["assignments"]
+    ]
+    assert {a["room_id"] for a in record.data["assignments"]} == {home["hall"].id}
+    assert _area_issue(hass, KITCHEN_PLACE) is None
+    section = _stored(home["storage"], entry)
+    assert section["records"][KITCHEN_PLACE]["snapshot"]["key"] == home["hall"].id
+    assert section["records"][KITCHEN_PLACE]["area_missing_since"] is None
+    assert "reattach_succeeded" in _kinds(section)
+
+
+async def test_reattach_refuses_an_area_that_already_has_a_place(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    entry = home["entry"]
+    ws = await hass_ws_client(hass)
+    hall = await _call(ws, {"type": "htbw/rooms/create", "area_id": home["hall"].id})
+    assert hall["success"], hall
+    ar.async_get(hass).async_delete(home["kitchen"].id)
+    await hass.async_block_till_done()
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(KITCHEN_PLACE))
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "reattach"})
+    refused = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["hall"].id})
+    assert refused["errors"] == {"area_id": "already_configured"}
+    assert {r.key for r in entry.runtime_data.records} == {home["kitchen"].id, home["hall"].id}
+    assert _area_issue(hass, KITCHEN_PLACE) is not None
+
+
+async def test_remove_permanently_after_an_area_was_deleted_releases_the_evidence(
+    hass: HomeAssistant, home: dict[str, Any], hass_client: ClientSessionGenerator
+) -> None:
+    """The record goes with a governed removal: no 'missing' case follows."""
+    entry = home["entry"]
+    ar.async_get(hass).async_delete(home["kitchen"].id)
+    await hass.async_block_till_done()
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(KITCHEN_PLACE))
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "remove"})
+    unconfirmed = await process_repair_fix_flow(admin, flow["flow_id"], {"confirm": False})
+    assert unconfirmed["errors"] == {"confirm": "confirm_required"}
+    assert len(entry.runtime_data.records) == 1
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+    assert entry.runtime_data.records == []
+    assert stored_household(home["storage"])["places"] == {}
+    section = _stored(home["storage"], entry)
+    assert KITCHEN_PLACE not in section["records"]
+    assert _area_issue(hass, KITCHEN_PLACE) is None and _issue(hass, KITCHEN_PLACE) is None
+    await _restart(hass, entry)
+    assert _issue(hass, KITCHEN_PLACE) is None
+
+
+async def test_a_deleted_member_area_is_reattached_under_the_merge_rules(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """A Merged Place replaces the deleted member with an Area the household chose, on the
+    same Floor; its own configuration is kept. Member Places are untouched."""
+    entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    data_before = dict(_merged(entry)[merged_id].data)
+    rooms_before = _rooms(entry)
+    ar.async_get(hass).async_delete(home["dining"].id)
+    await hass.async_block_till_done()
+    issue = _area_issue(hass, merged_id)
+    assert issue is not None and issue.translation_key == "merged_place_area_missing"
+    assert issue.translation_placeholders["areas"] == "Kitchen, a deleted Area"
+
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(merged_id))
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "reattach"})
+    refused = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["bedroom"].id})
+    assert refused["errors"] == {"area_id": "floor_mismatch"}
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["hall"].id})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+
+    live = _merged(entry)[merged_id]
+    assert live.data[CONF_AREA_IDS] == [home["kitchen"].id, home["hall"].id]
+    assert {k: v for k, v in live.data.items() if k != CONF_AREA_IDS} == {
+        k: v for k, v in data_before.items() if k != CONF_AREA_IDS
+    }
+    assert _rooms(entry) == rooms_before
+    assert _area_issue(hass, merged_id) is None
+
+
+async def test_removing_a_merged_place_whose_member_was_deleted_keeps_member_places(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    rooms_before = _rooms(entry)
+    ar.async_get(hass).async_delete(home["dining"].id)
+    await hass.async_block_till_done()
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(merged_id))
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "remove"})
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+    assert _merged(entry) == {}
+    assert _rooms(entry) == rooms_before
+    assert merged_id not in _stored(home["storage"], entry)["records"]
+    assert _area_issue(hass, merged_id) is None and _issue(hass, merged_id) is None
+
+
+# --- C2: htbw.household lost, restored whole ----------------------------------------------
+
+
+async def test_a_lost_household_is_restored_whole_from_recovery_evidence(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """C2: every Place and Merged Place comes back exactly, with a later generation."""
+    entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    records_before = {
+        r.record_id: (r.key, r.title, dict(r.data)) for r in entry.runtime_data.records
+    }
+    generation_before = home["storage"][STORE_HOUSEHOLD]["data"]["generation"]
+    del home["storage"][STORE_HOUSEHOLD]
+    await _restart(hass, entry, loads=False)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+    admin = await hass_client()
+    issue = issue_id(StoreCondition.LOST, STORE_HOUSEHOLD)
+    flow = await start_repair_fix_flow(admin, DOMAIN, issue)
+    assert flow["type"] == "menu" and flow["menu_options"] == ["restore", "start_empty"]
+    form = await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
+    assert form["step_id"] == "restore"
+    assert form["description_placeholders"] == {"places": "2", "merged": "1"}
+    assert STORE_HOUSEHOLD not in home["storage"]  # nothing before the confirmation
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert {
+        r.record_id: (r.key, r.title, dict(r.data)) for r in entry.runtime_data.records
+    } == records_before
+    assert home["storage"][STORE_HOUSEHOLD]["data"]["generation"] > generation_before
+    assert merged_id in _merged(entry)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue) is None
+
+
+async def test_a_household_restore_is_never_partial(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """C2: one record that cannot be rebuilt exactly refuses the whole restore."""
+    entry = home["entry"]
+    merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    records = home["storage"][STORAGE_KEY]["data"]["entries"][entry.entry_id]["records"]
+    records[merged_id]["snapshot"]["title"] = "Tampered"
+    del home["storage"][STORE_HOUSEHOLD]
+    await _restart(hass, entry, loads=False)
+    admin = await hass_client()
+    flow = await start_repair_fix_flow(
+        admin, DOMAIN, issue_id(StoreCondition.LOST, STORE_HOUSEHOLD)
+    )
+    refused = await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
+    assert refused["type"] == "abort" and refused["reason"] == "restore_record_invalid"
+    assert STORE_HOUSEHOLD not in home["storage"]
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+
 # --- Stale, corrupt and failed evidence ----------------------------------------------------
 
 
@@ -628,7 +891,7 @@ async def test_stale_and_invalid_records_are_handled_safely(
     hass_ws_client: WebSocketGenerator,
     hass_client: ClientSessionGenerator,
 ) -> None:
-    """19. The live subentry wins over a stale record; an invalid one is never restored."""
+    """The live record wins over a stale copy; an invalid one is never restored."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
     records = home["storage"][STORAGE_KEY]["data"]["entries"][entry.entry_id]["records"]
@@ -654,12 +917,12 @@ async def test_stale_and_invalid_records_are_handled_safely(
 async def test_an_unreadable_store_is_never_overwritten_and_protection_is_reported(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """19. A store of an unexpected shape stays untouched; changes say unprotected."""
+    """A store of an unexpected shape stays untouched; changes say unprotected."""
     entry = home["entry"]
     unexpected = {"entries": ["not", "ours"]}
     home["storage"][STORAGE_KEY] = {
         "version": 1,
-        "minor_version": 1,
+        "minor_version": 2,
         "key": STORAGE_KEY,
         "data": unexpected,
     }
@@ -686,9 +949,12 @@ async def test_a_failed_write_is_detected_and_reported(
 ) -> None:
     """Core's Store logs a failed write without raising; the read-back catches it."""
     client = await hass_ws_client(hass)
+    real_write = Store._async_write_data
 
     async def fail(self: Store[Any], data: dict[str, Any]) -> None:
-        raise WriteError("synthetic disk failure")
+        if self.key == STORAGE_KEY:
+            raise WriteError("synthetic disk failure")
+        await real_write(self, data)
 
     monkeypatch.setattr(Store, "_async_write_data", fail)
     created = await _call(
@@ -713,7 +979,7 @@ async def test_a_failed_write_is_detected_and_reported(
 async def test_no_credentials_are_copied_and_diagnostics_are_minimal(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """21. Only the Merged Place subentry is copied; diagnostics carry counts only."""
+    """Only Place configuration is copied; diagnostics carry counts only."""
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
     stored = json.dumps(home["storage"][STORAGE_KEY])
@@ -723,7 +989,7 @@ async def test_no_credentials_are_copied_and_diagnostics_are_minimal(
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     summary = diagnostics["merged_place_recovery"]
     assert summary["loaded"] and summary["protected"]
-    assert (summary["tracking"], summary["missing"]) == (1, 0)
+    assert (summary["tracking"], summary["missing"], summary["area_missing"]) == (3, 0, 0)
     assert merged_id not in json.dumps(summary) and "Great Room" not in json.dumps(summary)
 
 
@@ -737,6 +1003,7 @@ async def test_deleting_the_integration_deletes_its_recovery_evidence(
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert STORAGE_KEY not in home["storage"]
+    assert STORE_HOUSEHOLD not in home["storage"]
     assert DATA_RECOVERY not in hass.data or entry.entry_id not in hass.data[DATA_RECOVERY]
 
 
@@ -757,7 +1024,7 @@ async def test_integration_removal_leaves_no_recovery_evidence_of_any_kind(
     entry = home["entry"]
     home["storage"][STORAGE_KEY] = {
         "version": 1,
-        "minor_version": 1,
+        "minor_version": 2,
         "key": STORAGE_KEY,
         "data": data,
     }
@@ -775,13 +1042,13 @@ async def test_fix_flow_refuses_unknown_issues_and_unloaded_entries(
     hass_client: ClientSessionGenerator,
 ) -> None:
     """The flow acts only on a loaded household entry's missing record."""
-    from custom_components.htbw.repairs import async_create_fix_flow
+    from custom_components.htbw.repairs import async_create_fix_flow  # noqa: PLC0415
 
     with pytest.raises(ValueError):
         await async_create_fix_flow(hass, "missing_reference_x", None)
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
-    await _delete_natively(hass, entry, merged_id)
+    await _lose(hass, home, merged_id)
     admin = await hass_client()
     flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(merged_id))
     assert await hass.config_entries.async_unload(entry.entry_id)

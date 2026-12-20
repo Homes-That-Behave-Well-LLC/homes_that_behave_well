@@ -67,7 +67,7 @@ export async function uploadPicture(hass, file) {
   return response.json();
 }
 
-// Writes the existing Room subentry: create for an Area that is not a Room yet,
+// Writes the Area's Place record: create for an Area that is not a Room yet,
 // update for an existing Room. Household vocabulary (DL-163) is sent only when given.
 // Administrator only, enforced by the backend.
 export function saveRoom(hass, { exists, areaId, selections, vocabulary, functionNames, defaults }) {

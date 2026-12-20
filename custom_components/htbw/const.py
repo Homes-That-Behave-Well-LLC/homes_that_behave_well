@@ -17,24 +17,30 @@ DOMAIN = "htbw"
 CONF_ROOM_ID = "room_id"
 CONF_ASSIGNMENTS = "assignments"
 
-# Configuration hierarchy (Issue #162, Owner decision B): exactly one household
-# HTBW config entry is the Integration configuration authority; each HTBW Room
-# is a native config subentry beneath it (Room Configuration authority).
+# Configuration hierarchy (WP-13; DEC-03, DL-191; foundation-contract.md "Configuration
+# placement"): exactly one household HTBW config entry, without subentries. It holds only
+# installation and provider-connection settings and the Store initialization markers.
+# Places and Merged Places are records in the htbw.household Store.
 HOUSEHOLD_UNIQUE_ID = "htbw_household"
 HOUSEHOLD_TITLE = "HTBW"
-SUBENTRY_TYPE_ROOM = "room"
-# A Merged Place: the DL-159 Merged Room overlay over native Areas, as a config subentry
-# (DL-148/DL-151 placement; DL-162). Its unique_id is MERGED_ID_PREFIX + a generated
-# hex identifier; "~" never appears in a Home Assistant area_id, so the two cannot meet.
-SUBENTRY_TYPE_MERGED_ROOM = "merged_room"
+# The household entry's major version. Version 3 is the Store-backed configuration
+# (WP-13). Earlier entries held Room configuration in config subentries; that experimental
+# configuration is not migrated (DEC-16, DL-201) and such an entry is refused, never read.
+HOUSEHOLD_ENTRY_VERSION = 3
+# A Place record: one native Area's BehavesWell configuration, keyed by area_id in
+# htbw.household. Its stable recovery identity is PLACE_ID_PREFIX + a generated hex
+# identifier, minted by Core and independent of the area_id (DEC-05, P-09 recovery identity).
+RECORD_PLACE = "place"
+PLACE_ID_PREFIX = "place~"
+# A Merged Place record: the DL-159 Merged Room overlay over native Areas (DL-162). Its key,
+# which is also its recovery identity, is MERGED_ID_PREFIX + a generated hex identifier;
+# "~" never appears in a Home Assistant area_id, so the two cannot meet.
+RECORD_MERGED = "merged"
 MERGED_ID_PREFIX = "merged~"
 CONF_AREA_IDS = "area_ids"
-# Household vocabulary (DL-163), kept in Room and Merged Place subentry data.
+# Household vocabulary (DL-163), kept in Place and Merged Place record data.
 CONF_VOCABULARY = "vocabulary"
 CONF_FUNCTION_NAMES = "function_names"
-# Transient marker on a not-first #201 Room entry whose Room was already copied
-# into the household entry; such an entry only removes itself.
-CONF_MIGRATED_INTO = "migrated_into"
 
 # Household/Integration-scoped settings (DL-145 SS2, placed by DL-148).
 CONF_RETAIN_ENROLLMENT_RECORDINGS = "retain_enrollment_recordings"
@@ -175,7 +181,6 @@ class AssignmentResolution(StrEnum):
 # Prefix also identifies legacy per-function issues for reconciliation.
 ISSUE_ID_PREFIX = "missing_reference_{entry_id}_"
 ISSUE_VOICE_EVIDENCE_PREFIX = "voice_evidence_"
-ISSUE_MIGRATION_CONFLICT = "room_migration_conflict_{room_id}"
 
 # External Storage Foundation (Issue #211, DL-151). Household/Integration-scoped
 # (DL-148): the household supplies only the already-Home-Assistant-managed
@@ -275,4 +280,8 @@ class StoreCondition(StrEnum):
     NEWER_VERSION = "newer_version"  # C7
     MIGRATION_FAILED = "migration_failed"  # C8
     INVALID = "invalid"  # stored, but not in this Store's shape; never overwritten
+    # No marker, but the Store holds content: left by an earlier installation of the
+    # Integration. Never adopted (reinstall never re-applies configuration or trust, RM-1,
+    # RM-4) and never deleted without the household's explicit choice.
+    RESIDUAL = "residual"
     WRITE_BLOCKED = "write_blocked"  # C9: a write failed or did not read back

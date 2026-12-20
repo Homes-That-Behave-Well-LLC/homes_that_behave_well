@@ -47,18 +47,11 @@
    "basis": "Docstring and test name checked against the requirement statement (2026-12-16)"
   },
   {
-   "test": "tests/components/htbw/test_merged_recovery.py::test_native_deletion_is_detected_and_raises_an_integration_issue",
+   "test": "tests/components/htbw/test_merged_recovery.py::test_a_lost_record_is_detected_and_raises_an_integration_issue",
    "requirements": [
     "BW-REQ-0139"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-16)"
-  },
-  {
-   "test": "tests/components/htbw/test_merged_recovery.py::test_deletion_while_disabled_is_detected_after_enabling",
-   "requirements": [
-    "BW-REQ-0139"
-   ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-16)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-16); WP-13 (#232): the trigger is a record lost from htbw.household without a governed change, replacing native subentry deletion and the disabled-entry variant (2026-12-20)"
   },
   {
    "test": "tests/components/htbw/test_merged_recovery.py::test_evidence_and_issue_survive_restart_and_ignoring",

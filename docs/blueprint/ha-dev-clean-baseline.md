@@ -1,16 +1,38 @@
 # HA-DEV Clean Baseline Plan (Deliverable 12)
 
-> **Document status: Operational — PROPOSED plan, not authorized for execution.**
+> **Document status: Operational — DEC-16 decided (DL-201, 2026-12-20); the reset in the steps below
+> is not performed.**
 > Owner direction (directive of 2026-12-15, §29): *"The current experimental HA-DEV Room commissioning
 > configuration does not require a complex legacy data migration. The Owner can recommission the
 > current test configuration quickly."* This plan prepares that clean baseline for the recommended
 > Foundation ([foundation-architecture.md](foundation-architecture.md) section 4). **It is not executed;
 > HA-DEV is not reset; Production is not touched; Asset Intelligence records are out of scope.**
-> Index: [README.md](README.md). Version 0.4.0-proposed, 2026-12-19: the Owner's greenfield development
+> Index: [README.md](README.md). Version 0.5.0, 2026-12-20: DEC-16 decided (DL-201) and the Owner's
+> clean-baseline update; see the next section. Version 0.4.0-proposed, 2026-12-19: the Owner's greenfield development
 > direction (DL-197) and the approvals of DEC-03, DEC-04, DEC-05 and DEC-08 (DL-190 to DL-193); DEC-24 is
 > not approved. Version 0.3.0-proposed, 2026-12-16 (revised for the two-Store layout
 > of [foundation-decision-package.md](foundation-decision-package.md) on `5f2a03e`; 0.2.0 on `2bbf82c`;
 > first version 2026-12-15).
+
+## DEC-16 decided (DL-201, 2026-12-20; Issue #232)
+
+The Owner decided that the existing experimental HA-DEV Room configuration is disposable and is not
+migrated; unrelated Home Assistant configuration and integrations, Voice Evidence enrollment data and
+Voiceprints, connected-storage contents and Production are preserved, and new configuration is
+commissioned under the Foundation architecture. The same day the Owner reported having already deleted
+the experimental BehavesWell Core configuration, including its integration entry, and directed that the
+controlled reset is no longer required and must not be performed. The steps below are therefore
+overtaken: steps 1 to 5 were done by the Owner or are not needed, and no agent deletes anything.
+
+- **Before deployment** an agent inspected HA-DEV read-only: no BehavesWell Core config entry (counted,
+  never dumped) and no `htbw.*` Store file. Residual files are never deleted automatically.
+- **Step 6 applies as written** once the WP-13 build is deployed: a new entry (version 3, no
+  subentries) creates `htbw.household` and `htbw.trust` empty, each with its marker (C1). A Store left
+  with content by an earlier installation is never adopted; Repairs asks the household to start it
+  afresh (residual condition).
+- **An entry of version 1 or 2 is refused** ("failed to migrate"); nothing in it is read, copied or
+  deleted. The household deletes it and adds BehavesWell Core again.
+- **Steps 7 and 8** are the Owner's recommissioning and WP-13 runtime acceptance (Issue #232).
 
 ## Greenfield development baseline (Owner direction DL-197)
 

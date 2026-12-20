@@ -10,11 +10,13 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.3.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.4.0,
+> 2026-12-20 (DL-201: DEC-16 decided; WP-13 authorized and IN PROGRESS, Issue #232); 0.3.0,
 > 2026-12-20 (DL-200: WP-13A Owner accepted at IC-1, recorded per requirement); 0.2.0, 2026-12-20
 > (DL-199: accepted; metric reporting corrected; WP-13A authorized, Issue #231); 0.1.0, 2026-12-20
-> (Issue #226). **No work package is currently authorized for implementation**: WP-13A is complete,
-> and every other work package needs its own Owner authorization.
+> (Issue #226). **WP-13 is the only work package authorized for implementation** (DL-201); it is
+> implemented and awaits Owner runtime acceptance. WP-13A is complete, and every other work package
+> needs its own Owner authorization.
 
 ## 1. What this baseline answers
 
@@ -71,7 +73,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 11 | Release 1.0 work packages | 47 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
 | 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 32 | this register | a prerequisite is not COMPLETE |
-| 14 | Work packages BLOCKED by decisions | 9 | this register | an open blocking decision |
+| 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 14 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
 | 17 | Work packages with Owner acceptance evidence | 3 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
@@ -129,31 +131,32 @@ the replacement at runtime.
 <!-- generated:legacy -->
 | Module | Disposition | Discrepancy | Required change | Work packages | Issues | When |
 |---|---|---|---|---|---|---|
-| __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). WP-13A part implemented (Issue #231): StoreSet setup with markers and C1 to C9 before the update listener, reconciliation at every setup, Stores removed with the Integration; Owner accepted at IC-1 (DL-200). | WP-13A, WP-13, WP-72 | #231, #232, #240 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
+| __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). WP-13A part implemented (Issue #231): StoreSet setup with markers and C1 to C9 before the update listener, reconciliation at every setup, Stores removed with the Integration; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): household entry version 3 without subentries; async_migrate_entry refuses versions 1 and 2 (DEC-16, DL-201); setup refreshes the runtime view from htbw.household, tracks references, reconciles recovery under the configuration lock and listens for Area deletion; no reload per save. | WP-13A, WP-13, WP-72 | #231, #232, #240 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
 | authorization.py | RETAIN | — | Command authorization (household user, admin writes, proxy fails closed) conforms. WP-24 adds policy evaluation from htbw.trust beside it. | WP-24 | #251 | Extended in WP-24. |
-| commissioning.py | REFACTOR | Persists or reads Room, Merged Place or vocabulary configuration in config subentries (Issue #162 decision B, DL-162). DL-191 (DEC-03): one household config entry without subentries; configuration in htbw.household with one verified commit (CR-1 to CR-4). Multi-subentry writes use compensating rollback operations instead of one commit. | WP-13: keep Merged Place distribution, ownership and unmerge rules; replace the rollback-based multi-subentry write with one verified htbw.household commit and pending_operations. | WP-13 | #232 | WP-13. |
-| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). | WP-13, WP-14 | #226, #232 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
+| commissioning.py | REFACTOR | Persists or reads Room, Merged Place or vocabulary configuration in config subentries (Issue #162 decision B, DL-162). DL-191 (DEC-03): one household config entry without subentries; configuration in htbw.household with one verified commit (CR-1 to CR-4). Multi-subentry writes use compensating rollback operations instead of one commit. | WP-13: keep Merged Place distribution, ownership and unmerge rules; replace the rollback-based multi-subentry write with one verified htbw.household commit and pending_operations. WP-13 part implemented (Issue #232; not accepted): every operation returns record changes committed in one verified htbw.household write (household.async_commit); the rollback operations are removed. | WP-13 | #232 | WP-13. |
+| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). WP-13 part implemented (Issue #232; not accepted): Room subentry flows removed (no subentry types; VERSION 3) at implementation rather than after acceptance, because DEC-16 (DL-201) leaves no subentry configuration for them to serve. Household Voice Identity settings stay in options pending PE-03. | WP-13, WP-14 | #226, #232 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
 | const.py | RETAIN | — | Subentry type constants removed with WP-13. | WP-13 | #232 | WP-13 (constants only). |
-| diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. WP-13A part implemented (Issue #231): Store conditions, markers, generation and operation counts, no content; Owner accepted at IC-1 (DL-200). | WP-13A, WP-13 | #231, #232 | WP-13A. |
+| diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. WP-13A part implemented (Issue #231): Store conditions, markers, generation and operation counts, no content; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): Place records with redacted identifiers; recovery area-case counts. | WP-13A, WP-13 | #231, #232 | WP-13A. |
 | environment.py | RETAIN | — | Projection kept; environmental authority behaviour changes only under DEC-13 (WP-12), after WP-13. | WP-12 | #226 | WP-12. |
 | external_storage.py | RETAIN | — | WP-13A/WP-24: the RM-9 revocation reference branch (DL-190) is added; WP-72: branch removal at Core removal. | WP-72 | #240 | Extended later; no refactor. |
 | foundation.py | REFACTOR | The retrieval seam iterates subentries. | WP-13: keep get_room_interaction_assignments(hass, room_id, function) unchanged; source becomes htbw.household. | WP-13 | #232 | WP-13. |
 | interaction.py | RETAIN | — | Pure projection over commissioned data; input source changes with WP-13 only. | WP-15 | #226 | Verified in WP-15. |
 | inventory.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
-| models.py | REFACTOR | Runtime data carries no Stores. | WP-13A: HTBWRuntimeData gains the StoreSet; the #201 record dataclass is kept. WP-13A part implemented (Issue #231): runtime data carries the StoreSet; Owner accepted at IC-1 (DL-200). | WP-13A | #231 | WP-13A. |
+| models.py | REFACTOR | Runtime data carries no Stores. | WP-13A: HTBWRuntimeData gains the StoreSet; the #201 record dataclass is kept. WP-13A part implemented (Issue #231): runtime data carries the StoreSet; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): runtime data carries the household records; Rooms keyed by Area. | WP-13A, WP-13 | #231, #232 | WP-13A. |
 | operations.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
 | panel.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
-| recovery.py | REFACTOR | RecoveryStore protects Merged Place subentries only; the trigger is subentry deletion. | WP-13A: reuse RecoveryStore patterns (versioned Store, verified writes, events). WP-13: trigger adapted to member-Area deletion and Store loss; schema versioned forward under the same key for Places and People records; C2 whole-configuration restore. P-09 stays accepted until the Owner accepts the adapted trigger at runtime (X-1). WP-13A part implemented (Issue #231): recovery Store marker, C4 (marked and empty is lost, never restarted silently) and rebuild after acknowledgement; Owner accepted at IC-1 (DL-200). | WP-13A, WP-13 | #231, #232 | WP-13A (patterns), WP-13 (triggers); X-1 Owner runtime acceptance before the subentry trigger is retired. |
-| repairs.py | REFACTOR | Fix flow text and trigger assume deletion from the Integration page. | WP-13: keep Restore and Remove permanently; adapt the trigger wording; add the C2 to C5 and Reattach fix flows (WP-13A for C-cases, WP-13 for Places). WP-13A part implemented (Issue #231): StoreLostFlow for C2, C3, C4 (and C5 classification); Owner accepted at IC-1 (DL-200). | WP-13A, WP-13 | #231, #232 | WP-13A, WP-13. |
-| stores.py | RETAIN | — | New in WP-13A (Issue #231; Owner accepted at IC-1, DL-200): GovernedStore and StoreSet (htbw.household, htbw.trust, recovery Store markers), verified writes with read-back through a second Store instance, generation counter, pending_operations, reconciliation skeleton, Repairs for C2 to C9. WP-13 puts configuration in htbw.household and adds C2 restore from evidence; WP-30B adds the C10 outbox; WP-72 completes removal. | WP-13A, WP-13 | #231, #232 | WP-13A; extended by WP-13. |
+| recovery.py | REFACTOR | RecoveryStore protects Merged Place subentries only; the trigger is subentry deletion. | WP-13A: reuse RecoveryStore patterns (versioned Store, verified writes, events). WP-13: trigger adapted to member-Area deletion and Store loss; schema versioned forward under the same key for Places and People records; C2 whole-configuration restore. P-09 stays accepted until the Owner accepts the adapted trigger at runtime (X-1). WP-13A part implemented (Issue #231): recovery Store marker, C4 (marked and empty is lost, never restarted silently) and rebuild after acknowledgement; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): schema 1.2 under the same key (1.1 Merged Place snapshots migrated); every Place and Merged Place tracked with its generation; triggers: deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 whole rebuild. X-1 Owner runtime acceptance pending. | WP-13A, WP-13 | #231, #232 | WP-13A (patterns), WP-13 (triggers); X-1 Owner runtime acceptance before the subentry trigger is retired. |
+| repairs.py | REFACTOR | Fix flow text and trigger assume deletion from the Integration page. | WP-13: keep Restore and Remove permanently; adapt the trigger wording; add the C2 to C5 and Reattach fix flows (WP-13A for C-cases, WP-13 for Places). WP-13A part implemented (Issue #231): StoreLostFlow for C2, C3, C4 (and C5 classification); Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): RecordRecoveryFlow (Restore, Remove permanently), AreaRecoveryFlow (Reattach to an Area the household chooses, Remove permanently), StoreLostFlow with C2 restore from evidence or start empty, and start afresh for a residual Store. | WP-13A, WP-13 | #231, #232 | WP-13A, WP-13. |
+| stores.py | RETAIN | — | New in WP-13A (Issue #231; Owner accepted at IC-1, DL-200): GovernedStore and StoreSet (htbw.household, htbw.trust, recovery Store markers), verified writes with read-back through a second Store instance, generation counter, pending_operations, reconciliation skeleton, Repairs for C2 to C9. WP-13 puts configuration in htbw.household and adds C2 restore from evidence; WP-30B adds the C10 outbox; WP-72 completes removal. WP-13 part implemented (Issue #232; not accepted): commit lock, configuration lock, C2 restore write, and the RESIDUAL condition (content an earlier installation left is never adopted or deleted automatically). | WP-13A, WP-13 | #231, #232 | WP-13A; extended by WP-13. |
 | repairs_support.py | RETAIN | — | Re-verify against htbw.household reads in WP-13. | WP-13 | #232 | Verified in WP-13. |
 | room_config.py | REFACTOR | Builds Room subentry data. | WP-13: selectors and validation kept; output becomes htbw.household records. | WP-13 | #232 | WP-13. |
-| storage.py | REPLACE | Config-subentry-backed persistence of Room Interaction Function Assignments and vocabulary. | WP-13: replaced by htbw.household records through the WP-13A StoreSet; the accepted #201 record shape is kept. The module is removed when the subentry carrier is retired. | WP-13 | #232 | WP-13, after WP-13A. |
-| subjects.py | REFACTOR | Reads Room subentries for Place discovery. | WP-13: read Places and Merged Places from htbw.household; native Area reads unchanged. | WP-13 | #232 | WP-13. |
+| storage.py | REPLACE | Config-subentry-backed persistence of Room Interaction Function Assignments and vocabulary. | WP-13: replaced by htbw.household records through the WP-13A StoreSet; the accepted #201 record shape is kept. The module is removed when the subentry carrier is retired. WP-13 part implemented (Issue #232; not accepted): Place and Merged Place records of htbw.household, validated whole, and record changes applied with an expected-state check. | WP-13 | #232 | WP-13, after WP-13A. |
+| household.py | RETAIN | — | New in WP-13 (Issue #232; not accepted): the one commit path for household configuration: one verified htbw.household write, in-memory refresh without a reload, recovery evidence refreshed and released in the same step, references tracked again. | WP-13 | #232 | WP-13. |
+| subjects.py | REFACTOR | Reads Room subentries for Place discovery. | WP-13: read Places and Merged Places from htbw.household; native Area reads unchanged. WP-13 part implemented (Issue #232; not accepted): reads Place records from the runtime view of htbw.household. | WP-13 | #232 | WP-13. |
 | vocabulary.py | REFACTOR | Vocabulary groups stored in Room and Merged Place subentry data. | WP-13: capability rules kept; group storage moves to htbw.household. | WP-13 | #232 | WP-13. |
 | voice_enrollment.py | REFACTOR | Consent is a stub that always returns NOT_GIVEN (no consent record exists). | WP-21 (#225): read DL-56 consent from htbw.trust; the readiness gate order is kept. | WP-21 | #225 | WP-21. |
 | voice_evidence.py | REFACTOR | Household Voice Identity settings are read from the config entry options. | WP-13: read household settings from htbw.household (placement per WP-13); Contract A client kept. | WP-13 | #232 | WP-13. |
-| websocket.py | REFACTOR | Room and Merged Place commands write config subentries. | WP-13: commands commit through htbw.household (one verified write); command names, authorization and minimized results kept so the panel is unchanged. | WP-13 | #232 | WP-13. |
+| websocket.py | REFACTOR | Room and Merged Place commands write config subentries. | WP-13: commands commit through htbw.household (one verified write); command names, authorization and minimized results kept so the panel is unchanged. WP-13 part implemented (Issue #232; not accepted): Places writes commit through household.async_commit; not_saved and changed are reported to the panel. | WP-13 | #232 | WP-13. |
 | apps/htbw_voice_evidence/htbw_voice_evidence/storage.py | REFACTOR | Stored data carries no explicit format version. | WP-76: add stored-data format versioning and refusal; shared Core/App contract fixtures; data lifecycle documentation. | WP-76 | #252 | WP-76, after WP-22. |
 
 Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App modules (code-map.json lists each with its work package).
@@ -244,7 +247,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
-| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232 | 156 | WP-13A | DEC-16 | BLOCKED (critical chain) | G-B, G-F |
+| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232 | 156 | WP-13A | — | IN PROGRESS (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
@@ -685,7 +688,7 @@ flowchart LR
     WP13A["WP-13A COMPLETE"]:::complete
     WP30A["WP-30A READY"]:::ready
     WP73["WP-73 READY"]:::ready
-    WP13["WP-13 BLOCKED"]:::blocked
+    WP13["WP-13 IN PROGRESS"]:::in_progress
     WP30B["WP-30B WAITING"]:::waiting
     WP12["WP-12 BLOCKED"]:::blocked
     WP14["WP-14 BLOCKED"]:::blocked
@@ -809,7 +812,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 | Dependency level | Work packages that may run in parallel once their prerequisites are complete |
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
-| 2 | WP-13 (BLOCKED), WP-30B (WAITING) |
+| 2 | WP-13 (IN PROGRESS), WP-30B (WAITING) |
 | 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (WAITING), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
@@ -823,7 +826,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 **Execution order in plain terms.** Track 1 and Track 2 start together at the Foundation: WP-13A (the
 Store layer), WP-30A (Explainability measurement, outside Home Assistant), WP-03 (test traceability)
 and WP-02 (performance measurement) have no unfinished prerequisite. WP-13 refactors every
-configuration module on top of WP-13A once DEC-16 is answered, and the Slice 2 review (WP-15) then
+configuration module on top of WP-13A (DEC-16 decided, DL-201), and the Slice 2 review (WP-15) then
 re-verifies the refactored Places before People (WP-20) build on the same Stores. Explainability runs in
 parallel (WP-30B, WP-31) and joins Truth (WP-40) and Concierge (WP-60). Identity and Operational Trust
 (WP-21 to WP-25, WP-83) precede the IF-11 boundary (WP-80). Gold (WP-70) and removal (WP-72) close the
@@ -859,7 +862,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-13A | — | see WP-13 | 6 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
 | WP-30A | — | see WP-30 | 0 | — |
 | WP-73 | — | BW-REQ-1982 | 0 | — |
-| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090 | 18 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
+| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090 | 20 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
 | WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
@@ -939,7 +942,7 @@ subentries, and WP-13 moves the data afterwards. It is not blocked by DEC-16, wh
 | Prerequisites | DEC-24 (approved, DL-198); Owner acceptance of this baseline and authorization of WP-13A (both DL-199) |
 | Required tests | WSL pytest for C1 to C10 and CR-1 to CR-9: missing and corrupt files with and without a marker, unwritable file, restart between writes, read-back through a second Store instance, newer stored version, failed migration; Ruff, format, strict mypy; CI |
 | Owner acceptance | After deployment to HA-DEV through `scripts/deploy-to-ha.ps1` (dry run first): Places open and save as before; Merged Places, Merge and Unmerge unchanged; P-09 recovery behaves as before; no new Repairs issue; diagnostics show the Stores without private data |
-| Next package | WP-13 (after DEC-16), with WP-30B able to start on the same Stores once WP-30A is done |
+| Next package | WP-13 (authorized by DL-201; IN PROGRESS, Issue #232), with WP-30B able to start on the same Stores once WP-30A is done |
 
 ## 10. Release 1.0 acceptance gates
 
@@ -970,8 +973,8 @@ Recorded for targeted resolution; none restarts architecture governance (DL-198)
 | ID | Class | Finding | Requirements | Work packages | Smallest decision | Blocks |
 |---|---|---|---|---|---|---|
 | PE-01 | ARCHITECTURAL CONTRADICTION (documentation) | OD-36 is closed by DL-133 in the open-decision index (OD-39 by DL-132) but treated as an open Preservation Holds decision in DL-192, the Foundation contract removal rules and foundation.json. | BW-REQ-1357, BW-REQ-1454, BW-REQ-2095, BW-REQ-2107 | WP-72, WP-30D | Owner states what the DL-192 deferral refers to, or that the blueprint cites DL-132 and DL-133 instead | Only erasure and retention of evidence under a hold; nothing else (DL-198) |
-| PE-02 | NEW DEPENDENCY | DEC-16 is open: whether HA-DEV is the only installation holding Room configuration. If another installation holds it, WP-13 needs a governed migration; if not, DL-197 applies and no migration is built. | — | WP-13 | Owner confirms which installations hold BehavesWell Core Room configuration (DEC-16), and later authorizes the HA-DEV reset | WP-13 only; WP-13A is independent |
-| PE-03 | REFACTORING DISCOVERY | Household Voice Identity settings (Voice Identity enabled, Retain Enrollment Recordings) live in config entry options; DL-191 limits the entry to installation and provider-connection settings, so they move to htbw.household unless the WP-13 Native-First assessment shows the options flow must keep them. | — | WP-13 | None expected; an Owner decision only if WP-13 finds the placement must differ from DL-191 | Nothing |
+| PE-02 | NEW DEPENDENCY | DEC-16 is open: whether HA-DEV is the only installation holding Room configuration. If another installation holds it, WP-13 needs a governed migration; if not, DL-197 applies and no migration is built. | — | WP-13 | Owner confirms which installations hold BehavesWell Core Room configuration (DEC-16), and later authorizes the HA-DEV reset | Nothing (resolved) |
+| PE-03 | REFACTORING DISCOVERY | Household Voice Identity settings (Voice Identity enabled, Retain Enrollment Recordings) live in config entry options; DL-191 limits the entry to installation and provider-connection settings, so they move to htbw.household unless the WP-13 Native-First assessment shows the options flow must keep them. | — | WP-13 | Owner confirms the three settings stay in the household entry options (or directs the move to htbw.household) | Nothing |
 | PE-04 | SCOPE CHANGE (question) | CAP-010 (individual Place recovery) keeps release UNVERIFIED, while the approved recovery adaptation (DL-190, DL-191) puts individual Place recovery in Release 1.0 through CAP-009 requirements. | — | WP-13 | Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it) | Nothing: the behaviour is already a Release 1.0 requirement of CAP-009 |
 | PE-05 | FUTURE ENHANCEMENT (risk) | DEC-23 (Advanced Analytics definition) is open; if Advanced Analytics needs Release 1.0 interfaces (Historical Truth, Explainability Record access), WP-30 and WP-40 designs may need additions. | — | WP-30B, WP-40 | DEC-23 | Nothing (DL-198: unrelated open decisions do not block settled work) |
 | PE-06 | NEW DEPENDENCY | OD-97 (identity attribution error correction) is open for CAP-030; it controls correction and feedback behaviour only. | — | WP-23 | OD-97 | The correction and feedback behaviour of WP-23 only |
@@ -1007,9 +1010,10 @@ module. Blocked work stays in the plan with its blocker named until the decision
 ## 13. Boundaries
 
 - **Greenfield (DL-197).** Disposable HA-DEV configuration and test data may be abandoned and
-  recommissioned on the Foundation model; no work package builds migration tooling for it. The HA-DEV
-  reset itself needs its own authorization (ha-dev-clean-baseline.md), and DEC-16 decides whether any
-  other installation holds Room configuration (PE-02).
+  recommissioned on the Foundation model; no work package builds migration tooling for it. DEC-16
+  is decided (DL-201, PE-02 resolved): the experimental HA-DEV Room configuration is disposable and is
+  not migrated. The Owner removed the experimental entry; the HA-DEV reset is not performed
+  (ha-dev-clean-baseline.md).
 - **Production.** This baseline authorizes no Production deployment, migration, deletion or
   configuration change. The Asset Intelligence Production migration stays separately governed under
   #222 (WP-51).

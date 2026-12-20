@@ -18,10 +18,10 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import CONF_ASSIGNMENTS, SUBENTRY_TYPE_ROOM
+from custom_components.htbw.const import CONF_ASSIGNMENTS
 from custom_components.htbw.vocabulary import VocabularyGroup
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, place, room_record
 
 SPEAKER = "media_player.den_speaker"
 SECOND_SPEAKER = "media_player.den_soundbar"
@@ -47,11 +47,7 @@ async def _call(client: Any, message: dict[str, Any]) -> dict[str, Any]:
 
 
 def _room(entry: MockConfigEntry, area_id: str) -> Any:
-    return next(
-        s
-        for s in entry.subentries.values()
-        if s.subentry_type == SUBENTRY_TYPE_ROOM and s.unique_id == area_id
-    )
+    return place(entry, area_id)
 
 
 @pytest.fixture
@@ -65,11 +61,7 @@ async def den(hass: HomeAssistant) -> dict[str, Any]:
         registry.async_update_entity(entity_id, area_id=area.id)
         hass.states.async_set(entity_id, "idle", {"friendly_name": object_id.replace("_", " ")})
     entry = household_entry(
-        rooms=[
-            room_subentry_data(
-                area.id, "Den", [_record(area.id, "spoken_response_output", SPEAKER)]
-            )
-        ]
+        rooms=[room_record(area.id, "Den", [_record(area.id, "spoken_response_output", SPEAKER)])]
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)

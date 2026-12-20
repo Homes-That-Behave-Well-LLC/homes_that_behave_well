@@ -1,10 +1,9 @@
 """Read-only discovery of BehavesWell Core subjects (Issue #226).
 
 Home Assistant Areas are authoritative for Places (DL-09, DL-31). This module reads
-the native area registry and the household entry's existing Room subentries on every
-request. It persists nothing and keeps no copy of either registry. A Place is the
-native Area; its BehavesWell Room, if any, is the existing Room subentry whose
-``unique_id`` is the ``area_id``.
+the native area registry and the household configuration in ``htbw.household`` on every
+request. It persists nothing and keeps no copy of the native registry. A Place is the
+native Area; its BehavesWell Room, if any, is the Place record keyed by its ``area_id``.
 
 Results are minimized (Owner decision O3). Every household user may read Place
 summaries (name, icon, floor, whether a Room is configured, and how many references
@@ -21,7 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -38,15 +37,18 @@ from .commissioning import (
     merged_by_area,
     merged_floor,
     merged_places,
-    merged_subentry,
+    merged_record,
     parse_merged,
     place_holders,
+    place_record_for,
+    place_records,
     union_current,
     union_function_names,
     union_groups,
 )
 from .const import (
     DOMAIN,
+    HOUSEHOLD_ENTRY_VERSION,
     HOUSEHOLD_UNIQUE_ID,
     MERGED_ID_PREFIX,
     ParticipationState,
@@ -57,7 +59,7 @@ from .foundation import reference_exists
 from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .room_config import FIELD_REFERENCES
-from .storage import room_subentries
+from .storage import PlaceRecord
 from .vocabulary import (
     CAPABILITIES,
     VocabularyGroup,
@@ -69,29 +71,32 @@ from .vocabulary import (
     entity_operations,
 )
 
-HOUSEHOLD_ENTRY_VERSION = 2
-
 
 def household_entry(hass: HomeAssistant) -> HTBWConfigEntry | None:
-    """The enabled household entry, in any load state.
+    """The loaded household entry whose configuration can be read, or None.
 
-    Room subentries are configuration, readable and writable whatever the entry's
-    runtime state. Every Room change reloads the entry, and Places must keep working
-    while that reload runs.
+    Configuration is read from ``htbw.household`` only once it loaded and verified (C1 to
+    C9); otherwise there is nothing to show or change, and Places fails closed. A
+    configuration change needs no reload, so Places keeps working while the household
+    saves.
     """
     for entry in hass.config_entries.async_entries(DOMAIN):
         if (
             entry.unique_id == HOUSEHOLD_UNIQUE_ID
             and entry.version == HOUSEHOLD_ENTRY_VERSION
             and entry.disabled_by is None
+            and entry.state is ConfigEntryState.LOADED
+            and (stores := getattr(getattr(entry, "runtime_data", None), "stores", None))
+            is not None
+            and stores.household.readable
         ):
             return entry
     return None
 
 
-def room_for_area(entry: HTBWConfigEntry, area_id: str) -> ConfigSubentry | None:
-    """The existing Room subentry for an Area (``unique_id == area_id``), if any."""
-    return next((s for s in room_subentries(entry) if s.unique_id == area_id), None)
+def room_for_area(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord | None:
+    """The Place record for an Area, if the household configured one."""
+    return place_record_for(entry, area_id)
 
 
 def _participating(
@@ -161,14 +166,14 @@ def _area_holders(entry: HTBWConfigEntry, area_id: str) -> list[Holder] | None:
 def _merged_summary(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
-    subentry: ConfigSubentry,
+    record: PlaceRecord,
     merged: MergedPlace | None,
 ) -> dict[str, Any]:
     """A Merged Place as the Places list shows it (household users)."""
     if merged is None:
         return {
-            "merged_id": subentry.unique_id,
-            "name": subentry.title,
+            "merged_id": record.key,
+            "name": record.title,
             "readable": False,
             "floor_id": None,
             "floor": None,
@@ -213,13 +218,13 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
     membership = merged_by_area(entry)
     places = []
     for area in areas:
-        subentry = room_for_area(entry, area.id)
-        holders = _area_holders(entry, area.id) if subentry else None
+        record = room_for_area(entry, area.id)
+        holders = _area_holders(entry, area.id) if record else None
         merged = membership.get(area.id)
         places.append(
             {
                 **_place(hass, area),
-                "room": _room_summary(hass, holders) if subentry else None,
+                "room": _room_summary(hass, holders) if record else None,
                 "commissioning": commissioning_counts(hass, holders) if holders else None,
                 "merged_id": merged.merged_id if merged else None,
             }
@@ -229,12 +234,12 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
         for floor in fr.async_get(hass).async_list_floors()
     ]
     stale = [
-        {"area_id": subentry.unique_id, "name": subentry.title}
-        for subentry in room_subentries(entry)
-        if subentry.unique_id not in area_ids
+        {"area_id": record.key, "name": record.title}
+        for record in place_records(entry)
+        if record.key not in area_ids
     ]
     merged_list = [
-        _merged_summary(hass, entry, subentry, merged) for subentry, merged in merged_places(entry)
+        _merged_summary(hass, entry, record, merged) for record, merged in merged_places(entry)
     ]
     return {"floors": floors, "places": places, "merged_places": merged_list, "stale_rooms": stale}
 
@@ -559,8 +564,8 @@ def get_place(
     if place_id.startswith(MERGED_ID_PREFIX):
         return _merged_place(hass, entry, place_id, is_admin=is_admin)
     area = ar.async_get(hass).async_get_area(place_id)
-    subentry = room_for_area(entry, place_id)
-    if area is None and subentry is None:
+    record = room_for_area(entry, place_id)
+    if area is None and record is None:
         return None
     merged = merged_by_area(entry).get(place_id)
     result: dict[str, Any] = {
@@ -568,7 +573,7 @@ def get_place(
         "area_id": place_id,
         "area": _place(hass, area) if area else None,
         "stale": area is None,
-        "name": area.name if area else subentry.title if subentry else place_id,
+        "name": area.name if area else record.title if record else place_id,
         "merged": {"merged_id": merged.merged_id, "name": merged.name} if merged else None,
         "room": None,
     }
@@ -582,7 +587,7 @@ def get_place(
             is_admin=is_admin,
             label=lambda entity_id: _entity_label(hass, entity_id),
         )
-    if subentry is not None:
+    if record is not None:
         result["room"] = {"configured": True, "readable": holders is not None}
     if holders is None:
         return result
@@ -608,24 +613,24 @@ def get_place(
 def _merged_place(
     hass: HomeAssistant, entry: HTBWConfigEntry, merged_id: str, *, is_admin: bool
 ) -> dict[str, Any] | None:
-    subentry = merged_subentry(entry, merged_id)
-    if subentry is None:
+    record = merged_record(entry, merged_id)
+    if record is None:
         return None
     summary = _merged_summary(
-        hass, entry, subentry, next((m for s, m in merged_places(entry) if s is subentry), None)
+        hass, entry, record, next((m for r, m in merged_places(entry) if r is record), None)
     )
     result: dict[str, Any] = {
         "kind": "merged",
         "area_id": merged_id,
         "area": None,
         "stale": False,
-        "name": subentry.title,
+        "name": record.title,
         "merged": summary,
         "room": {"configured": True, "readable": summary["readable"]},
     }
     if not summary["readable"]:
         return result
-    merged = parse_merged(subentry)
+    merged = parse_merged(record)
     members, overlay = place_holders(hass, entry, merged)
     area_ids = {m["area_id"] for m in summary["members"] if m["exists"]}
     result["environment"] = merged_environment(

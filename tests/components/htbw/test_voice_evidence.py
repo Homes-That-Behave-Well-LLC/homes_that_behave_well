@@ -29,7 +29,7 @@ from custom_components.htbw.const import (
 )
 from custom_components.htbw.foundation import get_room_interaction_assignments
 
-from .conftest import DEN_ROOM_ID, household_entry, room_subentry_data
+from .conftest import DEN_ROOM_ID, household_entry, room_record
 
 SECRET = "Z" * 43
 URL = "http://local-htbw-voice-evidence:8099/v1/status"
@@ -64,7 +64,7 @@ def _status(**overrides: Any) -> dict[str, Any]:
 
 
 def _provisioned(retain: str = "delete") -> MockConfigEntry:
-    room = room_subentry_data(
+    room = room_record(
         DEN_ROOM_ID,
         "Den",
         [
@@ -216,7 +216,7 @@ async def test_available_app_synchronizes_existence_without_storing_biometrics(
 
     persisted = json.dumps(
         {"data": dict(entry.data), "options": dict(entry.options)}
-        | {"subentries": [dict(s.data) for s in entry.subentries.values()]},
+        | {"household": [dict(r.data) for r in entry.runtime_data.records]},
         default=str,
     )
     for forbidden in ("voiceprint", "embedding", "person.tom", "match_level"):

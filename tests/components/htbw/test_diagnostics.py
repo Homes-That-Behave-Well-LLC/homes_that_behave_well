@@ -27,7 +27,7 @@ async def test_diagnostics_reports_assignment_status(
     ok_entry = entity_registry.async_get_or_create("media_player", "test", "diag_ok_speaker")
     room_id = DEN_ROOM_ID
 
-    set_den_assignments(
+    await set_den_assignments(
         hass,
         setup_integration,
         [
@@ -69,7 +69,7 @@ async def test_diagnostics_reports_assignment_status(
     }
     (room,) = diagnostics["rooms"]
     assert room["room_id"] == REDACTED
-    assert room["subentry_id"] == REDACTED
+    assert room["place_id"] == REDACTED
     assert room["title"] == den(setup_integration).title
     assert all(a["reference_id"] == REDACTED for a in room["assignments"])
     by_function = {a["function"]: a for a in room["assignments"]}
@@ -89,7 +89,8 @@ async def test_diagnostics_reports_assignment_status(
     await hass.async_block_till_done()
     assert not hasattr(setup_integration, "runtime_data")
     unloaded = await async_get_config_entry_diagnostics(hass, setup_integration)
-    assert unloaded["rooms"] == diagnostics["rooms"]
+    # Places are read from htbw.household by the loaded entry only (WP-13).
+    assert unloaded["rooms"] == [] and unloaded["merged_places"] == 0
     assert "outcome" not in unloaded["household"]["voice_evidence"]
     assert unloaded["household"]["external_storage"] == {"configured": False}
 

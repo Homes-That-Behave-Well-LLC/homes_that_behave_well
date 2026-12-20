@@ -18,7 +18,7 @@ from homeassistant.helpers import label_registry as lr
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import CONF_ASSIGNMENTS, CONF_VOCABULARY, SUBENTRY_TYPE_ROOM
+from custom_components.htbw.const import CONF_ASSIGNMENTS, CONF_VOCABULARY
 from custom_components.htbw.operations import (
     LightingRequest,
     OperationError,
@@ -26,7 +26,7 @@ from custom_components.htbw.operations import (
     plan_lighting,
 )
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, room_record, update_place_data
 
 DEN_DIMMER = "light.den_floor_lamp"
 DEN_ONOFF_LIGHT = "light.den_string_lights"
@@ -180,7 +180,7 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     _entity(hass, WEATHER, None, state="sunny")
     _entity(hass, NEWS, closet.id, platform="feedreader", state="unknown")
     _entity(hass, DOORBELL, None, state="unknown")
-    entry = household_entry(rooms=[room_subentry_data(den.id, "Den", [])])
+    entry = household_entry(rooms=[room_record(den.id, "Den", [])])
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -375,9 +375,7 @@ async def test_save_validation_refuses_what_discovery_never_offers(
     capability: str,
     entity_id: str,
 ) -> None:
-    room = next(
-        s for s in home["entry"].subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM
-    )
+    room = next(r for r in home["entry"].runtime_data.records if not r.is_merged)
     before = dict(room.data)
     client = await hass_ws_client(hass)
     group = {"name": "Thing", "capability": capability, "entity_ids": [entity_id]}
@@ -430,12 +428,9 @@ async def test_a_previously_saved_switch_is_kept_and_marked(
 ) -> None:
     """Saved before the correction, a switch stays assigned; it is never rewritten."""
     entry, den = home["entry"], home["den"]
-    room = next(s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM)
+    room = next(r for r in entry.runtime_data.records if not r.is_merged)
     old = {"name": "Lights", "capability": "lighting", "entity_ids": [DEN_DIMMER, DEN_PLUG]}
-    hass.config_entries.async_update_subentry(
-        entry, room, data={**room.data, CONF_VOCABULARY: [old]}
-    )
-    await hass.async_block_till_done()
+    await update_place_data(hass, entry, room, {**room.data, CONF_VOCABULARY: [old]})
     client = await hass_ws_client(hass)
     place = await _place(client, den.id)
     targets = {t["id"]: t for t in place["vocabulary"][0]["targets"]}
@@ -449,7 +444,7 @@ async def test_a_previously_saved_switch_is_kept_and_marked(
     )
     assert saved["success"], saved
     await hass.async_block_till_done()
-    room = next(s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM)
+    room = next(r for r in entry.runtime_data.records if not r.is_merged)
     assert room.data[CONF_VOCABULARY] == [old]
 
 
@@ -515,7 +510,7 @@ async def test_mixed_dimmable_and_on_off_group_saves_with_operations(
     )
     assert saved["success"], saved
     await hass.async_block_till_done()
-    room = next(s for s in entry.subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM)
+    room = next(r for r in entry.runtime_data.records if not r.is_merged)
     # Persistence is unchanged: name, capability, explicit identifiers only.
     assert room.data[CONF_VOCABULARY] == [group]
     assert room.data[CONF_ASSIGNMENTS] == []
@@ -548,9 +543,7 @@ async def test_an_unavailable_member_keeps_its_assignment_and_says_so(
 async def test_reading_places_never_changes_the_den_room(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    room = next(
-        s for s in home["entry"].subentries.values() if s.subentry_type == SUBENTRY_TYPE_ROOM
-    )
+    room = next(r for r in home["entry"].runtime_data.records if not r.is_merged)
     before = dict(room.data)
     client = await hass_ws_client(hass)
     await _place(client, home["den"].id)

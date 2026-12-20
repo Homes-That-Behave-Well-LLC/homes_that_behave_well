@@ -53,7 +53,7 @@ class RoomInteractionFunctionAssignment:
     is_default: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize to the config-entry-options-storable shape."""
+        """Serialize to the stored record shape."""
         data: dict[str, Any] = {
             "room_id": self.room_id,
             "function": self.function.value,
@@ -69,7 +69,7 @@ class RoomInteractionFunctionAssignment:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> RoomInteractionFunctionAssignment:
-        """Deserialize from the config-entry-options-stored shape."""
+        """Deserialize from the stored record shape."""
         return cls(
             room_id=data["room_id"],
             function=InteractionFunction(data["function"]),
@@ -94,21 +94,27 @@ class AssignmentLookupResult:
 class HTBWRuntimeData:
     """Household config-entry runtime state (current HA runtime-data convention).
 
-    `assignments` is every Room's records, flattened; each record carries its
-    own room_id, so (room_id, function) retrieval is unchanged. `rooms` maps a
-    Room subentry id to that Room's records. `voice_evidence` is populated only
-    for the household entry and holds no biometric material. `external_storage`
-    is the Issue #211 External Storage Foundation manager; it governs HTBW's
-    own root/branches beneath the household's connected storage only, never
-    sibling content. `stores` is the WP-13A Store persistence layer (``stores.StoreSet``):
-    htbw.household, htbw.trust and the recovery Store, with their load conditions.
+    `records` is the household configuration as last verified in htbw.household
+    (``storage.PlaceRecord``; WP-13): every Place and Merged Place. `assignments` is
+    every Place's Room Interaction records, flattened; each record carries its own
+    room_id, so (room_id, function) retrieval is unchanged. `rooms` maps a Place's
+    area_id to that Place's records. Both are refreshed after every verified commit,
+    without reloading the entry. `voice_evidence` is populated only for the household
+    entry and holds no biometric material. `external_storage` is the Issue #211
+    External Storage Foundation manager; it governs HTBW's own root/branches beneath
+    the household's connected storage only, never sibling content. `stores` is the
+    Store persistence layer (``stores.StoreSet``): htbw.household, htbw.trust and the
+    recovery Store, with their load conditions.
     """
 
     assignments: list[RoomInteractionFunctionAssignment]
     rooms: dict[str, list[RoomInteractionFunctionAssignment]] = field(default_factory=dict)
+    records: list[Any] = field(default_factory=list)
     voice_evidence: Any = None
     external_storage: Any = None
     stores: Any = None
+    # Cancels the state tracking of the referenced entities; replaced on every refresh.
+    unsubscribe_states: Any = None
 
 
 # Typed alias for this integration's config entries, per current Home

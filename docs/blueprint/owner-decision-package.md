@@ -166,6 +166,8 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 4. DEC-16 — HA-DEV clean baseline scope and execution authorization
 
+> **Status note.** Owner, 2026-12-20 (Issue #232): the experimental HA-DEV Room configuration is disposable and is not migrated; unrelated configuration, Voice Evidence enrollment data and Voiceprints, connected-storage contents and Production are preserved; new configuration is commissioned under the Foundation architecture. The Owner had already deleted the experimental entry; the controlled reset is no longer required and is not performed (Owner update, DL-201 section 3). DL-197 stands.
+
 - **Timing:** IMPLEMENTATION NOW · **Gaps:** GAP-15
 - **Governing requirement:** Owner statement 2026-12-15 (directive section 29); #224 (Production read-only)
 - **Alternatives:** Authorize ha-dev-clean-baseline.md after DEC-03; Keep the lossless migration for every installation

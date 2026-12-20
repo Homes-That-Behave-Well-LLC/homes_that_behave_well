@@ -9,7 +9,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
@@ -22,11 +21,12 @@ from custom_components.htbw.const import (
     CONF_ASSIGNMENTS,
     CONF_FUNCTION_NAMES,
     CONF_VOCABULARY,
-    SUBENTRY_TYPE_MERGED_ROOM,
-    SUBENTRY_TYPE_ROOM,
+    RECORD_MERGED,
+    RECORD_PLACE,
 )
+from custom_components.htbw.stores import GovernedStore
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, room_record, update_place_data
 
 KITCHEN_SPEAKER = "media_player.kitchen_speaker"
 DINING_SPEAKER = "media_player.dining_speaker"
@@ -78,8 +78,8 @@ def _entity(
     hass.states.async_set(entity_id, state, {"friendly_name": object_id.replace("_", " ")})
 
 
-def _subentries(entry: MockConfigEntry, kind: str) -> dict[str, Any]:
-    return {s.unique_id: s for s in entry.subentries.values() if s.subentry_type == kind}
+def _records(entry: MockConfigEntry, kind: str) -> dict[str, Any]:
+    return {r.key: r for r in entry.runtime_data.records if r.kind == kind}
 
 
 @pytest.fixture
@@ -104,7 +104,7 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     _entity(hass, WEATHER, None, state="sunny")
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 kitchen.id,
                 "Kitchen",
                 [_record(kitchen.id, "spoken_response_output", KITCHEN_SPEAKER)],
@@ -140,7 +140,7 @@ async def test_merge_creates_an_overlay_and_never_a_native_area_or_room(
 ) -> None:
     entry, kitchen, dining = home["entry"], home["kitchen"], home["dining"]
     areas_before = [(a.id, a.name, a.floor_id) for a in ar.async_get(hass).async_list_areas()]
-    kitchen_before = dict(_subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].data)
+    kitchen_before = dict(_records(entry, RECORD_PLACE)[kitchen.id].data)
     client = await hass_ws_client(hass)
     created = await _merge(client, [kitchen.id, dining.id])
     assert created["success"], created
@@ -148,14 +148,14 @@ async def test_merge_creates_an_overlay_and_never_a_native_area_or_room(
     await hass.async_block_till_done()
 
     assert merged_id.startswith("merged~")
-    merged = _subentries(entry, SUBENTRY_TYPE_MERGED_ROOM)[merged_id]
+    merged = _records(entry, RECORD_MERGED)[merged_id]
     assert merged.title == "Great Room"
     assert dict(merged.data) == {"area_ids": [kitchen.id, dining.id], CONF_ASSIGNMENTS: []}
     # Native Areas unchanged; no Area created; no member Room created or changed.
     after = [(a.id, a.name, a.floor_id) for a in ar.async_get(hass).async_list_areas()]
     assert after == areas_before
-    assert set(_subentries(entry, SUBENTRY_TYPE_ROOM)) == {kitchen.id}
-    assert dict(_subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].data) == kitchen_before
+    assert set(_records(entry, RECORD_PLACE)) == {kitchen.id}
+    assert dict(_records(entry, RECORD_PLACE)[kitchen.id].data) == kitchen_before
 
     # The Merged Place card replaces its members' cards; it has one Floor.
     listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
@@ -194,7 +194,7 @@ async def test_merge_rules_are_enforced_by_the_backend(
     client = await hass_ws_client(hass)
     response = await _merge(client, area_ids)
     assert response["error"]["code"] == code
-    assert _subentries(home["entry"], SUBENTRY_TYPE_MERGED_ROOM) == {}
+    assert _records(home["entry"], RECORD_MERGED) == {}
 
 
 async def test_exclusive_membership_and_no_nested_merges(
@@ -211,7 +211,7 @@ async def test_exclusive_membership_and_no_nested_merges(
     # Rule 3: a Merged Place is never a member.
     nested = await _merge(client, [first, home["hall"].id], "Nested")
     assert nested["error"]["code"] == "unknown_area"
-    assert set(_subentries(home["entry"], SUBENTRY_TYPE_MERGED_ROOM)) == {first}
+    assert set(_records(home["entry"], RECORD_MERGED)) == {first}
     # Names are unique among Merged Places (case-insensitive); renaming to itself is fine.
     with pytest.raises(commissioning.CommissioningError, match="name_taken"):
         commissioning.validate_name(home["entry"], "great room")
@@ -229,7 +229,7 @@ async def test_native_floor_move_is_reported_and_never_dissolves(
     (card,) = (await _call(client, {"type": "htbw/places/list"}))["result"]["merged_places"]
     assert card["attention"] == ["floors_differ"]
     assert card["floor_id"] is None
-    assert len(_subentries(home["entry"], SUBENTRY_TYPE_MERGED_ROOM)) == 1
+    assert len(_records(home["entry"], RECORD_MERGED)) == 1
 
 
 # --- Configuring a Merged Place: Area-bound items stay with their Area ------------------
@@ -276,8 +276,8 @@ async def test_merged_save_distributes_to_member_rooms_and_holds_the_rest(
     )
     assert saved["success"], saved
     await hass.async_block_till_done()
-    rooms = _subentries(entry, SUBENTRY_TYPE_ROOM)
-    overlay = _subentries(entry, SUBENTRY_TYPE_MERGED_ROOM)[merged_id]
+    rooms = _records(entry, RECORD_PLACE)
+    overlay = _records(entry, RECORD_MERGED)[merged_id]
     # Dining's Room is created by this household save, holding only Dining's items.
     assert set(rooms) == {kitchen.id, dining.id}
     dining_refs = [a["reference_id"] for a in rooms[dining.id].data[CONF_ASSIGNMENTS]]
@@ -348,7 +348,7 @@ async def test_unmerge_requires_a_destination_for_every_ambiguous_item(
 ) -> None:
     client = await hass_ws_client(hass)
     merged_id = await _configured_merge(hass, home, client)
-    before = {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()}
+    before = {r.record_id: dict(r.data) for r in home["entry"].runtime_data.records}
     plan = (
         await _call(client, {"type": "htbw/merged_places/unmerge_plan", "merged_id": merged_id})
     )["result"]
@@ -374,7 +374,7 @@ async def test_unmerge_requires_a_destination_for_every_ambiguous_item(
     )
     assert wrong["error"]["code"] == "invalid_destination"
     # Nothing changed: the Merged Place and every configuration are intact.
-    assert {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()} == before
+    assert {r.record_id: dict(r.data) for r in home["entry"].runtime_data.records} == before
 
 
 async def test_unmerge_restores_cards_and_preserves_every_assignment(
@@ -396,8 +396,8 @@ async def test_unmerge_restores_cards_and_preserves_every_assignment(
     )
     assert response["success"], response
     await hass.async_block_till_done()
-    assert _subentries(entry, SUBENTRY_TYPE_MERGED_ROOM) == {}
-    rooms = _subentries(entry, SUBENTRY_TYPE_ROOM)
+    assert _records(entry, RECORD_MERGED) == {}
+    rooms = _records(entry, RECORD_PLACE)
     for area, speaker, light in (
         (kitchen, KITCHEN_SPEAKER, KITCHEN_LIGHT),
         (dining, DINING_SPEAKER, DINING_LIGHT),
@@ -425,11 +425,10 @@ async def test_unmerge_to_one_member_and_member_names_are_never_overwritten(
     client = await hass_ws_client(hass)
     merged_id = await _configured_merge(hass, home, client)
     # The Kitchen names its own output differently (set directly on its Room).
-    room = _subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id]
-    hass.config_entries.async_update_subentry(
-        entry, room, data={**room.data, CONF_FUNCTION_NAMES: {"spoken_response_output": "Sonos"}}
+    room = _records(entry, RECORD_PLACE)[kitchen.id]
+    await update_place_data(
+        hass, entry, room, {**room.data, CONF_FUNCTION_NAMES: {"spoken_response_output": "Sonos"}}
     )
-    await hass.async_block_till_done()
     plan = (
         await _call(client, {"type": "htbw/merged_places/unmerge_plan", "merged_id": merged_id})
     )["result"]
@@ -444,7 +443,7 @@ async def test_unmerge_to_one_member_and_member_names_are_never_overwritten(
     )
     assert response["success"], response
     await hass.async_block_till_done()
-    rooms = _subentries(entry, SUBENTRY_TYPE_ROOM)
+    rooms = _records(entry, RECORD_PLACE)
     assert rooms[kitchen.id].data[CONF_FUNCTION_NAMES] == {"spoken_response_output": "Sonos"}
     assert rooms[home["dining"].id].data[CONF_FUNCTION_NAMES] == {
         "spoken_response_output": "Speakers"
@@ -469,25 +468,28 @@ async def test_failed_unmerge_leaves_everything_as_it_was(
     entry = home["entry"]
     client = await hass_ws_client(hass)
     merged_id = await _configured_merge(hass, home, client)
-    before = {s.subentry_id: (s.title, dict(s.data)) for s in entry.subentries.values()}
+    before = {r.record_id: (r.title, dict(r.data)) for r in entry.runtime_data.records}
     plan = (
         await _call(client, {"type": "htbw/merged_places/unmerge_plan", "merged_id": merged_id})
     )["result"]
 
-    def fail(*_: Any, **__: Any) -> bool:
-        raise RuntimeError("synthetic failure after the Rooms were written")
+    async def unverified(*_: Any, **__: Any) -> bool:
+        return False
 
-    monkeypatch.setattr(hass.config_entries, "async_remove_subentry", fail)
-    with pytest.raises(RuntimeError):
-        commissioning.unmerge(
-            hass,
-            entry,
-            commissioning.parse_merged(_subentries(entry, SUBENTRY_TYPE_MERGED_ROOM)[merged_id]),
-            {plan["items"][0]["key"]: "all"},
-        )
+    # The one household write cannot be verified: nothing is reported done (CR-2, C9).
+    monkeypatch.setattr(GovernedStore, "_async_write_verified", unverified)
+    response = await _call(
+        client,
+        {
+            "type": "htbw/merged_places/unmerge",
+            "merged_id": merged_id,
+            "destinations": {plan["items"][0]["key"]: "all"},
+        },
+    )
     monkeypatch.undo()
+    assert response["error"]["code"] == "not_saved"
     await hass.async_block_till_done()
-    assert {s.subentry_id: (s.title, dict(s.data)) for s in entry.subentries.values()} == before
+    assert {r.record_id: (r.title, dict(r.data)) for r in entry.runtime_data.records} == before
 
 
 # --- Vocabulary on a single Place -------------------------------------------------------
@@ -527,32 +529,14 @@ async def test_vocabulary_persists_and_survives_reconfigure_and_reload(
     )
     assert saved["success"], saved
     await hass.async_block_till_done()
-    stored = dict(_subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].data)
+    stored = dict(_records(entry, RECORD_PLACE)[kitchen.id].data)
     assert stored[CONF_VOCABULARY] == [
         {"name": "Temperature", "capability": "temperature", "entity_ids": [KITCHEN_TEMP]},
         {"name": "Lamps", "capability": "lighting", "entity_ids": [KITCHEN_LIGHT]},
     ]
     assert stored[CONF_FUNCTION_NAMES] == {"spoken_response_output": "Speakers"}
 
-    # The integration page's Reconfigure keeps the vocabulary it does not edit.
-    flow = await hass.config_entries.subentries.async_init(
-        (entry.entry_id, SUBENTRY_TYPE_ROOM),
-        context={
-            "source": config_entries.SOURCE_RECONFIGURE,
-            "subentry_id": _subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].subentry_id,
-        },
-    )
-    result = await hass.config_entries.subentries.async_configure(
-        flow["flow_id"],
-        {"spoken_response_output": {"spoken_response_output": [KITCHEN_SPEAKER]}},
-    )
-    assert result["type"] == "abort"
-    await hass.async_block_till_done()
-    after = dict(_subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].data)
-    assert after[CONF_VOCABULARY] == stored[CONF_VOCABULARY]
-    assert after[CONF_FUNCTION_NAMES] == stored[CONF_FUNCTION_NAMES]
-
-    # Restart: the entry reloads from its stored subentries.
+    # Restart: the entry reloads from its stored household record (htbw.household).
     assert await hass.config_entries.async_reload(entry.entry_id)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": kitchen.id}))["result"]
     assert [g["name"] for g in place["vocabulary"]] == ["Temperature", "Lamps"]
@@ -596,7 +580,7 @@ async def test_invalid_vocabulary_is_rejected_and_changes_nothing(
     group: dict[str, Any],
     code: str,
 ) -> None:
-    room = _subentries(home["entry"], SUBENTRY_TYPE_ROOM)[home["kitchen"].id]
+    room = _records(home["entry"], RECORD_PLACE)[home["kitchen"].id]
     before = dict(room.data)
     client = await hass_ws_client(hass)
     response = await _call(
@@ -604,7 +588,7 @@ async def test_invalid_vocabulary_is_rejected_and_changes_nothing(
         {"type": "htbw/rooms/update", "area_id": home["kitchen"].id, "vocabulary": [group]},
     )
     assert response["error"]["code"] == f"vocabulary_{code}"
-    assert dict(_subentries(home["entry"], SUBENTRY_TYPE_ROOM)[home["kitchen"].id].data) == before
+    assert dict(_records(home["entry"], RECORD_PLACE)[home["kitchen"].id].data) == before
 
 
 async def test_duplicate_group_names_are_rejected(
@@ -664,7 +648,7 @@ async def test_a_missing_integration_keeps_the_saved_assignment(
             client, {"type": "htbw/rooms/update", "area_id": kitchen.id, "vocabulary": [group]}
         )
     )["success"]
-    stored = _subentries(entry, SUBENTRY_TYPE_ROOM)[kitchen.id].data[CONF_VOCABULARY]
+    stored = _records(entry, RECORD_PLACE)[kitchen.id].data[CONF_VOCABULARY]
     assert stored == [group]
 
 
@@ -688,7 +672,7 @@ async def test_room_created_from_places_carries_vocabulary(
     )
     assert response["success"], response
     await hass.async_block_till_done()
-    data = _subentries(home["entry"], SUBENTRY_TYPE_ROOM)[dining.id].data
+    data = _records(home["entry"], RECORD_PLACE)[dining.id].data
     assert data[CONF_VOCABULARY] == [
         {"name": "Pendant", "capability": "lighting", "entity_ids": [DINING_LIGHT]}
     ]
@@ -705,7 +689,7 @@ async def test_non_admin_reads_merged_places_minimized_and_cannot_write(
 ) -> None:
     admin = await hass_ws_client(hass)
     merged_id = await _configured_merge(hass, home, admin)
-    before = {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()}
+    before = {r.record_id: dict(r.data) for r in home["entry"].runtime_data.records}
     client = await hass_ws_client(hass, hass_read_only_access_token)
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     assert place["commissioning"] == {"vocabulary": 3, "resources": 5, "missing": 0}
@@ -726,7 +710,7 @@ async def test_non_admin_reads_merged_places_minimized_and_cannot_write(
     ):
         response = await _call(client, message)
         assert response["error"]["code"] == "unauthorized", message
-    assert {s.subentry_id: dict(s.data) for s in home["entry"].subentries.values()} == before
+    assert {r.record_id: dict(r.data) for r in home["entry"].runtime_data.records} == before
 
 
 async def test_unknown_merged_place_is_not_found(
@@ -747,5 +731,6 @@ async def test_commissioning_never_deletes_native_records() -> None:
     source = open(module.__file__, encoding="utf-8").read()
     for forbidden in ("async_delete", "area_registry/delete", "async_remove_device"):
         assert forbidden not in source
-    # The only subentry ever removed is the Merged Place's own, in unmerge.
-    assert source.count('_Op("remove"') == 1
+    # The only record ever removed is the Merged Place's own, in unmerge.
+    assert source.count("remove(merged.record)") == 1
+    assert source.count("remove(") == 1

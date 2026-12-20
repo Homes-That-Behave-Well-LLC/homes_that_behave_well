@@ -15,12 +15,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant.common import MockConfigEntry, flush_store
+from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import CONF_ASSIGNMENTS, SUBENTRY_TYPE_ROOM
+from custom_components.htbw.const import CONF_ASSIGNMENTS
 
-from .conftest import household_entry, room_subentry_data
+from .conftest import household_entry, place, room_record, stored_household
 
 AIRQ_T = "sensor.airq_den_temperature"
 AIRQ_RH = "sensor.airq_den_humidity"
@@ -173,7 +173,7 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     h.areas.async_update(den.id, temperature_entity_id=AIRQ_T)
     entry = household_entry(
         rooms=[
-            room_subentry_data(
+            room_record(
                 den.id,
                 "Den",
                 [
@@ -459,18 +459,13 @@ async def test_removed_vocabulary_stays_removed_across_navigation_reload_and_res
     await hass.async_block_till_done()
     assert den_vocabulary() == []
     assert (await _get(client, den.id))["vocabulary"] == []
-    # Restart: what Home Assistant writes to core.config_entries, which a restart reads.
-    await flush_store(hass.config_entries._store)
-    stored = next(
-        e
-        for e in hass_storage["core.config_entries"]["data"]["entries"]
-        if e["entry_id"] == entry.entry_id
-    )
-    den_saved = next(s for s in stored["subentries"] if s["unique_id"] == den.id)
+    # Restart: what BehavesWell writes to htbw.household, which a restart reads.
+    stored = stored_household(hass_storage)["places"]
+    den_saved = stored[den.id]
     assert den_saved["data"].get("vocabulary", []) == []
     assert den_saved["data"][CONF_ASSIGNMENTS] == records  # historical records kept
     # The other Place's vocabulary, native settings and devices are unchanged.
-    kitchen_saved = next(s for s in stored["subentries"] if s["unique_id"] == kitchen.id)
+    kitchen_saved = stored[kitchen.id]
     assert kitchen_saved["data"]["vocabulary"] == [kitchen_group]
     assert ar.async_get(hass).async_get_area(den.id).temperature_entity_id == AIRQ_T
     assert er.async_get(hass).async_get(SATELLITE) is not None
@@ -518,8 +513,6 @@ async def test_vocabulary_deletion_needs_an_administrator(
 
 
 def _room(entry: MockConfigEntry, area_id: str) -> dict[str, Any]:
-    return next(
-        dict(s.data)
-        for s in entry.subentries.values()
-        if s.subentry_type == SUBENTRY_TYPE_ROOM and s.unique_id == area_id
-    )
+    record = place(entry, area_id)
+    assert record is not None
+    return dict(record.data)

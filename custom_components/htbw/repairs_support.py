@@ -52,7 +52,7 @@ def assignment_issue_id(entry_id: str, assignment: RoomInteractionFunctionAssign
 
 
 async def async_check_assignment_health(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Reconcile Repairs issues against every Room subentry's current assignments.
+    """Reconcile Repairs issues against every Place's current assignments.
 
     For each configured assignment whose native reference no longer exists,
     ensure a standing Repairs issue exists. For each assignment whose
@@ -68,9 +68,13 @@ async def async_check_assignment_health(hass: HomeAssistant, entry: HTBWConfigEn
     registry = ir.async_get(hass)
     live_issue_ids: set[str] = set()
 
-    for subentry_id, assignments in entry.runtime_data.rooms.items():
-        subentry = entry.subentries.get(subentry_id)
-        room_title = subentry.title if subentry is not None else entry.title
+    titles = {
+        record.key: record.title
+        for record in getattr(entry.runtime_data, "records", None) or []
+        if not record.is_merged
+    }
+    for area_id, assignments in entry.runtime_data.rooms.items():
+        room_title = titles.get(area_id) or entry.title
         for assignment in assignments:
             if assignment.participation_state is not ParticipationState.PARTICIPATING:
                 continue

@@ -2,7 +2,7 @@
  "register": "owner-decisions",
  "schema_version": 1,
  "blueprint_version": "0.2.0-proposed",
- "status": "Decided by the Owner: DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 (2026-12-19, DL-190 to DL-196) and DEC-24 (2026-12-20, DL-198). Every other entry is PROPOSED; the blueprint records no other Owner decision",
+ "status": "Decided by the Owner: DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 (2026-12-19, DL-190 to DL-196) DEC-24 (2026-12-20, DL-198) and DEC-16 (2026-12-20, DL-201). Every other entry is PROPOSED; the blueprint records no other Owner decision",
  "timing_vocabulary": [
   "FOUNDATIONAL DECISION NOW",
   "IMPLEMENTATION NOW",
@@ -109,7 +109,10 @@
    "release_impact": "None directly",
    "deferral_consequence": "WP-13 cannot be runtime-verified on a clean baseline",
    "critical_path": "Follows DEC-03 on the critical path",
-   "approval_required": "Confirm the installation scope and authorize executing the plan"
+   "approval_required": "Confirm the installation scope and authorize executing the plan",
+   "status": "OWNER APPROVED",
+   "approved_by": "DL-201",
+   "status_note": "Owner, 2026-12-20 (Issue #232): the experimental HA-DEV Room configuration is disposable and is not migrated; unrelated configuration, Voice Evidence enrollment data and Voiceprints, connected-storage contents and Production are preserved; new configuration is commissioned under the Foundation architecture. The Owner had already deleted the experimental entry; the controlled reset is no longer required and is not performed (Owner update, DL-201 section 3). DL-197 stands."
   },
   {
    "id": "DEC-13",
