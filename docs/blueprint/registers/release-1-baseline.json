@@ -11,7 +11,8 @@
   "NOT YET IMPLEMENTED",
   "BLOCKED BY DECISION OR DEFINITION",
   "VERIFICATION ONLY",
-  "RELEASE 2.0 DEPENDENCY (BUILT IN 1.0)"
+  "RELEASE 2.0 DEPENDENCY (BUILT IN 1.0)",
+  "OWNER ACCEPTED (REQUIREMENT LEVEL)"
  ],
  "execution_vocabulary": [
   "READY",
@@ -38,21 +39,21 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 676,
+   "value": 699,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
   {
    "n": 4,
    "metric": "Requirements needing refactoring",
-   "value": 540,
+   "value": 534,
    "source": "this register",
    "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json"
   },
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1359,
+   "value": 1336,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -136,9 +137,9 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 2,
-   "source": "capabilities.json",
-   "rule": "a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
+   "value": 3,
+   "source": "work-packages.json; capabilities.json",
+   "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
   {
    "n": 18,
@@ -371,7 +372,7 @@
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/diagnostics.py",
@@ -46712,15 +46713,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2045",
@@ -46733,15 +46734,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2046",
@@ -46754,15 +46755,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2047",
@@ -46796,15 +46797,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2049",
@@ -46817,15 +46818,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2050",
@@ -46838,15 +46839,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2051",
@@ -46985,15 +46986,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2058",
@@ -47006,15 +47007,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2059",
@@ -47048,15 +47049,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2061",
@@ -47069,15 +47070,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2062",
@@ -47090,15 +47091,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2063",
@@ -47111,15 +47112,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2064",
@@ -47132,15 +47133,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2065",
@@ -47174,15 +47175,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2067",
@@ -47195,15 +47196,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2068",
@@ -47216,15 +47217,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2069",
@@ -47237,15 +47238,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2070",
@@ -47258,15 +47259,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2071",
@@ -47279,15 +47280,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2072",
@@ -47300,15 +47301,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2073",
@@ -47321,15 +47322,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2074",
@@ -47342,15 +47343,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2075",
@@ -47363,15 +47364,15 @@
    "issues": [
     "#232"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2076",
@@ -47405,7 +47406,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47413,7 +47414,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2078",
@@ -47531,7 +47532,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47539,7 +47540,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2084",
@@ -47552,7 +47553,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47560,7 +47561,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2085",
@@ -47594,7 +47595,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47602,7 +47603,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2087",
@@ -47615,7 +47616,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47623,7 +47624,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2088",
@@ -47678,7 +47679,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47686,7 +47687,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2091",

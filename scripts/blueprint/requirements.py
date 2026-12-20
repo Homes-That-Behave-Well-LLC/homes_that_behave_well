@@ -837,6 +837,14 @@ def enrich(
         for cid in case.get("capabilities", []):
             feature_test_counts[cid] = feature_test_counts.get(cid, 0) + 1
     wps = {w["id"]: w for w in load("work-packages")["entries"]}
+    # Requirement-level Owner acceptance: a COMPLETED work package lists the permanent
+    # requirements its acceptance covers (for example WP-13A, DL-200).
+    accepted_by: dict[str, dict[str, Any]] = {
+        rid: w
+        for w in wps.values()
+        if w.get("status") == "COMPLETED" and w.get("acceptance")
+        for rid in w.get("accepted_requirements", [])
+    }
     for r in entries:
         if r.get("status") == "SUPERSEDED":
             continue
@@ -904,6 +912,17 @@ def enrich(
             if cap["readiness"].get("owner_accepted") == "yes"
             else "NOT ACCEPTED"
         )
+        if (package := accepted_by.get(r["id"])) is not None:
+            acceptance = package["acceptance"]
+            reference = f"{package['id']}, {acceptance['decision']}, {acceptance['checkpoint']}"
+            r["implementation"]["status"] = "OWNER ACCEPTED"
+            r["implementation"]["basis"] = f"requirement-level Owner acceptance ({reference})"
+            r["runtime_verification"] = f"OWNER RUNTIME VERIFIED ({acceptance['checkpoint']})"
+            r["owner_runtime_evidence"] = (
+                f"{acceptance['disposition']} {acceptance['date']} on "
+                f"{acceptance['commit'][:7]} ({reference}): {acceptance['evidence']}"
+            )
+            r["acceptance_status"] = f"OWNER ACCEPTED (requirement level: {reference})"
         r["required_decisions"] = (
             sorted({d for w in r["work_packages"] for d in wps[w]["decisions"]})
             if r["work_packages"]

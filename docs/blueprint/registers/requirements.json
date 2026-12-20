@@ -61,14 +61,15 @@
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
-   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 52,
-   "NOT APPLICABLE (not implemented)": 1565
+   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 46,
+   "NOT APPLICABLE (not implemented)": 1542,
+   "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 29
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 4,
    "IMPLEMENTED": 484,
-   "NOT STARTED": 1527,
-   "OWNER ACCEPTED": 23,
+   "NOT STARTED": 1504,
+   "OWNER ACCEPTED": 46,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -80,8 +81,8 @@
   "by_implementation": {
    "AUTOMATED VERIFIED": 4,
    "IMPLEMENTED": 484,
-   "NOT STARTED": 1565,
-   "OWNER ACCEPTED": 23,
+   "NOT STARTED": 1542,
+   "OWNER ACCEPTED": 46,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -135845,17 +135846,17 @@
     "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -135920,17 +135921,17 @@
     "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -135995,17 +135996,17 @@
     "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -136144,17 +136145,17 @@
     "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -136220,17 +136221,17 @@
     "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -136295,17 +136296,17 @@
     "tests/components/htbw/test_stores.py::test_diagnostics_report_conditions_and_counts_only"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -136812,17 +136813,17 @@
     "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -136887,17 +136888,17 @@
     "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137035,17 +137036,17 @@
     "tests/components/htbw/test_stores.py::test_pending_follow_ups_resume_at_every_setup"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137110,17 +137111,17 @@
     "tests/components/htbw/test_stores.py::test_unreadable_trust_leaves_the_entry_running_and_fails_closed"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137185,17 +137186,17 @@
     "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137260,17 +137261,17 @@
     "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137335,17 +137336,17 @@
     "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137483,17 +137484,17 @@
     "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137558,17 +137559,17 @@
     "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137633,17 +137634,17 @@
     "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137708,17 +137709,17 @@
     "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137783,17 +137784,17 @@
     "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137858,17 +137859,17 @@
     "tests/components/htbw/test_stores.py::test_a_lost_governed_record_store_fails_only_its_own_responsibility"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -137933,17 +137934,17 @@
     "tests/components/htbw/test_stores.py::test_an_unreadable_household_store_is_retried_then_reported"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138008,17 +138009,17 @@
     "tests/components/htbw/test_stores.py::test_a_newer_stored_version_is_never_overwritten"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138083,17 +138084,17 @@
     "tests/components/htbw/test_stores.py::test_a_failed_migration_leaves_the_stored_file_as_it_was"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138158,17 +138159,17 @@
     "tests/components/htbw/test_stores.py::test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138307,17 +138308,17 @@
     "tests/components/htbw/test_stores.py::test_existing_installation_keeps_its_places_and_recovery_evidence"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138741,17 +138742,17 @@
     "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138815,17 +138816,17 @@
     "tests/components/htbw/test_stores.py::test_existing_stores_load_unchanged_on_restart"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138962,17 +138963,17 @@
     "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -139036,17 +139037,17 @@
     "tests/components/htbw/test_stores.py::test_pending_follow_ups_resume_at_every_setup"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -139254,17 +139255,17 @@
     "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",

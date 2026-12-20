@@ -36,6 +36,7 @@ DELIVERY = (
     "BLOCKED BY DECISION OR DEFINITION",
     "VERIFICATION ONLY",
     "RELEASE 2.0 DEPENDENCY (BUILT IN 1.0)",
+    "OWNER ACCEPTED (REQUIREMENT LEVEL)",
 )
 EXECUTION = ("READY", "IN PROGRESS", "WAITING", "BLOCKED", "COMPLETE")
 GENERATED_BLOCK = re.compile(r"(<!-- generated:(\w+) -->\n)(.*?)(<!-- /generated:\2 -->)", re.S)
@@ -183,7 +184,10 @@ def build() -> dict[str, Any]:
     for r in r1:
         blockers = requirement_blockers(r)
         impl = r["implementation"]["status"]
-        if r["release_class"] == "R2-DEPENDENCY":
+        if r["acceptance_status"].startswith("OWNER ACCEPTED (requirement level"):
+            # Accepted in a completed work package (for example WP-13A, DL-200).
+            delivery = DELIVERY[7]
+        elif r["release_class"] == "R2-DEPENDENCY":
             delivery = DELIVERY[6]
         elif blockers:
             delivery = DELIVERY[4]
@@ -376,14 +380,15 @@ def build() -> dict[str, Any]:
             sum(
                 1
                 for w in plan
-                if any(
+                if (wps[w]["status"] == "COMPLETED" and wps[w].get("acceptance"))
+                or any(
                     caps[c]["readiness"].get("owner_accepted") == "yes"
                     for c in wps[w]["capabilities"]
                 )
             ),
-            "capabilities.json",
-            "a capability with recorded Owner acceptance "
-            "(legacy, feature level; re-verified after refactoring)",
+            "work-packages.json; capabilities.json",
+            "a COMPLETED package with a recorded Owner acceptance, or a capability with "
+            "recorded Owner acceptance (legacy, feature level; re-verified after refactoring)",
         ),
         (
             "Missing or unresolved delivery dependencies",

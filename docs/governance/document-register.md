@@ -436,6 +436,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-20 (baseline accepted, DL-199; WP-13A Store persistence layer; Issues #226 and #231).** No new Markdown file. `release-1-implementation-baseline.md` (0.2.0) records the Owner's acceptance at `4514adc` and the nonblocking metric-reporting correction (the delivery table now shows how metric 3 overlaps the delivery statuses, and `blueprint.py validate` checks both totals); `README.md` (index row 20) and `development-plan.md` (banner) state the acceptance; `registers/work-packages.json` marks WP-13A IN_PROGRESS with its authorization; `registers/code-map.json` adds `custom_components/htbw/stores.py` and WP-13A progress notes. No accepted scope, requirement ID, dependency or issue mapping changed.
 
+**Revised 2026-12-20 (WP-13A Owner accepted, DL-200; Issue #231).** No new Markdown file. `release-1-implementation-baseline.md` (0.3.0) records WP-13A as complete and adds the delivery status OWNER ACCEPTED (REQUIREMENT LEVEL); `registers/work-packages.json` marks WP-13A COMPLETED with its acceptance record and accepted requirements; `scripts/blueprint/requirements.py` applies requirement-level acceptance from a completed package; `registers/code-map.json` notes the acceptance. No requirement ID, scope or dependency changed.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

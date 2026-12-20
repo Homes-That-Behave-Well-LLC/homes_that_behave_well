@@ -116,8 +116,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 4 |
 | IMPLEMENTED | 484 |
-| NOT STARTED | 1527 |
-| OWNER ACCEPTED | 23 |
+| NOT STARTED | 1504 |
+| OWNER ACCEPTED | 46 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
@@ -130,10 +130,11 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 624 |
-| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 52 |
-| NOT APPLICABLE (not implemented) | 1565 |
+| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 46 |
+| NOT APPLICABLE (not implemented) | 1542 |
+| OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 29 |
 
-**Owner-accepted requirements: 23**, all through feature-level acceptance: CAP-009, CAP-110.
+**Owner-accepted requirements: 46**, all through feature-level acceptance: CAP-009, CAP-110, CAP-112.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -344,7 +345,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | BLOCKED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 29 | DEC-13 | BLOCKED |
 | PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 157 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | BLOCKED |
-| PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | IN_PROGRESS |
+| PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | BLOCKED |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
