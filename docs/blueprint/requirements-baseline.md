@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 2232 |
-| Release 1.0 | 2194 |
+| Numbered requirements (active) | 2241 |
+| Release 1.0 | 2203 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 27 |
-| Product requirements | 2178 |
+| Product requirements | 2187 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 107 |
 | Compound (decompose) | 68 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1433 / 220 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1442 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -76,7 +76,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-150 Home Intelligence hosting boundary | Unassigned (unverified) | 1 | 0 | no | Not accepted | #190 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-151 Household Knowledge Provider pipeline | Unassigned | 1 | 0 | no | Not accepted | #186 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-152 Generated behavior authoring | Unassigned | 4 | 0 | no | Not accepted | — |
-| BW-FN-13 Explainability and Decision Trace | CAP-090 Decision Trace capture (write-time assembly, correlation, Room normalization) | 1.0 | 48 | 0 | no | Not accepted | — |
+| BW-FN-13 Explainability and Decision Trace | CAP-090 Decision Trace capture (write-time assembly, correlation, Room normalization) | 1.0 | 49 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-091 Explainability Record repository (SQLite in the optional Explainability App) | 1.0 | 51 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-092 Explanation presentation through Assist and governed historical retrieval | 1.0 | 37 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-093 Evidence Packages | 1.0 | 14 | 0 | no | Not accepted | — |
@@ -102,7 +102,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-22 Product identity and distribution | CAP-170 Product iconography: Core square icon and Voice Evidence App icon | 1.0 | 1 | 1 | no | Not accepted | #227 #228 |
 | BW-FN-22 Product identity and distribution | CAP-180 Distribution repository split (Marketplace Integration plus App) | Unassigned (unverified) | 1 | 1 | no | Not accepted | #210 |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-160 Extended Intelligence request/answer through a versioned interface | 2.0 | 5 | 0 | no | Not accepted | #186 |
-| BW-FN-23 Release 2.0 Extended Intelligence | CAP-162 Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling | 1.0 | 36 | 0 | no | Not accepted | — |
+| BW-FN-23 Release 2.0 Extended Intelligence | CAP-162 Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling | 1.0 | 44 | 0 | no | Not accepted | — |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-163 Extended Intelligence directional capability families | Exploratory | 1 | 1 | no | Not accepted | — |
 | BW-FN-23 Release 2.0 Extended Intelligence | CAP-161 Private coding AI appliance boundary | Unassigned | 1 | 1 | no | Not accepted | — |
 | BW-FN-24 Release 2.0 Advanced Analytics | CAP-165 Advanced Analytics | 2.0 | 1 | 1 | no | Not accepted | — |
@@ -116,7 +116,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 4 |
 | IMPLEMENTED | 484 |
-| NOT STARTED | 1518 |
+| NOT STARTED | 1527 |
 | OWNER ACCEPTED | 23 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
@@ -124,14 +124,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 643 |
-| NONE | 1542 |
+| NONE | 1551 |
 | REQUIREMENT-LEVEL | 9 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 624 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 52 |
-| NOT APPLICABLE (not implemented) | 1556 |
+| NOT APPLICABLE (not implemented) | 1565 |
 
 **Owner-accepted requirements: 23**, all through feature-level acceptance: CAP-009, CAP-110.
 
@@ -181,6 +181,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | BW-REQ-2216 | CAP-162 | 1.0 (R2-DEPENDENCY) | unavailable appliance behaviour; | — |
 | BW-REQ-2217 | CAP-162 | 1.0 (R2-DEPENDENCY) | no unintended fallback; | — |
 | BW-REQ-2218 | CAP-162 | 1.0 (R2-DEPENDENCY) | no implied access to unrelated household data or capabilities. | — |
+| BW-REQ-2234 | CAP-162 | 1.0 (R2-DEPENDENCY) | Versioning — Contract: Explicit contract version in every request and result; | — |
+| BW-REQ-2235 | CAP-162 | 1.0 (R2-DEPENDENCY) | Identity and authorization — Contract: Core resolves the effective Person and purpose and authorizes before... | — |
+| BW-REQ-2236 | CAP-162 | 1.0 (R2-DEPENDENCY) | Provenance — Contract: Every answer carries source references and derivation. | — |
+| BW-REQ-2237 | CAP-162 | 1.0 (R2-DEPENDENCY) | Timeout and failure — Contract: Owner-set timeout (DEC-02); | — |
+| BW-REQ-2238 | CAP-162 | 1.0 (R2-DEPENDENCY) | Revocation — Contract: Revoking a source or a Person's authorization stops use immediately; | — |
+| BW-REQ-2239 | CAP-162 | 1.0 (R2-DEPENDENCY) | Auditability — Contract: Core's Explainability Record references the request and result; | — |
+| BW-REQ-2240 | CAP-162 | 1.0 (R2-DEPENDENCY) | Storage ownership — Contract: Appliance-local knowledge store; | — |
+| BW-REQ-2241 | CAP-162 | 1.0 (R2-DEPENDENCY) | failure isolation; | — |
 
 Extended Intelligence's own design lives in the separate `home_steward` repository and awaits Owner acceptance, so it is not a governed source here; only the accepted decisions are. Advanced Analytics has no governing record (GAP-29).
 
@@ -315,14 +323,14 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | — | UNRESOLVED |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 | APPROVED_NOT_BUILT |
-| PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 99 | DEC-09 | UNRESOLVED |
-| PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 48 | — | APPROVED_NOT_BUILT |
+| PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 100 | DEC-09 | UNRESOLVED |
+| PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 49 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 37 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | UNRESOLVED |
 | PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 15 | — | APPROVED_NOT_BUILT |
-| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 36 | DEC-10 | UNRESOLVED |
+| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 44 | DEC-10 | UNRESOLVED |
 | PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 62 | — | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |

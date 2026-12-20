@@ -58,7 +58,7 @@ flowchart LR
     CORE -->|"IF-07 ordinal results"| VE
     CORE -->|"IF-08"| XST
     VE --> XST
-    CORE -.->|"IF-11 proposed"| EI
+    CORE -.->|"IF-11 approved, not built"| EI
     AI -.->|"IF-13 one-time adoption"| CORE
     EI -.-|"no exchange unless governed"| CODE
 ```

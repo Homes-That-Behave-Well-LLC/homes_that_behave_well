@@ -100,7 +100,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 234 (234) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
 | FR-09 | Communication and delivery | K | Communications and Delivery Attempts (DL-28, DL-142). | Store htbw.communication (Communications and Delivery Attempts; committed before any deferred delivery, DL-142) | CAP-081 CAP-082 | 95 (95) | **APPROVED BUT NOT BUILT** — Nothing built; acknowledgement per surface unverified (GAP-17). |
 | FR-10 | Concierge, Continuity and General Reasoning | G L | Orchestration decisions; no data authority of its own beyond session state. | Transient session state; Continuity records in Store htbw.truth or htbw.household (Person partition) per owner | CAP-070 CAP-080 CAP-083 CAP-150 CAP-151 CAP-152 | 166 (151) | **APPROVED BUT NOT BUILT** — CAP-083, CAP-151, CAP-152 have no release (DEC-22); CAP-150 unverified. |
-| FR-11 | Decision Trace and Explainability | N | Explainability Records (DAT-06). | Recommended: Mode A keeps no Explainability repository; Mode B: the optional App's repository on its local storage and a bounded outbox in the configuration directory; native Home Assistant backup (DEC-09) | CAP-090 CAP-091 CAP-092 CAP-093 | 150 (150) | **APPROVED BUT NOT BUILT** — DL-137 SQLite is accepted; DL-137's Connected Storage location conflicts with the Owner direction (X-7); Core reconstruction is approved canon, not built; the optional App and outbox model is PROPOSED (DL-185). |
+| FR-11 | Decision Trace and Explainability | N | Explainability Records (DAT-06). | Recommended: Mode A keeps no Explainability repository; Mode B: the optional App's repository on its local storage and a bounded outbox in the configuration directory; native Home Assistant backup (DEC-09) | CAP-090 CAP-091 CAP-092 CAP-093 | 151 (151) | **APPROVED BUT NOT BUILT** — DL-137 SQLite is accepted; DL-137's Connected Storage location conflicts with the Owner direction (X-7); Core reconstruction is approved canon, not built; the optional App and outbox model is PROPOSED (DL-185). |
 | FR-12 | Native projection: automation-facing entities, events, actions and devices | O | Core-owned devices (household service device, Asset Devices, Place service devices only where a Place exposes entities) and their entities, event entities and actions. | Native entity and device registries | CAP-122 | 46 (46) | **PROPOSED** — PLATFORMS = [] today; catalog principles DEC-12. |
 | FR-13 | Asset domain and Asset Intelligence absorption | P Q | Asset Records (DAT-15) and Asset Devices. | Store htbw.stewardship (records); Connected Storage (documents) | CAP-060 CAP-062 CAP-065 | 47 (47) | **APPROVED BUT NOT BUILT** — Adoption plan acceptance DEC-17; retirement criteria DEC-18; no Asset record is migrated by this assignment. |
 | FR-14 | Configuration Recovery | S | Recovery records (DAT-11). | Existing recovery Store | CAP-009 CAP-010 | 21 (20) | **OWNER ACCEPTED** — P-09 Merged Place recovery OWNER ACCEPTED (checkpoints A-E); individual Places DEC-05. |
@@ -108,7 +108,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-16 | Diagnostics, Repairs and readiness | U | Nothing authoritative (ADX-09). | Native issue registry | CAP-113 CAP-120 CAP-121 | 18 (18) | **IMPLEMENTED** — Gold diagnostics and repair-issues need re-assessment as the product grows. |
 | FR-17 | Installation, upgrade, backup and removal | V | Lifecycle sequencing. | n/a | CAP-131 CAP-180 | 32 (31) | **IMPLEMENTED** — Installation and entry lifecycle IMPLEMENTED; complete removal contract PROPOSED (DEC-04); distribution split unverified (CAP-180). |
 | FR-18 | Household application surface | B C D | Presentation only. | none | CAP-110 CAP-170 | 5 (5) | **OWNER ACCEPTED** — Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15. |
-| FR-19 | Release 2.0 boundary: Extended Intelligence and Advanced Analytics | W | Core side of IF-11 only. | none in Core (appliance-local) | CAP-162 CAP-160 CAP-163 CAP-165 CAP-161 | 44 (36) | **PROPOSED** — IF-11 requirements DEC-10; Advanced Analytics has no definition (GAP-29, DEC-23). |
+| FR-19 | Release 2.0 boundary: Extended Intelligence and Advanced Analytics | W | Core side of IF-11 only. | none in Core (appliance-local) | CAP-162 CAP-160 CAP-163 CAP-165 CAP-161 | 52 (44) | **PROPOSED** — IF-11 requirements DEC-10; Advanced Analytics has no definition (GAP-29, DEC-23). |
 | FR-20 | Release 3.0 extension boundaries | X | Compatibility rules only. | n/a | CAP-153 | 4 (0) | **PROPOSED** — No framework is built for hypothetical expansion. |
 | FR-21 | Quality, performance and release evidence | V | Evidence, not behaviour. | n/a | CAP-140 CAP-190 | 123 (123) | **IMPLEMENTED** — Gates run in CI; Gold not claimed; performance targets DEC-02. |
 <!-- /generated:responsibilities -->
@@ -602,8 +602,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 817 |
-| CONFIRMED REQUIREMENT | 604 |
+| ARCHITECTURAL CONSTRAINT | 818 |
+| CONFIRMED REQUIREMENT | 612 |
 | DEFINITION GAP | 107 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |
@@ -612,14 +612,14 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2044 |
+| HOME | 2053 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2044 |
+| HOME | 2053 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 107 |
@@ -748,7 +748,7 @@ decision's full record; DEC-24 is new.
 ### DEC-09 — Explainability evidence memory: Core reconstruction and the optional Explainability App
 
 - **Status:** OWNER APPROVED (not Owner-approved)
-- **Governing requirements:** 150 requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in the optional Explainability App)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); first IDs BW-REQ-0045, BW-REQ-0046, BW-REQ-0047, BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 151 requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in the optional Explainability App)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); first IDs BW-REQ-0045, BW-REQ-0046, BW-REQ-0047, BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** No native mechanism keeps governed evidence after Recorder purge (DL-129 verified); Home Assistant's state machine, Recorder, History, Logbook, automation traces and context identifiers support on-demand reconstruction within their own retention; Home Assistant Apps run separately managed, optional services under the Supervisor (the Voice Evidence App precedent: discovery, internal network, watchdog); App backups use the native backup options backup hot or cold, backup_pre, backup_post and backup_exclude (App configuration reference); the Store helper rewrites a whole file per save, so it offers no durable append queue.
 - **Alternatives considered:**
   - A. Embedded SQLite inside Home Assistant (Core opens the repository in the configuration directory): Least to install, but the repository shares Home Assistant's process, disk and failure domain; multi-year growth lands in every Home Assistant backup (against DL-137's backup-size sentence); long-horizon and Release 2.0 queries compete with the event loop's executor; retention and indexing work runs inside Home Assistant. Kept for the outbox only.
@@ -771,7 +771,7 @@ decision's full record; DEC-24 is new.
 ### DEC-10 — IF-11 Extended Intelligence interface as a Release 1.0 deliverable
 
 - **Status:** OWNER APPROVED (not Owner-approved)
-- **Governing requirements:** 41 requirements of CAP-162 (Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling), CAP-160 (Extended Intelligence request/answer through a versioned interface); first IDs BW-REQ-1143, BW-REQ-1324, BW-REQ-1325, BW-REQ-1326, BW-REQ-1614, BW-REQ-1615, BW-REQ-1801, BW-REQ-1802 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 49 requirements of CAP-162 (Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling), CAP-160 (Extended Intelligence request/answer through a versioned interface); first IDs BW-REQ-1143, BW-REQ-1324, BW-REQ-1325, BW-REQ-1326, BW-REQ-1614, BW-REQ-1615, BW-REQ-1801, BW-REQ-1802 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Assist and conversation agent as the entry point; injected aiohttp session.
 - **Alternatives considered:**
   - Define IF-11 now, implement the appliance in Release 2.0: Recommended.
@@ -930,7 +930,7 @@ reset either: that still needs its own explicit authorization.
 | Criterion | State |
 |---|---|
 | 1. Every committed Release 1.0 responsibility has an architectural home | **Met at feature level**: 0 NOT COVERED; 99 Release 1.0 requirements not assessable until defined; 8 need ledger amendments if the recommendations are approved |
-| 2. Release 2.0 dependencies have defined Foundation interfaces | **Met for Extended Intelligence** (IF-11, PROPOSED); **not met for Advanced Analytics** (GAP-29, DEC-23) |
+| 2. Release 2.0 dependencies have defined Foundation interfaces | **Met for Extended Intelligence** (IF-11, approved with DEC-10, DL-195); **not met for Advanced Analytics** (GAP-29, DEC-23) |
 | 3. Release 3.0 extensibility without speculative implementation | **Met** (section 13) |
 | 4. Native mechanisms evaluated first | **Met** (section 3, with current official sources) |
 | 5. Data ownership and lifecycle explicit | **Met** (sections 4 and 5) |

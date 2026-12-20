@@ -287,7 +287,7 @@ DEFERRED or CLOSED; null while open).
 | # | Criterion | State |
 |---|---|---|
 | 1 | Every governed Release 1.0 requirement has an architectural home | **Met for the 54 capabilities in the PROPOSED Release 1.0 baseline**: each has a component, data placement, work package and ranked release evidence. Open points: the baseline awaits DEC-01, and the capability inventory's completeness is unverified (GAP-32) |
-| 2 | Release 2.0 dependencies defined or explicitly unresolved | Met for Extended Intelligence (CAP-162, IF-11 PROPOSED). Explicitly unresolved for Advanced Analytics (GAP-29) |
+| 2 | Release 2.0 dependencies defined or explicitly unresolved | Met for Extended Intelligence (CAP-162, IF-11 approved with DEC-10, DL-195). Explicitly unresolved for Advanced Analytics (GAP-29) |
 | 3 | Release 3.0 extension points identified without speculation | Met: no Release 3.0 commitment exists, and one governed extension point is recorded (release-reconciliation.md section 5) |
 | 4 | Every relevant artifact inventoried and mapped or classified | **Partly**: every artifact in this repository and every tracked file in the four related repositories is classified; 61 documents, 130 closed issues and 793 cross-repository files are UNVERIFIED |
 | 5 | Consequential choices have rationale and alternatives | Met for 19 ADX rows and 22 Owner decisions |

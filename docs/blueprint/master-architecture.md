@@ -6,7 +6,8 @@
 > ([authority order](../governance/authority-order.md)). Where this document says **ACCEPTED**, it
 > restates a ledger decision and changes nothing; where it says **PROPOSED** or **UNRESOLVED**, nothing
 > is approved. Index: [README.md](README.md). Version 0.2.0-proposed, 2026-12-15 (release reconciliation
-> on baseline `1833813`; first version on `4b82dfb`).
+> on baseline `1833813`; first version on `4b82dfb`). Revised 2026-12-20 (DL-195): the IF-11 and
+> coding AI appliance statuses in sections 3 and 18 now state that DEC-10 is approved; no other change.
 
 **Status markers used throughout:** **IMPLEMENTED** (code exists at `4b82dfb`) · **OWNER ACCEPTED**
 (recorded Owner acceptance) · **APPROVED BUT NOT BUILT** (accepted decision, no code) · **PROPOSED**
@@ -65,7 +66,7 @@ component in [components.json](registers/components.json); views VIEW-A, VIEW-B,
 | CMP-CORE BehavesWell Core | Extensions and governed records of the six stages over Layer 0 | DAT-02 – DAT-04, DAT-06 – DAT-09, DAT-11 | Authenticated active non-system users; admin writes | Section 13 | IMPLEMENTED (partial) |
 | CMP-VE Voice Evidence App | Voiceprints, comparison lifecycle | DAT-12 | Supervisor internal network; per-install secret; HA-Prod local | Owns its data | IMPLEMENTED |
 | CMP-AI Asset Intelligence | Its own store, devices, entities | DAT-14 | Its services | Unchanged by Core | IMPLEMENTED (predecessor) |
-| CMP-EI Extended Intelligence | Inference, knowledge store, ingestion, appliance lifecycle | DAT-13 | Private network; governed source authorization | Independent | PROPOSED interface |
+| CMP-EI Extended Intelligence | Inference, knowledge store, ingestion, appliance lifecycle | DAT-13 | Private network; governed source authorization | Independent | Interface APPROVED BUT NOT BUILT (DEC-10, DL-195) |
 | CMP-XST External Storage | Governed namespace on HA-managed network storage (HA is the provider) | none itself | HA mount; `is_allowed_path` | Never deletes household storage silently | IMPLEMENTED |
 | CMP-SURF surfaces | Native entities of their own integrations | none | Audience composition | Untouched | IMPLEMENTED (native) |
 | CMP-HKP, CMP-RP, CMP-HI | Roles and boundaries without authority of their own | none | DL-119 | Independent | APPROVED BUT NOT BUILT / UNRESOLVED |
@@ -416,7 +417,7 @@ are EXPLORATORY (CAP-163). **Advanced Analytics** is also Release 2.0 by Owner s
 no definition or governing record exists, so its Release 1.0 dependencies cannot be derived (GAP-29,
 DEC-23).
 
-**Interface now, implementation later (IF-11, PROPOSED, DEC-10):**
+**Interface now, implementation later (IF-11, APPROVED BUT NOT BUILT: DEC-10 approved, DL-195; the approved base clauses and additions are in the Foundation contract, *Extended Intelligence interface*):**
 
 | Concern | Requirement |
 |---|---|
@@ -431,7 +432,7 @@ DEC-23).
 | Storage ownership | Appliance-local knowledge store; never Core storage; Core never reads it directly |
 
 **Coding AI appliance (GAP-05, GAP-25):** a separate appliance named in the directive with no
-repository record. PROPOSED default: no knowledge exchange with Extended Intelligence unless the Owner
+repository record. Default, approved with DEC-10 (DL-195): no knowledge exchange with Extended Intelligence unless the Owner
 authorizes a specific governed source. Nothing is implemented.
 
 ---

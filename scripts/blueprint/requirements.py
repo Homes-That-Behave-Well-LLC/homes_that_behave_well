@@ -110,6 +110,9 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
     "performance": ("CAP-190", []),
 }
 ALL_CONTRACT_OVERRIDES = [("Explainability contributions", "CAP-090")]
+# Owner-approved contract units shorter than the 20-character fragment guard, kept verbatim:
+# DL-195 stub acceptance ("Failure isolation") and DL-194 minimum durable evidence (ME-7).
+SHORT_APPROVED_UNITS = {"failure isolation;", "ME-7: the purpose;"}
 EXCLUDED_HEADINGS = re.compile(
     r"^(\d+\.\s*)?(owning responsibility|open decisions?|related documents|purpose|consumes|"
     r"V2 Governance Consumption|Ownership Boundary Validation|Terminology Alignment|Final Principle)",
@@ -411,7 +414,8 @@ def contract_candidates() -> list[dict[str, Any]]:
             if not path or any(EXCLUDED_HEADINGS.match(h) for h in path):
                 continue
             statement = row_statement(unit) if unit["kind"] == "row" else unit["text"]
-            if statement.rstrip().endswith(":") or len(clean(statement)) < 20:
+            short = len(clean(statement)) < 20 and clean(statement) not in SHORT_APPROVED_UNITS
+            if statement.rstrip().endswith(":") or short:
                 continue
             parts = peer_cells(unit) if unit["kind"] == "row" else []
             if unit["kind"] == "para" and not NORMATIVE.search(statement) and "**" not in statement:

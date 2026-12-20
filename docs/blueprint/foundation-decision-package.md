@@ -7,7 +7,9 @@
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
 > (section `resolution`) and [registers/requirements.json](registers/requirements.json) by
 > `python scripts/blueprint/blueprint.py inventory`. Companion to
-> [foundation-architecture.md](foundation-architecture.md). Version 0.10.0-proposed, 2026-12-19, on
+> [foundation-architecture.md](foundation-architecture.md). Version 0.10.1-proposed, 2026-12-20: section 30
+> reconciles DEC-10 and IF-11 (base IF-11 clauses integrated, two dropped units traced) and prepares DEC-24,
+> which stays PROPOSED. Version 0.10.0-proposed, 2026-12-19, on
 > `98e84c3`: section 29 records that the six component decisions are approved (DL-191 to DL-196) and the greenfield development direction is recorded (DL-197); DEC-24 stays PROPOSED. Version 0.9.0-proposed, 2026-12-19, on
 > `3bf17ea`: section 28 reviews DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 for formal approval;
 > none is approved, because each needs the Owner's own statement (DL-184, DL-186). The DEC-04 statement
@@ -199,7 +201,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 ### DEC-09 — Explainability evidence memory: Core reconstruction and the optional Explainability App (Group B, OWNER APPROVED)
 
 - **A. Title:** Explainability evidence memory: Core reconstruction and the optional Explainability App
-- **B. Governing requirements:** 150 active requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in the optional Explainability App)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); amended: BW-REQ-1586, BW-REQ-1587, BW-REQ-1596, BW-REQ-1685; ledger: DL-92, DL-129, DL-137
+- **B. Governing requirements:** 151 active requirements of CAP-090 (Decision Trace capture (write-time assembly, correlation, Room normalization)), CAP-091 (Explainability Record repository (SQLite in the optional Explainability App)), CAP-092 (Explanation presentation through Assist and governed historical retrieval), CAP-093 (Evidence Packages); amended: BW-REQ-1586, BW-REQ-1587, BW-REQ-1596, BW-REQ-1685; ledger: DL-92, DL-129, DL-137
 - **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: Explainability is the Home's governed short-term and long-term evidence memory, a BehavesWell capability governed by BehavesWell, following the Voice Evidence precedent (bounded responsibility, explicit contracts, independent technical lifecycle where justified, governed access, defined retention and removal, performance as an acceptance criterion). It must stay useful after Home Assistant purges its history and traces, cover operational, configuration, identity and authorization, lifecycle and governance evidence, and preserve the Asset Intelligence change-audit model. Failure policy (X-2): sensitive actions requiring evidence stop safely when that evidence cannot be durably captured; ordinary authorized home control continues under its governed policy; external archive unavailability does not stop a sensitive action whose evidence is already durably committed locally. No live transactional database on network storage without a verified, explicitly approved justification; no new retention timeframe. Owner direction of 2026-12-19, second direction, recorded as DL-185: the Explainability App is optional and never a mandatory prerequisite; Core Explainability reconstructs on demand from available Home Assistant evidence, limited by source availability, preserving uncertainty; Extended Explainability adds a self-contained repository, indexed retrieval, longer household-governed retention and governed future intelligence access; reconstructed evidence is never represented as repository-backed; household-facing retention settings stay in Core and the App enforces them; native Home Assistant backup is the default with no BehavesWell scheduler; the outbox is used only when the App is configured; reconstruction never satisfies a durable-evidence requirement; the historical baseline is retention-bound (RD-4); Voice Evidence and Explainability follow one Specialized App Standard; the App is developed in this repository with independent boundaries. Owner direction of 2026-12-19, third direction, recorded as DL-186: the optional-App architecture, the one Specialized App Standard, native Home Assistant backup and the Concept A icon are accepted in principle; exact amendments still need the approval statements. RD-5 as directed: without the App, a sensitive action may proceed only if the responsible Core component durably commits the complete minimum evidence required by the action's governing audit and authorization contract; a configuration record alone is not sufficient unless it meets that requirement; reconstruction is never a substitute; with the App, the outbox may satisfy the requirement when its durability contract is met. RD-4 as directed: the smallest retention-bound baseline needed to interpret retained change records. Owner approval of 2026-12-19, recorded verbatim as DL-194: Core Explainability (always present) and Extended Explainability (the optional App, option B, outbox option E, native backup with a consistent snapshot; no live database on Connected Storage) approved, with the six availability states, Core fallback, evidence lifecycle, change-audit contract, retention-bound baseline, failure policy, RD-4 and RD-5 as directed in DL-186, LA-1 to LA-7 and the DL-92, DL-129 and DL-137 amendments, and the performance acceptance plan. The Foundation minimum durable-evidence envelope ME-1 to ME-10 is approved: the consistency check found it consistent with RD-5 and DEC-03, with no new material obligation. The App packaging and the outbox file are the Native-First deviations, for Extended Explainability only. Numeric thresholds are set after measurement; none is set. Incorporated in the Foundation contract (Explainability evidence memory).
 - **C. Current approved architecture:** Accepted: DL-129 (Decision Trace persisted in Connected Storage; capture never stops a governed action; evaluation-triggered capture; diagnostic fallback; honest gaps), DL-137 (one SQLite repository residing in Connected Storage; household-configured retention; on-demand trace origin persisted), DL-92 (no copy of Recorder data), DL-73 (attribution). The previous DEC-09 revision (mandatory service, archives in Connected Storage, b4e76c2) is superseded by this revision.
 - **D. Proposed change:** Core reconstruction always (Mode A); the optional Explainability App (SQLite) with a durable Core outbox (Mode B); native Home Assistant backup with a consistent snapshot; six availability states; complete evidence coverage with change semantics in Mode B; the failure policy as directed; a performance acceptance plan with proposed thresholds.
@@ -224,7 +226,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 ### DEC-10 — IF-11 Extended Intelligence interface as a Release 1.0 deliverable (Group B, OWNER APPROVED)
 
 - **A. Title:** IF-11 Extended Intelligence interface as a Release 1.0 deliverable
-- **B. Governing requirements:** 41 active requirements of CAP-162 (Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling), CAP-160 (Extended Intelligence request/answer through a versioned interface); ledger: no ledger entry amended
+- **B. Governing requirements:** 49 active requirements of CAP-162 (Core-side Extended Intelligence boundary: versioned IF-11 contract, authorization, governed context, correlation, unavailable handling), CAP-160 (Extended Intelligence request/answer through a versioned interface); ledger: no ledger entry amended
 - **Owner direction:** Owner approval of 2026-12-19, recorded verbatim as DL-195: Release 1.0 delivers the Core-side IF-11 interface contracts and a stub-tested Core implementation; the appliance is a Release 2.0 deliverable and is not implemented in Release 1.0. IF-11 with the twelve additions, the eight Release 1.0 contracts and the coding AI appliance boundary approved. The Release 1.0 interface stays dormant unless a compatible appliance is explicitly configured and authorized; Release 1.0 functions fully without Extended Intelligence; General Reasoning, Home Intelligence and Extended Intelligence stay separate. Stub-based acceptance covers contract compatibility, pairing and setup boundaries, credential handling, explicit authorization, unauthorized access rejection, unavailable appliance behaviour, failure isolation, no unintended fallback and no implied access to unrelated household data or capabilities. Incorporated in the Foundation contract (Extended Intelligence interface).
 - **C. Current approved architecture:** Proposed IF-11 (master-architecture.md section 18), not approved.
 - **D. Proposed change:** Twelve IF-11 topics reviewed, with additions: handshake, request identifier, identity band, authorization reference, versioned field allowlist, knowledge-source classes, cancellation, health probe, revocation acknowledgement, capture before disclosure, native pairing. Eight Release 1.0 contracts.
@@ -588,11 +590,11 @@ no AMENDMENT REQUIRED requirement; they are listed in section 7.1.
 <!-- generated:pkg_coverage -->
 | Release 1.0 coverage | Requirements |
 |---|---|
-| HOME | 2044 |
+| HOME | 2053 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
-Total Release 1.0: 2194. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
+Total Release 1.0: 2203. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
 <!-- /generated:pkg_coverage -->
 
 <!-- generated:pkg_amendments -->
@@ -1540,3 +1542,155 @@ OD-98, the performance thresholds and the App UNKNOWNs do not block DEC-24 (sect
 
 **DEC-24 is ready for the Owner's decision and stays PROPOSED.** Its statement is in section 23.6.
 WP-13A starts only after the Owner approves DEC-24 and gives an explicit implementation authorization.
+
+## 30. DEC-10 and IF-11 reconciliation; DEC-24 decision preparation (2026-12-20)
+
+> Governance reconciliation under the Owner's DEC-10 clarification of 2026-12-20 (Issue #226).
+> Documentation only: no runtime code, appliance, deployment, HA-DEV or Production action, and no data
+> action. **DEC-24 stays PROPOSED**; nothing here approves it or records a decision.
+
+### 30.1 DEC-10 clarification against the accepted record
+
+The Owner's clarification matches DL-195 and the Foundation contract (*Extended Intelligence
+interface*). Release 1.0 delivers the Core-side IF-11 contracts and boundary, verified against a stub
+appliance, inactive unless a compatible appliance is explicitly configured and authorized, with Core
+fully functional without it (BW-REQ-2186 to BW-REQ-2188). Release 2.0 delivers the appliance, its
+inference, its knowledge store, governed ingestion and the exchange itself (CAP-160, master-architecture.md
+section 18). No new decision or requirement is needed for the clarification.
+
+**Core is not a universal data gateway.** The accepted record already establishes this:
+
+- the appliance authorizes source access itself (base IF-11, BW-REQ-2235);
+- its knowledge store is appliance-local, never Core storage and never read by Core (BW-REQ-2240, RM-8);
+- answers distinguish Core-governed from appliance-ingested household sources (BW-REQ-2197);
+- source authorizations are independent of each other (DL-131, BW-REQ-1615);
+- connecting more sources grants no operational authority (DL-153, BW-REQ-1801).
+
+Source release allocations stay as governed:
+
+- A Person's associations with their own email, calendar and other sources: CAP-022, Release 1.0.
+- The Household Knowledge Provider pipeline: CAP-151, UNASSIGNED. DL-81 authorizes no mailbox or
+  financial connector.
+- The directional capability families: CAP-163, EXPLORATORY.
+
+None of these sources is implemented.
+
+### 30.2 Corrections
+
+| # | Finding | Correction | Requirements |
+|---|---|---|---|
+| 1 | DEC-10 approved "IF-11 with the additions", but the Foundation contract carried only the twelve additions. Seven base clauses had no contract and no requirement: unknown major versions refused, authorization before any request with the appliance authorizing its own sources, the typed failures, revocation and purge, both-side audit, storage ownership, and derivation in provenance. | New contract subsection *IF-11 base contract*, quoting master-architecture.md section 18 verbatim. Minimal data and Correlation are carried by the additions, so they were not repeated. | BW-REQ-2234 to BW-REQ-2240 |
+| 2 | The extractor's 20-character fragment guard dropped two approved units: "failure isolation" (DL-195 stub acceptance) and "ME-7: the purpose" (DL-194). | `requirements.py` keeps both verbatim through an explicit exception. Section 29.4's nine stub items are now all traced. | BW-REQ-2241, BW-REQ-2233 |
+| 3 | Several documents still called IF-11 PROPOSED: master-architecture.md sections 3 and 18 (including the coding AI default), README criterion 2, foundation-architecture.md section 23 criterion 2 and the context diagram. | Status wording corrected. The historical records in sections 3, 5.3 and 22.1 are unchanged. | None |
+
+Result: 2,241 active requirements and 0 superseded.
+- No ID is renumbered.
+- No existing requirement's statement, feature, release or decision links changed.
+
+### 30.3 IF-11 contract assessment
+
+**Satisfied by the accepted contract:**
+- Identification and compatibility: handshake with versions and features; unknown major versions
+  refused.
+- Explicit configuration through a config flow. Zeroconf only offers that flow, and the interface
+  stays dormant until the household configures and authorizes it.
+- Authorization: before any request, with an authorization reference and scopes, independent source
+  authorizations, re-check before disclosure, and revocation with acknowledgement.
+- Request boundaries: correlation and idempotent retries, typed failures, a late result discarded,
+  and the unavailable state (DL-41).
+- Evidence: element-level provenance and source classes, minimal context, capture before disclosure
+  (STOP SAFELY), and audit on both sides.
+
+**Recovery:**
+- Reconnection after a restart of either side goes through the reconnect handshake.
+- Appliance removal leaves Core reporting unavailable.
+- Core removal revokes the pairing (RM-8).
+- Restored authorization is never automatic: source-scope associations live in `htbw.trust`, which
+  is never recovered (DL-190, DL-193).
+
+**Incomplete: implementation design within the contract, settled in WP-80 and needing no new
+decision:**
+- how an incompatible appliance is surfaced: the DL-41 "configured but invalid" state is the
+  governed basis;
+- the field allowlist contents per purpose;
+- the stub's fixture set.
+
+**Open:** the timeout value (DEC-02); Room context for General Questions (OD-100).
+
+**Contradictory:** none in IF-11.
+
+**Stub limits:** stub tests verify Core's conformance only. They are not evidence that the appliance
+works, and they say nothing about end-to-end performance. Automated tests are not acceptance (AGENTS.md
+*Verification*).
+
+### 30.4 Open decisions and the Release 1.0 IF-11 scope
+
+| Decision | Class | Reason |
+|---|---|---|
+| DEC-24 | A: blocks Release 1.0 implementation | No Foundation work package starts before it (section 21) |
+| DEC-02 (performance and IF-11 timeout) | B: blocks a specific acceptance test | Timeout behaviour can be stub-tested with a configurable value; the accepted value needs measurement and the Owner |
+| OD-100 (Room-scoped General Questions) | B | Room context in the allowlist for General Questions only |
+| Performance thresholds, outbox bound | B | WP-30A measurement, then the Owner |
+| DEC-11 (coding AI appliance) | C: Release 2.0 or later | No pairing by default (BW-REQ-1979) |
+| DEC-20, OD-98, OD-36, DEC-16 | D: no effect on IF-11 | Person outputs, AC-04 meaning, holds and HA-DEV reset are outside IF-11 |
+
+### 30.5 DEC-24 review
+
+**Statement (section 23.6, verbatim).** "I approve the Foundation architecture as amended by my
+decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 as the design basis for
+implementation. The decision is recorded in the ledger by the Owner."
+
+**What it decides.** It adopts foundation-architecture.md, this package and foundation.json, as
+amended by the seven approvals, as the design basis for implementation. It does not authorize any
+work package.
+
+**Prerequisites.** All seven component decisions are approved (DL-190 to DL-196), and LA-1 to LA-7
+are approved with them.
+
+**Evidence for approval:**
+- no remaining contradiction among the seven decisions (section 19);
+- IF-11 is now complete in the contract (section 30.2);
+- release allocations are unchanged;
+- no product boundary changes;
+- every open decision is named and none is resolved.
+
+**Strongest counterargument.** "The Foundation architecture" names no version, and two parts of the
+basis disagree with the record:
+- The architecture document defers to this package where the two differ, notably on the number of
+  configuration Stores. Approving all of it without a precedence rule could adopt superseded text.
+- OD-36 is recorded as **closed by DL-133** in the open-decision index (and OD-39 by DL-132). This
+  package, foundation.json and the Owner's DL-192 statement ("Preserve X-4 / OD-36 as an explicit
+  deferred decision concerning Preservation Holds") treat it as open.
+
+A further point: the statement says the Owner records the decision in the ledger, whereas DL-190 to
+DL-197 were recorded by the engineering agent under the Owner's explicit authorization.
+
+**New obligations.** The architecture's own content, beyond the seven decisions, would become the
+design basis:
+- the responsibilities FR-01 to FR-21;
+- the implementation sequence (section 20);
+- the Specialized App Standard (section 26);
+- the IF-11 failure vocabulary.
+
+None of these changes a release or a product boundary, and none adds a requirement. The requirements
+stay governed by the contracts and the ledger.
+
+**Recommended disposition:** approve, with narrower wording that pins the version, states which
+source prevails, keeps open decisions open and matches the recording practice. Before approval, the
+Owner may wish to say what the OD-36 deferral refers to (section 30.6).
+
+**Proposed replacement wording (for the Owner to use, amend or reject):** "I approve the Foundation
+architecture (foundation-architecture.md, foundation-decision-package.md and registers/foundation.json
+at commit <sha>), as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and
+DEC-12 (DL-190 to DL-196) and read with DL-197, as the design basis for implementation. Where these
+documents differ, the decision ledger and the contracts prevail, then the decision package. This
+approval resolves no open decision, authorizes no implementation, deployment, HA-DEV reset or data
+action, each of which needs its own authorization, and is not runtime or Owner acceptance. Record this
+decision in the ledger."
+
+### 30.6 Owner question (not blocking IF-11)
+
+OD-36 is recorded as closed by DL-133 (deletion versus preservation) and OD-39 by DL-132 (Hold
+governance). Does "X-4 / OD-36 … Preservation Holds" in DL-192 refer to a question those entries
+leave open? For example: how holds apply to Core-removal erasure and to Explainability App evidence.
+Or should the blueprint cite DL-132 and DL-133 instead? This review records no answer.

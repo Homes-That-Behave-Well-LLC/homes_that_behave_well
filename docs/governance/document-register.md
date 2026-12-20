@@ -198,7 +198,7 @@ Dispositions: **New** · **Keep** · **Revise** · **Supersede** · **Merge** ·
 | File | Status | Disposition |
 |---|---|---|
 | `README.md` | Canonical | New |
-| `foundation-contract.md` | Canonical | New. **Revised 2026-12-19 (DL-191 to DL-196, Issue #226):** adds *Foundation platform contracts* from the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 (BW-REQ-2043 to BW-REQ-2232) |
+| `foundation-contract.md` | Canonical | New. **Revised 2026-12-19 (DL-191 to DL-196, Issue #226):** adds *Foundation platform contracts* from the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 (BW-REQ-2043 to BW-REQ-2232). **Revised 2026-12-20 (DL-195):** adds *IF-11 base contract* (BW-REQ-2234 to BW-REQ-2240) |
 | `room-configuration-contract.md` | Canonical | New. **Revised 2026-12-19 (DL-191, Issue #226):** the *Not guaranteed* paragraph of Merged Place recovery amended as approved with DEC-03 (BW-REQ-0143) |
 | `contextual-vocabulary-contract.md` | Canonical | New |
 | `identity-contract.md` | Canonical | New |
@@ -429,6 +429,8 @@ and Completeness* (Issue #226). It added two files and the generated `test-cases
 no roadmap is recorded as accepted.
 
 **Revised 2026-12-19 (readiness review of six component decisions; Issue #226).** `foundation-decision-package.md` (0.9.0: section 28) reviews DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12. None is approved: DL-184 and DL-186 require the Owner's own statements. DEC-10 and DEC-12 each need one Owner answer. `foundation.json` and `owner-decisions.json`: the DEC-04 statement names RM-9 as approved with DEC-05; the duplicate contradiction X-6 is corrected (the restore contradiction is now X-9); the DEC-08 identity-evidence row cites DL-190. No ledger entry, contract or requirement changed.
+
+**Revised 2026-12-20 (DEC-10 and IF-11 reconciliation; DEC-24 decision preparation; Issue #226).** No new file. `foundation-decision-package.md` (0.10.1: section 30) records the reconciliation and the DEC-24 review; DEC-24 stays PROPOSED. `../contracts/foundation-contract.md` gains *IF-11 base contract*: the base IF-11 clauses DEC-10 approved with the additions (DL-195), which generates BW-REQ-2234 to BW-REQ-2240. `scripts/blueprint/requirements.py` traces two approved units the fragment guard dropped (BW-REQ-2241 "failure isolation", DL-195; BW-REQ-2233 "ME-7: the purpose", DL-194). `master-architecture.md` (sections 3 and 18), `README.md` (criterion 2), `foundation-architecture.md` (section 23) and `diagrams.md` (context view) now state that IF-11 is approved. No ledger entry, runtime code or existing requirement changed.
 
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 

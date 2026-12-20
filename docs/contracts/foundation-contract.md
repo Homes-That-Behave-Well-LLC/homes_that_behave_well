@@ -7,6 +7,8 @@
 > [../models/pet.md](../models/pet.md) (consolidated Pet model, Issue #144).
 > Revised 2026-12-19 (DL-191 to DL-196, Issue #226): adds *Foundation platform contracts*,
 > incorporating the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12.
+> Revised 2026-12-20 (DL-195, Issue #226): *IF-11 base contract* adds the base IF-11 clauses DEC-10
+> approved with the additions, which the 2026-12-19 revision had not carried; no other change.
 
 ---
 
@@ -493,6 +495,22 @@ are sensitive and any additional fields.
 - General Reasoning, Home Intelligence and Extended Intelligence stay separate.
 - The appliance never reads Core storage or the Explainability repository; it asks for evidence through
   an authorized request.
+
+### IF-11 base contract
+
+The approved IF-11 is the IF-11 of master-architecture.md section 18 with the additions in the next
+table. Its base clauses that no addition restates (Minimal data and Correlation are carried by the
+Minimal context and Correlation additions):
+
+| Concern | Contract |
+|---|---|
+| Versioning | Explicit contract version in every request and result; Core refuses unknown major versions. |
+| Identity and authorization | Core resolves the effective Person and purpose and authorizes before any request; the appliance authorizes source access itself; both recorded. |
+| Provenance | Every answer carries source references and derivation. |
+| Timeout and failure | Owner-set timeout (DEC-02); typed failures: `unavailable`, `refused`, `insufficient_knowledge`, `timeout`. |
+| Revocation | Revoking a source or a Person's authorization stops use immediately; appliance purges derived knowledge per its lifecycle. |
+| Auditability | Core's Explainability Record references the request and result; the appliance keeps its own audit. |
+| Storage ownership | Appliance-local knowledge store; never Core storage; Core never reads it directly. |
 
 ### IF-11 contract
 
