@@ -53,8 +53,9 @@
     },
     "error": {
       "media_path_not_supported": "This path is a Home Assistant Media-usage folder. HTBW uses Share-usage external storage only, never Media, so your existing Media content stays separate. Use the path to your Share-usage connection instead (Settings > System > Storage).",
-      "voice_identity_requires_storage": "Voice Identity needs healthy External Storage. Set the External Storage Path, save, make sure HTBW reports no External Storage problem under Settings > System > Repairs, then turn on Voice Identity.",
-      "voice_identity_storage_changed": "Save the new External Storage Path first, then turn on Voice Identity, so HTBW can check the new storage before it creates the Voice Identity folder.",
+      "voice_identity_requires_storage": "Voice Identity needs healthy External Storage. Choose an External Storage Path (you can turn on Voice Identity in the same save), or, if one is already set, check Settings > System > Repairs for an External Storage problem first. Nothing was saved.",
+      "voice_identity_storage_not_allowed": "Nothing was saved: Home Assistant has not yet allowed HTBW to use this External Storage Path, so Voice Identity cannot be turned on there. Either save the path alone now (Settings > System > Repairs then explains the one-time permission step) and turn on Voice Identity after Home Assistant restarts, or complete that step first and save both together.",
+      "voice_identity_storage_unhealthy": "Nothing was saved: HTBW cannot use this External Storage Path, so Voice Identity cannot be turned on there. The path may not exist, may not be connected, or may not be writable. Check the path and its storage connection (Settings > System > Storage), then try again.",
       "voice_identity_storage_failed": "HTBW could not create its Voice Identity folder in External Storage. Check that the storage is connected and writable, then try again.",
       "voice_identity_disable_not_confirmed": "Confirm to turn off Voice Identity, or close this dialog to keep it on.",
       "voice_identity_evidence_present": "Voice Identity stays on: the App deleted all biometric evidence it holds, but other files remain in the Voice Identity folder, so HTBW did not remove it. HTBW never deletes those files itself. Check the folder and the App's log, then try again.",
@@ -182,14 +183,16 @@
           },
           "restore": {
             "title": "Restore {name}",
-            "description": "Restoring makes {areas} one Place again, named {name}, with the configuration in the recovery copy: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair.\n\nTo give these items to the separate Areas instead, restore first, then use **Unmerge** in BehavesWell."
+            "description": "Restoring makes {areas} one Place again, named {name}, with the configuration in the recovery copy: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair.\n\nTo give these items to the separate Areas instead, restore first, then use **Unmerge** in BehavesWell.",
+            "submit": "Restore"
           },
           "remove": {
             "title": "Remove {name} permanently",
             "description": "This permanently deletes the recovery copy of **{name}**: its name, its Areas ({areas}), {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names that belonged only to the Merged Place. It cannot be restored afterwards.\n\nNative Areas, other Merged Places and the settings saved in each Area's own Place are kept. To keep these items, cancel, restore, and then use **Unmerge** in BehavesWell.",
             "data": {
               "confirm": "I understand that this recovery copy will be deleted permanently"
-            }
+            },
+            "submit": "Remove Permanently"
           }
         },
         "error": {
@@ -351,14 +354,16 @@
           },
           "restore": {
             "title": "Restore {name}",
-            "description": "Restoring puts the configuration in the recovery copy back on the Area {areas}: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair."
+            "description": "Restoring puts the configuration in the recovery copy back on the Area {areas}: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. Native Areas, devices and entities are not changed. BehavesWell checks the result against the recovery copy before closing this repair.",
+            "submit": "Restore"
           },
           "remove": {
             "title": "Remove {name} permanently",
             "description": "This permanently deletes the recovery copy of the configuration of **{name}**: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. It cannot be restored afterwards. The Area itself, its devices and entities are kept.",
             "data": {
               "confirm": "I understand that this recovery copy will be deleted permanently"
-            }
+            },
+            "submit": "Remove Permanently"
           }
         },
         "error": {
@@ -378,41 +383,50 @@
       }
     },
     "place_area_missing": {
-      "title": "The Area of Place {name} was deleted",
+      "title": "{name} needs attention",
       "fix_flow": {
         "step": {
           "init": {
-            "title": "The Area of Place {name} was deleted",
-            "description": "The Home Assistant Area of **{name}** was deleted. Its BehavesWell configuration is kept: {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. BehavesWell never recreates an Area and never matches one by name.\n\nNothing changes until you choose.",
+            "title": "{name} needs attention",
+            "description": "The Home Assistant Area of the BehavesWell Place **{name}** was removed from Home Assistant.\n\n**What is preserved:** BehavesWell kept this Place's configuration: {vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names. Nothing has been deleted, and nothing changes until you choose.\n\n**Your options:**\n- **Reconnect automatically:** if you recreate the original Home Assistant Area and its identity is restored, BehavesWell reconnects this Place and closes this repair by itself. Home Assistant gives a new Area its identity (its Area ID) from the name it is first created with, so an Area recreated with exactly its original name normally receives its original identity. BehavesWell checks the identity, never the name: an Area with another identity is never adopted.\n- **Reattach to another Area:** move this configuration to an existing Area that has no BehavesWell Place of its own.\n- **Remove Permanently:** discard this saved configuration.\n\nRemoving the Area also cleared Home Assistant's own device-to-Area assignments, and BehavesWell does not restore them. If you recreate or choose an Area, assign its devices to it in Home Assistant again.",
             "menu_options": {
-              "reattach": "Reattach to an existing Area",
-              "remove": "Remove permanently"
+              "reattach": "Reattach {name} to another Area",
+              "remove": "Remove Permanently"
+            },
+            "menu_option_descriptions": {
+              "reattach": "Choose an existing Area without a BehavesWell Place. The preserved configuration moves to it.",
+              "remove": "Discard the saved configuration of {name}. This cannot be undone."
             }
           },
           "reattach": {
-            "title": "Reattach {name}",
-            "description": "Choose the existing Area this configuration belongs to. The Area must not already have its own BehavesWell configuration. Native Areas, devices and entities are not changed.",
+            "title": "Reattach {name} to another Area",
+            "description": "Choose the existing Home Assistant Area that **{name}** should belong to from now on. Its preserved configuration ({vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names) moves to that Area, and this repair closes.\n\nThe Area must not already have its own BehavesWell Place: two Places cannot share an Area, and BehavesWell never merges or replaces another Place's configuration here. Home Assistant Areas, devices and entities are not changed.",
             "data": {
-              "area_id": "Area"
-            }
+              "area_id": "Replacement Area"
+            },
+            "data_description": {
+              "area_id": "An existing Home Assistant Area with no BehavesWell Place of its own."
+            },
+            "submit": "Reattach"
           },
           "remove": {
-            "title": "Remove {name} permanently",
-            "description": "This permanently deletes the BehavesWell configuration of **{name}** and its recovery copy: {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. It cannot be restored afterwards. Devices and entities are not changed.",
+            "title": "Remove saved configuration for {name}?",
+            "description": "BehavesWell has preserved configuration for a Place whose Home Assistant Area is no longer available. Removing it permanently discards the saved BehavesWell configuration, including vocabulary and Room Interaction assignments. This action cannot be undone. This action does not delete Home Assistant Areas, devices, or their native assignments.\n\nFor **{name}** this is {vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names.",
             "data": {
-              "confirm": "I understand that this configuration will be deleted permanently"
-            }
+              "confirm": "I understand that this saved BehavesWell configuration will be permanently removed."
+            },
+            "submit": "Remove Permanently"
           }
         },
         "error": {
-          "unknown_area": "Choose an Area that exists in Home Assistant.",
-          "already_configured": "That Area already has its own BehavesWell configuration. Choose another Area; nothing is replaced.",
-          "already_merged": "That Area already belongs to a Merged Place. Choose another Area.",
-          "no_floor": "That Area has no Floor. A Merged Place's Areas must all be on one Floor.",
-          "floor_mismatch": "That Area is on a different Floor from the other Areas of this Merged Place.",
-          "already_resolved": "This was resolved in the meantime; close this dialog.",
+          "unknown_area": "The chosen Area no longer exists in Home Assistant. Nothing was changed. Choose another Area.",
+          "already_configured": "{chosen} already has its own BehavesWell Place, so {name} cannot be reattached there: two Places cannot share an Area, and BehavesWell never merges or replaces configuration here. Nothing was changed. Choose an Area without a BehavesWell Place.",
+          "already_merged": "{chosen} belongs to a Merged Place, so {name} cannot be reattached there. Nothing was changed. Choose another Area.",
+          "no_floor": "{chosen} cannot be used: it is not on a Floor. Nothing was changed. Choose another Area.",
+          "floor_mismatch": "{chosen} cannot be used: it is on another Floor. Nothing was changed. Choose another Area.",
+          "already_resolved": "This was resolved in the meantime, so nothing was changed. Close this dialog.",
           "not_saved": "BehavesWell Core could not confirm the save, so nothing was changed. Try again, or check the Home Assistant log.",
-          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+          "confirm_required": "Tick the confirmation to remove the saved configuration permanently, or close this dialog to keep it."
         },
         "abort": {
           "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",
@@ -423,41 +437,50 @@
       }
     },
     "merged_place_area_missing": {
-      "title": "An Area of Merged Place {name} was deleted",
+      "title": "{name} needs attention",
       "fix_flow": {
         "step": {
           "init": {
-            "title": "An Area of Merged Place {name} was deleted",
-            "description": "An Area of **{name}** was deleted from Home Assistant. Its Areas are now: {areas}. The Merged Place and its configuration are kept: {vocabulary} household vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names. BehavesWell never recreates an Area and never matches one by name.\n\nYou can also keep it as it is and use **Unmerge** in BehavesWell to give its configuration to the remaining Areas. Nothing changes until you choose.",
+            "title": "{name} needs attention",
+            "description": "An Area of the BehavesWell Merged Place **{name}** was removed from Home Assistant: the Area of {missing}. The Areas of {name} are now: {areas}.\n\n**What is preserved:** BehavesWell kept the Merged Place and its configuration: {vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names. The settings saved in each Area's own Place are not affected. Nothing has been deleted, and nothing changes until you choose.\n\n**Your options:**\n- **Reconnect automatically:** if you recreate the original Home Assistant Area and its identity is restored, BehavesWell reconnects the removed Area to this Merged Place and closes this repair by itself. Home Assistant gives a new Area its identity (its Area ID) from the name it is first created with, so an Area recreated with exactly its original name normally receives its original identity. BehavesWell checks the identity, never the name: an Area with another identity is never adopted.\n- **Replace the removed Area:** choose an existing Area to take its place in {name}. All Areas of a Merged Place must be on the same Floor, and the Area must not belong to another Merged Place.\n- **Unmerge:** close this dialog and use **Unmerge** in BehavesWell to give the configuration to the remaining Areas.\n- **Remove Permanently:** discard the saved configuration of {name}.\n\nRemoving the Area also cleared Home Assistant's own device-to-Area assignments, and BehavesWell does not restore them. If you recreate or choose an Area, assign its devices to it in Home Assistant again.",
             "menu_options": {
-              "reattach": "Replace the deleted Area with an existing Area",
-              "remove": "Remove permanently"
+              "reattach": "Replace the removed Area of {name}",
+              "remove": "Remove Permanently"
+            },
+            "menu_option_descriptions": {
+              "reattach": "Choose an existing Area on the same Floor. The Merged Place keeps its configuration.",
+              "remove": "Discard the saved configuration of {name}. This cannot be undone."
             }
           },
           "reattach": {
-            "title": "Replace the deleted Area of {name}",
-            "description": "Choose the existing Area that takes the deleted Area's place in {name}. It must be on the same Floor as the other Areas and must not belong to another Merged Place. Native Areas, devices and entities are not changed.",
+            "title": "Replace the removed Area of {name}",
+            "description": "Choose the existing Home Assistant Area that takes the place of the removed Area ({missing}) in **{name}**. The Merged Place keeps its configuration ({vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names), and this repair closes. Its other Areas are: {areas}.\n\n**Same-Floor rule:** all Areas of a Merged Place must be on one Floor, so the Area must be on the same Floor as the other Areas. It must also not belong to another Merged Place. Home Assistant Areas, devices and entities are not changed.",
             "data": {
-              "area_id": "Area"
-            }
+              "area_id": "Replacement Area"
+            },
+            "data_description": {
+              "area_id": "An existing Home Assistant Area on the same Floor as the other Areas of this Merged Place."
+            },
+            "submit": "Replace Area"
           },
           "remove": {
-            "title": "Remove {name} permanently",
-            "description": "This permanently deletes **{name}** and its recovery copy: its name, {vocabulary} vocabulary groups with {resources} resources, {interaction} Room Interaction assignments and {names} household names that belonged only to the Merged Place. It cannot be restored afterwards. The settings saved in each remaining Area's own Place are kept. To keep these items, close this dialog and use **Unmerge** in BehavesWell instead.",
+            "title": "Remove saved configuration for {name}?",
+            "description": "BehavesWell has preserved configuration for a Place whose Home Assistant Area is no longer available. Removing it permanently discards the saved BehavesWell configuration, including vocabulary and Room Interaction assignments. This action cannot be undone. This action does not delete Home Assistant Areas, devices, or their native assignments.\n\nFor **{name}** this is its name, {vocabulary} household vocabulary groups covering {resources} devices and entities, {interaction} Room Interaction assignments and {names} household names that belonged only to the Merged Place. The settings saved in each remaining Area's own Place are kept. To keep these items, close this dialog and use **Unmerge** in BehavesWell instead.",
             "data": {
-              "confirm": "I understand that this Merged Place will be deleted permanently"
-            }
+              "confirm": "I understand that this saved BehavesWell configuration will be permanently removed."
+            },
+            "submit": "Remove Permanently"
           }
         },
         "error": {
-          "unknown_area": "Choose an Area that exists in Home Assistant.",
-          "already_configured": "That Area already has its own BehavesWell configuration. Choose another Area; nothing is replaced.",
-          "already_merged": "That Area already belongs to a Merged Place. Choose another Area.",
-          "no_floor": "That Area has no Floor. A Merged Place's Areas must all be on one Floor.",
-          "floor_mismatch": "That Area is on a different Floor from the other Areas of this Merged Place.",
-          "already_resolved": "This was resolved in the meantime; close this dialog.",
+          "unknown_area": "The chosen Area no longer exists in Home Assistant. Nothing was changed. Choose another Area.",
+          "already_configured": "{chosen} cannot be used for {name}. Nothing was changed. Choose another Area.",
+          "already_merged": "{chosen} already belongs to {name} or to another Merged Place, so it cannot replace the removed Area. Nothing was changed. Choose another Area.",
+          "no_floor": "{chosen} is not on a Floor. All Areas of a Merged Place must be on the same Floor, so it cannot replace the removed Area. Nothing was changed. Assign it to the right Floor in Home Assistant, or choose another Area.",
+          "floor_mismatch": "{chosen} is on a different Floor from the other Areas of {name}. All Areas of a Merged Place must be on the same Floor, so it cannot replace the removed Area. Nothing was changed. Choose an Area on the same Floor.",
+          "already_resolved": "This was resolved in the meantime, so nothing was changed. Close this dialog.",
           "not_saved": "BehavesWell Core could not confirm the save, so nothing was changed. Try again, or check the Home Assistant log.",
-          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+          "confirm_required": "Tick the confirmation to remove the saved configuration permanently, or close this dialog to keep it."
         },
         "abort": {
           "not_loaded": "BehavesWell Core is not loaded. Enable or reload the integration, then open this repair again.",

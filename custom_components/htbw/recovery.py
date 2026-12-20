@@ -707,11 +707,17 @@ class ConfigurationRecovery:
             if self.kind(record_id) == RECORD_MERGED
             else [content.get("key")]
         )
-        names = [
-            area.name if (area := areas.async_get_area(str(a))) else "a deleted Area"
-            for a in area_ids
-            if a
-        ]
+        names: list[str] = []
+        missing: list[str] = []
+        for area_id in (str(a) for a in area_ids if a):
+            if (area := areas.async_get_area(area_id)) is not None:
+                names.append(area.name)
+                continue
+            # Home Assistant no longer knows the deleted Area's name: say which Area it
+            # was by the Place it held, never by matching a name to another Area.
+            label = self._place_title_for(area_id)
+            missing.append(label or "an Area that no longer exists")
+            names.append(f"{label} (deleted)" if label else "a deleted Area")
         groups = [g for g in _listed(data, "vocabulary") if isinstance(g, dict)]
         resources = {
             str(target)
@@ -724,11 +730,26 @@ class ConfigurationRecovery:
         return {
             "name": str(content.get("title") or default),
             "areas": ", ".join(names) or "none recorded",
+            "missing": ", ".join(missing) or "none",
             "vocabulary": str(len(groups)),
             "resources": str(len(resources)),
             "interaction": str(len(_listed(data, CONF_ASSIGNMENTS))),
             "names": str(len(function_names) if isinstance(function_names, dict) else 0),
         }
+
+    def _place_title_for(self, area_id: str) -> str | None:
+        """The recorded title of the Place whose Area this was, if one is recorded."""
+        for evidence in self.store.records.values():
+            content = evidence.get("snapshot") if isinstance(evidence, dict) else None
+            if (
+                isinstance(content, dict)
+                and content.get("kind") == RECORD_PLACE
+                and content.get("key") == area_id
+                and isinstance(content.get("title"), str)
+                and content["title"]
+            ):
+                return str(content["title"])
+        return None
 
     # -- The household's choices: a lost record -------------------------------------------
 

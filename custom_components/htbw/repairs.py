@@ -26,6 +26,7 @@ import probatio
 from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import selector
 
@@ -188,7 +189,13 @@ class AreaRecoveryFlow(_RecordFlow):
         if not recovery.area_case_open(entry, self._record_id):
             return self.async_abort(reason="already_resolved")
         errors: dict[str, str] = {}
+        placeholders = {**recovery.placeholders(self._record_id), "chosen": "the chosen Area"}
         if user_input is not None:
+            if (
+                isinstance(chosen := user_input.get(AREA), str)
+                and (area := ar.async_get(self.hass).async_get_area(chosen)) is not None
+            ):
+                placeholders["chosen"] = area.name
             recovery.store.event(RecoveryEvent.REATTACH_REQUESTED, self._record_id)
             try:
                 changes = recovery.reattach_changes(entry, self._record_id, user_input.get(AREA))
@@ -206,7 +213,7 @@ class AreaRecoveryFlow(_RecordFlow):
                 {probatio.Required(AREA): selector.AreaSelector(selector.AreaSelectorConfig())}
             ),
             errors=errors,
-            description_placeholders=recovery.placeholders(self._record_id),
+            description_placeholders=placeholders,
         )
 
     async def async_step_remove(

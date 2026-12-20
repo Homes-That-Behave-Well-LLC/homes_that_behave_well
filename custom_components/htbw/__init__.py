@@ -142,7 +142,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
             translation_domain=DOMAIN, translation_key="invalid_room_data"
         ) from err
 
-    runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
+    # External Storage first (WP-13, #232): the App's first status report is judged
+    # against the household-selected root, so that root must be known before it.
     runtime_data.external_storage = await async_setup_external_storage(
         hass,
         entry,
@@ -150,6 +151,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         if voice_identity_enabled(entry)
         else (),
     )
+    runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
     # The storage check above has established the selected root's identifier: mirror
     # it to the App now rather than at the next poll (Contract A amendment, #212).
     await runtime_data.voice_evidence.async_reconcile_storage_selection()

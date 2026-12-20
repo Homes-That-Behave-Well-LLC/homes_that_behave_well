@@ -420,6 +420,53 @@ def remove_empty_capability_sync(root: Path, capability_id: str) -> bool:
     return True
 
 
+# --- Proposed-path evaluation -------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class StorageEvaluation:
+    """The result of checking one External Storage path; ``root`` only while healthy."""
+
+    outcome: ExternalStorageOutcome
+    reason_code: str | None
+    root: Path | None = None
+    root_id: str | None = None
+
+
+async def async_evaluate_storage_path(hass: HomeAssistant, path_str: str) -> StorageEvaluation:
+    """Check a path exactly as the periodic check does, without recording anything.
+
+    Home Assistant's allowlist, the Media exclusion, the governed HTBW root (created
+    with its marker when missing) and a write/read/delete probe, in that order. It
+    changes no manager state and raises no Repairs issue, so the household options
+    flow can check a *proposed* path before anything is saved (WP-13, #232).
+    """
+    allowed = await hass.async_add_executor_job(hass.config.is_allowed_path, path_str)
+    if not allowed:
+        return StorageEvaluation(ExternalStorageOutcome.PATH_NOT_ALLOWED, "path_not_allowed")
+    is_media = await hass.async_add_executor_job(
+        is_media_path_sync, path_str, dict(hass.config.media_dirs)
+    )
+    if is_media:
+        return StorageEvaluation(
+            ExternalStorageOutcome.MEDIA_PATH_NOT_SUPPORTED, "configured_path_is_media"
+        )
+    base, root = await hass.async_add_executor_job(resolve_root_sync, path_str)
+    outcome, reason, root_id = await hass.async_add_executor_job(check_root_sync, base, root)
+    if outcome is ExternalStorageOutcome.AVAILABLE:
+        ok, probe_reason = await hass.async_add_executor_job(probe_write_read_delete_sync, root)
+        if not ok:
+            outcome = (
+                ExternalStorageOutcome.READ_ONLY
+                if probe_reason == "read_only"
+                else ExternalStorageOutcome.WRITE_FAILED
+            )
+            reason = probe_reason
+    if outcome is not ExternalStorageOutcome.AVAILABLE:
+        return StorageEvaluation(outcome, reason)
+    return StorageEvaluation(outcome, reason, root, root_id)
+
+
 # --- Async manager -----------------------------------------------------------
 
 
@@ -456,41 +503,9 @@ class ExternalStorageManager:
             self._set(ExternalStorageOutcome.NOT_CONFIGURED, None)
             return self.outcome
 
-        allowed = await self.hass.async_add_executor_job(self.hass.config.is_allowed_path, path_str)
-        if not allowed:
-            self.root = None
-            self.root_id = None
-            self._set(ExternalStorageOutcome.PATH_NOT_ALLOWED, "path_not_allowed")
-            return self.outcome
-
-        is_media = await self.hass.async_add_executor_job(
-            is_media_path_sync, path_str, dict(self.hass.config.media_dirs)
-        )
-        if is_media:
-            self.root = None
-            self.root_id = None
-            self._set(ExternalStorageOutcome.MEDIA_PATH_NOT_SUPPORTED, "configured_path_is_media")
-            return self.outcome
-
-        base, root = await self.hass.async_add_executor_job(resolve_root_sync, path_str)
-        outcome, reason, root_id = await self.hass.async_add_executor_job(
-            check_root_sync, base, root
-        )
-        if outcome is ExternalStorageOutcome.AVAILABLE:
-            ok, probe_reason = await self.hass.async_add_executor_job(
-                probe_write_read_delete_sync, root
-            )
-            if not ok:
-                outcome = (
-                    ExternalStorageOutcome.READ_ONLY
-                    if probe_reason == "read_only"
-                    else ExternalStorageOutcome.WRITE_FAILED
-                )
-                reason = probe_reason
-
-        self.root = root if outcome is ExternalStorageOutcome.AVAILABLE else None
-        self.root_id = root_id if self.root is not None else None
-        self._set(outcome, reason)
+        evaluation = await async_evaluate_storage_path(self.hass, path_str)
+        self.root, self.root_id = evaluation.root, evaluation.root_id
+        self._set(evaluation.outcome, evaluation.reason_code)
         if self.root is not None:
             for capability_id in self.enabled_capabilities:
                 try:

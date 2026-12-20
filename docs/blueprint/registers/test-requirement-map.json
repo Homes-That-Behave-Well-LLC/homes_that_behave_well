@@ -144,6 +144,185 @@
     "BW-REQ-1953"
    ],
    "basis": "Docstring and test name checked against the requirement statement (2026-12-16)"
+  },
+  {
+   "test": "tests/components/htbw/test_repairs_presentation.py::test_the_area_repair_names_the_place_and_says_what_happened",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_repairs_presentation.py::test_reattach_labels_the_selector_the_button_and_every_refusal",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_repairs_presentation.py::test_the_merged_place_explains_the_member_and_the_same_floor_rule",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_repairs_presentation.py::test_remove_permanently_warns_with_the_required_wording",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_repairs_presentation.py::test_only_provided_placeholders_are_used",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_recreating_the_original_area_restores_its_identity_and_closes_the_case",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_an_area_recreated_under_another_identity_is_never_adopted",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_a_deleted_area_opens_a_case_and_reattach_moves_the_place",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_reattach_refuses_an_area_that_already_has_a_place",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_remove_permanently_after_an_area_was_deleted_releases_the_evidence",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_recovery.py::test_a_deleted_member_area_is_reattached_under_the_merge_rules",
+   "requirements": [
+    "BW-REQ-2078"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_first_storage_and_voice_identity_are_saved_together",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_a_new_storage_path_and_voice_identity_are_saved_together",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_unauthorized_proposed_storage_saves_nothing",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_unavailable_proposed_storage_saves_nothing",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_on_proposed_storage_saves_nothing",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_identity.py::test_voice_identity_without_any_storage_path_saves_nothing",
+   "requirements": [
+    "BW-REQ-1794",
+    "BW-REQ-1597"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_core_installed_after_the_app_converges_without_a_repairs_issue",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_an_app_that_kept_another_root_is_synchronized_quietly",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_an_app_that_never_applies_the_selection_is_reported_at_the_threshold",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_an_app_that_applies_the_selection_but_cannot_reach_it_is_reported_at_once",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_app_restart_is_transient_and_reconciles",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_without_voice_identity_nothing_is_pending_or_reported",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
   }
  ]
 }

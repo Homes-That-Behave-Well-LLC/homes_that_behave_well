@@ -390,6 +390,10 @@ class VoiceEvidenceManager:
     retention_synchronized: bool | None = None
     # Consecutive reports in which the App has not applied the household setting.
     retention_divergent_reports: int = 0
+    # The App reports another storage root than the household selected: HTBW has (or
+    # is about to have) mirrored the selection and the App applies it at its next
+    # options check, so its "storage unavailable" is synchronization, not a fault.
+    storage_selection_pending: bool = False
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def voiceprint_exists(self, person_id: str) -> bool | None:
@@ -459,6 +463,7 @@ class VoiceEvidenceManager:
                 self._set(VoiceEvidenceOutcome.NOT_CONFIGURED, None, None)
                 return self.outcome
             outcome, status, reason = await async_fetch_status(self.hass, connection)
+            self.storage_selection_pending = self._selection_differs(status)
             self._set(outcome, status, reason)
             if outcome is not VoiceEvidenceOutcome.UNREACHABLE and status is not None:
                 await self._async_reconcile_retention(connection, status)
@@ -474,9 +479,9 @@ class VoiceEvidenceManager:
         previous = self.outcome
         self.outcome, self.status, self.reason_code = outcome, status, reason
         # Counts consecutive observations of the same self-clearing outcome.
-        if outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES and outcome is previous:
+        if self._transient(outcome) and outcome is previous:
             self.consecutive_unreachable += 1
-        elif outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES:
+        elif self._transient(outcome):
             self.consecutive_unreachable = 1
         else:
             self.consecutive_unreachable = 0
@@ -498,7 +503,7 @@ class VoiceEvidenceManager:
         outcome, reason = self.outcome, self.reason_code
         projected: VoiceEvidenceOutcome | None = outcome
         if (
-            outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES
+            self._transient(outcome)
             and self.consecutive_unreachable < VOICE_EVIDENCE_UNREACHABLE_ISSUE_THRESHOLD
         ):
             projected = None
@@ -508,6 +513,30 @@ class VoiceEvidenceManager:
         ):
             projected = None
         async_project_voice_evidence_issue(self.hass, self.entry, projected, reason)
+
+    def _transient(self, outcome: VoiceEvidenceOutcome) -> bool:
+        """Self-clearing outcomes, raised only once they persist (threshold reports).
+
+        "External storage unavailable" is one only while the App still applies another
+        storage root than the household selected (WP-13, #232): after a Core install,
+        reinstall or storage change, HTBW mirrors the selection and the App follows it
+        at its next options check. If it never does, the existing threshold raises the
+        issue all the same; an App that applies the selection and still cannot reach
+        the storage is reported at once.
+        """
+        if outcome in VOICE_EVIDENCE_TRANSIENT_OUTCOMES:
+            return True
+        return (
+            outcome is VoiceEvidenceOutcome.EXTERNAL_STORAGE_UNAVAILABLE
+            and self.storage_selection_pending
+        )
+
+    def _selection_differs(self, status: VoiceEvidenceStatus | None) -> bool:
+        """Whether the App reports applying another root than the household selected."""
+        if status is None or not status.storage_selection_supported:
+            return False
+        desired = self.desired_storage_root_id()
+        return bool(desired) and (status.applied_storage_root_id or "") != desired
 
     async def async_reconcile_storage_selection(self) -> None:
         """Mirror the selected root now (after a storage check), from the last report."""

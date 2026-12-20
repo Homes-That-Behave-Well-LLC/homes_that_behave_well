@@ -17511,8 +17511,8 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-22",
     "WP-76"
@@ -17607,8 +17607,8 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-22",
     "WP-76"
@@ -29506,7 +29506,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-70"
@@ -36837,7 +36837,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-30",
@@ -41101,8 +41101,8 @@
    "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-70"
    ],
@@ -47433,7 +47433,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"

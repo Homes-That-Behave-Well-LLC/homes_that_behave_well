@@ -51,8 +51,10 @@ from .const import (
 from .external_storage import (
     CapabilityNotEmptyError,
     ExternalStorageUnavailableError,
+    async_evaluate_storage_path,
     discover_share_candidates_sync,
     is_media_path_sync,
+    provision_capability_sync,
 )
 from .repairs_support import async_project_voice_identity_disable_issue
 from .voice_evidence import voice_identity_enabled
@@ -263,7 +265,9 @@ class HTBWOptionsFlow(OptionsFlow):
                 # Disable it first (the App deletes its evidence), then change storage.
                 errors[CONF_EXTERNAL_STORAGE_PATH] = "voice_identity_storage_locked"
             if not errors and enable and not was_enabled:
-                error = await self._async_provision_voice_identity(path != (current_path or ""))
+                error = await self._async_provision_voice_identity(
+                    path, storage_changed=path != (current_path or "").strip()
+                )
                 if error is not None:
                     errors[CONF_VOICE_IDENTITY_ENABLED] = error
             if not errors and was_enabled and not enable:
@@ -283,20 +287,46 @@ class HTBWOptionsFlow(OptionsFlow):
             errors=errors,
         )
 
-    async def _async_provision_voice_identity(self, storage_changed: bool) -> str | None:
+    async def _async_provision_voice_identity(
+        self, path: str, *, storage_changed: bool
+    ) -> str | None:
         """Enable: create the Voice Identity branch just in time (DL-151 SS2.3, #209).
 
         Requires healthy External Storage now; never pre-creates anything otherwise.
         Readiness of the App, consent, and enrollment are evaluated separately.
+
+        When the same submission also selects a new path, that *proposed* path is
+        checked exactly as the periodic check would (Home Assistant's allowlist
+        included) and the branch is created there, before anything is saved; on any
+        refusal nothing is saved (WP-13, #232). The options entry stays the only
+        writer of these settings, and saving still reloads the entry, whose storage
+        check then adopts the root and mirrors its identifier to the App.
         """
         if storage_changed:
-            return "voice_identity_storage_changed"
+            return await self._async_provision_on_proposed_storage(path)
         manager = getattr(self.config_entry.runtime_data, "external_storage", None)
         if manager is None or not manager.is_available():
             return "voice_identity_requires_storage"
         try:
             await manager.async_provision_capability(VOICE_IDENTITY_CAPABILITY_ID)
         except ExternalStorageUnavailableError, OSError:
+            return "voice_identity_storage_failed"
+        return None
+
+    async def _async_provision_on_proposed_storage(self, path: str) -> str | None:
+        """Check a newly selected path and create the branch there, or say why not."""
+        if not path:
+            return "voice_identity_requires_storage"
+        evaluation = await async_evaluate_storage_path(self.hass, path)
+        if evaluation.outcome is ExternalStorageOutcome.PATH_NOT_ALLOWED:
+            return "voice_identity_storage_not_allowed"
+        if evaluation.root is None:
+            return "voice_identity_storage_unhealthy"
+        try:
+            await self.hass.async_add_executor_job(
+                provision_capability_sync, evaluation.root, VOICE_IDENTITY_CAPABILITY_ID
+            )
+        except OSError:
             return "voice_identity_storage_failed"
         return None
 

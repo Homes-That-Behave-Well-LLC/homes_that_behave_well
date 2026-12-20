@@ -56,7 +56,7 @@
    "UNVERIFIED": 0
   },
   "test": {
-   "MAPPED": 48,
+   "MAPPED": 50,
    "CONFLICTING": 0,
    "ORPHANED": 1,
    "SUPERSEDED": 0,
@@ -5027,6 +5027,12 @@
   },
   {
    "type": "test",
+   "id": "tests/components/htbw/test_repairs_presentation.py",
+   "status": "present",
+   "classification": "MAPPED"
+  },
+  {
+   "type": "test",
    "id": "tests/components/htbw/test_resilience_paths.py",
    "status": "present",
    "classification": "MAPPED"
@@ -5058,6 +5064,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_voice_evidence.py",
+   "status": "present",
+   "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_voice_evidence_lifecycle.py",
    "status": "present",
    "classification": "MAPPED"
   },

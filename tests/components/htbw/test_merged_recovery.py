@@ -324,6 +324,7 @@ async def test_a_lost_record_is_detected_and_raises_an_integration_issue(
     assert issue.translation_placeholders == {
         "name": "Great Room",
         "areas": "Kitchen, Dining",
+        "missing": "none",
         "vocabulary": "1",
         "resources": "1",
         "interaction": "0",
@@ -730,6 +731,9 @@ async def test_reattach_refuses_an_area_that_already_has_a_place(
     await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "reattach"})
     refused = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["hall"].id})
     assert refused["errors"] == {"area_id": "already_configured"}
+    # The refusal names the Area that was chosen and the Place (WP-13 IC-2, #232).
+    assert refused["description_placeholders"]["chosen"] == "Hall"
+    assert refused["description_placeholders"]["name"] == "Kitchen"
     assert {r.key for r in entry.runtime_data.records} == {home["kitchen"].id, home["hall"].id}
     assert _area_issue(hass, KITCHEN_PLACE) is not None
 
@@ -775,13 +779,16 @@ async def test_a_deleted_member_area_is_reattached_under_the_merge_rules(
     await hass.async_block_till_done()
     issue = _area_issue(hass, merged_id)
     assert issue is not None and issue.translation_key == "merged_place_area_missing"
-    assert issue.translation_placeholders["areas"] == "Kitchen, a deleted Area"
+    assert issue.translation_placeholders["areas"] == "Kitchen, Dining (deleted)"
+    assert issue.translation_placeholders["missing"] == "Dining"
 
     admin = await hass_client()
     flow = await start_repair_fix_flow(admin, DOMAIN, area_issue_id(merged_id))
     await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "reattach"})
     refused = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["bedroom"].id})
     assert refused["errors"] == {"area_id": "floor_mismatch"}
+    assert refused["description_placeholders"]["chosen"] == "Bedroom"
+    assert _merged(entry)[merged_id].data[CONF_AREA_IDS] == data_before[CONF_AREA_IDS]
     done = await process_repair_fix_flow(admin, flow["flow_id"], {"area_id": home["hall"].id})
     assert done["type"] == "create_entry", done
     await hass.async_block_till_done()
@@ -793,6 +800,52 @@ async def test_a_deleted_member_area_is_reattached_under_the_merge_rules(
     }
     assert _rooms(entry) == rooms_before
     assert _area_issue(hass, merged_id) is None
+
+
+@pytest.mark.parametrize("merged", [False, True])
+async def test_recreating_the_original_area_restores_its_identity_and_closes_the_case(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    merged: bool,
+) -> None:
+    """What the repair promises (WP-13 IC-2, #232): Home Assistant derives a new Area's
+    identity from the name it is created with, so the original name normally restores
+    the original identity, and BehavesWell reconnects by that identity alone."""
+    entry = home["entry"]
+    record_id = (
+        await _commissioned(hass, home, await hass_ws_client(hass)) if merged else KITCHEN_PLACE
+    )
+    deleted = home["dining"] if merged else home["kitchen"]
+    floor_id = deleted.floor_id
+    rooms_before = _rooms(entry)
+    registry = ar.async_get(hass)
+    registry.async_delete(deleted.id)
+    await hass.async_block_till_done()
+    assert _area_issue(hass, record_id) is not None
+
+    recreated = registry.async_create(deleted.name, floor_id=floor_id)
+    await hass.async_block_till_done()
+    assert recreated.id == deleted.id
+    assert _area_issue(hass, record_id) is None
+    assert _rooms(entry) == rooms_before
+    section = _stored(home["storage"], entry)
+    assert section["records"][record_id]["area_missing_since"] is None
+
+
+async def test_an_area_recreated_under_another_identity_is_never_adopted(
+    hass: HomeAssistant, home: dict[str, Any]
+) -> None:
+    """A different identity is a different Area, whatever its name."""
+    registry = ar.async_get(hass)
+    kitchen = home["kitchen"]
+    registry.async_delete(kitchen.id)
+    await hass.async_block_till_done()
+    other = registry.async_create("Scullery")
+    registry.async_update(other.id, name=kitchen.name)
+    await hass.async_block_till_done()
+    assert other.id != kitchen.id
+    assert _area_issue(hass, KITCHEN_PLACE) is not None
 
 
 async def test_removing_a_merged_place_whose_member_was_deleted_keeps_member_places(
