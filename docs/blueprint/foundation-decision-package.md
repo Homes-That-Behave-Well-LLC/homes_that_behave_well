@@ -1,8 +1,10 @@
 # BehavesWell Foundation Decision Package (Deliverable 17)
 
-> **Document status: Operational — PROPOSED resolutions for Owner decision, not Owner-approved.**
-> Creates no architecture authority; the [decision ledger](../governance/decision-ledger.md) and accepted
-> contracts prevail ([authority order](../governance/authority-order.md)). Nothing here amends an accepted
+> **Document status: Operational — decision package of the Foundation architecture, SUBSTANTIALLY
+> COMPLETE; OWNER APPROVED DESIGN BASIS (DEC-24, DL-198, at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`).**
+> The [decision ledger](../governance/decision-ledger.md) and accepted contracts prevail, then this package
+> ([authority order](../governance/authority-order.md)). Version 0.11.0, 2026-12-20: section 31 records DEC-24
+> (DL-198); execution follows [release-1-implementation-baseline.md](release-1-implementation-baseline.md). Nothing here amends an accepted
 > requirement: every amendment is listed with its current text, proposed text and the approval it needs.
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
 > (section `resolution`) and [registers/requirements.json](registers/requirements.json) by
@@ -98,7 +100,7 @@ DEC-24, is section 20.
 | DEC-09 | B | Explainability evidence memory: Core reconstruction and the optional Explainability App | Core reconstruction always (Mode A); the optional Explainability App (SQLite) with a durable Core outbox (Mode B); native Home Assistant backup with a consistent snapshot; six availability states; complete evidence coverage with change semantics in Mode B; the failure policy as directed; a performance acceptance plan with proposed thresholds. | no | **OWNER APPROVED** |
 | DEC-10 | B | IF-11 Extended Intelligence interface as a Release 1.0 deliverable | Twelve IF-11 topics reviewed, with additions: handshake, request identifier, identity band, authorization reference, versioned field allowlist, knowledge-source classes, cancellation, health probe, revocation acknowledgement, capture before disclosure, native pairing. Eight Release 1.0 contracts. | no | **OWNER APPROVED** |
 | DEC-12 | B | Automation outputs, projection devices and Delivery Surface declarations | A ten-row catalog (AC-01 to AC-10) with meaning, freshness, unknown and unavailable behaviour, authorization, Explainability, Gold rules and lifecycle; Person outputs and identity status withheld. | no | **OWNER APPROVED** |
-| DEC-24 | C | Approve the Foundation architecture as the design basis for implementation | Approve the integrated Foundation (Groups A and B) as the design basis. | no | **PROPOSED** |
+| DEC-24 | C | Approve the Foundation architecture as the design basis for implementation | Approve the integrated Foundation (Groups A and B) as the design basis. | no | **OWNER APPROVED** |
 <!-- /generated:pkg_summary -->
 
 ## 3. Owner decisions (fields A to O)
@@ -266,10 +268,11 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 - **N. Required implementation tests:** Per-entity Quality Scale evidence; Unavailable, never stale, when Core is unloaded; Unrecorded attributes not in Recorder; Action typed errors; Owner HA-DEV check of each output in the automation editor.
 - **O. Open assumptions:** OD-98 At Risk meaning; DEC-20 Person entities.
 
-### DEC-24 — Approve the Foundation architecture as the design basis for implementation (Group C, PROPOSED)
+### DEC-24 — Approve the Foundation architecture as the design basis for implementation (Group C, OWNER APPROVED)
 
 - **A. Title:** Approve the Foundation architecture as the design basis for implementation
 - **B. Governing requirements:** 106 active requirements of CAP-013 (Foundation object model and stable identity), CAP-140 (Gold quality gate evidence (Platinum north star)); ledger: no ledger entry amended
+- **Owner direction:** Owner approval of 2026-12-20, recorded verbatim as DL-198: the Foundation architecture at def35ef7a1f989b45f565cfd6a923c9ff355ae46 is the design basis for implementation; SUBSTANTIALLY COMPLETE; governance becomes exception-driven. Implementation needs a separate authorization per work package after the Owner accepts the Release 1.0 Implementation Baseline.
 - **C. Current approved architecture:** No Foundation architecture approval.
 - **D. Proposed change:** Approve the integrated Foundation (Groups A and B) as the design basis.
 - **E. Native mechanism and Native-First assessment:** All of the above. Aggregate of the decisions above.
@@ -283,7 +286,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 - **J. Release 1.0:** Releases the proposed sequence for authorization.
 - **K. Release 2.0:** Confirms the Release 2.0 boundary. Release 3.0: Confirms the extension rules.
 - **L. Gold/Platinum:** n/a
-- **M. Exact approval statement (for the Owner to make or amend):** "I approve the Foundation architecture as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 as the design basis for implementation. The decision is recorded in the ledger by the Owner."
+- **M. Exact approval statement (for the Owner to make or amend):** "I approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md, and registers/foundation.json at commit def35ef7a1f989b45f565cfd6a923c9ff355ae46), as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 (DL-190 through DL-196), and read with DL-197, as the design basis for implementation. Where these documents differ, the Decision Ledger and accepted contracts prevail, followed by the decision package. This approval establishes the architecture baseline for refactoring existing BehavesWell Core implementations and completing the governed Release 1.0 scope. Open decisions remain governed and must be resolved before implementing the specific behavior they control. An unrelated open decision does not block implementation work whose requirements and contracts are already settled. This approval does not constitute runtime acceptance and does not authorize Production deployment, Production data deletion, Production migration, or Production configuration changes."
 - **N. Required implementation tests:** blueprint.py validate --strict; Owner review of this package.
 - **O. Open assumptions:** X-1 to X-5.
 <!-- /generated:pkg_decisions -->
@@ -1694,3 +1697,23 @@ OD-36 is recorded as closed by DL-133 (deletion versus preservation) and OD-39 b
 governance). Does "X-4 / OD-36 … Preservation Holds" in DL-192 refer to a question those entries
 leave open? For example: how holds apply to Core-removal erasure and to Explainability App evidence.
 Or should the blueprint cite DL-132 and DL-133 instead? This review records no answer.
+
+## 31. DEC-24 approved (DL-198); architecture-governed implementation
+
+> Added 2026-12-20. Records the Owner's approval; changes no design content.
+
+- **DEC-24: OWNER APPROVED** (DL-198). The design basis is foundation-architecture.md, this package and
+  registers/foundation.json at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`, as amended by DL-190 to DL-196 and
+  read with DL-197. The decision ledger and accepted contracts prevail, then this package.
+- **Status:** SUBSTANTIALLY COMPLETE. Governance is exception-driven: only the six escalation conditions in
+  DL-198 reopen a specific architectural question, and only for the affected requirement, contract and
+  work package.
+- **Open decisions keep their status.** Each is resolved before the behaviour it controls is built; an
+  unrelated open decision blocks nothing whose requirements and contracts are settled.
+- **Not authorized:** runtime implementation (each work package needs its own authorization after the Owner
+  accepts the Release 1.0 Implementation Baseline), Production deployment, Production data deletion or
+  migration, Production configuration changes, HA-DEV reset.
+- **OD-36** is recorded as planning exception PE-01 in
+  [release-1-implementation-baseline.md](release-1-implementation-baseline.md) for targeted reconciliation; it
+  blocks no unrelated work.
+- Section 30.5's recommendation is superseded by the Owner's approval; section 23.6 is historical.

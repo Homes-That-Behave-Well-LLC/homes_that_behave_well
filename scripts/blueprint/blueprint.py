@@ -30,7 +30,7 @@ ID_PATTERNS = {
     "interfaces": r"IF-\d{2}",
     "data-categories": r"DAT-\d{2}",
     "capabilities": r"CAP-\d{3}",
-    "work-packages": r"WP-\d{2}",
+    "work-packages": r"WP-\d{2}[A-D]?",
     "gaps": r"GAP-\d{2}",
     "owner-decisions": r"DEC-\d{2}",
     "architecture-decisions": r"ADX-\d{2}",
@@ -78,7 +78,7 @@ TEST_DOC_REF = re.compile(r"\b(?:DL|OD)-\d+\b|#\d+\b|\bP-\d{2}\b|\bM-\d\b|\bD\d\
 READINESS = {"yes", "no", "partial"}
 CLASSIFICATIONS = ("MAPPED", "CONFLICTING", "ORPHANED", "SUPERSEDED", "PROPOSED", "UNVERIFIED")
 REF = re.compile(
-    r"\b(?:CMP-[A-Z]+|IF-\d{2}|DAT-\d{2}|CAP-\d{3}|WP-\d{2}|GAP-\d{2}|DEC-\d{2}|ADX-\d{2}"
+    r"\b(?:CMP-[A-Z]+|IF-\d{2}|DAT-\d{2}|CAP-\d{3}|WP-\d{2}[A-D]?|GAP-\d{2}|DEC-\d{2}|ADX-\d{2}"
     r"|SCN-\d{2}|PH-\d|VIEW-[A-R]|FR-\d{2})\b"
 )
 LEDGER_REF = re.compile(r"\b(?:DL|OD)-\d+\b")
@@ -709,6 +709,9 @@ def validate(strict: bool) -> int:
             errors.append(f"{md.name}: not in document-register.md")
 
     validate_requirements(registers, errors, warnings)
+    import baseline  # noqa: PLC0415
+
+    baseline.validate(errors, warnings)
     validate_foundation(registers, errors, warnings)
 
     inventory_path = REGISTERS / "inventory.json"
@@ -906,7 +909,13 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
             errors.append(f"{doc_name}: missing")
             continue
         text = doc.read_text(encoding="utf-8")
-        if "not Owner-approved" not in re.sub(r"[\s>]+", " ", text[:900]):
+        banner = re.sub(r"[\s>]+", " ", text[:900])
+        # DEC-24 (DL-198) makes these documents the Owner-approved design basis; until then they
+        # must say they are not Owner-approved.
+        if "DEC-24" in approved_decisions:
+            if "OWNER APPROVED DESIGN BASIS" not in banner or "DL-198" not in banner:
+                errors.append(f"{doc_name}: banner must state the DEC-24 design basis (DL-198)")
+        elif "not Owner-approved" not in banner:
             errors.append(f"{doc_name}: banner must state not Owner-approved")
         for name, body in re.findall(
             r"<!-- generated:(\w+) -->\n(.*?)<!-- /generated:\1 -->", text, flags=re.S
@@ -917,7 +926,10 @@ def validate_foundation(registers: dict, errors: list[str], warnings: list[str])
             r"(?i)\b(?:architecture|foundation|DEC-\d{2}) (?:is|has been) (?:owner[- ])?approved\b",
             text,
         )
-        claims = [c for c in claims if c.split()[0].upper() not in approved_decisions]
+        allowed = set(approved_decisions)
+        if "DEC-24" in approved_decisions:
+            allowed |= {"ARCHITECTURE", "FOUNDATION"}
+        claims = [c for c in claims if c.split()[0].upper() not in allowed]
         if claims:
             errors.append(f"{doc_name}: unsupported approval claim {claims[0]!r}")
 
@@ -1100,6 +1112,10 @@ def main(argv: list[str]) -> int:
 
         baseline = requirements.build()
         print("requirements", json.dumps(baseline["counts"]))
+        import baseline as release_baseline  # noqa: PLC0415
+
+        plan = release_baseline.build()
+        print("release-1-baseline", json.dumps({m["n"]: m["value"] for m in plan["metrics"]}))
         return 0
     return validate("--strict" in argv)
 

@@ -3190,7 +3190,6 @@
     "BW-REQ-1802"
    ],
    "work_packages": [
-    "WP-80",
     "WP-81",
     "WP-82"
    ]
@@ -4964,6 +4963,7 @@
    ],
    "work_packages": [
     "WP-00",
+    "WP-01",
     "WP-03",
     "WP-10",
     "WP-11",
@@ -5018,6 +5018,534 @@
    ],
    "work_packages": [
     "WP-73"
+   ]
+  },
+  {
+   "issue": "#229",
+   "title": "WP-02 — Performance targets and measurement method",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-02"
+   ]
+  },
+  {
+   "issue": "#230",
+   "title": "WP-03 — Requirement-level test traceability (BW-REQ references in tests)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-03"
+   ]
+  },
+  {
+   "issue": "#231",
+   "title": "WP-13A — Store persistence layer (no household-visible change)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-13A"
+   ]
+  },
+  {
+   "issue": "#232",
+   "title": "WP-13 — Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-13"
+   ]
+  },
+  {
+   "issue": "#233",
+   "title": "WP-30A — Explainability evaluation and benchmark",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-30A"
+   ]
+  },
+  {
+   "issue": "#234",
+   "title": "WP-30B — Core reconstruction, outbox and capture API",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-30B"
+   ]
+  },
+  {
+   "issue": "#235",
+   "title": "WP-30C — Optional Explainability App",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-30C"
+   ]
+  },
+  {
+   "issue": "#236",
+   "title": "WP-30D — Explainability backup consistency, retention and erasure",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-30D"
+   ]
+  },
+  {
+   "issue": "#237",
+   "title": "WP-30 — Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-30"
+   ]
+  },
+  {
+   "issue": "#238",
+   "title": "WP-17 — Foundation contract conformance: object types, stable identity, relationships",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-17"
+   ]
+  },
+  {
+   "issue": "#239",
+   "title": "WP-31 — Decision Trace capture library and correlation identity",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-31"
+   ]
+  },
+  {
+   "issue": "#240",
+   "title": "WP-72 — Complete removal contract",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-72"
+   ]
+  },
+  {
+   "issue": "#241",
+   "title": "WP-16 — Floors as native targeting scope in Places",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-16"
+   ]
+  },
+  {
+   "issue": "#242",
+   "title": "WP-26 — Home identity and Home-owned resource associations",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-26"
+   ]
+  },
+  {
+   "issue": "#243",
+   "title": "WP-40 — Truth current-state and historical Facts",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-40"
+   ]
+  },
+  {
+   "issue": "#244",
+   "title": "WP-71 — Data portability and erasure",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-71"
+   ]
+  },
+  {
+   "issue": "#245",
+   "title": "WP-41 — Automation interfaces (first governed entities and events)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-41"
+   ]
+  },
+  {
+   "issue": "#246",
+   "title": "WP-42 — Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-42"
+   ]
+  },
+  {
+   "issue": "#247",
+   "title": "WP-23 — Identity Assertion and fusion engine",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-23"
+   ]
+  },
+  {
+   "issue": "#248",
+   "title": "WP-25 — Person external-resource associations (email, calendar, sources)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-25"
+   ]
+  },
+  {
+   "issue": "#249",
+   "title": "WP-52 — Person Environmental Requirements",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-52"
+   ]
+  },
+  {
+   "issue": "#250",
+   "title": "WP-53 — Stewardship obligations",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-53"
+   ]
+  },
+  {
+   "issue": "#251",
+   "title": "WP-24 — Policy and disclosure evaluation; Delegated Access Grants",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-24"
+   ]
+  },
+  {
+   "issue": "#252",
+   "title": "WP-76 — Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-76"
+   ]
+  },
+  {
+   "issue": "#253",
+   "title": "WP-32 — Explanation through Assist and governed retrieval",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-32"
+   ]
+  },
+  {
+   "issue": "#254",
+   "title": "WP-60 — Concierge command resolution and Room Capability Model",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-60"
+   ]
+  },
+  {
+   "issue": "#255",
+   "title": "WP-33 — Evidence Packages (DL-135)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-33"
+   ]
+  },
+  {
+   "issue": "#256",
+   "title": "WP-61 — Communication and delivery across surfaces",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-61"
+   ]
+  },
+  {
+   "issue": "#257",
+   "title": "WP-62 — Continuity: preferences, restoration, Follow-Me",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-62"
+   ]
+  },
+  {
+   "issue": "#258",
+   "title": "WP-75 — Predecessor retirement criteria",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-75"
+   ]
+  },
+  {
+   "issue": "#259",
+   "title": "WP-70 — Gold evidence completion and External Storage documentation",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-70"
+   ]
+  },
+  {
+   "issue": "#260",
+   "title": "WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-80"
+   ]
+  },
+  {
+   "issue": "#261",
+   "title": "WP-83 — General Reasoning authorization model (DL-93; OD-100)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-83"
    ]
   }
  ]

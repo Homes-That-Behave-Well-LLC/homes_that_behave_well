@@ -1,8 +1,11 @@
 # BehavesWell Foundation Architecture (Deliverable 16)
 
-> **Document status: Operational — PROPOSED Foundation architecture for Owner decision DEC-24, not
-> Owner-approved.** Creates no architecture authority. Accepted ADRs, contracts, models and the
-> [decision ledger](../governance/decision-ledger.md) prevail ([authority order](../governance/authority-order.md)).
+> **Document status: Operational — Foundation architecture SUBSTANTIALLY COMPLETE; OWNER APPROVED DESIGN
+> BASIS (DEC-24, DL-198, at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`).** The design basis for
+> implementation, read with DL-190 to DL-197. Where documents differ, the
+> [decision ledger](../governance/decision-ledger.md) and accepted contracts prevail, then the decision
+> package ([authority order](../governance/authority-order.md)). Governance is exception-driven (DL-198);
+> execution follows [release-1-implementation-baseline.md](release-1-implementation-baseline.md).
 > Every amendment a recommendation needs is named under its decision; nothing is amended here. Tables
 > between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json) and
 > [registers/requirements.json](registers/requirements.json) by `python scripts/blueprint/blueprint.py
@@ -809,7 +812,7 @@ decision's full record; DEC-24 is new.
 
 ### DEC-24 — Approve the Foundation architecture as the design basis for implementation
 
-- **Status:** PROPOSED (not Owner-approved)
+- **Status:** OWNER APPROVED (not Owner-approved)
 - **Governing requirements:** 106 requirements of CAP-013 (Foundation object model and stable identity), CAP-140 (Gold quality gate evidence (Platinum north star)); first IDs BW-REQ-0001, BW-REQ-0002, BW-REQ-0003, BW-REQ-0004, BW-REQ-0005, BW-REQ-0006, BW-REQ-0007, BW-REQ-0008 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** All of the above.
 - **Alternatives considered:**
@@ -825,7 +828,7 @@ decision's full record; DEC-24 is new.
 - **Release 1.0:** Releases the proposed sequence for authorization. · **Release 2.0:** Confirms the Release 2.0 boundary. · **Release 3.0:** Confirms the extension rules.
 - **Verification obligations:** blueprint.py validate; Owner review of the package.
 - **Ledger entries amended if approved:** none
-- **Exact Owner approval required:** I approve the Foundation architecture as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 as the design basis for implementation. The decision is recorded in the ledger by the Owner.
+- **Exact Owner approval required:** I approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md, and registers/foundation.json at commit def35ef7a1f989b45f565cfd6a923c9ff355ae46), as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 (DL-190 through DL-196), and read with DL-197, as the design basis for implementation. Where these documents differ, the Decision Ledger and accepted contracts prevail, followed by the decision package. This approval establishes the architecture baseline for refactoring existing BehavesWell Core implementations and completing the governed Release 1.0 scope. Open decisions remain governed and must be resolved before implementing the specific behavior they control. An unrelated open decision does not block implementation work whose requirements and contracts are already settled. This approval does not constitute runtime acceptance and does not authorize Production deployment, Production data deletion, Production migration, or Production configuration changes.
 <!-- /generated:decisions -->
 
 ---

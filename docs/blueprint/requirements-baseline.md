@@ -279,7 +279,7 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #176 | Place the Home Architecture Workbook Under Repository Governance | — | OUTSIDE PRODUCT DELIVERY (GOVERNANCE: Places the Home Architecture Workbook under repository governance) | — |
 | #178 | Monthly Home Assistant Release Architecture-Governance Review - Standing Process | — | OUTSIDE PRODUCT DELIVERY (GOVERNANCE: Recurring Home Assistant release architecture-governance review (quality evidence)) | — |
 | #180 | Season 1 Public-Contract Alignment - Website, Blog, Store, and Workbook | — | OUTSIDE PRODUCT DELIVERY (GOVERNANCE: Public-contract alignment of website, blog, store and workbook) | — |
-| #186 | Household Knowledge Provider - ingestion, indexing, and retrieval mechanics (non-decision  | CAP-151 CAP-160 | PRODUCT DELIVERY | WP-80 WP-81 WP-82 |
+| #186 | Household Knowledge Provider - ingestion, indexing, and retrieval mechanics (non-decision  | CAP-151 CAP-160 | PRODUCT DELIVERY | WP-81 WP-82 |
 | #190 | Home Intelligence - discovery, trust establishment, and deployment mechanics (non-decision | CAP-150 | PRODUCT DELIVERY | WP-92 |
 | #210 | Future: HTBW Distribution-Repository Split (Marketplace Integration + App) — Release-Readi | CAP-180 | PRODUCT DELIVERY | WP-74 |
 | #213 | Add screenshots/visual walkthrough for External Storage authorization documentation | CAP-100 | PRODUCT DELIVERY | WP-70 |
@@ -290,11 +290,44 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #223 | OD-100 - General Reasoning Room-Scoped Authorization and Provider Fallback | CAP-042 | PRODUCT DELIVERY | WP-83 |
 | #224 | Engineering-Agent Access to Production Home Assistant: Purpose, Least Privilege, and MCP S | — | OUTSIDE PRODUCT DELIVERY (OPERATIONS: Engineering-agent access to Production Home Assistant (environment: PRODUCTION)) | — |
 | #225 | Voice Identity Person Setup and DL-56 Consent Record Implementation | CAP-021 CAP-031 | PRODUCT DELIVERY | WP-21 WP-22 |
-| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-20 WP-70 WP-72 |
+| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-01 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-20 WP-70 WP-72 |
 | #227 | BehavesWell Core square Integration icon (design, Owner approval, brand-image adoption) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #228 | BehavesWell Voice Evidence App icon (approved mark A, theme-safe, App packaging) | CAP-170 | PRODUCT DELIVERY | WP-73 |
+| #229 | WP-02 — Performance targets and measurement method | — | UNMAPPED (classification pending) | WP-02 |
+| #230 | WP-03 — Requirement-level test traceability (BW-REQ references in tests) | — | UNMAPPED (classification pending) | WP-03 |
+| #231 | WP-13A — Store persistence layer (no household-visible change) | — | UNMAPPED (classification pending) | WP-13A |
+| #232 | WP-13 — Room configuration persistence move to integration-owned Store; P-09 adaptation; H | — | UNMAPPED (classification pending) | WP-13 |
+| #233 | WP-30A — Explainability evaluation and benchmark | — | UNMAPPED (classification pending) | WP-30A |
+| #234 | WP-30B — Core reconstruction, outbox and capture API | — | UNMAPPED (classification pending) | WP-30B |
+| #235 | WP-30C — Optional Explainability App | — | UNMAPPED (classification pending) | WP-30C |
+| #236 | WP-30D — Explainability backup consistency, retention and erasure | — | UNMAPPED (classification pending) | WP-30D |
+| #237 | WP-30 — Explainability evidence memory: Core reconstruction, outbox and the optional App ( | — | UNMAPPED (classification pending) | WP-30 |
+| #238 | WP-17 — Foundation contract conformance: object types, stable identity, relationships | — | UNMAPPED (classification pending) | WP-17 |
+| #239 | WP-31 — Decision Trace capture library and correlation identity | — | UNMAPPED (classification pending) | WP-31 |
+| #240 | WP-72 — Complete removal contract | — | UNMAPPED (classification pending) | WP-72 |
+| #241 | WP-16 — Floors as native targeting scope in Places | — | UNMAPPED (classification pending) | WP-16 |
+| #242 | WP-26 — Home identity and Home-owned resource associations | — | UNMAPPED (classification pending) | WP-26 |
+| #243 | WP-40 — Truth current-state and historical Facts | — | UNMAPPED (classification pending) | WP-40 |
+| #244 | WP-71 — Data portability and erasure | — | UNMAPPED (classification pending) | WP-71 |
+| #245 | WP-41 — Automation interfaces (first governed entities and events) | — | UNMAPPED (classification pending) | WP-41 |
+| #246 | WP-42 — Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | — | UNMAPPED (classification pending) | WP-42 |
+| #247 | WP-23 — Identity Assertion and fusion engine | — | UNMAPPED (classification pending) | WP-23 |
+| #248 | WP-25 — Person external-resource associations (email, calendar, sources) | — | UNMAPPED (classification pending) | WP-25 |
+| #249 | WP-52 — Person Environmental Requirements | — | UNMAPPED (classification pending) | WP-52 |
+| #250 | WP-53 — Stewardship obligations | — | UNMAPPED (classification pending) | WP-53 |
+| #251 | WP-24 — Policy and disclosure evaluation; Delegated Access Grants | — | UNMAPPED (classification pending) | WP-24 |
+| #252 | WP-76 — Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37 | — | UNMAPPED (classification pending) | WP-76 |
+| #253 | WP-32 — Explanation through Assist and governed retrieval | — | UNMAPPED (classification pending) | WP-32 |
+| #254 | WP-60 — Concierge command resolution and Room Capability Model | — | UNMAPPED (classification pending) | WP-60 |
+| #255 | WP-33 — Evidence Packages (DL-135) | — | UNMAPPED (classification pending) | WP-33 |
+| #256 | WP-61 — Communication and delivery across surfaces | — | UNMAPPED (classification pending) | WP-61 |
+| #257 | WP-62 — Continuity: preferences, restoration, Follow-Me | — | UNMAPPED (classification pending) | WP-62 |
+| #258 | WP-75 — Predecessor retirement criteria | — | UNMAPPED (classification pending) | WP-75 |
+| #259 | WP-70 — Gold evidence completion and External Storage documentation | — | UNMAPPED (classification pending) | WP-70 |
+| #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
+| #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
 
-All issues: UNMAPPED 107, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 140, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 
@@ -310,6 +343,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | BLOCKED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 29 | DEC-13 | BLOCKED |
 | PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 157 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | BLOCKED |
+| PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | BLOCKED |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
@@ -323,14 +357,18 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | — | UNRESOLVED |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 | APPROVED_NOT_BUILT |
-| PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 100 | DEC-09 | UNRESOLVED |
+| PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 100 | DEC-09 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30A | Explainability evaluation and benchmark | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30B | Core reconstruction, outbox and capture API | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30C | Optional Explainability App | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30D | Explainability backup consistency, retention and erasure | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
 | PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 49 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 37 | — | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | — | APPROVED_NOT_BUILT |
-| PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | UNRESOLVED |
+| PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-4 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | R1-COMMITTED | CAP-114 | 15 | — | APPROVED_NOT_BUILT |
-| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 44 | DEC-10 | UNRESOLVED |
+| PH-4 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | R2-DEPENDENCY | CAP-162 | 44 | DEC-10 | APPROVED_NOT_BUILT |
 | PH-5 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | R1-COMMITTED | CAP-060 CAP-061 CAP-062 CAP-063 | 62 | — | APPROVED_NOT_BUILT |
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
@@ -340,7 +378,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 113 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
-| PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 | BLOCKED |
+| PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 | APPROVED_NOT_BUILT |
 | PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-74 | Distribution repository split | UNVERIFIED | CAP-180 | 1 | — | FUTURE_EXTENSION |
 | PH-7 | WP-75 | Predecessor retirement criteria | R1-FOUNDATION | — | 0 | DEC-18 | UNRESOLVED |

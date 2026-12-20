@@ -1,9 +1,11 @@
 # BehavesWell Development Dependency Plan (Deliverables 3, 7, 9 and 13)
 
-> **Document status: Operational — PROPOSED development plan, not Owner-approved.**
-> The sequence is dependency-driven, not issue-number order. No implementation issue is created from
-> it until the Owner approves the plan (directive §48). GitHub issues remain execution records.
-> Index: [README.md](README.md). Version 0.2.4-proposed, 2026-12-19 (greenfield development baseline,
+> **Document status: Operational — planning background; execution is governed by the
+> [Release 1.0 Implementation Baseline](release-1-implementation-baseline.md) (DEC-24 approved, DL-198;
+> the baseline awaits Owner acceptance).** Where this plan and the baseline differ on sequence, work
+> packages, dependencies or gates, the baseline prevails. GitHub issues remain execution records.
+> Index: [README.md](README.md). Version 0.3.0, 2026-12-20 (DEC-24 approved, DL-198; execution
+> sequence superseded by release-1-implementation-baseline.md); 0.2.4-proposed, 2026-12-19 (greenfield development baseline,
 > DL-197; DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12 approved, DL-191 to DL-196);
 > 0.2.3-proposed, 2026-12-19 (WP-76 added for GAP-37, DL-186);
 > 0.2.2-proposed, 2026-12-19 (WP-30 revised for the optional
@@ -97,6 +99,11 @@ development commitment.
 | PH-9 Release 3.0 extension points | WP-90 additional Editions | Extension points only |
 
 ## 5. Critical path and decision timing
+
+**Superseded for execution (2026-12-20, DL-198).** DEC-24 is approved. The execution order, work-package
+dependencies (including WP-13A and WP-30A to WP-30D), the longest dependency chain and the release gates
+are now generated in [release-1-implementation-baseline.md](release-1-implementation-baseline.md)
+sections 5, 6 and 10. The text below is retained as the planning history that led to them.
 
 **Foundation-first sequence (2026-12-16, PROPOSED).** The Owner directed that the Foundation architecture
 be designed against the whole product before another foundational implementation decision. The

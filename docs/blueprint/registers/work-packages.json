@@ -2,7 +2,7 @@
  "register": "work-packages",
  "schema_version": 1,
  "blueprint_version": "0.2.0-proposed",
- "status": "PROPOSED - development sequence is not approved; no implementation issue is created by this register",
+ "status": "Release 1.0 execution register under the DEC-24 design basis (DL-198). Execution status, sequence and coverage are derived by scripts/blueprint/baseline.py into release-1-baseline.json and release-1-implementation-baseline.md. No work package is authorized for implementation until the Owner accepts the Release 1.0 Implementation Baseline and authorizes that package.",
  "status_vocabulary": [
   "COMPLETED",
   "IN_PROGRESS",
@@ -75,7 +75,18 @@
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS"
+   "status": "IN_PROGRESS",
+   "track": "G",
+   "objective": "Owner review of the Master Blueprint as the development map (DEC-19) and the governed terms (DEC-21).",
+   "deliverables": [
+    "Owner statements on DEC-19 and DEC-21"
+   ],
+   "ha_dev_validation": "None",
+   "definition_of_done": "Owner decisions recorded in the ledger",
+   "blocking_decisions": [
+    "DEC-19",
+    "DEC-21"
+   ]
   },
   {
    "id": "WP-01",
@@ -87,9 +98,7 @@
    "release": "R1-FOUNDATION",
    "capabilities": [],
    "contracts": [],
-   "prerequisites": [
-    "WP-00"
-   ],
+   "prerequisites": [],
    "decisions": [
     "DEC-01",
     "DEC-23"
@@ -97,8 +106,20 @@
    "scope": "Ledger entry; register update",
    "tests": "Validator: no UNRESOLVED release for approved scope",
    "acceptance": "Owner decision recorded",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#226"
+   ],
+   "status": "UNRESOLVED",
+   "track": "G",
+   "objective": "Owner approval of the consolidated release mapping for the items DL-181 leaves open (DEC-01).",
+   "deliverables": [
+    "Ledger entry; capabilities.json release values"
+   ],
+   "ha_dev_validation": "None",
+   "definition_of_done": "DEC-01 recorded; no UNRESOLVED release in approved scope",
+   "blocking_decisions": [
+    "DEC-01"
+   ]
   },
   {
    "id": "WP-02",
@@ -114,17 +135,27 @@
    "contracts": [
     "docs/contracts/performance-contract.md"
    ],
-   "prerequisites": [
-    "WP-00"
-   ],
+   "prerequisites": [],
    "decisions": [
     "DEC-02"
    ],
    "scope": "Targets; measurement harness design",
    "tests": "Measurement procedure",
    "acceptance": "Owner sets targets",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#229"
+   ],
+   "status": "UNRESOLVED",
+   "track": "T2",
+   "objective": "Measurement method and harness for the performance contract, then Owner-set targets (DEC-02 is this package's output, measured first).",
+   "deliverables": [
+    "Measurement procedure and harness",
+    "HA-DEV measurement record",
+    "Owner targets recorded (DEC-02)"
+   ],
+   "ha_dev_validation": "Measurements on HA-DEV with the Owner",
+   "definition_of_done": "Targets recorded by the Owner; CAP-190 requirements verifiable",
+   "blocking_decisions": []
   },
   {
    "id": "WP-03",
@@ -138,15 +169,24 @@
     "CAP-140"
    ],
    "contracts": [],
-   "prerequisites": [
-    "WP-00"
-   ],
+   "prerequisites": [],
    "decisions": [],
    "scope": "Annotate existing automated test cases with the BW-REQ identifiers they verify (docstring reference), so test-cases.json maps them mechanically; no test behaviour changes",
    "tests": "blueprint.py requirements reports each annotated case at requirement level",
    "acceptance": "Owner review of the requirement-level coverage report",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#230"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T1",
+   "objective": "Make existing and new tests name the BW-REQ IDs they verify (docstring), so coverage is requirement-level.",
+   "deliverables": [
+    "Docstring references in existing tests",
+    "test-requirement-map.json reduced to exceptions"
+   ],
+   "ha_dev_validation": "None (no runtime change)",
+   "definition_of_done": "Requirement-level coverage report reviewed by the Owner",
+   "blocking_decisions": []
   },
   {
    "id": "WP-10",
@@ -170,7 +210,15 @@
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS"
+   "status": "IN_PROGRESS",
+   "track": "G",
+   "objective": "Owner runtime procedures for the current Slice 2 implementation (review section 189).",
+   "deliverables": [
+    "Recorded Owner results"
+   ],
+   "ha_dev_validation": "Owner-run checks on HA-DEV",
+   "definition_of_done": "Results recorded; they do not by themselves complete any requirement after WP-13 changes persistence",
+   "blocking_decisions": []
   },
   {
    "id": "WP-11",
@@ -194,7 +242,22 @@
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "T1",
+   "objective": "Fix the narrow-screen navigation defect (bounded).",
+   "deliverables": [
+    "Frontend fix",
+    "Node tests at 320, 360, 600 px"
+   ],
+   "ha_dev_validation": "Owner phone-width check",
+   "definition_of_done": "Owner confirms on HA-DEV",
+   "blocking_decisions": [
+    "DEC-15"
+   ],
+   "refactor_independent": [
+    "custom_components/htbw/__init__.py"
+   ],
+   "refactor_independent_basis": "WP-11 changes only the panel shell and navigation (htbw-panel.js, navigation.js; RETAIN); the __init__.py refactoring (WP-13A, WP-13) changes persistence setup, not panel registration, and WP-15 re-verifies navigation on the refactored setup."
   },
   {
    "id": "WP-12",
@@ -210,7 +273,9 @@
    "contracts": [
     "docs/contracts/room-configuration-contract.md"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "WP-13"
+   ],
    "decisions": [
     "DEC-13"
    ],
@@ -220,7 +285,18 @@
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "T1",
+   "objective": "Environmental authority behaviour per DEC-13, on the htbw.household model.",
+   "deliverables": [
+    "environment.py and commissioning changes per DEC-13",
+    "test_room_environment.py extension"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner runtime acceptance",
+   "blocking_decisions": [
+    "DEC-13"
+   ]
   },
   {
    "id": "WP-13",
@@ -244,7 +320,7 @@
     "docs/models/room-configuration.md"
    ],
    "prerequisites": [
-    "WP-00"
+    "WP-13A"
    ],
    "decisions": [
     "DEC-03",
@@ -258,9 +334,62 @@
    "tests": "Review section 181 acceptance tests",
    "acceptance": "Owner runtime: one household gear, no Room rows",
    "issues": [
-    "#226"
+    "#232"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "T1",
+   "objective": "Move Places, Merged Places, vocabulary, Room Interaction and household settings from config subentries and options into htbw.household; adapt P-09 recovery triggers; retire the subentry carrier after runtime acceptance; HA-DEV clean baseline under its own authorization.",
+   "deliverables": [
+    "htbw.household records and commit path for every commissioning operation",
+    "Recovery trigger adaptation (member-Area deletion, Store loss) and Places recovery",
+    "Subentry flows and #201 migration retired after acceptance",
+    "Re-verification of every existing acceptance (Slice 1, Places, Merge/Unmerge, re-merge, P-09)"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; recommission HA-DEV on the new model (reset needs its own authorization, DL-197); X-1 adapted recovery trigger",
+   "definition_of_done": "Owner runtime acceptance of the adapted trigger (X-1) and of the unchanged Places behaviour",
+   "blocking_decisions": [
+    "DEC-16"
+   ]
+  },
+  {
+   "id": "WP-13A",
+   "phase": "PH-1",
+   "title": "Store persistence layer (no household-visible change)",
+   "components": [
+    "CMP-FND",
+    "CMP-REC",
+    "CMP-CORE"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [],
+   "contracts": [
+    "docs/contracts/foundation-contract.md"
+   ],
+   "prerequisites": [],
+   "decisions": [
+    "DEC-24"
+   ],
+   "scope": "The DEC-03 Store requirements of CAP-112: configuration placement, CR-1 to CR-9 and C1 to C10 (BW-REQ-2044 to BW-REQ-2090)",
+   "tests": "See deliverables",
+   "acceptance": "See definition of done",
+   "issues": [
+    "#231"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "parent": "WP-13",
+   "requirements_scope": "The DEC-03 Store requirements of CAP-112: configuration placement, CR-1 to CR-9 and C1 to C10 (BW-REQ-2044 to BW-REQ-2090)",
+   "track": "T2",
+   "objective": "Store persistence layer with no household-visible change: StoreSet (htbw.household, htbw.trust, the recovery Store), initialization markers, C1 to C10, verified writes with a generation counter, pending_operations, reconciliation skeleton, diagnostics with redaction.",
+   "deliverables": [
+    "StoreSet and runtime data",
+    "Load classification C1 to C9 with Repairs",
+    "Verified write and read-back (C9)",
+    "Reconciliation skeleton (CR-7)",
+    "Store diagnostics with redaction"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only: Places and P-09 behave as before (no-change check)",
+   "definition_of_done": "WSL tests for C1 to C10 and CR-1 to CR-9 pass; Owner no-change check recorded",
+   "blocking_decisions": []
   },
   {
    "id": "WP-14",
@@ -286,7 +415,18 @@
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "T1",
+   "objective": "Gold reconfiguration-flow evidence for the new configuration model.",
+   "deliverables": [
+    "Exemption record or reconfigure step per DEC-07",
+    "Config flow tests"
+   ],
+   "ha_dev_validation": "Owner confirms the reconfigure path",
+   "definition_of_done": "Quality assessment row updated",
+   "blocking_decisions": [
+    "DEC-07"
+   ]
   },
   {
    "id": "WP-15",
@@ -322,7 +462,15 @@
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "G",
+   "objective": "Formal Slice 2 review on the refactored implementation (matrix A to M); DEC-06 decided in the review.",
+   "deliverables": [
+    "Review record"
+   ],
+   "ha_dev_validation": "Owner runs the Slice 2 matrix on HA-DEV",
+   "definition_of_done": "Owner Slice 2 acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-16",
@@ -343,8 +491,19 @@
    "scope": "DL-149 Tier 1 floor_registry/create",
    "tests": "Places tests",
    "acceptance": "Owner runtime",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#241"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T2",
+   "objective": "Floors as native targeting scope (DL-149 Tier 1 floor_registry/create).",
+   "deliverables": [
+    "Places Floor support",
+    "Places tests"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner runtime acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-17",
@@ -365,8 +524,19 @@
    "scope": "Verify and close the Foundation contract requirements (BW-REQ entries of CAP-013) against the implementation",
    "tests": "Automated tests citing the CAP-013 requirements",
    "acceptance": "Owner acceptance of the Foundation conformance evidence",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#238"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "G",
+   "objective": "Verify the Foundation contract requirements (CAP-013) against the refactored implementation.",
+   "deliverables": [
+    "Tests citing the CAP-013 requirements",
+    "Conformance evidence"
+   ],
+   "ha_dev_validation": "None beyond WP-13",
+   "definition_of_done": "Owner accepts the conformance evidence",
+   "blocking_decisions": []
   },
   {
    "id": "WP-20",
@@ -394,7 +564,16 @@
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED"
+   "status": "BLOCKED",
+   "track": "T2",
+   "objective": "People Slice 3: native Person discovery and Add Person, Person partition in htbw.household.",
+   "deliverables": [
+    "People subject pages",
+    "Person partition records"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; non-admin checks",
+   "definition_of_done": "Owner runtime acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-21",
@@ -421,7 +600,16 @@
    "issues": [
     "#225"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Person Setup and DL-56 consent records in htbw.trust; replaces the consent stub in voice_enrollment.py.",
+   "deliverables": [
+    "Person Setup",
+    "Consent records with history (never recovered)"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner runtime acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-22",
@@ -449,7 +637,20 @@
    "issues": [
     "#163"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Channel-aware voice enrollment (#163).",
+   "deliverables": [
+    "Enrollment flow",
+    "App and Core tests"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; Owner enrollment",
+   "definition_of_done": "Owner enrollment acceptance",
+   "blocking_decisions": [],
+   "refactor_independent": [
+    "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py"
+   ],
+   "refactor_independent_basis": "WP-22 consumes the App only through its versioned interface; WP-76 adds App-internal stored-data format versioning afterwards and must re-verify WP-22 enrollment data against it (WP-76 prerequisites include WP-22)."
   },
   {
    "id": "WP-23",
@@ -472,8 +673,19 @@
    "scope": "DL-38 deterministic fusion; four bands",
    "tests": "Fusion table tests",
    "acceptance": "Owner scenario run",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#247"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Identity Assertion and fusion engine (DL-38; four bands, unknown and ambiguous).",
+   "deliverables": [
+    "Fusion engine",
+    "htbw.identity records"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; scenario run",
+   "definition_of_done": "Owner scenario acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-24",
@@ -498,8 +710,20 @@
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#251"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Policy, disclosure and autonomy evaluation; Delegated Access Grants; learning-evidence boundary; the RM-9 revocation reference and restore reconciliation gate (DL-190).",
+   "deliverables": [
+    "Policy engine over htbw.trust",
+    "Grants",
+    "Revocation reference and reconciliation gate"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-25",
@@ -520,8 +744,18 @@
    "scope": "DL-139",
    "tests": "Association tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#248"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Person external-resource associations (DL-139), held in htbw.trust.",
+   "deliverables": [
+    "Association records and revocation"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-26",
@@ -538,10 +772,20 @@
    "scope": "Home as an identity-adjacent Foundation object; Home-to-external-resource association ownership (DL-84, DL-85, DL-115). Excludes disclosure to Home Intelligence (never a V1 requirement)",
    "acceptance": "Contract tests for the Home object and association ownership; Owner runtime acceptance",
    "decisions": [],
-   "issues": [],
+   "issues": [
+    "#242"
+   ],
    "contracts": [],
    "components": [],
-   "tests": []
+   "tests": "Home identity tests: the Home is an Identity Subject, never an Identity Participant; Home-owned association ownership, lifecycle and removal (DL-84)",
+   "track": "T3",
+   "objective": "Home identity and Home-owned resource associations.",
+   "deliverables": [
+    "Home object; association ownership"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Contract tests and Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-30",
@@ -558,7 +802,10 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-00"
+    "WP-30A",
+    "WP-30B",
+    "WP-30C",
+    "WP-30D"
    ],
    "decisions": [
     "DEC-09"
@@ -566,8 +813,171 @@
    "scope": "Proposed split after the DEC-09 revisions (DL-184, DL-185): 30A evaluation and benchmark (HA-DEV event rate, workloads W-1 to W-4, PT-1 to PT-11, HI-1, HI-2, outbox power loss) and HA-DEV verification of the App backup and lifecycle UNKNOWNs (/data inclusion and restore, backup_pre time limit, update persistence, uninstall effect); 30B Core reconstruction (Mode A), outbox and capture API; 30C the optional Explainability App (a new App folder, slug htbw_explainability, beside Voice Evidence: SQLite repository, ingestion, retrieval, retention enforcement, availability states); 30D backup consistency (backup_pre snapshot), restore validation and erasure. Change-audit contract with the Asset Intelligence mapping; Specialized App Standard (foundation-architecture.md section 26).",
    "tests": "PT-1 to PT-11 against Owner-set thresholds; HI-1 and HI-2; availability-state transitions; outbox power-loss, duplicate and out-of-order delivery; failure policy per action class in both modes; native backup and restore drill (GAP-18)",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#237"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T2",
+   "objective": "Explainability evidence memory (parent of WP-30A to WP-30D).",
+   "deliverables": [
+    "See WP-30A to WP-30D"
+   ],
+   "ha_dev_validation": "See sub-packages",
+   "definition_of_done": "All four sub-packages complete",
+   "blocking_decisions": []
+  },
+  {
+   "id": "WP-30A",
+   "phase": "PH-3",
+   "title": "Explainability evaluation and benchmark",
+   "components": [
+    "CMP-EXP",
+    "CMP-XST"
+   ],
+   "release": "R1-COMMITTED",
+   "capabilities": [],
+   "contracts": [
+    "docs/contracts/foundation-contract.md"
+   ],
+   "prerequisites": [],
+   "decisions": [
+    "DEC-24"
+   ],
+   "scope": "Measurement inputs for the DEC-09 performance acceptance plan and App backup lifecycle (CAP-091)",
+   "tests": "See deliverables",
+   "acceptance": "See definition of done",
+   "issues": [
+    "#233"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "parent": "WP-30",
+   "requirements_scope": "Measurement inputs for the DEC-09 performance acceptance plan and App backup lifecycle (CAP-091)",
+   "track": "T2",
+   "objective": "Explainability evaluation and benchmark: HA-DEV event rate, workloads W-1 to W-4, PT-1 to PT-11, HI-1, HI-2 on a SQLite prototype outside Home Assistant, outbox power-loss test, and App backup lifecycle verification on HA-DEV with the Owner.",
+   "deliverables": [
+    "Measurement record",
+    "B-or-C confirmation",
+    "Backup mechanism choice"
+   ],
+   "ha_dev_validation": "App backup lifecycle verification on HA-DEV with the Owner (synthetic data); no Production, no HA-DEV reset",
+   "definition_of_done": "Owner sets thresholds and the outbox bound from the measurements",
+   "blocking_decisions": []
+  },
+  {
+   "id": "WP-30B",
+   "phase": "PH-3",
+   "title": "Core reconstruction, outbox and capture API",
+   "components": [
+    "CMP-EXP",
+    "CMP-XST"
+   ],
+   "release": "R1-COMMITTED",
+   "capabilities": [],
+   "contracts": [
+    "docs/contracts/foundation-contract.md"
+   ],
+   "prerequisites": [
+    "WP-30A",
+    "WP-13A"
+   ],
+   "decisions": [
+    "DEC-24"
+   ],
+   "scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
+   "tests": "See deliverables",
+   "acceptance": "See definition of done",
+   "issues": [
+    "#234"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "parent": "WP-30",
+   "requirements_scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
+   "track": "T2",
+   "objective": "Core reconstruction (Mode A), durable outbox, capture API and the minimum durable evidence (ME-1 to ME-10, GAP-38).",
+   "deliverables": [
+    "Capture API",
+    "Outbox",
+    "Reconstruction with provenance labels"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner asks \"why\" in Mode A and gets a labelled answer",
+   "blocking_decisions": []
+  },
+  {
+   "id": "WP-30C",
+   "phase": "PH-3",
+   "title": "Optional Explainability App",
+   "components": [
+    "CMP-EXP",
+    "CMP-XST"
+   ],
+   "release": "R1-COMMITTED",
+   "capabilities": [],
+   "contracts": [
+    "docs/contracts/foundation-contract.md"
+   ],
+   "prerequisites": [
+    "WP-30B"
+   ],
+   "decisions": [
+    "DEC-24"
+   ],
+   "scope": "Mode B repository, ingestion, retrieval and availability-state requirements of CAP-091 (DL-194)",
+   "tests": "See deliverables",
+   "acceptance": "See definition of done",
+   "issues": [
+    "#235"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "parent": "WP-30",
+   "requirements_scope": "Mode B repository, ingestion, retrieval and availability-state requirements of CAP-091 (DL-194)",
+   "track": "T2",
+   "objective": "Optional Explainability App htbw_explainability: repository, ingestion, retrieval, retention enforcement, availability states.",
+   "deliverables": [
+    "App package",
+    "Availability states"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance in Mode B",
+   "blocking_decisions": []
+  },
+  {
+   "id": "WP-30D",
+   "phase": "PH-3",
+   "title": "Explainability backup consistency, retention and erasure",
+   "components": [
+    "CMP-EXP",
+    "CMP-XST"
+   ],
+   "release": "R1-COMMITTED",
+   "capabilities": [],
+   "contracts": [
+    "docs/contracts/foundation-contract.md"
+   ],
+   "prerequisites": [
+    "WP-30C"
+   ],
+   "decisions": [
+    "DEC-24"
+   ],
+   "scope": "Backup, restore, retention and erasure requirements of CAP-091 (DL-194)",
+   "tests": "See deliverables",
+   "acceptance": "See definition of done",
+   "issues": [
+    "#236"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "parent": "WP-30",
+   "requirements_scope": "Backup, restore, retention and erasure requirements of CAP-091 (DL-194)",
+   "track": "T2",
+   "objective": "Backup consistency, restore validation, retention and erasure for the App.",
+   "deliverables": [
+    "Restore drill",
+    "Erasure"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; restore drill",
+   "definition_of_done": "Owner acceptance of the restore drill",
+   "blocking_decisions": []
   },
   {
    "id": "WP-31",
@@ -582,14 +992,24 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-30"
+    "WP-30B"
    ],
    "decisions": [],
    "scope": "DL-104 identifiers; DL-129 write-time assembly; used by every later WP",
    "tests": "Trace completeness tests",
    "acceptance": "Owner explanation review",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#239"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T2",
+   "objective": "Decision Trace capture library and DL-104 correlation identity on the WP-30B capture API.",
+   "deliverables": [
+    "Capture library used by every later package"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner explanation review",
+   "blocking_decisions": []
   },
   {
    "id": "WP-32",
@@ -611,8 +1031,18 @@
    "scope": "DL-140, DL-130",
    "tests": "Assist conversation tests",
    "acceptance": "Owner asks 'why'",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#253"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Explanation through Assist and governed retrieval.",
+   "deliverables": [
+    "Assist explanation"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner asks \"why\" through Assist",
+   "blocking_decisions": []
   },
   {
    "id": "WP-33",
@@ -629,10 +1059,20 @@
    "scope": "On-demand, audience-governed projection; durable Managed Content only through explicit action",
    "acceptance": "Contract tests; Owner runtime acceptance",
    "decisions": [],
-   "issues": [],
+   "issues": [
+    "#255"
+   ],
    "contracts": [],
    "components": [],
-   "tests": []
+   "tests": "Evidence Package tests: on-demand audience-governed projection; explicit household-requested materialization only; boundary dimensions; consent and erasure (DL-56, DL-105, DL-135)",
+   "track": "T3",
+   "objective": "Evidence Packages (DL-135).",
+   "deliverables": [
+    "Evidence Package projection"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-40",
@@ -658,8 +1098,18 @@
    "scope": "DL-58, DL-59, DL-63",
    "tests": "Fact tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#243"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Truth current-state and historical Facts; occupancy and presence.",
+   "deliverables": [
+    "htbw.truth records"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-41",
@@ -682,8 +1132,18 @@
    "scope": "Catalog in master-architecture.md section 11",
    "tests": "Entity lifecycle, availability, removal tests",
    "acceptance": "Owner builds an automation",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#245"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Automation interfaces AC-01 to AC-10 (DEC-12), withholding AC-03 (DEC-20), AC-04 meaning (OD-98) and AC-05.",
+   "deliverables": [
+    "Entities, events and device anchoring"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; Owner builds an automation",
+   "definition_of_done": "Owner acceptance; Gold re-assessed for new entities",
+   "blocking_decisions": []
   },
   {
    "id": "WP-42",
@@ -700,10 +1160,20 @@
    "scope": "Materialized assessment artifact; event-driven targeted reassessment plus the whole-Home maturity-review backstop",
    "acceptance": "Contract tests; Owner runtime acceptance",
    "decisions": [],
-   "issues": [],
+   "issues": [
+    "#246"
+   ],
    "contracts": [],
    "components": [],
-   "tests": []
+   "tests": "Assessment tests: findings are projections over governed facts, never a separate store; materialization only on explicit request; a new Assessment never deletes or supersedes a materialized artifact (DL-22, DL-105, DL-107)",
+   "track": "T3",
+   "objective": "Assessment-to-Platform artifact and reassessment.",
+   "deliverables": [
+    "Assessment artifact"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-50",
@@ -736,7 +1206,15 @@
     "#220",
     "#221"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Asset absorption in Core (#222 IMPLEMENT NOW list); OD-98 and OD-99 items stay blocked.",
+   "deliverables": [
+    "Asset Records and Asset Device"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; parity review",
+   "definition_of_done": "Owner parity review",
+   "blocking_decisions": []
   },
   {
    "id": "WP-51",
@@ -763,7 +1241,17 @@
    "issues": [
     "#222"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Asset Intelligence adoption: governed Production migration under #222 (separately authorized).",
+   "deliverables": [
+    "Adoption per asset-intelligence-migration.md"
+   ],
+   "ha_dev_validation": "HA-DEV rehearsal with synthetic data; Production only under its own authorization",
+   "definition_of_done": "Owner per-household adoption",
+   "blocking_decisions": [
+    "DEC-17"
+   ]
   },
   {
    "id": "WP-52",
@@ -787,8 +1275,20 @@
    "scope": "DL-61",
    "tests": "Evaluation tests; privacy tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#249"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Person Environmental Requirements (DL-61).",
+   "deliverables": [
+    "Evaluation; privacy tests"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": [
+    "DEC-20"
+   ]
   },
   {
    "id": "WP-53",
@@ -809,8 +1309,18 @@
    "scope": "DL-116, DL-117",
    "tests": "Obligation tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#250"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Stewardship obligations (DL-116, DL-117).",
+   "deliverables": [
+    "Obligations"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-60",
@@ -835,8 +1345,18 @@
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
    "acceptance": "Owner voice runs",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#254"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Concierge command resolution and Room Capability Model.",
+   "deliverables": [
+    "Resolution"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; voice runs",
+   "definition_of_done": "Owner voice runs",
+   "blocking_decisions": []
   },
   {
    "id": "WP-61",
@@ -861,8 +1381,18 @@
    "scope": "DL-28, DL-53, DL-54, DL-71, DL-97, DL-138, DL-142",
    "tests": "Delivery tests",
    "acceptance": "Owner multi-surface run",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#256"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Communication and delivery across surfaces.",
+   "deliverables": [
+    "Delivery lifecycle"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; multi-surface run",
+   "definition_of_done": "Owner multi-surface run",
+   "blocking_decisions": []
   },
   {
    "id": "WP-62",
@@ -886,8 +1416,18 @@
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#257"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Continuity: preferences, restoration, Follow-Me (music evidence per DL-183).",
+   "deliverables": [
+    "Restoration"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-70",
@@ -907,16 +1447,29 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-15"
+    "WP-15",
+    "WP-14",
+    "WP-41",
+    "WP-50",
+    "WP-72"
    ],
    "decisions": [],
    "scope": "home-assistant-quality.md rows; #213",
    "tests": "Quality checklist",
    "acceptance": "Owner Gold review",
    "issues": [
+    "#259",
     "#213"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "G",
+   "objective": "Gold evidence completion (all rules, including those that lose their exemption when entities and devices appear) and External Storage documentation (#213).",
+   "deliverables": [
+    "Quality checklist evidence"
+   ],
+   "ha_dev_validation": "Owner Gold review",
+   "definition_of_done": "Owner Gold review; Platinum gaps recorded",
+   "blocking_decisions": []
   },
   {
    "id": "WP-71",
@@ -931,14 +1484,25 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-31"
+    "WP-31",
+    "WP-30D"
    ],
    "decisions": [],
    "scope": "DL-136",
    "tests": "Export/erasure tests",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "APPROVED_NOT_BUILT"
+   "issues": [
+    "#244"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Data portability and erasure (DL-136).",
+   "deliverables": [
+    "Export and erasure"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-72",
@@ -953,7 +1517,8 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-13"
+    "WP-13",
+    "WP-30B"
    ],
    "decisions": [
     "DEC-04"
@@ -961,8 +1526,19 @@
    "scope": "master-architecture.md section 13",
    "tests": "Removal tests per artifact",
    "acceptance": "Owner removal run on HA-DEV",
-   "issues": [],
-   "status": "BLOCKED"
+   "issues": [
+    "#240"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T2",
+   "objective": "Complete removal contract RM-1 to RM-9 (DEC-04).",
+   "deliverables": [
+    "async_remove_entry for every Store",
+    "Prepare-to-remove summary"
+   ],
+   "ha_dev_validation": "Owner removal run on HA-DEV",
+   "definition_of_done": "Owner removal run accepted",
+   "blocking_decisions": []
   },
   {
    "id": "WP-73",
@@ -986,7 +1562,15 @@
     "#227",
     "#228"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Product icons (#227, #228).",
+   "deliverables": [
+    "Artwork in the canon"
+   ],
+   "ha_dev_validation": "Owner approval of artwork",
+   "definition_of_done": "Owner approval",
+   "blocking_decisions": []
   },
   {
    "id": "WP-74",
@@ -1010,7 +1594,9 @@
    "issues": [
     "#210"
    ],
-   "status": "FUTURE_EXTENSION"
+   "status": "FUTURE_EXTENSION",
+   "track": "Unplaced",
+   "blocking_decisions": []
   },
   {
    "id": "WP-75",
@@ -1034,8 +1620,20 @@
    "scope": "Criteria per DL-51",
    "tests": "Parity evidence",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#258"
+   ],
+   "status": "UNRESOLVED",
+   "track": "G",
+   "objective": "Predecessor retirement criteria (DL-51).",
+   "deliverables": [
+    "Criteria"
+   ],
+   "ha_dev_validation": "None",
+   "definition_of_done": "Owner decision DEC-18 applied",
+   "blocking_decisions": [
+    "DEC-18"
+   ]
   },
   {
    "id": "WP-80",
@@ -1053,7 +1651,11 @@
     "home_steward@0bec5b8:docs/architecture/htbw-integration-contract.md"
    ],
    "prerequisites": [
-    "WP-31"
+    "WP-31",
+    "WP-23",
+    "WP-24",
+    "WP-25",
+    "WP-83"
    ],
    "decisions": [
     "DEC-10"
@@ -1062,9 +1664,18 @@
    "tests": "Contract tests (stubbed appliance)",
    "acceptance": "Owner",
    "issues": [
-    "#186"
+    "#260"
    ],
-   "status": "UNRESOLVED"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Core-side IF-11 boundary and stub-appliance contract tests (DL-195); dormant unless configured and authorized.",
+   "deliverables": [
+    "IF-11 schema v1, pairing config flow, authorization reference, source-scope records, Explainability fields",
+    "Stub appliance and contract tests"
+   ],
+   "ha_dev_validation": "None required beyond confirming Core runs with no appliance (dormant)",
+   "definition_of_done": "Stub contract tests pass; Owner acceptance; no appliance claim",
+   "blocking_decisions": []
   },
   {
    "id": "WP-81",
@@ -1088,7 +1699,9 @@
    "tests": "Timeout, revocation, provenance tests",
    "acceptance": "Owner",
    "issues": [],
-   "status": "FUTURE_EXTENSION"
+   "status": "FUTURE_EXTENSION",
+   "track": "R2",
+   "blocking_decisions": []
   },
   {
    "id": "WP-82",
@@ -1112,7 +1725,9 @@
    "issues": [
     "#186"
    ],
-   "status": "FUTURE_EXTENSION"
+   "status": "FUTURE_EXTENSION",
+   "track": "Unplaced",
+   "blocking_decisions": []
   },
   {
    "id": "WP-83",
@@ -1135,9 +1750,18 @@
    "tests": "Authorization tests",
    "acceptance": "Owner",
    "issues": [
+    "#261",
     "#223"
    ],
-   "status": "UNRESOLVED"
+   "status": "UNRESOLVED",
+   "track": "T3",
+   "objective": "General Reasoning authorization model (DL-93); the Room-scoped part waits for OD-100.",
+   "deliverables": [
+    "Authorization model"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-84",
@@ -1159,7 +1783,9 @@
    "tests": "n/a",
    "acceptance": "Owner",
    "issues": [],
-   "status": "UNRESOLVED"
+   "status": "UNRESOLVED",
+   "track": "Unplaced",
+   "blocking_decisions": []
   },
   {
    "id": "WP-85",
@@ -1181,7 +1807,9 @@
    "issues": [],
    "contracts": [],
    "components": [],
-   "tests": []
+   "tests": [],
+   "track": "R2",
+   "blocking_decisions": []
   },
   {
    "id": "WP-90",
@@ -1204,7 +1832,9 @@
    "tests": "n/a",
    "acceptance": "Owner",
    "issues": [],
-   "status": "FUTURE_EXTENSION"
+   "status": "FUTURE_EXTENSION",
+   "track": "R3",
+   "blocking_decisions": []
   },
   {
    "id": "WP-91",
@@ -1235,7 +1865,15 @@
     "#166",
     "#167"
    ],
-   "status": "APPROVED_NOT_BUILT"
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T3",
+   "objective": "Runtime voice matching and speaker plurality (DL-144, DL-147).",
+   "deliverables": [
+    "Matching"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance",
+   "blocking_decisions": []
   },
   {
    "id": "WP-92",
@@ -1259,7 +1897,9 @@
    "issues": [
     "#190"
    ],
-   "status": "FUTURE_EXTENSION"
+   "status": "FUTURE_EXTENSION",
+   "track": "Unplaced",
+   "blocking_decisions": []
   },
   {
    "id": "WP-76",
@@ -1277,7 +1917,8 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-22"
+    "WP-22",
+    "WP-30C"
    ],
    "decisions": [
     "DEC-09"
@@ -1285,8 +1926,278 @@
    "scope": "One bounded work item for both specialized Apps under the one Specialized App Standard (foundation-architecture.md section 26; DL-185, DL-186): (1) App data lifecycle documentation in each App's DOCS: the effect of App update and uninstall on App data, household-directed erasure, backup inclusion; (2) shared Core/App contract tests: one versioned contract fixture per App contract, exercised by the App's tests and by Core's client tests; (3) explicit stored-data format versioning: every App-owned store carries a format version, forward-only migration, refusal of an unknown newer format. Voice Evidence: applied under a separately authorized App issue without changing its accepted behaviour. Explainability: built in from WP-30C. Any material Voice Evidence contract change needs explicit Owner approval.",
    "tests": "Contract fixtures pass on both sides; format-version refusal test; DOCS review; App update and uninstall behaviour verified on HA-DEV by the Owner",
    "acceptance": "Owner",
-   "issues": [],
-   "status": "UNRESOLVED"
+   "issues": [
+    "#252"
+   ],
+   "status": "UNRESOLVED",
+   "track": "T1",
+   "objective": "Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37).",
+   "deliverables": [
+    "Stored-data format versioning",
+    "Shared contract fixtures",
+    "App data lifecycle documentation"
+   ],
+   "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
+   "definition_of_done": "Owner acceptance; no change to accepted Voice Evidence behaviour",
+   "blocking_decisions": []
+  }
+ ],
+ "track_vocabulary": {
+  "T1": "Refactor existing implementations",
+  "T2": "Complete missing Foundation capabilities",
+  "T3": "Complete remaining Release 1.0 capabilities",
+  "G": "Governance, verification and release gates",
+  "R2": "Release 2.0 (not built in Release 1.0)",
+  "R3": "Release 3.0 extension points",
+  "Unplaced": "Release not assigned (DEC-22)"
+ },
+ "release_gates": [
+  {
+   "id": "G-A",
+   "name": "Requirements completeness",
+   "evidence": [
+    "Every Release 1.0 requirement has a delivery status other than BLOCKED or a recorded Owner disposition",
+    "Requirement-level test link or recorded verification for every requirement (WP-03 convention)",
+    "release-1-baseline.json metrics 8 to 10 are zero"
+   ],
+   "work_packages": [
+    "WP-03"
+   ]
+  },
+  {
+   "id": "G-B",
+   "name": "Architectural conformance",
+   "evidence": [
+    "Every legacy module RETAIN, REFACTOR or REPLACE disposition closed in its work package (code-map.json reconciliation)",
+    "No config subentry carries configuration; Stores per DL-191",
+    "CAP-013 conformance evidence (WP-17)"
+   ],
+   "work_packages": [
+    "WP-13",
+    "WP-17"
+   ]
+  },
+  {
+   "id": "G-C",
+   "name": "Home Assistant quality",
+   "evidence": [
+    "Gold rules evidenced against the official Quality Scale (home-assistant-quality.md), including rules that lose their exemption with entities and devices",
+    "Platinum gaps recorded",
+    "hassfest and HACS validation in CI"
+   ],
+   "work_packages": [
+    "WP-14",
+    "WP-70"
+   ]
+  },
+  {
+   "id": "G-D",
+   "name": "Functional integration",
+   "evidence": [
+    "Each Framework stage exercised through its governed Foundation relationships in Owner HA-DEV runs (Truth WP-40, Identity WP-23, Operational Trust WP-24, Stewardship WP-53, Continuity WP-62, Concierge WP-60)"
+   ],
+   "work_packages": [
+    "WP-40",
+    "WP-23",
+    "WP-24",
+    "WP-53",
+    "WP-62",
+    "WP-60"
+   ]
+  },
+  {
+   "id": "G-E",
+   "name": "Authorization and privacy",
+   "evidence": [
+    "Authorization tests: non-admin, self, proxy fails closed",
+    "Revocation and restore reconciliation tests (DL-190)",
+    "Diagnostics redaction tests",
+    "Owner checks of disclosure behaviour on HA-DEV"
+   ],
+   "work_packages": [
+    "WP-21",
+    "WP-24",
+    "WP-25",
+    "WP-83"
+   ]
+  },
+  {
+   "id": "G-F",
+   "name": "Persistence and recovery",
+   "evidence": [
+    "C1 to C10 and CR-1 to CR-9 tests (WP-13A)",
+    "Owner runtime acceptance of the adapted recovery trigger (X-1)",
+    "Restart, backup and restore checks; removal run RM-1 to RM-9 (WP-72)"
+   ],
+   "work_packages": [
+    "WP-13A",
+    "WP-13",
+    "WP-72",
+    "WP-30D"
+   ]
+  },
+  {
+   "id": "G-G",
+   "name": "Performance",
+   "evidence": [
+    "Measurements against Owner-set targets (DEC-02) and Explainability thresholds (WP-30A); no target is assumed before the Owner sets it"
+   ],
+   "work_packages": [
+    "WP-02",
+    "WP-30A"
+   ]
+  },
+  {
+   "id": "G-H",
+   "name": "Failure behaviour",
+   "evidence": [
+    "Failure-policy tests per action class in both Explainability modes",
+    "DL-41 unavailable states for every optional dependency",
+    "Repairs for every C-case"
+   ],
+   "work_packages": [
+    "WP-13A",
+    "WP-30B",
+    "WP-30C"
+   ]
+  },
+  {
+   "id": "G-I",
+   "name": "Release 1.0 / Release 2.0 boundary",
+   "evidence": [
+    "Core-side IF-11 contract tests against the stub appliance pass (WP-80)",
+    "Core operates with no appliance (dormant)",
+    "No appliance capability claimed; no end-to-end appliance performance claimed"
+   ],
+   "work_packages": [
+    "WP-80"
+   ]
+  },
+  {
+   "id": "G-J",
+   "name": "Owner acceptance",
+   "evidence": [
+    "Owner HA-DEV eyes-and-ears acceptance recorded per work package, independent of automated tests"
+   ],
+   "work_packages": []
+  },
+  {
+   "id": "G-K",
+   "name": "Production readiness (separately governed)",
+   "evidence": [
+    "Separate Owner authorization for any Production deployment, migration (#222) or configuration change; development completion authorizes none of them"
+   ],
+   "work_packages": [
+    "WP-51"
+   ]
+  }
+ ],
+ "planning_exceptions": [
+  {
+   "id": "PE-01",
+   "class": "ARCHITECTURAL CONTRADICTION (documentation)",
+   "summary": "OD-36 is closed by DL-133 in the open-decision index (OD-39 by DL-132) but treated as an open Preservation Holds decision in DL-192, the Foundation contract removal rules and foundation.json.",
+   "requirements": [
+    "BW-REQ-1357",
+    "BW-REQ-1454",
+    "BW-REQ-2095",
+    "BW-REQ-2107"
+   ],
+   "contract": "docs/contracts/foundation-contract.md (Removal rules)",
+   "work_packages": [
+    "WP-72",
+    "WP-30D"
+   ],
+   "smallest_decision": "Owner states what the DL-192 deferral refers to, or that the blueprint cites DL-132 and DL-133 instead",
+   "blocks": "Only erasure and retention of evidence under a hold; nothing else (DL-198)"
+  },
+  {
+   "id": "PE-02",
+   "class": "NEW DEPENDENCY",
+   "summary": "DEC-16 is open: whether HA-DEV is the only installation holding Room configuration. If another installation holds it, WP-13 needs a governed migration; if not, DL-197 applies and no migration is built.",
+   "requirements": [],
+   "contract": "docs/contracts/foundation-contract.md (Configuration placement)",
+   "work_packages": [
+    "WP-13"
+   ],
+   "smallest_decision": "Owner confirms which installations hold BehavesWell Core Room configuration (DEC-16), and later authorizes the HA-DEV reset",
+   "blocks": "WP-13 only; WP-13A is independent"
+  },
+  {
+   "id": "PE-03",
+   "class": "REFACTORING DISCOVERY",
+   "summary": "Household Voice Identity settings (Voice Identity enabled, Retain Enrollment Recordings) live in config entry options; DL-191 limits the entry to installation and provider-connection settings, so they move to htbw.household unless the WP-13 Native-First assessment shows the options flow must keep them.",
+   "requirements": [],
+   "contract": "docs/contracts/foundation-contract.md (Configuration placement)",
+   "work_packages": [
+    "WP-13"
+   ],
+   "smallest_decision": "None expected; an Owner decision only if WP-13 finds the placement must differ from DL-191",
+   "blocks": "Nothing"
+  },
+  {
+   "id": "PE-04",
+   "class": "SCOPE CHANGE (question)",
+   "summary": "CAP-010 (individual Place recovery) keeps release UNVERIFIED, while the approved recovery adaptation (DL-190, DL-191) puts individual Place recovery in Release 1.0 through CAP-009 requirements.",
+   "requirements": [],
+   "contract": "docs/contracts/foundation-contract.md (Recovery adaptation)",
+   "work_packages": [
+    "WP-13"
+   ],
+   "smallest_decision": "Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it)",
+   "blocks": "Nothing: the behaviour is already a Release 1.0 requirement of CAP-009"
+  },
+  {
+   "id": "PE-05",
+   "class": "FUTURE ENHANCEMENT (risk)",
+   "summary": "DEC-23 (Advanced Analytics definition) is open; if Advanced Analytics needs Release 1.0 interfaces (Historical Truth, Explainability Record access), WP-30 and WP-40 designs may need additions.",
+   "requirements": [],
+   "contract": "none",
+   "work_packages": [
+    "WP-30B",
+    "WP-40"
+   ],
+   "smallest_decision": "DEC-23",
+   "blocks": "Nothing (DL-198: unrelated open decisions do not block settled work)"
+  },
+  {
+   "id": "PE-06",
+   "class": "NEW DEPENDENCY",
+   "summary": "OD-97 (identity attribution error correction) is open for CAP-030; it controls correction and feedback behaviour only.",
+   "requirements": [],
+   "contract": "docs/contracts/identity-contract.md",
+   "work_packages": [
+    "WP-23"
+   ],
+   "smallest_decision": "OD-97",
+   "blocks": "The correction and feedback behaviour of WP-23 only"
+  },
+  {
+   "id": "PE-07",
+   "class": "SCOPE CHANGE (question)",
+   "summary": "CAP-180 (distribution repository split) has release UNVERIFIED; DEC-22 must record whether Release 1.0 includes official catalog submission before any release candidate.",
+   "requirements": [],
+   "contract": "none",
+   "work_packages": [
+    "WP-74"
+   ],
+   "smallest_decision": "DEC-22 for CAP-180",
+   "blocks": "Release candidate only"
+  },
+  {
+   "id": "PE-08",
+   "class": "NEW VERIFICATION EVIDENCE (traceability limit)",
+   "summary": "required_decisions is derived per feature, so requirement-specific decision links (for example DEC-02 for the IF-11 timeout, BW-REQ-2198 and BW-REQ-2237) are not recorded on the requirement; blockers in the baseline use requirement-level evidence (definition gaps and decision conditions).",
+   "requirements": [
+    "BW-REQ-2198",
+    "BW-REQ-2237"
+   ],
+   "contract": "docs/contracts/foundation-contract.md (IF-11)",
+   "work_packages": [
+    "WP-80"
+   ],
+   "smallest_decision": "None",
+   "blocks": "Nothing"
   }
  ]
 }

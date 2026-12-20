@@ -2,7 +2,7 @@
  "register": "Foundation architecture: responsibilities, decisions, data lifecycles and cross-capability impact",
  "schema_version": 1,
  "blueprint_version": "0.5.0-proposed",
- "status": "PROPOSED. Recommended Foundation architecture for Owner decision DEC-24; not Owner-approved. Component decisions DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are Owner-approved (DL-190 to DL-196); DEC-24 and the other decisions remain proposed. Accepted ledger decisions are restated, never changed; every amendment a recommendation needs is listed under its decision. Narrative: foundation-architecture.md.",
+ "status": "SUBSTANTIALLY COMPLETE — OWNER APPROVED DESIGN BASIS (DEC-24, DL-198, at def35ef7a1f989b45f565cfd6a923c9ff355ae46). Component decisions DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 are Owner-approved (DL-190 to DL-196), read with DL-197. Accepted ledger decisions and contracts prevail, then the decision package. Every other decision keeps its own status. Narrative: foundation-architecture.md.",
  "baseline": "2bbf82c",
  "status_vocabulary": [
   "IMPLEMENTED",
@@ -2104,9 +2104,9 @@
    "release_2": "Confirms the Release 2.0 boundary.",
    "release_3": "Confirms the extension rules.",
    "verification": "blueprint.py validate; Owner review of the package.",
-   "approval_required": "I approve the Foundation architecture as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 as the design basis for implementation. The decision is recorded in the ledger by the Owner.",
+   "approval_required": "I approve the Foundation architecture (foundation-architecture.md, foundation-decision-package.md, and registers/foundation.json at commit def35ef7a1f989b45f565cfd6a923c9ff355ae46), as amended by my decisions on DEC-03, DEC-04, DEC-05, DEC-08, DEC-09, DEC-10 and DEC-12 (DL-190 through DL-196), and read with DL-197, as the design basis for implementation. Where these documents differ, the Decision Ledger and accepted contracts prevail, followed by the decision package. This approval establishes the architecture baseline for refactoring existing BehavesWell Core implementations and completing the governed Release 1.0 scope. Open decisions remain governed and must be resolved before implementing the specific behavior they control. An unrelated open decision does not block implementation work whose requirements and contracts are already settled. This approval does not constitute runtime acceptance and does not authorize Production deployment, Production data deletion, Production migration, or Production configuration changes.",
    "amends": [],
-   "status": "PROPOSED",
+   "status": "OWNER APPROVED",
    "group": "C",
    "current": "No Foundation architecture approval.",
    "proposed_change": "Approve the integrated Foundation (Groups A and B) as the design basis.",
@@ -2117,7 +2117,9 @@
    ],
    "unknowns": [
     "X-1 to X-5"
-   ]
+   ],
+   "approved_by": "DL-198",
+   "owner_direction": "Owner approval of 2026-12-20, recorded verbatim as DL-198: the Foundation architecture at def35ef7a1f989b45f565cfd6a923c9ff355ae46 is the design basis for implementation; SUBSTANTIALLY COMPLETE; governance becomes exception-driven. Implementation needs a separate authorization per work package after the Owner accepts the Release 1.0 Implementation Baseline."
   }
  ],
  "impact": {
