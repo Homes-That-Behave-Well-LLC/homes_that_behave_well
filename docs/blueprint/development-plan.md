@@ -2,7 +2,7 @@
 
 > **Document status: Operational — planning background; execution is governed by the
 > [Release 1.0 Implementation Baseline](release-1-implementation-baseline.md) (DEC-24 approved, DL-198;
-> the baseline awaits Owner acceptance).** Where this plan and the baseline differ on sequence, work
+> the baseline accepted by the Owner, DL-199).** Where this plan and the baseline differ on sequence, work
 > packages, dependencies or gates, the baseline prevails. GitHub issues remain execution records.
 > Index: [README.md](README.md). Version 0.3.0, 2026-12-20 (DEC-24 approved, DL-198; execution
 > sequence superseded by release-1-implementation-baseline.md); 0.2.4-proposed, 2026-12-19 (greenfield development baseline,

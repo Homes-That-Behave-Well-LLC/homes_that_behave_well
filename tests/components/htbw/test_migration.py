@@ -22,6 +22,7 @@ from custom_components.htbw.const import (
     CONF_EXTERNAL_STORAGE_PATH,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
+    CONF_STORE_MARKERS,
     CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
     HOUSEHOLD_UNIQUE_ID,
@@ -31,7 +32,7 @@ from custom_components.htbw.const import (
 )
 from custom_components.htbw.foundation import get_room_interaction_assignments
 
-from .conftest import household_entry, legacy_room_entry, room_subentry_data
+from .conftest import INITIALIZED_MARKERS, household_entry, legacy_room_entry, room_subentry_data
 
 
 def _record(room_id: str, function: str, reference_type: str, reference_id: str, **kw: str):
@@ -99,7 +100,7 @@ async def test_ha_dev_den_migrates_losslessly_in_place(hass: HomeAssistant) -> N
     assert entry.version == 2
     assert entry.unique_id == HOUSEHOLD_UNIQUE_ID
     assert entry.title == "HTBW"
-    assert entry.data == {}
+    assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
     rooms = _rooms(entry)
     assert list(rooms) == [room_id]
     den = rooms[room_id]

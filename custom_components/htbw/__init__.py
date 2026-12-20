@@ -14,6 +14,10 @@ configuration, Foundation-owned persistence, and honest unavailable/missing
 behaviour. The #201 per-Room config entries migrate losslessly into Room
 subentries (async_migrate_entry).
 
+Store persistence layer (WP-13A, DL-191): before anything else, setup loads and
+classifies htbw.household, htbw.trust and the recovery Store against the initialization
+markers in the entry (C1 to C9). The Stores hold no Places yet; WP-13 moves them.
+
 The Voice Evidence App is an optional external dependency (DL-41, DL-50): its
 absence, unreachability, or incompatibility is a named outcome and never fails
 the household entry or any Room. This integration creates no entities.
@@ -50,6 +54,7 @@ from .panel import async_register_panel, async_register_static_frontend, async_r
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health
 from .storage import legacy_room_payload, load_assignments, room_subentries
+from .stores import StoreSet, async_remove_stores
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 from .websocket import async_register_websocket_commands
 
@@ -187,6 +192,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     if CONF_MIGRATED_INTO in entry.data:
         return await _async_retire_migrated_entry(hass, entry)
 
+    # Raises ConfigEntryError or ConfigEntryNotReady where the Store contract says so.
+    # It runs before the update listener exists, so recording markers does not reload.
+    stores = StoreSet(hass, entry, async_get_recovery(hass, entry))
+    await stores.async_setup()
+
     rooms: dict[str, list[RoomInteractionFunctionAssignment]] = {}
     try:
         for subentry in room_subentries(entry):
@@ -199,6 +209,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     runtime_data = HTBWRuntimeData(
         assignments=[a for records in rooms.values() for a in records],
         rooms=rooms,
+        stores=stores,
     )
     entry.runtime_data = runtime_data
     runtime_data.voice_evidence = await async_setup_voice_evidence(hass, entry)
@@ -218,6 +229,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # subentries, and a Merged Place deleted without a governed Unmerge, including while
     # this entry was disabled, is reported through Repairs. Nothing is restored here.
     await async_get_recovery(hass, entry).async_reconcile(entry)
+    # Reconciliation skeleton (CR-7): retry blocked writes, resume pending follow-ups.
+    await stores.async_reconcile()
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],
@@ -315,18 +328,20 @@ async def async_unload_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> boo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Remove the panel and the recovery evidence when the household entry is deleted.
+    """Remove the panel, the recovery evidence and the Stores when the household entry is deleted.
 
     Deleting the Integration is a deliberate administrator action that Home Assistant
     confirms itself, and it removes every Room and Merged Place subentry with it. Its
     recovery evidence has nothing left to restore into, so it is not kept: DL-179 M-6,
     Option A, approved by the Owner on 2026-12-11. Before that approval this behaviour was
     the outcome of the M-6 lifecycle review only. Deleting one Merged Place is different:
-    its evidence is kept for Repairs.
+    its evidence is kept for Repairs. The WP-13A Stores hold no household configuration
+    or trust content yet and are removed with it; WP-72 completes the removal contract.
     """
     if entry.unique_id == HOUSEHOLD_UNIQUE_ID:
         async_remove_panel(hass)
         await async_remove_recovery(hass, entry)
+        await async_remove_stores(hass)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:

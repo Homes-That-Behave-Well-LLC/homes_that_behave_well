@@ -15,6 +15,7 @@
  ],
  "execution_vocabulary": [
   "READY",
+  "IN PROGRESS",
   "WAITING",
   "BLOCKED",
   "COMPLETE"
@@ -39,7 +40,7 @@
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
    "value": 676,
    "source": "requirements.json implementation.status",
-   "rule": "status other than NOT STARTED (feature-level evidence)"
+   "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
   {
    "n": 4,
@@ -100,7 +101,7 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 6,
+   "value": 4,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
@@ -301,7 +302,7 @@
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/authorization.py",
     "custom_components/htbw/frontend/area-dialog-view.js",
@@ -370,13 +371,14 @@
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/diagnostics.py",
     "custom_components/htbw/models.py",
     "custom_components/htbw/recovery.py",
-    "custom_components/htbw/repairs.py"
+    "custom_components/htbw/repairs.py",
+    "custom_components/htbw/stores.py"
    ],
    "legacy_changes": [
     "custom_components/htbw/__init__.py",
@@ -487,6 +489,7 @@
     "custom_components/htbw/repairs_support.py",
     "custom_components/htbw/room_config.py",
     "custom_components/htbw/storage.py",
+    "custom_components/htbw/stores.py",
     "custom_components/htbw/subjects.py",
     "custom_components/htbw/vocabulary.py",
     "custom_components/htbw/voice_evidence.py",
@@ -2401,7 +2404,8 @@
    "owner_accepted": "no",
    "classification": "REFACTOR",
    "modules": [
-    "custom_components/htbw/config_flow.py (REFACTOR)"
+    "custom_components/htbw/config_flow.py (REFACTOR)",
+    "custom_components/htbw/stores.py (RETAIN)"
    ],
    "work_packages": [
     "WP-13"
@@ -46711,7 +46715,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46732,7 +46736,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46753,7 +46757,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46795,7 +46799,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46816,7 +46820,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46837,7 +46841,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -46984,7 +46988,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47005,7 +47009,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47047,7 +47051,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47068,7 +47072,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47089,7 +47093,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47110,7 +47114,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47131,7 +47135,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47173,7 +47177,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47194,7 +47198,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47215,7 +47219,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47236,7 +47240,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47257,7 +47261,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47278,7 +47282,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47299,7 +47303,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47320,7 +47324,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47341,7 +47345,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47362,7 +47366,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -47404,7 +47408,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -47530,7 +47534,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -47551,7 +47555,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -47593,7 +47597,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -47614,7 +47618,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -47677,7 +47681,7 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"

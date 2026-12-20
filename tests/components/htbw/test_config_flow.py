@@ -25,6 +25,7 @@ from custom_components.htbw.const import (
     CONF_EXTERNAL_STORAGE_PATH,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
+    CONF_STORE_MARKERS,
     CONF_VOICE_EVIDENCE,
     CONF_VOICE_IDENTITY_ENABLED,
     DOMAIN,
@@ -35,7 +36,14 @@ from custom_components.htbw.const import (
 )
 from custom_components.htbw.foundation import get_room_interaction_assignments
 
-from .conftest import DEN_ROOM_ID, den, household_entry, set_den_assignments, start_den_reconfigure
+from .conftest import (
+    DEN_ROOM_ID,
+    INITIALIZED_MARKERS,
+    den,
+    household_entry,
+    set_den_assignments,
+    start_den_reconfigure,
+)
 
 REFERENCE_FIELDS = [
     ("voice_input", "entity_id", "voice_input", "assist_satellite.input"),
@@ -129,7 +137,7 @@ async def test_user_flow_creates_household_with_explicit_retention_choice(
     assert entry.unique_id == HOUSEHOLD_UNIQUE_ID
     assert entry.version == 2
     assert entry.options == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
-    assert entry.data == {}
+    assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
     assert entry.subentries == {}
 
 

@@ -1,7 +1,8 @@
 # Release 1.0 Implementation Baseline
 
-> **Document status: Operational — execution plan beneath the OWNER APPROVED DESIGN BASIS (DEC-24,
-> DL-198, at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`); awaiting Owner acceptance of the baseline.**
+> **Document status: Operational — OWNER ACCEPTED execution baseline for BehavesWell Core Release 1.0,
+> Home Assistant Edition (DL-199, accepted at `4514adc`), beneath the OWNER APPROVED DESIGN BASIS
+> (DEC-24, DL-198, at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`).**
 > Creates no architecture authority: the [decision ledger](../governance/decision-ledger.md), accepted
 > contracts and [foundation-architecture.md](foundation-architecture.md) prevail
 > ([authority order](../governance/authority-order.md)). Tables between `generated` markers are rebuilt
@@ -9,9 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.1.0,
-> 2026-12-20 (Issue #226). **No work package is authorized for implementation** until the Owner
-> accepts this baseline and authorizes that package.
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.2.0,
+> 2026-12-20 (DL-199: accepted; metric reporting corrected; WP-13A authorized, Issue #231); 0.1.0,
+> 2026-12-20 (Issue #226). **Only WP-13A is authorized for implementation**; every other work
+> package needs its own Owner authorization.
 
 ## 1. What this baseline answers
 
@@ -57,7 +59,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 |---|---|---|---|---|
 | 1 | Total active requirements | 2241 | requirements.json | status ACTIVE |
 | 2 | Release 1.0 requirements | 2203 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 676 | requirements.json implementation.status | status other than NOT STARTED (feature-level evidence) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 676 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 540 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
 | 5 | Requirements not yet implemented | 1359 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
@@ -66,7 +68,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 47 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 6 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 32 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 9 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 14 | code-map.json | a source module mapped to it or to its capabilities |
@@ -78,18 +80,23 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- /generated:metrics -->
 
 Each Release 1.0 requirement has exactly one delivery status (counting rules in the metrics table;
-"cross-cutting" is a separate flag, so nothing is double-counted):
+"cross-cutting" is a separate flag, so nothing is double-counted). Metric 3 ("already implemented")
+is implementation evidence, not a delivery status: it overlaps the delivery statuses, and the last
+column below shows how (planning correction recorded in DL-199):
 
 <!-- generated:delivery -->
-| Delivery status | Requirements |
-|---|---|
-| IMPLEMENTED - REFACTOR REQUIRED | 540 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 35 |
-| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 |
-| NOT YET IMPLEMENTED | 1359 |
-| BLOCKED BY DECISION OR DEFINITION | 150 |
-| VERIFICATION ONLY | 63 |
-| RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 |
+| Delivery status | Requirements | Of which already implemented (metric 3) |
+|---|---|---|
+| IMPLEMENTED - REFACTOR REQUIRED | 540 | 540 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 35 | 35 |
+| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
+| NOT YET IMPLEMENTED | 1359 | 0 |
+| BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
+| VERIFICATION ONLY | 63 | 57 |
+| RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
+| **Total (metric 2)** | 2203 | 676 |
+
+Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
 
 **Release 2.0 exclusions.** The Extended Intelligence appliance, its IF-11 side, knowledge store,
@@ -120,22 +127,23 @@ the replacement at runtime.
 <!-- generated:legacy -->
 | Module | Disposition | Discrepancy | Required change | Work packages | Issues | When |
 |---|---|---|---|---|---|---|
-| __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). | WP-13A, WP-13, WP-72 | #231, #232, #240 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
+| __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). WP-13A part implemented (Issue #231): StoreSet setup with markers and C1 to C9 before the update listener, reconciliation at every setup, Stores removed with the Integration; awaiting Owner IC-1. | WP-13A, WP-13, WP-72 | #231, #232, #240 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
 | authorization.py | RETAIN | — | Command authorization (household user, admin writes, proxy fails closed) conforms. WP-24 adds policy evaluation from htbw.trust beside it. | WP-24 | #251 | Extended in WP-24. |
 | commissioning.py | REFACTOR | Persists or reads Room, Merged Place or vocabulary configuration in config subentries (Issue #162 decision B, DL-162). DL-191 (DEC-03): one household config entry without subentries; configuration in htbw.household with one verified commit (CR-1 to CR-4). Multi-subentry writes use compensating rollback operations instead of one commit. | WP-13: keep Merged Place distribution, ownership and unmerge rules; replace the rollback-based multi-subentry write with one verified htbw.household commit and pending_operations. | WP-13 | #232 | WP-13. |
 | config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). | WP-13, WP-14 | #226, #232 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
 | const.py | RETAIN | — | Subentry type constants removed with WP-13. | WP-13 | #232 | WP-13 (constants only). |
-| diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. | WP-13A, WP-13 | #231, #232 | WP-13A. |
+| diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. WP-13A part implemented (Issue #231): Store conditions, markers, generation and operation counts, no content; awaiting Owner IC-1. | WP-13A, WP-13 | #231, #232 | WP-13A. |
 | environment.py | RETAIN | — | Projection kept; environmental authority behaviour changes only under DEC-13 (WP-12), after WP-13. | WP-12 | #226 | WP-12. |
 | external_storage.py | RETAIN | — | WP-13A/WP-24: the RM-9 revocation reference branch (DL-190) is added; WP-72: branch removal at Core removal. | WP-72 | #240 | Extended later; no refactor. |
 | foundation.py | REFACTOR | The retrieval seam iterates subentries. | WP-13: keep get_room_interaction_assignments(hass, room_id, function) unchanged; source becomes htbw.household. | WP-13 | #232 | WP-13. |
 | interaction.py | RETAIN | — | Pure projection over commissioned data; input source changes with WP-13 only. | WP-15 | #226 | Verified in WP-15. |
 | inventory.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
-| models.py | REFACTOR | Runtime data carries no Stores. | WP-13A: HTBWRuntimeData gains the StoreSet; the #201 record dataclass is kept. | WP-13A | #231 | WP-13A. |
+| models.py | REFACTOR | Runtime data carries no Stores. | WP-13A: HTBWRuntimeData gains the StoreSet; the #201 record dataclass is kept. WP-13A part implemented (Issue #231): runtime data carries the StoreSet; awaiting Owner IC-1. | WP-13A | #231 | WP-13A. |
 | operations.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
 | panel.py | RETAIN | — | No change. | WP-15 | #226 | Verified in WP-15. |
-| recovery.py | REFACTOR | RecoveryStore protects Merged Place subentries only; the trigger is subentry deletion. | WP-13A: reuse RecoveryStore patterns (versioned Store, verified writes, events). WP-13: trigger adapted to member-Area deletion and Store loss; schema versioned forward under the same key for Places and People records; C2 whole-configuration restore. P-09 stays accepted until the Owner accepts the adapted trigger at runtime (X-1). | WP-13A, WP-13 | #231, #232 | WP-13A (patterns), WP-13 (triggers); X-1 Owner runtime acceptance before the subentry trigger is retired. |
-| repairs.py | REFACTOR | Fix flow text and trigger assume deletion from the Integration page. | WP-13: keep Restore and Remove permanently; adapt the trigger wording; add the C2 to C5 and Reattach fix flows (WP-13A for C-cases, WP-13 for Places). | WP-13A, WP-13 | #231, #232 | WP-13A, WP-13. |
+| recovery.py | REFACTOR | RecoveryStore protects Merged Place subentries only; the trigger is subentry deletion. | WP-13A: reuse RecoveryStore patterns (versioned Store, verified writes, events). WP-13: trigger adapted to member-Area deletion and Store loss; schema versioned forward under the same key for Places and People records; C2 whole-configuration restore. P-09 stays accepted until the Owner accepts the adapted trigger at runtime (X-1). WP-13A part implemented (Issue #231): recovery Store marker, C4 (marked and empty is lost, never restarted silently) and rebuild after acknowledgement; awaiting Owner IC-1. | WP-13A, WP-13 | #231, #232 | WP-13A (patterns), WP-13 (triggers); X-1 Owner runtime acceptance before the subentry trigger is retired. |
+| repairs.py | REFACTOR | Fix flow text and trigger assume deletion from the Integration page. | WP-13: keep Restore and Remove permanently; adapt the trigger wording; add the C2 to C5 and Reattach fix flows (WP-13A for C-cases, WP-13 for Places). WP-13A part implemented (Issue #231): StoreLostFlow for C2, C3, C4 (and C5 classification); awaiting Owner IC-1. | WP-13A, WP-13 | #231, #232 | WP-13A, WP-13. |
+| stores.py | RETAIN | — | New in WP-13A (Issue #231): GovernedStore and StoreSet (htbw.household, htbw.trust, recovery Store markers), verified writes with read-back through a second Store instance, generation counter, pending_operations, reconciliation skeleton, Repairs for C2 to C9. WP-13 puts configuration in htbw.household and adds C2 restore from evidence; WP-30B adds the C10 outbox; WP-72 completes removal. | WP-13A, WP-13 | #231, #232 | WP-13A; extended by WP-13. |
 | repairs_support.py | RETAIN | — | Re-verify against htbw.household reads in WP-13. | WP-13 | #232 | Verified in WP-13. |
 | room_config.py | REFACTOR | Builds Room subentry data. | WP-13: selectors and validation kept; output becomes htbw.household records. | WP-13 | #232 | WP-13. |
 | storage.py | REPLACE | Config-subentry-backed persistence of Room Interaction Function Assignments and vocabulary. | WP-13: replaced by htbw.household records through the WP-13A StoreSet; the accepted #201 record shape is kept. The module is removed when the subentry carrier is retired. | WP-13 | #232 | WP-13, after WP-13A. |
@@ -229,9 +237,9 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 2 | WP-01 | Consolidated release roadmap: Owner approval of the derived mapping (DEC-01) | G | — | #226 | 0 | — | DEC-01 | BLOCKED | — |
 | 3 | WP-02 | Performance targets and measurement method | T2 | CAP-190 | #229 | 94 | — | — | READY | G-G |
 | 4 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | T1 | CAP-140 | #230 | 61 | — | — | READY | G-A |
-| 5 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | G | CAP-002, CAP-040 | #226 | 18 | — | — | READY | — |
+| 5 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | G | CAP-002, CAP-040 | #226 | 18 | — | — | IN PROGRESS | — |
 | 6 | WP-11 | Narrow-screen navigation fix | T1 | CAP-110 | #226 | 3 | — | DEC-15 | BLOCKED | — |
-| 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | READY (critical chain) | G-F, G-H |
+| 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | IN PROGRESS (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
 | 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232 | 156 | WP-13A | DEC-16 | BLOCKED (critical chain) | G-B, G-F |
@@ -670,9 +678,9 @@ flowchart LR
     WP01["WP-01 BLOCKED"]:::blocked
     WP02["WP-02 READY"]:::ready
     WP03["WP-03 READY"]:::ready
-    WP10["WP-10 READY"]:::ready
+    WP10["WP-10 IN PROGRESS"]:::in_progress
     WP11["WP-11 BLOCKED"]:::blocked
-    WP13A["WP-13A READY"]:::ready
+    WP13A["WP-13A IN PROGRESS"]:::in_progress
     WP30A["WP-30A READY"]:::ready
     WP73["WP-73 READY"]:::ready
     WP13["WP-13 BLOCKED"]:::blocked
@@ -780,6 +788,7 @@ flowchart LR
     WP25 --> WP80
     WP83 --> WP80
     classDef ready fill:#d8f0d8,stroke:#2e7d32
+    classDef in_progress fill:#fff3cd,stroke:#b26a00
     classDef waiting fill:#eeeeee,stroke:#757575
     classDef blocked fill:#fde0dc,stroke:#c62828
     classDef complete fill:#d0e4f7,stroke:#1565c0
@@ -797,7 +806,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 <!-- generated:parallel -->
 | Dependency level | Work packages that may run in parallel once their prerequisites are complete |
 |---|---|
-| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (READY), WP-11 (BLOCKED), WP-13A (READY), WP-30A (READY), WP-73 (READY) |
+| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (IN PROGRESS), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (BLOCKED), WP-30B (WAITING) |
 | 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (WAITING), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
@@ -845,10 +854,10 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-03 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 0 | — |
 | WP-10 | — | BW-REQ-1774 to BW-REQ-1775, BW-REQ-1902 to BW-REQ-1916, BW-REQ-1977 | 4 | — |
 | WP-11 | — | BW-REQ-1895, BW-REQ-1897, BW-REQ-1901 | 13 | — |
-| WP-13A | — | see WP-13 | 5 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
+| WP-13A | — | see WP-13 | 6 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
 | WP-30A | — | see WP-30 | 0 | — |
 | WP-73 | — | BW-REQ-1982 | 0 | — |
-| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090 | 17 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
+| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090 | 18 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
 | WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
@@ -920,7 +929,7 @@ subentries, and WP-13 moves the data afterwards. It is not blocked by DEC-16, wh
 | Requirements | The DEC-03 Store requirements of CAP-112: configuration placement, CR-1 to CR-9, C1 to C10 (BW-REQ-2044 to BW-REQ-2090) |
 | Source files expected to change | `custom_components/htbw/__init__.py` (StoreSet setup, markers, C1 to C9), `models.py` (runtime data), `diagnostics.py` (Store diagnostics with redaction), `repairs.py` (C-case fix flows), a new Store module reusing `recovery.py` patterns; tests under `tests/components/htbw/` |
 | Excluded | Moving Places out of subentries (WP-13), People, trust content, Explainability, HA-DEV reset, Production |
-| Prerequisites | DEC-24 (approved, DL-198); Owner acceptance of this baseline; an explicit authorization for WP-13A |
+| Prerequisites | DEC-24 (approved, DL-198); Owner acceptance of this baseline and authorization of WP-13A (both DL-199) |
 | Required tests | WSL pytest for C1 to C10 and CR-1 to CR-9: missing and corrupt files with and without a marker, unwritable file, restart between writes, read-back through a second Store instance, newer stored version, failed migration; Ruff, format, strict mypy; CI |
 | Owner acceptance | After deployment to HA-DEV through `scripts/deploy-to-ha.ps1` (dry run first): Places open and save as before; Merged Places, Merge and Unmerge unchanged; P-09 recovery behaves as before; no new Repairs issue; diagnostics show the Stores without private data |
 | Next package | WP-13 (after DEC-16), with WP-30B able to start on the same Stores once WP-30A is done |

@@ -41,7 +41,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, UnsupportedStorageVersionError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
@@ -56,7 +56,7 @@ from .commissioning import (
     validate_merge,
     validate_name,
 )
-from .const import DOMAIN, MERGED_ID_PREFIX, SUBENTRY_TYPE_MERGED_ROOM
+from .const import DOMAIN, MERGED_ID_PREFIX, SUBENTRY_TYPE_MERGED_ROOM, StoreCondition
 from .models import HTBWConfigEntry
 from .storage import merged_subentries
 
@@ -95,6 +95,7 @@ class RecoveryEvent(StrEnum):
     REMOVAL_REQUESTED = "removal_requested"
     REMOVAL_CONFIRMED = "removal_confirmed"
     RECOVERY_FAILED = "recovery_failed"
+    EVIDENCE_REBUILT = "evidence_rebuilt"
 
 
 # Why a restore cannot go ahead, grouped into what the household can act on. Every
@@ -160,22 +161,41 @@ class RecoveryStore:
         self._others: dict[str, Any] = {}
         self.loaded = False
         self.verified = False
+        # Set from the household entry's initialization marker before loading (WP-13A).
+        self.marked = False
+        self.condition = StoreCondition.NOT_LOADED
 
     async def async_load(self) -> bool:
         """Load this entry's section; refuse (and never overwrite) anything unreadable.
 
-        Core moves an undecodable file aside and reports it itself; an empty store then
-        starts clean. A store from a newer version, or one whose shape is not ours, is
-        left on disk untouched and protection stays off.
+        Core moves an undecodable file aside and reports it itself. An empty store starts
+        clean only on a first run; once the store is marked as initialized, an empty
+        result means the evidence was lost (C4): nothing is written and protection stays
+        off until the household acknowledges the loss in Repairs. A store from a newer
+        version, or one whose shape is not ours, is left on disk untouched and protection
+        stays off.
         """
         try:
             raw = await self._store.async_load()
+        except UnsupportedStorageVersionError as err:
+            _LOGGER.error("BehavesWell Core could not read its recovery records: %s", err)
+            self.condition = StoreCondition.NEWER_VERSION
+            return False
         except HomeAssistantError as err:
             _LOGGER.error("BehavesWell Core could not read its recovery records: %s", err)
+            self.condition = StoreCondition.UNREADABLE
+            return False
+        if raw is None and self.marked:
+            _LOGGER.error(
+                "BehavesWell Core recovery records were saved before but are now missing or "
+                "corrupt; they are not started again until the loss is acknowledged in Repairs"
+            )
+            self.condition = StoreCondition.LOST
             return False
         entries = {} if raw is None else raw.get("entries") if isinstance(raw, dict) else None
         if not isinstance(entries, dict):
             _LOGGER.error("BehavesWell Core recovery records have an unexpected shape")
+            self.condition = StoreCondition.INVALID
             return False
         section = entries.get(self.entry_id, {"records": {}, "events": []})
         if (
@@ -184,12 +204,25 @@ class RecoveryStore:
             or not isinstance(section.get("events"), list)
         ):
             _LOGGER.error("BehavesWell Core recovery records have an unexpected shape")
+            self.condition = StoreCondition.INVALID
             return False
         self._others = {k: v for k, v in entries.items() if k != self.entry_id}
         self.records = dict(section["records"])
         self.events = [e for e in section["events"] if isinstance(e, dict)][-MAX_EVENTS:]
         self.loaded = self.verified = True
+        self.condition = StoreCondition.NEW if raw is None else StoreCondition.READY
         return True
+
+    @callback
+    def start_after_loss(self) -> None:
+        """C4: the household acknowledged the lost evidence; start an empty record set.
+
+        Only the Repairs fix flow calls this. The caller rebuilds evidence from current
+        configuration and saves it.
+        """
+        self.records, self.events, self._others = {}, [], {}
+        self.loaded, self.verified = True, False
+        self.condition = StoreCondition.READY
 
     def _payload(self) -> dict[str, Any]:
         section = {"records": self.records, "events": self.events}
@@ -232,6 +265,7 @@ class RecoveryStore:
         self.records, self.events, self._others = {}, [], {}
         await self._store.async_remove()
         self.loaded = self.verified = False
+        self.condition = StoreCondition.NOT_LOADED
 
 
 # --- Merged Places ------------------------------------------------------------------------
@@ -370,6 +404,19 @@ class MergedPlaceRecovery:
         self._project_protection(entry)
         return saved
 
+    async def async_rebuild_after_loss(self, entry: HTBWConfigEntry) -> bool:
+        """C4: after the household acknowledged the loss, rebuild from current configuration.
+
+        Open recovery cases in the lost evidence cannot be recovered; every live Merged
+        Place is copied again and saved. True once the new evidence is verified.
+        """
+        if self.store.condition is not StoreCondition.LOST:
+            return False
+        self.store.start_after_loss()
+        self.store.event(RecoveryEvent.EVIDENCE_REBUILT, "all", "loss_acknowledged")
+        await self.async_reconcile(entry)
+        return self.protected
+
     # -- Detection ----------------------------------------------------------------------
 
     async def async_reconcile(self, entry: HTBWConfigEntry) -> None:
@@ -449,8 +496,12 @@ class MergedPlaceRecovery:
 
     @callback
     def _project_protection(self, entry: HTBWConfigEntry) -> None:
-        """Say so in Repairs whenever the evidence on disk cannot be relied on."""
-        if self.protected:
+        """Say so in Repairs whenever the evidence on disk cannot be relied on.
+
+        Lost evidence (C4) has its own fixable issue, raised by the Store layer, so this
+        general issue is not shown as well.
+        """
+        if self.protected or self.store.condition is StoreCondition.LOST:
             ir.async_delete_issue(self.hass, DOMAIN, ISSUE_UNPROTECTED)
             return
         ir.async_create_issue(

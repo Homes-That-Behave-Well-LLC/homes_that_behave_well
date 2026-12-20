@@ -251,3 +251,28 @@ EXTERNAL_STORAGE_FAILURE_OUTCOMES = frozenset(
         ExternalStorageOutcome.INVALID_ROOT,
     }
 )
+
+# Store persistence layer (WP-13A, DEC-03, DL-191; foundation-contract.md "Configuration
+# persistence and consistency"). Each Store has one initialization marker in the household
+# entry's data: the store key and the schema version it was created with. The marker is
+# what tells a first run from a lost Store, because Home Assistant's Store helper returns
+# None for both a missing and a corrupt file.
+CONF_STORE_MARKERS = "store_markers"
+STORE_HOUSEHOLD = f"{DOMAIN}.household"
+STORE_TRUST = f"{DOMAIN}.trust"
+# Repeated unreadable loads before a Repairs issue is raised (C6).
+STORE_UNREADABLE_ISSUE_THRESHOLD = 3
+
+
+class StoreCondition(StrEnum):
+    """The outcome of loading or writing one Store (C1 to C9)."""
+
+    NOT_LOADED = "not_loaded"
+    NEW = "new"  # C1: no marker and nothing stored; initialized on this setup
+    READY = "ready"
+    LOST = "lost"  # C2 to C5: a marker is set but the Store loads as nothing
+    UNREADABLE = "unreadable"  # C6: a read error that is not corruption
+    NEWER_VERSION = "newer_version"  # C7
+    MIGRATION_FAILED = "migration_failed"  # C8
+    INVALID = "invalid"  # stored, but not in this Store's shape; never overwritten
+    WRITE_BLOCKED = "write_blocked"  # C9: a write failed or did not read back

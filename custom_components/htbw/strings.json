@@ -140,6 +140,21 @@
   "exceptions": {
     "invalid_room_data": {
       "message": "HTBW could not start because its stored Room configuration is invalid. Nothing was changed or deleted. Restore a Home Assistant backup taken before this happened, or report the problem on the HTBW issue tracker."
+    },
+    "household_store_lost": {
+      "message": "BehavesWell Core could not start because its saved household configuration was set up before but is now missing or damaged. It is not treated as a new installation and nothing was written. Open Settings > System > Repairs to choose what to do."
+    },
+    "household_store_invalid": {
+      "message": "BehavesWell Core could not start because its saved household configuration is not in the expected form. Nothing was changed or deleted. Restore a Home Assistant backup taken before this happened, or report the problem on the HTBW issue tracker."
+    },
+    "household_store_unreadable": {
+      "message": "BehavesWell Core could not read its saved household configuration. Home Assistant will try again."
+    },
+    "store_newer_version": {
+      "message": "BehavesWell Core could not start because its saved {store} come from a newer BehavesWell Core version (schema {version}). Nothing was changed. Install a compatible BehavesWell Core version."
+    },
+    "store_migration_failed": {
+      "message": "BehavesWell Core could not start because its saved {store} (schema {version}) could not be updated to this version. The saved file was left as it was. Install a fixed BehavesWell Core version."
     }
   },
   "issues": {
@@ -264,6 +279,114 @@
     "merged_place_recovery_unavailable": {
       "title": "Merged Place recovery is not protected",
       "description": "BehavesWell Core could not read or save the recovery copies of your Merged Places, so a Merged Place deleted from the integration settings might not be recoverable. Your Places and their settings are not affected. Check the Home Assistant log for a storage error; protection resumes once a copy is saved successfully."
+    },
+    "store_lost_household": {
+      "title": "BehavesWell Core household configuration is missing or damaged",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "BehavesWell Core household configuration is missing or damaged",
+            "description": "BehavesWell Core saved its household configuration before, but the file is now missing or damaged, so BehavesWell Core did not start. It was not treated as a new installation and nothing was written. If the file was damaged, Home Assistant kept a copy marked \"corrupt\" in its storage folder and raised its own repair.\n\nYou can restore a Home Assistant backup taken before this happened. Or you can start again with empty household configuration: BehavesWell Core then starts, and the damaged copy is kept. Places, Merged Places and their settings are saved separately and are not affected.",
+            "data": {
+              "confirm": "Start again with empty household configuration"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_lost_trust": {
+      "title": "BehavesWell Core trust records are missing or damaged",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "BehavesWell Core trust records are missing or damaged",
+            "description": "BehavesWell Core saved its trust records before (consent, grants and authorizations), but the file is now missing or damaged. Everything that depends on them stays refused until this is resolved; home control continues. Trust records are never restored from recovery copies: after you start again, consent and authorizations must be given again.\n\nIf the file was damaged, Home Assistant kept a copy marked \"corrupt\" and raised its own repair.",
+            "data": {
+              "confirm": "Start again with empty trust records"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_lost_recovery": {
+      "title": "Merged Place recovery copies are missing or damaged",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Merged Place recovery copies are missing or damaged",
+            "description": "BehavesWell Core saved recovery copies of your Merged Places before, but they are now missing or damaged. Your Places and Merged Places are not affected, but a Merged Place deleted from the integration settings could not be recovered, and changes that need a recovery copy are refused.\n\nIf you continue, any open Merged Place recovery cases in the lost copies cannot be recovered, and new recovery copies are made from your current Merged Places.",
+            "data": {
+              "confirm": "I understand that open recovery cases are lost; make new recovery copies"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_lost_governed": {
+      "title": "BehavesWell Core {store} are missing or damaged",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "BehavesWell Core {store} are missing or damaged",
+            "description": "BehavesWell Core saved its {store} before, but the file is now missing or damaged. This function stays unavailable until you decide; everything else continues. Nothing is recreated or restored automatically.",
+            "data": {
+              "confirm": "Start this record set again"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "store_unreadable": {
+      "title": "BehavesWell Core cannot read its {store}",
+      "description": "BehavesWell Core could not read its saved {store} several times in a row. It keeps trying when it starts or is reloaded. Check the Home Assistant log for a storage error."
+    },
+    "store_newer_version": {
+      "title": "BehavesWell Core {store} are from a newer version",
+      "description": "The saved {store} use schema {version}, which this BehavesWell Core version cannot read. They were not changed. Install a compatible BehavesWell Core version."
+    },
+    "store_migration_failed": {
+      "title": "BehavesWell Core {store} could not be updated",
+      "description": "The saved {store} (schema {version}) could not be updated to this BehavesWell Core version. The saved file was left as it was. Install a fixed BehavesWell Core version."
+    },
+    "store_invalid": {
+      "title": "BehavesWell Core {store} are not in the expected form",
+      "description": "The saved {store} are not in the form BehavesWell Core expects. They were not changed, and the function that uses them stays unavailable. Restore a Home Assistant backup, or report the problem on the HTBW issue tracker."
+    },
+    "store_write_blocked": {
+      "title": "BehavesWell Core could not save its {store}",
+      "description": "A change to the {store} could not be confirmed as saved, so it was not applied. BehavesWell Core saves nothing further there until a save succeeds; it tries again when it starts or is reloaded. Check the Home Assistant log for a storage error."
+    },
+    "store_pending_unresolved": {
+      "title": "BehavesWell Core has unfinished follow-up work",
+      "description": "{count} follow-up steps saved with an earlier change to the {store} could not be completed. They are kept and tried again when BehavesWell Core starts or is reloaded. Check the Home Assistant log for details."
     }
   }
 }

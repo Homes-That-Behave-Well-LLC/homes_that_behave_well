@@ -1,0 +1,690 @@
+"""Store persistence layer (WP-13A, Issue #231; DEC-03, DL-191).
+
+Verifies the DEC-03 Store requirements of CAP-112 in foundation-contract.md,
+*Configuration persistence and consistency*: configuration placement (BW-REQ-2044 to
+BW-REQ-2056), cross-store consistency CR-1 to CR-9 (BW-REQ-2057 to BW-REQ-2065) and the
+corruption and failure responses C1 to C9 (BW-REQ-2066 to BW-REQ-2075), with the recovery
+adaptations WP-13A carries (BW-REQ-2077, BW-REQ-2083, BW-REQ-2084, BW-REQ-2086,
+BW-REQ-2087, BW-REQ-2090). Home Assistant's own Store helper runs unmodified over the
+harness's storage dictionary; a missing, corrupt, unreadable, newer or unwritable file is
+produced through that helper's real code paths. Synthetic data only.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from collections.abc import Mapping
+from typing import Any
+
+import pytest
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import CoreState, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import storage as storage_helper
+from homeassistant.helpers.storage import Store
+from homeassistant.setup import async_setup_component
+from homeassistant.util.file import WriteError
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.repairs import (
+    process_repair_fix_flow,
+    start_repair_fix_flow,
+)
+from pytest_homeassistant.typing import ClientSessionGenerator
+
+from custom_components.htbw import stores as stores_module
+from custom_components.htbw.const import (
+    CONF_STORE_MARKERS,
+    DOMAIN,
+    STORE_HOUSEHOLD,
+    STORE_TRUST,
+    STORE_UNREADABLE_ISSUE_THRESHOLD,
+    StoreCondition,
+)
+from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
+from custom_components.htbw.recovery import DATA_RECOVERY, ISSUE_UNPROTECTED, recovery_for
+from custom_components.htbw.recovery import STORAGE_KEY as RECOVERY_KEY
+from custom_components.htbw.stores import (
+    DATA_BLOCKED,
+    DATA_UNREADABLE,
+    StoreRole,
+    StoreSet,
+    StoreSpec,
+    empty_document,
+    issue_id,
+    pending_issue_id,
+)
+
+from .conftest import INITIALIZED_MARKERS, household_entry, room_subentry_data
+
+SYNTHETIC_SECRET = "synthetic-app-secret-never-copied"
+
+
+def _envelope(key: str, data: Any, version: int = 1, minor: int = 1) -> dict[str, Any]:
+    return {"version": version, "minor_version": minor, "key": key, "data": data}
+
+
+def _recovery_file(entry_id: str) -> dict[str, Any]:
+    return _envelope(RECOVERY_KEY, {"entries": {entry_id: {"records": {}, "events": []}}})
+
+
+@pytest.fixture
+async def repairs(hass: HomeAssistant) -> None:
+    """The native Repairs integration, for fixable issues and their fix flows."""
+    assert await async_setup_component(hass, "repairs", {})
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> bool:
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return result
+
+
+async def _restart(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A fresh process: nothing in memory, non-persistent issues gone, storage kept."""
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.data.pop(DATA_RECOVERY, None)
+    hass.data.pop(DATA_UNREADABLE, None)
+    hass.data.pop(DATA_BLOCKED, None)
+    registry = ir.async_get(hass)
+    for domain, issue in list(registry.issues):
+        if domain == DOMAIN and not registry.issues[(domain, issue)].is_persistent:
+            ir.async_delete_issue(hass, DOMAIN, issue)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+def _issue(hass: HomeAssistant, issue: str) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, issue)
+
+
+def _store_set(entry: MockConfigEntry) -> StoreSet:
+    stores: StoreSet = entry.runtime_data.stores
+    return stores
+
+
+def _marked_entry(**kwargs: Any) -> MockConfigEntry:
+    return household_entry(data={CONF_STORE_MARKERS: dict(INITIALIZED_MARKERS)}, **kwargs)
+
+
+def _fail_reads(
+    monkeypatch: pytest.MonkeyPatch, storage: dict[str, Any], key: str, cause: Exception
+) -> dict[str, Any]:
+    """Make one key's file fail to read through Home Assistant's own Store code path.
+
+    A JSON decode error is corruption: Home Assistant moves the file aside (recorded in
+    the returned dictionary) and the load returns None. Any other cause is re-raised.
+    """
+    io_class = storage_helper._FileStoreIO
+    original_load = io_class.async_load
+    moved: dict[str, Any] = {}
+
+    async def load(self: Any) -> Any:
+        if self._key == key and (key in storage or not isinstance(cause, json.JSONDecodeError)):
+            raise HomeAssistantError(f"Error while loading {key}") from cause
+        return await original_load(self)
+
+    async def move_corrupt(self: Any, postfix: str) -> str:
+        moved[f"{self._key}{postfix}"] = storage.pop(self._key)
+        return f"{self.path}{postfix}"
+
+    monkeypatch.setattr(io_class, "async_load", load)
+    monkeypatch.setattr(io_class, "async_move_corrupt", move_corrupt)
+    return moved
+
+
+def _corrupt(monkeypatch: pytest.MonkeyPatch, storage: dict[str, Any], key: str) -> dict[str, Any]:
+    return _fail_reads(monkeypatch, storage, key, json.JSONDecodeError("synthetic", "{", 1))
+
+
+# --- Configuration placement and C1 ----------------------------------------------------------
+
+
+async def test_first_run_initializes_each_store_then_marks_it_without_a_reload(
+    hass: HomeAssistant, hass_storage: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C1, BW-REQ-2044, BW-REQ-2049, BW-REQ-2067: a verified first write, then the marker.
+
+    The marker is recorded before the update listener exists, so the entry is not reloaded
+    and nothing the household sees changes.
+    """
+    reloads: list[str] = []
+    original_reload = hass.config_entries.async_reload
+
+    async def reload(entry_id: str) -> bool:
+        reloads.append(entry_id)
+        return await original_reload(entry_id)
+
+    monkeypatch.setattr(hass.config_entries, "async_reload", reload)
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert reloads == []
+    assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
+    for key in (STORE_HOUSEHOLD, STORE_TRUST):
+        assert hass_storage[key]["data"] == empty_document()
+        assert (hass_storage[key]["version"], hass_storage[key]["minor_version"]) == (1, 1)
+    assert hass_storage[RECOVERY_KEY]["data"]["entries"][entry.entry_id] == {
+        "records": {},
+        "events": [],
+    }
+    assert not [i for (d, i) in ir.async_get(hass).issues if d == DOMAIN]
+    stores = _store_set(entry)
+    assert stores.trust_available and not stores.destructive_changes_blocked
+
+
+async def test_household_and_trust_stores_are_private_atomic_and_separate(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """BW-REQ-2045, BW-REQ-2046, BW-REQ-2048, BW-REQ-2064 (CR-8), NF-1: the native Store
+    helper with atomic_writes and private; one Store per responsibility; Places stay in
+    their subentries and are not copied (CR-1, BW-REQ-2057)."""
+    entry = household_entry(data={"voice_evidence_secret": SYNTHETIC_SECRET})
+    assert await _setup(hass, entry)
+    stores = _store_set(entry)
+    for key, role in ((STORE_HOUSEHOLD, StoreRole.HOUSEHOLD), (STORE_TRUST, StoreRole.TRUST)):
+        store = stores.stores[key]
+        assert store.role is role
+        io = store._store._io
+        assert io._atomic_writes is True and io._private is True
+    serialized = json.dumps({k: hass_storage[k] for k in (STORE_HOUSEHOLD, STORE_TRUST)})
+    assert SYNTHETIC_SECRET not in serialized
+    assert "area_den" not in serialized and "Den" not in serialized
+    assert len(entry.subentries) == 1
+
+
+async def test_existing_stores_load_unchanged_on_restart(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """BW-REQ-2084: a restart reads what was saved; nothing is reinitialized."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    result = await _store_set(entry).async_commit(
+        STORE_HOUSEHOLD, lambda content: content.update(home={"name": "Synthetic Home"})
+    )
+    assert result.verified and result.generation == 1
+    saved = copy.deepcopy(hass_storage[STORE_HOUSEHOLD])
+    await _restart(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass_storage[STORE_HOUSEHOLD] == saved
+    household = _store_set(entry).household
+    assert household.condition is StoreCondition.READY and household.generation == 1
+    assert entry.data[CONF_STORE_MARKERS] == INITIALIZED_MARKERS
+
+
+async def test_a_store_written_before_its_marker_is_adopted_not_reset(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """C1 ordering: a restart between the first write and the marker keeps the file."""
+    document = {**empty_document(), "generation": 4}
+    hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, document)
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    assert hass_storage[STORE_HOUSEHOLD]["data"] == document
+    assert entry.data[CONF_STORE_MARKERS] == INITIALIZED_MARKERS
+
+
+# --- C2: htbw.household lost -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("cause", ["missing", "corrupt"])
+async def test_a_lost_household_store_is_never_a_fresh_install(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    repairs: None,
+    monkeypatch: pytest.MonkeyPatch,
+    cause: str,
+) -> None:
+    """C2, BW-REQ-2066, BW-REQ-2068: ConfigEntryError, nothing written, a fixable issue;
+    native objects and the Places subentries are untouched; the .corrupt copy is kept."""
+    hass_storage[STORE_TRUST] = _envelope(STORE_TRUST, empty_document())
+    moved: dict[str, Any] = {}
+    if cause == "corrupt":
+        hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, {"damaged": True})
+        moved = _corrupt(monkeypatch, hass_storage, STORE_HOUSEHOLD)
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.reason is not None and "missing or damaged" in entry.reason
+    assert STORE_HOUSEHOLD not in hass_storage
+    assert len(entry.subentries) == 1
+    issue = _issue(hass, issue_id(StoreCondition.LOST, STORE_HOUSEHOLD))
+    assert issue is not None and issue.is_fixable
+    if cause == "corrupt":
+        (corrupt_copy,) = moved.values()
+        assert corrupt_copy["data"] == {"damaged": True}
+
+
+async def test_household_fix_flow_starts_again_only_after_confirmation(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    repairs: None,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """C2: the household chooses, while the entry is in SETUP_ERROR; then it loads.
+
+    Places are kept in their subentries; nothing is restored from recovery evidence.
+    """
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    client = await hass_client()
+    issue = issue_id(StoreCondition.LOST, STORE_HOUSEHOLD)
+    flow = await start_repair_fix_flow(client, DOMAIN, issue)
+    assert flow["step_id"] == "init"
+    refused = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": False})
+    assert refused["errors"] == {"confirm": "confirm_required"}
+    assert STORE_HOUSEHOLD not in hass_storage
+    done = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass_storage[STORE_HOUSEHOLD]["data"] == empty_document()
+    assert _issue(hass, issue) is None
+    assert len(entry.subentries) == 1
+
+
+# --- C3: htbw.trust lost --------------------------------------------------------------------
+
+
+async def test_lost_trust_fails_closed_while_home_control_continues(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    repairs: None,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """C3, BW-REQ-2069, CR-7 (BW-REQ-2063), BW-REQ-2090: the entry loads; trust is
+    unavailable; reconciliation never recreates it; the household grants again."""
+    hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, empty_document())
+    entry = _marked_entry()
+    assert await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert not _store_set(entry).trust_available
+    issue = issue_id(StoreCondition.LOST, STORE_TRUST)
+    assert (found := _issue(hass, issue)) is not None and found.is_fixable
+    for _ in range(2):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert STORE_TRUST not in hass_storage and not _store_set(entry).trust_available
+    client = await hass_client()
+    flow = await start_repair_fix_flow(client, DOMAIN, issue)
+    done = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert hass_storage[STORE_TRUST]["data"] == empty_document()
+    assert _store_set(entry).trust_available and _issue(hass, issue) is None
+
+
+# --- C4: recovery evidence lost --------------------------------------------------------------
+
+
+async def test_lost_recovery_evidence_is_not_restarted_until_acknowledged(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    repairs: None,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """C4, BW-REQ-2070, BW-REQ-2083, BW-REQ-2086: configuration continues; nothing is
+    written; destructive changes report blocked; the household acknowledges, then the
+    evidence is rebuilt from current configuration."""
+    for key in (STORE_HOUSEHOLD, STORE_TRUST):
+        hass_storage[key] = _envelope(key, empty_document())
+    entry = _marked_entry()
+    assert await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert RECOVERY_KEY not in hass_storage
+    stores = _store_set(entry)
+    assert stores.destructive_changes_blocked
+    issue = issue_id(StoreCondition.LOST, RECOVERY_KEY)
+    assert (found := _issue(hass, issue)) is not None and found.is_fixable
+    assert _issue(hass, ISSUE_UNPROTECTED) is None
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert RECOVERY_KEY not in hass_storage
+    client = await hass_client()
+    flow = await start_repair_fix_flow(client, DOMAIN, issue)
+    done = await process_repair_fix_flow(client, flow["flow_id"], {"confirm": True})
+    assert done["type"] == "create_entry"
+    await hass.async_block_till_done()
+    section = hass_storage[RECOVERY_KEY]["data"]["entries"][entry.entry_id]
+    assert [e["kind"] for e in section["events"]] == ["evidence_rebuilt"]
+    recovery = recovery_for(hass, entry.entry_id)
+    assert recovery is not None and recovery.protected
+    assert not _store_set(entry).destructive_changes_blocked
+    assert _issue(hass, issue) is None
+
+
+# --- C5: a governed-record Store lost ---------------------------------------------------------
+
+
+async def test_a_lost_governed_record_store_fails_only_its_own_responsibility(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """C5, BW-REQ-2071: that responsibility fails closed; others continue; nothing is
+    fabricated. Governed-record Stores arrive with later work packages; a synthetic one
+    exercises the shared classification."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    governed = StoreSpec(f"{DOMAIN}.synthetic_records", StoreRole.GOVERNED, "synthetic records")
+    markers = {**entry.data[CONF_STORE_MARKERS], governed.key: 1}
+    hass.config_entries.async_update_entry(entry, data={CONF_STORE_MARKERS: markers})
+    stores = StoreSet(
+        hass,
+        entry,
+        recovery_for(hass, entry.entry_id),  # type: ignore[arg-type]
+        specs=(*stores_module.DEFAULT_SPECS, governed),
+    )
+    await stores.async_setup()
+    assert stores.stores[governed.key].condition is StoreCondition.LOST
+    assert not stores.stores[governed.key].readable
+    assert stores.household.readable and stores.trust_available
+    assert governed.key not in hass_storage
+    found = _issue(hass, issue_id(StoreCondition.LOST, governed.key))
+    assert found is not None and found.translation_key == "store_lost_governed"
+
+
+# --- C6: unreadable ---------------------------------------------------------------------------
+
+
+async def test_an_unreadable_household_store_is_retried_then_reported(
+    hass: HomeAssistant, hass_storage: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C6, BW-REQ-2072: ConfigEntryNotReady (retried); Repairs only after repeated failure;
+    the OSError reaches Core wrapped in HomeAssistantError (NF-18)."""
+    hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, empty_document())
+    saved = copy.deepcopy(hass_storage[STORE_HOUSEHOLD])
+    _fail_reads(monkeypatch, hass_storage, STORE_HOUSEHOLD, OSError(5, "synthetic I/O error"))
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    issue = issue_id(StoreCondition.UNREADABLE, STORE_HOUSEHOLD)
+    assert _issue(hass, issue) is None
+    for _ in range(STORE_UNREADABLE_ISSUE_THRESHOLD - 1):
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert _issue(hass, issue) is not None
+    assert hass_storage[STORE_HOUSEHOLD] == saved
+    monkeypatch.undo()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert _issue(hass, issue) is None
+
+
+async def test_unreadable_trust_leaves_the_entry_running_and_fails_closed(
+    hass: HomeAssistant, hass_storage: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C6, CR-5 (BW-REQ-2061): another Store's function is unavailable until reload."""
+    for key in (STORE_HOUSEHOLD, STORE_TRUST):
+        hass_storage[key] = _envelope(key, empty_document())
+    hass_storage[RECOVERY_KEY] = _recovery_file("placeholder")
+    _fail_reads(monkeypatch, hass_storage, STORE_TRUST, OSError(13, "synthetic denial"))
+    entry = _marked_entry()
+    assert await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert not _store_set(entry).trust_available
+    monkeypatch.undo()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _store_set(entry).trust_available
+
+
+# --- C7, C8 and unexpected shapes ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("key", "version", "minor"),
+    [(STORE_HOUSEHOLD, 2, 1), (STORE_HOUSEHOLD, 1, 2), (STORE_TRUST, 2, 1)],
+    ids=["household newer major", "household newer minor", "trust newer major"],
+)
+async def test_a_newer_stored_version_is_never_overwritten(
+    hass: HomeAssistant, hass_storage: dict[str, Any], key: str, version: int, minor: int
+) -> None:
+    """C7, BW-REQ-2073: ConfigEntryError and an issue; the newer file stays as it is."""
+    for other in (STORE_HOUSEHOLD, STORE_TRUST):
+        hass_storage[other] = _envelope(other, empty_document())
+    hass_storage[key] = _envelope(key, {"future": True}, version, minor)
+    newer = copy.deepcopy(hass_storage[key])
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert hass_storage[key] == newer
+    found = _issue(hass, issue_id(StoreCondition.NEWER_VERSION, key))
+    assert found is not None and found.translation_placeholders["version"] == str(version)
+
+
+async def test_a_failed_migration_leaves_the_stored_file_as_it_was(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """C8, BW-REQ-2074: ConfigEntryError; an issue naming the failing version."""
+    hass_storage[STORE_TRUST] = _envelope(STORE_TRUST, empty_document())
+    hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, {"old": True}, 0, 3)
+    older = copy.deepcopy(hass_storage[STORE_HOUSEHOLD])
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert hass_storage[STORE_HOUSEHOLD] == older
+    found = _issue(hass, issue_id(StoreCondition.MIGRATION_FAILED, STORE_HOUSEHOLD))
+    assert found is not None and found.translation_placeholders["version"] == "0.3"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"generation": -1, "pending_operations": [], "content": {}},
+        {"generation": 0, "pending_operations": [{"kind": "no id"}], "content": {}},
+        {"places": []},
+    ],
+    ids=["negative generation", "operation without id", "not an envelope"],
+)
+async def test_a_household_store_of_another_shape_is_never_overwritten(
+    hass: HomeAssistant, hass_storage: dict[str, Any], data: dict[str, Any]
+) -> None:
+    """An undetected shape problem is not a fresh install either; the file is kept."""
+    hass_storage[STORE_HOUSEHOLD] = _envelope(STORE_HOUSEHOLD, data)
+    entry = _marked_entry()
+    assert not await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert hass_storage[STORE_HOUSEHOLD]["data"] == data
+
+
+# --- C9 and the commit point (CR-2, CR-4, CR-6) -----------------------------------------------
+
+
+async def test_a_commit_is_acknowledged_only_after_a_verified_read_back(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """CR-2 (BW-REQ-2058), CR-6 (BW-REQ-2062), BW-REQ-2049: one verified write, a higher
+    generation, operation identifiers minted before the write and saved with it."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    stores = _store_set(entry)
+    result = await stores.async_commit(
+        STORE_HOUSEHOLD,
+        lambda content: content.update(home={"name": "Synthetic Home"}),
+        ({"kind": "synthetic_follow_up", "target": "synthetic"},),
+    )
+    assert result.verified and result.generation == 1
+    (operation_id,) = result.operation_ids
+    reader: Store[dict[str, Any]] = Store(hass, 1, STORE_HOUSEHOLD, minor_version=1)
+    on_disk = await reader.async_load()
+    assert on_disk is not None
+    assert on_disk["generation"] == 1
+    assert on_disk["content"] == {"home": {"name": "Synthetic Home"}}
+    assert on_disk["pending_operations"] == [
+        {"kind": "synthetic_follow_up", "target": "synthetic", "id": operation_id}
+    ]
+
+
+@pytest.mark.parametrize("failure", ["write error", "read-back differs"])
+async def test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    """C9, BW-REQ-2075, BW-REQ-2086: memory returns to the last verified state, writes stop
+    until a verified write succeeds (the next setup), and Repairs explains it."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    stores = _store_set(entry)
+    household = stores.household
+    before = household.document
+    if failure == "write error":
+
+        async def fail(self: Store[Any], data: dict[str, Any]) -> None:
+            raise WriteError("synthetic disk failure")
+
+        monkeypatch.setattr(Store, "_async_write_data", fail)
+    else:
+        io_class = storage_helper._FileStoreIO
+        original_write = io_class.async_write
+
+        async def altered(self: Any, mode: str, json_data: str | bytes) -> None:
+            await original_write(self, mode, json_data)
+            if self._key == STORE_HOUSEHOLD:
+                hass_storage[STORE_HOUSEHOLD]["data"]["content"] = {"altered": True}
+
+        monkeypatch.setattr(io_class, "async_write", altered)
+    result = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 1}))
+    assert not result.verified and result.operation_ids == ()
+    assert household.condition is StoreCondition.WRITE_BLOCKED
+    assert household.document == before and household.generation == 0
+    issue = issue_id(StoreCondition.WRITE_BLOCKED, STORE_HOUSEHOLD)
+    assert _issue(hass, issue) is not None
+    monkeypatch.undo()
+    refused = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 2}))
+    assert not refused.verified
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _store_set(entry).household.condition is StoreCondition.READY
+    assert hass_storage[STORE_HOUSEHOLD]["data"] == empty_document()
+    assert _issue(hass, issue) is None
+
+
+async def test_a_write_deferred_while_home_assistant_stops_is_not_acknowledged(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """C9 read-back through a second Store instance: a deferred write is not on disk."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    stores = _store_set(entry)
+    hass.set_state(CoreState.stopping)
+    try:
+        result = await stores.async_commit(STORE_HOUSEHOLD, lambda c: c.update(home={"n": 1}))
+    finally:
+        hass.set_state(CoreState.running)
+    assert not result.verified
+    assert stores.household.generation == 0
+
+
+async def test_pending_follow_ups_resume_at_every_setup(
+    hass: HomeAssistant, hass_storage: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CR-4 (BW-REQ-2060), BW-REQ-2087, CR-7: a follow-up travels with the commit, is
+    resumed after a restart, raises Repairs while unresolved, and is removed once done."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    result = await _store_set(entry).async_commit(
+        STORE_HOUSEHOLD, lambda c: None, ({"kind": "synthetic_follow_up"},)
+    )
+    assert result.verified
+    issue = pending_issue_id(STORE_HOUSEHOLD)
+
+    await _restart(hass, entry)
+    assert (found := _issue(hass, issue)) is not None
+    assert found.translation_placeholders["count"] == "1"
+
+    async def failing(hass: HomeAssistant, stores: StoreSet, op: Mapping[str, Any]) -> bool:
+        raise HomeAssistantError("synthetic follow-up failure")
+
+    monkeypatch.setitem(stores_module.PENDING_HANDLERS, "synthetic_follow_up", failing)
+    await _restart(hass, entry)
+    assert _issue(hass, issue) is not None
+    assert len(hass_storage[STORE_HOUSEHOLD]["data"]["pending_operations"]) == 1
+
+    seen: list[str] = []
+
+    async def complete(hass: HomeAssistant, stores: StoreSet, op: Mapping[str, Any]) -> bool:
+        seen.append(op["id"])
+        return True
+
+    monkeypatch.setitem(stores_module.PENDING_HANDLERS, "synthetic_follow_up", complete)
+    await _restart(hass, entry)
+    assert seen == list(result.operation_ids)
+    assert hass_storage[STORE_HOUSEHOLD]["data"]["pending_operations"] == []
+    assert hass_storage[STORE_HOUSEHOLD]["data"]["generation"] == 1
+    assert _issue(hass, issue) is None
+
+
+# --- Existing behaviour, diagnostics and removal -----------------------------------------------
+
+
+async def test_existing_installation_keeps_its_places_and_recovery_evidence(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """BW-REQ-2077: P-09 continues for the current implementation. An installation from
+    before WP-13A has recovery evidence and no markers: the evidence is adopted unchanged."""
+    entry = household_entry(
+        rooms=[
+            room_subentry_data("area_kitchen", "Kitchen", []),
+            room_subentry_data("area_hall", "Hall", []),
+        ]
+    )
+    evidence = {
+        "entries": {
+            entry.entry_id: {
+                "records": {},
+                "events": [{"at": "2026-12-15T00:00:00+00:00", "kind": "snapshot_created"}],
+            }
+        }
+    }
+    hass_storage[RECOVERY_KEY] = _envelope(RECOVERY_KEY, evidence)
+    assert await _setup(hass, entry)
+    assert hass_storage[RECOVERY_KEY]["data"] == evidence
+    assert entry.data[CONF_STORE_MARKERS][RECOVERY_KEY] == 1
+    assert {s.unique_id for s in entry.subentries.values()} == {"area_kitchen", "area_hall"}
+    assert len(entry.runtime_data.rooms) == 2
+
+
+async def test_diagnostics_report_conditions_and_counts_only(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """BW-REQ-2050 privacy: no configuration, Person or trust content in diagnostics."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    await _store_set(entry).async_commit(
+        STORE_HOUSEHOLD,
+        lambda c: c.update(home={"name": "Synthetic Home"}),
+        ({"kind": "synthetic_follow_up", "target": "synthetic-target"},),
+    )
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    summary = diagnostics["stores"]
+    assert summary[STORE_HOUSEHOLD] == {
+        "role": "household",
+        "condition": "ready",
+        "marked": True,
+        "generation": 1,
+        "pending_operations": 1,
+        "unresolved_operations": 0,
+    }
+    assert summary[RECOVERY_KEY]["condition"] == "ready"
+    assert summary["trust_available"] is True
+    text = json.dumps(summary)
+    assert "Synthetic Home" not in text and "synthetic-target" not in text
+
+
+async def test_deleting_the_integration_removes_its_stores(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """The Stores hold no configuration or trust content yet; deletion leaves none behind."""
+    entry = household_entry()
+    assert await _setup(hass, entry)
+    assert STORE_HOUSEHOLD in hass_storage and STORE_TRUST in hass_storage
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    for key in (STORE_HOUSEHOLD, STORE_TRUST, RECOVERY_KEY):
+        assert key not in hass_storage

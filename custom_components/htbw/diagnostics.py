@@ -152,6 +152,14 @@ async def async_get_config_entry_diagnostics(
                 if (recovery := recovery_for(hass, entry.entry_id)) is not None
                 else {"loaded": False}
             ),
+            # WP-13A: each Store's condition, marker, generation and operation counts;
+            # never configuration, Person or trust content.
+            "stores": (
+                stores.diagnostics()
+                if (stores := getattr(getattr(entry, "runtime_data", None), "stores", None))
+                is not None
+                else {"loaded": False}
+            ),
             "rooms": rooms_diag,
         },
         TO_REDACT,

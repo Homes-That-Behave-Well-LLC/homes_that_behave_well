@@ -2,7 +2,7 @@
  "register": "work-packages",
  "schema_version": 1,
  "blueprint_version": "0.2.0-proposed",
- "status": "Release 1.0 execution register under the DEC-24 design basis (DL-198). Execution status, sequence and coverage are derived by scripts/blueprint/baseline.py into release-1-baseline.json and release-1-implementation-baseline.md. No work package is authorized for implementation until the Owner accepts the Release 1.0 Implementation Baseline and authorizes that package.",
+ "status": "Release 1.0 execution register under the DEC-24 design basis (DL-198). Execution status, sequence and coverage are derived by scripts/blueprint/baseline.py into release-1-baseline.json and release-1-implementation-baseline.md. The Owner accepted the Release 1.0 Implementation Baseline at 4514adc (DL-199) and authorized WP-13A only; every other work package needs its own authorization.",
  "status_vocabulary": [
   "COMPLETED",
   "IN_PROGRESS",
@@ -375,7 +375,7 @@
    "issues": [
     "#231"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "parent": "WP-13",
    "requirements_scope": "The DEC-03 Store requirements of CAP-112: configuration placement, CR-1 to CR-9 and C1 to C10 (BW-REQ-2044 to BW-REQ-2090)",
    "track": "T2",
@@ -389,7 +389,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only: Places and P-09 behave as before (no-change check)",
    "definition_of_done": "WSL tests for C1 to C10 and CR-1 to CR-9 pass; Owner no-change check recorded",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "authorization": "DL-199 (Owner, 2026-12-20): \"Authorize implementation of WP-13A, governed by GitHub Issue #231.\" WP-13 and subsequent work packages are not authorized."
   },
   {
    "id": "WP-14",

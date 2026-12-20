@@ -37,7 +37,7 @@ DELIVERY = (
     "VERIFICATION ONLY",
     "RELEASE 2.0 DEPENDENCY (BUILT IN 1.0)",
 )
-EXECUTION = ("READY", "WAITING", "BLOCKED", "COMPLETE")
+EXECUTION = ("READY", "IN PROGRESS", "WAITING", "BLOCKED", "COMPLETE")
 GENERATED_BLOCK = re.compile(r"(<!-- generated:(\w+) -->\n)(.*?)(<!-- /generated:\2 -->)", re.S)
 
 
@@ -132,6 +132,9 @@ def build() -> dict[str, Any]:
             for p in wp["prerequisites"]
         ):
             result = "WAITING"
+        elif wp["status"] == "IN_PROGRESS":
+            # Authorized and started; still not COMPLETE without acceptance evidence.
+            result = "IN PROGRESS"
         else:
             result = "READY"
         status[wid] = result
@@ -285,7 +288,10 @@ def build() -> dict[str, Any]:
             "Release 1.0 requirements already implemented (in whole or part)",
             cnt(lambda x: x["implementation"] in IMPLEMENTED),
             "requirements.json implementation.status",
-            "status other than NOT STARTED (feature-level evidence)",
+            "implementation status other than NOT STARTED (feature-level evidence). Not a "
+            "delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR "
+            "REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are "
+            "BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)",
         ),
         (
             "Requirements needing refactoring",
@@ -485,8 +491,19 @@ def write_doc(
         [[m["n"], m["metric"], m["value"], m["source"], m["rule"]] for m in out["metrics"]],
     )
     by_delivery = {d: sum(1 for r in rows if r["delivery"] == d) for d in DELIVERY}
-    blocks["delivery"] = table(
-        ["Delivery status", "Requirements"], [[d, n] for d, n in by_delivery.items()]
+    implemented = {
+        d: sum(1 for r in rows if r["delivery"] == d and r["implementation"] in IMPLEMENTED)
+        for d in DELIVERY
+    }
+    blocks["delivery"] = (
+        table(
+            ["Delivery status", "Requirements", "Of which already implemented (metric 3)"],
+            [[d, n, implemented[d]] for d, n in by_delivery.items()]
+            + [["**Total (metric 2)**", sum(by_delivery.values()), sum(implemented.values())]],
+        )
+        + "\n\nDelivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts "
+        "implementation evidence, not a delivery status, so it overlaps them as the last "
+        "column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice."
     )
     blocks["plan"] = table(
         [
@@ -537,7 +554,7 @@ def write_doc(
     for w in wp_rows:
         lines.append(
             f'    {w["id"].replace("-", "")}["{w["id"]} {w["execution_status"]}"]'
-            f":::{w['execution_status'].lower()}"
+            f":::{w['execution_status'].lower().replace(' ', '_')}"
         )
     for w in wp_rows:
         for p in w["prerequisites"]:
@@ -545,6 +562,7 @@ def write_doc(
                 lines.append(f"    {p.replace('-', '')} --> {w['id'].replace('-', '')}")
     lines += [
         "    classDef ready fill:#d8f0d8,stroke:#2e7d32",
+        "    classDef in_progress fill:#fff3cd,stroke:#b26a00",
         "    classDef waiting fill:#eeeeee,stroke:#757575",
         "    classDef blocked fill:#fde0dc,stroke:#c62828",
         "    classDef complete fill:#d0e4f7,stroke:#1565c0",
@@ -761,6 +779,14 @@ def validate(errors: list[str], warnings: list[str]) -> None:
                     f"{', '.join(sorted(set(wps[wid]['capabilities']) & set(e['capabilities'])))} "
                     f"before the refactoring of {e['path']} ({', '.join(rec['work_packages'])})"
                 )
+    # Counting rules (DL-199 planning correction): delivery statuses are mutually exclusive
+    # and add up to metric 2; metric 3 overlaps them and equals its split across them.
+    values = {m["n"]: m["value"] for m in base["metrics"]}
+    reqs = base["requirements"]
+    if len(reqs) != values.get(2) or any(r["delivery"] not in DELIVERY for r in reqs):
+        errors.append("baseline: delivery statuses do not add up to metric 2")
+    if sum(1 for r in reqs if r["implementation"] in IMPLEMENTED) != values.get(3):
+        errors.append("baseline: metric 3 differs from its split across delivery statuses")
     for m in base["metrics"]:
         if m["n"] in (8, 9, 10, 18, 19) and m["value"]:
             errors.append(f"baseline: metric {m['n']} ({m['metric']}) is {m['value']}, must be 0")

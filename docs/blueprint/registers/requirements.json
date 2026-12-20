@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 9,
+  "with_requirement_level_tests": 38,
   "by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 643,
+   "FEATURE-LEVEL ONLY": 614,
    "NONE": 1589,
-   "REQUIREMENT-LEVEL": 9
+   "REQUIREMENT-LEVEL": 38
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
@@ -73,9 +73,9 @@
    "PARTIAL": 136
   },
   "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 643,
+   "FEATURE-LEVEL ONLY": 614,
    "NONE": 1551,
-   "REQUIREMENT-LEVEL": 9
+   "REQUIREMENT-LEVEL": 38
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 4,
@@ -126796,7 +126796,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -126869,7 +126870,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -126942,7 +126944,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -127017,7 +127020,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -127090,7 +127094,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -135836,14 +135841,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -135908,14 +135916,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -135980,14 +135991,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136059,7 +136073,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136125,14 +136140,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136197,14 +136215,18 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back",
+    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136269,14 +136291,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_diagnostics_report_conditions_and_counts_only"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136348,7 +136373,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136421,7 +136447,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136494,7 +136521,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136567,7 +136595,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136640,7 +136669,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136712,7 +136742,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136777,14 +136808,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136849,14 +136883,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136928,7 +136965,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -136993,14 +137031,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_pending_follow_ups_resume_at_every_setup"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137065,14 +137106,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_unreadable_trust_leaves_the_entry_running_and_fails_closed"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137137,14 +137181,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137209,14 +137256,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137281,14 +137331,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_household_and_trust_stores_are_private_atomic_and_separate"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137360,7 +137413,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137425,14 +137479,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137497,14 +137554,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137569,14 +137629,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137641,14 +137704,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137713,14 +137779,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137785,14 +137854,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_lost_governed_record_store_fails_only_its_own_responsibility"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137857,14 +137929,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_an_unreadable_household_store_is_retried_then_reported"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -137929,14 +138004,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_newer_stored_version_is_never_overwritten"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -138001,14 +138079,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_a_failed_migration_leaves_the_stored_file_as_it_was"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -138073,14 +138154,17 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (23 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -138153,7 +138237,8 @@
     "status": "NOT STARTED",
     "basis": "feature not implemented",
     "modules": [
-     "custom_components/htbw/config_flow.py"
+     "custom_components/htbw/config_flow.py",
+     "custom_components/htbw/stores.py"
     ]
    },
    "owner_runtime_evidence": null,
@@ -138218,8 +138303,10 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_existing_installation_keeps_its_places_and_recovery_evidence"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -138650,8 +138737,10 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -138722,8 +138811,10 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_existing_stores_load_unchanged_on_restart"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -138866,8 +138957,11 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_an_unverified_write_is_not_acknowledged_and_blocks_further_writes",
+    "tests/components/htbw/test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -138938,8 +139032,10 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_pending_follow_ups_resume_at_every_setup"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139154,8 +139250,10 @@
     "WP-13"
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (20 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",

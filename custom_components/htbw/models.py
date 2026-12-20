@@ -100,13 +100,15 @@ class HTBWRuntimeData:
     for the household entry and holds no biometric material. `external_storage`
     is the Issue #211 External Storage Foundation manager; it governs HTBW's
     own root/branches beneath the household's connected storage only, never
-    sibling content.
+    sibling content. `stores` is the WP-13A Store persistence layer (``stores.StoreSet``):
+    htbw.household, htbw.trust and the recovery Store, with their load conditions.
     """
 
     assignments: list[RoomInteractionFunctionAssignment]
     rooms: dict[str, list[RoomInteractionFunctionAssignment]] = field(default_factory=dict)
     voice_evidence: Any = None
     external_storage: Any = None
+    stores: Any = None
 
 
 # Typed alias for this integration's config entries, per current Home

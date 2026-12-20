@@ -27,6 +27,11 @@ from custom_components.htbw.const import (
     SUBENTRY_TYPE_ROOM,
 )
 
+# The initialization markers a first setup records in the household entry (WP-13A, C1):
+# each Store's key and schema version. They are the entry's only data until a provider
+# connection is added.
+INITIALIZED_MARKERS = {"htbw.household": 1, "htbw.trust": 1, "htbw.merged_place_recovery": 1}
+
 DEN_ROOM_ID = "area_den"
 DEN_SUBENTRY_ID = "den_room_subentry"
 
