@@ -1,5 +1,8 @@
 # Match the HA-DEV Core release; the official harness pins the same Core version.
 homeassistant==2026.11.0
 pytest-homeassistant==2026.11.0
+# Core 2026.11.0's own pin (homeassistant/package_constraints.txt). Unconstrained, pip
+# installs a newer release whose API the harness's Bluetooth fixtures no longer match.
+habluetooth==7.1.2
 ruff
 mypy
