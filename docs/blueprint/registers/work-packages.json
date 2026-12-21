@@ -395,7 +395,7 @@
      "id": "A",
      "obligation": "X-1 adapted recovery trigger (Area and member-Area deletion; record lost without a governed change; Store loss)",
      "status": "OPEN",
-     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed",
+     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed. #263 G1: member-Area deletion detected twice and resolved by Reattach (Owner runtime observation, not acceptance)",
      "tracked_in": "#263"
     },
     {
@@ -409,21 +409,21 @@
      "id": "C",
      "obligation": "Slice 1: Places and Room configuration on the Store model",
      "status": "OPEN",
-     "evidence": "IC-1 (DL-200) on the WP-13A code; not re-run on 0.3.3",
+     "evidence": "IC-1 (DL-200) on the WP-13A code. #263 G1 (2026-12-21): the pre-existing Places and vocabulary persisted unchanged through G1, including a restart; the Slice 1 assignment and reload steps were not evidenced (UNKNOWN)",
      "tracked_in": "#263"
     },
     {
      "id": "D",
      "obligation": "Merge/Unmerge: independent Place configuration preserved and restored",
      "status": "OPEN",
-     "evidence": "IC-1 on WP-13A; IC-2 preserved independent Places on Remove permanently; full run pending",
+     "evidence": "#263 G1: Merge and Unmerge occurred (final Merged Place; evidence release events); preservation of independent configuration through Unmerge not evidenced (UNKNOWN)",
      "tracked_in": "#263"
     },
     {
      "id": "E",
      "obligation": "Re-merge of previously separated Places",
      "status": "OPEN",
-     "evidence": "Automated only on 0.3.3",
+     "evidence": "#263 G1: re-merge occurred; final state has no duplicate Places",
      "tracked_in": "#263"
     },
     {
@@ -446,6 +446,62 @@
      "status": "OPEN",
      "evidence": "WP-13 active requirements not yet accepted: CAP-003 77 (Room configuration, implemented; scenario 1), CAP-004 21 (Owner runtime verified at earlier checkpoints, not accepted; scenario 2), CAP-112 24 (of which #263 bears on BW-REQ-2047, BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065; the rest belong to other packages or are policy), CAP-010 1 (BW-REQ-1976, PE-04). Requirement-level implementation status of CAP-112 is derived from feature readiness (traceability limit, WP-03)",
      "tracked_in": "#263"
+    }
+   ],
+   "runtime_evidence": [
+    {
+     "checkpoint": "#263 G1 (HA-DEV, Owner runtime observation; not Owner acceptance)",
+     "date": "2026-12-21",
+     "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+     "version": "0.3.3",
+     "home_assistant": "2026.12.3",
+     "evidence": "Final Owner diagnostics after the last reattachment (21:10:36Z): Stores ready (htbw.household generation 28, htbw.trust generation 0), 0 pending and 0 unresolved operations, recovery protected (4 records tracked, 0 missing, 0 area_missing), household settings protected, 1 Merged Place, 3 individual Places, Voice Evidence and External Storage available, no Repairs issues. Recovery event history (bounded to the last 20 events, from 20:47:57Z): two member-Area losses detected with Repairs issues and resolved by Reattach; evidence released and re-created around the Unmerge and re-merge. A Home Assistant start at about 21:08:44Z (start-time file on the config share). The two Places that existed before G1 are byte-identical to the pre-G1 safety copy. htbw.trust unchanged (same SHA-256 as before G1). Native backup 2026-12-21T20:52:07Z predates the final fixture.",
+     "results": {
+      "PASS (Owner runtime observation)": [
+       "J missing-Area detection",
+       "K reattach to a replacement Area",
+       "L Repairs closure",
+       "M Foundation Store health",
+       "N Voice Evidence available",
+       "O External Storage available",
+       "P no unresolved operations",
+       "H no duplicate Places (final state)",
+       "D Merge (final Merged Place)",
+       "E and G Unmerge and re-merge occurred (evidence release and re-creation events)",
+       "C persistence across restart of the pre-existing Places and vocabulary"
+      ],
+      "PASS (Owner observation, reattach path only)": [
+       "I different-Floor restriction: the backend rejects Areas on another Floor (Owner report; two reattach requests before success)"
+      ],
+      "UNKNOWN (evidence not captured)": [
+       "A Slice 1: no Room Interaction assignment exists in the final state and the per-step diagnostics were not saved",
+       "B persistence after integration reload",
+       "C persistence of a Slice 1 assignment across restart",
+       "F independent Place configuration kept through Unmerge (which Places were merged is not evidenced)",
+       "D commissioning of the Merged Place (it has no assignment or vocabulary)",
+       "I different-Floor restriction on Merge"
+      ]
+     },
+     "missing_evidence": "s1-after-reload.json, s1-after-restart.json, s3-merged.json, s3-unmerged.json, s4-remerged.json, s5-reattached.json were not saved; only the final snapshot exists",
+     "owner_acceptance": "NOT RECORDED"
+    }
+   ],
+   "findings": [
+    {
+     "id": "F-1",
+     "date": "2026-12-21",
+     "issue": "#263",
+     "class": "UI eligibility filtering (Owner finding during G1); not a contract violation: backend validation correctly refuses ineligible Areas",
+     "finding": "In the missing-member Reattach Repairs step, the replacement Area selector lists every Area, including Areas on another Floor, existing members of the same Merged Place and members of another Merged Place, which the backend then refuses.",
+     "owner_recommendation": "Offer only eligible replacement Areas: an existing Area, on the same Floor as the remaining members, not already a member of the affected Merged Place, not assigned to another Merged Place, and meeting every other replacement rule; search only over eligible Areas; explain clearly when none is eligible; keep backend validation authoritative.",
+     "code": "custom_components/htbw/repairs.py AreaRecoveryFlow.async_step_reattach: selector.AreaSelector(selector.AreaSelectorConfig()) with no filter",
+     "native_first": "Home Assistant 2026.12.3 AreaSelectorConfig offers only entity, device, multiple and reorder filters, so it cannot express Floor or membership eligibility. Smallest native correction: a SelectSelector whose options are the eligible Areas computed by the same rules the backend applies, sorted, with an explanatory abort when none is eligible; confirm search behaviour against the Home Assistant Design System (DL-172). The same flow serves individual-Place reattachment; apply the same rule set there.",
+     "requirements": [
+      "BW-REQ-2078",
+      "BW-REQ-2079",
+      "BW-REQ-1835"
+     ],
+     "status": "RECORDED; not implemented (needs its own bounded authorization); does not block X-1"
     }
    ]
   },

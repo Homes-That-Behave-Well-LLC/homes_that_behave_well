@@ -450,6 +450,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-21 (PE-04 Owner approved, DL-207; Issue #263).** No new Markdown file. `decision-ledger.md` adds DL-207; `registers/capabilities.json` assigns CAP-010 to Release 1.0, carried by CAP-009 (BW-REQ-2078); `registers/work-packages.json` marks PE-04 OWNER APPROVED; `scripts/blueprint/requirements.py` reports a carried requirement's acceptance through the requirement that carries it; `release-1-implementation-baseline.md` 0.8.0 and the generated registers follow. Not runtime acceptance.
 
+**Revised 2026-12-21 (#263 G1 evidence; finding F-1).** No new Markdown file. `registers/work-packages.json` records the WP-13 G1 runtime evidence assessment (PASS, UNKNOWN, missing evidence; not Owner acceptance) and finding F-1 (replacement Area selector eligibility); `release-1-implementation-baseline.md` 0.8.1 follows.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

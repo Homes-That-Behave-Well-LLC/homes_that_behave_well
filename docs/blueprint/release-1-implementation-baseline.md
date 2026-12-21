@@ -10,8 +10,9 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.8.0,
-> 2026-12-21 (DL-207: PE-04 Owner approved; CAP-010 is Release 1.0, carried by CAP-009 through BW-REQ-2078; not runtime
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.8.1,
+> 2026-12-21 (#263 G1 runtime evidence and UI finding F-1 recorded in registers/work-packages.json; not Owner
+> acceptance); 0.8.0, 2026-12-21 (DL-207: PE-04 Owner approved; CAP-010 is Release 1.0, carried by CAP-009 through BW-REQ-2078; not runtime
 > acceptance); 0.7.1, 2026-12-21 (DL-205: DEC-24 status references corrected, DEC-24 stays OWNER APPROVED by DL-198; DL-206: the
 > enrolled-Voiceprint deletion verification is associated with WP-22; PE-04 Owner decision prepared, still open;
 > the X-1 Store-loss procedure is prepared in Issue #263, not executed); 0.7.0, 2026-12-21 (DL-204: WP-13 IC-3 Owner accepted on Core 0.3.3 at `72d62e6`, Issue #262 closed; WP-13 stays
