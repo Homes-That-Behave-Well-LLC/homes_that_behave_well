@@ -63,8 +63,9 @@
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
    "NOT APPLICABLE (not implemented)": 1551,
-   "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 29,
-   "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3
+   "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
+   "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3,
+   "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 7,
@@ -136422,18 +136423,18 @@
     "tests/components/htbw/test_stores.py::test_diagnostics_report_conditions_and_counts_only"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "requirement-level Owner acceptance (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-204, IC-3 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/household.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-20 on 3538d5f (WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation)): Owner IC-1 on HA-DEV: restart, load, Room configuration, vocabulary, Merge, Unmerge, retained items, P-09 detection, Restore and Remove permanently, Store diagnostics (household, trust and recovery Stores ready and marked), no unexpected Repairs issues; automated: 462 WSL tests, CI on 3538d5f",
-   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13A, DL-200, IC-1 (HA-DEV, Owner runtime validation))",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-21 on 72d62e6 (WP-13, DL-204, IC-3 (HA-DEV, Owner runtime validation)): Owner IC-3 on HA-DEV, Core 0.3.3: Household Settings in the native options flow; Voice Identity enablement and retention persisted in htbw.household (settings_held_in htbw.household); Household Settings recovery protection active; retention Retain to Delete and back, applied by the App (retain=False, then retain=True; App log retention_applied 12:41:35 and 12:44:35, removed_recording_sets=0) and synchronized; combined storage and Voice Identity save; guided disable; storage clearing; re-enable; convergence without an App restart; version 0.3.3 and deployment commit in diagnostics; Stores ready; no Repairs. Automated: 519 WSL tests and CI on 72d62e6; 58 deployed files hash-verified. Configuration persistence, App application and synchronization are distinct evidence.",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-204, IC-3 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",

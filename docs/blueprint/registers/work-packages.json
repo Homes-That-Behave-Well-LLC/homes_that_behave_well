@@ -335,7 +335,8 @@
    "acceptance": "Owner runtime: one household gear, no Room rows",
    "issues": [
     "#232",
-    "#262"
+    "#262",
+    "#263"
    ],
    "status": "IN_PROGRESS",
    "track": "T1",
@@ -350,7 +351,7 @@
    "definition_of_done": "Owner runtime acceptance of the adapted trigger (X-1) and of the unchanged Places behaviour",
    "blocking_decisions": [],
    "authorization": "DL-201 (Owner, 2026-12-20): \"The Owner further authorizes WP-13 implementation under the accepted Release 1.0 Implementation Baseline.\" Not authorized: \"Automatically accepting or closing WP-13.\" Completion needs Owner runtime acceptance. DL-203 (Owner, 2026-12-21, PE-03): \"Create the WP-13 IC-3 implementation issue.\" \"Implement already-authorized WP-13 work within its scope.\" Not authorized: \"Closure of WP-13 without Owner runtime acceptance.\"",
-   "implementation_note": "Implemented on main, not accepted (Issue #232): one household entry (version 3, no subentries); every Place and Merged Place a record in htbw.household committed through one verified write (household.async_commit) with no reload; optimistic concurrency (a record changed after it was read is refused); recovery Store schema 1.2 tracks every record with its generation; triggers are a deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 restores htbw.household whole or not at all; a residual Store from an earlier installation is never adopted. Version 1 and 2 entries are refused, not migrated (DEC-16, DL-201). The Room subentry flows and the #201 migration are removed now rather than after acceptance: DEC-16 leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in entry options pending PE-03. IC-2 remediation (Issue #232, Core 0.3.2, 1dcc08e) Owner accepted at IC-2 (DL-202); WP-13 is not complete. IC-3 (Issue #262, Core 0.3.3, not accepted): PE-03 approved (DL-203); Voice Identity household enablement and the retention policy are held in htbw.household with recovery evidence; the options flow stays the surface and commits htbw.household before the entry; the installation retention choice moves at setup.",
+   "implementation_note": "Implemented on main, not accepted (Issue #232): one household entry (version 3, no subentries); every Place and Merged Place a record in htbw.household committed through one verified write (household.async_commit) with no reload; optimistic concurrency (a record changed after it was read is refused); recovery Store schema 1.2 tracks every record with its generation; triggers are a deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 restores htbw.household whole or not at all; a residual Store from an earlier installation is never adopted. Version 1 and 2 entries are refused, not migrated (DEC-16, DL-201). The Room subentry flows and the #201 migration are removed now rather than after acceptance: DEC-16 leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in entry options pending PE-03. IC-2 remediation (Issue #232, Core 0.3.2, 1dcc08e) Owner accepted at IC-2 (DL-202); WP-13 is not complete. IC-3 (Issue #262, Core 0.3.3, Owner accepted at IC-3, DL-204): PE-03 approved (DL-203); Voice Identity household enablement and the retention policy are held in htbw.household with recovery evidence; the options flow stays the surface and commits htbw.household before the entry; the installation retention choice moves at setup.",
    "interim_acceptances": [
     {
      "decision": "DL-202",
@@ -368,6 +369,83 @@
      ],
      "exercised_not_accepted": "BW-REQ-1794 (just-in-time folder provisioning exercised; no Voiceprint placed), BW-REQ-0744 and BW-REQ-0752 (household-scope deletion flow exercised with no enrolled Voiceprints), BW-REQ-0695 and BW-REQ-1248 (failure behaviour verified by automated tests only)",
      "not_covered": "WP-13 as a whole; X-1 adapted recovery trigger for Store loss (C2); re-verification of every earlier acceptance; PE-03; DEC-24"
+    },
+    {
+     "decision": "DL-204",
+     "disposition": "OWNER ACCEPTANCE: PASS",
+     "date": "2026-12-21",
+     "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+     "version": "0.3.3",
+     "checkpoint": "IC-3 (HA-DEV, Owner runtime validation)",
+     "issue": "#262",
+     "evidence": "Owner IC-3 on HA-DEV, Core 0.3.3: Household Settings in the native options flow; Voice Identity enablement and retention persisted in htbw.household (settings_held_in htbw.household); Household Settings recovery protection active; retention Retain to Delete and back, applied by the App (retain=False, then retain=True; App log retention_applied 12:41:35 and 12:44:35, removed_recording_sets=0) and synchronized; combined storage and Voice Identity save; guided disable; storage clearing; re-enable; convergence without an App restart; version 0.3.3 and deployment commit in diagnostics; Stores ready; no Repairs. Automated: 519 WSL tests and CI on 72d62e6; 58 deployed files hash-verified. Configuration persistence, App application and synchronization are distinct evidence.",
+     "accepted_requirements": [
+      "BW-REQ-2050"
+     ],
+     "exercised_not_accepted": {
+      "BW-REQ-2249": "Person-level retention consent in htbw.trust is not built (WP-20, WP-24)",
+      "BW-REQ-2250": "refused or unverified household write: automated only; commit order not observable at runtime",
+      "BW-REQ-2051": "Household Settings part only; Places, Person partition and recovery after loss not exercised at IC-3"
+     },
+     "not_covered": "Biometric deletion with enrolled Voiceprints; recovery after deliberate loss of htbw.household; all X-1 scenarios; P-09 re-verification; WP-13 as a whole; DEC-24"
+    }
+   ],
+   "open_obligations": [
+    {
+     "id": "A",
+     "obligation": "X-1 adapted recovery trigger (Area and member-Area deletion; record lost without a governed change; Store loss)",
+     "status": "OPEN",
+     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202); the rest not run",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "B",
+     "obligation": "Loss and recovery of htbw.household, including Household Settings (C2), and recovery evidence loss (C4)",
+     "status": "OPEN",
+     "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings); the Owner decides how loss is produced on HA-DEV",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "C",
+     "obligation": "Slice 1: Places and Room configuration on the Store model",
+     "status": "OPEN",
+     "evidence": "IC-1 (DL-200) on the WP-13A code; not re-run on 0.3.3",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "D",
+     "obligation": "Merge/Unmerge: independent Place configuration preserved and restored",
+     "status": "OPEN",
+     "evidence": "IC-1 on WP-13A; IC-2 preserved independent Places on Remove permanently; full run pending",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "E",
+     "obligation": "Re-merge of previously separated Places",
+     "status": "OPEN",
+     "evidence": "Automated only on 0.3.3",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "F",
+     "obligation": "P-09 re-verification on the adapted Foundation",
+     "status": "OPEN",
+     "evidence": "IC-1 on WP-13A; IC-2 partial (Area case); full run pending",
+     "tracked_in": "#263"
+    },
+    {
+     "id": "G",
+     "obligation": "Biometric deletion with enrolled Voiceprints",
+     "status": "BLOCKED BY DEPENDENCY",
+     "evidence": "Needs a Voiceprint, which needs WP-22 (#163) after WP-21 and WP-20; outside WP-13's definition of done; whether it gates WP-13 is an Owner decision",
+     "tracked_in": "#163"
+    },
+    {
+     "id": "H",
+     "obligation": "Remaining requirement-level verification and Owner acceptance of WP-13 requirements",
+     "status": "OPEN",
+     "evidence": "166 active WP-13 requirements; requirement-level implementation status of CAP-112 is derived from feature readiness, so implemented IC-3 requirements (for example BW-REQ-2249, BW-REQ-2250) still read NOT STARTED (traceability limit, WP-03)",
+     "tracked_in": "#263"
     }
    ]
   },

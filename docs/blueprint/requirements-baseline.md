@@ -132,8 +132,9 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
 | NOT APPLICABLE (not implemented) | 1551 |
-| OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 29 |
+| OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
+| OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
 
 **Owner-accepted requirements: 47**, all through feature-level acceptance: CAP-009, CAP-032, CAP-110, CAP-112.
 
@@ -328,8 +329,9 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
 | #262 | WP-13 IC-3 — Household Settings placement (PE-03) and remaining WP-13 obligations | — | UNMAPPED (classification pending) | WP-13 |
+| #263 | WP-13 completion checkpoint — X-1 recovery triggers, htbw.household loss and recovery, re- | — | UNMAPPED (classification pending) | WP-13 |
 
-All issues: UNMAPPED 141, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 142, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 

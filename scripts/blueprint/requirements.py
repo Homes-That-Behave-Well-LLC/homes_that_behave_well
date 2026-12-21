@@ -841,14 +841,23 @@ def enrich(
     # requirements its acceptance covers (for example WP-13A, DL-200). An interim
     # checkpoint accepted inside a work package that is not complete lists its own
     # (for example IC-2 of WP-13, DL-202); the work package stays as it is.
+    # A requirement accepted more than once (for example amended after an earlier
+    # acceptance, then accepted again) reports its latest acceptance; the order in which
+    # work packages are listed never decides it.
     accepted_by: dict[str, tuple[str, dict[str, Any]]] = {}
+
+    def _accept(rid: str, package_id: str, acceptance: dict[str, Any]) -> None:
+        current = accepted_by.get(rid)
+        if current is None or str(acceptance.get("date", "")) >= str(current[1].get("date", "")):
+            accepted_by[rid] = (package_id, acceptance)
+
     for w in wps.values():
         for interim in w.get("interim_acceptances", []):
             for rid in interim.get("accepted_requirements", []):
-                accepted_by[rid] = (w["id"], interim)
+                _accept(rid, w["id"], interim)
         if w.get("status") == "COMPLETED" and w.get("acceptance"):
             for rid in w.get("accepted_requirements", []):
-                accepted_by[rid] = (w["id"], w["acceptance"])
+                _accept(rid, w["id"], w["acceptance"])
     for r in entries:
         if r.get("status") == "SUPERSEDED":
             continue
