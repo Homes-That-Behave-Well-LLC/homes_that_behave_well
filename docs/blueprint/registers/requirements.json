@@ -61,8 +61,9 @@
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
-   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
-   "NOT APPLICABLE (not implemented)": 1550,
+   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
+   "NOT APPLICABLE (not implemented)": 1549,
+   "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
    "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3,
    "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1,
@@ -71,8 +72,8 @@
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
-   "NOT STARTED": 1513,
-   "OWNER ACCEPTED": 48,
+   "NOT STARTED": 1512,
+   "OWNER ACCEPTED": 49,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -84,8 +85,8 @@
   "by_implementation": {
    "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
-   "NOT STARTED": 1550,
-   "OWNER ACCEPTED": 48,
+   "NOT STARTED": 1549,
+   "OWNER ACCEPTED": 49,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -136184,18 +136185,18 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (34 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/household.py",
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS (successful X-1 Household Store-loss recovery path only) 2026-12-21 on 72d62e6 (WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation)): Owner X-1 on HA-DEV (Home Assistant 2026.12.3), Core 0.3.3: native backup; entry disabled; htbw.household isolated outside the active storage folder by a verified move (P1 copy protected); entry re-enabled; Core refused normal startup (household Store lost, never treated as a fresh install); Repairs offered Restore from recovery copies and Start again with empty household configuration; Restore selected; 'The issue is repaired!'; Core available; Places and Merged Place visible; restore_succeeded 21:29:06Z; Owner restart 21:33:45Z. Store comparison (engineering agent, protected copies): restored content equal to the P1 baseline (3 individual Places, Den, Living Room, BW Test Room A, vocabulary counts 4, 1 and 1; Merged Place Test Merge with 3 member Areas; Household Settings Voice Identity enabled, recordings retained; no Room Interaction assignments in the fixture); household generation 28 to 29; 0 pending operations; recovery evidence changed only in its reflected generation, fingerprints unchanged; htbw.trust byte-identical (not restored, not recreated); only the three htbw Stores present. Post-restart: htbw.household, htbw.trust and htbw.merged_place_recovery byte-identical to the post-restore copies (no semantic and no metadata difference). Post-restart diagnostics: Stores ready, household generation 29, 0 pending and 0 unresolved operations, trust generation 0, recovery loaded and protected (4 tracked, 0 missing, 0 area_missing, household settings protected), Voice Identity enabled, Voice Evidence available and retention synchronized, External Storage available and initialized, 1 Merged Place, 0 Repairs. Automated: 519 WSL tests and CI on 72d62e6 (unchanged).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138785,18 +138786,18 @@
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/household.py",
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS (successful X-1 Household Store-loss recovery path only) 2026-12-21 on 72d62e6 (WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation)): Owner X-1 on HA-DEV (Home Assistant 2026.12.3), Core 0.3.3: native backup; entry disabled; htbw.household isolated outside the active storage folder by a verified move (P1 copy protected); entry re-enabled; Core refused normal startup (household Store lost, never treated as a fresh install); Repairs offered Restore from recovery copies and Start again with empty household configuration; Restore selected; 'The issue is repaired!'; Core available; Places and Merged Place visible; restore_succeeded 21:29:06Z; Owner restart 21:33:45Z. Store comparison (engineering agent, protected copies): restored content equal to the P1 baseline (3 individual Places, Den, Living Room, BW Test Room A, vocabulary counts 4, 1 and 1; Merged Place Test Merge with 3 member Areas; Household Settings Voice Identity enabled, recordings retained; no Room Interaction assignments in the fixture); household generation 28 to 29; 0 pending operations; recovery evidence changed only in its reflected generation, fingerprints unchanged; htbw.trust byte-identical (not restored, not recreated); only the three htbw Stores present. Post-restart: htbw.household, htbw.trust and htbw.merged_place_recovery byte-identical to the post-restore copies (no semantic and no metadata difference). Post-restart diagnostics: Stores ready, household generation 29, 0 pending and 0 unresolved operations, trust generation 0, recovery loaded and protected (4 tracked, 0 missing, 0 area_missing, household settings protected), Voice Identity enabled, Voice Evidence available and retention synchronized, External Storage available and initialized, 1 Merged Place, 0 Repairs. Automated: 519 WSL tests and CI on 72d62e6 (unchanged).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",

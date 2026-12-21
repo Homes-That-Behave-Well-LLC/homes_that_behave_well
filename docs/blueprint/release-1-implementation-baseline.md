@@ -10,7 +10,9 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.8.1,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.9.0,
+> 2026-12-21 (DL-208: X-1 successful Household Store-loss recovery path Owner accepted; BW-REQ-2047 and BW-REQ-2081
+> accepted at requirement level; failure paths and WP-13 as a whole not accepted); 0.8.1,
 > 2026-12-21 (#263 G1 runtime evidence and UI finding F-1 recorded in registers/work-packages.json; not Owner
 > acceptance); 0.8.0, 2026-12-21 (DL-207: PE-04 Owner approved; CAP-010 is Release 1.0, carried by CAP-009 through BW-REQ-2078; not runtime
 > acceptance); 0.7.1, 2026-12-21 (DL-205: DEC-24 status references corrected, DEC-24 stays OWNER APPROVED by DL-198; DL-206: the
@@ -73,9 +75,9 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 |---|---|---|---|---|
 | 1 | Total active requirements | 2250 | requirements.json | status ACTIVE |
 | 2 | Release 1.0 requirements | 2213 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 700 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
-| 4 | Requirements needing refactoring | 531 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
-| 5 | Requirements not yet implemented | 1345 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 701 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 4 | Requirements needing refactoring | 530 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
+| 5 | Requirements not yet implemented | 1344 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 485 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
@@ -101,15 +103,15 @@ column below shows how (planning correction recorded in DL-199):
 <!-- generated:delivery -->
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
-| IMPLEMENTED - REFACTOR REQUIRED | 531 | 531 |
+| IMPLEMENTED - REFACTOR REQUIRED | 530 | 530 |
 | IMPLEMENTED - RETAIN (RE-VERIFY) | 36 | 36 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
-| NOT YET IMPLEMENTED | 1345 | 0 |
+| NOT YET IMPLEMENTED | 1344 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
 | VERIFICATION ONLY | 63 | 57 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
-| OWNER ACCEPTED (REQUIREMENT LEVEL) | 32 | 32 |
-| **Total (metric 2)** | 2213 | 700 |
+| OWNER ACCEPTED (REQUIREMENT LEVEL) | 34 | 34 |
+| **Total (metric 2)** | 2213 | 701 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->

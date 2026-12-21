@@ -388,6 +388,35 @@
       "BW-REQ-2051": "Household Settings part only; Places, Person partition and recovery after loss not exercised at IC-3"
      },
      "not_covered": "Biometric deletion with enrolled Voiceprints; recovery after deliberate loss of htbw.household; all X-1 scenarios; P-09 re-verification; WP-13 as a whole; DEC-24"
+    },
+    {
+     "decision": "DL-208",
+     "disposition": "OWNER ACCEPTANCE: PASS (successful X-1 Household Store-loss recovery path only)",
+     "date": "2026-12-21",
+     "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+     "version": "0.3.3",
+     "checkpoint": "#263 X-1 successful path (HA-DEV, Owner runtime validation)",
+     "issue": "#263",
+     "evidence": "Owner X-1 on HA-DEV (Home Assistant 2026.12.3), Core 0.3.3: native backup; entry disabled; htbw.household isolated outside the active storage folder by a verified move (P1 copy protected); entry re-enabled; Core refused normal startup (household Store lost, never treated as a fresh install); Repairs offered Restore from recovery copies and Start again with empty household configuration; Restore selected; 'The issue is repaired!'; Core available; Places and Merged Place visible; restore_succeeded 21:29:06Z; Owner restart 21:33:45Z. Store comparison (engineering agent, protected copies): restored content equal to the P1 baseline (3 individual Places, Den, Living Room, BW Test Room A, vocabulary counts 4, 1 and 1; Merged Place Test Merge with 3 member Areas; Household Settings Voice Identity enabled, recordings retained; no Room Interaction assignments in the fixture); household generation 28 to 29; 0 pending operations; recovery evidence changed only in its reflected generation, fingerprints unchanged; htbw.trust byte-identical (not restored, not recreated); only the three htbw Stores present. Post-restart: htbw.household, htbw.trust and htbw.merged_place_recovery byte-identical to the post-restore copies (no semantic and no metadata difference). Post-restart diagnostics: Stores ready, household generation 29, 0 pending and 0 unresolved operations, trust generation 0, recovery loaded and protected (4 tracked, 0 missing, 0 area_missing, household settings protected), Voice Identity enabled, Voice Evidence available and retention synchronized, External Storage available and initialized, 1 Merged Place, 0 Repairs. Automated: 519 WSL tests and CI on 72d62e6 (unchanged).",
+     "accepted_requirements": [
+      "BW-REQ-2047",
+      "BW-REQ-2081"
+     ],
+     "reverified_requirements": "Already OWNER ACCEPTED, now also exercised on the Store-loss (C2, missing) path; their earlier acceptance records stand and are not replaced: BW-REQ-2049, BW-REQ-2066, BW-REQ-2068 (DL-200, IC-1); BW-REQ-2078, BW-REQ-2079 (DL-202, IC-2; Store-loss trigger now exercised); BW-REQ-2083, BW-REQ-2084 (DL-200); BW-REQ-1976 (carried through BW-REQ-2078, DL-207). BW-REQ-2060 and BW-REQ-2087: no pending operation arose (0 before and after); resumption not exercised by X-1",
+     "exercised_not_accepted": {
+      "BW-REQ-2051": "Places, Merged Places, vocabulary, Household Settings, generation and pending operations restored and persisted; Person partition, Room Interaction assignments, environmental authority and Delivery Surface declarations not built or not present in the fixture",
+      "BW-REQ-2053": "recovery evidence, reflected generation, recovery case and event history exercised; Person snapshots (not built) and removal (RM-2) not exercised",
+      "BW-REQ-2059": "evidence existed and was current before the loss; commit ordering and idempotent follow-up writes not observable at runtime (automated only)",
+      "BW-REQ-2082": "Place and Merged Place recovery identifiers stable across Store loss (and independent of area_id at IC-2); independence of person_id not exercised (Person partition not built)",
+      "BW-REQ-2085": "C2 missing-Store variant restored whole, record by record; C3 and C4, corrupt-file variants and conflict reporting not exercised (limit D, E)",
+      "BW-REQ-2088": "validation, configuration-only restore, verification against the snapshot and case closure exercised through the administrator Repairs flow; re-evaluation of authorization from current trust not observable (htbw.trust empty, unchanged)",
+      "BW-REQ-0049": "Place names preserved through Store loss and restart; the requirement's other surfaces not exercised",
+      "BW-REQ-0050": "Merged Place constituents preserved; the requirement's other obligations not exercised",
+      "BW-REQ-0056": "vocabulary preserved through Store loss and restart; term resolution not exercised",
+      "BW-REQ-1259": "Merged Place restored as references to its constituent Areas only; not separately exercised beyond recovery",
+      "BW-REQ-1832": "per-constituent configuration ownership: no assignment existed in the fixture (limit A)"
+     },
+     "not_covered": "A. Room Interaction assignment recovery (none in the fixture); B. R1 rollback rehearsal; C. failure-injection scenarios (automated only); D. corruption variations, including Home Assistant's .corrupt copy; E. simultaneous loss of htbw.household and recovery evidence (C4); F. biometric deletion with enrolled Voiceprints (WP-22, #163, DL-206). Also: the Start again with empty household configuration option (offered, not selected); X-1 failure paths; P-09 re-verification as a whole; WP-13 as a whole"
     }
    ],
    "open_obligations": [
@@ -395,14 +424,14 @@
      "id": "A",
      "obligation": "X-1 adapted recovery trigger (Area and member-Area deletion; record lost without a governed change; Store loss)",
      "status": "OPEN",
-     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed. #263 G1: member-Area deletion detected twice and resolved by Reattach (Owner runtime observation, not acceptance)",
+     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed. #263 G1: member-Area deletion detected twice and resolved by Reattach (Owner runtime observation, not acceptance). X-1 (DL-208, 2026-12-21): the Store-loss (C2) trigger's successful restore path is OWNER ACCEPTED; member-Area deletion remains Owner-observed at G1, not accepted; a record lost without a governed change is not exercised",
      "tracked_in": "#263"
     },
     {
      "id": "B",
      "obligation": "Loss and recovery of htbw.household, including Household Settings (C2), and recovery evidence loss (C4)",
-     "status": "OPEN",
-     "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings). Method prepared in #263: entry disabled, htbw.household isolated by a verified move on the HA-DEV config share (never deleted or corrupted), entry enabled, Restore through Repairs; rollback by returning the hash-verified original. Execution needs its own Owner authorization. C4 stays optional",
+     "status": "OPEN (successful restore path OWNER ACCEPTED, DL-208)",
+     "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings). Method prepared in #263: entry disabled, htbw.household isolated by a verified move on the HA-DEV config share (never deleted or corrupted), entry enabled, Restore through Repairs; rollback by returning the hash-verified original. Execution needs its own Owner authorization. C4 stays optional. Executed 2026-12-21: Restore from recovery copies OWNER ACCEPTED (DL-208), including Household Settings, Trust untouched and persistence across restart. Not exercised: Start again with empty configuration, R1 rollback rehearsal, corruption variants, C4 and simultaneous loss",
      "tracked_in": "#263"
     },
     {
@@ -430,7 +459,7 @@
      "id": "F",
      "obligation": "P-09 re-verification on the adapted Foundation",
      "status": "OPEN",
-     "evidence": "IC-1 on WP-13A; IC-2 partial (Area case); full run pending",
+     "evidence": "IC-1 on WP-13A; IC-2 partial (Area case); full run pending. X-1 (DL-208): P-09 rows Snapshots (BW-REQ-2081) accepted; Repairs, Restart (re-verified); Recovery identity, Corruption, Restore partial (BW-REQ-2082, BW-REQ-2085, BW-REQ-2088)",
      "tracked_in": "#263"
     },
     {
@@ -444,7 +473,7 @@
      "id": "H",
      "obligation": "Remaining requirement-level verification and Owner acceptance of WP-13 requirements",
      "status": "OPEN",
-     "evidence": "WP-13 active requirements not yet accepted: CAP-003 77 (Room configuration, implemented; scenario 1), CAP-004 21 (Owner runtime verified at earlier checkpoints, not accepted; scenario 2), CAP-112 24 (of which #263 bears on BW-REQ-2047, BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065; the rest belong to other packages or are policy), CAP-010 1 (BW-REQ-1976, PE-04). Requirement-level implementation status of CAP-112 is derived from feature readiness (traceability limit, WP-03)",
+     "evidence": "WP-13 active requirements not yet accepted: CAP-003 77 (Room configuration, implemented; scenario 1), CAP-004 21 (Owner runtime verified at earlier checkpoints, not accepted; scenario 2), CAP-112 24 (of which #263 bears on BW-REQ-2047, BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065; the rest belong to other packages or are policy), CAP-010 1 (BW-REQ-1976, PE-04). Requirement-level implementation status of CAP-112 is derived from feature readiness (traceability limit, WP-03). DL-208 accepts BW-REQ-2047 and BW-REQ-2081 (CAP-112); BW-REQ-2051, BW-REQ-2053, BW-REQ-2059 exercised, not accepted",
      "tracked_in": "#263"
     }
    ],
@@ -484,6 +513,15 @@
      },
      "missing_evidence": "s1-after-reload.json, s1-after-restart.json, s3-merged.json, s3-unmerged.json, s4-remerged.json, s5-reattached.json were not saved; only the final snapshot exists",
      "owner_acceptance": "NOT RECORDED"
+    },
+    {
+     "checkpoint": "#263 X-1 Store loss, successful restore path (HA-DEV, Owner runtime validation)",
+     "date": "2026-12-21",
+     "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+     "version": "0.3.3",
+     "home_assistant": "2026.12.3",
+     "evidence": "See interim acceptance DL-208. Diagnostics 21:32:48Z (post-restore) and 21:34:05Z (post-restart) kept by the Owner; Store copies P1 and post-restore protected outside the repository and not published.",
+     "owner_acceptance": "OWNER ACCEPTED (DL-208), successful path only"
     }
    ],
    "findings": [

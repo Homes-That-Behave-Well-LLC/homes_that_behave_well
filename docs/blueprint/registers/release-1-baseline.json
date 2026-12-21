@@ -39,21 +39,21 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 700,
+   "value": 701,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
   {
    "n": 4,
    "metric": "Requirements needing refactoring",
-   "value": 531,
+   "value": 530,
    "source": "this register",
    "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json"
   },
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1345,
+   "value": 1344,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -47042,15 +47042,15 @@
     "#262",
     "#263"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2048",
@@ -47824,7 +47824,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -47832,7 +47832,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13, DL-208, #263 X-1 successful path (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2082",

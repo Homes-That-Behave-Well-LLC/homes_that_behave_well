@@ -116,8 +116,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 7 |
 | IMPLEMENTED | 480 |
-| NOT STARTED | 1513 |
-| OWNER ACCEPTED | 48 |
+| NOT STARTED | 1512 |
+| OWNER ACCEPTED | 49 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
@@ -130,14 +130,15 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
-| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1550 |
+| FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 43 |
+| NOT APPLICABLE (not implemented) | 1549 |
+| OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 | OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 48**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
+**Owner-accepted requirements: 49**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 

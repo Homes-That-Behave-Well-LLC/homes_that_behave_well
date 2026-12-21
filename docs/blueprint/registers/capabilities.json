@@ -657,7 +657,7 @@
    "carried_by": "CAP-009",
    "carried_by_requirement": "BW-REQ-2078",
    "carried_by_decision": "DL-207",
-   "readiness_note": "Readiness follows BW-REQ-2078 (CAP-009), which carries this feature (DL-207): implemented in WP-13; Owner accepted at IC-2 for the deleted-Area trigger (DL-202); the htbw.household loss (C2) trigger is verified in #263. No separate implementation or acceptance obligation."
+   "readiness_note": "Readiness follows BW-REQ-2078 (CAP-009), which carries this feature (DL-207): implemented in WP-13; Owner accepted at IC-2 for the deleted-Area trigger (DL-202); the htbw.household loss (C2) trigger's successful restore path is Owner accepted (DL-208, #263); failure paths and P-09 re-verification remain. No separate implementation or acceptance obligation."
   },
   {
    "id": "CAP-011",

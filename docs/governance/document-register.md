@@ -452,6 +452,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-21 (#263 G1 evidence; finding F-1).** No new Markdown file. `registers/work-packages.json` records the WP-13 G1 runtime evidence assessment (PASS, UNKNOWN, missing evidence; not Owner acceptance) and finding F-1 (replacement Area selector eligibility); `release-1-implementation-baseline.md` 0.8.1 follows.
 
+**Revised 2026-12-21 (X-1 successful path Owner accepted, DL-208; Issue #263).** No new Markdown file. `decision-ledger.md` adds DL-208; `registers/work-packages.json` records the WP-13 X-1 interim acceptance (BW-REQ-2047 and BW-REQ-2081 accepted; partial and not-covered scope listed), the X-1 runtime evidence and the reconciled obligations A, B, F and H; `registers/capabilities.json` updates the CAP-010 readiness note; `release-1-implementation-baseline.md` 0.9.0 and the generated registers follow. WP-13 stays IN PROGRESS.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);
