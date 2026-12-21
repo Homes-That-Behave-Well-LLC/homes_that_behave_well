@@ -395,14 +395,14 @@
      "id": "A",
      "obligation": "X-1 adapted recovery trigger (Area and member-Area deletion; record lost without a governed change; Store loss)",
      "status": "OPEN",
-     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202); the rest not run",
+     "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed",
      "tracked_in": "#263"
     },
     {
      "id": "B",
      "obligation": "Loss and recovery of htbw.household, including Household Settings (C2), and recovery evidence loss (C4)",
      "status": "OPEN",
-     "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings); the Owner decides how loss is produced on HA-DEV",
+     "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings). Method prepared in #263: entry disabled, htbw.household isolated by a verified move on the HA-DEV config share (never deleted or corrupted), entry enabled, Restore through Repairs; rollback by returning the hash-verified original. Execution needs its own Owner authorization. C4 stays optional",
      "tracked_in": "#263"
     },
     {
@@ -436,15 +436,15 @@
     {
      "id": "G",
      "obligation": "Biometric deletion with enrolled Voiceprints",
-     "status": "BLOCKED BY DEPENDENCY",
-     "evidence": "Needs a Voiceprint, which needs WP-22 (#163) after WP-21 and WP-20; outside WP-13's definition of done; whether it gates WP-13 is an Owner decision",
+     "status": "ASSOCIATED WITH WP-22 (DL-206); NOT ACCEPTED",
+     "evidence": "Owner direction 2026-12-21 (DL-206): WP-13 completion does not wait for it. Requirements BW-REQ-0744 and BW-REQ-0752 (CAP-032) are mapped to WP-22 and WP-76; household-scope deletion exercised at IC-2 with no enrolled Voiceprints (DL-202); automated deletion tests unchanged",
      "tracked_in": "#163"
     },
     {
      "id": "H",
      "obligation": "Remaining requirement-level verification and Owner acceptance of WP-13 requirements",
      "status": "OPEN",
-     "evidence": "166 active WP-13 requirements; requirement-level implementation status of CAP-112 is derived from feature readiness, so implemented IC-3 requirements (for example BW-REQ-2249, BW-REQ-2250) still read NOT STARTED (traceability limit, WP-03)",
+     "evidence": "WP-13 active requirements not yet accepted: CAP-003 77 (Room configuration, implemented; scenario 1), CAP-004 21 (Owner runtime verified at earlier checkpoints, not accepted; scenario 2), CAP-112 24 (of which #263 bears on BW-REQ-2047, BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065; the rest belong to other packages or are policy), CAP-010 1 (BW-REQ-1976, PE-04). Requirement-level implementation status of CAP-112 is derived from feature readiness (traceability limit, WP-03)",
      "tracked_in": "#263"
     }
    ]
@@ -788,7 +788,20 @@
    "refactor_independent": [
     "apps/htbw_voice_evidence/htbw_voice_evidence/storage.py"
    ],
-   "refactor_independent_basis": "WP-22 consumes the App only through its versioned interface; WP-76 adds App-internal stored-data format versioning afterwards and must re-verify WP-22 enrollment data against it (WP-76 prerequisites include WP-22)."
+   "refactor_independent_basis": "WP-22 consumes the App only through its versioned interface; WP-76 adds App-internal stored-data format versioning afterwards and must re-verify WP-22 enrollment data against it (WP-76 prerequisites include WP-22).",
+   "inherited_obligations": [
+    {
+     "obligation": "Owner runtime verification of biometric deletion with enrolled Voiceprints: household-scope deletion (Voice Identity disabled) and governed Person-bound deletion with at least one enrolled Voiceprint, verified by the App's deleted answer and a synchronized report",
+     "requirements": [
+      "BW-REQ-0744",
+      "BW-REQ-0752"
+     ],
+     "from": "WP-13 (obligation G; exercised at IC-2 with no enrolled Voiceprints, DL-202)",
+     "decision": "DL-206",
+     "status": "NOT ACCEPTED",
+     "tracked_in": "#163"
+    }
+   ]
   },
   {
    "id": "WP-23",
@@ -2281,14 +2294,24 @@
    "id": "PE-04",
    "class": "SCOPE CHANGE (question)",
    "summary": "CAP-010 (individual Place recovery) keeps release UNVERIFIED, while the approved recovery adaptation (DL-190, DL-191) puts individual Place recovery in Release 1.0 through CAP-009 requirements.",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-1976",
+    "BW-REQ-2078"
+   ],
    "contract": "docs/contracts/foundation-contract.md (Recovery adaptation)",
    "work_packages": [
     "WP-13"
    ],
    "smallest_decision": "Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it)",
    "blocks": "Nothing: the behaviour is already a Release 1.0 requirement of CAP-009",
-   "reconciliation": "Reconciled against PE-03 (DL-203) on 2026-12-21: not determined by it. PE-03 governs configuration surfaces and placement; PE-04 is the release assignment of CAP-010. Evidence: the Foundation contract's Recovery adaptation (DL-190, DL-191) makes individual Place recovery a Release 1.0 behaviour (trigger: deleted Area or htbw.household loss; Reattach or Remove permanently), implemented in WP-13 and exercised by the Owner at IC-2 (DL-202: missing-Area explanation, same-Floor replacement, different-Floor refusal, Remove permanently); CAP-010 itself keeps release UNVERIFIED with GAP-09 open. Remaining Owner question: assign CAP-010 to Release 1.0 as carried by CAP-009 (DL-190, DL-191), or give it another assignment. It blocks nothing."
+   "reconciliation": "Reconciled against PE-03 (DL-203) on 2026-12-21: not determined by it. PE-03 governs configuration surfaces and placement; PE-04 is the release assignment of CAP-010. Evidence: the Foundation contract's Recovery adaptation (DL-190, DL-191) makes individual Place recovery a Release 1.0 behaviour (trigger: deleted Area or htbw.household loss; Reattach or Remove permanently), implemented in WP-13 and exercised by the Owner at IC-2 (DL-202: missing-Area explanation, same-Floor replacement, different-Floor refusal, Remove permanently); CAP-010 itself keeps release UNVERIFIED with GAP-09 open. Remaining Owner question: assign CAP-010 to Release 1.0 as carried by CAP-009 (DL-190, DL-191), or give it another assignment. It blocks nothing.",
+   "owner_decision_prepared": {
+    "date": "2026-12-21",
+    "status": "AWAITING OWNER DECISION",
+    "recommendation": "Assign CAP-010 to Release 1.0, carried by CAP-009",
+    "evidence": "CAP-010's only requirement, BW-REQ-1976, is a feature description written before DEC-05 ('not yet decided'); its gap GAP-09 names DEC-05 as its decision (gaps.json), and DEC-05 is approved (DL-190). The approved Foundation contract (Recovery adaptation, DL-190, DL-191) defines individual Place recovery as BW-REQ-2078 under CAP-009, release 1.0: trigger deleted Area or htbw.household loss (C2); Reattach or Remove permanently. It is implemented in WP-13 (recovery.py, repairs.py) and Owner accepted at IC-2 (DL-202) on the Area trigger; its C2 trigger is exercised by #263 scenario 4. CAP-010 therefore has no implementation or acceptance obligation of its own beyond BW-REQ-2078; deferring it would contradict the approved contract.",
+    "statement": "I assign CAP-010 (Configuration Recovery: individual Places) to Release 1.0, carried by CAP-009. Its behaviour is the Foundation contract's Recovery adaptation for individual Places (BW-REQ-2078; DEC-05, DL-190; DEC-03, DL-191). BW-REQ-1976 is satisfied through BW-REQ-2078 and carries no separate implementation or acceptance obligation. This resolves PE-04 and accepts nothing at runtime."
+   }
   },
   {
    "id": "PE-05",

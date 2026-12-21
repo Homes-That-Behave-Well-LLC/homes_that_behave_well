@@ -3,7 +3,8 @@
 > **Document status: Operational — decision package of the Foundation architecture, SUBSTANTIALLY
 > COMPLETE; OWNER APPROVED DESIGN BASIS (DEC-24, DL-198, at `def35ef7a1f989b45f565cfd6a923c9ff355ae46`).**
 > The [decision ledger](../governance/decision-ledger.md) and accepted contracts prevail, then this package
-> ([authority order](../governance/authority-order.md)). Version 0.11.0, 2026-12-20: section 31 records DEC-24
+> ([authority order](../governance/authority-order.md)). Revised 2026-12-21 (DL-205): the classification line's DEC-24
+> status is annotated; nothing else changes. Version 0.11.0, 2026-12-20: section 31 records DEC-24
 > (DL-198); execution follows [release-1-implementation-baseline.md](release-1-implementation-baseline.md). Nothing here amends an accepted
 > requirement: every amendment is listed with its current text, proposed text and the approval it needs.
 > Tables between `generated` markers are rebuilt from [registers/foundation.json](registers/foundation.json)
@@ -33,7 +34,8 @@
 **Classification:** ENGINEERING (secondary: ARCHITECTURE GOVERNANCE) · **Release relationship:** Release
 1.0 Foundation, Release 2.0 boundary · **Requirements:** the eight AMENDMENT REQUIRED requirements
 (section 7) and the requirements of each decision's features (section 3) · **Implementation:** not
-authorized · **DEC-24:** not approved; recorded only by the Owner.
+authorized · **DEC-24:** not approved; recorded only by the Owner. *(Annotation 2026-12-21, DL-205: the Owner
+approved DEC-24 on 2026-12-20, DL-198; see section 31.)*
 
 ---
 

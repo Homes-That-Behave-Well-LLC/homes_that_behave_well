@@ -7,7 +7,8 @@
 > current test configuration quickly."* This plan prepares that clean baseline for the recommended
 > Foundation ([foundation-architecture.md](foundation-architecture.md) section 4). **It is not executed;
 > HA-DEV is not reset; Production is not touched; Asset Intelligence records are out of scope.**
-> Index: [README.md](README.md). Version 0.5.0, 2026-12-20: DEC-16 decided (DL-201) and the Owner's
+> Index: [README.md](README.md). Revised 2026-12-21 (DL-205): the DEC-24 precondition is annotated; DEC-24 was approved
+> on 2026-12-20 (DL-198). Nothing else changes. Version 0.5.0, 2026-12-20: DEC-16 decided (DL-201) and the Owner's
 > clean-baseline update; see the next section. Version 0.4.0-proposed, 2026-12-19: the Owner's greenfield development
 > direction (DL-197) and the approvals of DEC-03, DEC-04, DEC-05 and DEC-08 (DL-190 to DL-193); DEC-24 is
 > not approved. Version 0.3.0-proposed, 2026-12-16 (revised for the two-Store layout
@@ -73,6 +74,8 @@ and separately owned data stay out of it.
 - DEC-03 option D2 approved (the household config entry plus `htbw.household`, with its Person
   partition, and `htbw.trust`; the recovery Store keeps its key), with DEC-04, DEC-05, DEC-08 and DEC-24.
   DEC-03, DEC-04, DEC-05 and DEC-08 are approved (DL-190 to DL-193); DEC-24 is not.
+  *Annotation 2026-12-21 (DL-205): DEC-24 was approved on 2026-12-20 (DL-198), so every decision in
+  this precondition is now approved.*
 - WP-13A (Store persistence layer) accepted by the Owner as a no-change check on HA-DEV.
 - DEC-16 confirmed: HA-DEV is the only installation holding Room configuration.
 - An implemented, gate-verified Store-based build, deployed to HA-DEV by `scripts/deploy-to-ha.ps1` (dry
