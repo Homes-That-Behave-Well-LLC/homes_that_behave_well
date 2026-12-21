@@ -10,8 +10,9 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.7.1,
-> 2026-12-21 (DL-205: DEC-24 status references corrected, DEC-24 stays OWNER APPROVED by DL-198; DL-206: the
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.8.0,
+> 2026-12-21 (DL-207: PE-04 Owner approved; CAP-010 is Release 1.0, carried by CAP-009 through BW-REQ-2078; not runtime
+> acceptance); 0.7.1, 2026-12-21 (DL-205: DEC-24 status references corrected, DEC-24 stays OWNER APPROVED by DL-198; DL-206: the
 > enrolled-Voiceprint deletion verification is associated with WP-22; PE-04 Owner decision prepared, still open;
 > the X-1 Store-loss procedure is prepared in Issue #263, not executed); 0.7.0, 2026-12-21 (DL-204: WP-13 IC-3 Owner accepted on Core 0.3.3 at `72d62e6`, Issue #262 closed; WP-13 stays
 > IN PROGRESS; its remaining obligations are tracked in Issue #263); 0.6.1, 2026-12-21 (WP-13 IC-3 implemented on Core 0.3.3, Issue #262, not accepted: the household Voice
@@ -70,8 +71,8 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
 | 1 | Total active requirements | 2250 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2212 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 699 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 2 | Release 1.0 requirements | 2213 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 700 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 531 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
 | 5 | Requirements not yet implemented | 1345 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
@@ -100,14 +101,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 531 | 531 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 35 | 35 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 36 | 36 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
 | NOT YET IMPLEMENTED | 1345 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
 | VERIFICATION ONLY | 63 | 57 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 32 | 32 |
-| **Total (metric 2)** | 2212 | 699 |
+| **Total (metric 2)** | 2213 | 700 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -185,6 +186,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-007 | Room Interaction functions and defaults | yes | partial | REPLACE | WP-15 | 31 |
 | CAP-008 | Room Environment (projection of commissioned environmental sources; environmental authority) | yes | no | RETAIN | WP-12 | 29 |
 | CAP-009 | Configuration Recovery: Merged Places (P-09) | yes | yes | REFACTOR | WP-13 | 20 |
+| CAP-010 | Configuration Recovery: individual Places | yes | partial | NOT YET IMPLEMENTED | WP-13 | 1 |
 | CAP-011 | Floors as native targeting scope | no | no | NOT YET IMPLEMENTED | WP-16 | 12 |
 | CAP-012 | Home identity and Home-owned resource associations (Home mailbox and calendar) | no | no | NOT YET IMPLEMENTED | WP-26 | 12 |
 | CAP-013 | Foundation object model and stable identity | no | no | NOT YET IMPLEMENTED | WP-17 | 45 |
@@ -256,7 +258,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
-| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 165 | WP-13A | — | IN PROGRESS (critical chain) | G-B, G-F |
+| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 166 | WP-13A | — | IN PROGRESS (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
@@ -871,7 +873,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-13A | — | see WP-13 | 6 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
 | WP-30A | — | see WP-30 | 0 | — |
 | WP-73 | — | BW-REQ-1982 | 0 | — |
-| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250 | 20 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
+| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250 | 20 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
 | WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
@@ -984,7 +986,7 @@ Recorded for targeted resolution; none restarts architecture governance (DL-198)
 | PE-01 | ARCHITECTURAL CONTRADICTION (documentation) | OD-36 is closed by DL-133 in the open-decision index (OD-39 by DL-132) but treated as an open Preservation Holds decision in DL-192, the Foundation contract removal rules and foundation.json. | BW-REQ-1357, BW-REQ-1454, BW-REQ-2095, BW-REQ-2107 | WP-72, WP-30D | Owner states what the DL-192 deferral refers to, or that the blueprint cites DL-132 and DL-133 instead | Only erasure and retention of evidence under a hold; nothing else (DL-198) |
 | PE-02 | NEW DEPENDENCY | DEC-16 is open: whether HA-DEV is the only installation holding Room configuration. If another installation holds it, WP-13 needs a governed migration; if not, DL-197 applies and no migration is built. | — | WP-13 | Owner confirms which installations hold BehavesWell Core Room configuration (DEC-16), and later authorizes the HA-DEV reset | Nothing (resolved) |
 | PE-03 | REFACTORING DISCOVERY | Household Voice Identity settings (Voice Identity enabled, Retain Enrollment Recordings) live in config entry options; DL-191 limits the entry to installation and provider-connection settings, so they move to htbw.household unless the WP-13 Native-First assessment shows the options flow must keep them. | — | WP-13 | Owner confirms the three settings stay in the household entry options (or directs the move to htbw.household) | Nothing (resolved) |
-| PE-04 | SCOPE CHANGE (question) | CAP-010 (individual Place recovery) keeps release UNVERIFIED, while the approved recovery adaptation (DL-190, DL-191) puts individual Place recovery in Release 1.0 through CAP-009 requirements. | BW-REQ-1976, BW-REQ-2078 | WP-13 | Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it) | Nothing: the behaviour is already a Release 1.0 requirement of CAP-009 |
+| PE-04 | SCOPE CHANGE (question) | CAP-010 (individual Place recovery) keeps release UNVERIFIED, while the approved recovery adaptation (DL-190, DL-191) puts individual Place recovery in Release 1.0 through CAP-009 requirements. | BW-REQ-1976, BW-REQ-2078 | WP-13 | Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it) | Nothing (resolved by DL-207) |
 | PE-05 | FUTURE ENHANCEMENT (risk) | DEC-23 (Advanced Analytics definition) is open; if Advanced Analytics needs Release 1.0 interfaces (Historical Truth, Explainability Record access), WP-30 and WP-40 designs may need additions. | — | WP-30B, WP-40 | DEC-23 | Nothing (DL-198: unrelated open decisions do not block settled work) |
 | PE-06 | NEW DEPENDENCY | OD-97 (identity attribution error correction) is open for CAP-030; it controls correction and feedback behaviour only. | — | WP-23 | OD-97 | The correction and feedback behaviour of WP-23 only |
 | PE-07 | SCOPE CHANGE (question) | CAP-180 (distribution repository split) has release UNVERIFIED; DEC-22 must record whether Release 1.0 includes official catalog submission before any release candidate. | — | WP-74 | DEC-22 for CAP-180 | Release candidate only |

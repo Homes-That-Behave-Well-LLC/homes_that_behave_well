@@ -594,7 +594,10 @@
    ],
    "release_conflicts": [],
    "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
-   "owner_acceptance_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only"
+   "owner_acceptance_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
+   "carries": [
+    "CAP-010"
+   ]
   },
   {
    "id": "CAP-010",
@@ -604,7 +607,7 @@
    "governing": [
     "DL-179"
    ],
-   "release": "UNVERIFIED",
+   "release": "R1-FOUNDATION",
    "data": [
     "DAT-11"
    ],
@@ -621,24 +624,28 @@
    "recovery": "Self",
    "removal": "As CAP-009",
    "readiness": {
-    "defined": "no",
-    "owner_approved": "no",
-    "implemented": "no",
-    "automated_verified": "no",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "yes",
+    "automated_verified": "yes",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [
-    "#226"
+    "#226",
+    "#263"
    ],
-   "open_decisions": [
-    "GAP-09"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-13"
    ],
    "release_evidence": [
+    {
+     "rank": 1,
+     "source": "Owner decision DL-207 (PE-04, 2026-12-21)",
+     "statement": "I assign CAP-010 (Configuration Recovery: individual Places) to Release 1.0, carried by CAP-009"
+    },
     {
      "rank": 4,
      "source": "DL-179 section 5 (M-5, direction)",
@@ -646,7 +653,11 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "UNRESOLVED"
+   "superseded_release_candidate": "UNRESOLVED (resolved by DL-207: Release 1.0, carried by CAP-009)",
+   "carried_by": "CAP-009",
+   "carried_by_requirement": "BW-REQ-2078",
+   "carried_by_decision": "DL-207",
+   "readiness_note": "Readiness follows BW-REQ-2078 (CAP-009), which carries this feature (DL-207): implemented in WP-13; Owner accepted at IC-2 for the deleted-Area trigger (DL-202); the htbw.household loss (C2) trigger is verified in #263. No separate implementation or acceptance obligation."
   },
   {
    "id": "CAP-011",

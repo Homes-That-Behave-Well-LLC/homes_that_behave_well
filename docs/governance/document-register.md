@@ -448,6 +448,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-21 (DL-205, DL-206; PE-04 prepared; Issue #263 prepared).** No new Markdown file. `decision-ledger.md` adds DL-205 (DEC-24 is OWNER APPROVED by DL-198; the DL-203 reference is inaccurate; additive correction) and DL-206 (Owner direction: the enrolled-Voiceprint deletion verification is associated with WP-22). Annotated in place for DL-205: `ha-dev-clean-baseline.md` (DEC-24 precondition), `foundation-decision-package.md` (classification line) and `README.md` (index rows 16 and 17), each with a revision note. `release-1-implementation-baseline.md` 0.7.1 and `registers/work-packages.json` (WP-13 obligations, WP-22 inherited obligation, PE-04 prepared decision) follow. PE-04 stays open; WP-13 stays IN PROGRESS.
 
+**Revised 2026-12-21 (PE-04 Owner approved, DL-207; Issue #263).** No new Markdown file. `decision-ledger.md` adds DL-207; `registers/capabilities.json` assigns CAP-010 to Release 1.0, carried by CAP-009 (BW-REQ-2078); `registers/work-packages.json` marks PE-04 OWNER APPROVED; `scripts/blueprint/requirements.py` reports a carried requirement's acceptance through the requirement that carries it; `release-1-implementation-baseline.md` 0.8.0 and the generated registers follow. Not runtime acceptance.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

@@ -936,6 +936,20 @@ def enrich(
                 f"{acceptance['commit'][:7]} ({reference}): {acceptance['evidence']}"
             )
             r["acceptance_status"] = f"OWNER ACCEPTED (requirement level: {reference})"
+        elif (target := cap.get("carried_by_requirement")) and target in accepted_by:
+            # The Owner decided that this feature's obligation is satisfied through another
+            # requirement (for example PE-04, DL-207): it carries that requirement's acceptance,
+            # never one of its own.
+            package_id, acceptance = accepted_by[target]
+            reference = f"{package_id}, {acceptance['decision']}, {acceptance['checkpoint']}"
+            via = f"through {target}, {cap.get('carried_by_decision', 'Owner decision')}"
+            r["implementation"]["status"] = "OWNER ACCEPTED"
+            r["implementation"]["basis"] = f"satisfied {via} ({reference})"
+            r["acceptance_status"] = f"OWNER ACCEPTED ({via}; requirement level: {reference})"
+            r["runtime_verification"] = (
+                f"OWNER RUNTIME VERIFIED ({via}; {acceptance['checkpoint']})"
+            )
+            r["definition_gap"] = None
         r["required_decisions"] = (
             sorted({d for w in r["work_packages"] for d in wps[w]["decisions"]})
             if r["work_packages"]

@@ -32,14 +32,14 @@
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2212,
+   "value": 2213,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 699,
+   "value": 700,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -460,8 +460,8 @@
     "CAP-112"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 165,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250",
+   "requirements": 166,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/room-configuration-contract.md"
@@ -1935,6 +1935,18 @@
     "WP-13"
    ],
    "requirements": 20
+  },
+  {
+   "id": "CAP-010",
+   "name": "Configuration Recovery: individual Places",
+   "implemented": "yes",
+   "owner_accepted": "partial",
+   "classification": "NOT YET IMPLEMENTED",
+   "modules": [],
+   "work_packages": [
+    "WP-13"
+   ],
+   "requirements": 1
   },
   {
    "id": "CAP-011",
@@ -45551,6 +45563,29 @@
     "WP-03"
    ],
    "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-1976",
+   "feature": "CAP-010",
+   "component": "CMP-REC",
+   "contract": null,
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262",
+    "#263"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "OWNER ACCEPTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "OWNER ACCEPTED (through BW-REQ-2078, DL-207; requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-1977",

@@ -106,7 +106,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-11 | Decision Trace and Explainability | N | Explainability Records (DAT-06). | Recommended: Mode A keeps no Explainability repository; Mode B: the optional App's repository on its local storage and a bounded outbox in the configuration directory; native Home Assistant backup (DEC-09) | CAP-090 CAP-091 CAP-092 CAP-093 | 151 (151) | **APPROVED BUT NOT BUILT** — DL-137 SQLite is accepted; DL-137's Connected Storage location conflicts with the Owner direction (X-7); Core reconstruction is approved canon, not built; the optional App and outbox model is PROPOSED (DL-185). |
 | FR-12 | Native projection: automation-facing entities, events, actions and devices | O | Core-owned devices (household service device, Asset Devices, Place service devices only where a Place exposes entities) and their entities, event entities and actions. | Native entity and device registries | CAP-122 | 46 (46) | **PROPOSED** — PLATFORMS = [] today; catalog principles DEC-12. |
 | FR-13 | Asset domain and Asset Intelligence absorption | P Q | Asset Records (DAT-15) and Asset Devices. | Store htbw.stewardship (records); Connected Storage (documents) | CAP-060 CAP-062 CAP-065 | 47 (47) | **APPROVED BUT NOT BUILT** — Adoption plan acceptance DEC-17; retirement criteria DEC-18; no Asset record is migrated by this assignment. |
-| FR-14 | Configuration Recovery | S | Recovery records (DAT-11). | Existing recovery Store | CAP-009 CAP-010 | 21 (20) | **OWNER ACCEPTED** — P-09 Merged Place recovery OWNER ACCEPTED (checkpoints A-E); individual Places DEC-05. |
+| FR-14 | Configuration Recovery | S | Recovery records (DAT-11). | Existing recovery Store | CAP-009 CAP-010 | 21 (21) | **OWNER ACCEPTED** — P-09 Merged Place recovery OWNER ACCEPTED (checkpoints A-E); individual Places DEC-05. |
 | FR-15 | External Storage | T | The governed namespace layout, not the storage itself (HA is the provider, DL-44). | Connected Storage namespace | CAP-100 | 18 (18) | **IMPLEMENTED** — #211 closed. |
 | FR-16 | Diagnostics, Repairs and readiness | U | Nothing authoritative (ADX-09). | Native issue registry | CAP-113 CAP-120 CAP-121 | 18 (18) | **IMPLEMENTED** — Gold diagnostics and repair-issues need re-assessment as the product grows. |
 | FR-17 | Installation, upgrade, backup and removal | V | Lifecycle sequencing. | n/a | CAP-131 CAP-180 | 32 (31) | **IMPLEMENTED** — Installation and entry lifecycle IMPLEMENTED; complete removal contract PROPOSED (DEC-04); distribution split unverified (CAP-180). |
@@ -606,8 +606,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 | Requirement class (section 4) | Requirements |
 |---|---|
 | ARCHITECTURAL CONSTRAINT | 826 |
-| CONFIRMED REQUIREMENT | 612 |
-| DEFINITION GAP | 107 |
+| CONFIRMED REQUIREMENT | 613 |
+| DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |
 | QUALITY OBLIGATION | 54 |
@@ -615,17 +615,17 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2062 |
+| HOME | 2063 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2062 |
+| HOME | 2063 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
-| NOT ASSESSABLE (DEFINITION GAP) | 107 |
+| NOT ASSESSABLE (DEFINITION GAP) | 106 |
 | NOT COMMITTED (HOME AVAILABLE) | 24 |
 
 | Release 1.0 requirements conditional on | Requirements | Decision |

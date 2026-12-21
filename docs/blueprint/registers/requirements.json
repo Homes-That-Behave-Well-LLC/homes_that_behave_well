@@ -24,12 +24,12 @@
   "active": 2250,
   "superseded": 0,
   "by_release": {
-   "1.0": 2212,
+   "1.0": 2213,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
    "Unassigned": 24,
-   "Unassigned (unverified)": 3
+   "Unassigned (unverified)": 2
   },
   "by_type": {
    "HA-QUALITY": 54,
@@ -44,7 +44,7 @@
    "feature-level placeholder": 7,
    "quality rule": 54
   },
-  "definition_gaps": 107,
+  "definition_gaps": 106,
   "compound": 69,
   "by_extraction_confidence": {
    "HIGH": 1451,
@@ -62,37 +62,38 @@
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
-   "NOT APPLICABLE (not implemented)": 1551,
+   "NOT APPLICABLE (not implemented)": 1550,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
    "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3,
-   "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1
+   "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1,
+   "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
    "NOT STARTED": 1513,
-   "OWNER ACCEPTED": 47,
+   "OWNER ACCEPTED": 48,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 615,
-   "NONE": 1550,
+   "NONE": 1551,
    "REQUIREMENT-LEVEL": 47
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
-   "NOT STARTED": 1551,
-   "OWNER ACCEPTED": 47,
+   "NOT STARTED": 1550,
+   "OWNER ACCEPTED": 48,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
   "architecture": {
    "by_requirement_class": {
     "ARCHITECTURAL CONSTRAINT": 826,
-    "CONFIRMED REQUIREMENT": 612,
-    "DEFINITION GAP": 107,
+    "CONFIRMED REQUIREMENT": 613,
+    "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
     "QUALITY OBLIGATION": 54,
@@ -100,14 +101,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2062,
+    "HOME": 2063,
     "HOME, CONDITIONAL ON A DECISION": 48,
     "INTERFACE DEFINED (PROPOSED)": 5,
-    "NOT ASSESSABLE (DEFINITION GAP)": 107,
+    "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2062,
+    "HOME": 2063,
     "HOME, CONDITIONAL ON A DECISION": 48,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -131247,14 +131248,14 @@
    "statement": "Configuration Recovery: individual Places: Recovery of an individual Place's configuration after unexpected native deletion (not yet decided).",
    "feature": "CAP-010",
    "type": "PRODUCT",
-   "definition_gap": "No governed source states verifiable obligations for this feature (DL-179); define them before implementation; Feature CAP-010 is not fully defined (readiness.defined = no)",
+   "definition_gap": null,
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/blueprint/registers/capabilities.json",
     "section": "CAP-010",
     "line": null,
     "existing_id": "CAP-010",
-    "decision_status": "DL-179 section 5 (M-5, direction)",
+    "decision_status": "Owner decision DL-207 (PE-04, 2026-12-21)",
     "revision": "7c43fd3",
     "kind": "feature-level placeholder"
    },
@@ -131266,13 +131267,14 @@
    "title": "Configuration Recovery: individual Places: Recovery of an individual Place's configuration after unexpected...",
    "function": "BW-FN-16",
    "product": "BehavesWell Core",
-   "release_class": "UNVERIFIED",
-   "release": "Unassigned (unverified)",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
    "component": "CMP-REC",
    "decisions": [],
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    263
    ],
    "work_packages": [
     "WP-13"
@@ -131280,14 +131282,14 @@
    "native_ha": "Not assessed (decision pending, DEC-05) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "satisfied through BW-REQ-2078, DL-207 (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
     "modules": []
    },
    "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "acceptance_status": "OWNER ACCEPTED (through BW-REQ-2078, DL-207; requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -131296,14 +131298,14 @@
     "DEC-07",
     "DEC-16"
    ],
-   "requirement_class": "DEFINITION GAP",
+   "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-14",
     "responsibilities": [
      "FR-14"
     ],
     "role": "R1 home",
-    "coverage": "NOT ASSESSABLE (DEFINITION GAP)",
+    "coverage": "HOME",
     "conditions": [],
     "amended_by": [],
     "duplicate_of": null,

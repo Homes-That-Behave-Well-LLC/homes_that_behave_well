@@ -4469,7 +4469,7 @@
    "primary_classification": "PRODUCT",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
-   "release_relationship": "1.0, Unassigned (unverified)",
+   "release_relationship": "1.0",
    "relation": "PRODUCT DELIVERY",
    "functions": [
     "BW-FN-01",
@@ -5577,14 +5577,20 @@
    "issue": "#263",
    "title": "WP-13 completion checkpoint — X-1 recovery triggers, htbw.household loss and recovery, re-verification (baseline IC-2 remainder)",
    "state": "OPEN",
-   "primary_classification": "UNCLASSIFIED",
+   "primary_classification": "PRODUCT",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
-   "release_relationship": "Unassigned",
-   "relation": "UNMAPPED (classification pending)",
-   "functions": [],
-   "features": [],
-   "requirements": [],
+   "release_relationship": "1.0",
+   "relation": "PRODUCT DELIVERY",
+   "functions": [
+    "BW-FN-16"
+   ],
+   "features": [
+    "CAP-010"
+   ],
+   "requirements": [
+    "BW-REQ-1976"
+   ],
    "work_packages": [
     "WP-13"
    ]

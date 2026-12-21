@@ -22,14 +22,14 @@ Each requirement records its extraction confidence. Contract units and rules are
 | Functions | 25 |
 | Features | 69 |
 | Numbered requirements (active) | 2250 |
-| Release 1.0 | 2212 |
+| Release 1.0 | 2213 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
-| Unassigned (open release, see section 9) | 27 |
+| Unassigned (open release, see section 9) | 26 |
 | Product requirements | 2196 |
 | Home Assistant quality requirements | 54 |
-| Definition gaps | 107 |
+| Definition gaps | 106 |
 | Compound (decompose) | 69 |
 | Extraction confidence HIGH / MEDIUM / LOW | 1451 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
@@ -85,7 +85,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 149 | 0 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-125 Learning evidence eligibility and delegation boundary for external adaptive behaviour | 1.0 | 26 | 0 | no | Not accepted | — |
 | BW-FN-16 Recovery and Repairs | CAP-009 Configuration Recovery: Merged Places (P-09) | 1.0 | 20 | 0 | yes | Owner accepted | #226 |
-| BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | Unassigned (unverified) | 1 | 1 | no | Not accepted | #226 |
+| BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | 1.0 | 1 | 0 | yes | Not accepted | #226 #263 |
 | BW-FN-16 Recovery and Repairs | CAP-121 Repairs projection | 1.0 | 8 | 0 | yes | Not accepted | #226 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-060 Asset Records and Asset Device (Model B) | 1.0 | 24 | 0 | no | Not accepted | #222 |
 | BW-FN-17 Stewardship and Asset Intelligence absorption | CAP-061 Asset environmental risk evaluation (At Risk; governed replacement for 'Asset Health') | 1.0 | 18 | 0 | no | Not accepted | #220 #222 |
@@ -117,26 +117,27 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | AUTOMATED VERIFIED | 7 |
 | IMPLEMENTED | 480 |
 | NOT STARTED | 1513 |
-| OWNER ACCEPTED | 47 |
+| OWNER ACCEPTED | 48 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 615 |
-| NONE | 1550 |
+| NONE | 1551 |
 | REQUIREMENT-LEVEL | 47 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1551 |
+| NOT APPLICABLE (not implemented) | 1550 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 | OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
+| OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 47**, all through feature-level acceptance: CAP-009, CAP-032, CAP-110, CAP-112.
+**Owner-accepted requirements: 48**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -244,7 +245,6 @@ No test cites a requirement yet. Requirement-level links come only from explicit
 | Feature | Requirements with a definition gap |
 |---|---|
 | CAP-005 Devices & Capabilities commissioning and capability inventory | 1 |
-| CAP-010 Configuration Recovery: individual Places | 1 |
 | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1 |
 | CAP-021 Person Setup and consent records (DL-56) | 1 |
 | CAP-040 Command authorization (authenticated, admin writes, self; proxy fails closed) | 1 |
@@ -264,7 +264,6 @@ No test cites a requirement yet. Requirement-level links come only from explicit
 | CAP-150 Home Intelligence hosting boundary | UNVERIFIED | 1 |
 | CAP-151 Household Knowledge Provider pipeline | UNASSIGNED | 1 |
 | CAP-152 Generated behavior authoring | UNASSIGNED | 4 |
-| CAP-010 Configuration Recovery: individual Places | UNVERIFIED | 1 |
 | CAP-180 Distribution repository split (Marketplace Integration plus App) | UNVERIFIED | 1 |
 | CAP-161 Private coding AI appliance boundary | UNASSIGNED | 1 |
 
@@ -329,9 +328,9 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
 | #262 | WP-13 IC-3 — Household Settings placement (PE-03) and remaining WP-13 obligations | — | UNMAPPED (classification pending) | WP-13 |
-| #263 | WP-13 completion checkpoint — X-1 recovery triggers, htbw.household loss and recovery, re- | — | UNMAPPED (classification pending) | WP-13 |
+| #263 | WP-13 completion checkpoint — X-1 recovery triggers, htbw.household loss and recovery, re- | CAP-010 | PRODUCT DELIVERY | WP-13 |
 
-All issues: UNMAPPED 142, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 141, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 52 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 
