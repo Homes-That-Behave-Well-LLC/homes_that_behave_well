@@ -394,6 +394,9 @@ class VoiceEvidenceManager:
     # is about to have) mirrored the selection and the App applies it at its next
     # options check, so its "storage unavailable" is synchronization, not a fault.
     storage_selection_pending: bool = False
+    # Set while the governed Voice Identity removal runs (WP-13, #232): Voice Identity
+    # is treated as unavailable until it ends, successfully or not.
+    removal_in_progress: bool = False
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def voiceprint_exists(self, person_id: str) -> bool | None:

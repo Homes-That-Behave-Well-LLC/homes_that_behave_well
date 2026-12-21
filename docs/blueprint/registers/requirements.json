@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 43,
+  "with_requirement_level_tests": 45,
   "by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 610,
+   "FEATURE-LEVEL ONLY": 608,
    "NONE": 1588,
-   "REQUIREMENT-LEVEL": 43
+   "REQUIREMENT-LEVEL": 45
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
@@ -66,21 +66,21 @@
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 29
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 6,
-   "IMPLEMENTED": 482,
+   "AUTOMATED VERIFIED": 8,
+   "IMPLEMENTED": 480,
    "NOT STARTED": 1504,
    "OWNER ACCEPTED": 46,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
   "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 610,
+   "FEATURE-LEVEL ONLY": 608,
    "NONE": 1550,
-   "REQUIREMENT-LEVEL": 43
+   "REQUIREMENT-LEVEL": 45
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 6,
-   "IMPLEMENTED": 482,
+   "AUTOMATED VERIFIED": 8,
+   "IMPLEMENTED": 480,
    "NOT STARTED": 1542,
    "OWNER ACCEPTED": 46,
    "OWNER RUNTIME VERIFIED": 29,
@@ -40398,7 +40398,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40491,7 +40491,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40585,7 +40585,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40679,7 +40679,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40773,7 +40773,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40865,7 +40865,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -40946,7 +40946,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41027,7 +41027,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41108,7 +41108,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41191,7 +41191,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41272,7 +41272,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41355,7 +41355,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41439,7 +41439,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41522,7 +41522,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41605,7 +41605,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41690,7 +41690,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41776,7 +41776,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41867,7 +41867,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -41948,7 +41948,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42029,7 +42029,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42110,7 +42110,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42193,7 +42193,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42285,7 +42285,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42379,7 +42379,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42471,7 +42471,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42566,7 +42566,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42658,7 +42658,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42750,7 +42750,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42842,7 +42842,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -42937,7 +42937,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43029,7 +43029,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43110,7 +43110,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43195,7 +43195,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43276,7 +43276,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43357,7 +43357,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43438,7 +43438,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43519,7 +43519,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43603,7 +43603,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43684,7 +43684,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43768,7 +43768,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43849,7 +43849,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -43933,7 +43933,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44016,7 +44016,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44097,7 +44097,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44180,7 +44180,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44261,7 +44261,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44342,7 +44342,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44426,7 +44426,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44509,7 +44509,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44593,7 +44593,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44764,7 +44764,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44845,7 +44845,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -44926,7 +44926,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45095,7 +45095,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45176,7 +45176,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45257,7 +45257,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45340,7 +45340,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45421,7 +45421,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45504,7 +45504,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45587,7 +45587,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45672,7 +45672,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45753,7 +45753,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45834,7 +45834,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45917,7 +45917,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -45998,7 +45998,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46079,7 +46079,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46160,7 +46160,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46243,7 +46243,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46324,7 +46324,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46405,7 +46405,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46486,7 +46486,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46570,7 +46570,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46651,7 +46651,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46732,7 +46732,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46817,7 +46817,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46898,7 +46898,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -46981,7 +46981,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47062,7 +47062,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47145,7 +47145,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47229,7 +47229,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47312,7 +47312,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47393,7 +47393,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47476,7 +47476,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47557,7 +47557,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47640,7 +47640,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47721,7 +47721,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47802,7 +47802,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47885,7 +47885,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -47968,7 +47968,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48049,7 +48049,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48132,7 +48132,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48215,7 +48215,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48299,7 +48299,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48382,7 +48382,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48463,7 +48463,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48544,7 +48544,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48625,7 +48625,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48709,7 +48709,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48790,7 +48790,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48871,7 +48871,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -48955,7 +48955,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49038,12 +49038,22 @@
     "WP-76"
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+    "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+    "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+    "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+    "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "IMPLEMENTED",
-    "basis": "feature implemented; not verified per requirement",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "apps/htbw_voice_evidence/htbw_voice_evidence/__init__.py",
      "apps/htbw_voice_evidence/htbw_voice_evidence/__main__.py",
@@ -49120,7 +49130,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49201,7 +49211,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49284,7 +49294,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49365,7 +49375,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49446,7 +49456,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49527,7 +49537,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49608,7 +49618,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49691,12 +49701,22 @@
     "WP-76"
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+    "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+    "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+    "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+    "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "IMPLEMENTED",
-    "basis": "feature implemented; not verified per requirement",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "apps/htbw_voice_evidence/htbw_voice_evidence/__init__.py",
      "apps/htbw_voice_evidence/htbw_voice_evidence/__main__.py",
@@ -49773,7 +49793,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49856,7 +49876,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -49940,7 +49960,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50025,7 +50045,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50106,7 +50126,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50189,7 +50209,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50272,7 +50292,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50353,7 +50373,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50434,7 +50454,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50515,7 +50535,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50596,7 +50616,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50677,7 +50697,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50758,7 +50778,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50839,7 +50859,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -50920,7 +50940,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51001,7 +51021,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51082,7 +51102,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51166,7 +51186,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51249,7 +51269,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51330,7 +51350,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51413,7 +51433,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51496,7 +51516,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51577,7 +51597,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51660,7 +51680,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51743,7 +51763,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51827,7 +51847,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51910,7 +51930,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -51993,7 +52013,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52074,7 +52094,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52155,7 +52175,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52238,7 +52258,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52321,7 +52341,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52404,7 +52424,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52487,7 +52507,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52571,7 +52591,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52652,7 +52672,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52733,7 +52753,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52816,7 +52836,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52897,7 +52917,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -52980,7 +53000,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53063,7 +53083,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53146,7 +53166,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53227,7 +53247,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53308,7 +53328,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53389,7 +53409,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53470,7 +53490,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53551,7 +53571,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53632,7 +53652,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53715,7 +53735,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53796,7 +53816,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53877,7 +53897,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -53962,7 +53982,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54046,7 +54066,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54130,7 +54150,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54216,7 +54236,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54300,7 +54320,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54384,7 +54404,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54468,7 +54488,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54554,7 +54574,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54639,7 +54659,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54720,7 +54740,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54802,7 +54822,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54883,7 +54903,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -54964,7 +54984,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -55045,7 +55065,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88264,7 +88284,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88349,7 +88369,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88433,7 +88453,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -100831,7 +100851,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -100916,7 +100936,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101000,7 +101020,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101084,7 +101104,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101169,7 +101189,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101253,7 +101273,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101338,7 +101358,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101423,7 +101443,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101508,7 +101528,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101592,7 +101612,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101677,7 +101697,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -101764,7 +101784,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -105032,6 +105052,21 @@
    ],
    "native_ha": "SQLite in Connected Storage (DL-137 exception; GAP-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_storage_clearing.py::test_a_different_path_is_still_refused_while_voice_identity_is_on",
+    "tests/components/htbw/test_storage_clearing.py::test_another_storage_dependency_blocks_clearing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+    "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+    "tests/components/htbw/test_storage_clearing.py::test_diagnostics_after_clearing_report_storage_unconfigured",
+    "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+    "tests/components/htbw/test_storage_clearing.py::test_reopening_after_clearing_shows_no_path",
+    "tests/components/htbw/test_storage_clearing.py::test_unauthorized_path_is_kept_with_its_repair_then_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+    "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs",
     "tests/components/htbw/test_voice_identity.py::test_a_new_storage_path_and_voice_identity_are_saved_together",
     "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_on_proposed_storage_saves_nothing",
     "tests/components/htbw/test_voice_identity.py::test_first_storage_and_voice_identity_are_saved_together",
@@ -118080,6 +118115,21 @@
    ],
    "native_ha": "Native network storage and media directories (DL-44) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_storage_clearing.py::test_a_different_path_is_still_refused_while_voice_identity_is_on",
+    "tests/components/htbw/test_storage_clearing.py::test_another_storage_dependency_blocks_clearing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+    "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
+    "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+    "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+    "tests/components/htbw/test_storage_clearing.py::test_diagnostics_after_clearing_report_storage_unconfigured",
+    "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+    "tests/components/htbw/test_storage_clearing.py::test_reopening_after_clearing_shows_no_path",
+    "tests/components/htbw/test_storage_clearing.py::test_unauthorized_path_is_kept_with_its_repair_then_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+    "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+    "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs",
     "tests/components/htbw/test_voice_identity.py::test_a_new_storage_path_and_voice_identity_are_saved_together",
     "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_on_proposed_storage_saves_nothing",
     "tests/components/htbw/test_voice_identity.py::test_first_storage_and_voice_identity_are_saved_together",
@@ -118740,7 +118790,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -118831,7 +118881,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -118916,7 +118966,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -126831,7 +126881,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -126906,7 +126956,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -126981,7 +127031,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -127058,7 +127108,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -127133,7 +127183,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -131337,7 +131387,7 @@
    ],
    "native_ha": "Native diagnostics platform with async_redact_data (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (3 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (9 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132180,7 +132230,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132270,7 +132320,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132360,7 +132410,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132450,7 +132500,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132538,7 +132588,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132626,7 +132676,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132716,7 +132766,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132804,7 +132854,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132892,7 +132942,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -132980,7 +133030,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -133068,7 +133118,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -133156,7 +133206,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -133244,7 +133294,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -133332,7 +133382,7 @@
    ],
    "native_ha": "Supervisor App and Supervisor discovery (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (164 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (179 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -136114,7 +136164,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136418,7 +136468,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136493,7 +136543,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136568,7 +136618,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136643,7 +136693,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136718,7 +136768,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -136792,7 +136842,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -137018,7 +137068,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -137472,7 +137522,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -138308,7 +138358,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (16 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (31 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

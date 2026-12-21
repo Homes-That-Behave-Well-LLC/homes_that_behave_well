@@ -159,6 +159,9 @@ async def test_identifier_is_stable_across_restarts_and_health_checks(
 
 
 # D1: no silent relocation while Voice Identity is on -----------------------------------
+# Clearing the path is no longer refused: it runs the guided Voice Identity removal
+# first (Owner decision, WP-13 #232); test_storage_clearing.py verifies that, and the
+# clear case below verifies nothing changes before the household continues.
 @pytest.mark.parametrize("new_path", ["other", ""])
 @pytest.mark.parametrize("enable", [True, False])
 async def test_storage_cannot_change_while_voice_identity_is_on(
@@ -180,8 +183,12 @@ async def test_storage_cannot_change_while_voice_identity_is_on(
         entry,
         **{CONF_VOICE_IDENTITY_ENABLED: enable, CONF_EXTERNAL_STORAGE_PATH: target},
     )
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {CONF_EXTERNAL_STORAGE_PATH: "voice_identity_storage_locked"}
+    if new_path:
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {CONF_EXTERNAL_STORAGE_PATH: "voice_identity_storage_locked"}
+    else:
+        assert result["type"] is FlowResultType.MENU
+        assert result["step_id"] == "storage_clear"
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
     assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
     assert _branch(tmp_path).is_dir()

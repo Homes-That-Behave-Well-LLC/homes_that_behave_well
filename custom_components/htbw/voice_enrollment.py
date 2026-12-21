@@ -157,12 +157,18 @@ def _runtime_outcomes(
     )
 
 
+def _voice_identity_usable(entry: HTBWConfigEntry) -> bool:
+    """Enabled, and not in the middle of its governed removal (WP-13, #232)."""
+    evidence = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
+    return voice_identity_enabled(entry) and not getattr(evidence, "removal_in_progress", False)
+
+
 def household_enrollment_blocker(entry: HTBWConfigEntry) -> EnrollmentBlocker | None:
     """The first unmet household-wide prerequisite, from current runtime state."""
     storage_outcome, evidence_outcome, _ = _runtime_outcomes(entry)
     return household_blocker(
         external_storage=storage_outcome,
-        voice_identity_enabled=voice_identity_enabled(entry),
+        voice_identity_enabled=_voice_identity_usable(entry),
         voice_evidence=evidence_outcome,
     )
 
@@ -172,7 +178,7 @@ def enrollment_readiness(entry: HTBWConfigEntry, person_id: str) -> EnrollmentRe
     storage_outcome, evidence_outcome, evidence = _runtime_outcomes(entry)
     return evaluate_enrollment_readiness(
         external_storage=storage_outcome,
-        voice_identity_enabled=voice_identity_enabled(entry),
+        voice_identity_enabled=_voice_identity_usable(entry),
         voice_evidence=evidence_outcome,
         consent=voice_identity_consent(entry, person_id),
         voiceprint_exists=(evidence.voiceprint_exists(person_id) if evidence is not None else None),

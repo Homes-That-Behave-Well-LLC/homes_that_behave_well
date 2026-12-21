@@ -16,7 +16,8 @@ Configuration hierarchy (WP-13; DEC-03, DL-191):
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 import probatio
@@ -60,6 +61,28 @@ from .repairs_support import async_project_voice_identity_disable_issue
 from .voice_evidence import voice_identity_enabled
 
 CONF_CONFIRM = "confirm"
+STEP_VOICE_IDENTITY_DISABLE = "voice_identity_disable"
+
+
+@dataclass(frozen=True, slots=True)
+class StorageDependency:
+    """A household capability that needs the selected External Storage location.
+
+    ``guided_removal_step`` names the options step of an approved lifecycle that
+    removes the capability's use of the storage together with the selection; a
+    dependency without one blocks clearing the selection (WP-13, #232).
+    """
+
+    name: str
+    in_use: Callable[[ConfigEntry], bool]
+    guided_removal_step: str | None = None
+
+
+# Every capability that keeps data in the selected location. Voice Identity is the
+# only one today (DL-151 SS2.3); a capability added later registers itself here.
+STORAGE_DEPENDENCIES: tuple[StorageDependency, ...] = (
+    StorageDependency("Voice Identity", voice_identity_enabled, STEP_VOICE_IDENTITY_DISABLE),
+)
 
 
 def _retention_schema(default: str | None = None) -> probatio.Schema:
@@ -101,8 +124,12 @@ def _options_schema(
         if retention_default is not None
         else probatio.Required(CONF_RETAIN_ENROLLMENT_RECORDINGS)
     )
+    # A suggested value, never a default (WP-13, #232): the frontend leaves a cleared
+    # field out of the submission, and a schema default would silently put the
+    # previous path back -- the household's explicit clear must reach the flow.
     storage_key = probatio.Optional(
-        CONF_EXTERNAL_STORAGE_PATH, default=external_storage_path_default or ""
+        CONF_EXTERNAL_STORAGE_PATH,
+        description={"suggested_value": external_storage_path_default or ""},
     )
     options = list(share_candidates)
     if external_storage_path_default and external_storage_path_default not in options:
@@ -242,9 +269,11 @@ class HTBWOptionsFlow(OptionsFlow):
         making them pick it again later.
         """
         errors: dict[str, str] = {}
-        current_path = self.config_entry.options.get(CONF_EXTERNAL_STORAGE_PATH)
+        placeholders = {"dependency": ""}
+        current_path = (self.config_entry.options.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
         if user_input is not None:
-            path = user_input.get(CONF_EXTERNAL_STORAGE_PATH, "").strip()
+            # An omitted path is the household clearing it, never "unchanged" (#232).
+            path = (user_input.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
             if path:
                 is_media = await self.hass.async_add_executor_job(
                     is_media_path_sync, path, dict(self.hass.config.media_dirs)
@@ -259,14 +288,23 @@ class HTBWOptionsFlow(OptionsFlow):
                 CONF_EXTERNAL_STORAGE_PATH: path,
                 CONF_VOICE_IDENTITY_ENABLED: enable,
             }
-            if not errors and was_enabled and path != (current_path or "").strip():
+            if not errors and current_path and not path:
+                blocking = self._blocking_storage_dependencies()
+                if blocking:
+                    errors[CONF_EXTERNAL_STORAGE_PATH] = "storage_in_use"
+                    placeholders["dependency"] = ", ".join(blocking)
+                elif was_enabled:
+                    # Guided removal (Owner decision, #232): warn, then the existing
+                    # governed Voice Identity removal; the path is cleared only after it.
+                    self._pending_options = {**options, CONF_VOICE_IDENTITY_ENABLED: False}
+                    return await self.async_step_storage_clear()
+            if not errors and was_enabled and path and path != current_path:
                 # No silent relocation (connected-storage.md; DL-151 SS2.4; #212): while
-                # Voice Identity is on, its storage location cannot change or be removed.
-                # Disable it first (the App deletes its evidence), then change storage.
+                # Voice Identity is on, its storage location cannot move elsewhere.
                 errors[CONF_EXTERNAL_STORAGE_PATH] = "voice_identity_storage_locked"
             if not errors and enable and not was_enabled:
                 error = await self._async_provision_voice_identity(
-                    path, storage_changed=path != (current_path or "").strip()
+                    path, storage_changed=path != current_path
                 )
                 if error is not None:
                     errors[CONF_VOICE_IDENTITY_ENABLED] = error
@@ -285,7 +323,35 @@ class HTBWOptionsFlow(OptionsFlow):
                 voice_identity_enabled(self.config_entry),
             ),
             errors=errors,
+            description_placeholders=placeholders,
         )
+
+    def _blocking_storage_dependencies(self) -> list[str]:
+        """Capabilities using the selected location that have no guided removal."""
+        return [
+            dependency.name
+            for dependency in STORAGE_DEPENDENCIES
+            if dependency.guided_removal_step is None and dependency.in_use(self.config_entry)
+        ]
+
+    async def async_step_storage_clear(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """First warning: clearing the path also turns off Voice Identity (#232).
+
+        Nothing is deleted or changed here: Cancel ends the flow, Continue shows the
+        existing Turn off Voice Identity warning.
+        """
+        return self.async_show_menu(
+            step_id="storage_clear",
+            menu_options=["storage_clear_cancel", STEP_VOICE_IDENTITY_DISABLE],
+        )
+
+    async def async_step_storage_clear_cancel(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Keep the current settings: nothing was changed."""
+        return self.async_abort(reason="storage_clear_cancelled")
 
     async def _async_provision_voice_identity(
         self, path: str, *, storage_changed: bool
@@ -339,7 +405,9 @@ class HTBWOptionsFlow(OptionsFlow):
         Contract D, household scope; 4-5. the App deletes all biometric evidence it
         owns (attributable or not, legacy included) and verifies none remains, and
         HTBW checks that answer and Contract A; 6. only then HTBW removes the now-empty
-        Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled.
+        Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled,
+        and, when the household reached this step by clearing External Storage Path
+        (#232), the path is cleared in the same save -- never before deletion completed.
 
         The Integration never deletes biometric files itself. On any failure nothing
         is claimed: Voice Identity stays enabled, the folder stays, and the failure is
@@ -350,20 +418,35 @@ class HTBWOptionsFlow(OptionsFlow):
             if user_input.get(CONF_CONFIRM) is not True:
                 errors["base"] = "voice_identity_disable_not_confirmed"
             else:
-                error, reason = await self._async_remove_voice_identity_storage()
-                async_project_voice_identity_disable_issue(
-                    self.hass, self.config_entry, reason if error else None
-                )
+                error, reason = await self._async_guarded_removal()
+                if error != "voice_identity_removal_in_progress":
+                    # A concurrent attempt neither fails nor completes the running one.
+                    async_project_voice_identity_disable_issue(
+                        self.hass, self.config_entry, reason if error else None
+                    )
                 if error is None:
                     return self.async_create_entry(title="", data=self._pending_options)
                 errors["base"] = error
+        # A checkbox, initially unchecked (plain ``bool`` renders as one; a
+        # BooleanSelector would render a switch): explicit informed acknowledgment.
         return self.async_show_form(
-            step_id="voice_identity_disable",
-            data_schema=probatio.Schema(
-                {probatio.Required(CONF_CONFIRM, default=False): selector.BooleanSelector()}
-            ),
+            step_id=STEP_VOICE_IDENTITY_DISABLE,
+            data_schema=probatio.Schema({probatio.Required(CONF_CONFIRM, default=False): bool}),
             errors=errors,
         )
+
+    async def _async_guarded_removal(self) -> tuple[str | None, str | None]:
+        """Run the removal once at a time; Voice Identity is unusable meanwhile (#232)."""
+        evidence = getattr(self.config_entry.runtime_data, "voice_evidence", None)
+        if evidence is None:
+            return await self._async_remove_voice_identity_storage()
+        if evidence.removal_in_progress:
+            return "voice_identity_removal_in_progress", "removal_in_progress"
+        evidence.removal_in_progress = True
+        try:
+            return await self._async_remove_voice_identity_storage()
+        finally:
+            evidence.removal_in_progress = False
 
     async def _async_remove_voice_identity_storage(self) -> tuple[str | None, str | None]:
         """Run steps 3-6. Returns ``(form_error, reason)``; ``(None, None)`` on success.

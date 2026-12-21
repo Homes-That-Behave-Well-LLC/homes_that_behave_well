@@ -18783,8 +18783,8 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-22",
     "WP-76"
@@ -18975,8 +18975,8 @@
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-22",
     "WP-76"

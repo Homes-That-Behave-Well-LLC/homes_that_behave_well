@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 697,
-  "cited": 28,
-  "file_level_only": 669
+  "cases": 718,
+  "cited": 29,
+  "file_level_only": 689
  },
  "entries": [
   {
@@ -1503,6 +1503,144 @@
    ],
    "capabilities": [
     "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_manifest_is_the_single_version_source",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "MAJOR.MINOR.PATCH, and no second copy of it in the integration's code.",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_no_deployment_record_is_ever_committed",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "test_no_deployment_record_is_ever_committed",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_deploy_script_writes_the_record_diagnostics_read",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "test_deploy_script_writes_the_record_diagnostics_read",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_diagnostics_report_the_recorded_source",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "test_diagnostics_report_the_recorded_source",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_diagnostics_flag_a_record_for_another_version",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "test_diagnostics_flag_a_record_for_another_version",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_deployment_traceability.py::test_diagnostics_never_guess_an_unrecorded_source",
+   "file": "tests/components/htbw/test_deployment_traceability.py",
+   "runner": "pytest",
+   "behaviour": "test_diagnostics_never_guess_an_unrecorded_source",
+   "cites": [],
+   "components": [
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-120"
    ],
    "mapping_level": "file",
    "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
@@ -6287,6 +6425,446 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_clearing_with_voice_identity_off_persists_unconfigured",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_reopening_after_clearing_shows_no_path",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_reopening_after_clearing_shows_no_path",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_diagnostics_after_clearing_report_storage_unconfigured",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_diagnostics_after_clearing_report_storage_unconfigured",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_cancelling_the_dependency_warning_keeps_both_settings",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_deletion_needs_the_acknowledgment_checkbox",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_verified_deletion_then_storage_is_cleared",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_failed_deletion_keeps_voice_identity_and_the_path",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_unavailable_storage_stops_removal_before_any_deletion",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_voice_identity_is_unusable_and_not_rerun_while_removal_runs",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_another_storage_dependency_blocks_clearing",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_another_storage_dependency_blocks_clearing",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_unauthorized_path_is_kept_with_its_repair_then_cleared",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "test_unauthorized_path_is_kept_with_its_repair_then_cleared",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_storage_clearing.py::test_a_different_path_is_still_refused_while_voice_identity_is_on",
+   "file": "tests/components/htbw/test_storage_clearing.py",
+   "runner": "pytest",
+   "behaviour": "Clearing is guided; relocation stays refused (DL-151 SS2.4, no silent move).",
+   "cites": [
+    "DL-151"
+   ],
+   "components": [
+    "CMP-CORE",
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -16501,8 +17079,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 62,
+  "FEATURE-LEVEL ONLY": 636,
+  "REQUIREMENT": 77,
   "UNRESOLVED": 5
  }
 }

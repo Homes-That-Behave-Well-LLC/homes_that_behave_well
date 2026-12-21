@@ -639,4 +639,8 @@ async def test_diagnostics_report_voice_identity_without_paths_or_people(
     assert str(tmp_path) not in rendered
     assert SECRET not in rendered
     voice = diagnostics["household"]["voice_evidence"]["voice_identity"]
-    assert voice == {"enabled": True, "household_enrollment_blocker": None}
+    assert voice == {
+        "enabled": True,
+        "removal_in_progress": False,
+        "household_enrollment_blocker": None,
+    }

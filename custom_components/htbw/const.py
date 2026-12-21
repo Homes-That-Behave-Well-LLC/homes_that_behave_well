@@ -285,3 +285,10 @@ class StoreCondition(StrEnum):
     # RM-4) and never deleted without the household's explicit choice.
     RESIDUAL = "residual"
     WRITE_BLOCKED = "write_blocked"  # C9: a write failed or did not read back
+
+
+# Deployment traceability (WP-13, #232): written beside the installed integration by
+# scripts/deploy-to-ha.ps1 only after a verified deployment, never committed. The
+# manifest version identifies the release; the source commit identifies the source.
+DEPLOYMENT_RECORD_FILE = "deployment.json"
+DEPLOYMENT_RECORD_KEYS = ("version", "source_commit", "deployed_at")

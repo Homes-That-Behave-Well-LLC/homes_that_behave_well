@@ -188,6 +188,10 @@ async def test_diagnostics_redact_identifiers_and_do_not_export_extra_data() -> 
             "custom_components.htbw.diagnostics.async_integration_version",
             AsyncMock(return_value="0.3.0"),
         ),
+        patch(
+            "custom_components.htbw.diagnostics.async_deployment_diagnostics",
+            AsyncMock(return_value={"recorded": False, "installed_version": "0.3.0"}),
+        ),
     ):
         result = await async_get_config_entry_diagnostics(Mock(), entry)
     assert result["config_entry_id"] == REDACTED

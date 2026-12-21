@@ -12,17 +12,30 @@ platform; does not invent a new health model.
 Only explicitly selected fields are exported. Native identifiers, the App host,
 and person identifiers are redacted; the App secret is never read here at all.
 No biometric material exists in this integration to export.
+
+WP-13 (#232) adds the deployment record: the installed version, the exact source
+commit and the deployment time that the deployment script wrote after verifying
+the installed files, and whether it agrees with the installed manifest.
 """
 
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .commissioning import merged_records, place_records
-from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, DOMAIN, ParticipationState
+from .const import (
+    CONF_RETAIN_ENROLLMENT_RECORDINGS,
+    DEPLOYMENT_RECORD_FILE,
+    DEPLOYMENT_RECORD_KEYS,
+    DOMAIN,
+    ParticipationState,
+)
 from .external_storage import ExternalStorageManager
 from .foundation import reference_exists
 from .models import HTBWConfigEntry
@@ -35,6 +48,9 @@ from .voice_evidence import (
     voice_identity_enabled,
 )
 from .websocket import async_integration_version
+
+DEPLOYMENT_RECORD_PATH = Path(__file__).parent / DEPLOYMENT_RECORD_FILE
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
 TO_REDACT = {"config_entry_id", "room_id", "reference_id", "place_id", "person_id"}
 
@@ -55,6 +71,41 @@ def _external_storage_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
     }
 
 
+def _read_deployment_record_sync(path: Path) -> dict[str, str] | None:
+    """The deployment script's record, or None when absent or not well formed."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except OSError, ValueError:
+        return None
+    if not isinstance(payload, dict) or not all(
+        isinstance(payload.get(key), str) and payload[key] for key in DEPLOYMENT_RECORD_KEYS
+    ):
+        return None
+    if not _COMMIT.fullmatch(payload["source_commit"]):
+        return None
+    return {key: payload[key] for key in DEPLOYMENT_RECORD_KEYS}
+
+
+async def async_deployment_diagnostics(hass: HomeAssistant) -> dict[str, Any]:
+    """Installed version, source commit and deployment time (WP-13, #232).
+
+    Without a record (an installation not made by the deployment script, or one
+    made before records existed) the source is reported as unrecorded, never guessed.
+    """
+    version = await async_integration_version(hass)
+    record = await hass.async_add_executor_job(_read_deployment_record_sync, DEPLOYMENT_RECORD_PATH)
+    if record is None:
+        return {"recorded": False, "installed_version": version}
+    return {
+        "recorded": True,
+        "installed_version": version,
+        "recorded_version": record["version"],
+        "source_commit": record["source_commit"],
+        "deployed_at": record["deployed_at"],
+        "version_matches": record["version"] == version,
+    }
+
+
 def _voice_evidence_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
     connection = VoiceEvidenceConnection.from_entry(entry)
     manager = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
@@ -72,6 +123,7 @@ def _voice_evidence_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
     blocker = household_enrollment_blocker(entry)
     result["voice_identity"] = {
         "enabled": voice_identity_enabled(entry),
+        "removal_in_progress": manager.removal_in_progress,
         "household_enrollment_blocker": blocker.value if blocker is not None else None,
     }
     status = manager.status
@@ -142,6 +194,7 @@ async def async_get_config_entry_diagnostics(
         {
             "domain": DOMAIN,
             "integration_version": await async_integration_version(hass),
+            "deployment": await async_deployment_diagnostics(hass),
             "config_entry_id": entry.entry_id,
             "config_entry_version": entry.version,
             "household": {

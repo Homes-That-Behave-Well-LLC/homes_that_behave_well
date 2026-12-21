@@ -323,6 +323,144 @@
     "BW-REQ-1248"
    ],
    "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_reopening_after_clearing_shows_no_path",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_diagnostics_after_clearing_report_storage_unconfigured",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_on_shows_the_dependency_warning",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_dependency_warning_keeps_both_settings",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_cancelling_the_deletion_warning_deletes_and_changes_nothing",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_deletion_needs_the_acknowledgment_checkbox",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_verified_deletion_then_storage_is_cleared",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_failed_deletion_keeps_voice_identity_and_the_path",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_unavailable_storage_stops_removal_before_any_deletion",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_unusable_and_not_rerun_while_removal_runs",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_another_storage_dependency_blocks_clearing",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_voice_identity_is_the_registered_dependency_with_a_guided_removal",
+   "requirements": [
+    "BW-REQ-0744",
+    "BW-REQ-0752",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_unauthorized_path_is_kept_with_its_repair_then_cleared",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_storage_clearing.py::test_a_different_path_is_still_refused_while_voice_identity_is_on",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
   }
  ]
 }

@@ -176,12 +176,13 @@ async def test_household_options_saves_an_unauthorized_path_and_guides_authoriza
     assert "htbw-in-home-assistant.md" in issue.learn_more_url
 
     # The dropdown still shows the saved (not-yet-authorized) path as the current
-    # selection -- the household never has to choose it again.
+    # selection -- the household never has to choose it again. It is suggested, not
+    # defaulted, so that clearing it is not silently undone (WP-13, #232).
     result = await hass.config_entries.options.async_init(setup_integration.entry_id)
     storage_field = next(
         key for key in result["data_schema"].schema if key.schema == CONF_EXTERNAL_STORAGE_PATH
     )
-    assert storage_field.default() == str(tmp_path)
+    assert storage_field.description == {"suggested_value": str(tmp_path)}
 
 
 async def test_household_options_rejects_a_media_usage_path(

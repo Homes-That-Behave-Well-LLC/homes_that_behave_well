@@ -10,6 +10,13 @@
     hashes. Existing runtime bytecode caches are excluded, not copied or removed.
     Never starts, stops, reloads, or configures Home Assistant.
 
+    Deployment traceability (WP-13, Issue #232): the manifest version identifies the
+    runtime release and the commit identifies its source. A version already deployed
+    from a different commit is refused, so a version is never reused. Only after the
+    installed files are verified is deployment.json written beside them, recording
+    the version, the exact commit and the UTC deployment time; HTBW diagnostics
+    report it. The record is never committed and holds no path, address or secret.
+
 .PARAMETER Commit
     Full commit hash that passed validation and was pushed to origin/main.
 
@@ -34,6 +41,8 @@ if ($RepoRoot -ne "C:\HomesPlatformRepos\homes_that_behave_well") {
 }
 $Source = Join-Path $RepoRoot "custom_components\htbw"
 $Destination = "H:\custom_components\htbw"
+$RecordName = "deployment.json"
+$RecordPath = Join-Path $Destination $RecordName
 
 function Invoke-CheckedGit {
     param([string[]]$GitArgs)
@@ -69,7 +78,8 @@ function Get-RuntimeFiles {
     param([string]$Root)
     return @(Get-ChildItem -LiteralPath $Root -File -Recurse -Force |
         Where-Object {
-            $_.FullName -notmatch '[\\/]__pycache__[\\/]' -and $_.Extension -ne ".pyc"
+            $_.FullName -notmatch '[\\/]__pycache__[\\/]' -and $_.Extension -ne ".pyc" -and
+            $_.FullName -ne (Join-Path $Root $RecordName)
         } |
         ForEach-Object { $_.FullName.Substring($Root.Length + 1) } |
         Sort-Object)
@@ -116,9 +126,28 @@ if ($expectedFiles.Count -eq 0 -or
     @(Compare-Object $expectedFiles (Get-RuntimeFiles -Root $Source)).Count) {
     throw "Source inventory differs from the exact committed runtime inventory."
 }
-if ((Get-Content -Raw -LiteralPath (Join-Path $Source "manifest.json") |
-    ConvertFrom-Json).domain -ne "htbw") {
+$sourceManifest = Get-Content -Raw -LiteralPath (Join-Path $Source "manifest.json") |
+    ConvertFrom-Json
+if ($sourceManifest.domain -ne "htbw") {
     throw "Source manifest is not the HTBW integration."
+}
+$Version = [string]$sourceManifest.version
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+    throw "Source manifest version is not MAJOR.MINOR.PATCH: $Version"
+}
+
+# A version identifies exactly one source commit: never reuse it for another.
+if (Test-Path -LiteralPath $RecordPath -PathType Leaf) {
+    $previous = Get-Content -Raw -LiteralPath $RecordPath | ConvertFrom-Json
+    if ([string]$previous.version -eq $Version -and [string]$previous.source_commit -ne $Commit) {
+        throw "Version $Version was already deployed from commit $($previous.source_commit). Increment the manifest version."
+    }
+} elseif (Test-Path -LiteralPath (Join-Path $Destination "manifest.json") -PathType Leaf) {
+    $installedVersion = [string](Get-Content -Raw -LiteralPath (
+        Join-Path $Destination "manifest.json") | ConvertFrom-Json).version
+    if ($installedVersion -eq $Version) {
+        throw "Version $Version is installed without a deployment record, so its source is unknown. Increment the manifest version."
+    }
 }
 $sourceHashes = @{}
 foreach ($file in $expectedFiles) {
@@ -158,6 +187,7 @@ $robocopyArgs = @(
     "/XF"
     "*.pyc"
     "Thumbs.db"
+    $RecordName
 )
 
 if ($DryRun) {
@@ -168,8 +198,12 @@ Write-Host "Deploying HTBW Core (domain: htbw)"
 Write-Host "Source: $Source"
 Write-Host "Destination: $Destination"
 Write-Host "Tested commit: $Commit"
+Write-Host "Integration version: $Version"
 if ($DryRun) {
     Write-Host "Mode: DRY RUN (no files will be copied, deleted, or created)"
+} elseif (Test-Path -LiteralPath $RecordPath -PathType Leaf) {
+    # Removed first: a deployment that fails part-way leaves no record claiming it.
+    Remove-Item -LiteralPath $RecordPath
 }
 
 & robocopy @robocopyArgs
@@ -200,6 +234,24 @@ foreach ($file in $expectedFiles) {
         throw "Source changed during deployment or deployed file hash differs: $file"
     }
 }
-Write-Host "Verified $($expectedFiles.Count) runtime files for commit $Commit at $([DateTime]::UtcNow.ToString('o'))."
+$installedManifestVersion = [string](Get-Content -Raw -LiteralPath (
+    Join-Path $Destination "manifest.json") | ConvertFrom-Json).version
+if ($installedManifestVersion -ne $Version) {
+    throw "Installed manifest reports $installedManifestVersion, expected $Version."
+}
+$deployedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+$record = [ordered]@{
+    version       = $Version
+    source_commit = $Commit
+    deployed_at   = $deployedAt
+} | ConvertTo-Json
+# UTF-8 without a byte order mark, which Python's json reader requires.
+[System.IO.File]::WriteAllText($RecordPath, $record + "`n", (New-Object System.Text.UTF8Encoding $false))
+$written = Get-Content -Raw -LiteralPath $RecordPath | ConvertFrom-Json
+if ($written.version -ne $Version -or $written.source_commit -ne $Commit) {
+    throw "Deployment record could not be verified."
+}
+Write-Host "Verified $($expectedFiles.Count) runtime files for commit $Commit at $deployedAt."
+Write-Host "Installed integration version $Version; deployment record written ($RecordName)."
 Write-Host "Robocopy exit code: $exitCode. Runtime acceptance remains pending; Home Assistant was not restarted."
 exit 0
