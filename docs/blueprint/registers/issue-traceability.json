@@ -4959,7 +4959,16 @@
     "BW-REQ-2104",
     "BW-REQ-2105",
     "BW-REQ-2106",
-    "BW-REQ-2107"
+    "BW-REQ-2107",
+    "BW-REQ-2242",
+    "BW-REQ-2243",
+    "BW-REQ-2244",
+    "BW-REQ-2245",
+    "BW-REQ-2246",
+    "BW-REQ-2247",
+    "BW-REQ-2248",
+    "BW-REQ-2249",
+    "BW-REQ-2250"
    ],
    "work_packages": [
     "WP-00",
@@ -5055,7 +5064,7 @@
   {
    "issue": "#231",
    "title": "WP-13A — Store persistence layer (no household-visible change)",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
@@ -5071,7 +5080,7 @@
   {
    "issue": "#232",
    "title": "WP-13 — Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
@@ -5546,6 +5555,22 @@
    "requirements": [],
    "work_packages": [
     "WP-83"
+   ]
+  },
+  {
+   "issue": "#262",
+   "title": "WP-13 IC-3 — Household Settings placement (PE-03) and remaining WP-13 obligations",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-13"
    ]
   }
  ]

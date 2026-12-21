@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 2241 |
-| Release 1.0 | 2203 |
+| Numbered requirements (active) | 2250 |
+| Release 1.0 | 2212 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 27 |
-| Product requirements | 2187 |
+| Product requirements | 2196 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 107 |
-| Compound (decompose) | 68 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1442 / 220 / 572 |
+| Compound (decompose) | 69 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1451 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -39,7 +39,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | Function | Feature | Release | Requirements | Gaps | Implemented | Acceptance | Open issues |
 |---|---|---|---|---|---|---|---|
 | BW-FN-01 Foundation and Integration setup | CAP-013 Foundation object model and stable identity | 1.0 | 45 | 0 | no | Not accepted | — |
-| BW-FN-01 Foundation and Integration setup | CAP-112 Native Integration configuration consolidation (one household gear; no Room rows) | 1.0 | 38 | 0 | no | Not accepted | #226 |
+| BW-FN-01 Foundation and Integration setup | CAP-112 Native Integration configuration consolidation (one household gear; no Room rows) | 1.0 | 47 | 0 | no | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-110 Application shell and subject-first navigation (Slice 1) | 1.0 | 3 | 0 | yes | Owner accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-113 Review & Readiness (DL-41 states only) | 1.0 | 5 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-011 Floors as native targeting scope | 1.0 | 12 | 0 | no | Not accepted | — |
@@ -116,14 +116,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 7 |
 | IMPLEMENTED | 480 |
-| NOT STARTED | 1504 |
+| NOT STARTED | 1513 |
 | OWNER ACCEPTED | 47 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
-| FEATURE-LEVEL ONLY | 608 |
+| FEATURE-LEVEL ONLY | 617 |
 | NONE | 1550 |
 | REQUIREMENT-LEVEL | 45 |
 
@@ -131,7 +131,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1542 |
+| NOT APPLICABLE (not implemented) | 1551 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 29 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 
@@ -298,8 +298,6 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #228 | BehavesWell Voice Evidence App icon (approved mark A, theme-safe, App packaging) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #229 | WP-02 — Performance targets and measurement method | — | UNMAPPED (classification pending) | WP-02 |
 | #230 | WP-03 — Requirement-level test traceability (BW-REQ references in tests) | — | UNMAPPED (classification pending) | WP-03 |
-| #231 | WP-13A — Store persistence layer (no household-visible change) | — | UNMAPPED (classification pending) | WP-13A |
-| #232 | WP-13 — Room configuration persistence move to integration-owned Store; P-09 adaptation; H | — | UNMAPPED (classification pending) | WP-13 |
 | #233 | WP-30A — Explainability evaluation and benchmark | — | UNMAPPED (classification pending) | WP-30A |
 | #234 | WP-30B — Core reconstruction, outbox and capture API | — | UNMAPPED (classification pending) | WP-30B |
 | #235 | WP-30C — Optional Explainability App | — | UNMAPPED (classification pending) | WP-30C |
@@ -329,8 +327,9 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #259 | WP-70 — Gold evidence completion and External Storage documentation | — | UNMAPPED (classification pending) | WP-70 |
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
+| #262 | WP-13 IC-3 — Household Settings placement (PE-03) and remaining WP-13 obligations | — | UNMAPPED (classification pending) | WP-13 |
 
-All issues: UNMAPPED 140, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 141, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 51 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 
@@ -345,7 +344,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | — | IN_PROGRESS |
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | BLOCKED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 29 | DEC-13 | BLOCKED |
-| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 157 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | IN_PROGRESS |
+| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 166 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | IN_PROGRESS |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | BLOCKED |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |

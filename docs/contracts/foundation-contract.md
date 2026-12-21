@@ -9,6 +9,9 @@
 > incorporating the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12.
 > Revised 2026-12-20 (DL-195, Issue #226): *IF-11 base contract* adds the base IF-11 clauses DEC-10
 > approved with the additions, which the 2026-12-19 revision had not carried; no other change.
+> Revised 2026-12-21 (DL-203, PE-03): *Configuration placement* names where the household Voice
+> Identity settings are held, and *Configuration surfaces (PE-03)* records the Owner-approved split
+> between Home Assistant, the Core Integration UI and the Core UI; no other change.
 
 ---
 
@@ -188,13 +191,54 @@ accepted by the Owner.
 
 | Store | Owner | Holds | Boundary | Privacy | Recovery | Removal |
 |---|---|---|---|---|---|---|
-| Household config entry | FR-02 | Installation settings, provider-connection settings (Connected Storage root, Voice Evidence App connection, IF-11 pairing in Release 2.0) and one initialization marker per Store. | Native lifecycle object; every update rewrites core.config_entries and fires the update listener, so it holds only rarely changed settings. | Home Assistant core file | Not by Core (Home Assistant backup) | Deleted by Home Assistant |
-| htbw.household | FR-02 (partitions FR-03, FR-04) | Home identity, Places, Merged Places, vocabulary, commissioning state, Room Interaction, environmental authority, Delivery Surface declarations, and the Person partition: Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association, not authorization). A generation counter and the pending-operations list. | All configuration the household commissions and recovery may restore. One file means one commit for any configuration change, including the Person-to-Place and Person-to-surface references. | private=True (contains Person data) | Yes: every record kind (DEC-05) | Deleted (RM-1) |
+| Household config entry | FR-02 | Installation settings, provider-connection settings (Connected Storage root, Voice Evidence App connection, IF-11 pairing in Release 2.0) and one initialization marker per Store. Household settings chosen at installation pass through it only until htbw.household first holds them (DL-203). | Native lifecycle object; every update rewrites core.config_entries and fires the update listener, so it holds only rarely changed settings. | Home Assistant core file | Not by Core (Home Assistant backup) | Deleted by Home Assistant |
+| htbw.household | FR-02 (partitions FR-03, FR-04) | Household settings (Voice Identity household enablement, the enrollment-recording retention policy, and the household enablement of other Specialized App capabilities; DL-203), Home identity, Places, Merged Places, vocabulary, commissioning state, Room Interaction, environmental authority, Delivery Surface declarations, and the Person partition: Person Setup, preferences, messaging preferences, Person Environmental Requirements and the voice subject association (identity association, not authorization). A generation counter and the pending-operations list. | All configuration the household commissions and recovery may restore. One file means one commit for any configuration change, including the Person-to-Place and Person-to-surface references. | private=True (contains Person data) | Yes: every record kind (DEC-05) | Deleted (RM-1) |
 | htbw.trust | FR-08 | Consent, grants and roles beyond native admin, General Questions authorization, external-resource authorizations, voice authorization, delegated access, private-delivery and escalation policy, Preservation Holds. Governed record with history (DL-92). | Authority that recovery must never restore, that must be audited with history, and whose failure must fail closed without stopping home control. | private=True | Never | Deleted at Core removal (RM-4, Owner direction) |
 | htbw.merged_place_recovery (key unchanged) | FR-14 | Recovery evidence for every recoverable configuration record, the household generation it reflects, open recovery cases and the bounded event history (M-3). | DL-179 M-2 forbids evidence inside what it protects; the evidence must survive loss of htbw.household. The OWNER ACCEPTED key is kept and its schema is versioned forward rather than replaced. | private=True (now holds Person snapshots) | Is the recovery source | Deleted (RM-2) |
 | htbw.truth, htbw.identity, htbw.stewardship, htbw.communication | FR-05, FR-07, FR-06/FR-13, FR-09 | Governed operational records with history (DL-92), unchanged by this resolution. | Operational state, not configuration; one Store per owning responsibility. | private=True where Person data is held | Never (records, not configuration) | Deleted at Core removal; explanatory content already in Explainability (RM-5) |
 | Explainability repository (optional App) and Core outbox (Mode B) | FR-11, FR-15 | Explainability Records in the optional App's SQLite repository on its local storage; undelivered records in Core's bounded outbox while the App is enabled; protected by native Home Assistant backup (DEC-09). Without the App no Explainability repository exists. | Evidence memory, not configuration: different engine, write pattern, process, backup lifecycle and failure domain. | App storage (/data); outbox file in the configuration directory | Never restored as configuration or authorization; gaps recorded (DL-129 cl. 11) | Outbox: RM-5; repository: the App's lifecycle (RM-5); backups: Home Assistant (RM-6) |
 | Native registries | Home Assistant | Areas, Floors, Persons, Users, devices, entities, labels. | Core references native objects by identifier and never copies them. | Home Assistant | Never by Core | Never removed by Core except Core's own devices, entities and labels |
+
+### Configuration surfaces (PE-03, DL-203)
+
+Owner-approved 2026-12-21. Home Assistant makes native capabilities available; the BehavesWell Core
+Integration UI provisions BehavesWell platform extensions and foundational dependencies; the
+BehavesWell Core UI applies the BehavesWell Framework. These are distinct responsibilities.
+
+- Home Assistant discovers, connects, configures and manages native integrations, devices, entities and
+  services. BehavesWell consumes eligible native capabilities through supported interfaces and never
+  duplicates an integration or device-management system.
+- Availability through Home Assistant does not authorize a Person to use a capability through
+  BehavesWell.
+- The Core Integration UI (the household config entry and its native options flow) is the
+  commissioning and lifecycle surface for platform extensions and foundational dependencies:
+  installation, compatibility, household enablement, foundational configuration, connection and
+  provisioning, dependencies, health and readiness, governed enablement and disablement, removal and
+  recovery. It is never a catalog of every installed Home Assistant integration.
+- An installed extension is not automatically enabled, and an enabled extension is not automatically
+  operationally ready.
+- An extension is eligible only through a governed contract (the Specialized App Standard) that defines
+  its identity, purpose, dependencies, installation and discovery, enablement, configuration, readiness
+  and health, authorization boundaries, data ownership, removal and recovery, and the interfaces it
+  exposes to Core. Arbitrary installed software is never trusted dynamically.
+- The Core UI applies the BehavesWell Framework: Places and Rooms, equipment relationships, People and
+  their associations, capability use, Person preferences, Person-specific permissions, operational
+  configuration, behaviours, evidence use, intended outcomes and the presentation of results. It never
+  installs or provisions an external App and never bypasses Foundation configuration or authorization.
+- Person-specific authorization is expressed by Person, capability class, specific resource, permitted
+  action and relevant context where applicable. Grants are held in `htbw.trust` and enforced at the
+  data and action boundaries, never only by hiding interface elements. They govern BehavesWell-mediated
+  access and never override Home Assistant or vendor-native authorization.
+- The configuration surface does not determine where a setting is held. The Household Settings
+  (External Storage Path, Voice Identity household enablement, enrollment-recording retention, Voice
+  Evidence App provisioning, and Specialized App enablement and configuration) are managed through the
+  native options flow. The External Storage Path and the Voice Evidence App connection are held in the
+  household config entry; Voice Identity household enablement and the enrollment-recording retention
+  policy are held in `htbw.household`. Person-level consent to retain recordings remains an
+  identity-evidence authorization in `htbw.trust`.
+- A save that changes settings held in both places commits `htbw.household` first, with one verified
+  write, and then the entry (CR-2, CR-8). A refused or unverified household write changes neither.
+  Disabling a capability completes its governed removal before either is written.
 
 ### Cross-store consistency (CR-1 to CR-9)
 

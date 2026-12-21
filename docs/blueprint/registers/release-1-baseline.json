@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2241,
+   "value": 2250,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2203,
+   "value": 2212,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1336,
+   "value": 1345,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -460,14 +460,15 @@
     "CAP-112"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 156,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090",
+   "requirements": 165,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/room-configuration-contract.md"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "prerequisites": [
     "WP-13A"
@@ -2414,7 +2415,7 @@
    "work_packages": [
     "WP-13"
    ],
-   "requirements": 38
+   "requirements": 47
   },
   {
    "id": "CAP-113",
@@ -3604,7 +3605,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3628,7 +3630,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3652,7 +3655,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3676,7 +3680,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3700,7 +3705,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3724,7 +3730,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3748,7 +3755,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3772,7 +3780,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3796,7 +3805,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3820,7 +3830,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3844,7 +3855,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3868,7 +3880,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3892,7 +3905,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3916,7 +3930,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3940,7 +3955,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3964,7 +3980,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3988,7 +4005,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4012,7 +4030,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4036,7 +4055,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4060,7 +4080,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4084,7 +4105,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4108,7 +4130,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4132,7 +4155,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4156,7 +4180,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4180,7 +4205,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4204,7 +4230,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4228,7 +4255,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4567,7 +4595,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4591,7 +4620,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4615,7 +4645,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4639,7 +4670,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4663,7 +4695,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4687,7 +4720,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4711,7 +4745,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4735,7 +4770,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4759,7 +4795,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4783,7 +4820,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4807,7 +4845,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4831,7 +4870,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4855,7 +4895,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4879,7 +4920,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4903,7 +4945,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4927,7 +4970,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4951,7 +4995,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4975,7 +5020,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4999,7 +5045,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5023,7 +5070,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5047,7 +5095,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5071,7 +5120,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5095,7 +5145,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5119,7 +5170,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5143,7 +5195,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5167,7 +5220,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5191,7 +5245,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5215,7 +5270,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5239,7 +5295,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5263,7 +5320,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5287,7 +5345,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5311,7 +5370,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5335,7 +5395,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5451,7 +5512,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5475,7 +5537,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5499,7 +5562,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5523,7 +5587,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5547,7 +5612,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5571,7 +5637,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5595,7 +5662,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5619,7 +5687,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5643,7 +5712,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5667,7 +5737,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5689,7 +5760,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5710,7 +5782,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5731,7 +5804,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5752,7 +5826,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5773,7 +5848,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5794,7 +5870,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -5817,7 +5894,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5865,7 +5943,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5889,7 +5968,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5913,7 +5993,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5937,7 +6018,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5961,7 +6043,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5985,7 +6068,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29634,7 +29718,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29658,7 +29743,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29682,7 +29768,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29706,7 +29793,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29730,7 +29818,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29754,7 +29843,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29778,7 +29868,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29802,7 +29893,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29826,7 +29918,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29850,7 +29943,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41591,7 +41685,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41615,7 +41710,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41639,7 +41735,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41663,7 +41760,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41750,7 +41848,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41795,7 +41894,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41819,7 +41919,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41843,7 +41944,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41867,7 +41969,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41912,7 +42015,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41936,7 +42040,8 @@
    ],
    "issues": [
     "#226",
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -43724,7 +43829,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -43745,7 +43851,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "VERIFICATION ONLY",
    "cross_cutting": false,
@@ -43766,7 +43873,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "VERIFICATION ONLY",
    "cross_cutting": false,
@@ -43787,7 +43895,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -43808,7 +43917,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46714,7 +46824,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46735,7 +46846,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46756,7 +46868,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46777,7 +46890,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46798,7 +46912,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46819,7 +46934,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46840,7 +46956,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -46861,7 +46978,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46882,7 +47000,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46903,7 +47022,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46924,7 +47044,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46945,7 +47066,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46966,7 +47088,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -46987,7 +47110,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47008,7 +47132,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47029,7 +47154,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -47050,7 +47176,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47071,7 +47198,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47092,7 +47220,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47113,7 +47242,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47134,7 +47264,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47155,7 +47286,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -47176,7 +47308,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47197,7 +47330,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47218,7 +47352,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47239,7 +47374,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47260,7 +47396,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47281,7 +47418,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47302,7 +47440,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47323,7 +47462,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47344,7 +47484,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47365,7 +47506,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47386,7 +47528,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
@@ -47407,7 +47550,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47428,7 +47572,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47449,7 +47594,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47470,7 +47616,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47491,7 +47638,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47512,7 +47660,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47533,7 +47682,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47554,7 +47704,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47575,7 +47726,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47596,7 +47748,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47617,7 +47770,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -47638,7 +47792,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47659,7 +47814,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": false,
@@ -47680,7 +47836,8 @@
     "WP-13"
    ],
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
@@ -51028,6 +51185,204 @@
    "implementation": "NOT STARTED",
    "verification": [
     "WP-80"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2242",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2243",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2244",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2245",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2246",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2247",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2248",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2249",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2250",
+   "feature": "CAP-112",
+   "component": "CMP-CORE",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-13"
+   ],
+   "issues": [
+    "#232",
+    "#262"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "FEATURE-LEVEL ONLY",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-13"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

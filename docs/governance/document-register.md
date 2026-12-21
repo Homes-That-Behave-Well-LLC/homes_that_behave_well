@@ -442,6 +442,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-21 (WP-13 IC-2 Owner accepted, DL-202; Issue #232 closed).** No new Markdown file. `decision-ledger.md` adds DL-202; `release-1-implementation-baseline.md` (0.5.0) records the IC-2 acceptance with WP-13 still IN PROGRESS; `registers/work-packages.json` gives WP-13 an `interim_acceptances` record (BW-REQ-0691, BW-REQ-2078, BW-REQ-2079 accepted at requirement level); `scripts/blueprint/requirements.py` applies an interim acceptance without completing its work package; code-map notes and the regenerated inventory and requirement views follow. No runtime code changed.
 
+**Revised 2026-12-21 (PE-03 Owner approved, DL-203; WP-13 IC-3, Issue #262).** No new Markdown file. `decision-ledger.md` adds DL-203; `foundation-contract.md` adds *Configuration surfaces (PE-03)* and names the household Voice Identity settings in the *Configuration placement* table (generating BW-REQ-2242 to BW-REQ-2250 and amending BW-REQ-2050 and BW-REQ-2051); `foundation-architecture.md` section 4 holders follow the contract; `release-1-implementation-baseline.md` (0.6.0) and `registers/work-packages.json` record PE-03 as resolved, the PE-04 reconciliation (still open) and Issue #262.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

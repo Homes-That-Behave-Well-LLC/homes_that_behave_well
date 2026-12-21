@@ -334,7 +334,8 @@
    "tests": "Review section 181 acceptance tests",
    "acceptance": "Owner runtime: one household gear, no Room rows",
    "issues": [
-    "#232"
+    "#232",
+    "#262"
    ],
    "status": "IN_PROGRESS",
    "track": "T1",
@@ -348,7 +349,7 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; recommission HA-DEV on the new model (reset needs its own authorization, DL-197); X-1 adapted recovery trigger",
    "definition_of_done": "Owner runtime acceptance of the adapted trigger (X-1) and of the unchanged Places behaviour",
    "blocking_decisions": [],
-   "authorization": "DL-201 (Owner, 2026-12-20): \"The Owner further authorizes WP-13 implementation under the accepted Release 1.0 Implementation Baseline.\" Not authorized: \"Automatically accepting or closing WP-13.\" Completion needs Owner runtime acceptance.",
+   "authorization": "DL-201 (Owner, 2026-12-20): \"The Owner further authorizes WP-13 implementation under the accepted Release 1.0 Implementation Baseline.\" Not authorized: \"Automatically accepting or closing WP-13.\" Completion needs Owner runtime acceptance. DL-203 (Owner, 2026-12-21, PE-03): \"Create the WP-13 IC-3 implementation issue.\" \"Implement already-authorized WP-13 work within its scope.\" Not authorized: \"Closure of WP-13 without Owner runtime acceptance.\"",
    "implementation_note": "Implemented on main, not accepted (Issue #232): one household entry (version 3, no subentries); every Place and Merged Place a record in htbw.household committed through one verified write (household.async_commit) with no reload; optimistic concurrency (a record changed after it was read is refused); recovery Store schema 1.2 tracks every record with its generation; triggers are a deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 restores htbw.household whole or not at all; a residual Store from an earlier installation is never adopted. Version 1 and 2 entries are refused, not migrated (DEC-16, DL-201). The Room subentry flows and the #201 migration are removed now rather than after acceptance: DEC-16 leaves no subentry configuration for them to serve. Household Voice Identity settings stay in entry options pending PE-03. IC-2 remediation (Issue #232, Core 0.3.2, 1dcc08e) Owner accepted at IC-2 (DL-202); WP-13 is not complete.",
    "interim_acceptances": [
     {
@@ -2193,8 +2194,10 @@
     "WP-13"
    ],
    "smallest_decision": "Owner confirms the three settings stay in the household entry options (or directs the move to htbw.household)",
-   "blocks": "Nothing",
-   "assessment": "WP-13 Native-First assessment (2026-12-20, Issue #232): Retain Enrollment Recordings, Voice Identity enabled and the External Storage path are edited together in the native options flow, which validates them as one change (Voice Identity needs a usable storage root; DL-145 asks the retention choice at installation). Moving two of them to htbw.household would split one household save into an entry write and a Store write (CR-2 one commit point; CR-8 no cross-store transaction) and replace the native options flow with a custom panel or a flow that writes outside its entry. Recommendation: keep them in the entry options as installation settings. This differs from the DL-191 reading in this exception, so it needs an Owner decision; until then they stay where they are and nothing is moved."
+   "blocks": "Nothing (resolved)",
+   "assessment": "WP-13 Native-First assessment (2026-12-20, Issue #232): Retain Enrollment Recordings, Voice Identity enabled and the External Storage path are edited together in the native options flow, which validates them as one change (Voice Identity needs a usable storage root; DL-145 asks the retention choice at installation). Moving two of them to htbw.household would split one household save into an entry write and a Store write (CR-2 one commit point; CR-8 no cross-store transaction) and replace the native options flow with a custom panel or a flow that writes outside its entry. Recommendation: keep them in the entry options as installation settings. This differs from the DL-191 reading in this exception, so it needs an Owner decision; until then they stay where they are and nothing is moved.",
+   "status": "OWNER APPROVED",
+   "resolution": "Resolved 2026-12-21 by the Owner's approval of the final PE-03 definition (DL-203): Home Assistant makes native capabilities available, the Core Integration UI provisions platform extensions and foundational dependencies, the Core UI applies the BWF; the configuration surface does not determine authoritative persistence. The native options flow stays the one surface for the Household Settings. Applied to the approved contracts (foundation-contract.md, Configuration placement and Configuration surfaces): Voice Identity household enablement and the enrollment-recording retention policy are held in htbw.household; the External Storage Path and the Voice Evidence App connection stay in the entry. The 2026-12-20 assessment recommendation to keep them in options is superseded. Implementation: WP-13 IC-3."
   },
   {
    "id": "PE-04",
@@ -2206,7 +2209,8 @@
     "WP-13"
    ],
    "smallest_decision": "Owner confirms CAP-010 is carried by CAP-009 in Release 1.0 (or assigns it)",
-   "blocks": "Nothing: the behaviour is already a Release 1.0 requirement of CAP-009"
+   "blocks": "Nothing: the behaviour is already a Release 1.0 requirement of CAP-009",
+   "reconciliation": "Reconciled against PE-03 (DL-203) on 2026-12-21: not determined by it. PE-03 governs configuration surfaces and placement; PE-04 is the release assignment of CAP-010. Evidence: the Foundation contract's Recovery adaptation (DL-190, DL-191) makes individual Place recovery a Release 1.0 behaviour (trigger: deleted Area or htbw.household loss; Reattach or Remove permanently), implemented in WP-13 and exercised by the Owner at IC-2 (DL-202: missing-Area explanation, same-Floor replacement, different-Floor refusal, Remove permanently); CAP-010 itself keeps release UNVERIFIED with GAP-09 open. Remaining Owner question: assign CAP-010 to Release 1.0 as carried by CAP-009 (DL-190, DL-191), or give it another assignment. It blocks nothing."
   },
   {
    "id": "PE-05",
