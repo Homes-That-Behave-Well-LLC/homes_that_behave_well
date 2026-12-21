@@ -346,7 +346,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | — | IN_PROGRESS |
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | BLOCKED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 29 | DEC-13 | BLOCKED |
-| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 166 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | IN_PROGRESS |
+| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 166 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | BLOCKED |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |

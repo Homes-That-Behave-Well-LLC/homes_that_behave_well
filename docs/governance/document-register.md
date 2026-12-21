@@ -454,6 +454,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-21 (X-1 successful path Owner accepted, DL-208; Issue #263).** No new Markdown file. `decision-ledger.md` adds DL-208; `registers/work-packages.json` records the WP-13 X-1 interim acceptance (BW-REQ-2047 and BW-REQ-2081 accepted; partial and not-covered scope listed), the X-1 runtime evidence and the reconciled obligations A, B, F and H; `registers/capabilities.json` updates the CAP-010 readiness note; `release-1-implementation-baseline.md` 0.9.0 and the generated registers follow. WP-13 stays IN PROGRESS.
 
+**Revised 2026-12-21 (Foundation Progression Gate, DL-209; WP-13 qualified closure; Issue #263).** No new Markdown file. `decision-ledger.md` adds DL-209; `registers/work-packages.json` marks WP-13 COMPLETED with its qualified acceptance, `completion_qualification` and deferred obligations D-1 to D-11, updates obligations A to H and finding F-1, and records the deferred obligations on release gates G-A, G-C, G-E, G-F and G-H; `release-1-implementation-baseline.md` 0.10.0 and the generated registers follow. No requirement acceptance changes; Release 1.0 is not accepted.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

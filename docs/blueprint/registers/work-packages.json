@@ -332,13 +332,22 @@
    ],
    "scope": "Review sections 176-178; ha-dev-clean-baseline.md",
    "tests": "Review section 181 acceptance tests",
-   "acceptance": "Owner runtime: one household gear, no Room rows",
+   "acceptance": {
+    "decision": "DL-209",
+    "disposition": "QUALIFIED OWNER ACCEPTANCE: Foundation sufficient for Release 1.0 progression (not blanket acceptance of every requirement)",
+    "date": "2026-12-21",
+    "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+    "version": "0.3.3",
+    "checkpoint": "Foundation Progression Gate (WP-13 qualified closure)",
+    "issue": "#263",
+    "evidence": "Owner-verified on HA-DEV across IC-1 (DL-200, WP-13A), IC-2 (DL-202), IC-3 (DL-204), #263 G1 (Owner observation) and X-1 (DL-208): household configuration persistence; native configuration UI; Foundation Store health; Voice Identity household settings; enrollment-retention synchronization; Connected Storage configuration; combined saves; governed storage removal; Voice Evidence App convergence; Places and Merged Places; Merge and Unmerge; missing-Area detection; Repairs and reattachment; permanent removal; Household Store-loss detection; recovery from independent evidence; preservation of household configuration and Trust; recovery generation handling; persistence after restart; version and deployment provenance. Requirement-level acceptances are only those already recorded (DL-200, DL-202, DL-204, DL-208); this closure accepts no further requirement. Deferred obligations are listed in deferred_obligations."
+   },
    "issues": [
     "#232",
     "#262",
     "#263"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Move Places, Merged Places, vocabulary, Room Interaction and household settings from config subentries and options into htbw.household; adapt P-09 recovery triggers; retire the subentry carrier after runtime acceptance; HA-DEV clean baseline under its own authorization.",
    "deliverables": [
@@ -423,56 +432,56 @@
     {
      "id": "A",
      "obligation": "X-1 adapted recovery trigger (Area and member-Area deletion; record lost without a governed change; Store loss)",
-     "status": "OPEN",
+     "status": "DEFERRED: residue D-3 (record lost without a governed change). Area deletion (DL-202), member-Area detection and reattachment (G1, Owner-verified in DL-209) and the Store-loss successful path (DL-208) satisfied (class A)",
      "evidence": "Individual Place Area deletion exercised at IC-2 (DL-202). Member-Area deletion and Store loss (C2) not run at runtime; C2 is accepted at requirement level on automated evidence (DL-200: 'The failure cases C2 to C9 are evidenced by automated tests only'). Controlled, reversible HA-DEV procedure prepared in #263 (2026-12-21), not executed. #263 G1: member-Area deletion detected twice and resolved by Reattach (Owner runtime observation, not acceptance). X-1 (DL-208, 2026-12-21): the Store-loss (C2) trigger's successful restore path is OWNER ACCEPTED; member-Area deletion remains Owner-observed at G1, not accepted; a record lost without a governed change is not exercised",
      "tracked_in": "#263"
     },
     {
      "id": "B",
      "obligation": "Loss and recovery of htbw.household, including Household Settings (C2), and recovery evidence loss (C4)",
-     "status": "OPEN (successful restore path OWNER ACCEPTED, DL-208)",
+     "status": "DEFERRED: residue D-4, D-5, D-6, D-7. Successful restore path satisfied (DL-208, class A)",
      "evidence": "Automated only (test_merged_recovery, test_stores, test_household_settings). Method prepared in #263: entry disabled, htbw.household isolated by a verified move on the HA-DEV config share (never deleted or corrupted), entry enabled, Restore through Repairs; rollback by returning the hash-verified original. Execution needs its own Owner authorization. C4 stays optional. Executed 2026-12-21: Restore from recovery copies OWNER ACCEPTED (DL-208), including Household Settings, Trust untouched and persistence across restart. Not exercised: Start again with empty configuration, R1 rollback rehearsal, corruption variants, C4 and simultaneous loss",
      "tracked_in": "#263"
     },
     {
      "id": "C",
      "obligation": "Slice 1: Places and Room configuration on the Store model",
-     "status": "OPEN",
+     "status": "DEFERRED: D-1",
      "evidence": "IC-1 (DL-200) on the WP-13A code. #263 G1 (2026-12-21): the pre-existing Places and vocabulary persisted unchanged through G1, including a restart; the Slice 1 assignment and reload steps were not evidenced (UNKNOWN)",
      "tracked_in": "#263"
     },
     {
      "id": "D",
      "obligation": "Merge/Unmerge: independent Place configuration preserved and restored",
-     "status": "OPEN",
+     "status": "DEFERRED: D-2",
      "evidence": "#263 G1: Merge and Unmerge occurred (final Merged Place; evidence release events); preservation of independent configuration through Unmerge not evidenced (UNKNOWN)",
      "tracked_in": "#263"
     },
     {
      "id": "E",
      "obligation": "Re-merge of previously separated Places",
-     "status": "OPEN",
+     "status": "SATISFIED (class A): re-merge occurred with no duplicate Places (G1 observation; Owner-verified Merge and Unmerge behaviour, DL-209)",
      "evidence": "#263 G1: re-merge occurred; final state has no duplicate Places",
      "tracked_in": "#263"
     },
     {
      "id": "F",
      "obligation": "P-09 re-verification on the adapted Foundation",
-     "status": "OPEN",
+     "status": "DEFERRED: D-3 (Snapshots accepted, DL-208)",
      "evidence": "IC-1 on WP-13A; IC-2 partial (Area case); full run pending. X-1 (DL-208): P-09 rows Snapshots (BW-REQ-2081) accepted; Repairs, Restart (re-verified); Recovery identity, Corruption, Restore partial (BW-REQ-2082, BW-REQ-2085, BW-REQ-2088)",
      "tracked_in": "#263"
     },
     {
      "id": "G",
      "obligation": "Biometric deletion with enrolled Voiceprints",
-     "status": "ASSOCIATED WITH WP-22 (DL-206); NOT ACCEPTED",
+     "status": "OUTSIDE WP-13: D-11 (WP-22, #163, DL-206)",
      "evidence": "Owner direction 2026-12-21 (DL-206): WP-13 completion does not wait for it. Requirements BW-REQ-0744 and BW-REQ-0752 (CAP-032) are mapped to WP-22 and WP-76; household-scope deletion exercised at IC-2 with no enrolled Voiceprints (DL-202); automated deletion tests unchanged",
      "tracked_in": "#163"
     },
     {
      "id": "H",
      "obligation": "Remaining requirement-level verification and Owner acceptance of WP-13 requirements",
-     "status": "OPEN",
+     "status": "DEFERRED: D-10",
      "evidence": "WP-13 active requirements not yet accepted: CAP-003 77 (Room configuration, implemented; scenario 1), CAP-004 21 (Owner runtime verified at earlier checkpoints, not accepted; scenario 2), CAP-112 24 (of which #263 bears on BW-REQ-2047, BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065; the rest belong to other packages or are policy), CAP-010 1 (BW-REQ-1976, PE-04). Requirement-level implementation status of CAP-112 is derived from feature readiness (traceability limit, WP-03). DL-208 accepts BW-REQ-2047 and BW-REQ-2081 (CAP-112); BW-REQ-2051, BW-REQ-2053, BW-REQ-2059 exercised, not accepted",
      "tracked_in": "#263"
     }
@@ -539,7 +548,209 @@
       "BW-REQ-2079",
       "BW-REQ-1835"
      ],
-     "status": "RECORDED; not implemented (needs its own bounded authorization); does not block X-1"
+     "status": "RECORDED; not implemented (needs its own bounded authorization); preserved as deferred obligation D-9 at WP-13 closure (DL-209)"
+    }
+   ],
+   "completion_qualification": "Closed with qualification under DL-209. The register's status vocabulary has no qualified-closure value; COMPLETED is used with this qualification and the deferred_obligations list, which stays governed. No UNKNOWN is converted to PASS; Room Interaction assignment recovery was not tested (none existed in the fixture); untested failure paths are not claimed.",
+   "deferred_obligations": [
+    {
+     "id": "D-1",
+     "class": "C. Ordinary operational verification deferred to the affected capability",
+     "obligation": "Room Interaction assignment persistence (save, reload, restart) and recovery after Store loss (DL-208 limit A; G1 A, B, C UNKNOWN; obligation C)",
+     "requirements": [
+      "BW-REQ-1832",
+      "BW-REQ-2051"
+     ],
+     "capabilities": [
+      "CAP-003",
+      "CAP-004"
+     ],
+     "tests": [
+      "test_merged_recovery.py::test_a_lost_household_is_restored_whole_from_recovery_evidence",
+      "test_stores.py::test_existing_stores_load_unchanged_on_restart"
+     ],
+     "dependency": "A Room Interaction assignment commissioned on HA-DEV",
+     "owner_gate": "WP-15 (Formal Slice 2 review, CAP-003/CAP-004) and release gate G-F"
+    },
+    {
+     "id": "D-2",
+     "class": "C. Ordinary operational verification deferred to the affected capability",
+     "obligation": "Missing G1 intermediate evidence: s1-after-reload, s1-after-restart, s3-merged, s3-unmerged, s4-remerged, s5-reattached; independent configuration kept through Unmerge (G1 F), Merged Place commissioning (G1 D), different-Floor restriction on Merge (G1 I) (obligations D, E)",
+     "requirements": [
+      "BW-REQ-1833",
+      "BW-REQ-1835",
+      "BW-REQ-1832"
+     ],
+     "capabilities": [
+      "CAP-004"
+     ],
+     "tests": [],
+     "dependency": "None (Owner HA-DEV run with saved diagnostics)",
+     "owner_gate": "WP-15 (Formal Slice 2 review)"
+    },
+    {
+     "id": "D-3",
+     "class": "B. Automated verification complete, Owner runtime acceptance deferred",
+     "obligation": "Full P-09 failure-path verification on the adapted Foundation: record lost without a governed change, failed or refused restore, stale and invalid evidence, pending-operation resumption (obligation F; obligation A residue)",
+     "requirements": [
+      "BW-REQ-2059",
+      "BW-REQ-2060",
+      "BW-REQ-2085",
+      "BW-REQ-2087",
+      "BW-REQ-2088"
+     ],
+     "capabilities": [
+      "CAP-009",
+      "CAP-112"
+     ],
+     "tests": [
+      "test_merged_recovery.py::test_a_lost_record_is_detected_and_raises_an_integration_issue",
+      "test_merged_recovery.py::test_restore_is_refused_when_the_household_relationships_changed",
+      "test_merged_recovery.py::test_a_failed_restore_keeps_the_evidence_and_claims_nothing",
+      "test_merged_recovery.py::test_stale_and_invalid_records_are_handled_safely",
+      "test_stores.py::test_pending_follow_ups_resume_at_every_setup"
+     ],
+     "dependency": "None",
+     "owner_gate": "Release gates G-F and G-H"
+    },
+    {
+     "id": "D-4",
+     "class": "B. Automated verification complete, Owner runtime acceptance deferred",
+     "obligation": "Empty-start recovery (Start again with empty household configuration; offered at X-1, not selected)",
+     "requirements": [
+      "BW-REQ-2068"
+     ],
+     "capabilities": [
+      "CAP-112"
+     ],
+     "tests": [
+      "test_stores.py::test_a_lost_household_store_is_never_a_fresh_install",
+      "test_stores.py::test_household_fix_flow_starts_again_only_after_confirmation"
+     ],
+     "dependency": "None",
+     "owner_gate": "Release gate G-F"
+    },
+    {
+     "id": "D-5",
+     "class": "D. Edge-case recovery verification deferred to a later acceptance gate",
+     "obligation": "R1 rollback rehearsal (return of the hash-verified original htbw.household) (DL-208 limit B)",
+     "requirements": [],
+     "capabilities": [
+      "CAP-112"
+     ],
+     "tests": [],
+     "dependency": "Owner authorization for a Store manipulation on HA-DEV",
+     "owner_gate": "Release gate G-F (restart, backup and restore checks)"
+    },
+    {
+     "id": "D-6",
+     "class": "B. Automated verification complete, Owner runtime acceptance deferred",
+     "obligation": "Corruption variants, including Home Assistant's .corrupt copy never read or modified, unreadable, newer and other-shape Stores (DL-208 limit D)",
+     "requirements": [
+      "BW-REQ-2066",
+      "BW-REQ-2068",
+      "BW-REQ-2085"
+     ],
+     "capabilities": [
+      "CAP-112"
+     ],
+     "tests": [
+      "test_stores.py::test_an_unreadable_household_store_is_retried_then_reported",
+      "test_stores.py::test_a_newer_stored_version_is_never_overwritten",
+      "test_stores.py::test_a_failed_migration_leaves_the_stored_file_as_it_was",
+      "test_stores.py::test_a_household_store_of_another_shape_is_never_overwritten"
+     ],
+     "dependency": "None",
+     "owner_gate": "Release gates G-F and G-H"
+    },
+    {
+     "id": "D-7",
+     "class": "B. Automated verification complete, Owner runtime acceptance deferred",
+     "obligation": "Simultaneous loss of htbw.household and recovery evidence; recovery evidence loss (C4) (DL-208 limit E; obligation B residue)",
+     "requirements": [
+      "BW-REQ-2053",
+      "BW-REQ-2085"
+     ],
+     "capabilities": [
+      "CAP-112"
+     ],
+     "tests": [
+      "test_stores.py::test_lost_recovery_evidence_is_not_restarted_until_acknowledged",
+      "test_stores.py::test_a_lost_governed_record_store_fails_only_its_own_responsibility"
+     ],
+     "dependency": "None",
+     "owner_gate": "Release gate G-F"
+    },
+    {
+     "id": "D-8",
+     "class": "E. Dependent on functionality not yet implemented",
+     "obligation": "Authorization revalidation scenarios: restore re-evaluates authorization from current trust; revocation and restore reconciliation (DL-190); Person partition, Person snapshots and person_id independence",
+     "requirements": [
+      "BW-REQ-2088",
+      "BW-REQ-2051",
+      "BW-REQ-2053",
+      "BW-REQ-2082"
+     ],
+     "capabilities": [
+      "CAP-112"
+     ],
+     "tests": [
+      "test_merged_recovery.py::test_restore_requires_an_administrator_and_an_explicit_confirmation",
+      "test_stores.py::test_lost_trust_fails_closed_while_home_control_continues"
+     ],
+     "dependency": "People and Trust (WP-20, WP-21, WP-24)",
+     "owner_gate": "Release gate G-E"
+    },
+    {
+     "id": "D-9",
+     "class": "C. Ordinary operational verification deferred to the affected capability",
+     "obligation": "Finding F-1: replacement Area selector offers only eligible Areas (UI improvement; backend validation authoritative; not a contract violation)",
+     "requirements": [
+      "BW-REQ-2078",
+      "BW-REQ-2079",
+      "BW-REQ-1835"
+     ],
+     "capabilities": [
+      "CAP-009",
+      "CAP-004"
+     ],
+     "tests": [],
+     "dependency": "Its own bounded Owner implementation authorization",
+     "owner_gate": "Recorded finding F-1; candidate for a bounded ENGINEERING item; Gold UI evidence (release gate G-C)"
+    },
+    {
+     "id": "D-10",
+     "class": "C. Ordinary operational verification deferred to the affected capability",
+     "obligation": "Remaining requirement-level acceptance of WP-13 capabilities (obligation H): CAP-003 and CAP-004 requirements NOT ACCEPTED or PARTIAL; CAP-112 requirements not accepted (BW-REQ-2051, BW-REQ-2053, BW-REQ-2059, BW-REQ-2065 and the rest)",
+     "requirements": [
+      "BW-REQ-2051",
+      "BW-REQ-2053",
+      "BW-REQ-2059",
+      "BW-REQ-2065"
+     ],
+     "capabilities": [
+      "CAP-003",
+      "CAP-004",
+      "CAP-112"
+     ],
+     "tests": [],
+     "dependency": "WP-03 requirement-level test traceability",
+     "owner_gate": "WP-15 (CAP-003, CAP-004), WP-03 and release gate G-A"
+    },
+    {
+     "id": "D-11",
+     "class": "Outside WP-13 (DL-206)",
+     "obligation": "Biometric deletion with enrolled Voiceprints (obligation G)",
+     "requirements": [
+      "BW-REQ-0744",
+      "BW-REQ-0752"
+     ],
+     "capabilities": [
+      "CAP-032"
+     ],
+     "tests": [],
+     "dependency": "Voice enrollment (WP-22)",
+     "owner_gate": "WP-22, Issue #163"
     }
    ]
   },
@@ -2207,6 +2418,9 @@
    ],
    "work_packages": [
     "WP-03"
+   ],
+   "carried_obligations": [
+    "WP-13 D-10 (DL-209)"
    ]
   },
   {
@@ -2233,6 +2447,9 @@
    "work_packages": [
     "WP-14",
     "WP-70"
+   ],
+   "carried_obligations": [
+    "WP-13 D-9 (DL-209)"
    ]
   },
   {
@@ -2264,6 +2481,9 @@
     "WP-24",
     "WP-25",
     "WP-83"
+   ],
+   "carried_obligations": [
+    "WP-13 D-8 (DL-209)"
    ]
   },
   {
@@ -2279,6 +2499,14 @@
     "WP-13",
     "WP-72",
     "WP-30D"
+   ],
+   "carried_obligations": [
+    "WP-13 D-1 (DL-209)",
+    "WP-13 D-3 (DL-209)",
+    "WP-13 D-4 (DL-209)",
+    "WP-13 D-5 (DL-209)",
+    "WP-13 D-6 (DL-209)",
+    "WP-13 D-7 (DL-209)"
    ]
   },
   {
@@ -2304,6 +2532,10 @@
     "WP-13A",
     "WP-30B",
     "WP-30C"
+   ],
+   "carried_obligations": [
+    "WP-13 D-3 (DL-209)",
+    "WP-13 D-6 (DL-209)"
    ]
   },
   {

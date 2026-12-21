@@ -102,14 +102,14 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 4,
+   "value": 5,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
   {
    "n": 13,
    "metric": "Work packages WAITING",
-   "value": 32,
+   "value": 31,
    "source": "this register",
    "rule": "a prerequisite is not COMPLETE"
   },
@@ -475,7 +475,7 @@
     "WP-13A"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/commissioning.py",
@@ -639,7 +639,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "READY",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [

@@ -10,7 +10,9 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.9.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.10.0,
+> 2026-12-21 (DL-209: Foundation Progression Gate Owner approved; WP-13 COMPLETED with a qualified Owner acceptance, deferred
+> obligations D-1 to D-11 carried by release gates; no requirement newly accepted; Release 1.0 not accepted; WP-17 dependency-ready); 0.9.0,
 > 2026-12-21 (DL-208: X-1 successful Household Store-loss recovery path Owner accepted; BW-REQ-2047 and BW-REQ-2081
 > accepted at requirement level; failure paths and WP-13 as a whole not accepted); 0.8.1,
 > 2026-12-21 (#263 G1 runtime evidence and UI finding F-1 recorded in registers/work-packages.json; not Owner
@@ -26,10 +28,10 @@
 > 2026-12-20 (DL-201: DEC-16 decided; WP-13 authorized and IN PROGRESS, Issue #232); 0.3.0,
 > 2026-12-20 (DL-200: WP-13A Owner accepted at IC-1, recorded per requirement); 0.2.0, 2026-12-20
 > (DL-199: accepted; metric reporting corrected; WP-13A authorized, Issue #231); 0.1.0, 2026-12-20
-> (Issue #226). **WP-13 is the only work package authorized for implementation** (DL-201); it is
-> implemented; its IC-2 remediation is Owner accepted (DL-202), and its definition of done awaits
-> Owner runtime acceptance of IC-3 (Issue #262) and of the remaining WP-13 scenarios. WP-13A is complete, and every other work package
-> needs its own Owner authorization.
+> (Issue #226). **WP-13A and WP-13 are complete** (DL-200; DL-209: qualified Owner acceptance, Foundation
+> Progression Gate OWNER APPROVED, deferred obligations D-1 to D-11 carried by the release gates). No work
+> package is currently authorized for implementation (WP-00 and WP-10 are review and procedure work); each needs its own Owner authorization (DL-209 authorizes
+> continuation of Release 1.0 under the approved architecture, not a specific package). Release 1.0 is not accepted.
 
 ## 1. What this baseline answers
 
@@ -84,8 +86,8 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 47 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
-| 13 | Work packages WAITING | 32 | this register | a prerequisite is not COMPLETE |
+| 12 | Work packages READY | 5 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 13 | Work packages WAITING | 31 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 14 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
@@ -261,11 +263,11 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
-| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 166 | WP-13A | — | IN PROGRESS (critical chain) | G-B, G-F |
+| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 166 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
-| 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | WAITING | G-B |
+| 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | READY | G-B |
 | 15 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 16 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 17 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
@@ -702,11 +704,11 @@ flowchart LR
     WP13A["WP-13A COMPLETE"]:::complete
     WP30A["WP-30A READY"]:::ready
     WP73["WP-73 READY"]:::ready
-    WP13["WP-13 IN PROGRESS"]:::in_progress
+    WP13["WP-13 COMPLETE"]:::complete
     WP30B["WP-30B WAITING"]:::waiting
     WP12["WP-12 BLOCKED"]:::blocked
     WP14["WP-14 BLOCKED"]:::blocked
-    WP17["WP-17 WAITING"]:::waiting
+    WP17["WP-17 READY"]:::ready
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
@@ -826,8 +828,8 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 | Dependency level | Work packages that may run in parallel once their prerequisites are complete |
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
-| 2 | WP-13 (IN PROGRESS), WP-30B (WAITING) |
-| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (WAITING), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
+| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (READY), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
