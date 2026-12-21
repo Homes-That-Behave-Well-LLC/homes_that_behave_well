@@ -440,6 +440,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-20 (DEC-16 decided, DL-201; WP-13 implementation; Issue #232).** No new Markdown file. `decision-ledger.md` adds DL-201; `ha-dev-clean-baseline.md` (0.5.0, Operational) records that the reset is not performed and how a new entry, a refused version 1 or 2 entry and a residual Store behave; `release-1-implementation-baseline.md` (0.4.0) records WP-13 as authorized and IN PROGRESS; `registers/owner-decisions.json` marks DEC-16 OWNER APPROVED; `registers/work-packages.json` marks WP-13 IN_PROGRESS, resolves PE-02 and records the PE-03 Native-First assessment; `registers/code-map.json` adds `household.py` and `test_household.py` and notes the WP-13 changes; `registers/test-requirement-map.json` follows the renamed recovery test. No requirement ID, scope or release assignment changed.
 
+**Revised 2026-12-21 (WP-13 IC-2 Owner accepted, DL-202; Issue #232 closed).** No new Markdown file. `decision-ledger.md` adds DL-202; `release-1-implementation-baseline.md` (0.5.0) records the IC-2 acceptance with WP-13 still IN PROGRESS; `registers/work-packages.json` gives WP-13 an `interim_acceptances` record (BW-REQ-0691, BW-REQ-2078, BW-REQ-2079 accepted at requirement level); `scripts/blueprint/requirements.py` applies an interim acceptance without completing its work package; code-map notes and the regenerated inventory and requirement views follow. No runtime code changed.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);

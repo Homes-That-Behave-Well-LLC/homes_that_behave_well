@@ -46,7 +46,7 @@
   {
    "n": 4,
    "metric": "Requirements needing refactoring",
-   "value": 534,
+   "value": 531,
    "source": "this register",
    "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json"
   },
@@ -17508,16 +17508,16 @@
     "#163",
     "#252"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-22",
     "WP-76"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-0692",
@@ -47430,7 +47430,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -47438,7 +47438,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2079",
@@ -47451,7 +47451,7 @@
    "issues": [
     "#232"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -47459,7 +47459,7 @@
    "verification": [
     "WP-13"
    ],
-   "owner_acceptance": "OWNER ACCEPTED (feature level)"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2080",

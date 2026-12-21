@@ -60,16 +60,17 @@
    "REQUIREMENT-LEVEL": 45
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
-   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 46,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
+   "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
    "NOT APPLICABLE (not implemented)": 1542,
-   "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 29
+   "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 29,
+   "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 8,
+   "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
    "NOT STARTED": 1504,
-   "OWNER ACCEPTED": 46,
+   "OWNER ACCEPTED": 47,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -79,10 +80,10 @@
    "REQUIREMENT-LEVEL": 45
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 8,
+   "AUTOMATED VERIFIED": 7,
    "IMPLEMENTED": 480,
    "NOT STARTED": 1542,
-   "OWNER ACCEPTED": 46,
+   "OWNER ACCEPTED": 47,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -44688,10 +44689,10 @@
     "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_combined_and_separate_saves_reach_the_same_state"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
     "modules": [
      "apps/htbw_voice_evidence/htbw_voice_evidence/__init__.py",
      "apps/htbw_voice_evidence/htbw_voice_evidence/__main__.py",
@@ -44711,8 +44712,8 @@
      "custom_components/htbw/voice_evidence.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-21 on 1dcc08e (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation)): Owner IC-2 on HA-DEV, Core 0.3.2: Repairs presentation; missing-Area explanation; same-Floor replacement and different-Floor refusal; Remove permanently and its execution with independent Places preserved; External Storage Path clearing; dependency-aware storage removal, deletion warning and checkbox; independent and combined storage and Voice Identity saves; rapid reversal (submitted 10:59, diagnostics 11:05: storage available, Voice Evidence available, no enrollment blocker); convergence without an App restart; version and deployment commit in diagnostics; household, trust and recovery Stores ready; no outstanding Repairs. Automated: 507 WSL tests and CI on 1dcc08e. Not runtime-tested: biometric deletion with enrolled Voiceprints; failure-injection scenarios (automated only).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-09"
    ],
@@ -138537,18 +138538,18 @@
     "tests/components/htbw/test_repairs_presentation.py::test_the_merged_place_explains_the_member_and_the_same_floor_rule"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/household.py",
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-21 on 1dcc08e (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation)): Owner IC-2 on HA-DEV, Core 0.3.2: Repairs presentation; missing-Area explanation; same-Floor replacement and different-Floor refusal; Remove permanently and its execution with independent Places preserved; External Storage Path clearing; dependency-aware storage removal, deletion warning and checkbox; independent and combined storage and Voice Identity saves; rapid reversal (submitted 10:59, diagnostics 11:05: storage available, Voice Evidence available, no enrollment blocker); convergence without an App restart; version and deployment commit in diagnostics; household, trust and recovery Stores ready; no outstanding Repairs. Automated: 507 WSL tests and CI on 1dcc08e. Not runtime-tested: biometric deletion with enrolled Voiceprints; failure-injection scenarios (automated only).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -138610,18 +138611,18 @@
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
-    "basis": "feature-level Owner acceptance (Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only)",
+    "basis": "requirement-level Owner acceptance (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/household.py",
      "custom_components/htbw/recovery.py",
      "custom_components/htbw/repairs.py"
     ]
    },
-   "owner_runtime_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
-   "acceptance_status": "OWNER ACCEPTED (feature level)",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-21 on 1dcc08e (WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation)): Owner IC-2 on HA-DEV, Core 0.3.2: Repairs presentation; missing-Area explanation; same-Floor replacement and different-Floor refusal; Remove permanently and its execution with independent Places preserved; External Storage Path clearing; dependency-aware storage removal, deletion warning and checkbox; independent and combined storage and Voice Identity saves; rapid reversal (submitted 10:59, diagnostics 11:05: storage available, Voice Evidence available, no enrollment blocker); convergence without an App restart; version and deployment commit in diagnostics; household, trust and recovery Stores ready; no outstanding Repairs. Automated: 507 WSL tests and CI on 1dcc08e. Not runtime-tested: biometric deletion with enrolled Voiceprints; failure-injection scenarios (automated only).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-13, DL-202, IC-2 (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",

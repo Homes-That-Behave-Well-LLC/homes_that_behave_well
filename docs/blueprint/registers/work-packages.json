@@ -349,7 +349,26 @@
    "definition_of_done": "Owner runtime acceptance of the adapted trigger (X-1) and of the unchanged Places behaviour",
    "blocking_decisions": [],
    "authorization": "DL-201 (Owner, 2026-12-20): \"The Owner further authorizes WP-13 implementation under the accepted Release 1.0 Implementation Baseline.\" Not authorized: \"Automatically accepting or closing WP-13.\" Completion needs Owner runtime acceptance.",
-   "implementation_note": "Implemented on main, not accepted (Issue #232): one household entry (version 3, no subentries); every Place and Merged Place a record in htbw.household committed through one verified write (household.async_commit) with no reload; optimistic concurrency (a record changed after it was read is refused); recovery Store schema 1.2 tracks every record with its generation; triggers are a deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 restores htbw.household whole or not at all; a residual Store from an earlier installation is never adopted. Version 1 and 2 entries are refused, not migrated (DEC-16, DL-201). The Room subentry flows and the #201 migration are removed now rather than after acceptance: DEC-16 leaves no subentry configuration for them to serve. Household Voice Identity settings stay in entry options pending PE-03."
+   "implementation_note": "Implemented on main, not accepted (Issue #232): one household entry (version 3, no subentries); every Place and Merged Place a record in htbw.household committed through one verified write (household.async_commit) with no reload; optimistic concurrency (a record changed after it was read is refused); recovery Store schema 1.2 tracks every record with its generation; triggers are a deleted Area or member Area (Reattach or Remove permanently) and a record lost without a governed change (Restore or Remove permanently); C2 restores htbw.household whole or not at all; a residual Store from an earlier installation is never adopted. Version 1 and 2 entries are refused, not migrated (DEC-16, DL-201). The Room subentry flows and the #201 migration are removed now rather than after acceptance: DEC-16 leaves no subentry configuration for them to serve. Household Voice Identity settings stay in entry options pending PE-03. IC-2 remediation (Issue #232, Core 0.3.2, 1dcc08e) Owner accepted at IC-2 (DL-202); WP-13 is not complete.",
+   "interim_acceptances": [
+    {
+     "decision": "DL-202",
+     "disposition": "OWNER ACCEPTANCE: PASS",
+     "date": "2026-12-21",
+     "commit": "1dcc08eb7f3085c2332ccf865e0f3ab9f321d979",
+     "version": "0.3.2",
+     "checkpoint": "IC-2 (HA-DEV, Owner runtime validation)",
+     "issue": "#232",
+     "evidence": "Owner IC-2 on HA-DEV, Core 0.3.2: Repairs presentation; missing-Area explanation; same-Floor replacement and different-Floor refusal; Remove permanently and its execution with independent Places preserved; External Storage Path clearing; dependency-aware storage removal, deletion warning and checkbox; independent and combined storage and Voice Identity saves; rapid reversal (submitted 10:59, diagnostics 11:05: storage available, Voice Evidence available, no enrollment blocker); convergence without an App restart; version and deployment commit in diagnostics; household, trust and recovery Stores ready; no outstanding Repairs. Automated: 507 WSL tests and CI on 1dcc08e. Not runtime-tested: biometric deletion with enrolled Voiceprints; failure-injection scenarios (automated only).",
+     "accepted_requirements": [
+      "BW-REQ-0691",
+      "BW-REQ-2078",
+      "BW-REQ-2079"
+     ],
+     "exercised_not_accepted": "BW-REQ-1794 (just-in-time folder provisioning exercised; no Voiceprint placed), BW-REQ-0744 and BW-REQ-0752 (household-scope deletion flow exercised with no enrolled Voiceprints), BW-REQ-0695 and BW-REQ-1248 (failure behaviour verified by automated tests only)",
+     "not_covered": "WP-13 as a whole; X-1 adapted recovery trigger for Store loss (C2); re-verification of every earlier acceptance; PE-03; DEC-24"
+    }
+   ]
   },
   {
    "id": "WP-13A",
