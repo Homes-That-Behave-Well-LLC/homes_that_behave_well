@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 718,
-  "cited": 29,
-  "file_level_only": 689
+  "cases": 722,
+  "cited": 30,
+  "file_level_only": 692
  },
  "entries": [
   {
@@ -5888,6 +5888,35 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_resilience_paths.py::test_app_options_already_holding_the_change_are_not_written",
+   "file": "tests/components/htbw/test_resilience_paths.py",
+   "runner": "pytest",
+   "behaviour": "Idempotent mirror (WP-13, #232): confirming the App's options writes nothing.",
+   "cites": [
+    "#232"
+   ],
+   "components": [
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-100"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-1248"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_resilience_paths.py::test_diagnostics_report_contract_summary_with_person_ids_redacted",
    "file": "tests/components/htbw/test_resilience_paths.py",
    "runner": "pytest",
@@ -8812,6 +8841,102 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_combined_and_separate_saves_reach_the_same_state",
+   "file": "tests/components/htbw/test_voice_identity_provisioning_paths.py",
+   "runner": "pytest",
+   "behaviour": "test_combined_and_separate_saves_reach_the_same_state",
+   "cites": [],
+   "components": [
+    "CMP-VE",
+    "CMP-IDN",
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-032",
+    "CAP-112"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_a_quick_second_change_never_leaves_a_stale_app_selection",
+   "file": "tests/components/htbw/test_voice_identity_provisioning_paths.py",
+   "runner": "pytest",
+   "behaviour": "Owner sequences A and C, performed faster than the App's options check.",
+   "cites": [],
+   "components": [
+    "CMP-VE",
+    "CMP-IDN",
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-032",
+    "CAP-112"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_an_app_that_never_applies_the_selection_is_still_reported",
+   "file": "tests/components/htbw/test_voice_identity_provisioning_paths.py",
+   "runner": "pytest",
+   "behaviour": "test_an_app_that_never_applies_the_selection_is_still_reported",
+   "cites": [],
+   "components": [
+    "CMP-VE",
+    "CMP-IDN",
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-032",
+    "CAP-112"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0691",
+    "BW-REQ-0695",
+    "BW-REQ-1248",
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17080,7 +17205,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 636,
-  "REQUIREMENT": 77,
+  "REQUIREMENT": 81,
   "UNRESOLVED": 5
  }
 }

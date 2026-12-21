@@ -351,7 +351,8 @@ async def async_mirror_app_options(
     retention choice and the opaque identifier of the household-selected storage root
     (never a path, I5). Setting options replaces them all, so the App's current options
     are read and only ``changes`` are merged in (as Core's Z-Wave JS integration does).
-    An empty root identifier removes the option (no selected root).
+    An empty root identifier removes the option (no selected root). Options that
+    already hold ``changes`` are not written again (WP-13, #232).
     """
     if connection.app_slug is None or "hassio" not in hass.config.components:
         return False
@@ -364,7 +365,8 @@ async def async_mirror_app_options(
             options = {**info.options, **changes}
             if options.get(APP_OPTION_STORAGE_ROOT) == "":
                 options.pop(APP_OPTION_STORAGE_ROOT)
-            await manager.async_set_addon_options(options)
+            if options != info.options:
+                await manager.async_set_addon_options(options)
     except AddonError, TimeoutError:
         return False
     return True
@@ -569,11 +571,18 @@ class VoiceEvidenceManager:
     async def _async_reconcile_storage_root(
         self, connection: VoiceEvidenceConnection, status: VoiceEvidenceStatus
     ) -> None:
-        """Mirror the selected root's identifier when the App applies another one."""
+        """Keep the App's options holding the selected root's identifier.
+
+        Checked against the App's options, not only the root it reports applying
+        (WP-13, #232): the App applies its options at its next check, so a selection
+        changed and changed back within that window leaves the App applying the right
+        root while its options still hold the intermediate one, which it would apply
+        next. The helper writes only when the options differ.
+        """
         if not status.storage_selection_supported:
             return  # an App version without root selection: send it nothing new
         desired = self.desired_storage_root_id()
-        if desired is None or (status.applied_storage_root_id or "") == desired:
+        if desired is None:
             return
         if not await async_mirror_app_options(
             self.hass, connection, {APP_OPTION_STORAGE_ROOT: desired}

@@ -83,7 +83,10 @@ async def test_nothing_is_mirrored_when_the_app_already_applies_it(
     aioclient_mock.get(URL, json=_status(**_selection(KNOWN_ID)))
     await _setup(hass, _entry(tmp_path, enabled=True))
     await hass.async_block_till_done()
-    assert _root_mirrors(mirror) == []
+    # Only the same root is confirmed in the App's options (WP-13, #232): the App may
+    # apply one root while its options already hold another. The helper writes
+    # nothing when the options already hold it (test_resilience_paths.py).
+    assert set(_root_mirrors(mirror)) == {KNOWN_ID}
 
 
 async def test_an_app_without_root_selection_is_sent_nothing_new(

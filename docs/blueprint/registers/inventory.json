@@ -56,7 +56,7 @@
    "UNVERIFIED": 0
   },
   "test": {
-   "MAPPED": 52,
+   "MAPPED": 53,
    "CONFLICTING": 0,
    "ORPHANED": 1,
    "SUPERSEDED": 0,
@@ -5088,6 +5088,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_voice_identity.py",
+   "status": "present",
+   "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py",
    "status": "present",
    "classification": "MAPPED"
   },

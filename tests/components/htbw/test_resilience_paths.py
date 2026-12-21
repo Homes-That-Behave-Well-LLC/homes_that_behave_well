@@ -38,6 +38,7 @@ from custom_components.htbw.voice_evidence import (
     MalformedStatusError,
     VoiceEvidenceConnection,
     async_fetch_status,
+    async_mirror_app_options,
     async_mirror_retention_to_app,
     parse_status,
 )
@@ -179,7 +180,35 @@ async def test_retention_mirror_uses_official_app_options_helper(hass: HomeAssis
             {"retain_enrollment_recordings": True, "voice_identity_root_id": "a" * 32}
         )
         manager.async_set_addon_options.side_effect = AddonError("supervisor refused")
-        assert await async_mirror_retention_to_app(hass, _connection(), False) is False
+        # A write that is needed (the App's options still hold False) and refused.
+        assert await async_mirror_retention_to_app(hass, _connection(), True) is False
+
+
+async def test_app_options_already_holding_the_change_are_not_written(
+    hass: HomeAssistant,
+) -> None:
+    """Idempotent mirror (WP-13, #232): confirming the App's options writes nothing."""
+
+    class AddonError(Exception):
+        """Stand-in for the hassio helper's error."""
+
+    manager = MagicMock()
+    manager.async_set_addon_options = AsyncMock()
+    current = {"retain_enrollment_recordings": False, "voice_identity_root_id": "a" * 32}
+    manager.async_get_addon_info = AsyncMock(return_value=MagicMock(options=current))
+    hassio = MagicMock(AddonError=AddonError, AddonManager=MagicMock(return_value=manager))
+    with (
+        patch.object(hass.config, "components", {*hass.config.components, "hassio"}),
+        patch.dict(sys.modules, {"homeassistant.components.hassio": hassio}),
+    ):
+        changes = {"voice_identity_root_id": "a" * 32}
+        assert await async_mirror_app_options(hass, _connection(), changes) is True
+        manager.async_set_addon_options.assert_not_awaited()
+        # A different root, or none, is written.
+        assert await async_mirror_app_options(hass, _connection(), {"voice_identity_root_id": ""})
+        manager.async_set_addon_options.assert_awaited_once_with(
+            {"retain_enrollment_recordings": False}
+        )
 
 
 # --- Diagnostics -------------------------------------------------------------
