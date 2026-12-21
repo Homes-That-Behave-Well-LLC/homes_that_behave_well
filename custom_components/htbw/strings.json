@@ -77,7 +77,9 @@
       "voice_identity_app_unavailable": "Voice Identity stays on: files remain in the Voice Identity folder, and only the BehavesWell Voice Evidence App may delete them, but it is not installed. Install the App, then try again.",
       "voice_identity_storage_locked": "External Storage cannot be moved to another path while Voice Identity is on, because Voiceprints are kept there. To change it: 1. turn off Voice Identity (the BehavesWell Voice Evidence App deletes all its biometric evidence); 2. wait for that to complete; 3. change External Storage; 4. turn Voice Identity back on. To stop using External Storage instead, clear the path: you are guided through turning off Voice Identity. Earlier storage locations are never deleted automatically.",
       "voice_identity_removal_in_progress": "Voice Identity is already being turned off. Wait for that to finish, then reopen Household settings. Nothing else was changed.",
-      "storage_in_use": "External Storage Path was not cleared: {dependency} still uses this storage location, and it cannot be turned off from here. Turn off {dependency} first, then clear the path. Nothing was changed."
+      "storage_in_use": "External Storage Path was not cleared: {dependency} still uses this storage location, and it cannot be turned off from here. Turn off {dependency} first, then clear the path. Nothing was changed.",
+      "household_settings_not_saved": "BehavesWell Core could not confirm that these settings were saved, so nothing was changed. Check Repairs for a problem with the household configuration, then try again.",
+      "voice_identity_disable_not_saved": "The Voice Identity data was deleted, but BehavesWell Core could not confirm that Voice Identity was recorded as turned off. Check Repairs for a problem with the household configuration, then confirm again; the deletion is repeated safely."
     },
     "abort": {
       "storage_clear_cancelled": "Nothing was changed. External Storage Path and Voice Identity are as they were."

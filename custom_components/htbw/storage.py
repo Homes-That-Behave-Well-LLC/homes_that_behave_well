@@ -7,7 +7,8 @@ configured Place and each Merged Place is one record in that Store's content:
 .. code-block:: text
 
     {"places": {"<area_id>": {"id": "place~<hex>", "title": <str>, "data": {...}}},
-     "merged": {"merged~<hex>": {"title": <str>, "data": {...}}}}
+     "merged": {"merged~<hex>": {"title": <str>, "data": {...}}},
+     "settings": {"voice_identity_enabled": <bool>, "retain_enrollment_recordings": <str>}}
 
 A record's ``data`` is the configuration shape the accepted Room and Merged Place
 contracts define (``room_id`` or ``area_ids``, the atomic Room Interaction records, and the
@@ -15,6 +16,11 @@ household vocabulary of DL-163). Native Areas stay the source of names (DL-31); 
 ``title`` is kept for display only, so a Place whose Area was deleted can still be named.
 A Place's ``id`` is its stable recovery identity, minted by Core and independent of the
 area_id (P-09 recovery identity); a Merged Place's key is its identity.
+
+``settings`` holds the Household Settings that are household configuration (PE-03, DL-203):
+Voice Identity household enablement and the enrollment-recording retention policy. The
+External Storage Path and the Voice Evidence App connection are provider-connection settings
+and stay in the config entry. The native options flow is the surface for all of them.
 
 Nothing here writes: ``household.py`` commits a change with one verified write (CR-2).
 This module reads records and applies a list of changes to a content copy, refusing any
@@ -31,16 +37,81 @@ from typing import Any
 
 from .const import (
     CONF_ASSIGNMENTS,
+    CONF_RETAIN_ENROLLMENT_RECORDINGS,
+    CONF_VOICE_IDENTITY_ENABLED,
     MERGED_ID_PREFIX,
     PLACE_ID_PREFIX,
     RECORD_MERGED,
     RECORD_PLACE,
+    RETENTION_DELETE,
+    RETENTION_RETAIN,
 )
 from .models import RoomInteractionFunctionAssignment
 
 SECTION_PLACES = "places"
 SECTION_MERGED = "merged"
 _SECTIONS = {RECORD_PLACE: SECTION_PLACES, RECORD_MERGED: SECTION_MERGED}
+SECTION_SETTINGS = "settings"
+# The Household Settings held in htbw.household (PE-03, DL-203), with their valid values.
+HOUSEHOLD_SETTINGS: dict[str, tuple[Any, ...]] = {
+    CONF_VOICE_IDENTITY_ENABLED: (True, False),
+    CONF_RETAIN_ENROLLMENT_RECORDINGS: (RETENTION_RETAIN, RETENTION_DELETE),
+}
+
+
+def valid_setting(key: str, value: Any) -> bool:
+    """Whether ``value`` is a valid value of the Household Setting ``key``."""
+    allowed = HOUSEHOLD_SETTINGS.get(key)
+    return allowed is not None and any(
+        value is option if isinstance(option, bool) else value == option for option in allowed
+    )
+
+
+def settings_from_content(content: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The Household Settings in ``htbw.household`` content; None if none were ever saved.
+
+    Raises ``ValueError`` if the section is malformed, so configuration is read whole or not
+    at all (fail closed), as for the records.
+    """
+    stored = content.get(SECTION_SETTINGS)
+    if stored is None:
+        return None
+    if not isinstance(stored, dict) or not all(
+        valid_setting(key, value) for key, value in stored.items()
+    ):
+        raise ValueError("Malformed household settings")
+    return dict(stored)
+
+
+def stored_settings(entry: Any) -> dict[str, Any] | None:
+    """The Household Settings saved in the loaded ``htbw.household``; None if none or unknown.
+
+    Read from the last verified document; a malformed section reads as unknown here (setup
+    already refused it, ``records_from_content``).
+    """
+    stores = getattr(getattr(entry, "runtime_data", None), "stores", None)
+    household = getattr(stores, "household", None)
+    document = getattr(household, "document", None)
+    if not isinstance(document, dict) or not isinstance(document.get("content"), dict):
+        return None
+    try:
+        return settings_from_content(document["content"])
+    except ValueError:
+        return None
+
+
+def household_setting(entry: Any, key: str) -> Any:
+    """One Household Setting: as saved in ``htbw.household``, else as chosen at installation.
+
+    The choice made when the Integration was added (DL-145) passes through the config entry
+    only until ``htbw.household`` first holds it (DL-203); once held there, the entry's
+    copy is never read. None while the household has not chosen.
+    """
+    held = stored_settings(entry)
+    if held is not None and key in held:
+        return held[key]
+    value = getattr(entry, "options", {}).get(key)
+    return value if valid_setting(key, value) else None
 
 
 class StaleConfigurationError(Exception):
@@ -110,9 +181,10 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     (fail closed, room-configuration-contract.md: configuration is unreadable). The data
     inside a record is parsed by its consumers, which report an unreadable Place alone.
     """
-    unknown = set(content) - set(_SECTIONS.values())
+    unknown = set(content) - set(_SECTIONS.values()) - {SECTION_SETTINGS}
     if unknown:
         raise ValueError(f"Unknown household sections: {sorted(unknown)}")
+    settings_from_content(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

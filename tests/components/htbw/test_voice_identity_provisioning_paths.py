@@ -39,7 +39,7 @@ from custom_components.htbw.const import (
     VoiceEvidenceOutcome,
 )
 from custom_components.htbw.voice_enrollment import household_enrollment_blocker
-from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT
+from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT, voice_identity_enabled
 
 from .test_voice_identity import URL, _entry, _issues, _setup, _status
 
@@ -164,7 +164,7 @@ def _state(entry: MockConfigEntry, app: SimulatedApp, hass: HomeAssistant) -> di
     blocker = household_enrollment_blocker(entry)
     return {
         "storage": entry.runtime_data.external_storage.outcome.value,
-        "voice_identity": entry.options.get(CONF_VOICE_IDENTITY_ENABLED),
+        "voice_identity": voice_identity_enabled(entry),
         "core_outcome": manager.outcome.value,
         "core_reason": manager.reason_code,
         "blocker": blocker.value if blocker is not None else None,

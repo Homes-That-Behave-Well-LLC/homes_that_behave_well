@@ -22,7 +22,7 @@ from custom_components.htbw.const import (
     CONF_VOICE_IDENTITY_ENABLED,
     EXTERNAL_STORAGE_ROOT_MARKER,
 )
-from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT
+from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT, voice_identity_enabled
 
 from .test_voice_identity import URL, _branch, _entry, _options, _setup, _status
 
@@ -193,7 +193,7 @@ async def test_storage_cannot_change_while_voice_identity_is_on(
         assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "storage_clear"
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     assert _branch(tmp_path).is_dir()
     assert not (other / "HTBW").exists()
 

@@ -63,7 +63,8 @@ def _status(**overrides: Any) -> dict[str, Any]:
     return payload
 
 
-def _provisioned(retain: str = "delete") -> MockConfigEntry:
+def _provisioned(retain: str | None = "delete") -> MockConfigEntry:
+    """A provisioned household; ``retain=None``: the household has not chosen (DL-145)."""
     room = room_record(
         DEN_ROOM_ID,
         "Den",
@@ -89,7 +90,7 @@ def _provisioned(retain: str = "delete") -> MockConfigEntry:
                 "app_slug": "local_htbw_voice_evidence",
             }
         },
-        options={CONF_RETAIN_ENROLLMENT_RECORDINGS: retain},
+        options={CONF_RETAIN_ENROLLMENT_RECORDINGS: retain} if retain is not None else {},
     )
 
 

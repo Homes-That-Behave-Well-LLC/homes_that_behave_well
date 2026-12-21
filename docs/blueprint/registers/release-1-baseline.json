@@ -46830,7 +46830,7 @@
    "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "REQUIREMENT-LEVEL",
+   "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-13"
@@ -46984,7 +46984,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -51357,7 +51357,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"
@@ -51379,7 +51379,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-13"

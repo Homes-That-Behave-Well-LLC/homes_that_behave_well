@@ -300,7 +300,7 @@ class StoreLostFlow(RepairsFlow):
             store = RecoveryStore(self.hass, RECOVERY_KEY, self._entry_id)
             if not await store.async_load():
                 return self.async_abort(reason="restore_no_evidence")
-        rebuilt = rebuild_household(store.records)
+        rebuilt = rebuild_household(store.records, store.settings)
         if isinstance(rebuilt, str):
             return self.async_abort(reason=f"restore_{rebuilt}")
         content, generation = rebuilt

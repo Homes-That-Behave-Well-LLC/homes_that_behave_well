@@ -13,13 +13,20 @@ foundation-contract.md, *Cross-store consistency*:
   configuration is refreshed in memory from the verified document, and the referenced
   native entities are tracked again.
 
+The Household Settings held here (PE-03, DL-203: Voice Identity household enablement and the
+enrollment-recording retention policy) are committed the same way by the native options
+flow (``async_commit_settings``), and an installation choice still in the config entry is
+moved here at setup (``async_adopt_installation_settings``).
+
 Every caller has already validated its change in full; ``storage.apply_changes`` refuses
 it if a record changed after it was read, so a concurrent change is never lost.
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
+from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 
@@ -28,12 +35,18 @@ from .const import STORE_HOUSEHOLD, StoreCondition
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .recovery import recovery_for
 from .storage import (
+    HOUSEHOLD_SETTINGS,
+    SECTION_SETTINGS,
     RecordChange,
     StaleConfigurationError,
     apply_changes,
     load_assignments,
     records_from_content,
+    stored_settings,
+    valid_setting,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 @callback
@@ -94,3 +107,69 @@ async def async_commit(
         protected = recovery is not None and recovery.protected
     await async_track_references(hass, entry)
     return protected
+
+
+async def async_commit_settings(
+    hass: HomeAssistant, entry: HTBWConfigEntry, settings: Mapping[str, Any]
+) -> None:
+    """Commit Household Settings to ``htbw.household`` with one verified write (CR-2).
+
+    ``settings`` replaces the named settings and keeps the others. Raises
+    ``CommissioningError("not_saved")`` if the Store is not ready or the write could not be
+    verified: nothing changed then. The recovery evidence is refreshed in the same lock
+    (M-2), so a restored ``htbw.household`` brings the settings back with the Places.
+    """
+    if not all(valid_setting(key, value) for key, value in settings.items()):
+        raise ValueError("Invalid household setting")
+    runtime = getattr(entry, "runtime_data", None)
+    stores = getattr(runtime, "stores", None)
+    if stores is None or stores.household.condition is not StoreCondition.READY:
+        raise CommissioningError("not_saved")
+
+    def _apply(content: dict[str, Any]) -> None:
+        content[SECTION_SETTINGS] = {**content.get(SECTION_SETTINGS, {}), **settings}
+
+    async with stores.configuration_lock:
+        result = await stores.async_commit(STORE_HOUSEHOLD, _apply)
+        if not result.verified:
+            raise CommissioningError("not_saved")
+        recovery = recovery_for(hass, entry.entry_id)
+        if recovery is not None:
+            await recovery.async_reconcile(entry)
+
+
+async def async_adopt_installation_settings(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Move Household Settings still in the config entry into ``htbw.household`` (DL-203).
+
+    The household makes the DL-145 retention choice when it adds the Integration, before
+    ``htbw.household`` exists, so the config flow leaves it in the entry. At setup, once
+    the Store is loaded, every such setting not yet held there is committed, and then the
+    entry's copies are removed (CR-1: one owner per fact). If the commit cannot be
+    verified, the entry keeps them and they are moved at the next setup; a value already
+    held in the Store always wins. Runs before the update listener exists, so changing the
+    entry does not reload it.
+    """
+    in_entry = {key: entry.options[key] for key in HOUSEHOLD_SETTINGS if key in entry.options}
+    if not in_entry:
+        return
+    held = stored_settings(entry) or {}
+    adopt = {
+        key: value
+        for key, value in in_entry.items()
+        if key not in held and valid_setting(key, value)
+    }
+    if adopt:
+        try:
+            await async_commit_settings(hass, entry, adopt)
+        except CommissioningError:
+            _LOGGER.warning(
+                "BehavesWell Core could not yet save its household settings; they are kept "
+                "where they are and saved at the next start"
+            )
+            return
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            key: value for key, value in entry.options.items() if key not in HOUSEHOLD_SETTINGS
+        },
+    )

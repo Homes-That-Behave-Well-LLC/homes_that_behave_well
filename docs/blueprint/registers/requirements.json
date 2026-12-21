@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 45,
+  "with_requirement_level_tests": 47,
   "by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 617,
+   "FEATURE-LEVEL ONLY": 615,
    "NONE": 1588,
-   "REQUIREMENT-LEVEL": 45
+   "REQUIREMENT-LEVEL": 47
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
@@ -75,9 +75,9 @@
    "PARTIAL": 136
   },
   "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 617,
+   "FEATURE-LEVEL ONLY": 615,
    "NONE": 1550,
-   "REQUIREMENT-LEVEL": 45
+   "REQUIREMENT-LEVEL": 47
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 7,
@@ -135953,10 +135953,8 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [
-    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
-   ],
-   "test_coverage": "REQUIREMENT-LEVEL",
+   "tests": [],
+   "test_coverage": "FEATURE-LEVEL ONLY (34 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -136333,8 +136331,9 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back",
-    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
+    "tests/components/htbw/test_config_flow.py::test_household_options_change_retention_only",
+    "tests/components/htbw/test_config_flow.py::test_user_flow_creates_household_with_explicit_retention_choice",
+    "tests/components/htbw/test_stores.py::test_a_commit_is_acknowledged_only_after_a_verified_read_back"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
@@ -136417,6 +136416,9 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_household_settings.py::test_a_move_that_cannot_be_saved_keeps_the_settings_in_the_entry",
+    "tests/components/htbw/test_household_settings.py::test_a_setting_already_in_the_household_store_wins",
+    "tests/components/htbw/test_household_settings.py::test_settings_in_the_entry_move_into_the_household_store_at_setup",
     "tests/components/htbw/test_stores.py::test_diagnostics_report_conditions_and_counts_only"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
@@ -136499,8 +136501,18 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (34 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_household_settings.py::test_a_disable_that_cannot_be_recorded_says_the_data_was_deleted",
+    "tests/components/htbw/test_household_settings.py::test_a_lost_household_rebuild_includes_the_settings",
+    "tests/components/htbw/test_household_settings.py::test_a_setting_already_in_the_household_store_wins",
+    "tests/components/htbw/test_household_settings.py::test_an_invalid_setting_is_refused_before_anything_is_written",
+    "tests/components/htbw/test_household_settings.py::test_malformed_household_settings_fail_closed",
+    "tests/components/htbw/test_household_settings.py::test_settings_evidence_follows_every_verified_change",
+    "tests/components/htbw/test_household_settings.py::test_settings_in_the_entry_move_into_the_household_store_at_setup",
+    "tests/components/htbw/test_merged_recovery.py::test_a_lost_household_is_restored_whole_from_recovery_evidence",
+    "tests/components/htbw/test_merged_recovery.py::test_snapshot_created_with_the_merged_place"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -137704,8 +137716,7 @@
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_stores.py::test_a_residual_store_from_an_earlier_installation_is_never_adopted",
-    "tests/components/htbw/test_stores.py::test_first_run_initializes_each_store_then_marks_it_without_a_reload"
+    "tests/components/htbw/test_stores.py::test_a_residual_store_from_an_earlier_installation_is_never_adopted"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))",
@@ -149682,8 +149693,13 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (34 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_household_settings.py::test_a_settings_only_change_reloads_the_entry_once",
+    "tests/components/htbw/test_household_settings.py::test_an_invalid_setting_is_refused_before_anything_is_written",
+    "tests/components/htbw/test_household_settings.py::test_diagnostics_say_where_the_settings_are_held",
+    "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -149757,8 +149773,13 @@
     "WP-13"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (34 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_household_settings.py::test_a_disable_that_cannot_be_recorded_says_the_data_was_deleted",
+    "tests/components/htbw/test_household_settings.py::test_an_invalid_setting_is_refused_before_anything_is_written",
+    "tests/components/htbw/test_household_settings.py::test_an_unverified_household_write_saves_nothing",
+    "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

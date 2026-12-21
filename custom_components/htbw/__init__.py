@@ -2,11 +2,12 @@
 
 Configuration hierarchy (WP-13; DEC-03, DL-191): exactly one household HTBW config
 entry, without subentries. It holds only installation and provider-connection settings
-(the Voice Evidence App connection, "Retain Enrollment Recordings", Voice Identity and
-External Storage) and one initialization marker per Store. The household configuration
--- Places, Merged Places, vocabulary and Room Interaction -- is held in the htbw.household
-Store and changed only through the governed commit path (``household.py``), which needs
-no reload.
+(the Voice Evidence App connection and the External Storage Path) and one initialization
+marker per Store. The household configuration -- the Household Settings (Voice Identity
+household enablement and "Retain Enrollment Recordings", PE-03, DL-203), Places, Merged
+Places, vocabulary and Room Interaction -- is held in the htbw.household Store and changed
+only through the governed commit path (``household.py``). Places need no reload; a
+Household Settings change reloads the entry, as an options change does.
 
 Room behaviour is the #201 vertical slice, unchanged: Foundation owns Room Interaction
 Function Assignment relationships and proves the accepted (room_id, function) retrieval
@@ -47,7 +48,7 @@ from .const import (
     ReferenceType,
 )
 from .external_storage import async_setup_external_storage
-from .household import async_refresh_runtime
+from .household import async_adopt_installation_settings, async_refresh_runtime
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .recovery import async_get_recovery, async_remove_recovery
@@ -141,6 +142,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         raise ConfigEntryError(
             translation_domain=DOMAIN, translation_key="invalid_room_data"
         ) from err
+
+    # The retention choice made when the Integration was added, and any other Household
+    # Setting still in the entry, now moves into htbw.household (DL-203), before anything
+    # reads it.
+    await async_adopt_installation_settings(hass, entry)
 
     # External Storage first (WP-13, #232): the App's first status report is judged
     # against the household-selected root, so that root must be known before it.

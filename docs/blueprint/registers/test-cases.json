@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 722,
-  "cited": 30,
-  "file_level_only": 692
+  "cases": 734,
+  "cited": 33,
+  "file_level_only": 701
  },
  "entries": [
   {
@@ -736,7 +736,8 @@
    "runner": "pytest",
    "behaviour": "The household entry records the DL-145 choice first, with no implicit default.",
    "cites": [
-    "DL-145"
+    "DL-145",
+    "DL-203"
    ],
    "components": [
     "CMP-CORE"
@@ -747,11 +748,13 @@
     "CAP-032"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2049"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -787,7 +790,9 @@
    "file": "tests/components/htbw/test_config_flow.py",
    "runner": "pytest",
    "behaviour": "The Integration Options Flow holds household settings only, never Room settings.",
-   "cites": [],
+   "cites": [
+    "DL-203"
+   ],
    "components": [
     "CMP-CORE"
    ],
@@ -797,11 +802,13 @@
     "CAP-032"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2049"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2895,6 +2902,264 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_household_settings.py::test_settings_in_the_entry_move_into_the_household_store_at_setup",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "Committed with one verified write, then removed from the entry, without a reload;",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2050",
+    "BW-REQ-2051"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_a_setting_already_in_the_household_store_wins",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "CR-1: once htbw.household holds a setting, the entry's copy is never read.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2050",
+    "BW-REQ-2051"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_a_move_that_cannot_be_saved_keeps_the_settings_in_the_entry",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "An unverified write moves nothing: the entry keeps the settings and they are still",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2050"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_malformed_household_settings_fail_closed",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "Configuration is read whole or not at all: an invalid setting is never guessed.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_an_invalid_setting_is_refused_before_anything_is_written",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "test_an_invalid_setting_is_refused_before_anything_is_written",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2051",
+    "BW-REQ-2249",
+    "BW-REQ-2250"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "A save touching both: htbw.household first (the entry still unchanged at that",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2249",
+    "BW-REQ-2250"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_an_unverified_household_write_saves_nothing",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "test_an_unverified_household_write_saves_nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2250"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_a_settings_only_change_reloads_the_entry_once",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "The entry is unchanged, so its update listener does not fire; the flow reloads the",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2249"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_a_disable_that_cannot_be_recorded_says_the_data_was_deleted",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "The governed removal runs first; if Voice Identity cannot then be recorded as off,",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2051",
+    "BW-REQ-2250"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_a_lost_household_rebuild_includes_the_settings",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "test_a_lost_household_rebuild_includes_the_settings",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_settings_evidence_follows_every_verified_change",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "test_settings_evidence_follows_every_verified_change",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_settings.py::test_diagnostics_say_where_the_settings_are_held",
+   "file": "tests/components/htbw/test_household_settings.py",
+   "runner": "pytest",
+   "behaviour": "test_diagnostics_say_where_the_settings_are_held",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2249"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_init.py::test_setup_and_unload_entry",
    "file": "tests/components/htbw/test_init.py",
    "runner": "pytest",
@@ -3468,7 +3733,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-0138"
+    "BW-REQ-0138",
+    "BW-REQ-2051"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -3958,7 +4224,9 @@
    "file": "tests/components/htbw/test_merged_recovery.py",
    "runner": "pytest",
    "behaviour": "C2: every Place and Merged Place comes back exactly, with a later generation.",
-   "cites": [],
+   "cites": [
+    "DL-203"
+   ],
    "components": [
     "CMP-REC"
    ],
@@ -3966,11 +4234,13 @@
     "CAP-009"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2051"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -7134,19 +7404,17 @@
    "file": "tests/components/htbw/test_stores.py",
    "runner": "pytest",
    "behaviour": "C1, BW-REQ-2044, BW-REQ-2049, BW-REQ-2067: a verified first write, then the marker.",
-   "cites": [],
+   "cites": [
+    "DL-203"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
+   "requirement_link": "UNRESOLVED",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-2044",
-    "BW-REQ-2049",
-    "BW-REQ-2067"
-   ],
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17204,8 +17472,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 636,
-  "REQUIREMENT": 81,
-  "UNRESOLVED": 5
+  "FEATURE-LEVEL ONLY": 633,
+  "REQUIREMENT": 95,
+  "UNRESOLVED": 6
  }
 }

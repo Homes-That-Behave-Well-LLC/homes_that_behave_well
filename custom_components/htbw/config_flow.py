@@ -3,11 +3,16 @@
 Configuration hierarchy (WP-13; DEC-03, DL-191):
 
 - One household HTBW config entry, without subentries. It holds installation and
-  provider-connection settings only -- "Retain Enrollment Recordings" (DL-145 SS2,
-  placed in the Integration Options Flow by DL-148), Voice Identity enablement,
-  External Storage and the Voice Evidence App connection provisioned by Supervisor
-  Discovery -- and the Store initialization markers. Its options flow is the one
-  household gear.
+  provider-connection settings only -- the External Storage Path and the Voice Evidence
+  App connection provisioned by Supervisor Discovery -- and the Store initialization
+  markers. Its options flow is the one household gear.
+- The configuration surface does not determine where a setting is held (PE-03, DL-203).
+  The options flow also edits the Household Settings held in htbw.household: Voice
+  Identity household enablement and "Retain Enrollment Recordings" (DL-145 SS2, placed in
+  the Integration Options Flow by DL-148). A save commits htbw.household first, with one
+  verified write, and then the entry; a household write that cannot be verified saves
+  nothing. The retention choice made when the Integration is added stays in the entry
+  only until setup moves it into htbw.household.
 - Places, Merged Places, vocabulary and Room Interaction are household configuration
   in the htbw.household Store, commissioned only in the BehavesWell Core Places
   workspace (``websocket.py``). No subentry type is offered, so the integration page
@@ -28,9 +33,11 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
+from .commissioning import CommissioningError
 from .const import (
     CONF_API_SECRET,
     CONF_APP_SLUG,
@@ -57,7 +64,9 @@ from .external_storage import (
     is_media_path_sync,
     provision_capability_sync,
 )
+from .household import async_commit_settings
 from .repairs_support import async_project_voice_identity_disable_issue
+from .storage import HOUSEHOLD_SETTINGS, household_setting
 from .voice_evidence import voice_identity_enabled
 
 CONF_CONFIRM = "confirm"
@@ -247,6 +256,7 @@ class HTBWOptionsFlow(OptionsFlow):
     """Household/Integration-scoped options only. Room settings never appear here."""
 
     _pending_options: dict[str, Any]
+    _pending_settings: dict[str, Any]
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Change "Retain Enrollment Recordings" (DL-145) and External Storage (#211, DL-151).
@@ -282,11 +292,17 @@ class HTBWOptionsFlow(OptionsFlow):
                     errors[CONF_EXTERNAL_STORAGE_PATH] = "media_path_not_supported"
             enable = user_input.get(CONF_VOICE_IDENTITY_ENABLED) is True
             was_enabled = voice_identity_enabled(self.config_entry)
-            options = {
-                **self.config_entry.options,
+            settings = {
                 CONF_RETAIN_ENROLLMENT_RECORDINGS: user_input[CONF_RETAIN_ENROLLMENT_RECORDINGS],
-                CONF_EXTERNAL_STORAGE_PATH: path,
                 CONF_VOICE_IDENTITY_ENABLED: enable,
+            }
+            options = {
+                **{
+                    key: value
+                    for key, value in self.config_entry.options.items()
+                    if key not in HOUSEHOLD_SETTINGS
+                },
+                CONF_EXTERNAL_STORAGE_PATH: path,
             }
             if not errors and current_path and not path:
                 blocking = self._blocking_storage_dependencies()
@@ -296,7 +312,8 @@ class HTBWOptionsFlow(OptionsFlow):
                 elif was_enabled:
                     # Guided removal (Owner decision, #232): warn, then the existing
                     # governed Voice Identity removal; the path is cleared only after it.
-                    self._pending_options = {**options, CONF_VOICE_IDENTITY_ENABLED: False}
+                    self._pending_settings = {**settings, CONF_VOICE_IDENTITY_ENABLED: False}
+                    self._pending_options = options
                     return await self.async_step_storage_clear()
             if not errors and was_enabled and path and path != current_path:
                 # No silent relocation (connected-storage.md; DL-151 SS2.4; #212): while
@@ -309,15 +326,18 @@ class HTBWOptionsFlow(OptionsFlow):
                 if error is not None:
                     errors[CONF_VOICE_IDENTITY_ENABLED] = error
             if not errors and was_enabled and not enable:
+                self._pending_settings = settings
                 self._pending_options = options
                 return await self.async_step_voice_identity_disable()
             if not errors:
-                return self.async_create_entry(title="", data=options)
+                if await self._async_save_settings(settings, options):
+                    return self.async_create_entry(title="", data=options)
+                errors["base"] = "household_settings_not_saved"
         share_candidates = await self.hass.async_add_executor_job(discover_share_candidates_sync)
         return self.async_show_form(
             step_id="init",
             data_schema=_options_schema(
-                self.config_entry.options.get(CONF_RETAIN_ENROLLMENT_RECORDINGS),
+                household_setting(self.config_entry, CONF_RETAIN_ENROLLMENT_RECORDINGS),
                 current_path,
                 share_candidates,
                 voice_identity_enabled(self.config_entry),
@@ -325,6 +345,25 @@ class HTBWOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders=placeholders,
         )
+
+    async def _async_save_settings(self, settings: dict[str, Any], options: dict[str, Any]) -> bool:
+        """Commit the Household Settings to htbw.household, before the entry (DL-203).
+
+        One verified write (CR-2); False if it could not be verified, and then nothing is
+        saved. The caller saves the entry next: a changed entry reloads through the update
+        listener, as before; when only Household Settings changed, the entry is reloaded
+        here, so a settings change takes effect exactly as an options change did.
+        """
+        current = {key: household_setting(self.config_entry, key) for key in settings}
+        if current == settings and not any(key in self.config_entry.options for key in settings):
+            return True
+        try:
+            await async_commit_settings(self.hass, self.config_entry, settings)
+        except CommissioningError, HomeAssistantError:
+            return False
+        if options == dict(self.config_entry.options):
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+        return True
 
     def _blocking_storage_dependencies(self) -> list[str]:
         """Capabilities using the selected location that have no guided removal."""
@@ -364,9 +403,10 @@ class HTBWOptionsFlow(OptionsFlow):
         When the same submission also selects a new path, that *proposed* path is
         checked exactly as the periodic check would (Home Assistant's allowlist
         included) and the branch is created there, before anything is saved; on any
-        refusal nothing is saved (WP-13, #232). The options entry stays the only
-        writer of these settings, and saving still reloads the entry, whose storage
-        check then adopts the root and mirrors its identifier to the App.
+        refusal nothing is saved (WP-13, #232). The options flow stays the only
+        writer of these settings; saving commits htbw.household and then the entry
+        (DL-203) and reloads the entry, whose storage check then adopts the root and
+        mirrors its identifier to the App.
         """
         if storage_changed:
             return await self._async_provision_on_proposed_storage(path)
@@ -408,6 +448,7 @@ class HTBWOptionsFlow(OptionsFlow):
         Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled,
         and, when the household reached this step by clearing External Storage Path
         (#232), the path is cleared in the same save -- never before deletion completed.
+        That save commits htbw.household first, then the entry (DL-203).
 
         The Integration never deletes biometric files itself. On any failure nothing
         is claimed: Voice Identity stays enabled, the folder stays, and the failure is
@@ -424,9 +465,11 @@ class HTBWOptionsFlow(OptionsFlow):
                     async_project_voice_identity_disable_issue(
                         self.hass, self.config_entry, reason if error else None
                     )
-                if error is None:
+                if error is None and await self._async_save_settings(
+                    self._pending_settings, self._pending_options
+                ):
                     return self.async_create_entry(title="", data=self._pending_options)
-                errors["base"] = error
+                errors["base"] = error or "voice_identity_disable_not_saved"
         # A checkbox, initially unchecked (plain ``bool`` renders as one; a
         # BooleanSelector would render a switch): explicit informed acknowledgment.
         return self.async_show_form(

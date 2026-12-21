@@ -33,7 +33,7 @@ from custom_components.htbw.const import (
     RETENTION_DELETE,
     STORE_HOUSEHOLD,
 )
-from custom_components.htbw.storage import PlaceRecord
+from custom_components.htbw.storage import HOUSEHOLD_SETTINGS, SECTION_SETTINGS, PlaceRecord
 
 # The initialization markers a first setup records in the household entry (WP-13A, C1):
 # each Store's key and schema version. They are the entry's only data until a provider
@@ -109,13 +109,21 @@ def household_content(records: list[dict[str, Any]]) -> dict[str, Any]:
     return content
 
 
-def seed_household(storage: dict[str, Any], records: list[dict[str, Any]]) -> None:
-    """Write ``htbw.household`` holding the records, as a verified Store would."""
+def seed_household(
+    storage: dict[str, Any],
+    records: list[dict[str, Any]],
+    settings: dict[str, Any] | None = None,
+) -> None:
+    """Write ``htbw.household`` holding the records (and Household Settings), as a verified
+    Store would."""
+    content = household_content(records)
+    if settings is not None:
+        content[SECTION_SETTINGS] = dict(settings)
     storage[STORE_HOUSEHOLD] = {
         "version": 1,
         "minor_version": 1,
         "key": STORE_HOUSEHOLD,
-        "data": {"generation": 1, "pending_operations": [], "content": household_content(records)},
+        "data": {"generation": 1, "pending_operations": [], "content": content},
     }
 
 
@@ -132,11 +140,23 @@ def household_entry(
     unconfigured Den Place. The household Store is marked as initialized by this
     installation, as it is after a first setup. ``seed=False`` writes no Store and adds no
     marker: a first installation, or a test that arranges the Stores itself.
+
+    Household Settings (DL-203) in ``options`` (by default the DL-145 retention choice) are
+    where they are after a first setup: in the seeded ``htbw.household``, not in the entry.
+    With ``seed=False`` they stay in the entry, as the config flow leaves them, and setup
+    moves them.
     """
     entry_data = dict(data or {})
+    entry_options = (
+        dict(options)
+        if options is not None
+        else {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE}
+    )
     if seed:
         records = rooms if rooms is not None else [room_record(DEN_ROOM_ID, "Den", [])]
-        seed_household(_STORAGE, records)
+        settings = {k: v for k, v in entry_options.items() if k in HOUSEHOLD_SETTINGS}
+        entry_options = {k: v for k, v in entry_options.items() if k not in HOUSEHOLD_SETTINGS}
+        seed_household(_STORAGE, records, settings or None)
         markers = dict(entry_data.get(CONF_STORE_MARKERS, {}))
         markers.setdefault(STORE_HOUSEHOLD, 1)
         entry_data[CONF_STORE_MARKERS] = markers
@@ -147,9 +167,7 @@ def household_entry(
         version=HOUSEHOLD_ENTRY_VERSION,
         minor_version=1,
         data=entry_data,
-        options=options
-        if options is not None
-        else {CONF_RETAIN_ENROLLMENT_RECORDINGS: RETENTION_DELETE},
+        options=entry_options,
     )
 
 

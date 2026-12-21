@@ -26,6 +26,7 @@ from custom_components.htbw.voice_evidence import (
     VoiceEvidenceConnection,
     async_request_delete,
     async_request_delete_household,
+    voice_identity_enabled,
 )
 
 from .test_voice_identity import (
@@ -250,7 +251,7 @@ async def test_disable_asks_the_app_to_delete_everything_before_removing_the_fol
     assert not any(path.exists() for path in evidence)
     assert not _branch(tmp_path).exists()
     assert (tmp_path / "HTBW").is_dir()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is False
+    assert voice_identity_enabled(entry) is False
     assert _disable_issue(hass) is None
 
 
@@ -278,7 +279,7 @@ async def test_disable_stops_when_the_app_cannot_delete(
     assert result["errors"] == {"base": "voice_identity_delete_failed"}
     assert all(path.exists() for path in evidence)  # nothing removed by HTBW
     assert _branch(tmp_path).is_dir()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     issue = _disable_issue(hass)
     assert issue is not None
     assert issue.severity is ir.IssueSeverity.ERROR
@@ -295,7 +296,7 @@ async def test_disable_stops_when_the_app_acknowledges_but_still_reports(
     assert result["errors"] == {"base": "voice_identity_delete_failed"}
     assert _disable_issue(hass).translation_placeholders == {"reason_code": "still_reported"}
     assert _branch(tmp_path).is_dir()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
 
 
 async def test_disable_keeps_the_folder_when_the_app_leaves_files(
@@ -310,7 +311,7 @@ async def test_disable_keeps_the_folder_when_the_app_leaves_files(
     result = await _confirm_disable(hass, entry)
     assert result["errors"] == {"base": "voice_identity_evidence_present"}
     assert all(path.exists() for path in evidence)
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
 
 
 @pytest.mark.parametrize("has_files", [True, False])
@@ -327,7 +328,7 @@ async def test_disable_with_an_unreachable_app_fails_and_removes_nothing(
     assert _disable_issue(hass).translation_placeholders == {"reason_code": "connection_failed"}
     assert all(path.exists() for path in evidence)
     assert _branch(tmp_path).is_dir()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
 
 
 async def test_disable_without_an_installed_app_never_removes_files(
@@ -367,7 +368,7 @@ async def test_disable_never_deletes_files_outside_the_app_locations(
     }
     assert app.household_deletes == [True]
     assert stray.read_text() == "not App-owned"
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
 
 
 async def test_disable_with_storage_unavailable_requests_no_deletion(

@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 53,
    "CONFLICTING": 0,
-   "ORPHANED": 1,
+   "ORPHANED": 2,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -4992,6 +4992,12 @@
    "id": "tests/components/htbw/test_household.py",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_household_settings.py",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "test",

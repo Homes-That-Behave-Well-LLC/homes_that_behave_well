@@ -34,6 +34,7 @@ from custom_components.htbw.const import (
 )
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
 from custom_components.htbw.voice_enrollment import household_enrollment_blocker
+from custom_components.htbw.voice_evidence import voice_identity_enabled
 
 from .test_voice_identity import URL, _branch, _entry, _issues, _setup, _status
 
@@ -61,7 +62,7 @@ async def _submit_cleared(hass: HomeAssistant, entry: MockConfigEntry, **values:
         result["flow_id"],
         {
             CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete",
-            CONF_VOICE_IDENTITY_ENABLED: entry.options.get(CONF_VOICE_IDENTITY_ENABLED, False),
+            CONF_VOICE_IDENTITY_ENABLED: voice_identity_enabled(entry),
             **values,
         },
     )
@@ -155,7 +156,7 @@ async def test_clearing_with_voice_identity_on_shows_the_dependency_warning(
     assert result["menu_options"] == ["storage_clear_cancel", "voice_identity_disable"]
     # Nothing is deleted or changed at this stage.
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     assert _branch(tmp_path).is_dir()
     assert _posts(aioclient_mock) == 0
 
@@ -232,7 +233,7 @@ async def test_verified_deletion_then_storage_is_cleared(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is False
+    assert voice_identity_enabled(entry) is False
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == ""
     assert _posts(aioclient_mock) == 1
     assert not _branch(tmp_path).exists()
@@ -276,7 +277,7 @@ async def test_failed_deletion_keeps_voice_identity_and_the_path(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == ""
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is False
+    assert voice_identity_enabled(entry) is False
     assert _issues(hass, "voice_identity_disable_failed") == []
 
 

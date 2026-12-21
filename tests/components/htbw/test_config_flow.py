@@ -27,6 +27,7 @@ from custom_components.htbw.const import (
     HOUSEHOLD_ENTRY_VERSION,
     HOUSEHOLD_UNIQUE_ID,
 )
+from custom_components.htbw.storage import stored_settings
 
 from .conftest import (
     DEN_ROOM_ID,
@@ -44,7 +45,11 @@ SECRET = "A" * 43
 async def test_user_flow_creates_household_with_explicit_retention_choice(
     hass: HomeAssistant,
 ) -> None:
-    """The household entry records the DL-145 choice first, with no implicit default."""
+    """The household entry records the DL-145 choice first, with no implicit default.
+
+    BW-REQ-2049 (DL-203): the choice passes through the entry only until setup moves it
+    into htbw.household; the entry is left holding no Household Setting.
+    """
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -61,7 +66,8 @@ async def test_user_flow_creates_household_with_explicit_retention_choice(
     entry = result["result"]
     assert entry.unique_id == HOUSEHOLD_UNIQUE_ID
     assert entry.version == HOUSEHOLD_ENTRY_VERSION
-    assert entry.options == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
+    assert entry.options == {}
+    assert stored_settings(entry) == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
     assert entry.data == {CONF_STORE_MARKERS: INITIALIZED_MARKERS}
     assert entry.subentries == {}
 
@@ -80,7 +86,11 @@ async def test_second_household_entry_is_refused(
 async def test_household_options_change_retention_only(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
-    """The Integration Options Flow holds household settings only, never Room settings."""
+    """The Integration Options Flow holds household settings only, never Room settings.
+
+    BW-REQ-2049 (DL-203): the Household Settings are saved in htbw.household, the External
+    Storage Path in the entry.
+    """
     before = den(setup_integration).data
     result = await hass.config_entries.options.async_init(setup_integration.entry_id)
     assert result["type"] is FlowResultType.FORM
@@ -94,9 +104,9 @@ async def test_household_options_change_retention_only(
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert setup_integration.options == {
+    assert setup_integration.options == {CONF_EXTERNAL_STORAGE_PATH: ""}
+    assert stored_settings(setup_integration) == {
         CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain",
-        CONF_EXTERNAL_STORAGE_PATH: "",
         CONF_VOICE_IDENTITY_ENABLED: False,
     }
     assert den(setup_integration).data == before
@@ -234,7 +244,8 @@ async def test_discovery_creates_household_after_retention_choice(
         "api_secret": SECRET,
         "app_slug": "local_htbw_voice_evidence",
     }
-    assert entry.options == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
+    assert entry.options == {}
+    assert stored_settings(entry) == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
 
 
 async def test_repeated_discovery_reconciles_the_one_household_entry(

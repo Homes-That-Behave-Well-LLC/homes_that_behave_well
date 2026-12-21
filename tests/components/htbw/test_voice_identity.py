@@ -44,6 +44,7 @@ from custom_components.htbw.voice_enrollment import (
     evaluate_enrollment_readiness,
     voice_identity_consent,
 )
+from custom_components.htbw.voice_evidence import voice_identity_enabled
 
 from .conftest import household_entry
 
@@ -369,7 +370,7 @@ async def test_enabling_with_healthy_storage_creates_the_branch(
     result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     assert _branch(tmp_path).is_dir()
 
 
@@ -402,7 +403,7 @@ async def test_first_storage_and_voice_identity_are_saved_together(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(share)
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     assert _branch(share).is_dir()
     # After the reload the household entry adopts the root as usual.
     storage = entry.runtime_data.external_storage
@@ -513,10 +514,7 @@ async def test_a_path_alone_is_still_saved_before_home_assistant_allows_it(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
-    assert (
-        CONF_VOICE_IDENTITY_ENABLED not in entry.options
-        or not entry.options[CONF_VOICE_IDENTITY_ENABLED]
-    )
+    assert CONF_VOICE_IDENTITY_ENABLED not in entry.options or not voice_identity_enabled(entry)
 
 
 async def _start_disable(hass: HomeAssistant, entry: MockConfigEntry) -> Any:
@@ -537,7 +535,7 @@ async def test_disabling_requires_explicit_confirmation(
         result["flow_id"], {"confirm": False}
     )
     assert result["errors"] == {"base": "voice_identity_disable_not_confirmed"}
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is True
+    assert voice_identity_enabled(entry) is True
     assert _branch(tmp_path).is_dir()
 
 
@@ -558,7 +556,7 @@ async def test_disabling_removes_a_branch_that_holds_no_files(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options[CONF_VOICE_IDENTITY_ENABLED] is False
+    assert voice_identity_enabled(entry) is False
     assert not _branch(tmp_path).exists()
     assert (tmp_path / "HTBW").is_dir()
     # Disabled: the next healthy check does not recreate it.

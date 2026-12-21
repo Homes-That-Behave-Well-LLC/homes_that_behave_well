@@ -502,6 +502,93 @@
     "BW-REQ-1248"
    ],
    "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 provisioning-path equivalence (#232)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_settings_in_the_entry_move_into_the_household_store_at_setup",
+   "requirements": [
+    "BW-REQ-2050",
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_a_setting_already_in_the_household_store_wins",
+   "requirements": [
+    "BW-REQ-2050",
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_a_move_that_cannot_be_saved_keeps_the_settings_in_the_entry",
+   "requirements": [
+    "BW-REQ-2050"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_malformed_household_settings_fail_closed",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_an_invalid_setting_is_refused_before_anything_is_written",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry",
+   "requirements": [
+    "BW-REQ-2249",
+    "BW-REQ-2250"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_an_unverified_household_write_saves_nothing",
+   "requirements": [
+    "BW-REQ-2250"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_a_settings_only_change_reloads_the_entry_once",
+   "requirements": [
+    "BW-REQ-2249"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_a_disable_that_cannot_be_recorded_says_the_data_was_deleted",
+   "requirements": [
+    "BW-REQ-2250"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_a_lost_household_rebuild_includes_the_settings",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_settings_evidence_follows_every_verified_change",
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_settings.py::test_diagnostics_say_where_the_settings_are_held",
+   "requirements": [
+    "BW-REQ-2249"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-3 Household Settings placement (#262, DL-203)"
   }
  ]
 }

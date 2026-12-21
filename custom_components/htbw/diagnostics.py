@@ -40,7 +40,7 @@ from .external_storage import ExternalStorageManager
 from .foundation import reference_exists
 from .models import HTBWConfigEntry
 from .recovery import recovery_for
-from .storage import load_assignments
+from .storage import HOUSEHOLD_SETTINGS, household_setting, load_assignments, stored_settings
 from .voice_enrollment import household_enrollment_blocker
 from .voice_evidence import (
     VoiceEvidenceConnection,
@@ -153,6 +153,13 @@ def _voice_evidence_diagnostics(entry: HTBWConfigEntry) -> dict[str, Any]:
     return result
 
 
+def _settings_held_in(entry: HTBWConfigEntry) -> str:
+    """Where the Household Settings are read from: never their values (DL-203)."""
+    if any(key in entry.options for key in HOUSEHOLD_SETTINGS):
+        return "entry"
+    return "htbw.household" if stored_settings(entry) is not None else "not_set"
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: HTBWConfigEntry
 ) -> dict[str, Any]:
@@ -198,9 +205,13 @@ async def async_get_config_entry_diagnostics(
             "config_entry_id": entry.entry_id,
             "config_entry_version": entry.version,
             "household": {
-                CONF_RETAIN_ENROLLMENT_RECORDINGS: entry.options.get(
-                    CONF_RETAIN_ENROLLMENT_RECORDINGS, "not_set"
-                ),
+                CONF_RETAIN_ENROLLMENT_RECORDINGS: household_setting(
+                    entry, CONF_RETAIN_ENROLLMENT_RECORDINGS
+                )
+                or "not_set",
+                # Where the Household Settings are held (DL-203): "htbw.household" once
+                # saved there; "entry" while an installation choice still awaits the move.
+                "settings_held_in": _settings_held_in(entry),
                 "voice_evidence": _voice_evidence_diagnostics(entry),
                 "external_storage": _external_storage_diagnostics(entry),
             },

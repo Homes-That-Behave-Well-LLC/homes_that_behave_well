@@ -22,6 +22,11 @@ are gone. The recovery triggers are adapted (DL-184, DL-191):
   Merged Place. A lost ``htbw.household`` (C2) is restored whole from this evidence by the
   Store layer's fix flow (``rebuild_household``), never partially.
 
+The Household Settings held in ``htbw.household`` (PE-03, DL-203) have one evidence entry
+of their own beside the records, refreshed the same way, so a restored ``htbw.household``
+brings them back with the Places. They are never "lost" on their own: no governed change
+removes them, and their evidence is only ever replaced by newer live settings.
+
 Nothing happens without the household's explicit choice. A governed change that removes a
 record (Unmerge, Reattach, Remove permanently) releases its evidence in the same step, so
 it is never mistaken for a loss. Configuration recovery is not authorization recovery:
@@ -74,7 +79,16 @@ from .const import (
     StoreCondition,
 )
 from .models import HTBWConfigEntry
-from .storage import PlaceRecord, RecordChange, put, remove, stored_form
+from .storage import (
+    SECTION_SETTINGS,
+    PlaceRecord,
+    RecordChange,
+    put,
+    remove,
+    settings_from_content,
+    stored_form,
+    stored_settings,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -240,6 +254,8 @@ class RecoveryStore:
         )
         self.entry_id = entry_id
         self.records: dict[str, Any] = {}
+        # Evidence of the Household Settings (DL-203); None while none were saved.
+        self.settings: dict[str, Any] | None = None
         self.events: list[dict[str, Any]] = []
         self._others: dict[str, Any] = {}
         self.loaded = False
@@ -295,6 +311,8 @@ class RecoveryStore:
             return False
         self._others = {k: v for k, v in entries.items() if k != self.entry_id}
         self.records = dict(section["records"])
+        settings = section.get("settings")
+        self.settings = settings if isinstance(settings, dict) else None
         self.events = [e for e in section["events"] if isinstance(e, dict)][-MAX_EVENTS:]
         self.loaded = self.verified = True
         self.condition = StoreCondition.NEW if raw is None else StoreCondition.READY
@@ -308,11 +326,14 @@ class RecoveryStore:
         configuration and saves it.
         """
         self.records, self.events, self._others = {}, [], {}
+        self.settings = None
         self.loaded, self.verified = True, False
         self.condition = StoreCondition.READY
 
     def _payload(self) -> dict[str, Any]:
-        section = {"records": self.records, "events": self.events}
+        section: dict[str, Any] = {"records": self.records, "events": self.events}
+        if self.settings is not None:
+            section["settings"] = self.settings
         payload: dict[str, Any] = _normalized({"entries": {**self._others, self.entry_id: section}})
         return payload
 
@@ -350,6 +371,7 @@ class RecoveryStore:
         earlier household entry left behind.
         """
         self.records, self.events, self._others = {}, [], {}
+        self.settings = None
         await self._store.async_remove()
         self.loaded = self.verified = False
         self.condition = StoreCondition.NOT_LOADED
@@ -432,17 +454,40 @@ def record_from_evidence(record_id: str, evidence: Any) -> PlaceRecord | None:
     return record
 
 
-def rebuild_household(records: Mapping[str, Any]) -> tuple[dict[str, Any], int] | str:
+def settings_from_evidence(evidence: Any) -> dict[str, Any] | None:
+    """The Household Settings valid evidence would restore, or None if it is unusable."""
+    if not isinstance(evidence, dict):
+        return None
+    content = evidence.get("snapshot")
+    if not isinstance(content, dict) or evidence.get("fingerprint") != fingerprint(content):
+        return None
+    try:
+        return settings_from_content({SECTION_SETTINGS: content})
+    except ValueError:
+        return None
+
+
+def rebuild_household(
+    records: Mapping[str, Any], settings: Mapping[str, Any] | None = None
+) -> tuple[dict[str, Any], int] | str:
     """C2: the whole configuration rebuilt from evidence, or why it cannot be.
 
-    Record by record, never partial: if any record cannot be rebuilt exactly, or two
-    records claim the same Area or name, nothing is rebuilt and the reason is returned.
-    The generation continues past the newest one the evidence reflects.
+    Record by record, never partial: if any record or the Household Settings cannot be
+    rebuilt exactly, or two records claim the same Area or name, nothing is rebuilt and the
+    reason is returned. The generation continues past the newest one the evidence reflects.
     """
-    if not records:
+    if not records and settings is None:
         return "no_evidence"
     content: dict[str, Any] = {"places": {}, "merged": {}}
     generation = 0
+    if settings is not None:
+        restored = settings_from_evidence(settings)
+        if restored is None:
+            return "record_invalid"
+        content[SECTION_SETTINGS] = restored
+        recorded = settings.get("generation")
+        if isinstance(recorded, int) and not isinstance(recorded, bool):
+            generation = recorded
     titles: set[str] = set()
     for record_id, evidence in records.items():
         record = record_from_evidence(record_id, evidence)
@@ -543,6 +588,38 @@ class ConfigurationRecovery:
         return True
 
     @callback
+    def track_settings(self, settings: Mapping[str, Any] | None, generation: int | None) -> bool:
+        """Copy the live Household Settings into their evidence; True if it changed (M-2).
+
+        Settings that are absent leave any evidence untouched: nothing removes them.
+        """
+        if not self.store.loaded or settings is None:
+            return False
+        content: dict[str, Any] = _normalized(dict(settings))
+        new = {
+            "snapshot": content,
+            "fingerprint": fingerprint(content),
+            "generation": generation,
+            "recorded_at": dt_util.utcnow().isoformat(),
+        }
+        current = self.store.settings
+        if (
+            current is not None
+            and current.get("fingerprint") == new["fingerprint"]
+            and settings_from_evidence(current) is not None
+        ):
+            if current.get("generation") != generation:
+                current["generation"] = generation
+                return True
+            return False
+        self.store.settings = new
+        self.store.event(
+            RecoveryEvent.SNAPSHOT_CREATED if current is None else RecoveryEvent.SNAPSHOT_UPDATED,
+            "household_settings",
+        )
+        return True
+
+    @callback
     def release(self, record_id: str, reason: str) -> None:
         """A governed change removed the record: its evidence goes with it, never 'missing'."""
         if self.store.records.pop(record_id, None) is not None:
@@ -593,6 +670,7 @@ class ConfigurationRecovery:
         live = {record.record_id: record for record in household_records(entry)}
         for record in live.values():
             changed |= self.track(record, generation)
+        changed |= self.track_settings(stored_settings(entry), generation)
         now = dt_util.utcnow().isoformat()
         for record_id, evidence in list(self.store.records.items()):
             if record_id in live:
@@ -911,6 +989,7 @@ class ConfigurationRecovery:
             "tracking": states.count(RecoveryState.TRACKING.value),
             "missing": states.count(RecoveryState.MISSING.value),
             "area_missing": sum(1 for r in records if r.get("area_missing_since")),
+            "household_settings_protected": self.store.settings is not None,
             "events": [{"at": e.get("at"), "kind": e.get("kind")} for e in self.store.events],
         }
 

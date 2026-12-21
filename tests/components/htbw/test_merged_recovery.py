@@ -40,6 +40,7 @@ from custom_components.htbw.const import (
     CONF_AREA_IDS,
     CONF_ASSIGNMENTS,
     CONF_FUNCTION_NAMES,
+    CONF_RETAIN_ENROLLMENT_RECORDINGS,
     CONF_ROOM_ID,
     CONF_VOCABULARY,
     DOMAIN,
@@ -56,6 +57,7 @@ from custom_components.htbw.recovery import (
     deleted_issue_id,
     recovery_for,
 )
+from custom_components.htbw.storage import stored_settings
 from custom_components.htbw.stores import GovernedStore, issue_id
 
 from .conftest import household_entry, room_record, stored_household, update_place_data
@@ -249,7 +251,11 @@ async def test_snapshot_created_with_the_merged_place(
     assert record["generation"] == entry.runtime_data.stores.household.generation
     assert record["missing_since"] is None and record["recorded_at"]
     assert section["records"][KITCHEN_PLACE]["snapshot"]["key"] == home["kitchen"].id
-    assert _kinds(section).count("snapshot_created") == 2
+    created_for = [e["subject"] for e in section["events"] if e["kind"] == "snapshot_created"]
+    assert created_for.count("household_settings") == 1
+    assert len([s for s in created_for if s != "household_settings"]) == 2
+    # The Household Settings have evidence of their own (DL-203, BW-REQ-2051).
+    assert section["settings"]["snapshot"] == {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
     saved = home["storage"][STORAGE_KEY]
     assert (saved["version"], saved["minor_version"]) == (1, 2)
 
@@ -880,9 +886,14 @@ async def test_a_lost_household_is_restored_whole_from_recovery_evidence(
     hass_ws_client: WebSocketGenerator,
     hass_client: ClientSessionGenerator,
 ) -> None:
-    """C2: every Place and Merged Place comes back exactly, with a later generation."""
+    """C2: every Place and Merged Place comes back exactly, with a later generation.
+
+    BW-REQ-2051 (DL-203): the Household Settings come back with them.
+    """
     entry = home["entry"]
     merged_id = await _commissioned(hass, home, await hass_ws_client(hass))
+    settings_before = stored_settings(entry)
+    assert settings_before
     records_before = {
         r.record_id: (r.key, r.title, dict(r.data)) for r in entry.runtime_data.records
     }
@@ -909,6 +920,7 @@ async def test_a_lost_household_is_restored_whole_from_recovery_evidence(
     } == records_before
     assert home["storage"][STORE_HOUSEHOLD]["data"]["generation"] > generation_before
     assert merged_id in _merged(entry)
+    assert stored_settings(entry) == settings_before
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue) is None
 
 

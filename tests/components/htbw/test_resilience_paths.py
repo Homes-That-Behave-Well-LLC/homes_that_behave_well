@@ -149,9 +149,8 @@ async def test_unset_retention_choice_is_never_pushed(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(URL, json=_status())
-    entry = _provisioned()
+    entry = _provisioned(retain=None)
     entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(entry, options={})
     with patch(
         "custom_components.htbw.voice_evidence.async_mirror_retention_to_app", AsyncMock()
     ) as mirror:

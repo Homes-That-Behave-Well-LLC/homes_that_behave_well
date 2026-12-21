@@ -54,6 +54,7 @@ from .repairs_support import (
     async_delete_retention_sync_issue,
     async_project_voice_evidence_issue,
 )
+from .storage import household_setting
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -329,14 +330,15 @@ async def async_request_delete_household(
 def voice_identity_enabled(entry: HTBWConfigEntry) -> bool:
     """Return the household Voice Identity capability setting (#212; default disabled).
 
-    Capability enablement only: never Person consent (DL-56).
+    Capability enablement only: never Person consent (DL-56). Household configuration held
+    in htbw.household (PE-03, DL-203), edited through the native options flow.
     """
-    return entry.options.get(CONF_VOICE_IDENTITY_ENABLED) is True
+    return household_setting(entry, CONF_VOICE_IDENTITY_ENABLED) is True
 
 
 def configured_retention(entry: HTBWConfigEntry) -> bool | None:
     """Return the household retention choice, or None while it has not been made."""
-    value: str | None = entry.options.get(CONF_RETAIN_ENROLLMENT_RECORDINGS)
+    value: str | None = household_setting(entry, CONF_RETAIN_ENROLLMENT_RECORDINGS)
     if value is None:
         return None
     return value == RETENTION_RETAIN
