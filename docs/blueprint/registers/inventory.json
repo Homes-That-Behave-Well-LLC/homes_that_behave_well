@@ -36,7 +36,7 @@
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 85,
-   "PROPOSED": 18,
+   "PROPOSED": 19,
    "UNVERIFIED": 62
   },
   "decision": {
@@ -79,7 +79,7 @@
    "DEFECT": 0,
    "RESEARCH-FINDING": 0,
    "OPERATIONAL-WORK": 21,
-   "GOVERNANCE-RECORD": 43,
+   "GOVERNANCE-RECORD": 44,
    "SUPERSEDED": 85,
    "EXPLORATORY-PROPOSAL": 0,
    "UNCLASSIFIED": 16
@@ -903,6 +903,13 @@
    "type": "document",
    "id": "docs/blueprint/README.md",
    "status": "Operational — PROPOSED, not Owner-approved. Blueprint state: INCOMPLETE (see",
+   "classification": "PROPOSED",
+   "traceability_category": "GOVERNANCE-RECORD"
+  },
+  {
+   "type": "document",
+   "id": "docs/blueprint/release-1-capability-delivery-map.md",
+   "status": "Operational — delivery plan for the remainder of BehavesWell Core Release 1.0,",
    "classification": "PROPOSED",
    "traceability_category": "GOVERNANCE-RECORD"
   },

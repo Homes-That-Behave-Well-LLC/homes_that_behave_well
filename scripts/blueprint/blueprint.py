@@ -714,6 +714,9 @@ def validate(strict: bool) -> int:
     import baseline  # noqa: PLC0415
 
     baseline.validate(errors, warnings)
+    import delivery  # noqa: PLC0415
+
+    delivery.validate(errors, warnings)
     validate_foundation(registers, errors, warnings)
 
     inventory_path = REGISTERS / "inventory.json"
@@ -1118,6 +1121,9 @@ def main(argv: list[str]) -> int:
 
         plan = release_baseline.build()
         print("release-1-baseline", json.dumps({m["n"]: m["value"] for m in plan["metrics"]}))
+        import delivery  # noqa: PLC0415
+
+        print("release-1-delivery-map", json.dumps(delivery.build()["comparison"]))
         return 0
     return validate("--strict" in argv)
 

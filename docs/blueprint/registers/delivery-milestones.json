@@ -1,0 +1,495 @@
+{
+ "register": "delivery-milestones",
+ "schema_version": 1,
+ "status": "Owner-directed delivery plan (Owner directive 'CREATE THE RELEASE 1.0 CAPABILITY DELIVERY MAP', 2026-12-22, Issue #226). Groups the existing Release 1.0 capabilities, requirements and work packages into consolidated delivery and Owner acceptance milestones. Creates no requirement, decision, architecture, acceptance or authorization; changes no work-package record.",
+ "note": "Curated input to scripts/blueprint/delivery.py, which joins it with the requirements, capability, work-package and baseline registers into registers/release-1-delivery-map.json and the generated tables of release-1-capability-delivery-map.md. Every Release 1.0 capability belongs to exactly one milestone; a milestone's work packages are derived from its capabilities, plus additional_packages for packages that hold no capability (WP-13A, WP-30A to WP-30D) or decide rather than build (WP-00, WP-01, WP-75).",
+ "evidence_classes": [
+  "SATISFIED",
+  "PARTIAL",
+  "STALE",
+  "MISSING",
+  "BLOCKED"
+ ],
+ "milestones": [
+  {
+   "id": "MS-1",
+   "sequence": 1,
+   "name": "Places and Foundation",
+   "experience": "An administrator commissions every Place (Physical and Merged, by Floor) through native Areas, Devices & Capabilities, vocabulary, Room Interaction and Room Environment; the household sees each Place's Overview; configuration persists, recovers and refuses unauthorized change.",
+   "capabilities": [
+    "CAP-001",
+    "CAP-002",
+    "CAP-003",
+    "CAP-004",
+    "CAP-005",
+    "CAP-006",
+    "CAP-007",
+    "CAP-008",
+    "CAP-009",
+    "CAP-010",
+    "CAP-011",
+    "CAP-013",
+    "CAP-040",
+    "CAP-110",
+    "CAP-112",
+    "CAP-113"
+   ],
+   "additional_packages": [
+    "WP-13A"
+   ],
+   "depends_on": [],
+   "enabling_packages": [],
+   "remaining": [
+    "WP-16 Floors as native targeting scope (CAP-011): build",
+    "WP-17 Foundation conformance (CAP-013): evidence delivered; Owner review of the document only",
+    "WP-10 and WP-15: one shared Owner session for the residual evidence below; DEC-06 (keep the Add hub) decided there",
+    "BW-REQ-2271: an automated test that the Primary Authority record is restored with a Merged Place (engineering), then the one runtime restore result below"
+   ],
+   "deferred": [
+    "WP-19 Phase 2 (DL-215): Room Posture, Audio & Media, Occupancy and Identity, Room health, Device defaults, Activity & Evidence events and their detail dialog (needs the WP-30B Room event source, L-3 and L-4)",
+    "Secondary/Corroborating sources and Explicit Exclusion (BW-REQ-0058, BW-REQ-1230): implemented only as Primary Authority; the remaining states are not decided (DL-217)",
+    "P-06 solar geometry and P-07 lighting baseline: Owner decisions outstanding; not implemented (DL-217)"
+   ],
+   "acceptance": {
+    "milestone": "MA-1 Places complete",
+    "scenario": "One HA-DEV session on the build that completes WP-16: commission synthetic Floors, two Physical Places and one Merged Place; check the residual WP-10/WP-15 items as a non-administrator and by keyboard and screen reader; trigger the Area-name refusals; remove the synthetic member Area and Restore it through Repairs (P-09); restart once. Previously accepted behaviour is not retested.",
+    "exceptions": []
+   },
+   "evidence": [
+    {
+     "criterion": "WP-15 A: integration configuration consolidation",
+     "classification": "SATISFIED",
+     "evidence": "DL-209 WP-13 qualified closure (Core 0.3.3, 72d62e6) over IC-1 DL-200, IC-2 DL-202, IC-3 DL-204, X-1 DL-208; WP-18 completed",
+     "requirements": "CAP-112 accepted set (35)",
+     "new_result": null
+    },
+    {
+     "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; §59 decisions",
+     "classification": "SATISFIED",
+     "evidence": "DL-216 to DL-219: WP-12 Owner accepted, Core 0.6.0, f5d5d6d",
+     "requirements": "BW-REQ-2264 to BW-REQ-2270, BW-REQ-2272",
+     "new_result": null
+    },
+    {
+     "criterion": "WP-15 F: narrow-width navigation",
+     "classification": "SATISFIED",
+     "evidence": "DL-219: WP-11 Owner accepted, Core 0.6.0, f5d5d6d",
+     "requirements": "BW-REQ-2273",
+     "new_result": null
+    },
+    {
+     "criterion": "WP-15 G / WP-10 189.3 A: individual Place after a real restart",
+     "classification": "SATISFIED",
+     "evidence": "DL-219 restart persistence of Place records on Core 0.6.0; DL-209 persistence after restart",
+     "requirements": "CAP-003, CAP-112",
+     "new_result": null
+    },
+    {
+     "criterion": "WP-15 L: individual Place deletion and recovery",
+     "classification": "SATISFIED",
+     "evidence": "BW-REQ-1976 accepted through BW-REQ-2078 (DL-207; IC-2, DL-202)",
+     "requirements": "BW-REQ-1976",
+     "new_result": null
+    },
+    {
+     "criterion": "Places Overview and Setup presentation, administrator boundaries, responsive layout",
+     "classification": "SATISFIED",
+     "evidence": "DL-220: WP-19 Owner accepted, Core 0.6.0, f5d5d6d",
+     "requirements": "none of its own (L-8)",
+     "new_result": null
+    },
+    {
+     "criterion": "WP-15 D / WP-10 189.1: non-administrator",
+     "classification": "PARTIAL",
+     "evidence": "DL-219 non-administrator Room Environment presentation; DL-220 administrator boundaries of Overview and Setup; backend require_admin tests. Areas editing (189.1 step 3) is Home Assistant's own permission",
+     "requirements": "CAP-040, CAP-002",
+     "new_result": "As a non-administrator, Repairs offers no Restore or Remove permanently (189.1 step 4)"
+    },
+    {
+     "criterion": "WP-15 E / WP-10 189.2: keyboard and screen reader",
+     "classification": "PARTIAL",
+     "evidence": "DL-219 keyboard navigation, focus visibility and narrow width (189.2 steps 1 and 5, navigation); markup and keyboard tests",
+     "requirements": "CAP-110, CAP-005",
+     "new_result": "Resource selector by keyboard (step 2); Create Area modal focus and Escape (step 3); screen-reader labels on a Place and the selector (step 4)"
+    },
+    {
+     "criterion": "WP-15 H / WP-10 189.3 B, E, F: duplicate Area name refused",
+     "classification": "MISSING",
+     "evidence": "Modal refusal tests only",
+     "requirements": "CAP-002 (DL-173)",
+     "new_result": "A duplicate Area name is refused natively; nothing is created; no success message"
+    },
+    {
+     "criterion": "WP-15 I / WP-10 189.3 C, D: Area create/update failure recovery",
+     "classification": "PARTIAL",
+     "evidence": "Create and update success PASS (Slice 2 partial runtime pass); modal tests",
+     "requirements": "CAP-002 (DL-173)",
+     "new_result": "After a refused create or update the typed values stay and the Area is unchanged"
+    },
+    {
+     "criterion": "Five native buttons (§162)",
+     "classification": "PARTIAL",
+     "evidence": "Node tests; WP-19 Setup presentation accepted (DL-220) without a recorded look at these buttons",
+     "requirements": "DL-172",
+     "new_result": "A look during the session"
+    },
+    {
+     "criterion": "BW-REQ-2271: Primary Authority record restored through P-09",
+     "classification": "MISSING",
+     "evidence": "IC-1 (DL-200) and X-1 (DL-208) restores ran on Core 0.3.x, before the record existed; DL-219 covered restart only. The register shows BW-REQ-2271 as automated-verified because test_recorded_authority_persists_across_restart cites it, but that test covers a reload, not a P-09 restore",
+     "requirements": "BW-REQ-2271",
+     "new_result": "After Restore of a synthetic Merged Place through Repairs, its recorded source is the same (no destructive step beyond removing the synthetic member Area)"
+    },
+    {
+     "criterion": "WP-17 Foundation conformance (CAP-013)",
+     "classification": "PARTIAL",
+     "evidence": "foundation-conformance-evidence.md delivered (DL-210); four requirement-cited tests; awaiting Owner review",
+     "requirements": "BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043",
+     "new_result": "Owner review of the evidence document (no runtime test)"
+    },
+    {
+     "criterion": "Floors (CAP-011)",
+     "classification": "BLOCKED",
+     "evidence": "Not built (WP-16)",
+     "requirements": "CAP-011",
+     "new_result": "Commission and target a Place by Floor in the MA-1 scenario"
+    },
+    {
+     "criterion": "WP-15 K: P-06 and P-07",
+     "classification": "BLOCKED",
+     "evidence": "Owner decisions outstanding",
+     "requirements": "§27, §118",
+     "new_result": "None in MA-1 unless decided"
+    }
+   ],
+   "authorization": "WP-10 IN_PROGRESS (Owner-run procedures); WP-17 authorized (DL-210); WP-15 and WP-16 not authorized"
+  },
+  {
+   "id": "MS-2",
+   "sequence": 2,
+   "name": "People, Identity and Trust",
+   "experience": "An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result.",
+   "capabilities": [
+    "CAP-020",
+    "CAP-021",
+    "CAP-022",
+    "CAP-025",
+    "CAP-030",
+    "CAP-031",
+    "CAP-032",
+    "CAP-033",
+    "CAP-041",
+    "CAP-125"
+   ],
+   "additional_packages": [],
+   "depends_on": [
+    "MS-1"
+   ],
+   "enabling_packages": [],
+   "remaining": [
+    "WP-20 Person discovery and Add Person; WP-21 Person Setup and DL-56 consent records; WP-25 external-resource associations",
+    "WP-22 voice enrollment; WP-91 runtime voice matching and speaker plurality; WP-76 Specialized App Standard conformance (shared with MS-5)",
+    "WP-23 Identity Assertion and fusion; WP-24 policy, disclosure, autonomy and Delegated Access Grants"
+   ],
+   "deferred": [
+    "CAP-034 passive conversation-state evidence (release unassigned)"
+   ],
+   "acceptance": {
+    "milestone": "MA-2 People and trust",
+    "scenario": "One HA-DEV session with synthetic People: add two People and a Guest, record consent, enroll, speak from two rooms, observe identity confidence and a refused disclosure, grant and revoke delegated access.",
+    "exceptions": [
+     {
+      "id": "E-1",
+      "boundary": "privacy",
+      "scope": "WP-21 consent records (DL-56) are checked by the Owner before WP-22 enrolls any real household voice",
+      "reason": "Biometric capture must never precede recorded consent; an earlier Owner check is the only way to show the gate before the first real enrollment"
+     }
+    ]
+   },
+   "evidence": [
+    {
+     "criterion": "Voice Evidence App runtime, Core connection and household Voice Identity settings",
+     "classification": "SATISFIED",
+     "evidence": "IC-2 DL-202, IC-3 DL-204, X-1 DL-208 (Core 0.3.2 to 0.3.3); unchanged since",
+     "requirements": "CAP-032 accepted set; CAP-112 Voice Identity settings",
+     "new_result": null
+    },
+    {
+     "criterion": "Everything else in MS-2",
+     "classification": "BLOCKED",
+     "evidence": "Not built",
+     "requirements": "MS-2 capabilities",
+     "new_result": "MA-2 scenario"
+    }
+   ],
+   "authorization": "Not authorized (WP-20 to WP-25, WP-91, WP-76)"
+  },
+  {
+   "id": "MS-3",
+   "sequence": 4,
+   "name": "Home Awareness: Truth, Environment, Assets and Stewardship",
+   "experience": "BehavesWell turns commissioned sources into current and historical Facts per Place and Person, evaluates Asset environmental risk and stewardship obligations, adopts Asset Intelligence records once, and exposes governed entities and events for native automations.",
+   "capabilities": [
+    "CAP-024",
+    "CAP-050",
+    "CAP-051",
+    "CAP-052",
+    "CAP-060",
+    "CAP-061",
+    "CAP-062",
+    "CAP-063",
+    "CAP-064",
+    "CAP-065",
+    "CAP-114",
+    "CAP-122"
+   ],
+   "additional_packages": [],
+   "depends_on": [
+    "MS-1",
+    "MS-2"
+   ],
+   "enabling_packages": [
+    "WP-31"
+   ],
+   "remaining": [
+    "WP-40 Truth Facts (needs WP-31); WP-41 automation interfaces; WP-42 assessment artifacts",
+    "WP-50 Asset absorption; WP-53 stewardship; WP-51 adoption (DEC-17); WP-52 Person Environmental Requirements (DEC-20)"
+   ],
+   "deferred": [],
+   "acceptance": {
+    "milestone": "MA-3 Home awareness",
+    "scenario": "One HA-DEV session: environmental Facts and history for the MA-1 Places, an Asset at risk, a stewardship obligation coming due, and a native automation triggered by a BehavesWell entity.",
+    "exceptions": [
+     {
+      "id": "E-2",
+      "boundary": "data migration",
+      "scope": "WP-51 Asset Intelligence adoption is validated per household before the predecessor's records are relied on (DEC-17)",
+      "reason": "A one-time authoritative adoption of established records needs its own verification and rollback before it is trusted (AGENTS.md DL-180 rule 5)"
+     }
+    ]
+   },
+   "evidence": [
+    {
+     "criterion": "Room Environment projection as the Truth input",
+     "classification": "SATISFIED",
+     "evidence": "DL-219 (Core 0.6.0)",
+     "requirements": "BW-REQ-2264 to BW-REQ-2270, BW-REQ-2272",
+     "new_result": null
+    },
+    {
+     "criterion": "Everything else in MS-3",
+     "classification": "BLOCKED",
+     "evidence": "Not built; WP-51 by DEC-17, WP-52 by DEC-20",
+     "requirements": "MS-3 capabilities",
+     "new_result": "MA-3 scenario"
+    }
+   ],
+   "authorization": "Not authorized"
+  },
+  {
+   "id": "MS-4",
+   "sequence": 5,
+   "name": "Voice, Concierge, Communication and Continuity",
+   "experience": "A household member asks by voice in a Place; Concierge resolves the request against the Room Capability Model and the Person's authority, delivers messages across surfaces, restores experiences and follows the Person, and routes general questions through governed reasoning.",
+   "capabilities": [
+    "CAP-012",
+    "CAP-023",
+    "CAP-042",
+    "CAP-070",
+    "CAP-080",
+    "CAP-081",
+    "CAP-082",
+    "CAP-162"
+   ],
+   "additional_packages": [],
+   "depends_on": [
+    "MS-1",
+    "MS-2",
+    "MS-3"
+   ],
+   "enabling_packages": [
+    "WP-31"
+   ],
+   "remaining": [
+    "WP-26 Home identity and Home-owned resource associations (Home mailbox and calendar, used by delivery): its 12 requirements are LOW-confidence ledger sentences (DL-84, DL-85, DL-107, DL-115) with no contract text, so it needs contract text before it is buildable",
+    "WP-60 command resolution and Room Capability Model; WP-61 delivery across surfaces; WP-62 preferences, restoration and Follow-Me",
+    "WP-83 General Reasoning authorization (unresolved); WP-80 IF-11 boundary (Release 2.0 dependency built in 1.0), which also triggers the native reconfigure flow (DL-216, NF-5)",
+    "Concierge behaviours from the Production inventory (Room Posture, learned brightness, speaker profiles, music continuity, TTS and duck volume, alarm state, shade solar exposure) are reconciled against CAP-023, CAP-070 and CAP-080 as each package is specified; Music Assistant or native replacement of a helper is a bounded verification item, never assumed"
+   ],
+   "deferred": [
+    "CAP-083 compound intent (release unassigned)",
+    "CAP-150, CAP-151, CAP-152 Home Intelligence items (unassigned or unverified)"
+   ],
+   "acceptance": {
+    "milestone": "MA-4 Voice and Concierge",
+    "scenario": "One HA-DEV session of household requests across two Places and two People: commands, a refused command, a message delivered and acknowledged, a restored experience, Follow-Me, a general question; MA-5 'why' questions in the same session where ready.",
+    "exceptions": []
+   },
+   "evidence": [
+    {
+     "criterion": "Production Concierge behaviour to preserve",
+     "classification": "PARTIAL",
+     "evidence": "concierge-helper-inventory.md and the production-behavior-preservation records (116 helpers, 44 scripts, 2026-10-13): behaviour documented, not yet requirements-reconciled per package",
+     "requirements": "CAP-023, CAP-070, CAP-080",
+     "new_result": "Per-package reconciliation from the inventory (documentation); no new inventory"
+    },
+    {
+     "criterion": "Everything else in MS-4",
+     "classification": "BLOCKED",
+     "evidence": "Not built; WP-83 unresolved",
+     "requirements": "MS-4 capabilities",
+     "new_result": "MA-4 scenario"
+    }
+   ],
+   "authorization": "Not authorized"
+  },
+  {
+   "id": "MS-5",
+   "sequence": 3,
+   "name": "Explainability and Evidence",
+   "experience": "Every decision is captured with its correlation identity; a household member asks 'why' through Assist and receives a governed explanation; evidence packages, backup, retention, portability and erasure behave as contracted, with or without the optional App.",
+   "capabilities": [
+    "CAP-090",
+    "CAP-091",
+    "CAP-092",
+    "CAP-093",
+    "CAP-130"
+   ],
+   "additional_packages": [
+    "WP-30A",
+    "WP-30B",
+    "WP-30C",
+    "WP-30D"
+   ],
+   "depends_on": [
+    "MS-1"
+   ],
+   "enabling_packages": [],
+   "remaining": [
+    "WP-30A benchmark (the Owner sets thresholds from the measurements: a decision, not a test)",
+    "WP-30B Core reconstruction, outbox and capture API (also the Room event source WP-19 Phase 2 needs); WP-31 capture library: automated verification only, no Owner session",
+    "WP-30C optional App; WP-30D backup, retention and erasure; WP-32 explanation through Assist; WP-33 Evidence Packages; WP-71 portability and erasure"
+   ],
+   "deferred": [],
+   "acceptance": {
+    "milestone": "MA-5 Explainability",
+    "scenario": "Held with MA-4 where ready: ask 'why' for MA-4 decisions, with and without the App; export and erase a synthetic Person's records.",
+    "exceptions": []
+   },
+   "evidence": [
+    {
+     "criterion": "All MS-5 criteria",
+     "classification": "BLOCKED",
+     "evidence": "Not built",
+     "requirements": "MS-5 capabilities",
+     "new_result": "MA-5 scenario; WP-30A measurements for the Owner's thresholds"
+    }
+   ],
+   "authorization": "Not authorized"
+  },
+  {
+   "id": "MS-6",
+   "sequence": 6,
+   "name": "Release Readiness",
+   "experience": "BehavesWell Core installs, upgrades, backs up, diagnoses, repairs and removes cleanly; Gold is evidenced rule by rule with Platinum progress; performance meets the Owner's targets; product icons are approved; predecessor retirement criteria are set.",
+   "capabilities": [
+    "CAP-100",
+    "CAP-120",
+    "CAP-121",
+    "CAP-131",
+    "CAP-140",
+    "CAP-170",
+    "CAP-190"
+   ],
+   "additional_packages": [
+    "WP-00",
+    "WP-01",
+    "WP-75"
+   ],
+   "depends_on": [
+    "MS-1",
+    "MS-2",
+    "MS-3",
+    "MS-4",
+    "MS-5"
+   ],
+   "enabling_packages": [],
+   "remaining": [
+    "WP-70 Gold evidence completion (re-run the self-assessment on the final configuration model); WP-72 complete removal contract; WP-02 performance targets and measurement; WP-03 requirement-level test traceability",
+    "WP-73 product icons (Owner artwork approval); WP-75 predecessor retirement criteria (DEC-18); WP-00 and WP-01 blueprint and roadmap decisions (DEC-19, DEC-21, DEC-01)"
+   ],
+   "deferred": [
+    "CAP-180 distribution repository split (release unverified; WP-74)"
+   ],
+   "acceptance": {
+    "milestone": "MA-6 Release readiness",
+    "scenario": "One HA-DEV session on the release candidate: install, upgrade, backup and restore, diagnostics, Repairs, removal run; Gold and performance evidence reviewed as documents.",
+    "exceptions": []
+   },
+   "evidence": [
+    {
+     "criterion": "External Storage, Connected Storage and Dependency Lock",
+     "classification": "SATISFIED",
+     "evidence": "WP-18 Owner accepted (DL-213, Core 0.4.1, 3bc17e6); IC-2 DL-202",
+     "requirements": "CAP-100, CAP-112",
+     "new_result": null
+    },
+    {
+     "criterion": "Repairs projection",
+     "classification": "SATISFIED",
+     "evidence": "IC-2 DL-202 and X-1 DL-208 (feature level)",
+     "requirements": "CAP-121",
+     "new_result": null
+    },
+    {
+     "criterion": "Gold reconfiguration-flow",
+     "classification": "SATISFIED",
+     "evidence": "DL-216, DL-219 (WP-14 governance acceptance)",
+     "requirements": "BW-REQ-1970",
+     "new_result": null
+    },
+    {
+     "criterion": "Gold self-assessment",
+     "classification": "STALE",
+     "evidence": "2026-11-08 self-assessment predates the WP-13 configuration model",
+     "requirements": "CAP-140",
+     "new_result": "Re-run against the release candidate (WP-70)"
+    },
+    {
+     "criterion": "Removal, performance, icons",
+     "classification": "BLOCKED",
+     "evidence": "Not built or not decided",
+     "requirements": "CAP-131, CAP-190, CAP-170",
+     "new_result": "MA-6 scenario"
+    }
+   ],
+   "authorization": "WP-00 and WP-01 in Owner review; nothing else authorized"
+  }
+ ],
+ "wp10_wp15": {
+  "outcome": "Consolidated into one shared Owner session inside MA-1. WP-10 and WP-15 keep their identities and records; the session records both. Only the MS-1 evidence rows classified PARTIAL or MISSING are run; every SATISFIED row is reused.",
+  "session_before_ms1_build": "Not recommended: holding the session after WP-16 avoids a second Places session. WP-16 and WP-20 list WP-15 as a prerequisite; building WP-16 before the session, and running MS-2 in parallel, needs the Owner to replace that prerequisite with MS-1 automated verification (a work-package record change, not made here)."
+ },
+ "findings": [
+  {
+   "id": "F-1",
+   "finding": "The approved Release 1.0 requirements place Room Posture, audio and Follow-Me behaviour in Continuity and Concierge (CAP-023, CAP-070, CAP-080), which depend on Identity, Policy and Decision Trace; no approved Places requirement defines Room Posture. MS-1 therefore holds Places configuration and presentation, and MS-4 holds these behaviours, without a new requirement.",
+   "records": "requirements.json (CAP-070, CAP-023); WP-19 deferred list (DL-215)"
+  },
+  {
+   "id": "F-2",
+   "finding": "23 CAP-112 requirements are NOT YET IMPLEMENTED but are assigned only to the COMPLETED WP-13 and WP-18. Most are cross-cutting placement rules realized by later capabilities (htbw.truth, htbw.identity, the outbox); BW-REQ-2250, BW-REQ-2253 and BW-REQ-2259 appear delivered by WP-18. Their status needs reconciliation before MA-1; this map assigns them to MS-1 unchanged.",
+   "records": "requirements.json; work-packages.json WP-13, WP-18"
+  },
+  {
+   "id": "F-3",
+   "finding": "The baseline delivery class of CAP-003 and CAP-006 requirements is still IMPLEMENTED - REFACTOR REQUIRED although WP-13 completed the refactoring: code-map.json reconciliation entries predate WP-13's completion. This map reports the requirement register's implementation status instead.",
+   "records": "code-map.json reconciliation; release-1-baseline.json delivery"
+  },
+  {
+   "id": "F-4",
+   "finding": "CAP-012 (Home identity, WP-26) is assigned to MS-4, not MS-1: its Home mailbox and calendar serve Communication and delivery, and its 12 requirements are LOW-confidence decision sentences without contract text, so it is not buildable yet and would otherwise hold MA-1.",
+   "records": "capabilities.json CAP-012; requirements.json CAP-012 (SOURCE REQUIRING REVIEW)"
+  }
+ ]
+}

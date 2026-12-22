@@ -469,6 +469,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-22 (DEC-07, DEC-13 and DEC-15 decision preparation; Owner directive "ENGINEERING - BOUNDED ARCHITECTURE AND COMPLIANCE DECISION PREPARATION").** No new Markdown file. `slice-2-decision-preparation.md` (0.3.0, Operational — PROPOSED): DEC-07 verified against the official Home Assistant `reconfiguration-flow` rule; DEC-13 options 59.1(a), 59.2(a), 59.3(a) and 59.4(b) detailed, the 59.3 framing corrected and 59.5 traced to DL-191; DEC-15 static overflow analysis and bounded correction; exact Owner statements. Approves nothing; no decision status changes.
 
+**Revised 2026-12-22 (Release 1.0 Capability Delivery Map; Owner directive "CREATE THE RELEASE 1.0 CAPABILITY DELIVERY MAP"; Issue #226).** Adds `release-1-capability-delivery-map.md` (0.1.0, Operational; not yet approved by the Owner): six consolidated Release 1.0 delivery and Owner acceptance milestones over the existing capabilities, requirements and work packages, with evidence-reuse classification and the WP-10/WP-15 shared session. Adds the curated `registers/delivery-milestones.json` and the generated `registers/release-1-delivery-map.json` (built by `scripts/blueprint/delivery.py` during `inventory` and checked by `validate`). No requirement, decision, acceptance, authorization or work-package record changed.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);
@@ -1913,6 +1915,10 @@ bringing the total to 186: `../models/communication.md` and
 ---
 
 **Updated 2026-12-22 (WP-19 Owner accepted; DL-220)**: `decision-ledger.md` (Canonical governance) gains **DL-220**, the Owner's runtime acceptance of WP-19 (Place Overview and Setup, Phase 1) on Core 0.6.0 at `f5d5d6d`. `../blueprint/registers/work-packages.json` marks WP-19 COMPLETED (no requirement of its own) and carries BW-REQ-2271 to WP-15. `../blueprint/release-1-implementation-baseline.md` (0.17.0), `../patterns/ui-patterns.md` and `../patterns/core-object-experience-standard.md` (0.3.2; both Active — subordinate) record the acceptance. No runtime change; the Phase 2 capabilities stay deferred.
+
+---
+
+**Updated 2026-12-22 (Release 1.0 Capability Delivery Map)**: adds `../blueprint/release-1-capability-delivery-map.md` (Operational; not yet approved by the Owner) and its registers; see the dated blueprint revision above. No other document changed.
 
 ---
 
