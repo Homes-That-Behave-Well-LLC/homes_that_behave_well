@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 563,
+   "value": 674,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -95,7 +95,7 @@
   {
    "n": 11,
    "metric": "Release 1.0 work packages",
-   "value": 48,
+   "value": 49,
    "source": "work-packages.json",
    "rule": "release R1 or R2-DEPENDENCY, or a sub-package of one"
   },
@@ -123,7 +123,7 @@
   {
    "n": 15,
    "metric": "Work packages with existing implementation",
-   "value": 15,
+   "value": 16,
    "source": "code-map.json",
    "rule": "a source module mapped to it or to its capabilities"
   },
@@ -690,6 +690,60 @@
   {
    "sequence": 16,
    "level": 3,
+   "id": "WP-19",
+   "title": "Place Overview and Setup, Phase 1 (DL-214, DL-215)",
+   "track": "T1",
+   "parent": null,
+   "capabilities": [
+    "CAP-001",
+    "CAP-003",
+    "CAP-004",
+    "CAP-005",
+    "CAP-007",
+    "CAP-008"
+   ],
+   "release": "R1-FOUNDATION",
+   "requirements": 209,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894",
+   "contracts": [
+    "docs/contracts/room-configuration-contract.md"
+   ],
+   "issues": [
+    "#265"
+   ],
+   "prerequisites": [
+    "WP-13"
+   ],
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
+   "existing_code": [
+    "custom_components/htbw/commissioning.py",
+    "custom_components/htbw/config_flow.py",
+    "custom_components/htbw/const.py",
+    "custom_components/htbw/environment.py",
+    "custom_components/htbw/foundation.py",
+    "custom_components/htbw/frontend/area-icon.js",
+    "custom_components/htbw/frontend/area-icons.js",
+    "custom_components/htbw/frontend/combobox.js",
+    "custom_components/htbw/frontend/entity-icon.js",
+    "custom_components/htbw/frontend/merge.js",
+    "custom_components/htbw/frontend/places.js",
+    "custom_components/htbw/interaction.py",
+    "custom_components/htbw/inventory.py",
+    "custom_components/htbw/models.py",
+    "custom_components/htbw/repairs_support.py",
+    "custom_components/htbw/room_config.py",
+    "custom_components/htbw/storage.py",
+    "custom_components/htbw/subjects.py",
+    "custom_components/htbw/websocket.py"
+   ],
+   "legacy_changes": [],
+   "gates": [],
+   "critical_chain": false
+  },
+  {
+   "sequence": 17,
+   "level": 3,
    "id": "WP-30C",
    "title": "Optional Explainability App",
    "track": "T2",
@@ -715,7 +769,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 17,
+   "sequence": 18,
    "level": 3,
    "id": "WP-31",
    "title": "Decision Trace capture library and correlation identity",
@@ -751,7 +805,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 18,
+   "sequence": 19,
    "level": 3,
    "id": "WP-72",
    "title": "Complete removal contract",
@@ -788,7 +842,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 19,
+   "sequence": 20,
    "level": 4,
    "id": "WP-15",
    "title": "Formal Slice 2 review",
@@ -865,7 +919,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 20,
+   "sequence": 21,
    "level": 4,
    "id": "WP-30D",
    "title": "Explainability backup consistency, retention and erasure",
@@ -892,7 +946,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 21,
+   "sequence": 22,
    "level": 5,
    "id": "WP-16",
    "title": "Floors as native targeting scope in Places",
@@ -919,7 +973,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 22,
+   "sequence": 23,
    "level": 5,
    "id": "WP-20",
    "title": "People Slice 3: Person discovery and Add Person",
@@ -946,7 +1000,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 23,
+   "sequence": 24,
    "level": 5,
    "id": "WP-26",
    "title": "Home identity and Home-owned resource associations",
@@ -973,7 +1027,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 24,
+   "sequence": 25,
    "level": 5,
    "id": "WP-30",
    "title": "Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build)",
@@ -1013,7 +1067,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 25,
+   "sequence": 26,
    "level": 5,
    "id": "WP-40",
    "title": "Truth current-state and historical Facts",
@@ -1047,7 +1101,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 26,
+   "sequence": 27,
    "level": 5,
    "id": "WP-71",
    "title": "Data portability and erasure",
@@ -1077,7 +1131,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 27,
+   "sequence": 28,
    "level": 6,
    "id": "WP-21",
    "title": "Person Setup and DL-56 consent records",
@@ -1114,7 +1168,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 28,
+   "sequence": 29,
    "level": 6,
    "id": "WP-41",
    "title": "Automation interfaces (first governed entities and events)",
@@ -1143,7 +1197,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 29,
+   "sequence": 30,
    "level": 6,
    "id": "WP-42",
    "title": "Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107)",
@@ -1170,7 +1224,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 30,
+   "sequence": 31,
    "level": 6,
    "id": "WP-50",
    "title": "Asset absorption in Core (#222 IMPLEMENT NOW list)",
@@ -1206,7 +1260,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 31,
+   "sequence": 32,
    "level": 7,
    "id": "WP-22",
    "title": "Voice enrollment (channel-aware)",
@@ -1258,7 +1312,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 32,
+   "sequence": 33,
    "level": 7,
    "id": "WP-23",
    "title": "Identity Assertion and fusion engine",
@@ -1291,7 +1345,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 33,
+   "sequence": 34,
    "level": 7,
    "id": "WP-25",
    "title": "Person external-resource associations (email, calendar, sources)",
@@ -1320,7 +1374,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 34,
+   "sequence": 35,
    "level": 7,
    "id": "WP-51",
    "title": "Asset Intelligence adoption (migration)",
@@ -1351,7 +1405,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 35,
+   "sequence": 36,
    "level": 7,
    "id": "WP-52",
    "title": "Person Environmental Requirements",
@@ -1381,7 +1435,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 36,
+   "sequence": 37,
    "level": 7,
    "id": "WP-53",
    "title": "Stewardship obligations",
@@ -1412,7 +1466,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 37,
+   "sequence": 38,
    "level": 7,
    "id": "WP-70",
    "title": "Gold evidence completion and External Storage documentation",
@@ -1457,7 +1511,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 38,
+   "sequence": 39,
    "level": 8,
    "id": "WP-24",
    "title": "Policy and disclosure evaluation; Delegated Access Grants",
@@ -1493,7 +1547,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 39,
+   "sequence": 40,
    "level": 8,
    "id": "WP-76",
    "title": "Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37)",
@@ -1548,7 +1602,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 40,
+   "sequence": 41,
    "level": 8,
    "id": "WP-91",
    "title": "Runtime voice matching and speaker plurality (DL-144, DL-147)",
@@ -1579,7 +1633,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 41,
+   "sequence": 42,
    "level": 9,
    "id": "WP-32",
    "title": "Explanation through Assist and governed retrieval",
@@ -1609,7 +1663,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 42,
+   "sequence": 43,
    "level": 9,
    "id": "WP-60",
    "title": "Concierge command resolution and Room Capability Model",
@@ -1642,7 +1696,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 43,
+   "sequence": 44,
    "level": 9,
    "id": "WP-83",
    "title": "General Reasoning authorization model (DL-93; OD-100)",
@@ -1672,7 +1726,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 44,
+   "sequence": 45,
    "level": 10,
    "id": "WP-33",
    "title": "Evidence Packages (DL-135)",
@@ -1699,7 +1753,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 45,
+   "sequence": 46,
    "level": 10,
    "id": "WP-61",
    "title": "Communication and delivery across surfaces",
@@ -1729,7 +1783,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 46,
+   "sequence": 47,
    "level": 10,
    "id": "WP-62",
    "title": "Continuity: preferences, restoration, Follow-Me",
@@ -1761,7 +1815,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 47,
+   "sequence": 48,
    "level": 10,
    "id": "WP-75",
    "title": "Predecessor retirement criteria",
@@ -1789,7 +1843,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 48,
+   "sequence": 49,
    "level": 10,
    "id": "WP-80",
    "title": "Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable)",
@@ -1839,7 +1893,8 @@
     "custom_components/htbw/frontend/places.js (RETAIN)"
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "requirements": 9
   },
@@ -1876,7 +1931,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "requirements": 77
   },
@@ -1893,7 +1949,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "requirements": 21
   },
@@ -1911,7 +1968,8 @@
     "custom_components/htbw/frontend/entity-icon.js (RETAIN)"
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "requirements": 42
   },
@@ -1946,7 +2004,8 @@
     "custom_components/htbw/storage.py (REPLACE)"
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "requirements": 31
   },
@@ -1960,7 +2019,8 @@
     "custom_components/htbw/environment.py (RETAIN)"
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "requirements": 29
   },
@@ -3664,13 +3724,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3679,7 +3741,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3690,13 +3753,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3705,7 +3770,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3716,13 +3782,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3731,7 +3799,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3742,13 +3811,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3757,7 +3828,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3768,13 +3840,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3783,7 +3857,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3794,13 +3869,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3809,7 +3886,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3820,13 +3898,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3835,7 +3915,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3846,13 +3927,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3861,7 +3944,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3872,13 +3956,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3887,7 +3973,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3898,13 +3985,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3913,7 +4002,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3924,13 +4014,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3939,7 +4031,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3950,13 +4043,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3965,7 +4060,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -3976,13 +4072,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -3991,7 +4089,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4002,13 +4101,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4017,7 +4118,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4028,13 +4130,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4043,7 +4147,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4054,13 +4159,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4069,7 +4176,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4080,13 +4188,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4095,7 +4205,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4106,13 +4217,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4121,7 +4234,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4132,13 +4246,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4147,7 +4263,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4158,13 +4275,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4173,7 +4292,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4184,13 +4304,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4199,7 +4321,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4210,13 +4333,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4225,7 +4350,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4236,13 +4362,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4251,7 +4379,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4262,13 +4391,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4277,7 +4408,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4288,13 +4420,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4303,7 +4437,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4314,13 +4449,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4329,7 +4466,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4340,13 +4478,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4355,7 +4495,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4365,18 +4506,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4386,18 +4530,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4407,18 +4554,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4428,18 +4578,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4449,18 +4602,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4470,18 +4626,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4491,18 +4650,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4512,18 +4674,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4533,18 +4698,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4554,18 +4722,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4575,18 +4746,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4596,18 +4770,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4617,18 +4794,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4638,18 +4818,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4659,18 +4842,21 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4681,13 +4867,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4696,7 +4884,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4707,13 +4896,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4722,7 +4913,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4733,13 +4925,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4748,7 +4942,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4759,13 +4954,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4774,7 +4971,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4785,13 +4983,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4800,7 +5000,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4811,13 +5012,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4826,7 +5029,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4837,13 +5041,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4852,7 +5058,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4863,13 +5070,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4878,7 +5087,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4889,13 +5099,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4904,7 +5116,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4915,13 +5128,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4930,7 +5145,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4941,13 +5157,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4956,7 +5174,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4967,13 +5186,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -4982,7 +5203,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -4993,13 +5215,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5008,7 +5232,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5019,13 +5244,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5034,7 +5261,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5045,13 +5273,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5060,7 +5290,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5071,13 +5302,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5086,7 +5319,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5097,13 +5331,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5112,7 +5348,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5123,13 +5360,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5138,7 +5377,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5149,13 +5389,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5164,7 +5406,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5175,13 +5418,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5190,7 +5435,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5201,13 +5447,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5216,7 +5464,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5227,13 +5476,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5242,7 +5493,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5253,13 +5505,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5268,7 +5522,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5279,13 +5534,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5294,7 +5551,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5305,13 +5563,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5320,7 +5580,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5331,13 +5592,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5346,7 +5609,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5357,13 +5621,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5372,7 +5638,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5383,13 +5650,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5398,7 +5667,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5409,13 +5679,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5424,7 +5696,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5435,13 +5708,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5450,7 +5725,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5461,13 +5737,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5476,7 +5754,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5487,13 +5766,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5502,7 +5783,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5513,13 +5795,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5528,7 +5812,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5538,20 +5823,23 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5561,20 +5849,23 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5584,20 +5875,23 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5607,20 +5901,23 @@
    "component": "CMP-FND",
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5631,13 +5928,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5646,7 +5945,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5657,13 +5957,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5672,7 +5974,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5683,13 +5986,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5698,7 +6003,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5709,13 +6015,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5724,7 +6032,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5735,13 +6044,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5750,7 +6061,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5761,13 +6073,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5776,7 +6090,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5787,13 +6102,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5802,7 +6119,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5813,13 +6131,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5828,7 +6148,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5839,13 +6160,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5854,7 +6177,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -5865,13 +6189,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -5880,7 +6206,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6029,13 +6356,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6044,7 +6373,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6079,13 +6409,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6094,7 +6426,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6105,13 +6438,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6120,7 +6455,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6131,13 +6467,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6146,7 +6484,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6157,13 +6496,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6172,7 +6513,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6183,13 +6525,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6198,7 +6542,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -6209,13 +6554,15 @@
    "contract": "docs/contracts/room-configuration-contract.md",
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -6224,7 +6571,8 @@
    "implementation": "IMPLEMENTED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -27465,18 +27813,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -27486,18 +27837,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29308,20 +29662,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29331,20 +29688,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29354,20 +29714,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29377,20 +29740,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29400,20 +29766,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29423,20 +29792,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29446,20 +29818,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29653,20 +30028,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29676,20 +30054,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29699,20 +30080,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29899,13 +30283,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29914,7 +30300,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29925,13 +30312,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29940,7 +30329,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29951,13 +30341,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29966,7 +30358,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -29977,13 +30370,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -29992,7 +30387,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30003,13 +30399,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30018,7 +30416,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30029,13 +30428,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30044,7 +30445,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30055,13 +30457,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30070,7 +30474,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30081,13 +30486,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30096,7 +30503,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30107,13 +30515,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30122,7 +30532,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -30133,13 +30544,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -30148,7 +30561,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31553,18 +31967,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31574,18 +31991,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31595,18 +32015,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31616,18 +32039,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31637,18 +32063,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31658,18 +32087,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31679,18 +32111,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31772,18 +32207,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31793,18 +32231,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31814,18 +32255,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31835,18 +32279,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31856,18 +32303,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31877,18 +32327,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -31898,18 +32351,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -40993,18 +41449,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41014,18 +41473,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41683,20 +42145,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41706,20 +42171,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41729,20 +42197,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41891,13 +42362,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41906,7 +42379,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41917,13 +42391,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41932,7 +42408,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41943,13 +42420,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41958,7 +42437,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41969,13 +42449,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -41984,7 +42466,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -41994,18 +42477,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42015,18 +42501,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42036,18 +42525,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42058,13 +42550,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42073,7 +42567,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42083,18 +42578,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42105,13 +42603,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42120,7 +42620,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42131,13 +42632,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42146,7 +42649,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42157,13 +42661,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42172,7 +42678,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42183,13 +42690,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42198,7 +42707,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42208,18 +42718,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42230,13 +42743,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42245,7 +42760,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42256,13 +42772,15 @@
    "contract": null,
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
     "#226",
     "#232",
     "#262",
-    "#263"
+    "#263",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
    "cross_cutting": true,
@@ -42271,7 +42789,8 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42281,18 +42800,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42302,18 +42824,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42323,18 +42848,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42344,18 +42872,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42365,18 +42896,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42386,18 +42920,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42407,18 +42944,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42428,18 +42968,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42449,18 +42992,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42470,18 +43016,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42491,18 +43040,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42512,18 +43064,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42533,18 +43088,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42554,18 +43112,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42575,18 +43136,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42596,18 +43160,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42617,18 +43184,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42638,18 +43208,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42659,18 +43232,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42680,18 +43256,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42745,18 +43324,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42766,18 +43348,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42787,18 +43372,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42808,18 +43396,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42829,18 +43420,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42850,18 +43444,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42871,20 +43468,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42894,20 +43494,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42917,20 +43520,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42940,20 +43546,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42963,20 +43572,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -42986,20 +43598,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43009,20 +43624,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43032,20 +43650,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43055,20 +43676,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43078,20 +43702,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43101,18 +43728,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43122,18 +43752,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43143,18 +43776,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43164,18 +43800,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43185,18 +43824,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43206,18 +43848,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43227,18 +43872,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43248,18 +43896,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43269,18 +43920,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43290,18 +43944,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43311,18 +43968,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43332,18 +43992,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43353,18 +44016,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43374,18 +44040,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43395,18 +44064,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43416,18 +44088,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43437,18 +44112,21 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43458,20 +44136,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "OD-100"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43481,20 +44162,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },
@@ -43504,20 +44188,23 @@
    "component": "CMP-FND",
    "contract": null,
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#265"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
-   "cross_cutting": false,
+   "cross_cutting": true,
    "blocking": [
     "DEC-13"
    ],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   },

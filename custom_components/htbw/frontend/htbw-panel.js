@@ -295,6 +295,26 @@ section.vocabulary { max-width: 720px; }
   .setup-row { grid-template-columns: minmax(0, 1fr); }
   .setup-row dt { min-height: 0; }
 }
+/* Place Overview (DL-214, WP-19): about two-thirds operational content, about one-third
+   Activity & Evidence, decided by the panel's own width (Home Assistant's sidebar takes
+   part of the window), stacking below it with Overview content first. Asset Intelligence's
+   Room view is the visual reference; nothing of its code or styles is copied. */
+.overview { container-type: inline-size; max-width: 1280px; }
+.overview-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.overview-main, .overview-side { min-width: 0; }
+.overview .setup-card { max-width: none; }
+@container (min-width: 880px) {
+  .overview-layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+}
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.setup-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  color: var(--primary-color); text-decoration: none; font-weight: 500;
+}
+.setup-link:hover { background: var(--secondary-background-color); }
+.vocabulary-terms .status { margin: 0; }
+.activity-empty { margin: 8px 0 4px; font-weight: 500; }
+.framework-tag { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
 .mdi { flex: none; color: var(--state-icon-color, var(--secondary-text-color)); }
 .assigned { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .assigned-row {
@@ -951,6 +971,8 @@ class HtbwPanel extends HTMLElement {
       form: this._form,
       merge: this._merge,
       notice: this._notice,
+      // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
+      dirty: workspaceDirty(this._data.state.data, this._form),
     };
     const markup = renderShell(route, this._state, { narrow: this._narrow, context }).value;
     this._mount();

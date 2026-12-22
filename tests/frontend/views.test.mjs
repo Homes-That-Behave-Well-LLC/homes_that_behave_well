@@ -167,10 +167,15 @@ test("a selected subject stays fixed above its perspective tabs", () => {
   const view = renderSubject(parseRoute("/places/area_den"), { subjectName: "Den <b>" }).value;
   assert.match(view, /Den &lt;b&gt;/);
   assert.ok(view.indexOf('id="main-heading"') < view.indexOf('class="perspectives"'));
-  assert.match(view, /href="\/htbw\/places\/area_den\/foundation" data-nav aria-current="page"/);
+  // A Place's tabs: Overview, the default, then Setup (DL-214, WP-19).
+  assert.match(view, /<nav class="perspectives subject-tabs" aria-label="Place views"><ul><li><a href="\/htbw\/places\/area_den\/overview" data-nav aria-current="page"><span>Overview<\/span><\/a><\/li><li><a href="\/htbw\/places\/area_den\/setup" data-nav ><span>Setup<\/span><\/a><\/li><\/ul><\/nav>/);
   // Without a perspective in the URL the trail ends at the subject; with one, it continues.
   assert.match(view, /<span aria-current="page">Den &lt;b&gt;<\/span>/);
-  const withPerspective = renderSubject(parseRoute("/places/area_den/foundation")).value;
+  const withPerspective = renderSubject(parseRoute("/places/area_den/setup")).value;
   assert.match(withPerspective, /data-nav>Selected place<\/a>/);
-  assert.match(withPerspective, /<span aria-current="page">Foundation<\/span>/);
+  assert.match(withPerspective, /<span aria-current="page">Setup<\/span>/);
+  // The earlier Foundation link still opens Setup.
+  assert.match(renderSubject(parseRoute("/places/area_den/foundation")).value, /<span aria-current="page">Setup<\/span>/);
+  // A Framework perspective elsewhere keeps its stage icon and Layer tag.
+  assert.match(renderSubject(parseRoute("/people/alex")).value, /<nav class="perspectives" aria-label="Framework perspectives">/);
 });

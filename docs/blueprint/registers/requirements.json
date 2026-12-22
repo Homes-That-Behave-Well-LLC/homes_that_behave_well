@@ -3073,11 +3073,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3151,11 +3152,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3229,11 +3231,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3307,11 +3310,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3385,11 +3389,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3466,11 +3471,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3544,11 +3550,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3622,11 +3629,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3700,11 +3708,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3781,11 +3790,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3862,11 +3872,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3940,11 +3951,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4020,11 +4032,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4098,11 +4111,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4176,11 +4190,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4254,11 +4269,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4332,11 +4348,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4410,11 +4427,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4488,11 +4506,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4566,11 +4585,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4644,11 +4664,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4722,11 +4743,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4800,11 +4822,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4878,11 +4901,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4956,11 +4980,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5034,11 +5059,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5114,11 +5140,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5193,11 +5220,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5263,11 +5291,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5334,11 +5363,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5404,11 +5434,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5474,11 +5505,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5544,11 +5576,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5614,11 +5647,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5684,11 +5718,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5754,11 +5789,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5824,11 +5860,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5894,11 +5931,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5964,7 +6002,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -6033,7 +6072,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -6101,7 +6141,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -6169,7 +6210,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -6236,11 +6278,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6314,11 +6357,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6392,11 +6436,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6470,11 +6515,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6548,11 +6594,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6626,11 +6673,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6704,11 +6752,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6782,11 +6831,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6860,11 +6910,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6938,11 +6989,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7018,11 +7070,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7098,11 +7151,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7176,11 +7230,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7254,11 +7309,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7332,11 +7388,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7410,11 +7467,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7488,11 +7546,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7566,11 +7625,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7644,11 +7704,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7722,11 +7783,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7800,11 +7862,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7878,11 +7941,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7958,11 +8022,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8036,11 +8101,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8114,11 +8180,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8192,11 +8259,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8270,11 +8338,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8348,11 +8417,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8426,11 +8496,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8504,11 +8575,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8582,11 +8654,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8660,11 +8733,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8738,11 +8812,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8817,7 +8892,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -8887,7 +8963,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -8957,7 +9034,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -9029,7 +9107,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -9100,11 +9179,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9178,11 +9258,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9256,11 +9337,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9334,11 +9416,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9412,11 +9495,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9492,11 +9576,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9570,11 +9655,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9648,11 +9734,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9726,11 +9813,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9804,11 +9892,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10349,11 +10438,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10488,11 +10578,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10566,11 +10657,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10644,11 +10736,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10722,11 +10815,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10800,11 +10894,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10878,11 +10973,12 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (147 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (149 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -74563,7 +74659,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -74633,7 +74730,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80627,7 +80725,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80700,7 +80799,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80774,7 +80874,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80851,7 +80952,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80924,7 +81026,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -80997,7 +81100,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -81070,7 +81174,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -81706,7 +81811,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -81780,7 +81886,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -81866,7 +81973,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82488,7 +82596,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82566,7 +82675,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82642,7 +82752,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82719,7 +82830,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82796,7 +82908,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82872,7 +82985,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -82950,7 +83064,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -83028,7 +83143,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -83105,7 +83221,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -83183,7 +83300,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -88069,11 +88187,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88140,11 +88259,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88211,11 +88331,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88282,11 +88403,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88353,11 +88475,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88424,11 +88547,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88495,11 +88619,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88822,11 +88947,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88893,11 +89019,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88965,11 +89092,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89038,11 +89166,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89109,11 +89238,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89180,11 +89310,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89252,11 +89383,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -117263,7 +117395,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -117333,7 +117466,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -119682,7 +119816,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -119756,7 +119891,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -119830,7 +119966,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120304,7 +120441,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120380,7 +120518,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120457,7 +120596,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120534,7 +120674,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120615,7 +120756,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120687,7 +120829,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120764,7 +120907,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120835,7 +120979,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120910,7 +121055,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -120981,7 +121127,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121057,7 +121204,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121133,7 +121281,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121209,7 +121358,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121284,7 +121434,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Area registry (read through supported websocket commands) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121356,7 +121507,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121438,7 +121590,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121513,7 +121666,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121582,7 +121736,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121651,7 +121806,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121720,7 +121876,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121789,7 +121946,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121858,7 +122016,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121927,7 +122086,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -121996,7 +122156,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122065,7 +122226,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122134,7 +122296,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122203,7 +122366,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122272,7 +122436,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122341,7 +122506,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122410,7 +122576,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122479,7 +122646,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122548,7 +122716,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122617,7 +122786,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122686,7 +122856,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122756,7 +122927,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -122825,7 +122997,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123043,11 +123216,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123119,11 +123293,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123191,11 +123366,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123263,11 +123439,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123336,11 +123513,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123415,11 +123593,12 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (56 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123487,7 +123666,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123563,7 +123743,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123639,7 +123820,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123713,7 +123895,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123787,7 +123970,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123861,7 +124045,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -123934,7 +124119,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124008,7 +124194,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124082,7 +124269,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124165,7 +124353,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124239,7 +124428,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124310,7 +124500,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124379,7 +124570,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124448,7 +124640,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124517,7 +124710,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124586,7 +124780,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124657,7 +124852,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124726,7 +124922,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124805,7 +125002,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124876,7 +125074,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -124945,7 +125144,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125014,7 +125214,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125083,7 +125284,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125152,7 +125354,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125222,7 +125425,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125291,7 +125495,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125360,7 +125565,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125438,7 +125644,8 @@
     226
    ],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "native_ha": "Native device, entity and integration registries (DL-164) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125507,7 +125714,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125580,7 +125788,8 @@
     226
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
@@ -125657,7 +125866,7 @@
    ],
    "native_ha": "Native custom panel (panel_custom) and Design System (DL-172) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (54 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (55 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -125804,7 +126013,7 @@
    ],
    "native_ha": "Native custom panel (panel_custom) and Design System (DL-172) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (54 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (55 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -126085,7 +126294,7 @@
    ],
    "native_ha": "Native custom panel (panel_custom) and Design System (DL-172) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (54 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (55 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",

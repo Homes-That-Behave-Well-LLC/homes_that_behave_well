@@ -9,7 +9,8 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.1.0, 2026-12-22.
+> Nothing described here is built unless section 12 says so. Version 0.2.0, 2026-12-22 (section 12:
+> WP-19 Phase 1 for Places, DL-215).
 
 ## 1. Scope and principle
 
@@ -320,7 +321,11 @@ link to it, but never hold a second copy.
 |---|---|
 | Subject-first navigation (People, Places, Assets) | Implemented and Owner accepted (#226) |
 | Room Setup cards (Room Interaction, Room Environment, and Devices & Capabilities with its vocabulary groups) | Implemented (#226; Slice 2 review pending, WP-15) |
-| Overview/Setup tabs; two-column layout; Activity & Evidence; Room Overview; People Overview and Setup; device scope; Concierge helper inventory | **Not implemented**; specified here |
+| **Places Phase 1 (WP-19, DL-215, Issue #265):** Overview and Setup tabs with Overview the default; Room Status from existing data; read-only Room Interaction, Room Environment and Vocabulary summaries; Activity & Evidence column; two-column layout by panel width | Implemented in Core 0.5.0; **not Owner accepted** (HA-DEV runtime acceptance pending) |
+| Activity & Evidence events and their detail dialog | **Not implemented.** Core has no Room event source yet (WP-30B), so the column shows an empty state; the dialog needs an event and its own DL-175 approval (L-3) |
+| Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
+| Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
+| People Overview and Setup | **Not implemented**; specified here. People keep their Identity perspective until their package is built |
 
 ## 13. Implementation dependencies and unresolved details (L)
 
@@ -340,8 +345,12 @@ link to it, but never hold a second copy.
 
 - **L-1:** How Framework responsibility appears inside Overview and Setup. Recommended: section grouping
   with a Framework tag, as today's *Foundation* perspective tag, rather than a second row of tabs.
+  *WP-19 applies it to Places:* every Place Setup section is Foundation, so Setup carries one
+  *Foundation · Layer 0* tag; the earlier `/foundation` link opens Setup.
 - **L-2:** The exact two-column breakpoint in panel width. The Asset Intelligence reference stacks at
-  1280 px of window width.
+  1280 px of window width. *WP-19 uses a container query on the Overview itself: two columns from
+  880 px of the Overview's own width, which excludes Home Assistant's sidebar; one column
+  below.* The Owner's runtime check decides whether it stands.
 - **L-3:** DL-175 approval for the event detail dialog (native `<dialog>` to the Home Assistant Dialog
   specification), to be requested at implementation.
 - **L-4:** Which native history interfaces (history, logbook) are supported for a custom panel, and how

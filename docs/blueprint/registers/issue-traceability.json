@@ -4998,6 +4998,7 @@
     "WP-14",
     "WP-15",
     "WP-18",
+    "WP-19",
     "WP-20",
     "WP-70",
     "WP-72"
@@ -5627,6 +5628,22 @@
    "requirements": [],
    "work_packages": [
     "WP-18"
+   ]
+  },
+  {
+   "issue": "#265",
+   "title": "WP-19 — Place Overview and Setup (Phase 1)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-19"
    ]
   }
  ]

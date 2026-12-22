@@ -10,6 +10,7 @@ import {
   currentPerspective,
   perspectivePath,
   perspectivesFor,
+  resolvePerspective,
   stackOrder,
 } from "./navigation.js";
 import {
@@ -17,6 +18,7 @@ import {
   placeHeaderIcon,
   placeName,
   renderPlaceFoundation,
+  renderPlaceOverview,
   renderPlacesList,
 } from "./places.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
@@ -110,16 +112,37 @@ export function renderDestination(route) {
 <p class="notice">${STRINGS.notAvailable}</p>`;
 }
 
+// A perspective's or tab's household-facing name.
+export function perspectiveLabel(entry) {
+  return entry.tab ? STRINGS.tabs[entry.key] : layerLabel(entry.key);
+}
+
+// The Framework stays within the subject (UX/IA §18): a tab whose sections belong to one
+// Framework responsibility names it, as the Foundation perspective tab did (standard L-1).
+function frameworkTag(tab) {
+  if (!tab.framework) {
+    return "";
+  }
+  return html`<p class="framework-tag subject-meta">${icon(tab.framework, 20)}<span>${layerLabel(tab.framework)}</span><span class="layer-tag">${tab.layer === 0 ? STRINGS.layerZero : `${STRINGS.stagePrefix} ${tab.layer}`}</span></p>`;
+}
+
 export function renderPerspectives(route) {
   const current = currentPerspective(route);
-  const links = perspectivesFor(route.destination).map(
-    (layer) =>
-      html`<li><a href="${perspectivePath(route, layer.key)}" data-nav ${current && current.key === layer.key ? html`aria-current="page"` : ""}>${icon(layer.key, 20)}<span>${layerLabel(layer.key)}</span>${layer.layer === 0 ? html`<span class="layer-tag">${STRINGS.layerZero}</span>` : ""}</a></li>`,
-  );
+  const entries = perspectivesFor(route.destination);
+  const tabs = entries.some((entry) => entry.tab);
+  const links = entries.map((entry) => {
+    const currentAttr = current && current.key === entry.key ? html`aria-current="page"` : "";
+    // Overview and Setup are plain text tabs (DL-214); a Framework perspective keeps its
+    // stage icon and its Layer 0 tag.
+    return entry.tab
+      ? html`<li><a href="${perspectivePath(route, entry.key)}" data-nav ${currentAttr}><span>${perspectiveLabel(entry)}</span></a></li>`
+      : html`<li><a href="${perspectivePath(route, entry.key)}" data-nav ${currentAttr}>${icon(entry.key, 20)}<span>${layerLabel(entry.key)}</span>${entry.layer === 0 ? html`<span class="layer-tag">${STRINGS.layerZero}</span>` : ""}</a></li>`;
+  });
   if (links.length === 0) {
     return "";
   }
-  return html`<nav class="perspectives" aria-label="${STRINGS.perspectiveNavigation}"><ul>${links}</ul></nav>`;
+  const label = tabs ? STRINGS.tabs.navigation : STRINGS.perspectiveNavigation;
+  return html`<nav class="perspectives${tabs ? " subject-tabs" : ""}" aria-label="${label}"><ul>${links}</ul></nav>`;
 }
 
 // A selected subject. The subject stays fixed above the perspective tabs.
@@ -134,7 +157,7 @@ export function renderSubject(
   const crumbs = breadcrumbs(route, {
     destinationLabel: STRINGS.destinations[route.destination],
     subjectLabel: name,
-    perspectiveLabel: current ? layerLabel(current.key) : null,
+    perspectiveLabel: current ? perspectiveLabel(current) : null,
   });
   return html`${renderBreadcrumbs(crumbs)}
 <div class="title-row subject">${ownIcon || subjectIcon(route.destination, 32)}${heading(name)}${action}</div>
@@ -166,8 +189,7 @@ export function renderMain(route, appState, context = {}) {
     return renderNotFound();
   }
   const perspectiveUnknown =
-    route.perspective !== null &&
-    !perspectivesFor(route.destination).some((layer) => layer.key === route.perspective);
+    route.perspective !== null && resolvePerspective(route.destination, route.perspective) === null;
   if (perspectiveUnknown) {
     return renderNotFound();
   }
@@ -193,15 +215,25 @@ function renderPlaces(route, appState, context) {
       notice: context.notice ?? null,
     });
   }
+  // Overview is the default tab; Setup is today's Room Setup, unchanged (WP-19).
+  const tab = currentPerspective(route);
+  const content =
+    tab && tab.key === "setup"
+      ? html`${frameworkTag(tab)}${renderPlaceFoundation(data, {
+          isAdmin,
+          form: context.form ?? null,
+          notice: context.notice ?? null,
+        })}`
+      : renderPlaceOverview(data, {
+          isAdmin,
+          setupPath: perspectivePath(route, "setup"),
+          dirty: Boolean(context.dirty),
+        });
   return renderSubject(route, {
     subjectName: placeName(data),
     action: placeEditAction(data, isAdmin),
     subjectIcon: placeHeaderIcon(data),
-    content: renderPlaceFoundation(data, {
-      isAdmin,
-      form: context.form ?? null,
-      notice: context.notice ?? null,
-    }),
+    content,
   });
 }
 

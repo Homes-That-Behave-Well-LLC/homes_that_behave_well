@@ -1,0 +1,285 @@
+// The Place Overview and Setup tabs (WP-19, Issue #265; DL-214, DL-215). Pure views; no
+// browser. Synthetic data only. Letters refer to the directive's required tests.
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { renderPlaceOverview, renderPlacesList } from "../../custom_components/htbw/frontend/places.js";
+import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
+import { renderMain } from "../../custom_components/htbw/frontend/views.js";
+
+const ready = (data) => Object.freeze({ status: "ready", data, error: null });
+const ADMIN = ready({ version: "0.5.0", is_admin: true, person_id: null });
+const USER = ready({ version: "0.5.0", is_admin: false, person_id: null });
+
+const cand = (field, id, label, exists = true) => ({ field, id, label, exists });
+const role = (capability, candidates = [], selected = null) => ({ candidates, selected, source: { capability } });
+const reading = (id, label, extra = {}) => ({ id, label, exists: true, available: true, value: "21.5", unit: "°C", ...extra });
+const target = (id, label, extra = {}) => ({ id, label, exists: true, available: true, ...extra });
+
+// An administrator's Study: a voice input, two speakers with one chosen, an interface Home
+// Assistant no longer has, no remote; a temperature reading, no humidity, an unavailable
+// illuminance source; two vocabulary terms.
+const STUDY_T = reading("sensor.study_temperature", "Study temperature");
+const STUDY = {
+  kind: "area",
+  area_id: "study",
+  area: { area_id: "study", name: "Study", icon: null, floor: null },
+  stale: false,
+  name: "Study",
+  merged: null,
+  room: {
+    configured: true,
+    readable: true,
+    functions: {
+      voice_input: { count: 1, missing: 0 },
+      spoken_response_output: { count: 2, missing: 0 },
+      interface: { count: 1, missing: 1 },
+      physical_remote: { count: 0, missing: 0 },
+    },
+    references: [],
+  },
+  commissioning: { vocabulary: 2, resources: 4, missing: 1 },
+  current: {},
+  interaction: {
+    voice_input: role("voice_assistant", [cand("voice_input", "assist_satellite.study_voice", "Study voice")], { field: "voice_input", id: "assist_satellite.study_voice" }),
+    spoken_response_output: role(
+      "media",
+      [cand("spoken_response_output", "media_player.study_a", "Study speaker A"), cand("spoken_response_output", "media_player.study_b", "Study speaker B")],
+      { field: "spoken_response_output", id: "media_player.study_b" },
+    ),
+    interface: role("interface", [cand("interface", "tablet-1", "Study tablet", false)]),
+    physical_remote: role("remote"),
+  },
+  environment: {
+    mode: "native",
+    can_change: true,
+    purposes: {
+      temperature: { selected: STUDY_T, count: 1, candidates: [{ ...STUDY_T, settable: true }], native: STUDY_T },
+      humidity: { selected: null, count: 0, candidates: [], native: null },
+    },
+    others: {
+      illuminance: { count: 1, selected: reading("sensor.study_lux", "Study light level", { available: false, value: null, unit: "lx" }) },
+    },
+  },
+  vocabulary: [
+    { name: "Main lights", capability: "lighting", targets: [target("light.study_ceiling", "Study ceiling"), target("light.study_cove", "Study cove")] },
+    {
+      name: "Lamps",
+      capability: "lighting",
+      targets: [target("light.study_lamp", "Study lamp", { available: false }), target("light.gone", "light.gone", { exists: false, available: false })],
+    },
+  ],
+};
+
+// What the backend sends a household user for the same Place (Owner decision O3): counts
+// and whether each role is configured, never which resource or vocabulary.
+const STUDY_USER = { ...STUDY, interaction: undefined, vocabulary: undefined, room: { ...STUDY.room, references: undefined } };
+
+const view = (path, app, place, extra = {}) => renderMain(parseRoute(path), app, { data: ready(place), form: null, notice: null, ...extra }).value;
+const section = (markup, id) => {
+  const start = markup.indexOf(`aria-labelledby="${id}"`);
+  assert.ok(start >= 0, `section ${id} present`);
+  return markup.slice(start, markup.indexOf("</section>", start));
+};
+const aside = (markup) => markup.slice(markup.indexOf('<aside class="overview-side"'), markup.indexOf("</aside>"));
+
+test("A: a Place opens on Overview by default; the Place list links to it", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  assert.match(overview, /href="\/htbw\/places\/study\/overview" data-nav aria-current="page"><span>Overview<\/span>/);
+  assert.match(overview, /<section class="room overview" aria-label="Overview">/);
+  assert.ok(!overview.includes('class="setup-title"'), "Room Setup is not the default");
+  const body = (markup) => markup.slice(markup.indexOf('<section class="room overview"'));
+  assert.equal(body(view("/places/study/overview", ADMIN, STUDY)), body(overview), "the explicit Overview link is the same view");
+  const list = renderPlacesList(ready({ floors: [], places: [{ area_id: "study", name: "Study", floor_id: null, floor: null, commissioning: null, room: null }], merged_places: [], stale_rooms: [] }), { isAdmin: true }).value;
+  assert.match(list, /<a class="place-card" href="\/htbw\/places\/study" data-nav>/, "opening a Place opens its Overview");
+});
+
+test("B and I: Setup is one tab away, on the same Place, and Overview links each section to it", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  assert.match(overview, /<li><a href="\/htbw\/places\/study\/setup" data-nav ><span>Setup<\/span><\/a><\/li>/);
+  for (const [id, name] of [["overview-interaction-title", "Room Interaction"], ["overview-environment-title", "Room Environment"], ["overview-vocabulary-title", "Vocabulary"]]) {
+    assert.match(section(overview, id), new RegExp(`<a class="setup-link" href="/htbw/places/study/setup" data-nav aria-label="Change ${name} in Setup">Change in Setup</a>`));
+  }
+  const setup = view("/places/study/setup", ADMIN, STUDY);
+  assert.match(setup, /<span aria-current="page">Setup<\/span>/);
+  assert.match(setup, /<h2 class="setup-title">Room Setup<\/h2>/);
+  assert.match(setup, /id="interaction-title"[\s\S]*id="environment-title"[\s\S]*id="vocabulary-title"/, "Setup's sections, in order");
+  assert.ok(!setup.includes("overview-layout"), "Setup is not the Overview");
+  // The subject stays the same Place across both tabs.
+  for (const markup of [overview, setup]) {
+    assert.match(markup, /id="main-heading" tabindex="-1">Study<\/h1>/);
+  }
+});
+
+test("C: Room Interaction summarizes each role, microphone and speaker separately, read-only", () => {
+  const card = section(view("/places/study", ADMIN, STUDY), "overview-interaction-title");
+  assert.match(card, /<span>Voice input<\/span><\/dt><dd><span class="setup-value">Study voice<\/span>/);
+  assert.match(card, /<span>Spoken response output<\/span><\/dt><dd><span class="setup-value">Study speaker B<\/span>/, "the chosen speaker");
+  assert.ok(!card.includes("Study speaker A"), "only the speaker in use");
+  assert.match(card, /<span>Physical remote<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span>/);
+  // Read-only: no selector, no Save, no form.
+  for (const control of ["<input", "<select", "data-action=\"save-", "<form", "role=\"combobox\""]) {
+    assert.ok(!card.includes(control), control);
+  }
+});
+
+test("D: Room Environment shows each source, its reading and unit, without a second authority", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  const card = section(overview, "overview-environment-title");
+  assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="setup-value">Study temperature<\/span> <span class="subject-meta">21\.5 °C<\/span>/);
+  assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span>/);
+  assert.ok(!card.includes("data-action=\"save-environment\"") && !card.includes("<input"), "changed only in Setup");
+  assert.ok(!card.includes("/config/areas/area/"), "the native Area link stays in Setup");
+  // The Overview is a new surface: bundled icons only, never ha-state-icon (DL-177 scope).
+  assert.ok(!overview.includes("ha-state-icon"), "no native entity icon outside its approved surfaces");
+  assert.ok(view("/places/study/setup", ADMIN, STUDY).includes("ha-state-icon"), "Room Setup keeps its approved native icons");
+});
+
+test("E and F: each vocabulary term with its capability and exactly its own devices or entities", () => {
+  const card = section(view("/places/study", ADMIN, STUDY), "overview-vocabulary-title");
+  const term = (name) => card.match(new RegExp(`<dt><span>${name}</span></dt><dd>[\\s\\S]*?</dd>`))[0];
+  assert.match(term("Main lights"), /<span class="status">Lighting<\/span><ul class="references"><li>Study ceiling<\/li><li>Study cove<\/li><\/ul>/);
+  assert.match(term("Lamps"), /<span class="status">Lighting<\/span>/);
+  assert.ok(!term("Lamps").includes("Study ceiling") && !term("Main lights").includes("Study lamp"), "no association is borrowed");
+  assert.ok(card.indexOf("Main lights") < card.indexOf("Lamps"), "in the saved order");
+  assert.ok(!card.includes("<input") && !card.includes("data-group"), "edited only in Setup");
+});
+
+test("G: unconfigured states are shown as such, never filled in", () => {
+  const bare = { ...STUDY, room: null, commissioning: null, vocabulary: [], environment: { ...STUDY.environment, purposes: { temperature: { selected: null, count: 0, candidates: [], native: null }, humidity: { selected: null, count: 0, candidates: [], native: null } }, others: {} }, interaction: { voice_input: role("voice_assistant"), spoken_response_output: role("media"), interface: role("interface"), physical_remote: role("remote") } };
+  const admin = view("/places/study", ADMIN, bare);
+  assert.match(section(admin, "overview-status-title"), /<span>BehavesWell Setup<\/span><\/dt><dd><span class="subject-meta">No BehavesWell Setup Yet<\/span>/);
+  assert.equal((section(admin, "overview-interaction-title").match(/Not configured/g) ?? []).length, 4);
+  assert.equal((section(admin, "overview-environment-title").match(/Not configured/g) ?? []).length, 2);
+  assert.match(section(admin, "overview-vocabulary-title"), /No vocabulary yet\./);
+  // A household user sees no Room sections for a Place that is not set up.
+  const user = view("/places/study", USER, { ...bare, interaction: undefined, vocabulary: undefined });
+  assert.ok(!user.includes("overview-interaction-title") && !user.includes("overview-vocabulary-title"));
+  // Several speakers and none chosen: it needs attention, never a guess.
+  const choose = { ...STUDY, interaction: { ...STUDY.interaction, spoken_response_output: { ...STUDY.interaction.spoken_response_output, selected: null } } };
+  assert.match(section(view("/places/study", ADMIN, choose), "overview-interaction-title"), /<span>Spoken response output<\/span><\/dt><dd><span class="warning">Needs attention: choose one\.<\/span>/);
+});
+
+test("H: missing and unavailable sources are reported as Home Assistant reports them", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  assert.match(section(overview, "overview-interaction-title"), /<span class="setup-value">Study tablet<\/span> <span class="status warning">unavailable<\/span>/);
+  assert.match(section(overview, "overview-environment-title"), /<span class="setup-value">Study light level<\/span> <span class="status warning">unavailable<\/span>/);
+  const vocabulary = section(overview, "overview-vocabulary-title");
+  assert.match(vocabulary, /<li>Study lamp \(unavailable\)<\/li>/);
+  assert.match(vocabulary, /<li>light\.gone \(missing\)<\/li>/);
+  assert.match(section(overview, "overview-status-title"), /Vocabulary: 2 · Devices\/Entities: 4<\/span> <span class="status warning">1 needs attention<\/span>/);
+  // An Area removed from Home Assistant, and configuration that cannot be read.
+  assert.match(view("/places/study", ADMIN, { ...STUDY, stale: true }), /<span class="warning">Removed from Home Assistant<\/span>/);
+  const unreadable = view("/places/study", ADMIN, { ...STUDY, room: { ...STUDY.room, readable: false } });
+  assert.match(unreadable, /<span class="warning">Room configuration cannot be read<\/span>/);
+  assert.match(unreadable, /This Room's stored configuration cannot be read\./);
+  assert.ok(!unreadable.includes("overview-interaction-title"), "nothing is shown from configuration that cannot be read");
+  // Health has no supported source yet: it says so, and shows no state (Asset Intelligence).
+  assert.match(section(overview, "overview-status-title"), /<span>Health<\/span><\/dt><dd><span class="subject-meta">Not available yet<\/span>/);
+  for (const invented of ["Healthy", "Good", "Ready", "Online"]) {
+    assert.ok(!section(overview, "overview-status-title").includes(invented), invented);
+  }
+});
+
+test("I and J: Activity & Evidence shows an empty state; with no event there is no detail dialog", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  const column = aside(overview);
+  assert.match(column, /<aside class="overview-side" aria-labelledby="overview-activity-title">/);
+  assert.match(column, /<h3 id="overview-activity-title" class="card-title">Activity &amp; Evidence<\/h3>/);
+  assert.match(column, /<p class="activity-empty" role="status">No activity to show for this Place yet\.<\/p>/);
+  assert.match(column, /does not record Room events yet/);
+  // No event is assembled, so nothing opens a dialog and no dialog exists.
+  assert.ok(!column.includes("<button") && !column.includes("<li"), "no invented events");
+  assert.ok(!overview.includes("<dialog"), "no detail dialog without an event (directive J, deferred)");
+  assert.equal(aside(view("/places/study", USER, STUDY_USER)), column, "the same for every user");
+});
+
+test("K: two columns on a wide panel, stacked on a narrow one, Overview content first", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  const main = overview.indexOf('<div class="overview-main">');
+  assert.ok(main >= 0 && main < overview.indexOf('<aside class="overview-side"'), "reading order equals stacking order");
+  assert.ok(overview.indexOf("overview-status-title") < overview.indexOf("overview-interaction-title"));
+  assert.ok(overview.indexOf("overview-interaction-title") < overview.indexOf("overview-environment-title"));
+  assert.ok(overview.indexOf("overview-environment-title") < overview.indexOf("overview-vocabulary-title"));
+  const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  // One column by default; two (about two-thirds and one-third) from the panel's own width.
+  assert.match(css, /\.overview \{ container-type: inline-size; max-width: 1280px; \}/);
+  assert.match(css, /\.overview-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 16px; align-items: start; \}/);
+  assert.match(css, /@container \(min-width: 880px\) \{\n {2}\.overview-layout \{ grid-template-columns: minmax\(0, 2fr\) minmax\(280px, 1fr\); \}\n\}/);
+  assert.match(css, /\.overview-main, \.overview-side \{ min-width: 0; \}/, "long names wrap instead of overflowing");
+  assert.match(css, /\.overview \.setup-card \{ max-width: none; \}/);
+});
+
+test("L: keyboard and assistive technology: links, labelled sections, no clickable containers", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  assert.match(overview, /<nav class="perspectives subject-tabs" aria-label="Place views">/);
+  // Every labelled section names a heading that exists.
+  for (const [, id] of overview.matchAll(/aria-labelledby="([^"]+)"/g)) {
+    assert.ok(overview.includes(`id="${id}"`), id);
+  }
+  // Every control in the Overview is a link or a button; nothing else is clickable.
+  const body = overview.slice(overview.indexOf('<section class="room overview"'));
+  assert.ok(!/<(div|span|li|p)[^>]*(data-action|onclick|tabindex="0")/.test(body), "no clickable containers");
+  for (const [link] of body.matchAll(/<a [^>]*>/g)) {
+    assert.match(link, /href="\/htbw\//, "in-panel navigation only");
+  }
+});
+
+test("O: a Merged Place has the same tabs, its members, and a member Area points to it", () => {
+  const merged = {
+    ...STUDY,
+    kind: "merged",
+    area_id: "merged~1",
+    area: null,
+    name: "Great Room",
+    merged: { merged_id: "merged~1", name: "Great Room", floor: "Ground", attention: ["floors_differ"], members: [{ area_id: "kitchen", name: "Kitchen", exists: true }, { area_id: "dining", name: "Dining", exists: false }] },
+    environment: { ...STUDY.environment, mode: "merged", can_change: false, purposes: { temperature: { selected: null, count: 2, candidates: [STUDY_T, reading("sensor.b", "Dining temperature")] }, humidity: { selected: null, count: 0, candidates: [] } } },
+  };
+  const overview = view("/places/merged~1", ADMIN, merged);
+  assert.match(overview, /href="\/htbw\/places\/merged~1\/overview" data-nav aria-current="page"/);
+  assert.match(overview, /Merged Place · Ground<\/p><ul class="references member-list"><li>Kitchen<\/li>/);
+  assert.match(section(overview, "overview-status-title"), /<span>Merged Areas<\/span><\/dt><dd><span class="setup-value">Kitchen<\/span> <span class="status warning">1 missing<\/span>/);
+  assert.equal((overview.match(/The merged Areas are now on different Floors in Home Assistant\./g) ?? []).length, 1, "its attention, once");
+  assert.match(section(overview, "overview-environment-title"), /2 sources[\s\S]*Study temperature[\s\S]*Dining temperature/, "several sources are listed, none chosen");
+  assert.ok(!overview.includes("Home Assistant Area</span>"), "a Merged Place is not an Area");
+  const member = view("/places/kitchen", ADMIN, { ...STUDY, area_id: "kitchen", name: "Kitchen", merged: { merged_id: "merged~1", name: "Great Room" } });
+  assert.match(member, /part of the Merged Place Great Room\. Set it up there\.[\s\S]*href="\/htbw\/places\/merged~1" data-nav>Open Great Room/);
+  assert.ok(!member.includes("overview-layout"));
+});
+
+test("P: the Overview adds no merge, unmerge, rename or write of its own", () => {
+  const overview = view("/places/study", ADMIN, STUDY);
+  for (const absent of ["data-form=", "open-merge", "open-unmerge", "data-merged-name", "data-action=\"save-", "data-action=\"add-place\""]) {
+    assert.ok(!overview.includes(absent), absent);
+  }
+  // The Places list keeps its toolbar.
+  const list = renderPlacesList(ready({ floors: [], places: [{ area_id: "study", name: "Study", floor_id: null, commissioning: null, room: null }], merged_places: [], stale_rooms: [] }), { isAdmin: true }).value;
+  assert.match(list, /data-action="open-merge"[\s\S]*data-action="add-place"/);
+});
+
+test("R: a household user sees nothing Setup would not show them (O3)", () => {
+  const overview = view("/places/study", USER, STUDY_USER);
+  for (const hidden of ["Study voice", "Study speaker", "Study tablet", "Study ceiling", "Study lamp", "light.", "Main lights", "Change in Setup", "assist_satellite."]) {
+    assert.ok(!overview.includes(hidden), hidden);
+  }
+  assert.match(section(overview, "overview-interaction-title"), /<span>Voice input<\/span><\/dt><dd>Configured<\/dd>/);
+  assert.match(section(overview, "overview-interaction-title"), /<span>Interface<\/span><\/dt><dd>Configured <span class="status warning">1 missing<\/span><\/dd>/);
+  assert.match(section(overview, "overview-vocabulary-title"), /<p class="setup-value">Vocabulary: 2<\/p><p class="subject-meta">An administrator can see which devices and entities each term uses\.<\/p>/);
+  // Readings are what Room Setup already shows every user.
+  assert.match(section(overview, "overview-environment-title"), /Study temperature/);
+});
+
+test("the Overview keeps the last loaded Place on screen and reports a failed refresh or load", () => {
+  const failed = { status: "error", data: STUDY, error: { kind: "connection" } };
+  const refreshFailed = renderPlaceOverview(failed, { isAdmin: true, setupPath: "/htbw/places/study/setup" }).value;
+  assert.match(refreshFailed, /Saved, but this page could not be refreshed\./);
+  assert.match(refreshFailed, /overview-status-title/);
+  const gone = renderPlaceOverview({ status: "error", data: null, error: { kind: "not_found" } }, { isAdmin: true, setupPath: "x" }).value;
+  assert.match(gone, /This Place does not exist in Home Assistant\./);
+  assert.match(renderPlaceOverview({ status: "loading", data: null, error: null }, { isAdmin: true, setupPath: "x" }).value, /role="status">Loading…/);
+  // Unsaved Setup input is kept while the Overview is shown, and the Overview says so.
+  const dirty = renderPlaceOverview(ready(STUDY), { isAdmin: true, setupPath: "/htbw/places/study/setup", dirty: true }).value;
+  assert.match(dirty, /Setup has changes that are not saved yet\. This Overview shows what is saved\. <a href="\/htbw\/places\/study\/setup" data-nav>Return to Setup<\/a>/);
+});

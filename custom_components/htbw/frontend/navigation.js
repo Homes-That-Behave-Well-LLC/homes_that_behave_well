@@ -33,28 +33,53 @@ export const LAYERS = Object.freeze([
 ]);
 
 // Perspectives that accepted architecture establishes for each subject in #226:
-// People > Identity (Voice Identity, #225), Places > Foundation (Room Interaction
-// Functions). Settings are never invented for symmetry (UX/IA §18); later issues add
-// perspectives only as architecture establishes them. Assets arrive with #222.
+// People > Identity (Voice Identity, #225). Settings are never invented for symmetry
+// (UX/IA §18); later issues add perspectives only as architecture establishes them.
+// Assets arrive with #222. Places use the Overview and Setup tabs below (WP-19); their
+// Foundation configuration is in Setup.
 export const APPLICABLE = Object.freeze({
   people: Object.freeze(["identity"]),
-  places: Object.freeze(["foundation"]),
   assets: Object.freeze([]),
 });
 
+// A selected Place has two tabs, Overview (the default) then Setup (DL-214, WP-19), in
+// place of its Foundation perspective. The Framework stays within the subject: every Setup
+// section of a Place is a Foundation (Layer 0) responsibility, and Setup says so. People
+// keep their Identity perspective until their own Overview/Setup package is built.
+export const SUBJECT_TABS = Object.freeze({
+  places: Object.freeze([
+    Object.freeze({ key: "overview", tab: true }),
+    Object.freeze({ key: "setup", tab: true, layer: 0, framework: "foundation" }),
+  ]),
+});
+
+// Earlier links keep working: /places/<id>/foundation opens Setup, which holds the
+// Foundation configuration the Foundation perspective used to show.
+const TAB_ALIASES = Object.freeze({ places: Object.freeze({ foundation: "setup" }) });
+
 export function perspectivesFor(destination) {
+  if (SUBJECT_TABS[destination]) {
+    return SUBJECT_TABS[destination];
+  }
   const applicable = APPLICABLE[destination] ?? [];
   return LAYERS.filter((layer) => applicable.includes(layer.key));
 }
 
+// The perspective or tab a requested key names for a destination, following an alias;
+// null when the destination has none by that key.
+export function resolvePerspective(destination, key) {
+  const canonical = TAB_ALIASES[destination]?.[key] ?? key;
+  return perspectivesFor(destination).find((entry) => entry.key === canonical) ?? null;
+}
+
 // The perspective shown for a selected subject: the requested one if applicable,
-// otherwise the first applicable perspective, otherwise none.
+// otherwise the first applicable perspective (a Place's Overview), otherwise none.
 export function currentPerspective(route) {
   if (!route.valid || route.subjectId === null) {
     return null;
   }
   const available = perspectivesFor(route.destination);
-  const requested = available.find((layer) => layer.key === route.perspective);
+  const requested = route.perspective === null ? null : resolvePerspective(route.destination, route.perspective);
   return requested ?? available[0] ?? null;
 }
 

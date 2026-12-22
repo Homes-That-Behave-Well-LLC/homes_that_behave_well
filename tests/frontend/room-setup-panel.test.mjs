@@ -681,3 +681,61 @@ test("the drop-down arrow opens an already-focused picker; a disabled or unfocus
   panel._openComboField(input);
   assert.equal(list.hidden, true, "a disabled field never opens");
 });
+
+// --- Overview and Setup tabs (WP-19, Issue #265) --------------------------------------------
+
+const go = async (panel, path) => {
+  panel.route = { prefix: "/htbw", path };
+  await settle();
+};
+const overviewTemperature = (markup) => markup.slice(markup.indexOf('aria-labelledby="overview-environment-title"')).match(/<span>Temperature<\/span><\/dt><dd><span class="setup-value">([^<]+)<\/span>/)?.[1];
+
+test("M and N: a Setup change made from the Overview's tabs is saved, shown on Overview, and kept on reopening", async () => {
+  const { ha, panel, html } = await openDen();
+  const moves = navigations;
+  await go(panel, "/places/den");
+  assert.match(html(), /<section class="room overview"/, "the Place opens on Overview");
+  assert.equal(overviewTemperature(html()), "Den temperature");
+  const reads = ha.calls.filter((c) => c.type === "htbw/places/get").length;
+  // Switch to Setup and choose the other temperature source, without saving yet.
+  await go(panel, "/places/den/setup");
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  await go(panel, "/places/den/overview");
+  assert.equal(ha.calls.filter((c) => c.type === "htbw/places/get").length, reads, "switching tabs does not reload the Place");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "the unsaved choice is kept across tabs");
+  assert.match(html(), /Setup has changes that are not saved yet\./);
+  assert.equal(overviewTemperature(html()), "Den temperature", "Overview shows what is saved, not the draft");
+  // Back in Setup, the existing save writes Home Assistant's own Area setting.
+  await go(panel, "/places/den/setup");
+  assert.match(html(), /data-action="save-environment"/);
+  panel._saveEnvironment();
+  await settle();
+  assert.deepEqual(
+    ha.calls.filter((c) => c.type === "config/area_registry/update").map((c) => c.temperature_entity_id),
+    ["sensor.den_t2"],
+    "one native Area update, as before",
+  );
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"), "no BehavesWell copy of the setting");
+  await go(panel, "/places/den");
+  assert.equal(overviewTemperature(html()), "Den presence temperature", "the Overview shows the updated relationship");
+  assert.ok(!html().includes("not saved yet"));
+  // Reopening the Place reads it again and shows the same saved relationship.
+  const reopened = new Panel();
+  reopened.route = { prefix: "/htbw", path: "/places/den" };
+  reopened.hass = ha.hass;
+  await settle();
+  assert.equal(overviewTemperature(reopened.shadowRoot.html), "Den presence temperature");
+  assert.equal(navigations, moves, "tabs never navigate away on their own");
+});
+
+test("Overview and Setup are links: the tab and Change in Setup move between them on the same Place", async () => {
+  const { panel, html } = await openDen();
+  await go(panel, "/places/den");
+  assert.match(html(), /<a href="\/htbw\/places\/den\/setup" data-nav ><span>Setup<\/span><\/a>/);
+  assert.match(html(), /<a class="setup-link" href="\/htbw\/places\/den\/setup" data-nav aria-label="Change Room Interaction in Setup">/);
+  const before = navigations;
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places/den/setup" });
+  assert.equal(navigations, before + 1);
+  assert.equal(lastPath, "/htbw/places/den/setup");
+  assert.equal(panel._data.key, "place:den", "the same Place");
+});

@@ -10,6 +10,7 @@ import {
   currentPerspective,
   perspectivePath,
   perspectivesFor,
+  resolvePerspective,
   stackOrder,
 } from "../../custom_components/htbw/frontend/navigation.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
@@ -66,13 +67,15 @@ test("the Home stack reads stage 6 down to stage 1, with Foundation beneath", ()
 
 test("only perspectives accepted architecture establishes are offered", () => {
   assert.deepEqual(perspectivesFor("people").map((l) => l.key), ["identity"]);
-  assert.deepEqual(perspectivesFor("places").map((l) => l.key), ["foundation"]);
+  // A Place has the Overview and Setup tabs instead (DL-214, WP-19).
+  assert.deepEqual(perspectivesFor("places").map((l) => l.key), ["overview", "setup"]);
   assert.deepEqual(perspectivesFor("assets"), []);
   assert.deepEqual(perspectivesFor("settings"), []);
 });
 
 test("a subject without a requested perspective shows its first applicable one", () => {
-  assert.equal(currentPerspective(parseRoute("/places/area_den")).key, "foundation");
+  // A Place opens on Overview, its default tab (WP-19 test A).
+  assert.equal(currentPerspective(parseRoute("/places/area_den")).key, "overview");
   assert.equal(currentPerspective(parseRoute("/assets/boiler")), null);
   assert.equal(currentPerspective(parseRoute("/places")), null);
 });
@@ -85,7 +88,23 @@ test("changing perspective keeps the selected subject", () => {
   assert.equal(after.subjectId, "alex");
 });
 
+test("a Place's tabs keep the Place; the earlier Foundation link opens Setup", () => {
+  const route = parseRoute("/places/area_den");
+  assert.equal(perspectivePath(route, "setup"), "/htbw/places/area_den/setup");
+  assert.equal(perspectivePath(route, "overview"), "/htbw/places/area_den/overview");
+  const after = parseRoute(perspectivePath(route, "setup").slice("/htbw".length));
+  assert.equal(after.subjectId, "area_den");
+  assert.equal(currentPerspective(after).key, "setup");
+  assert.equal(currentPerspective(parseRoute("/places/area_den/foundation")).key, "setup");
+  assert.equal(resolvePerspective("places", "foundation").key, "setup");
+  assert.equal(resolvePerspective("places", "identity"), null);
+  assert.equal(resolvePerspective("people", "setup"), null, "People keep their Identity perspective");
+  // Setup holds the Foundation (Layer 0) configuration, and says so.
+  assert.deepEqual({ ...resolvePerspective("places", "setup") }, { key: "setup", tab: true, layer: 0, framework: "foundation" });
+});
+
 test("a perspective cannot exist without a subject, or outside its subject", () => {
   assert.throws(() => perspectivePath(parseRoute("/people"), "identity"));
   assert.throws(() => perspectivePath(parseRoute("/people/alex"), "foundation"));
+  assert.throws(() => perspectivePath(parseRoute("/places/area_den"), "foundation"), "only canonical tabs are linked");
 });

@@ -234,10 +234,10 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 | Test cases | Count |
 |---|---|
-| FEATURE-LEVEL ONLY | 611 |
+| FEATURE-LEVEL ONLY | 614 |
 | REQUIREMENT | 131 |
-| UNRESOLVED | 6 |
-| Total | 748 |
+| UNRESOLVED | 20 |
+| Total | 765 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -295,7 +295,7 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #223 | OD-100 - General Reasoning Room-Scoped Authorization and Provider Fallback | CAP-042 | PRODUCT DELIVERY | WP-83 |
 | #224 | Engineering-Agent Access to Production Home Assistant: Purpose, Least Privilege, and MCP S | — | OUTSIDE PRODUCT DELIVERY (OPERATIONS: Engineering-agent access to Production Home Assistant (environment: PRODUCTION)) | — |
 | #225 | Voice Identity Person Setup and DL-56 Consent Record Implementation | CAP-021 CAP-031 | PRODUCT DELIVERY | WP-21 WP-22 |
-| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-01 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-18 WP-20 WP-70 WP-72 |
+| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-01 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-18 WP-19 WP-20 WP-70 WP-72 |
 | #227 | BehavesWell Core square Integration icon (design, Owner approval, brand-image adoption) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #228 | BehavesWell Voice Evidence App icon (approved mark A, theme-safe, App packaging) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #229 | WP-02 — Performance targets and measurement method | — | UNMAPPED (classification pending) | WP-02 |
@@ -329,8 +329,9 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #259 | WP-70 — Gold evidence completion and External Storage documentation | — | UNMAPPED (classification pending) | WP-70 |
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
+| #265 | WP-19 — Place Overview and Setup (Phase 1) | — | UNMAPPED (classification pending) | WP-19 |
 
-All issues: UNMAPPED 142, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 52 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 143, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 52 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 
@@ -352,6 +353,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
+| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 209 | — | IN_PROGRESS |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |

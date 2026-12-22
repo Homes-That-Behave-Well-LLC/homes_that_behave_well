@@ -355,6 +355,7 @@ or any canonical model/contract.
 | `production-behavior-preservation/production-automation-inventory.csv` | Operational | New — same pass |
 | `production-behavior-preservation/production-script-inventory.csv` | Operational | New — same pass |
 | `production-behavior-preservation/production-helper-inventory.csv` | Operational | New — same pass |
+| `production-behavior-preservation/concierge-helper-inventory.md` | Operational | **New** 2026-12-22 (WP-19, DL-215, Issue #265): bounded Concierge helper inventory for the Place Overview and Setup, by helper family, from the 2026-10-13 records (no new Production observation); natural scope, placement under the DL-214 standard, dependencies, Owner-review findings; nothing migrated |
 | `production-behavior-preservation/production-scene-inventory.csv` | Operational | New — same pass |
 | `production-behavior-preservation/production-template-and-group-inventory.csv` | Operational | New — same pass |
 | `production-behavior-preservation/production-behavior-catalog.csv` | Operational | New — same pass |
@@ -1896,6 +1897,10 @@ bringing the total to 186: `../models/communication.md` and
 ---
 
 **Updated 2026-12-22 (UI design governance; DL-214)**: adds `../patterns/core-object-experience-standard.md` (Active — subordinate; 0.1.0): the Owner-approved Places, People and Assets direction as a standard. `decision-ledger.md` (Canonical governance) gains **DL-214**. `../patterns/ui-patterns.md` (Active — subordinate) gains a dated pointer section, and `../architecture/htbw-framework-aligned-ux-and-information-architecture.md` (Active — subordinate) a dated note under §18. No contract, ADR, code or requirement change; nothing implemented.
+
+---
+
+**Updated 2026-12-22 (WP-19 Place Overview and Setup, Phase 1; DL-215)**: `decision-ledger.md` (Canonical governance) gains **DL-215**, the Owner authorization of WP-19. `../patterns/core-object-experience-standard.md` (Active — subordinate) becomes 0.2.0: its implementation status records Places Phase 1 in Core 0.5.0 (not accepted), and L-1 and L-2 record the choices applied. `../patterns/ui-patterns.md` (Active — subordinate) gains the *Place Overview and Setup, Phase 1* record (no new deviation). Adds `../reference-home/production-behavior-preservation/concierge-helper-inventory.md` (Operational). The work-package register gains WP-19 (Issue #265). No contract, ADR or requirement change.
 
 ---
 

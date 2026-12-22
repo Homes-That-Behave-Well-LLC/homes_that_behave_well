@@ -216,6 +216,26 @@ The Owner-approved direction for Places, People and Assets is recorded in
 Every control it describes still follows the Design System authority above, and each deviation
 needs its own approval (DL-175).
 
+### Place Overview and Setup, Phase 1 (WP-19, DL-215)
+
+> *Added 2026-12-22 (Core 0.5.0, Issue #265). Implemented; not Owner accepted.*
+
+- **Tabs.** A selected Place or Merged Place has *Overview* (default) and *Setup* tabs. They are the
+  existing perspective links (`nav.perspectives`, `aria-current`) with text labels only; no new
+  control. `/places/<id>/foundation` opens Setup.
+- **Setup** is Room Setup unchanged, under one *Foundation · Layer 0* tag (standard L-1).
+- **Overview** is read-only:
+  - Room Status;
+  - Room Interaction, Room Environment and Vocabulary summaries, each with a *Change in Setup* link
+    for an administrator who can change it;
+  - Activity & Evidence as an empty state.
+- **Layout.** CSS grid with a container query on the Overview's own width: one column below 880 px;
+  `minmax(0, 2fr) minmax(280px, 1fr)` above it.
+- **Deviations: none new.**
+  - The Overview uses bundled icons only. Native entity icons (`ha-state-icon`, DL-177 and DL-178)
+    stay on their approved Room Setup surfaces.
+  - No dialog is built. The event detail dialog needs its own DL-175 approval (standard L-3).
+
 ---
 
 ## Foundational Rule

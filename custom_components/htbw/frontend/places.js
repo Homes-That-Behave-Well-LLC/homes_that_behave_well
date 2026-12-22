@@ -19,6 +19,7 @@ import {
   renderVocabularyEditor,
   renderVocabularyView,
   startGroups,
+  targetText,
 } from "./vocabulary.js";
 
 // Native Area editing (DL-173): Add Place and the pencil beside a selected Place's name
@@ -631,9 +632,13 @@ function purposeIcon(purpose) {
 // entity's own state object through the DL-177 adapter (Room Environment extension,
 // Owner-approved 2026-12-10). No source in use (none, or several with none chosen) keeps
 // the category's bundled icon, which is also the fallback until Home Assistant draws it.
-function sourceIcon(purpose, source) {
+//
+// The DL-177/DL-178 approval covers Room Setup's Room Environment card only. The Place
+// Overview (WP-19) is another surface, so it passes nativeIcons: false and keeps the
+// category's bundled icon (renewed approval would be needed for anything else).
+function sourceIcon(purpose, source, nativeIcons = true) {
   const fallback = mdiIcon(purposeIcon(purpose), 20);
-  return source?.id ? entityIcon({ id: source.id }, 20, fallback) : fallback;
+  return nativeIcons && source?.id ? entityIcon({ id: source.id }, 20, fallback) : fallback;
 }
 
 // Where the source in use is not the Area's own Home Assistant setting, say so; nothing
@@ -646,7 +651,7 @@ function nativeNote(detail, shown) {
   return html`<p class="role-status subject-meta">${text}</p>`;
 }
 
-function nativeRow(place, form, purpose, { editable, disabled }) {
+function nativeRow(place, form, purpose, { editable, disabled, nativeIcons = true }) {
   const detail = place.environment.purposes[purpose];
   const options = environmentOptions(detail);
   const count = detail.count ?? options.length;
@@ -684,12 +689,12 @@ function nativeRow(place, form, purpose, { editable, disabled }) {
         ? html`<p class="role-status">${reading(current)}</p>`
         : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
   }
-  return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null, nativeIcons)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
 }
 
 // Categories with no Primary Authority record (other purposes; a Merged Place): one
 // commissioned source is used; several are listed and none is chosen.
-function listedRow(name, purpose, detail) {
+function listedRow(name, purpose, detail, nativeIcons = true) {
   const count = detail.count ?? detail.candidates?.length ?? 0;
   let value;
   let shown = null;
@@ -706,11 +711,26 @@ function listedRow(name, purpose, detail) {
     const items = (detail.candidates ?? []).map((c) => html`<li>${c.label}${reading(c)}</li>`);
     value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
   }
-  return html`<div class="setup-row"><dt>${sourceIcon(purpose, shown)}<span>${name}</span></dt><dd>${value}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, shown, nativeIcons)}<span>${name}</span></dt><dd>${value}</dd></div>`;
 }
 
 export function environmentChanged(place, form) {
   return Boolean(form) && Object.keys(environmentChanges(place, form.environment)).length > 0;
+}
+
+// Every Room Environment row, editable or not: Setup and the Overview draw the same rows.
+function environmentRows(place, form, { editable, disabled, nativeIcons = true }) {
+  const env = place.environment;
+  const merged = env.mode === "merged";
+  const rows = NATIVE_PURPOSES.map((purpose) =>
+    merged
+      ? listedRow(STRINGS.environment[purpose], purpose, env.purposes[purpose], nativeIcons)
+      : nativeRow(place, form, purpose, { editable, disabled, nativeIcons }),
+  );
+  const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
+    listedRow(STRINGS.capabilities[purpose] ?? purpose, purpose, detail, nativeIcons),
+  );
+  return html`${rows}${others}`;
 }
 
 function environmentCard(place, form, isAdmin) {
@@ -721,12 +741,6 @@ function environmentCard(place, form, isAdmin) {
   const disabled = form?.pending ? html`disabled` : "";
   const merged = env.mode === "merged";
   const editable = Boolean(form) && isAdmin && env.can_change;
-  const rows = NATIVE_PURPOSES.map((purpose) =>
-    merged ? listedRow(STRINGS.environment[purpose], purpose, env.purposes[purpose]) : nativeRow(place, form, purpose, { editable, disabled }),
-  );
-  const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
-    listedRow(STRINGS.capabilities[purpose] ?? purpose, purpose, detail),
-  );
   const native = merged
     ? html`<p class="subject-meta">${STRINGS.environment.mergedDecision}</p>`
     : isAdmin
@@ -738,7 +752,7 @@ function environmentCard(place, form, isAdmin) {
 <p class="subject-meta">${STRINGS.environment.moldNote}</p></details>`;
   return html`<section class="setup-card" aria-labelledby="environment-title"><h3 id="environment-title" class="card-title">${STRINGS.environment.title}</h3>
 <p class="card-intro">${STRINGS.environment.intro}</p>
-<dl class="setup-rows">${rows}${others}</dl>
+<dl class="setup-rows">${environmentRows(place, form, { editable, disabled })}</dl>
 ${native}
 ${editable ? saveSelections(form, "environment", environmentChanged(place, form)) : ""}${cardFeedback(form, "environment")}
 ${pending}</section>`;
@@ -859,4 +873,172 @@ ${workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : ""}
 ${room || editable ? interactionCard(place, workspace, editable) : ""}
 ${environmentCard(place, workspace, isAdmin)}
 ${room || editable ? devicesCard(place, workspace, isAdmin) : ""}</section>`;
+}
+
+// --- Place Overview (DL-214, WP-19) -----------------------------------------------------
+//
+// Overview shows how the Room is behaving; Setup defines how it is configured. Overview is
+// a view over the same Place data Room Setup reads: it holds no configuration of its own,
+// writes nothing, and shows nothing Setup would not show this user. Resources and
+// vocabulary stay administrator-only (Owner decision O3), as the backend already sends them.
+
+function overviewCard(id, title, intro, body, setupLink = "") {
+  return html`<section class="setup-card overview-card" aria-labelledby="${id}"><div class="card-head"><h3 id="${id}" class="card-title">${title}</h3>${setupLink}</div>
+${intro ? html`<p class="card-intro">${intro}</p>` : ""}${body}</section>`;
+}
+
+// "Change in Setup" beside a section, for whoever can change it there.
+function setupLink(setupPath, section, show) {
+  return show
+    ? html`<a class="setup-link" href="${setupPath}" data-nav aria-label="${STRINGS.overview.changeInSetupLabel(section)}">${STRINGS.overview.changeInSetup}</a>`
+    : "";
+}
+
+function statusRow(label, value) {
+  return html`<div class="setup-row"><dt><span>${label}</span></dt><dd>${value}</dd></div>`;
+}
+
+// Room Status: only what already exists. Whether the Area is present, whether BehavesWell
+// Setup exists and can be read, what is commissioned and needs attention. Health has no
+// supported source yet, so it says so rather than showing a state.
+function statusCard(place) {
+  const room = place.room;
+  const rows = [];
+  if (place.kind === "merged") {
+    const members = place.merged?.members ?? [];
+    const present = members.filter((m) => m.exists).length;
+    const missing = members.length - present;
+    rows.push(
+      statusRow(STRINGS.overview.members,
+        html`<span class="setup-value">${STRINGS.places.memberList(members.filter((m) => m.exists).map((m) => m.name))}</span>${missing ? tag(STRINGS.places.missing(missing), true) : ""}`,
+      ),
+    );
+  } else {
+    rows.push(
+      statusRow(STRINGS.overview.area,
+        place.stale ? html`<span class="warning">${STRINGS.overview.areaRemoved}</span>` : html`<span class="setup-value">${STRINGS.overview.areaPresent}</span>`,
+      ),
+    );
+  }
+  const setup = !room
+    ? html`<span class="subject-meta">${STRINGS.places.noRoom}</span>`
+    : room.readable === false
+      ? html`<span class="warning">${STRINGS.places.unreadable}</span>`
+      : html`<span class="setup-value">${STRINGS.overview.setupDone}</span>`;
+  rows.push(statusRow(STRINGS.overview.setup, setup));
+  const counts = place.commissioning;
+  if (counts) {
+    rows.push(
+      statusRow(STRINGS.overview.commissioned,
+        html`<span class="setup-value">${STRINGS.places.vocabularyCount(counts.vocabulary)} · ${STRINGS.places.resourceCount(counts.resources)}</span>${counts.missing ? html` <span class="status warning">${STRINGS.places.attention(counts.missing)}</span>` : ""}`,
+      ),
+    );
+  }
+  rows.push(
+    statusRow(STRINGS.overview.health,
+      html`<span class="subject-meta">${STRINGS.overview.healthUnavailable}</span><p class="role-status subject-meta">${STRINGS.overview.healthNote}</p>`,
+    ),
+  );
+  return overviewCard("overview-status-title", STRINGS.overview.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`);
+}
+
+// Room Interaction, read-only: the same rows Room Setup shows when it cannot be edited.
+// An administrator sees which device each role uses; everyone else sees whether it is
+// configured (O3). Availability is what Home Assistant reports, never inferred readiness.
+function interactionOverview(place, setupPath, canChange) {
+  const rows = ROLE_FUNCTIONS.map((fn) =>
+    place.interaction ? roleRow(place, null, fn, { editable: false, disabled: "" }) : roleSummaryRow(place, fn),
+  );
+  return overviewCard(
+    "overview-interaction-title",
+    STRINGS.places.interactionTitle,
+    STRINGS.overview.interactionIntro,
+    html`<dl class="setup-rows">${rows}</dl>`,
+    setupLink(setupPath, STRINGS.places.interactionTitle, canChange),
+  );
+}
+
+// Room Environment, read-only: each purpose's source in use and its current reading, or
+// Not configured, from the existing projection. Nothing is averaged, chosen or invented.
+function environmentOverview(place, setupPath, canChange) {
+  if (!place.environment) {
+    return "";
+  }
+  return overviewCard(
+    "overview-environment-title",
+    STRINGS.environment.title,
+    STRINGS.overview.environmentIntro,
+    html`<dl class="setup-rows">${environmentRows(place, null, { editable: false, disabled: "", nativeIcons: false })}</dl>`,
+    setupLink(setupPath, STRINGS.environment.title, canChange),
+  );
+}
+
+// Vocabulary: each household term, its capability, and the devices or entities it means,
+// exactly as saved. Names are Home Assistant's own; nothing is renamed or associated here.
+function vocabularyOverview(place, isAdmin, setupPath, canChange) {
+  const link = setupLink(setupPath, STRINGS.overview.vocabularyTitle, canChange);
+  let body;
+  if (!isAdmin || !place.vocabulary) {
+    const counts = place.commissioning;
+    body = html`${counts ? html`<p class="setup-value">${STRINGS.places.vocabularyCount(counts.vocabulary)}</p>` : ""}<p class="subject-meta">${STRINGS.overview.vocabularyUser}</p>`;
+  } else if (!place.vocabulary.length) {
+    body = html`<p class="subject-meta">${STRINGS.places.vocabularyNone}</p>`;
+  } else {
+    body = html`<dl class="setup-rows vocabulary-terms">${place.vocabulary.map(
+      (group) =>
+        html`<div class="setup-row"><dt><span>${group.name}</span></dt><dd><span class="status">${STRINGS.capabilities[group.capability] ?? group.capability}</span><ul class="references">${group.targets.map(
+          (target) => html`<li>${targetText(target)}</li>`,
+        )}</ul></dd></div>`,
+    )}</dl>`;
+  }
+  return overviewCard("overview-vocabulary-title", STRINGS.overview.vocabularyTitle, STRINGS.overview.vocabularyIntro, body, link);
+}
+
+// Activity & Evidence. Core Explainability is the baseline source and the optional App is
+// never required; no supported Room event source exists yet (WP-30B), so this column says
+// so. No event is assembled here and no history is read (DL-130).
+function activityColumn() {
+  return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${STRINGS.overview.activityTitle}</h3></div>
+<p class="activity-empty" role="status">${STRINGS.overview.activityEmpty}</p>
+<p class="subject-meta">${STRINGS.overview.activityEmptyNote}</p></section></aside>`;
+}
+
+// The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds: Room
+// Status, Room Interaction, Room Environment, Vocabulary. Right, about one-third: Activity
+// & Evidence. Narrow panels stack them, Overview content first.
+export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false }) {
+  if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
+    if (state.error && state.error.kind === "not_found") {
+      return html`<p class="notice">${STRINGS.places.placeGone}</p>
+<p><a href="${buildPath({ destination: "places" })}" data-nav>${STRINGS.places.backToPlaces}</a></p>`;
+    }
+    return retryBlock(state);
+  }
+  if (!state.data) {
+    return loading();
+  }
+  const place = state.data;
+  // A member Area is seen through its Merged Place, the one subject for the household.
+  if (place.merged && place.kind !== "merged") {
+    return html`<section class="room"><p class="notice">${STRINGS.places.partOf(place.merged.name)}</p>
+<p><a href="${placePath(place.merged.merged_id)}" data-nav>${STRINGS.places.openMerged(place.merged.name)}</a></p></section>`;
+  }
+  const refreshFailed =
+    state.status === "error"
+      ? html`<p class="notice warning-box" role="alert">${STRINGS.places.refreshFailed} <button type="button" class="button plain" data-action="reload-data">${STRINGS.retry}</button></p>`
+      : "";
+  const unsaved = dirty ? html`<p class="notice" role="status">${STRINGS.overview.unsavedSetup} <a href="${setupPath}" data-nav>${STRINGS.overview.backToSetup}</a></p>` : "";
+  const room = place.room;
+  const canChange = placeEditable(place, isAdmin);
+  const intro = place.kind === "merged" ? mergedHeader(place) : "";
+  let main;
+  if (room && room.readable === false) {
+    main = html`${statusCard(place)}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>`;
+  } else {
+    main = html`${statusCard(place)}
+${room || canChange ? interactionOverview(place, setupPath, canChange) : ""}
+${environmentOverview(place, setupPath, canChange)}
+${room || canChange ? vocabularyOverview(place, isAdmin, setupPath, canChange) : ""}`;
+  }
+  return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn()}</div></section>`;
 }

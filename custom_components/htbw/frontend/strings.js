@@ -251,6 +251,43 @@ export const STRINGS = Object.freeze({
     placeGone: "This Place does not exist in Home Assistant.",
     backToPlaces: "Back to Places",
   }),
+  // A selected Place's two tabs (DL-214, WP-19): Overview, the default, then Setup.
+  tabs: Object.freeze({
+    navigation: "Place views",
+    overview: "Overview",
+    setup: "Setup",
+  }),
+  // The Place Overview (WP-19). It presents what Room Setup already holds and what Home
+  // Assistant already reports; it never invents a state, a reading or an event.
+  overview: Object.freeze({
+    statusTitle: "Room Status",
+    area: "Home Assistant Area",
+    areaPresent: "Present",
+    areaRemoved: "Removed from Home Assistant",
+    members: "Merged Areas",
+    setup: "BehavesWell Setup",
+    setupDone: "Set up",
+    commissioned: "Commissioned",
+    health: "Health",
+    healthUnavailable: "Not available yet",
+    healthNote:
+      "Room health will come from Asset Intelligence. BehavesWell Core does not calculate a " +
+      "health state of its own.",
+    interactionIntro: "The devices BehavesWell uses to listen, speak and interact in this Place.",
+    environmentIntro: "The source BehavesWell uses for each reading in this Place, and its current value.",
+    vocabularyTitle: "Vocabulary",
+    vocabularyIntro: "Each household term and the devices or entities it means in this Place.",
+    vocabularyUser: "An administrator can see which devices and entities each term uses.",
+    changeInSetup: "Change in Setup",
+    unsavedSetup: "Setup has changes that are not saved yet. This Overview shows what is saved.",
+    backToSetup: "Return to Setup",
+    changeInSetupLabel: (section) => `Change ${section} in Setup`,
+    activityTitle: "Activity & Evidence",
+    activityEmpty: "No activity to show for this Place yet.",
+    activityEmptyNote:
+      "BehavesWell Core does not record Room events yet. When it does, what happened here, " +
+      "when, and the evidence behind it will appear in this column.",
+  }),
   capabilities: Object.freeze({
     lighting: "Lighting",
     covers: "Shades and covers",

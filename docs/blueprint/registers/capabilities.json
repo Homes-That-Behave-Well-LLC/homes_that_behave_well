@@ -68,7 +68,8 @@
    ],
    "open_decisions": [],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "release_evidence": [
     {
@@ -204,7 +205,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "release_evidence": [
     {
@@ -272,7 +274,8 @@
    ],
    "work_packages": [
     "WP-13",
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "release_evidence": [
     {
@@ -332,7 +335,8 @@
    ],
    "open_decisions": [],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "release_evidence": [
     {
@@ -455,7 +459,8 @@
    ],
    "open_decisions": [],
    "work_packages": [
-    "WP-15"
+    "WP-15",
+    "WP-19"
    ],
    "release_evidence": [
     {
@@ -517,7 +522,8 @@
     "GAP-26"
    ],
    "work_packages": [
-    "WP-12"
+    "WP-12",
+    "WP-19"
    ],
    "release_evidence": [
     {

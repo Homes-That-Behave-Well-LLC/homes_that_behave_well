@@ -1101,6 +1101,60 @@
    ]
   },
   {
+   "id": "WP-19",
+   "phase": "PH-1",
+   "title": "Place Overview and Setup, Phase 1 (DL-214, DL-215)",
+   "components": [
+    "CMP-CORE"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [
+    "CAP-001",
+    "CAP-003",
+    "CAP-004",
+    "CAP-005",
+    "CAP-007",
+    "CAP-008"
+   ],
+   "contracts": [
+    "docs/contracts/room-configuration-contract.md",
+    "docs/contracts/room-interaction-contract.md",
+    "docs/patterns/core-object-experience-standard.md"
+   ],
+   "prerequisites": [
+    "WP-13"
+   ],
+   "decisions": [],
+   "scope": "A selected Place or Merged Place gets Overview (default) and Setup tabs. Overview presents existing data only: Room Status (Area present, configuration readable, commissioning counts, references needing attention; health not available), Room Interaction, Room Environment and Vocabulary, read-only, with Activity & Evidence as an empty state until a Room event source exists. Setup is today's Room Setup, unchanged. Presentation and navigation only; the bounded Concierge helper inventory (documentation)",
+   "tests": "tests/frontend/place-overview.test.mjs and the Overview/Setup tests in room-setup-panel.test.mjs (directive tests A to I, K to P, R); the adapted navigation, views and places tests; the full official HA pytest suite unchanged (N, P, Q)",
+   "issues": [
+    "#265"
+   ],
+   "status": "IN_PROGRESS",
+   "track": "T1",
+   "objective": "Apply the Owner-approved Overview/Setup experience (DL-214) to Places and Merged Places, without changing Foundation configuration, identity, Merge/Unmerge, recovery, storage or authorization (DL-215).",
+   "deliverables": [
+    "Overview and Setup tabs, Overview default; /foundation links open Setup",
+    "Room Status, Room Interaction, Room Environment and Vocabulary summaries",
+    "Activity & Evidence column (empty state)",
+    "Responsive two-column layout by panel width",
+    "Concierge helper inventory (docs/reference-home/production-behavior-preservation/concierge-helper-inventory.md)",
+    "Core 0.5.0 deployed to HA-DEV"
+   ],
+   "ha_dev_validation": "Owner retest of directive section 18 items 1 to 13 on HA-DEV (item 7 cannot be exercised until a Room event source exists)",
+   "definition_of_done": "Owner runtime acceptance on HA-DEV",
+   "blocking_decisions": [],
+   "authorization": "DL-215 (Owner, 2026-12-22): \"IMPLEMENTATION: AUTHORIZED ONLY WITHIN THE VERIFIED BOUNDED SCOPE DESCRIBED BELOW.\" \"HA-DEV deployment.\" \"PRODUCTION: NOT AUTHORIZED.\" Not authorized: Production deployment or data changes, HA-DEV reset, new Room Posture, occupancy/identity, audio continuity or Asset Intelligence health implementation, Concierge helper migration, new storage, authorization or Explainability App functionality, closure of unrelated issues, Owner runtime acceptance. WP-11, WP-12, WP-14 and WP-15 untouched.",
+   "deferred": [
+    "Room Posture (current posture, control, history)",
+    "Audio & Media (current, default, duck and TTS volume; last media; resume)",
+    "Occupancy & identity (history, resolved Person, evidence, uncertainty)",
+    "Room health (Asset Intelligence health, equipment warnings, maintenance)",
+    "Device defaults (restore brightness and behaviour, colour temperature)",
+    "Activity & Evidence events and their detail dialog (Room event source WP-30B; native history assessment L-4; DL-175 approval L-3)"
+   ]
+  },
+  {
    "id": "WP-20",
    "phase": "PH-2",
    "title": "People Slice 3: Person discovery and Add Person",

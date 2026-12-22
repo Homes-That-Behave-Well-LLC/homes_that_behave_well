@@ -426,7 +426,7 @@ test("the selected Place header shows the native Area icon, else the generic ico
   assert.ok(!hasGenericGlyph(title), "not the Places branding icon");
   assert.match(title, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/, "name and pencil kept");
   assert.match(view, /<nav class="breadcrumbs"/, "breadcrumb kept");
-  assert.match(view, /<nav class="perspectives"/, "Foundation navigation kept");
+  assert.match(view, /<nav class="perspectives subject-tabs"/, "Overview and Setup tabs kept");
   // An icon outside the catalog: ha-icon, with the generic glyph only as the interim.
   const outside = placeView({ ...SETUP_DEN, area: { ...SETUP_DEN.area, icon: "mdi:unicorn-variant" } });
   assert.equal(nativeOf(outside.match(/<div class="title-row subject">[\s\S]*?<\/div>/)[0]), "mdi:unicorn-variant");
@@ -907,7 +907,7 @@ test("the API calls the BehavesWell commands; it never creates an Area itself", 
   ]);
 });
 
-test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable subject", () => {
+test("Place routes: breadcrumbs Places > Den, the Overview and Setup tabs, stable subject", () => {
   const context = { data: ready(DEN), form: null, addPlace: CLOSED, notice: null };
   const view = renderMain(parseRoute("/places/den"), ADMIN, context).value;
   assert.match(view, /<a href="\/htbw\/places" data-nav>Places<\/a><\/li><li><span aria-current="page">Den<\/span>/);
@@ -915,13 +915,20 @@ test("Place routes: breadcrumbs Places > Den, the Foundation perspective, stable
   // The native pencil beside the Place name, for an administrator only.
   assert.match(view, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/);
   assert.ok(!renderMain(parseRoute("/places/den"), USER, context).value.includes("edit-place"));
-  assert.match(view, /href="\/htbw\/places\/den\/foundation" data-nav aria-current="page"/);
-  assert.match(view, /Layer 0/);
-  const withPerspective = renderMain(parseRoute("/places/den/foundation"), ADMIN, context).value;
-  assert.match(withPerspective, /data-nav>Den<\/a><\/li><li><span aria-current="page">Foundation/);
+  // Overview is the default tab; Setup holds the Foundation (Layer 0) configuration.
+  assert.match(view, /href="\/htbw\/places\/den\/overview" data-nav aria-current="page"/);
+  assert.match(view, /href="\/htbw\/places\/den\/setup" data-nav >/);
+  const withPerspective = renderMain(parseRoute("/places/den/setup"), ADMIN, context).value;
+  assert.match(withPerspective, /data-nav>Den<\/a><\/li><li><span aria-current="page">Setup/);
+  assert.match(withPerspective, /<p class="framework-tag subject-meta">[\s\S]*?<span>Foundation<\/span><span class="layer-tag">Layer 0<\/span><\/p>/);
+  // The earlier Foundation link opens the same Setup.
+  const legacy = renderMain(parseRoute("/places/den/foundation"), ADMIN, context).value;
+  assert.match(legacy, /<span aria-current="page">Setup/);
+  assert.match(legacy, /class="setup-title">Room Setup</);
   // Only applicable perspectives: no stage is offered for a Place in this slice.
   assert.ok(!view.includes('/htbw/places/den/identity"'));
   assert.match(renderMain(parseRoute("/places/den/identity"), ADMIN, context).value, /Page not found/);
+  assert.match(renderMain(parseRoute("/places/den/history"), ADMIN, context).value, /Page not found/);
   assert.equal(placePath("den", "foundation"), "/htbw/places/den/foundation");
 });
 
