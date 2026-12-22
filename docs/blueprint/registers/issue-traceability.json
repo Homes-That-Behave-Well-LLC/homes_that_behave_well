@@ -5616,7 +5616,7 @@
   {
    "issue": "#264",
    "title": "WP-18 — Integration Settings menu and Connected Storage Dependency Lock (DL-211)",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",

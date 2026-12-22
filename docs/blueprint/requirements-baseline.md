@@ -329,7 +329,6 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #259 | WP-70 — Gold evidence completion and External Storage documentation | — | UNMAPPED (classification pending) | WP-70 |
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
-| #264 | WP-18 — Integration Settings menu and Connected Storage Dependency Lock (DL-211) | — | UNMAPPED (classification pending) | WP-18 |
 
 All issues: UNMAPPED 142, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 52 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
