@@ -456,6 +456,13 @@ responsibility is presented for a subject only where accepted architecture actua
 configuration or information at that scope (§6's own asset-perspective table is the worked
 precedent) — settings are never invented merely for visual symmetry across subjects.
 
+> *Note added 2026-12-22 (DL-214).* The Owner-approved Places, People and Assets direction is recorded in
+> [../patterns/core-object-experience-standard.md](../patterns/core-object-experience-standard.md). Within a
+> selected Place or Person, the two primary tabs are **Overview** (the default) and **Setup**. The Framework
+> stays the organization within the subject, as this section requires, inside those tabs (that standard,
+> section 2 rule 5, and open detail L-1). Assets keep the Asset Intelligence experience. This note changes
+> no other rule here.
+
 ## 19. Breadcrumbs, context preservation, and cross-Framework discoverability
 
 Persistent breadcrumbs are a standard part of the HTBW experience, reusing and extending

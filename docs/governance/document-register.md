@@ -326,6 +326,7 @@ architecture ownership. Where they assert ownership, canonical authority prevail
 | `signal-patterns.md` | Revise |
 | `temporary-artifact-lifecycle-pattern.md` | Revise |
 | `ui-patterns.md` | Revise | **Partially revised** (this review): added native-HA-component conformance order, accessibility, responsive design, motion, configuration requirement types (Required/Capability Requirement/Enhancement), dependency states and Readiness-vs-Health, no-arbitrary-percentage rule, validation/defaults classification, destructive-action confirmation, search/filtering/scale, a third (Framework) iconography layer, and the formal UI Architecture Acceptance Gate. **Still carries known stale terminology** (flagged in-document, not corrected here): "Composite Room" should read **Merged Room** (**DL-67**/**DL-68**); "Global Context"/"Alerts" predate current BWF vocabulary. A full terminology pass remains follow-on work |
+| `core-object-experience-standard.md` | Active — subordinate | **New** 2026-12-22 (DL-214, Owner UI design direction): Places, People and Assets object experience standard — Overview/Setup, two-column layout, Activity & Evidence, Room and People specifications, Asset Intelligence preservation, object-scoped settings, Concierge helper inventory method. Standard only; nothing implemented |
 | `person-identity-patterns.md` | Revise — terminology superseded; see `../contracts/identity-contract.md` |
 | `voice-integration-patterns.md` | Revise — terminology superseded; see `../contracts/identity-contract.md` |
 | `voice-recognition-patterns.md` | Revise — terminology superseded; see `../contracts/identity-contract.md` |
@@ -1891,6 +1892,10 @@ Two further canonical documents were added under the resident-communication gove
 bringing the total to 186: `../models/communication.md` and
 `../architecture/adr-resident-communication-and-delivery-separation.md`. See
 [decision-ledger.md](decision-ledger.md) entries **DL-28** and **DL-29**.
+
+---
+
+**Updated 2026-12-22 (UI design governance; DL-214)**: adds `../patterns/core-object-experience-standard.md` (Active — subordinate; 0.1.0): the Owner-approved Places, People and Assets direction as a standard. `decision-ledger.md` (Canonical governance) gains **DL-214**. `../patterns/ui-patterns.md` (Active — subordinate) gains a dated pointer section, and `../architecture/htbw-framework-aligned-ux-and-information-architecture.md` (Active — subordinate) a dated note under §18. No contract, ADR, code or requirement change; nothing implemented.
 
 ---
 

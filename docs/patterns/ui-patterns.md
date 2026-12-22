@@ -198,6 +198,24 @@ Place* accent.
 | Related sensors; Delete; inline Floor creation; AI suggestions | Not shown | DL-173 §8; the native page still offers them |
 | Label color picker with swatches | A list of Home Assistant's named colors with a swatch | Smallest equivalent; custom hex colors already on a Label are kept and shown |
 
+## Places, People and Assets object experience (DL-214)
+
+> *Added 2026-12-22 (Owner UI design direction, DL-214). Standard only; nothing is implemented.*
+
+The Owner-approved direction for Places, People and Assets is recorded in
+[core-object-experience-standard.md](core-object-experience-standard.md):
+
+- Overview and Setup tabs for Places and People, with Overview as the default.
+- A two-column Overview: operational content on the left (about two-thirds) and Activity & Evidence
+  on the right (about one-third), stacking on narrow screens.
+- The Activity & Evidence pattern, with a detail dialog.
+- Object-scoped setting ownership.
+- The Asset Intelligence preservation rule.
+- The Concierge helper inventory method.
+
+Every control it describes still follows the Design System authority above, and each deviation
+needs its own approval (DL-175).
+
 ---
 
 ## Foundational Rule

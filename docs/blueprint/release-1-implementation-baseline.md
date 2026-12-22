@@ -10,7 +10,12 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.12.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.13.0,
+> 2026-12-22 (DL-214: the Owner-approved Places, People and Assets UI direction recorded as
+> [../patterns/core-object-experience-standard.md](../patterns/core-object-experience-standard.md). It governs the
+> UI of WP-11, WP-12, WP-20 to WP-25, WP-30B, WP-32, WP-50, WP-51 and WP-62 when they are implemented. The Room
+> Overview's Audio & Media and Room Status acceptance is gated on the Concierge helper inventory. No package scope,
+> status or requirement changed, and nothing is implemented); 0.12.0,
 > 2026-12-22 (DL-213: WP-18 Owner accepted on Core 0.4.1 at `3bc17e6` and COMPLETED, Issue #264 closed; BW-REQ-2251,
 > BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258 and BW-REQ-2260 to BW-REQ-2263 accepted at requirement level; BW-REQ-2253 and
 > BW-REQ-2259 open (O-1, O-2), limits O-3 and O-4 recorded; future extensions not accepted); 0.11.1,

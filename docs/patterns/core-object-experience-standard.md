@@ -1,0 +1,371 @@
+# BehavesWell Core Object Experience Standard: Places, People and Assets
+
+> **Document status: Active — subordinate to the HTBW canonical architecture.**
+> Records the Owner-approved UI design direction for Places, People and Assets (**DL-214**,
+> 2026-12-22) as a reusable standard. Canonical authority: [../architecture/framework.md](../architecture/framework.md),
+> the [decision ledger](../governance/decision-ledger.md) and accepted contracts; where they conflict
+> with this document, they prevail ([authority order](../governance/authority-order.md)). It extends
+> [ui-patterns.md](ui-patterns.md) (Home Assistant Design System authority, DL-172) and
+> [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
+> (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
+> "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
+> Nothing described here is built unless section 12 says so. Version 0.1.0, 2026-12-22.
+
+## 1. Scope and principle
+
+BehavesWell Core organizes its operational experience around **Places**, **People** and **Assets**. It
+presents information "according to the household object it describes, rather than the integration,
+helper or technical subsystem that currently stores it" (DL-214).
+
+- **Places and People share one Overview/Setup experience** (sections 2 to 9).
+- **Assets keep the existing Asset Intelligence experience** (section 10).
+- **The Core UI applies the BehavesWell Framework** (PE-03, DL-203). It assembles information from its
+  authoritative sources and "does not assume ownership of every underlying capability".
+- **Information appears with the object it describes**, and settings live at their natural object
+  scope (section 11).
+- **Activity & Evidence provides the context behind behaviour** (section 5).
+
+**Preserved without change:**
+- Home Assistant First (P21, DL-30, DL-155) and the Design System authority with its deviation gate
+  (DL-172, DL-175).
+- Subject-first navigation (UX/IA §18).
+- Devices & Capabilities as the sole commissioning authority (DL-171).
+- Native Area environmental settings (DL-157).
+- Vocabulary groups (DL-163).
+- The Integration Settings structure (DL-211, DL-213).
+- Configuration placement (DEC-03, DL-191) and the People boundary (DEC-08).
+- Historical Retrieval and Access (DL-130).
+
+## 2. Shared Overview/Setup standard (A)
+
+A selected Place or Person has exactly **two primary tabs: Overview, then Setup**.
+
+| | Overview (default tab) | Setup |
+|---|---|---|
+| Purpose | Current operational state, health, relevant configuration summaries, available controls, supporting evidence | Governed configuration of relationships, devices, capabilities, defaults, permissions and other settings |
+| Edits | Only *quick operational adjustments* that change current state (for example, setting Room Posture now) | Every assignment, commissioning and default |
+| Authority | None of its own: a view over the authoritative configuration | None of its own: the same authoritative configuration, edited through its governed write path |
+
+**Rules:**
+1. Overview and Setup are views over the **same** authoritative Foundation configuration and current
+   state. They never create a competing configuration authority, cache or copy.
+2. **Current state versus default:**
+   - Overview always distinguishes a *current* value (what is true now, from its runtime source) from a
+     *configured default* (what Setup holds).
+   - A quick adjustment changes current state only. It never silently rewrites a default.
+   - A control that changes a default is a Setup control.
+3. **Operational state versus health:**
+   - *Operational state* is what the object is doing.
+   - *Health* is whether its dependencies and evidence are sound (readiness and dependency states, UX/IA
+     §26).
+   - They are presented separately.
+4. From an Overview summary, *Edit in Setup* links go to the governing Setup section, preserving the
+   subject (UX/IA §19). Settings are never duplicated for convenience.
+5. **The Framework stays within the subject** (UX/IA §18). Setup's sections are grouped by the Framework
+   responsibility that owns them, for example Foundation: Room Interaction, Devices & Capabilities and
+   Vocabulary. A responsibility with no established configuration for that subject is absent, never
+   invented for symmetry. Overview and Setup replace the per-subject Framework "perspective" tabs as the
+   primary tabs; how responsibility is shown inside them is an unresolved detail (section 13, L-1).
+6. Unauthorized content is omitted, not hidden behind a disabled control. An administrator may see
+   candidates and native settings that others do not (the Owner decision O3 behaviour on Places today).
+
+## 3. Two-column layout standard (B)
+
+- **Wide layout:** a **left column of about two-thirds** and a **right column of about one-third**.
+  - **Left:** current state, operational controls, health and relevant configuration summaries.
+  - **Right:** **Activity & Evidence** (section 5).
+- **Visual reference:** the Asset Intelligence Room view, `.ai-room-layout` in its `panel_v5.js`:
+  `grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr)`, stacking to one column at 1280 px and
+  below. Core reuses this pattern; it does not copy Asset Intelligence code or styles. Core components
+  stay Home Assistant Design System components and tokens (DL-172).
+- **Narrow layout:**
+  - stack the columns, operational content first and Activity & Evidence below;
+  - keep event-detail access;
+  - no horizontal overflow (the DEC-15 obligation applies to every page).
+- **Breakpoint:** the switch is decided by the **panel's available width**, not the window width,
+  because Home Assistant's sidebar consumes width. The exact value is an implementation detail (L-2),
+  verified at phone, tablet and desktop widths.
+- **Setup** may use the single column where a form needs the full width. The two-column standard is
+  for Overview.
+
+## 4. Responsive and accessibility rules (K)
+
+1. Home Assistant theme variables and semantic tokens; light, dark and custom themes; 48 px targets;
+   visible focus rings (DL-172).
+2. Tabs and section navigation use the existing panel pattern: links with `aria-current`, reachable by
+   keyboard in visual order.
+3. **Every Activity & Evidence item is a keyboard-operable control** (a button or link with an
+   accessible name). It is never a clickable `div`. The Asset Intelligence timeline items are clickable
+   `div`s, so Core reuses their look, not that markup.
+4. **The detail dialog:**
+   - is modal;
+   - moves focus into the dialog and returns it to the activating item on close;
+   - closes with Escape;
+   - has a labelled title.
+
+   Core already uses a native `<dialog>` for the Create/Update Area modal under DL-173. That approval
+   covers only that use case: an event detail dialog needs its own DL-175 approval at implementation,
+   since `ha-dialog` is not supported for custom UI (L-3).
+5. Stacking order equals reading order. No content is reachable only by hover, colour or position.
+6. Reduced motion is respected. Time is shown in the household's time zone and locale, with an
+   accessible absolute time beside any relative time.
+
+## 5. Activity & Evidence pattern (C)
+
+The right column presents **contextual events for the object being viewed**, newest first.
+
+- **Each item may show:** timestamp, event description, relevant source, outcome, and evidence
+  availability.
+- **Filters** follow the Asset Intelligence Activity chips: an *All* chip plus categories that apply to
+  the object.
+- **Selecting an item** opens a detail dialog that explains, where known:
+  - what happened;
+  - why it happened;
+  - which evidence supports it;
+  - the relevant People, Places and Assets (as links);
+  - the resulting actions and outcomes;
+  - provenance and uncertainty.
+
+**Source and authority rules:**
+1. **Core Explainability** supplies the record when the optional App is absent. **Authorized extended
+   history** from the Extended Explainability App is used only when the App is installed, available and
+   enabled for Core (DL-185, DEC-09, the extension lifecycle checklist).
+2. **Never invent evidence.** A missing record, cause, source or outcome is shown as *not recorded* or
+   *unknown*, never inferred for display. Confidence and uncertainty are shown as recorded (DL-58).
+3. **The panel is a presentation surface only** (DL-130). It carries the identical authority as
+   Assist and is never a second interaction path.
+   - Every item is filtered **before assembly** for the viewer, applying Operational Trust disclosure
+     and audience rules.
+   - A **Person movement reconstruction** (for example, a Person's Room transitions over time) is
+     shown only through the governed Historical Reconstruction path (DL-35, DL-130), never assembled
+     by the panel.
+4. **Retention:** an item beyond its record's retention is not shown, and the dialog never reveals that
+   a removed record existed unless its governing contract allows it.
+5. **Person-specific access:** evidence about a Person follows the viewer's authorization (DEC-08:
+   authority in `htbw.trust`), so the same Place can show different items to different viewers. This
+   rule does not depend on whether Extended Explainability is installed.
+6. **Native first:** Home Assistant's own history and logbook are candidate sources for device and
+   entity events. Each needs a Native-First assessment of a supported interface at implementation
+   (L-4).
+
+## 6. Room Overview specification (D)
+
+The Room Overview gives a unified operational picture of a Place (a Physical Place or a Merged Place).
+A member Area of a Merged Place keeps today's behaviour: it points to its Merged Place, the one subject
+for the household.
+
+**Left column, planned sections:**
+
+| Section | Content | Authoritative source | Current versus default |
+|---|---|---|---|
+| **Room Status** | Room Posture; occupancy; resolved People, where authorized; Room health from Asset Intelligence | Room Posture: room-awareness contract ("room-scoped and authoritative for local interaction suppression"). Occupancy: occupancy-and-presence contract. Resolved People: Identity (WP-23) under Operational Trust (WP-24). Room health: Asset Intelligence (absorption WP-50, WP-51) | Current posture versus default posture; occupancy is current state only |
+| **Room Interaction** | Voice input, spoken response output, interface, physical remote | Room Interaction assignments and defaults (room-interaction contract; DL-169 `is_default`; foundation-room-interaction-roles-specification.md) | The current device in use versus the configured default |
+| **Room Environment** | Temperature, humidity, illuminance and other governed environmental signals, with each one's authoritative source and reading | `environment.py` projection; Primary Authority (DL-62, DL-157, DL-169 §7; DEC-13 open) | Readings are current; the source choice is configuration (Setup) |
+| **Audio & Media** | Current media; last media played; resume behaviour; normal, duck and TTS volume | Native media players (current); Continuity and experience restoration (CAP-070, WP-62); Concierge settings (section 9) | Current media and volume versus configured volume defaults and resume policy |
+| **Vocabulary** | Each household term with the devices and entities it resolves to, and links to its configuration | Vocabulary groups (DL-163) | Configuration summary; edited in Setup |
+
+**Right column: Activity & Evidence.** Occupancy transitions, identity evidence (where authorized),
+posture changes, media activity, device events, health warnings and automation outcomes. Section 5's
+rules apply.
+
+**Quick operational adjustments the Overview may offer:** setting Room Posture now, and adjusting
+current volume. Each changes current state through its authoritative interface. Assignments,
+commissioning and defaults stay in Setup.
+
+## 7. Room Setup specification (E)
+
+Room Setup governs:
+
+| Area | Owner and mechanism | Built today |
+|---|---|---|
+| Device and entity associations; capability classifications | Devices & Capabilities, the sole commissioning authority (DL-170, DL-171) | Yes (*Room Setup*, Places) |
+| Room Interaction assignments and defaults | Room Configuration (DL-169) | Yes |
+| Environmental authority selection | Room Configuration (DL-62); native Area settings for Physical Place Temperature and Humidity (DL-157) | Partly: native settings; other purposes and Merged Places await DEC-13 (WP-12) |
+| Vocabulary configuration | Vocabulary groups (DL-163) | Yes |
+| Room-specific defaults (Room Posture default, music continuity, normal, duck and TTS volume) | Room Configuration in `htbw.household`, once a contract defines them (L-5) | No |
+| Device-specific configuration, where applicable | Section 11 (device scope) | No |
+
+Today's Place page **is** Room Setup ("Room Setup" title, Foundation perspective, Issue #226). The
+Room Overview does not exist yet.
+
+## 8. People Overview and People Setup (F, G)
+
+People are not implemented beyond the accepted shell (People Slice 3, WP-20, waits on WP-15). This
+section is the standard those packages implement.
+
+**People Overview: left column.**
+
+| Section | Content | Authoritative source |
+|---|---|---|
+| **Person Status** | Current or last-known location; presence; identity resolution state | Native Person and presence (occupancy-and-presence contract); Identity (WP-23) |
+| **Identity & Evidence** | Authorized evidence sources; Voice Evidence readiness; BLE associations; identity uncertainty | Identity contract; Voice Evidence extension state (DL-211); Person partition of `htbw.household` (DEC-08) |
+| **Permissions** | Capability-class access; resource-specific permissions; permitted actions | Operational Trust; authority in `htbw.trust` (DEC-08); policy evaluation (WP-24) |
+| **Preferences** | Music preferences; personal experience settings | Continuity and personalization (CAP-023, WP-62); Person partition |
+| **Relationships** | Associated devices; Places; household relationships | Foundation relationships (CAP-013); Person external-resource associations (WP-25) |
+| **Experience Continuity** | Relevant current and previous experiences | Continuity (WP-62) |
+
+**People Overview: right column, Activity & Evidence.** Presence observations, identity resolution, Room
+transitions (only through the governed Historical Reconstruction path, section 5 rule 3), voice
+interactions, permission changes and relevant personal activity.
+
+**People Setup governs:**
+- Person configuration and identity associations;
+- evidence enrollment (WP-22);
+- consent (DL-56, WP-21);
+- capability permissions and resource access;
+- preferences and governed privacy settings.
+
+**Consequential authorization changes** (granting or revoking access, consent, enrollment, deletion)
+use their approved lifecycle workflows. A Person's Voiceprint deletion, for example, follows WP-22 and
+DL-206.
+
+**Authorization of the view itself.** "All information must respect the viewer's authorization."
+Overview never exposes restricted information "merely because it exists in historical evidence".
+Until policy and disclosure evaluation exists (WP-24), which viewers may open a Person's Overview, and
+which sections they see, is unresolved (L-6). It is not inferred from administrator status alone.
+
+## 9. Concierge helper inventory: requirement and method (J)
+
+**Requirement (DL-214).** The Room experience is not complete until the existing Concierge helpers,
+scripts and automations are inventoried and each meaningful setting is mapped. **No helper is migrated
+or replaced, and no mapping is invented.** The inventory is a gate for the Room Overview's Audio &
+Media and Room Status acceptance, not part of this standard's work.
+
+**Settings to include, at minimum:** Room Posture; normal volume; duck volume; TTS volume; speaker
+routing; microphone routing; last media played; resume behaviour; lighting restore defaults; occupancy
+evidence; Person music preferences.
+
+**Fields per setting:**
+1. current helper or source;
+2. purpose;
+3. natural scope (section 11);
+4. current state or configured default;
+5. authoritative owner;
+6. future Foundation configuration;
+7. Core UI presentation (Overview or Setup section);
+8. edit location;
+9. dependent behaviour;
+10. relevant acceptance tests;
+11. evidence reference and observation date.
+
+**Method:**
+1. **Start from the existing record**, not from scratch:
+   - `../reference-home/production-behavior-preservation/production-helper-inventory.csv` (observed
+     2026-10-13; helper, type, purpose, readers, writers, persistence role);
+   - the script and automation inventories, the dependency graph, the reconciliation matrix and the
+     experience regression catalog in the same folder.
+2. **Refresh by read-only observation** of Production under #224: no `.storage` reading, no secrets, no
+   change. Record the observation date. Rows are added; nothing is silently overwritten.
+3. **Cover more than helpers.** Some required settings have no helper row in the existing inventory:
+   TTS volume, resume behaviour, microphone routing and occupancy evidence. They may be literal values
+   in scripts and automations, or held by an integration's configuration. Each is located from its
+   source, or recorded as *not located*.
+4. **Unknowns stay UNKNOWN.** A purpose, owner or mapping that the evidence does not establish is
+   marked UNKNOWN for Owner review, following the existing inventory's "UNKNOWN PURPOSE - DO NOT
+   REMOVE" discipline.
+5. **Map to this standard:** natural scope (section 11), Overview or Setup placement, and the future
+   Foundation home (a contract to be written, never assumed).
+6. **Link acceptance tests** to the existing regression catalog entries, or record that none exists.
+
+**Scope indicators (counts only; 2026-12-22, read-only).**
+- The existing inventory has 116 helper rows. They include:
+  - per-Room *last media* text helpers;
+  - music-genre counters;
+  - speaker, duck, volume and brightness-related helpers;
+  - two posture-related rows.
+- Production's automations and scripts reference 25 distinct helper entities of five helper types.
+  Ducking, posture and last-media logic appear mainly in scripts.
+
+## 10. Asset Intelligence preservation rule (H)
+
+1. **The existing Asset Intelligence experience is the visual baseline for Assets.**
+   - **Preserve:** its Asset layout; navigation; health presentation; activity and history;
+     maintenance; documentation; and lifecycle interactions.
+   - **Today's layout:** the Asset view has three columns (information, financial reference and
+     Documents; environment limits; risk and advisory, custody, and Activity with filter chips). The
+     Room view has two columns. Both stack at 1280 px and below.
+2. **No redesign for uniformity.** Places and People adopt Asset Intelligence's proven patterns
+   (two-column room layout, Activity chips, timeline items opening a detail dialog). Assets are not
+   reshaped into Overview/Setup.
+3. **No competing Asset model.** Core never creates a second Asset health, risk, condition or lifecycle
+   model. Asset health shown in a Room's status comes from Asset Intelligence.
+   - The Asset Intelligence mold heuristic stays in Asset Intelligence, unsupported and never combined
+     with provider indices (DL-169 §8, DEC-13).
+   - Absorption into Core (WP-50, WP-51, #222) carries the experience forward under its own governed
+     migration, verification and rollback (AGENTS.md DL-180 §5).
+4. Where Asset Intelligence markup conflicts with Core's Design System or accessibility rules (for
+   example the clickable `div` timeline items, or `ha-dialog`), **Core changes how it renders the
+   pattern, not the pattern itself**. Asset Intelligence's own code is not changed by this standard.
+
+## 11. Object-scoped setting ownership (I)
+
+A setting appears and is edited at its **natural object scope**. Other objects may summarize it and
+link to it, but never hold a second copy.
+
+| Scope | Examples (DL-214) | Edited in | Authoritative home |
+|---|---|---|---|
+| **Room (Place)** | Room Posture; music continuity; normal volume; duck volume; TTS volume | Room Setup (defaults); Room Overview (current posture or volume now) | Room Configuration in `htbw.household` once contracted (L-5); current state from its runtime source |
+| **Device** | Light restore brightness; restore state; colour temperature; device-specific defaults | Device-scoped Setup reached from the Place that commissions the device (L-7) | Native Home Assistant settings where they exist (Home Assistant First); otherwise a BehavesWell device-scoped record yet to be contracted. A Room never becomes a second device configuration authority |
+| **Person** | Music preferences; personal permissions; identity evidence; Person-specific experience settings | People Setup | Person partition of `htbw.household`; authority in `htbw.trust` (DEC-08) |
+| **Asset** | Health; condition; location; maintenance; documents; lifecycle | The Assets experience (section 10) | Asset Intelligence, absorbed under WP-50 and WP-51 |
+| **Household** | Shared policies; foundational configuration | Core UI Settings for BehavesWell Framework policies; Integration Settings only for foundational dependencies and platform extensions (PE-03, DL-211) | `htbw.household` Household Settings; config entry |
+
+**Placement boundaries:**
+- No operational BehavesWell Framework configuration moves into Integration Settings.
+- No platform-extension provisioning moves into the Core UI.
+
+## 12. Implementation status
+
+| Element | Status |
+|---|---|
+| Subject-first navigation (People, Places, Assets) | Implemented and Owner accepted (#226) |
+| Room Setup cards (Room Interaction, Room Environment, and Devices & Capabilities with its vocabulary groups) | Implemented (#226; Slice 2 review pending, WP-15) |
+| Overview/Setup tabs; two-column layout; Activity & Evidence; Room Overview; People Overview and Setup; device scope; Concierge helper inventory | **Not implemented**; specified here |
+
+## 13. Implementation dependencies and unresolved details (L)
+
+**Dependencies:**
+
+| Element | Depends on |
+|---|---|
+| Overview/Setup tabs and layout | A route and navigation change of the accepted shell (UX/IA §18; `routes.js`, `navigation.js`); DEC-15 overflow rule |
+| Activity & Evidence | Core Explainability (WP-30B, WP-31, WP-32); Extended Explainability App (WP-30C, WP-30D); Operational Trust disclosure (WP-24); Native-First assessment of history sources (L-4); dialog approval (L-3) |
+| Room Status | Room Posture and occupancy runtime sources; Identity (WP-23); Asset Intelligence absorption (WP-50, WP-51) |
+| Room Environment | DEC-13, WP-12 |
+| Audio & Media and Room defaults | Concierge helper inventory (section 9); Continuity and restoration (WP-62); a Room defaults contract (L-5) |
+| People Overview and Setup | WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-62; viewer authorization (L-6) |
+| Assets | WP-50, WP-51 |
+
+**Unresolved details** (engineering recommendations only; none is decided here):
+
+- **L-1:** How Framework responsibility appears inside Overview and Setup. Recommended: section grouping
+  with a Framework tag, as today's *Foundation* perspective tag, rather than a second row of tabs.
+- **L-2:** The exact two-column breakpoint in panel width. The Asset Intelligence reference stacks at
+  1280 px of window width.
+- **L-3:** DL-175 approval for the event detail dialog (native `<dialog>` to the Home Assistant Dialog
+  specification), to be requested at implementation.
+- **L-4:** Which native history interfaces (history, logbook) are supported for a custom panel, and how
+  they are filtered by object and viewer.
+- **L-5:** Where Room-specific defaults (posture default, volumes, music continuity) are stored and
+  under which contract. This is a Room Configuration contract amendment within DEC-03.
+- **L-6:** Who may view a Person's Overview, and which sections, before and after WP-24.
+- **L-7:** Whether device-scoped BehavesWell defaults exist at all where Home Assistant has no native
+  setting, and where they are edited.
+- **L-8:** Requirement identifiers. This standard's obligations receive BW-REQ IDs when each
+  implementing package writes its contract text. They are not minted from DL-214 through CAP-110,
+  because CAP-110 carries feature-level Owner acceptance and would mark unbuilt UI as accepted.
+
+## Related documents
+
+- [ui-patterns.md](ui-patterns.md), the Home Assistant Design System authority and Places conventions
+- [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
+- [../architecture/explainability.md](../architecture/explainability.md) (DL-130, DL-140)
+- [../contracts/room-configuration-contract.md](../contracts/room-configuration-contract.md),
+  [../contracts/room-interaction-contract.md](../contracts/room-interaction-contract.md),
+  [../contracts/room-awareness-contract.md](../contracts/room-awareness-contract.md),
+  [../contracts/occupancy-and-presence-contract.md](../contracts/occupancy-and-presence-contract.md),
+  [../contracts/operational-trust-contract.md](../contracts/operational-trust-contract.md),
+  [../contracts/person-identity-contract.md](../contracts/person-identity-contract.md),
+  [../contracts/asset-intelligence-contract.md](../contracts/asset-intelligence-contract.md)
+- [../governance/extension-lifecycle-checklist.md](../governance/extension-lifecycle-checklist.md)
+- [../reference-home/production-behavior-preservation/production-behavior-inventory.md](../reference-home/production-behavior-preservation/production-behavior-inventory.md)
