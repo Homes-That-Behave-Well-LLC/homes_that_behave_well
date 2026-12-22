@@ -1912,6 +1912,10 @@ bringing the total to 186: `../models/communication.md` and
 
 ---
 
+**Updated 2026-12-22 (WP-19 Owner accepted; DL-220)**: `decision-ledger.md` (Canonical governance) gains **DL-220**, the Owner's runtime acceptance of WP-19 (Place Overview and Setup, Phase 1) on Core 0.6.0 at `f5d5d6d`. `../blueprint/registers/work-packages.json` marks WP-19 COMPLETED (no requirement of its own) and carries BW-REQ-2271 to WP-15. `../blueprint/release-1-implementation-baseline.md` (0.17.0), `../patterns/ui-patterns.md` and `../patterns/core-object-experience-standard.md` (0.3.2; both Active — subordinate) record the acceptance. No runtime change; the Phase 2 capabilities stay deferred.
+
+---
+
 ## Related documents
 
 - [document-lifecycle.md](document-lifecycle.md)

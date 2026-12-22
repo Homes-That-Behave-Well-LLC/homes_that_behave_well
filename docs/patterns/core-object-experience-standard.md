@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -322,7 +322,7 @@ link to it, but never hold a second copy.
 |---|---|
 | Subject-first navigation (People, Places, Assets) | Implemented and Owner accepted (#226) |
 | Room Setup cards (Room Interaction, Room Environment, and Devices & Capabilities with its vocabulary groups) | Implemented (#226; Slice 2 review pending, WP-15) |
-| **Places Phase 1 (WP-19, DL-215, Issue #265):** Overview and Setup tabs with Overview the default; Room Status from existing data; read-only Room Interaction, Room Environment and Vocabulary summaries; Activity & Evidence column; two-column layout by panel width | Implemented in Core 0.5.0; **not Owner accepted** (HA-DEV runtime acceptance pending) |
+| **Places Phase 1 (WP-19, DL-215, Issue #265):** Overview and Setup tabs with Overview the default; Room Status from existing data; read-only Room Interaction, Room Environment and Vocabulary summaries; Activity & Evidence column; two-column layout by panel width | Implemented in Core 0.5.0; **Owner accepted** on Core 0.6.0 at `f5d5d6d` (DL-220); WP-19 COMPLETED |
 | Activity & Evidence events and their detail dialog | **Not implemented.** Core has no Room event source yet (WP-30B), so the column shows an empty state; the dialog needs an event and its own DL-175 approval (L-3) |
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |

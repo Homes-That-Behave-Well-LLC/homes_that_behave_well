@@ -353,7 +353,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
-| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | IN_PROGRESS |
+| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | COMPLETED |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |

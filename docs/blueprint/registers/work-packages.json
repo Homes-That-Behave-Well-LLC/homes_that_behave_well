@@ -329,7 +329,7 @@
     "BW-REQ-2270",
     "BW-REQ-2272"
    ],
-   "closure_note": "Completed ahead of WP-13 closure, on the htbw.household Place record WP-13 already delivered (IC-1, IC-2). BW-REQ-2271 (restore through P-09 recovery) is not accepted: the runtime scenarios covered restart persistence, not a P-09 restore. Secondary/Corroborating sources and Explicit Exclusion stay open (BW-REQ-0058, BW-REQ-1230)."
+   "closure_note": "Completed ahead of WP-13 closure, on the htbw.household Place record WP-13 already delivered (IC-1, IC-2). BW-REQ-2271 (restore through P-09 recovery) is not accepted: the runtime scenarios covered restart persistence, not a P-09 restore; carried to WP-15 (DL-220). Secondary/Corroborating sources and Explicit Exclusion stay open (BW-REQ-0058, BW-REQ-1230)."
   },
   {
    "id": "WP-13",
@@ -956,7 +956,10 @@
    ],
    "ha_dev_validation": "Owner runs the Slice 2 matrix on HA-DEV",
    "definition_of_done": "Owner Slice 2 acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "carried_obligations": [
+    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): accept only with actual P-09 restore evidence; no destructive restore solely to close it"
+   ]
   },
   {
    "id": "WP-16",
@@ -1173,7 +1176,7 @@
    "issues": [
     "#265"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Apply the Owner-approved Overview/Setup experience (DL-214) to Places and Merged Places, without changing Foundation configuration, identity, Merge/Unmerge, recovery, storage or authorization (DL-215).",
    "deliverables": [
@@ -1195,7 +1198,18 @@
     "Room health (Asset Intelligence health, equipment warnings, maintenance)",
     "Device defaults (restore brightness and behaviour, colour temperature)",
     "Activity & Evidence events and their detail dialog (Room event source WP-30B; native history assessment L-4; DL-175 approval L-3)"
-   ]
+   ],
+   "acceptance": {
+    "decision": "DL-220",
+    "disposition": "OWNER RUNTIME ACCEPTANCE: PASS",
+    "date": "2026-12-22",
+    "commit": "f5d5d6dd4cef6e91ce5a2fcfa9f2da4f69c1b984",
+    "checkpoint": "WP-19 runtime validation on Core 0.6.0 (HA-DEV, Owner runtime validation)",
+    "issue": "#265",
+    "evidence": "Owner HA-DEV validation of the WP-19 implementation in Core 0.6.0: Overview default, Setup, existing Setup behaviour, Room Status, Room Interaction, Room Environment and Vocabulary presentation, Activity & Evidence empty state, Merged Place presentation, configuration save and persistence, responsive layout, administrator boundaries; automated: WP-19 frontend tests and the official HA pytest suite in CI on f5d5d6d and 29fe8eb"
+   },
+   "accepted_requirements": [],
+   "closure_note": "No permanent requirement of its own (DL-215; core-object-experience-standard.md L-8): no requirement-level acceptance recorded, none minted. The event-detail dialog and the other deferred items stay deferred; their absence is not an acceptance failure (DL-220)."
   },
   {
    "id": "WP-20",

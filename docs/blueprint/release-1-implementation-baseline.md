@@ -10,7 +10,9 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.16.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.17.0,
+> 2026-12-22 (DL-220: WP-19 Owner runtime acceptance PASS on Core 0.6.0 at `f5d5d6d`; COMPLETED; no requirement of its
+> own; Phase 2 capabilities stay deferred; BW-REQ-2271 carried to WP-15); 0.16.0,
 > 2026-12-22 (DL-219: WP-11 and WP-12 Owner runtime acceptance PASS on Core 0.6.0 at `f5d5d6d`, requirement level
 > BW-REQ-2273 and BW-REQ-2264 to BW-REQ-2270 and BW-REQ-2272; WP-14 governance accepted; all three COMPLETED;
 > BW-REQ-2273 added from DL-218 clause 1; feature-level acceptance limited to the requirements it covered;
@@ -117,7 +119,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 14 | Work packages BLOCKED by decisions | 5 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 16 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
-| 17 | Work packages with Owner acceptance evidence | 6 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
+| 17 | Work packages with Owner acceptance evidence | 7 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
 | 18 | Missing or unresolved delivery dependencies | 0 | work-packages.json | a prerequisite outside the Release 1.0 plan or unknown |
 | 19 | Release acceptance gates without defined evidence | 0 | work-packages.json release_gates | gate with no evidence |
 | 20 | Known Release 2.0 dependencies (requirements) | 44 | this register | R2-DEPENDENCY requirements (CAP-162) built in Release 1.0 |
@@ -296,7 +298,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | — | COMPLETE | G-C |
 | 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
 | 15 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | COMPLETE | — |
-| 16 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 218 | WP-13 | — | IN PROGRESS | — |
+| 16 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 218 | WP-13 | — | COMPLETE | — |
 | 17 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 18 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 19 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
@@ -755,7 +757,7 @@ flowchart LR
     WP14["WP-14 COMPLETE"]:::complete
     WP17["WP-17 IN PROGRESS"]:::in_progress
     WP18["WP-18 COMPLETE"]:::complete
-    WP19["WP-19 IN PROGRESS"]:::in_progress
+    WP19["WP-19 COMPLETE"]:::complete
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
@@ -878,7 +880,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (COMPLETE), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |

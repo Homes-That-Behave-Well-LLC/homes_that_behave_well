@@ -218,7 +218,7 @@ needs its own approval (DL-175).
 
 ### Place Overview and Setup, Phase 1 (WP-19, DL-215)
 
-> *Added 2026-12-22 (Core 0.5.0, Issue #265). Implemented; not Owner accepted.*
+> *Added 2026-12-22 (Core 0.5.0, Issue #265). Implemented; Owner runtime acceptance PASS on Core 0.6.0 at `f5d5d6d` (DL-220); WP-19 COMPLETED.*
 
 - **Tabs.** A selected Place or Merged Place has *Overview* (default) and *Setup* tabs. They are the
   existing perspective links (`nav.perspectives`, `aria-current`) with text labels only; no new
