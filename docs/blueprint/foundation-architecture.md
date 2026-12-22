@@ -605,8 +605,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 838 |
-| CONFIRMED REQUIREMENT | 623 |
+| ARCHITECTURAL CONSTRAINT | 839 |
+| CONFIRMED REQUIREMENT | 622 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |

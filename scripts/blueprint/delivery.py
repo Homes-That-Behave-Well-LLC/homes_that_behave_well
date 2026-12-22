@@ -44,6 +44,13 @@ def build() -> dict[str, Any]:
     delivery = {r["id"]: r["delivery"] for r in base["requirements"]}
     in_plan = {w["id"] for w in base["work_packages"]}
     milestone_of = {c: m["id"] for m in plan["milestones"] for c in m["capabilities"]}
+    # A requirement whose obligation is realized by a later milestone's capability is carried
+    # there, with its reason (DL-221); everything else follows its capability.
+    carried = {
+        rid: (c["milestone"], c["reason"])
+        for c in plan.get("carried_requirements", [])
+        for rid in c["requirements"]
+    }
 
     rows = []
     for r in sorted(reqs, key=lambda x: x["id"]):
@@ -51,7 +58,11 @@ def build() -> dict[str, Any]:
             {
                 "id": r["id"],
                 "feature": r["feature"],
-                "milestone": milestone_of.get(r["feature"], "DEFERRED"),
+                "milestone": carried[r["id"]][0]
+                if r["id"] in carried
+                else milestone_of.get(r["feature"], "DEFERRED"),
+                "carried_from": milestone_of.get(r["feature"]) if r["id"] in carried else None,
+                "carried_reason": carried[r["id"]][1] if r["id"] in carried else None,
                 "state": state(r, delivery.get(r["id"])),
                 "implementation": r["implementation"]["status"],
                 "tests": len(r["tests"]),
@@ -214,6 +225,20 @@ def write_doc(
             for m in sorted(plan["milestones"], key=lambda x: x["sequence"])
         ],
     )
+    blocks["carried"] = table(
+        ["Requirements", "From", "To", "Reason"],
+        [
+            [
+                ranges(c["requirements"]),
+                sorted(
+                    {x["carried_from"] for x in out["requirements"] if x["id"] in c["requirements"]}
+                ),
+                c["milestone"],
+                c["reason"],
+            ]
+            for c in plan.get("carried_requirements", [])
+        ],
+    )
     blocks["deferred"] = table(
         ["Capability", "Release", "Name"],
         [[c, caps[c]["release"], caps[c]["name"]] for c in out["deferred_capabilities"]],
@@ -274,6 +299,24 @@ def validate(errors: list[str], warnings: list[str]) -> None:
         for e in m["evidence"]:
             if e["classification"] not in plan["evidence_classes"]:
                 errors.append(f"delivery: {m['id']} evidence class {e['classification']}")
+    order = {x["id"]: x["sequence"] for x in plan["milestones"]}
+    reqs = {r["id"]: r for r in load("requirements")["entries"]}
+    once: set[str] = set()
+    for c in plan.get("carried_requirements", []):
+        if c["milestone"] not in order or not c.get("reason"):
+            errors.append(f"delivery: carried to {c['milestone']}: unknown milestone or no reason")
+            continue
+        for rid in c["requirements"]:
+            r = reqs.get(rid)
+            if r is None or r["status"] != "ACTIVE":
+                errors.append(f"delivery: carried {rid} is not an active requirement")
+            elif rid in once:
+                errors.append(f"delivery: {rid} carried twice")
+            elif order[c["milestone"]] <= order.get(seen.get(r["feature"], ""), 0):
+                errors.append(f"delivery: {rid} carried to {c['milestone']}, not a later milestone")
+            elif r["acceptance_status"].startswith("OWNER ACCEPTED"):
+                errors.append(f"delivery: {rid} is accepted; nothing to carry")
+            once.add(rid)
     for c, cap in caps.items():
         if cap["release"] in PLAN_RELEASES and c not in seen:
             errors.append(f"delivery: Release 1.0 {c} has no milestone")

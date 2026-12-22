@@ -39,21 +39,21 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 722,
+   "value": 759,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
   {
    "n": 4,
    "metric": "Requirements needing refactoring",
-   "value": 548,
+   "value": 269,
    "source": "this register",
-   "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json"
+   "rule": "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221)"
   },
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1346,
+   "value": 1311,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -109,7 +109,7 @@
   {
    "n": 13,
    "metric": "Work packages WAITING",
-   "value": 31,
+   "value": 30,
    "source": "this register",
    "rule": "a prerequisite is not COMPLETE"
   },
@@ -614,6 +614,33 @@
   {
    "sequence": 14,
    "level": 3,
+   "id": "WP-16",
+   "title": "Floors as native targeting scope in Places",
+   "track": "T2",
+   "parent": null,
+   "capabilities": [
+    "CAP-011"
+   ],
+   "release": "R1-FOUNDATION",
+   "requirements": 12,
+   "requirement_ids": "BW-REQ-1574 to BW-REQ-1585",
+   "contracts": [],
+   "issues": [
+    "#241"
+   ],
+   "prerequisites": [
+    "WP-13"
+   ],
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
+   "existing_code": [],
+   "legacy_changes": [],
+   "gates": [],
+   "critical_chain": false
+  },
+  {
+   "sequence": 15,
+   "level": 3,
    "id": "WP-17",
    "title": "Foundation contract conformance: object types, stable identity, relationships",
    "track": "G",
@@ -643,7 +670,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 15,
+   "sequence": 16,
    "level": 3,
    "id": "WP-18",
    "title": "Integration Settings menu and Connected Storage Dependency Lock (DL-211)",
@@ -682,7 +709,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 16,
+   "sequence": 17,
    "level": 3,
    "id": "WP-19",
    "title": "Place Overview and Setup, Phase 1 (DL-214, DL-215)",
@@ -736,7 +763,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 17,
+   "sequence": 18,
    "level": 3,
    "id": "WP-30C",
    "title": "Optional Explainability App",
@@ -763,7 +790,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 18,
+   "sequence": 19,
    "level": 3,
    "id": "WP-31",
    "title": "Decision Trace capture library and correlation identity",
@@ -799,7 +826,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 19,
+   "sequence": 20,
    "level": 3,
    "id": "WP-72",
    "title": "Complete removal contract",
@@ -836,7 +863,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 20,
+   "sequence": 21,
    "level": 4,
    "id": "WP-15",
    "title": "Formal Slice 2 review",
@@ -913,7 +940,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 21,
+   "sequence": 22,
    "level": 4,
    "id": "WP-30D",
    "title": "Explainability backup consistency, retention and erasure",
@@ -937,33 +964,6 @@
    "gates": [
     "G-F"
    ],
-   "critical_chain": false
-  },
-  {
-   "sequence": 22,
-   "level": 5,
-   "id": "WP-16",
-   "title": "Floors as native targeting scope in Places",
-   "track": "T2",
-   "parent": null,
-   "capabilities": [
-    "CAP-011"
-   ],
-   "release": "R1-FOUNDATION",
-   "requirements": 12,
-   "requirement_ids": "BW-REQ-1574 to BW-REQ-1585",
-   "contracts": [],
-   "issues": [
-    "#241"
-   ],
-   "prerequisites": [
-    "WP-15"
-   ],
-   "blocking_decisions": [],
-   "execution_status": "WAITING",
-   "existing_code": [],
-   "legacy_changes": [],
-   "gates": [],
    "critical_chain": false
   },
   {
@@ -2049,7 +2049,7 @@
   {
    "id": "CAP-011",
    "name": "Floors as native targeting scope",
-   "implemented": "no",
+   "implemented": "partial",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
@@ -2519,8 +2519,8 @@
   {
    "id": "CAP-112",
    "name": "Native Integration configuration consolidation (one household gear; no Room rows)",
-   "implemented": "no",
-   "owner_accepted": "no",
+   "implemented": "partial",
+   "owner_accepted": "partial",
    "classification": "REFACTOR",
    "modules": [
     "custom_components/htbw/config_flow.py (REFACTOR)",
@@ -3728,7 +3728,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3757,7 +3757,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3786,7 +3786,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3815,7 +3815,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3844,7 +3844,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3873,7 +3873,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3902,7 +3902,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3931,7 +3931,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3960,7 +3960,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -3989,7 +3989,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4018,7 +4018,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4047,7 +4047,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4076,7 +4076,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4105,7 +4105,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4134,7 +4134,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4163,7 +4163,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4192,7 +4192,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4221,7 +4221,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4250,7 +4250,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4279,7 +4279,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4308,7 +4308,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4337,7 +4337,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4366,7 +4366,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4395,7 +4395,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4424,7 +4424,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4453,7 +4453,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4482,7 +4482,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4507,7 +4507,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4531,7 +4531,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4555,7 +4555,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4579,7 +4579,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4603,7 +4603,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4627,7 +4627,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4651,7 +4651,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4675,7 +4675,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4699,7 +4699,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4723,7 +4723,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4747,7 +4747,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4771,7 +4771,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4795,7 +4795,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4819,7 +4819,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4843,7 +4843,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4871,7 +4871,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4900,7 +4900,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4929,7 +4929,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4958,7 +4958,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -4987,7 +4987,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5016,7 +5016,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5045,7 +5045,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5074,7 +5074,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5103,7 +5103,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5132,7 +5132,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5161,7 +5161,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5190,7 +5190,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5219,7 +5219,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5248,7 +5248,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5277,7 +5277,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5306,7 +5306,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5335,7 +5335,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5364,7 +5364,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5393,7 +5393,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5422,7 +5422,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5451,7 +5451,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5480,7 +5480,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5509,7 +5509,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5538,7 +5538,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5567,7 +5567,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5596,7 +5596,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5625,7 +5625,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5654,7 +5654,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5683,7 +5683,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5712,7 +5712,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5741,7 +5741,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5770,7 +5770,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5799,7 +5799,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5924,7 +5924,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5953,7 +5953,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -5982,7 +5982,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6011,7 +6011,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6040,7 +6040,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6069,7 +6069,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6098,7 +6098,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6127,7 +6127,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6156,7 +6156,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6185,7 +6185,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6210,7 +6210,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -6233,7 +6233,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -6256,7 +6256,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -6279,7 +6279,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -6302,7 +6302,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -6325,7 +6325,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6352,7 +6352,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6405,7 +6405,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6434,7 +6434,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6463,7 +6463,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6492,7 +6492,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6521,7 +6521,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6550,7 +6550,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -6573,7 +6573,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6594,7 +6594,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6615,7 +6615,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6636,7 +6636,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6657,7 +6657,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6678,7 +6678,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6699,7 +6699,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6720,7 +6720,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6741,7 +6741,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6762,7 +6762,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6783,7 +6783,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6804,7 +6804,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6825,7 +6825,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6846,7 +6846,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6867,7 +6867,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6888,7 +6888,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6909,7 +6909,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6930,7 +6930,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6951,7 +6951,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6972,7 +6972,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -6993,7 +6993,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7014,7 +7014,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7035,7 +7035,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7056,7 +7056,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7077,7 +7077,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7098,7 +7098,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7119,7 +7119,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7140,7 +7140,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7161,7 +7161,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7182,7 +7182,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7203,7 +7203,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7224,7 +7224,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7245,7 +7245,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7266,7 +7266,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7287,7 +7287,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7308,7 +7308,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7329,7 +7329,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7350,7 +7350,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7371,7 +7371,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7392,7 +7392,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7413,7 +7413,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7434,7 +7434,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7455,7 +7455,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7476,7 +7476,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7497,7 +7497,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7518,7 +7518,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7539,7 +7539,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7560,7 +7560,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7581,7 +7581,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7602,7 +7602,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7623,7 +7623,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7644,7 +7644,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7665,7 +7665,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7686,7 +7686,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7707,7 +7707,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7728,7 +7728,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7749,7 +7749,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7770,7 +7770,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7791,7 +7791,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7812,7 +7812,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7833,7 +7833,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7854,7 +7854,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -7875,7 +7875,7 @@
    "issues": [
     "#226"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
@@ -27806,7 +27806,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -27830,7 +27830,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28044,7 +28044,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28069,7 +28069,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28094,7 +28094,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28119,7 +28119,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28144,7 +28144,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28169,7 +28169,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28194,7 +28194,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28219,7 +28219,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28244,7 +28244,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28315,7 +28315,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28386,7 +28386,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28457,7 +28457,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -28482,7 +28482,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30078,7 +30078,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30100,7 +30100,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30122,7 +30122,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -30144,7 +30144,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30166,7 +30166,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30188,7 +30188,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30210,7 +30210,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30232,7 +30232,7 @@
     "#213",
     "#259"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30259,7 +30259,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30288,7 +30288,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30317,7 +30317,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30346,7 +30346,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30375,7 +30375,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30404,7 +30404,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30433,7 +30433,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30462,7 +30462,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30491,7 +30491,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -30520,7 +30520,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -31940,7 +31940,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -31964,7 +31964,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -31988,7 +31988,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32012,7 +32012,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32036,7 +32036,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32060,7 +32060,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32084,7 +32084,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32180,7 +32180,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32204,7 +32204,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32228,7 +32228,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32252,7 +32252,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32276,7 +32276,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32300,7 +32300,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -32324,7 +32324,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -37027,11 +37027,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-16"
    ],
@@ -37048,11 +37048,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-16"
    ],
@@ -37069,11 +37069,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37090,11 +37090,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37111,11 +37111,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37132,11 +37132,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37153,11 +37153,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-16"
    ],
@@ -37174,11 +37174,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-16"
    ],
@@ -37195,11 +37195,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-16"
    ],
@@ -37216,11 +37216,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37237,11 +37237,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -37258,11 +37258,11 @@
    "issues": [
     "#241"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-16"
    ],
@@ -41422,7 +41422,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -41446,7 +41446,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -41701,7 +41701,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -41726,7 +41726,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -41823,7 +41823,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
@@ -41848,7 +41848,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -41896,7 +41896,7 @@
     "#259",
     "#264"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42332,7 +42332,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42361,7 +42361,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42390,7 +42390,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42419,7 +42419,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42444,7 +42444,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42468,7 +42468,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42492,7 +42492,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42520,7 +42520,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42545,7 +42545,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42573,7 +42573,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42602,7 +42602,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42631,7 +42631,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42660,7 +42660,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42685,7 +42685,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42713,7 +42713,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42742,7 +42742,7 @@
     "#263",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42767,7 +42767,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42791,7 +42791,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42815,7 +42815,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42839,7 +42839,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42863,7 +42863,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42887,7 +42887,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42911,7 +42911,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42935,7 +42935,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42959,7 +42959,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -42983,7 +42983,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43007,7 +43007,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43031,7 +43031,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43055,7 +43055,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43079,7 +43079,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43103,7 +43103,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43127,7 +43127,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43151,7 +43151,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43175,7 +43175,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43199,7 +43199,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43223,7 +43223,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43291,7 +43291,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43315,7 +43315,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43339,7 +43339,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43363,7 +43363,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43387,7 +43387,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43411,7 +43411,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43675,7 +43675,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43699,7 +43699,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43723,7 +43723,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43747,7 +43747,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43771,7 +43771,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43795,7 +43795,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43819,7 +43819,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43843,7 +43843,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43867,7 +43867,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43891,7 +43891,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43915,7 +43915,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43939,7 +43939,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43963,7 +43963,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -43987,7 +43987,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -44011,7 +44011,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -44035,7 +44035,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -44059,7 +44059,7 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -44679,11 +44679,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -44709,7 +44709,7 @@
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -44735,7 +44735,7 @@
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -44757,11 +44757,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -44783,11 +44783,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -47899,11 +47899,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"
@@ -47925,11 +47925,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -47951,11 +47951,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -47977,11 +47977,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48003,11 +48003,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48029,11 +48029,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48107,11 +48107,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48263,11 +48263,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48549,11 +48549,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -48642,7 +48642,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -48688,7 +48688,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -48757,7 +48757,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -48826,7 +48826,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -48849,7 +48849,7 @@
     "#262",
     "#263"
    ],
-   "delivery": "IMPLEMENTED - REFACTOR REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
@@ -52236,11 +52236,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52262,11 +52262,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52288,11 +52288,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52314,11 +52314,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52340,11 +52340,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52366,11 +52366,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52392,11 +52392,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52418,11 +52418,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52444,11 +52444,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52522,11 +52522,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"
@@ -52678,11 +52678,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"

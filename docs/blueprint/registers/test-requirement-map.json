@@ -848,6 +848,30 @@
     "BW-REQ-2263"
    ],
    "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
+  },
+  {
+   "test": "tests/components/htbw/test_places.py::test_places_carry_native_floors_and_keep_the_household_order",
+   "requirements": [
+    "BW-REQ-1574",
+    "BW-REQ-1575",
+    "BW-REQ-1582"
+   ],
+   "basis": "Test body checked against the requirement statement (2026-12-22, WP-16 reconciliation, DL-221)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_places.py::test_native_floor_move_is_reported_and_never_dissolves",
+   "requirements": [
+    "BW-REQ-1580",
+    "BW-REQ-1582"
+   ],
+   "basis": "Test body checked against the requirement statement (2026-12-22, WP-16 reconciliation, DL-221)"
+  },
+  {
+   "test": "tests/components/htbw/test_merged_discovery.py::test_merge_stays_same_floor_and_administrator_only",
+   "requirements": [
+    "BW-REQ-1581"
+   ],
+   "basis": "Test body checked against the requirement statement (2026-12-22, WP-16 reconciliation, DL-221)"
   }
  ]
 }

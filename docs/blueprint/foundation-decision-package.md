@@ -682,6 +682,16 @@ Total Release 1.0: 2236. Amendments by decision: . Every AMENDMENT REQUIRED requ
 - **Disposition:** REVISED to native Home Assistant backup (DL-185)
 - **Approval status:** OWNER APPROVED (DL-194); applied as listed
 - **Owner approval:** "Approve the added sentence to DL-137 sentence 12 (ledger amendment LA-5) and set the outbox bound."
+
+#### BW-REQ-1581 — AMENDMENT (SUPERSEDED CLAUSE) (DL-162)
+
+- **Source:** docs/governance/decision-ledger.md, DL-125 clause 8
+- **Current text:** 8. Every constituent Physical Room of a Merged Room belongs to the same native Floor; a Merged Room never spans Floors. The first Area selected for a merge sets the Floor, and Areas on other Floors are not eligible. The Floor is read live from the members and never stored. The existing "at most one Merged Room at a time" per Physical Room invariant applies unchanged.
+- **Proposed text:** 8. Every constituent Physical Room of a Merged Room belongs to the same native Floor; a Merged Room never spans Floors. The first Area selected for a merge sets the Floor, and Areas on other Floors are not eligible. The Floor is read live from the members and never stored. The existing "at most one Merged Room at a time" per Physical Room invariant applies unchanged.
+- **Rationale:** DL-162 merge rule (2) narrows DL-125 §8 ("read through this entry and is not rewritten"); the Owner restated it on 2026-12-22: "Merged Places cannot span Floors." "When the first Area is selected for a Merge, Areas belonging to other Floors become unavailable for selection." The extracted DL-125 clause 8 text was stale.
+- **Disposition:** AMENDED to DL-162 merge rule (2); ID kept (DL-182 rule 6)
+- **Approval status:** OWNER APPROVED (DL-162; restated in DL-221); applied as listed
+- **Owner approval:** "Owner statement recorded in DL-221 (directive "PRODUCT DELIVERY - BOUNDED IMPLEMENTATION AND CONSOLIDATED ACCEPTANCE PREPARATION", 2026-12-22, Issue #226)."
 <!-- /generated:pkg_amendments -->
 
 ### 7.1 Ledger amendments (DEC-04 and DEC-09)

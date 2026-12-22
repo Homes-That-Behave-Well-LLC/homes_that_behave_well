@@ -203,7 +203,9 @@
    ],
    "contracts": [],
    "prerequisites": [],
-   "decisions": [],
+   "decisions": [
+    "DL-221"
+   ],
    "scope": "Owner-run checks; no code",
    "tests": "Review section 189 checklists",
    "acceptance": "Owner results recorded",
@@ -218,7 +220,9 @@
    ],
    "ha_dev_validation": "Owner-run checks on HA-DEV",
    "definition_of_done": "Results recorded; they do not by themselves complete any requirement after WP-13 changes persistence",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "session": "MA-1 consolidated Places session (DL-221)",
+   "session_note": "Consolidated with WP-15 into one Owner session in MA-1 (DL-221). WP-10 keeps its own record; only its residual items are run (review 189.1 step 4 is covered by Home Assistant's own admin-only fix flow and an automated test)."
   },
   {
    "id": "WP-11",
@@ -941,14 +945,16 @@
     "WP-13",
     "WP-14"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-221"
+   ],
    "scope": "Matrix A-M (review section 188)",
    "tests": "All gates",
    "acceptance": "Owner Slice 2 acceptance",
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "track": "G",
    "objective": "Formal Slice 2 review on the refactored implementation (matrix A to M); DEC-06 decided in the review.",
    "deliverables": [
@@ -958,8 +964,10 @@
    "definition_of_done": "Owner Slice 2 acceptance",
    "blocking_decisions": [],
    "carried_obligations": [
-    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): accept only with actual P-09 restore evidence; no destructive restore solely to close it"
-   ]
+    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): automated P-09 restore tests added (DL-221); accept only with the Owner's runtime Restore observation in MA-1; no destructive restore solely to close it"
+   ],
+   "session": "MA-1 consolidated Places session (DL-221)",
+   "session_note": "Consolidated with WP-10 into one Owner session in MA-1 (DL-221), after WP-16's engineering delta. Only evidence classified PARTIAL or MISSING in delivery-milestones.json MS-1 is run; DEC-06 is decided in the session."
   },
   {
    "id": "WP-16",
@@ -974,25 +982,56 @@
    ],
    "contracts": [],
    "prerequisites": [
-    "WP-15"
+    "WP-13"
    ],
-   "decisions": [],
-   "scope": "DL-149 Tier 1 floor_registry/create",
+   "decisions": [
+    "DL-162",
+    "DL-221"
+   ],
+   "scope": "Reconcile the twelve DL-125 Floor requirements against the implemented Places behaviour; implement only genuine gaps (DL-221). DL-149 Tier 1 floor_registry/create is available but mandated by no Release 1.0 requirement (BW-REQ-1584)",
    "tests": "Places tests",
-   "acceptance": "Owner runtime",
+   "acceptance": "Owner runtime, in the consolidated MA-1 Places session (DL-221)",
    "issues": [
     "#241"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T2",
-   "objective": "Floors as native targeting scope (DL-149 Tier 1 floor_registry/create).",
+   "objective": "Floors as native targeting scope in Places: Home Assistant owns Floors; Places reads them live, groups by them, assigns an Area's Floor natively and keeps merges on one Floor (DL-125, DL-162, DL-221).",
    "deliverables": [
-    "Places Floor support",
-    "Places tests"
+    "Requirement-by-requirement reconciliation (DL-221)",
+    "Focused Floor tests where coverage was missing",
+    "Owner observation in the consolidated MA-1 session"
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner runtime acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "prerequisite_conditions": [
+    "PLACES AUTOMATED VERIFICATION PASSED (DL-221): the WSL Home Assistant pytest, the Windows gates and CI green on the commit that completes the WP-16 engineering delta"
+   ],
+   "reconciliation": {
+    "date": "2026-12-22",
+    "decision": "DL-221",
+    "runtime_change": "None: every Places obligation is implemented; no runtime code was added",
+    "requirements": {
+     "BW-REQ-1574": "SATISFIED: Floors are read live for grouping and the merge rule only; no Floor scope, record or setting",
+     "BW-REQ-1575": "SATISFIED: no Floor copy or membership map (subjects._floor, commissioning.merged_floor); IC-2 DL-202 same-Floor replacement and different-Floor refusal",
+     "BW-REQ-1576": "BLOCKED: native targeting needs no HTBW mechanism; resolution of a Floor-shaped household term is Concierge (CAP-080), carried to MS-4",
+     "BW-REQ-1577": "BLOCKED: holds now (no Floor trust tier exists); verified with the policy scopes of WP-24, carried to MS-2",
+     "BW-REQ-1578": "BLOCKED: OD-04 policy-scope list, carried with WP-24 to MS-2",
+     "BW-REQ-1579": "BLOCKED: no Floor Fact exists; the Concierge-assembled per-Room projection is carried to MS-4",
+     "BW-REQ-1580": "SATISFIED: a Floor is never a Merged Place and a Floor move never changes one",
+     "BW-REQ-1581": "STALE, amended: DL-162 merge rule (2) superseded the cross-Floor clause; amended in place (DL-221)",
+     "BW-REQ-1582": "SATISFIED: rename, reassignment and deletion read live; a deleted Floor leaves its Places with no Floor (new focused test)",
+     "BW-REQ-1583": "PARTIAL: Places shows Areas with no Floor under Unassigned and synthesizes no hierarchy; the unresolvable-term outcome is Concierge, carried to MS-4",
+     "BW-REQ-1584": "SATISFIED: consumption only; the Area dialog offers existing native Floors",
+     "BW-REQ-1585": "BLOCKED: Decision Trace (CAP-090), carried to MS-5"
+    }
+   },
+   "carried_obligations": [
+    "BW-REQ-1577, BW-REQ-1578 to MS-2 (policy scopes, WP-24)",
+    "BW-REQ-1576, BW-REQ-1579, BW-REQ-1583 term resolution to MS-4 (Concierge, WP-60)",
+    "BW-REQ-1585 to MS-5 (Decision Trace, WP-30)"
+   ]
   },
   {
    "id": "WP-17",

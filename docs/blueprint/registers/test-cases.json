@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 785,
-  "cited": 38,
+  "cases": 788,
+  "cited": 41,
   "file_level_only": 747
  },
  "entries": [
@@ -2454,7 +2454,9 @@
    "file": "tests/components/htbw/test_environment_authority.py",
    "runner": "pytest",
    "behaviour": "The record is household configuration in htbw.household (DEC-03): it survives a",
-   "cites": [],
+   "cites": [
+    "P-09"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -2464,8 +2466,7 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2264",
-    "BW-REQ-2267",
-    "BW-REQ-2271"
+    "BW-REQ-2267"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -4309,11 +4310,13 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-1581"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -4403,11 +4406,40 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-1580",
+    "BW-REQ-1582"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_places.py::test_native_floor_rename_and_deletion_are_read_live_and_never_fabricated",
+   "file": "tests/components/htbw/test_merged_places.py",
+   "runner": "pytest",
+   "behaviour": "A Floor rename is read live; a deleted Floor leaves its Places with no Floor (shown",
+   "cites": [],
+   "components": [
+    "CMP-FND"
+   ],
+   "capabilities": [
+    "CAP-004"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1575",
+    "BW-REQ-1582"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -4969,6 +5001,60 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-0141"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_recorded_environment_authority_is_restored_with_the_merged_place",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "P-09 Restore brings back the Merged Place's recorded Environmental Primary Authority",
+   "cites": [
+    "P-09"
+   ],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2271"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_merged_recovery.py::test_recorded_environment_authority_is_restored_with_a_place",
+   "file": "tests/components/htbw/test_merged_recovery.py",
+   "runner": "pytest",
+   "behaviour": "P-09 Restore of a Place brings back its recorded source unchanged and once.",
+   "cites": [
+    "P-09"
+   ],
+   "components": [
+    "CMP-REC"
+   ],
+   "capabilities": [
+    "CAP-009"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2271"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -6145,11 +6231,15 @@
     "CAP-040"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-1574",
+    "BW-REQ-1575",
+    "BW-REQ-1582"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -18722,8 +18812,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 618,
-  "REQUIREMENT": 147,
+  "FEATURE-LEVEL ONLY": 615,
+  "REQUIREMENT": 153,
   "UNRESOLVED": 20
  }
 }

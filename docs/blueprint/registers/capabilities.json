@@ -704,8 +704,8 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
@@ -728,7 +728,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "UNASSIGNED"
+   "superseded_release_candidate": "UNASSIGNED",
+   "readiness_note": "DL-221: the Places part (native Floors read live, Unassigned grouping, same-Floor merging, Floor assignment when creating an Area) is implemented and tested; Floor term resolution, policy scope and Decision Trace parts are carried to MS-2, MS-4 and MS-5."
   },
   {
    "id": "CAP-012",
@@ -3001,10 +3002,10 @@
    "readiness": {
     "defined": "partial",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [
@@ -3033,7 +3034,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
+   "readiness_note": "DL-221: WP-13 (DL-209) and WP-18 (DL-213) delivered the configuration consolidation, with 35 requirements accepted at requirement level; the trust, operational-Store, outbox and People placement rows are realized by later milestones. No acceptance is inferred from this readiness."
   },
   {
    "id": "CAP-113",

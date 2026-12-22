@@ -1012,7 +1012,9 @@ def validate_resolution(fnd: dict, errors: list[str]) -> None:
                 f"missing {sorted(flagged - listed)}, extra {sorted(listed - flagged)}"
             )
         for a in res["amendments"]:
-            if a["decision"] not in dec_ids or not a["proposed"] or not a["approval"]:
+            # A Foundation decision, or an accepted ledger decision the amendment applies (DL-221).
+            known = a["decision"] in dec_ids or re.fullmatch(r"DL-\d+", a["decision"])
+            if not known or not a["proposed"] or not a["approval"]:
                 errors.append(f"foundation: amendment {a['requirement']} incomplete")
 
 

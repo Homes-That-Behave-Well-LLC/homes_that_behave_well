@@ -49,6 +49,7 @@ from custom_components.htbw.const import (
     StoreCondition,
 )
 from custom_components.htbw.diagnostics import async_get_config_entry_diagnostics
+from custom_components.htbw.environment import CONF_ENVIRONMENT_AUTHORITY
 from custom_components.htbw.recovery import (
     DATA_RECOVERY,
     ISSUE_UNPROTECTED,
@@ -515,6 +516,164 @@ async def test_restore_recreates_the_place_with_its_identity_and_configuration(
     recovery = recovery_for(hass, entry.entry_id)
     assert recovery.restore_problem(entry, merged_id) == "already_active"
     assert list(_merged(entry)) == [merged_id]
+
+
+def _sensor(hass: HomeAssistant, entity_id: str, area_id: str, device_class: str) -> None:
+    object_id = entity_id.split(".", 1)[1]
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", "synthetic", object_id, suggested_object_id=object_id)
+    registry.async_update_entity(entity_id, area_id=area_id)
+    unit = "°C" if device_class == "temperature" else "lx"
+    hass.states.async_set(
+        entity_id,
+        "21" if device_class == "temperature" else "150",
+        {"device_class": device_class, "unit_of_measurement": unit, "friendly_name": object_id},
+    )
+
+
+def _authorities(entry: MockConfigEntry) -> dict[str, dict[str, str]]:
+    """Every recorded Environmental Primary Authority, by record id."""
+    return {
+        r.record_id: dict(r.data[CONF_ENVIRONMENT_AUTHORITY])
+        for r in entry.runtime_data.records
+        if CONF_ENVIRONMENT_AUTHORITY in r.data
+    }
+
+
+async def _restore(hass: HomeAssistant, admin: Any, record_id: str) -> None:
+    flow = await start_repair_fix_flow(admin, DOMAIN, deleted_issue_id(record_id))
+    await process_repair_fix_flow(admin, flow["flow_id"], {"next_step_id": "restore"})
+    done = await process_repair_fix_flow(admin, flow["flow_id"], {})
+    assert done["type"] == "create_entry", done
+    await hass.async_block_till_done()
+
+
+async def test_recorded_environment_authority_is_restored_with_the_merged_place(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """P-09 Restore brings back the Merged Place's recorded Environmental Primary Authority
+    in its own record: the chosen source, not another eligible one, and once.
+
+    Verifies BW-REQ-2271.
+    """
+    entry = home["entry"]
+    kitchen_t, dining_t = "sensor.kitchen_temperature", "sensor.dining_temperature"
+    _sensor(hass, kitchen_t, home["kitchen"].id, "temperature")
+    _sensor(hass, dining_t, home["dining"].id, "temperature")
+    client = await hass_ws_client(hass)
+    created = await _call(
+        client,
+        {
+            "type": "htbw/merged_places/create",
+            "area_ids": [home["kitchen"].id, home["dining"].id],
+            "name": "Great Room",
+        },
+    )
+    assert created["success"], created
+    merged_id: str = created["result"]["merged_id"]
+    saved = await _call(
+        client,
+        {
+            "type": "htbw/merged_places/update",
+            "merged_id": merged_id,
+            "selections": {},
+            "vocabulary": [
+                {
+                    "name": "Temperatures",
+                    "capability": "temperature",
+                    "entity_ids": [kitchen_t, dining_t],
+                }
+            ],
+        },
+    )
+    assert saved["success"], saved
+    chosen = await _call(
+        client,
+        {
+            "type": "htbw/places/environment/update",
+            "place_id": merged_id,
+            "authority": {"temperature": dining_t},
+        },
+    )
+    assert chosen["success"] and chosen["result"]["recovery_protected"] is True, chosen
+    await hass.async_block_till_done()
+    assert _authorities(entry) == {merged_id: {"temperature": dining_t}}
+
+    await _lose(hass, home, merged_id)
+    assert _authorities(entry) == {}
+    await _restore(hass, await hass_client(), merged_id)
+
+    # The same record, the same source; no other record carries it.
+    assert _authorities(entry) == {merged_id: {"temperature": dining_t}}
+    stored = stored_household(home["storage"])
+    assert stored["merged"][merged_id]["data"][CONF_ENVIRONMENT_AUTHORITY] == {
+        "temperature": dining_t
+    }
+    assert all(CONF_ENVIRONMENT_AUTHORITY not in p["data"] for p in stored["places"].values())
+    assert ar.async_get(hass).async_get_area(home["dining"].id).temperature_entity_id is None
+    environment = (
+        await _call(await hass_ws_client(hass), {"type": "htbw/places/get", "area_id": merged_id})
+    )["result"]["environment"]
+    temperature = environment["purposes"]["temperature"]
+    assert temperature["selected"]["id"] == dining_t and temperature["count"] == 2
+
+
+async def test_recorded_environment_authority_is_restored_with_a_place(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """P-09 Restore of a Place brings back its recorded source unchanged and once.
+
+    Verifies BW-REQ-2271.
+    """
+    entry = home["entry"]
+    window, shelf = "sensor.kitchen_window_illuminance", "sensor.kitchen_shelf_illuminance"
+    _sensor(hass, window, home["kitchen"].id, "illuminance")
+    _sensor(hass, shelf, home["kitchen"].id, "illuminance")
+    client = await hass_ws_client(hass)
+    saved = await _call(
+        client,
+        {
+            "type": "htbw/rooms/update",
+            "area_id": home["kitchen"].id,
+            "selections": {},
+            "vocabulary": [
+                {"name": "Light level", "capability": "illuminance", "entity_ids": [window, shelf]}
+            ],
+        },
+    )
+    assert saved["success"], saved
+    chosen = await _call(
+        client,
+        {
+            "type": "htbw/places/environment/update",
+            "place_id": home["kitchen"].id,
+            "authority": {"illuminance": shelf},
+        },
+    )
+    assert chosen["success"] and chosen["result"]["recovery_protected"] is True, chosen
+    await hass.async_block_till_done()
+    assert _authorities(entry) == {KITCHEN_PLACE: {"illuminance": shelf}}
+
+    await _lose(hass, home, KITCHEN_PLACE)
+    assert _authorities(entry) == {}
+    await _restore(hass, await hass_client(), KITCHEN_PLACE)
+
+    assert _authorities(entry) == {KITCHEN_PLACE: {"illuminance": shelf}}
+    (record,) = [r for r in entry.runtime_data.records if not r.is_merged]
+    assert record.key == home["kitchen"].id
+    detail = (
+        await _call(
+            await hass_ws_client(hass), {"type": "htbw/places/get", "area_id": home["kitchen"].id}
+        )
+    )["result"]["environment"]["others"]["illuminance"]
+    assert detail["selected"]["id"] == shelf and detail["recorded"] is True
+    assert detail["count"] == 2
 
 
 @pytest.mark.parametrize(

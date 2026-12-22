@@ -232,6 +232,44 @@ async def test_native_floor_move_is_reported_and_never_dissolves(
     assert len(_records(home["entry"], RECORD_MERGED)) == 1
 
 
+async def test_native_floor_rename_and_deletion_are_read_live_and_never_fabricated(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """A Floor rename is read live; a deleted Floor leaves its Places with no Floor (shown
+    under Unassigned), never a remembered or substituted one; nothing is dissolved.
+
+    Verifies BW-REQ-1575, BW-REQ-1582.
+    """
+    entry, ground = home["entry"], home["ground"]
+    client = await hass_ws_client(hass)
+    merged_id = (await _merge(client, [home["kitchen"].id, home["dining"].id]))["result"][
+        "merged_id"
+    ]
+    stored_before = {k: dict(r.data) for k, r in _records(entry, RECORD_MERGED).items()}
+
+    fr.async_get(hass).async_update(ground.floor_id, name="Main Level")
+    listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
+    assert "Main Level" in [f["name"] for f in listed["floors"]]
+    kitchen = next(p for p in listed["places"] if p["area_id"] == home["kitchen"].id)
+    assert kitchen["floor"] == "Main Level"
+    (card,) = listed["merged_places"]
+    assert card["floor_id"] == ground.floor_id and card["attention"] == []
+
+    fr.async_get(hass).async_delete(ground.floor_id)
+    await hass.async_block_till_done()
+    listed = (await _call(client, {"type": "htbw/places/list"}))["result"]
+    assert [f["name"] for f in listed["floors"]] == ["Upper Floor"]
+    for area_id in (home["kitchen"].id, home["dining"].id, home["hall"].id):
+        place = next(p for p in listed["places"] if p["area_id"] == area_id)
+        assert place["floor_id"] is None and place["floor"] is None
+    (card,) = listed["merged_places"]
+    assert card["merged_id"] == merged_id and card["floor_id"] is None
+    assert card["attention"] == []
+    # No Floor is held in any record, before or after.
+    assert {k: dict(r.data) for k, r in _records(entry, RECORD_MERGED).items()} == stored_before
+    assert "floor" not in str(stored_before)
+
+
 # --- Configuring a Merged Place: Area-bound items stay with their Area ------------------
 
 

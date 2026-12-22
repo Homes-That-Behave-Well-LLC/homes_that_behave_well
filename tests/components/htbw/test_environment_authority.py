@@ -184,9 +184,10 @@ async def test_recorded_authority_persists_across_restart(
     den: ar.AreaEntry,
 ) -> None:
     """The record is household configuration in htbw.household (DEC-03): it survives a
-    reload with the rest of the Place.
+    reload with the rest of the Place. A restart is not a P-09 restore: the restore of the
+    record is verified in test_merged_recovery.py.
 
-    Verifies BW-REQ-2264, BW-REQ-2267, BW-REQ-2271.
+    Verifies BW-REQ-2264, BW-REQ-2267.
     """
     client = await hass_ws_client(hass)
     await _vocabulary(client, den.id, [("illuminance", [LUX_A, LUX_B])])

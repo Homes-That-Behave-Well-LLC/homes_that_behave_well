@@ -471,6 +471,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-22 (Release 1.0 Capability Delivery Map; Owner directive "CREATE THE RELEASE 1.0 CAPABILITY DELIVERY MAP"; Issue #226).** Adds `release-1-capability-delivery-map.md` (0.1.0, Operational; not yet approved by the Owner): six consolidated Release 1.0 delivery and Owner acceptance milestones over the existing capabilities, requirements and work packages, with evidence-reuse classification and the WP-10/WP-15 shared session. Adds the curated `registers/delivery-milestones.json` and the generated `registers/release-1-delivery-map.json` (built by `scripts/blueprint/delivery.py` during `inventory` and checked by `validate`). No requirement, decision, acceptance, authorization or work-package record changed.
 
+**Revised 2026-12-22 (Delivery Map approved and MS-1 Places and Foundation engineering delta, DL-221; Owner directive "PRODUCT DELIVERY - BOUNDED IMPLEMENTATION AND CONSOLIDATED ACCEPTANCE PREPARATION"; Issue #226).** No new Markdown file. `decision-ledger.md` adds DL-221. `release-1-capability-delivery-map.md` (0.2.0) records the Owner's approval, the WP-16 reconciliation, the requirements carried to later milestones (new generated block) and the one MA-1 Owner checklist. `registers/delivery-milestones.json` is OWNER APPROVED and gains `carried_requirements`; `scripts/blueprint/delivery.py` places and validates them. `registers/work-packages.json`: WP-16 IN_PROGRESS with its reconciliation and prerequisite WP-13 plus the condition PLACES AUTOMATED VERIFICATION PASSED; WP-15 IN_PROGRESS; WP-10 and WP-15 share the MA-1 session; WP-20 unchanged. `registers/foundation.json` amends BW-REQ-1581 to the DL-162 same-Floor rule (ID kept); `scripts/blueprint/blueprint.py` accepts a ledger decision in the amendment table. `registers/capabilities.json` corrects CAP-011 and CAP-112 readiness to the recorded evidence. `scripts/blueprint/baseline.py` counts a legacy module change as pending only while its package is open (CAP-003 and CAP-006 no longer flagged); `release-1-implementation-baseline.md` 0.18.0. `registers/test-requirement-map.json` links the existing Floor tests. Tests: two P-09 restore tests of the Environmental Primary Authority (BW-REQ-2271; the restart test no longer cites it) and a Floor rename and deletion test (BW-REQ-1575, BW-REQ-1582). No runtime code, requirement ID or acceptance changed.
+
 **Revised 2026-12-19 (six component decisions approved, DL-191 to DL-196; greenfield direction, DL-197; Issue #226).** No new file. The following are revised in place:
 
 - `foundation-decision-package.md` (0.10.0: section 29; section 28 marked superseded);
@@ -1919,6 +1921,10 @@ bringing the total to 186: `../models/communication.md` and
 ---
 
 **Updated 2026-12-22 (Release 1.0 Capability Delivery Map)**: adds `../blueprint/release-1-capability-delivery-map.md` (Operational; not yet approved by the Owner) and its registers; see the dated blueprint revision above. No other document changed.
+
+---
+
+**Updated 2026-12-22 (Delivery Map approved; MS-1 engineering delta; DL-221)**: `decision-ledger.md` (Canonical governance) gains **DL-221**, the Owner's approval of the Release 1.0 Capability Delivery Map and authorization to complete the Places and Foundation scope. `../blueprint/release-1-capability-delivery-map.md` (0.2.0) is approved and holds the one MA-1 Owner checklist; see the dated blueprint revision above. No other Markdown document changed beyond the generated blueprint views.
 
 ---
 

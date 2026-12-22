@@ -3453,6 +3453,18 @@
     "approval_status": "OWNER APPROVED (DL-194); applied as listed",
     "amended_statement": "Connected Storage Backup coverage must be deliberately configured/verified by the household and is never assumed included in ordinary Home Assistant Backup merely because the database is reachable; multi-year Explainability growth is therefore never a silent Backup-size driver. Where the household installs the optional Explainability App, its repository is included in native Home Assistant backups through a consistent snapshot, and Core shows its size and Core's outbox is bounded by an Owner-set limit, so neither is a silent Backup-size driver.",
     "approved_by": "DL-194"
+   },
+   {
+    "requirement": "BW-REQ-1581",
+    "decision": "DL-162",
+    "kind": "AMENDMENT (SUPERSEDED CLAUSE)",
+    "proposed": "8. Every constituent Physical Room of a Merged Room belongs to the same native Floor; a Merged Room never spans Floors. The first Area selected for a merge sets the Floor, and Areas on other Floors are not eligible. The Floor is read live from the members and never stored. The existing \"at most one Merged Room at a time\" per Physical Room invariant applies unchanged.",
+    "rationale": "DL-162 merge rule (2) narrows DL-125 §8 (\"read through this entry and is not rewritten\"); the Owner restated it on 2026-12-22: \"Merged Places cannot span Floors.\" \"When the first Area is selected for a Merge, Areas belonging to other Floors become unavailable for selection.\" The extracted DL-125 clause 8 text was stale.",
+    "approval": "Owner statement recorded in DL-221 (directive \"PRODUCT DELIVERY - BOUNDED IMPLEMENTATION AND CONSOLIDATED ACCEPTANCE PREPARATION\", 2026-12-22, Issue #226).",
+    "disposition": "AMENDED to DL-162 merge rule (2); ID kept (DL-182 rule 6)",
+    "approval_status": "OWNER APPROVED (DL-162; restated in DL-221); applied as listed",
+    "amended_statement": "8. Every constituent Physical Room of a Merged Room belongs to the same native Floor; a Merged Room never spans Floors. The first Area selected for a merge sets the Floor, and Areas on other Floors are not eligible. The Floor is read live from the members and never stored. The existing \"at most one Merged Room at a time\" per Physical Room invariant applies unchanged.",
+    "approved_by": "DL-221"
    }
   ],
   "gold_platinum": [

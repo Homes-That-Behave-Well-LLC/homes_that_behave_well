@@ -171,10 +171,16 @@ def build() -> dict[str, Any]:
     for e in code:
         for cid in e["capabilities"]:
             by_cap_modules.setdefault(cid, []).append(e)
+
+    def change_pending(m: dict[str, Any]) -> bool:
+        """A legacy change is pending until every package that makes it is COMPLETED."""
+        rec = m["reconciliation"]
+        return rec["disposition"] in CHANGES and any(
+            wps[w]["status"] != "COMPLETED" for w in rec["work_packages"] if w in wps
+        )
+
     refactor_caps = {
-        cid
-        for cid, mods in by_cap_modules.items()
-        if any(m["reconciliation"]["disposition"] in CHANGES for m in mods)
+        cid for cid, mods in by_cap_modules.items() if any(change_pending(m) for m in mods)
     }
 
     issues_of = {wid: wps[wid]["issues"] for wid in wps}
@@ -301,7 +307,8 @@ def build() -> dict[str, Any]:
             "Requirements needing refactoring",
             cnt(lambda x: x["delivery"] == DELIVERY[0]),
             "this register",
-            "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json",
+            "implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json "
+            "while a work package making that change is not COMPLETED (DL-221)",
         ),
         (
             "Requirements not yet implemented",

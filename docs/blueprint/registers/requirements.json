@@ -53,16 +53,16 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 94,
+  "with_requirement_level_tests": 99,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1567,
-   "REQUIREMENT-LEVEL": 94
+   "NONE": 1562,
+   "REQUIREMENT-LEVEL": 99
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 661,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
-   "NOT APPLICABLE (not implemented)": 1551,
+   "NOT APPLICABLE (not implemented)": 1514,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
@@ -72,30 +72,30 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 11,
+   "AUTOMATED VERIFIED": 21,
+   "IMPLEMENTED": 477,
+   "NOT STARTED": 1477,
+   "OWNER ACCEPTED": 69,
+   "OWNER RUNTIME VERIFIED": 29,
+   "PARTIAL": 163
+  },
+  "release_1_by_test_coverage": {
+   "FEATURE-LEVEL ONLY": 612,
+   "NONE": 1525,
+   "REQUIREMENT-LEVEL": 99
+  },
+  "by_implementation": {
+   "AUTOMATED VERIFIED": 21,
    "IMPLEMENTED": 477,
    "NOT STARTED": 1514,
    "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
-   "PARTIAL": 136
-  },
-  "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1530,
-   "REQUIREMENT-LEVEL": 94
-  },
-  "by_implementation": {
-   "AUTOMATED VERIFIED": 11,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1551,
-   "OWNER ACCEPTED": 69,
-   "OWNER RUNTIME VERIFIED": 29,
-   "PARTIAL": 136
+   "PARTIAL": 163
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 838,
-    "CONFIRMED REQUIREMENT": 623,
+    "ARCHITECTURAL CONSTRAINT": 839,
+    "CONFIRMED REQUIREMENT": 622,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
@@ -3100,7 +3100,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3179,7 +3180,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3258,7 +3260,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3337,7 +3340,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3416,7 +3420,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3498,7 +3503,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3577,7 +3583,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3656,7 +3663,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3735,7 +3743,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3817,7 +3826,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3899,7 +3909,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -3978,7 +3989,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4059,7 +4071,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4138,7 +4151,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4217,7 +4231,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4296,7 +4311,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4375,7 +4391,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4454,7 +4471,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4533,7 +4551,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4612,7 +4631,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4691,7 +4711,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4770,7 +4791,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4849,7 +4871,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4928,7 +4951,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5007,7 +5031,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5086,7 +5111,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5167,7 +5193,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5241,7 +5268,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5312,7 +5341,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5384,7 +5415,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5455,7 +5488,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5526,7 +5561,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5597,7 +5634,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5668,7 +5707,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5745,7 +5786,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5816,7 +5859,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5887,7 +5932,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -5958,7 +6005,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -6028,7 +6077,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -6109,7 +6160,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -6178,7 +6231,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -6247,7 +6302,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -6322,7 +6379,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6401,7 +6459,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6480,7 +6539,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6559,7 +6619,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6638,7 +6699,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6717,7 +6779,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6796,7 +6859,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6875,7 +6939,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6954,7 +7019,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7033,7 +7099,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7114,7 +7181,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7195,7 +7263,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7274,7 +7343,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7353,7 +7423,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7432,7 +7503,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7511,7 +7583,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7590,7 +7663,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7669,7 +7743,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
@@ -7748,7 +7823,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
@@ -7827,7 +7903,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7906,7 +7983,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7985,7 +8063,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -8066,7 +8145,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -8145,7 +8225,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8224,7 +8305,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8303,7 +8385,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8382,7 +8465,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8461,7 +8545,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8540,7 +8625,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8619,7 +8705,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8698,7 +8785,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8777,7 +8865,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8856,7 +8945,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9215,7 +9305,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9294,7 +9385,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9373,7 +9465,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9452,7 +9545,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9531,7 +9625,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9612,7 +9707,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9691,7 +9787,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9770,7 +9867,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9849,7 +9947,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9928,7 +10027,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -10379,7 +10479,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -10474,7 +10574,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10614,7 +10715,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -10693,7 +10795,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10772,7 +10875,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10851,7 +10955,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10930,7 +11035,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11009,7 +11115,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11077,7 +11184,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11142,7 +11251,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11207,7 +11318,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11272,7 +11385,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11337,7 +11452,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11405,7 +11522,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11472,7 +11591,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11539,7 +11660,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11606,7 +11729,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11673,7 +11798,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11740,7 +11867,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11807,7 +11936,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11872,7 +12003,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -11937,7 +12070,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12002,7 +12137,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12067,7 +12204,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12132,7 +12271,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12197,7 +12338,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12262,7 +12405,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12327,7 +12472,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12392,7 +12539,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12457,7 +12606,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12522,7 +12673,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12587,7 +12740,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12652,7 +12807,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12717,7 +12874,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12782,7 +12941,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12847,7 +13008,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12912,7 +13075,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -12977,7 +13142,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13042,7 +13209,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13107,7 +13276,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13172,7 +13343,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13237,7 +13410,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13302,7 +13477,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13367,7 +13544,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13432,7 +13611,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13497,7 +13678,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13562,7 +13745,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13627,7 +13812,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13694,7 +13881,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13759,7 +13948,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13824,7 +14015,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13889,7 +14082,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -13954,7 +14149,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14019,7 +14216,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14084,7 +14283,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14149,7 +14350,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14214,7 +14417,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14279,7 +14484,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14344,7 +14551,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14409,7 +14618,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14474,7 +14685,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14541,7 +14754,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14606,7 +14821,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14671,7 +14888,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14736,7 +14955,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14801,7 +15022,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14866,7 +15089,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14931,7 +15156,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -14996,7 +15223,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -15061,7 +15290,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -15126,7 +15357,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -74688,7 +74921,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -74759,7 +74994,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -75010,7 +75247,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -75076,7 +75315,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -75205,7 +75446,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -75271,7 +75514,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -75337,7 +75582,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -82592,7 +82839,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -82611,7 +82858,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82671,7 +82919,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -82690,7 +82938,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82748,7 +82997,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -82767,7 +83016,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82826,7 +83076,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -82845,7 +83095,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82904,7 +83155,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -82923,7 +83174,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82981,7 +83233,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -83000,7 +83252,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83060,7 +83313,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -83079,7 +83332,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83139,7 +83393,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -83158,7 +83412,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83217,7 +83472,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -83236,7 +83491,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83296,7 +83552,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -83315,7 +83571,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88199,7 +88456,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88271,7 +88530,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88343,7 +88604,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88415,7 +88678,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88487,7 +88752,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88559,7 +88826,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88631,7 +88900,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -88959,7 +89230,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89031,7 +89304,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89104,7 +89379,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89178,7 +89455,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89250,7 +89529,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89322,7 +89603,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -89395,7 +89678,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -103972,17 +104257,22 @@
     "WP-16"
    ],
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_places.py::test_places_carry_native_floors_and_keep_the_household_order"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -104038,17 +104328,23 @@
     "WP-16"
    ],
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_native_floor_rename_and_deletion_are_read_live_and_never_fabricated",
+    "tests/components/htbw/test_places.py::test_places_carry_native_floors_and_keep_the_household_order"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104102,15 +104398,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -104164,15 +104463,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104227,15 +104529,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104292,15 +104597,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104354,17 +104662,22 @@
     "WP-16"
    ],
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_native_floor_move_is_reported_and_never_dissolves"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104381,7 +104694,7 @@
    }
   },
   {
-   "statement": "8. A Merged Room may span constituent Physical Rooms on different native Floors. DL-67/DL-13 place no Floor-homogeneity constraint on Merged Room constituency — only the existing \"at most one Merged Room at a time\" per Physical Room invariant applies; Floor membership neither constrains nor is constrained by Merged Room membership.",
+   "statement": "8. Every constituent Physical Room of a Merged Room belongs to the same native Floor; a Merged Room never spans Floors. The first Area selected for a merge sets the Floor, and Areas on other Floors are not eligible. The Floor is read live from the members and never stored. The existing \"at most one Merged Room at a time\" per Physical Room invariant applies unchanged.",
    "feature": "CAP-011",
    "type": "PRODUCT",
    "assignment_basis": "sole feature governed by DL-125",
@@ -104397,8 +104710,14 @@
    },
    "contract": null,
    "extraction_confidence": "MEDIUM (decision clause)",
-   "key": "29b2cd8226e66c46",
+   "key": "db99f33f7d84960f",
    "id": "BW-REQ-1581",
+   "amendments": [
+    {
+     "previous_statement": "8. A Merged Room may span constituent Physical Rooms on different native Floors. DL-67/DL-13 place no Floor-homogeneity constraint on Merged Room constituency — only the existing \"at most one Merged Room at a time\" per Physical Room invariant applies; Floor membership neither constrains nor is constrained by Merged Room membership.",
+     "decision": "DL-221"
+    }
+   ],
    "status": "ACTIVE",
    "title": "8.",
    "function": "BW-FN-01",
@@ -104407,8 +104726,6 @@
    "release": "1.0",
    "component": "CMP-FND",
    "decisions": [
-    "DL-13",
-    "DL-67",
     "DL-125"
    ],
    "definition_gap": null,
@@ -104418,18 +104735,23 @@
     "WP-16"
    ],
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_merged_discovery.py::test_merge_stays_same_floor_and_administrator_only"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
-   "requirement_class": "CONFIRMED REQUIREMENT",
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
     "responsibilities": [
@@ -104484,17 +104806,24 @@
     "WP-16"
    ],
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_native_floor_move_is_reported_and_never_dissolves",
+    "tests/components/htbw/test_merged_places.py::test_native_floor_rename_and_deletion_are_read_live_and_never_fabricated",
+    "tests/components/htbw/test_places.py::test_places_carry_native_floors_and_keep_the_household_order"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104548,15 +104877,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104613,15 +104945,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -104675,15 +105010,18 @@
    "native_ha": "Native Floor registry (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-162",
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -117200,7 +117538,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -117268,7 +117608,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -117406,7 +117748,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -117477,7 +117821,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -120431,7 +120777,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -120450,7 +120796,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120508,7 +120855,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -120527,7 +120874,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120586,7 +120934,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -120605,7 +120953,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120664,7 +121013,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -120683,7 +121032,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120761,7 +121111,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -120834,7 +121186,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -120912,7 +121266,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -120969,7 +121325,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -120988,7 +121344,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121060,7 +121417,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -121117,7 +121476,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121136,7 +121495,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121194,7 +121554,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121213,7 +121573,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121271,7 +121632,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121290,7 +121651,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121348,7 +121710,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121367,7 +121729,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121439,7 +121802,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-01",
@@ -121497,7 +121862,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121516,7 +121881,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121580,7 +121946,7 @@
    ],
    "native_ha": "Config subentries over native Areas (no native object, DL-68) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (24 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (25 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER RUNTIME VERIFIED",
@@ -121599,7 +121965,8 @@
     "DEC-05",
     "DEC-06",
     "DEC-07",
-    "DEC-16"
+    "DEC-16",
+    "DL-221"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121671,7 +122038,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -121741,7 +122110,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -121811,7 +122182,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -121881,7 +122254,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -121951,7 +122326,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122021,7 +122398,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122091,7 +122470,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122161,7 +122542,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122231,7 +122614,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122301,7 +122686,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122371,7 +122758,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122441,7 +122830,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122511,7 +122902,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122581,7 +122974,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122651,7 +123046,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122721,7 +123118,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122791,7 +123190,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122861,7 +123262,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -122932,7 +123335,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -123002,7 +123407,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -123222,7 +123629,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -123299,7 +123708,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -123372,7 +123783,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -123445,7 +123858,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -123519,7 +123934,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -123599,7 +124016,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -124413,7 +124832,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124485,7 +124906,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124555,7 +124978,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124625,7 +125050,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124695,7 +125122,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -124765,7 +125194,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -124837,7 +125268,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124907,7 +125340,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -124987,7 +125422,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125059,7 +125496,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-03",
@@ -125129,7 +125568,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125199,7 +125640,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125269,7 +125712,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125339,7 +125784,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125410,7 +125857,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125480,7 +125929,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125550,7 +126001,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-03",
@@ -125629,7 +126082,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
     "responsibility": "FR-03",
@@ -126348,7 +126803,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126416,7 +126873,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126484,7 +126943,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126553,7 +127014,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126621,7 +127084,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126689,7 +127154,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126757,7 +127224,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126826,7 +127295,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126894,7 +127365,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -126962,7 +127435,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127031,7 +127506,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127099,7 +127576,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127167,7 +127646,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127235,7 +127716,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127305,7 +127788,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-01",
@@ -127361,10 +127846,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -127438,10 +127923,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -127515,10 +128000,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -127594,10 +128079,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -127671,10 +128156,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -131830,7 +132315,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-221"
+   ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
     "responsibility": "FR-08",
@@ -137016,10 +137503,10 @@
     "tests/components/htbw/test_merged_recovery.py::test_snapshot_created_with_the_merged_place"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137093,10 +137580,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137170,10 +137657,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137247,10 +137734,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137324,10 +137811,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137400,10 +137887,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -137632,10 +138119,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -138098,10 +138585,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -138955,10 +139442,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -139189,7 +139676,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139262,7 +139749,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139335,7 +139822,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139408,7 +139895,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139631,7 +140118,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139855,7 +140342,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -139928,7 +140415,7 @@
    ],
    "native_ha": "Store-backed recovery and native Repairs (DL-179) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (41 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (43 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED",
    "implementation": {
     "status": "OWNER ACCEPTED",
@@ -149725,10 +150212,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -149802,10 +150289,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -149879,10 +150366,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -149956,10 +150443,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150033,10 +150520,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150110,10 +150597,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150187,10 +150674,10 @@
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150269,10 +150756,10 @@
     "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150351,10 +150838,10 @@
     "tests/components/htbw/test_household_settings.py::test_the_options_flow_saves_the_household_store_before_the_entry"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150591,10 +151078,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_unavailable_storage_health_is_reported_read_only"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -151080,10 +151567,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_text_explains_the_storage_prerequisite_without_a_selector"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -151999,7 +152486,8 @@
    ],
    "native_ha": "Native Area temperature and humidity settings (DL-157) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/components/htbw/test_environment_authority.py::test_recorded_authority_persists_across_restart"
+    "tests/components/htbw/test_merged_recovery.py::test_recorded_environment_authority_is_restored_with_a_place",
+    "tests/components/htbw/test_merged_recovery.py::test_recorded_environment_authority_is_restored_with_the_merged_place"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
