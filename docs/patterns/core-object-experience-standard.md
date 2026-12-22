@@ -9,8 +9,9 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.2.0, 2026-12-22 (section 12:
-> WP-19 Phase 1 for Places, DL-215).
+> Nothing described here is built unless section 12 says so. Version 0.3.0, 2026-12-22 (section 12:
+> WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
+> implemented by WP-12 in Core 0.6.0, not accepted).
 
 ## 1. Scope and principle
 
@@ -161,7 +162,7 @@ for the household.
 |---|---|---|---|
 | **Room Status** | Room Posture; occupancy; resolved People, where authorized; Room health from Asset Intelligence | Room Posture: room-awareness contract ("room-scoped and authoritative for local interaction suppression"). Occupancy: occupancy-and-presence contract. Resolved People: Identity (WP-23) under Operational Trust (WP-24). Room health: Asset Intelligence (absorption WP-50, WP-51) | Current posture versus default posture; occupancy is current state only |
 | **Room Interaction** | Voice input, spoken response output, interface, physical remote | Room Interaction assignments and defaults (room-interaction contract; DL-169 `is_default`; foundation-room-interaction-roles-specification.md) | The current device in use versus the configured default |
-| **Room Environment** | Temperature, humidity, illuminance and other governed environmental signals, with each one's authoritative source and reading | `environment.py` projection; Primary Authority (DL-62, DL-157, DL-169 §7; DEC-13 open) | Readings are current; the source choice is configuration (Setup) |
+| **Room Environment** | Temperature, humidity, illuminance and other governed environmental signals, with each one's authoritative source and reading | `environment.py` projection; Primary Authority (DL-62, DL-157, DL-169 §7; DEC-13 approved, DL-217; WP-12) | Readings are current; the source choice is configuration (Setup) |
 | **Audio & Media** | Current media; last media played; resume behaviour; normal, duck and TTS volume | Native media players (current); Continuity and experience restoration (CAP-070, WP-62); Concierge settings (section 9) | Current media and volume versus configured volume defaults and resume policy |
 | **Vocabulary** | Each household term with the devices and entities it resolves to, and links to its configuration | Vocabulary groups (DL-163) | Configuration summary; edited in Setup |
 
@@ -181,7 +182,7 @@ Room Setup governs:
 |---|---|---|
 | Device and entity associations; capability classifications | Devices & Capabilities, the sole commissioning authority (DL-170, DL-171) | Yes (*Room Setup*, Places) |
 | Room Interaction assignments and defaults | Room Configuration (DL-169) | Yes |
-| Environmental authority selection | Room Configuration (DL-62); native Area settings for Physical Place Temperature and Humidity (DL-157) | Partly: native settings; other purposes and Merged Places await DEC-13 (WP-12) |
+| Environmental authority selection | Room Configuration (DL-62); native Area settings for Physical Place Temperature and Humidity (DL-157) | Yes: native settings for Physical Place Temperature and Humidity; the Place's Primary Authority record for every other purpose and every Merged Place purpose (DL-217, WP-12; not Owner accepted) |
 | Vocabulary configuration | Vocabulary groups (DL-163) | Yes |
 | Room-specific defaults (Room Posture default, music continuity, normal, duck and TTS volume) | Room Configuration in `htbw.household`, once a contract defines them (L-5) | No |
 | Device-specific configuration, where applicable | Section 11 (device scope) | No |
@@ -336,7 +337,7 @@ link to it, but never hold a second copy.
 | Overview/Setup tabs and layout | A route and navigation change of the accepted shell (UX/IA §18; `routes.js`, `navigation.js`); DEC-15 overflow rule |
 | Activity & Evidence | Core Explainability (WP-30B, WP-31, WP-32); Extended Explainability App (WP-30C, WP-30D); Operational Trust disclosure (WP-24); Native-First assessment of history sources (L-4); dialog approval (L-3) |
 | Room Status | Room Posture and occupancy runtime sources; Identity (WP-23); Asset Intelligence absorption (WP-50, WP-51) |
-| Room Environment | DEC-13, WP-12 |
+| Room Environment | DEC-13 approved (DL-217); WP-12 implemented in Core 0.6.0, Owner runtime acceptance pending |
 | Audio & Media and Room defaults | Concierge helper inventory (section 9); Continuity and restoration (WP-62); a Room defaults contract (L-5) |
 | People Overview and Setup | WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-62; viewer authorization (L-6) |
 | Assets | WP-50, WP-51 |

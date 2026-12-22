@@ -563,44 +563,79 @@ function interactionCard(place, form, editable) {
 ${editable ? saveSelections(form, "interaction", interactionChanged(place, form)) : ""}${cardFeedback(form, "interaction")}</section>`;
 }
 
-// --- Room Environment (DL-62, DL-157, DL-171) ------------------------------------------
+// --- Room Environment (DL-62, DL-157, DL-171, DL-217) ----------------------------------
 //
 // A projection of the Place's commissioned sources, derived by the backend: zero is Not
-// configured, one is used, several are the household's choice. For Temperature and
-// Humidity that choice is recorded in the native Area setting, changed only through Home
-// Assistant's own Area update, which only an Administrator may make. A native setting
-// never fills a row by itself. Nothing is averaged and nothing is chosen arbitrarily.
+// configured, one is used, several are the household's choice. For a Physical Place's
+// Temperature and Humidity that choice is recorded in the native Area setting, changed only
+// through Home Assistant's own Area update, which only an Administrator may make; a native
+// setting never fills a row by itself. Every other purpose, and every purpose of a Merged
+// Place, records its choice as the Place's Primary Authority (DEC-13, DL-217): chosen here
+// in Setup by an administrator, never on the Overview. A recorded source is never replaced
+// on the household's behalf: unavailable or no longer commissioned, it is kept and said so.
+// Nothing is averaged and nothing is chosen arbitrarily.
 
 export const NATIVE_PURPOSES = Object.freeze(["temperature", "humidity"]);
-
-// Environmental Purposes (DL-60) and Asset Intelligence signals with no Primary Authority
-// record yet: listed, never silently dropped. Discovery and commissioning do not wait for
-// one (DL-170); choosing an authority among several sources does.
-export const PENDING_PURPOSES = Object.freeze([
-  "dew_point",
-  "illuminance",
-  "uv",
-  "voc",
-  "formaldehyde",
-  "ozone",
-  "nitrogen_dioxide",
-  "co2",
-  "pm25",
-  "pm10",
-  "mold",
-  "leak",
-  "pressure",
-  "vibration",
-  "noise",
-]);
 
 export function environmentOptions(detail) {
   return [...(detail?.candidates ?? [])];
 }
 
-// The native Area update for the household's changed purposes only.
+// The source a row shows: the Primary Authority record's (or sole) source, as an object.
+function selectedSource(detail) {
+  const selected = detail?.selected;
+  if (!selected) {
+    return null;
+  }
+  if (typeof selected === "object") {
+    return selected;
+  }
+  return (detail.candidates ?? []).find((c) => c.id === selected) ?? { id: selected, label: selected };
+}
+
+// Each purpose whose choice is the Place's Primary Authority record, with its detail:
+// every purpose of a Merged Place, the other purposes of a Physical Place (DL-217).
+function recordedDetails(place) {
+  const env = place.environment;
+  if (!env) {
+    return {};
+  }
+  const merged = env.mode === "merged";
+  return {
+    ...(merged ? Object.fromEntries(NATIVE_PURPOSES.map((p) => [p, env.purposes?.[p]]).filter(([, d]) => d)) : {}),
+    ...(env.others ?? {}),
+  };
+}
+
+// The Primary Authority choices that differ from the record: purpose -> entity_id. Only a
+// commissioned source Home Assistant reports now (settable) can be chosen.
+export function authorityChanges(place, choices) {
+  const changes = {};
+  for (const [purpose, detail] of Object.entries(recordedDetails(place))) {
+    const choice = choices?.[purpose];
+    if (choice && choice !== selectedSource(detail)?.id && environmentOptions(detail).some((o) => o.id === choice && o.settable !== false)) {
+      changes[purpose] = choice;
+    }
+  }
+  return changes;
+}
+
+// The source a purpose's choice is compared with: the native setting for a Physical
+// Place's Temperature and Humidity, else the recorded (or sole) source.
+export function environmentBaseline(place, purpose) {
+  const env = place?.environment;
+  if (env?.mode !== "merged" && NATIVE_PURPOSES.includes(purpose)) {
+    return env?.purposes?.[purpose]?.native?.id ?? null;
+  }
+  return selectedSource(recordedDetails(place ?? {})[purpose])?.id ?? null;
+}
+
+// The native Area update for the household's changed purposes only (Physical Place).
 export function environmentChanges(place, choices) {
   const changes = {};
+  if (place.environment?.mode === "merged") {
+    return changes;
+  }
   for (const purpose of NATIVE_PURPOSES) {
     const choice = choices?.[purpose];
     const detail = place.environment?.purposes?.[purpose];
@@ -692,30 +727,60 @@ function nativeRow(place, form, purpose, { editable, disabled, nativeIcons = tru
   return html`<div class="setup-row"><dt>${sourceIcon(purpose, count ? current : null, nativeIcons)}<span>${STRINGS.environment[purpose]}</span></dt><dd>${value}${note}</dd></div>`;
 }
 
-// Categories with no Primary Authority record (other purposes; a Merged Place): one
-// commissioned source is used; several are listed and none is chosen.
-function listedRow(name, purpose, detail, nativeIcons = true) {
-  const count = detail.count ?? detail.candidates?.length ?? 0;
+// A purpose whose choice is the Place's Primary Authority record (other purposes; every
+// purpose of a Merged Place). Zero: not configured. One: used, and recorded at the next
+// save. Several: an administrator chooses in Setup; elsewhere they are listed, none chosen.
+// A recorded source no longer commissioned is kept and said so; nothing replaces it.
+function choiceRow(form, purpose, name, detail, { editable, disabled, nativeIcons = true }) {
+  const options = environmentOptions(detail);
+  const count = detail.count ?? options.length;
+  const recordedSource = selectedSource(detail);
+  const pendingId = form?.environment?.[purpose] ?? null;
+  const pending = pendingId ? options.find((o) => o.id === pendingId) ?? null : null;
+  const current = pending ?? recordedSource;
+  const stale = detail.commissioned === false && !pending;
+  const meaning = purpose === "airq_mold_index" ? html`<p class="role-status subject-meta">${STRINGS.environment.moldMeaning}</p>` : "";
+  const staleNote = stale ? html`<p class="role-status warning">${STRINGS.environment.noLongerCommissioned}</p>` : "";
   let value;
-  let shown = null;
-  if (!count) {
+  let note = "";
+  if (!count && !current) {
     value = html`<span class="subject-meta">${STRINGS.places.notConfigured}</span>`;
-  } else if (detail.selected && typeof detail.selected === "object") {
-    shown = detail.selected;
-    value = html`<span class="setup-value">${detail.selected.label}</span>${reading(detail.selected)}`;
-  } else if (detail.selected) {
-    const source = (detail.candidates ?? []).find((c) => c.id === detail.selected);
-    shown = { id: detail.selected };
-    value = html`<span class="setup-value">${source?.label ?? detail.selected}</span>${reading(source)}`;
+  } else if (editable && (count > 1 || stale)) {
+    value = combobox({
+      key: `env:${purpose}`,
+      label: name,
+      placeholder: STRINGS.places.chooseResource,
+      options: options.map((o) => ({
+        id: o.id,
+        label: o.label,
+        secondary: o.available ? `${o.value ?? ""}${o.unit ? ` ${o.unit}` : ""}`.trim() : STRINGS.places.unavailableTag,
+        domain: "sensor",
+      })),
+      capability: purpose,
+      empty: STRINGS.places.noMatches,
+      disabled,
+      selected: current ? { id: current.id, label: current.label } : null,
+    });
+    note = pending
+      ? html`<p class="role-status">${STRINGS.places.notSavedTag}</p>`
+      : current
+        ? html`<p class="role-status">${reading(current)}</p>`
+        : html`<p class="role-status warning">${STRINGS.environment.chooseSource}</p>`;
+  } else if (current) {
+    value = html`<span class="setup-value">${current.label}</span>${reading(current)}`;
   } else {
-    const items = (detail.candidates ?? []).map((c) => html`<li>${c.label}${reading(c)}</li>`);
+    const items = options.map((c) => html`<li>${c.label}${reading(c)}</li>`);
     value = html`<span class="subject-meta">${STRINGS.environment.severalSources(count)}</span>${items.length ? html`<ul class="references">${items}</ul>` : ""}`;
   }
-  return html`<div class="setup-row"><dt>${sourceIcon(purpose, shown, nativeIcons)}<span>${name}</span></dt><dd>${value}</dd></div>`;
+  return html`<div class="setup-row"><dt>${sourceIcon(purpose, current, nativeIcons)}<span>${name}</span></dt><dd>${value}${note}${staleNote}${meaning}</dd></div>`;
 }
 
 export function environmentChanged(place, form) {
-  return Boolean(form) && Object.keys(environmentChanges(place, form.environment)).length > 0;
+  return (
+    Boolean(form) &&
+    (Object.keys(environmentChanges(place, form.environment)).length > 0 ||
+      Object.keys(authorityChanges(place, form.environment)).length > 0)
+  );
 }
 
 // Every Room Environment row, editable or not: Setup and the Overview draw the same rows.
@@ -724,11 +789,11 @@ function environmentRows(place, form, { editable, disabled, nativeIcons = true }
   const merged = env.mode === "merged";
   const rows = NATIVE_PURPOSES.map((purpose) =>
     merged
-      ? listedRow(STRINGS.environment[purpose], purpose, env.purposes[purpose], nativeIcons)
+      ? choiceRow(form, purpose, STRINGS.environment[purpose], env.purposes[purpose], { editable, disabled, nativeIcons })
       : nativeRow(place, form, purpose, { editable, disabled, nativeIcons }),
   );
   const others = Object.entries(env.others ?? {}).map(([purpose, detail]) =>
-    listedRow(STRINGS.capabilities[purpose] ?? purpose, purpose, detail, nativeIcons),
+    choiceRow(form, purpose, STRINGS.capabilities[purpose] ?? purpose, detail, { editable, disabled, nativeIcons }),
   );
   return html`${rows}${others}`;
 }
@@ -746,10 +811,8 @@ function environmentCard(place, form, isAdmin) {
     : isAdmin
       ? html`<p class="subject-meta">${STRINGS.environment.nativeNote} <a href="/config/areas/area/${place.area_id}" data-nav>${STRINGS.environment.openArea}</a></p>`
       : html`<p class="subject-meta">${STRINGS.environment.nativeNoteUser}</p>`;
-  const pending = html`<details class="pending-purposes"><summary>${STRINGS.environment.pendingTitle(PENDING_PURPOSES.length)}</summary>
-<p class="subject-meta">${STRINGS.environment.pendingReason}</p>
-<ul class="references">${PENDING_PURPOSES.map((p) => html`<li>${STRINGS.environment.pending[p]}</li>`)}</ul>
-<p class="subject-meta">${STRINGS.environment.moldNote}</p></details>`;
+  const pending = html`<p class="subject-meta">${STRINGS.environment.recordNote}</p>
+<p class="subject-meta">${STRINGS.environment.moldNote}</p>`;
   return html`<section class="setup-card" aria-labelledby="environment-title"><h3 id="environment-title" class="card-title">${STRINGS.environment.title}</h3>
 <p class="card-intro">${STRINGS.environment.intro}</p>
 <dl class="setup-rows">${environmentRows(place, form, { editable, disabled })}</dl>

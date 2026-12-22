@@ -5,6 +5,10 @@
 > [../models/room-configuration.md](../models/room-configuration.md).
 > Revised 2026-12-19 (DL-191, Issue #226): the *Not guaranteed* paragraph of *Merged Place recovery after
 > unexpected deletion* is amended as the Owner approved with DEC-03.
+> Revised 2026-12-22 (DL-217, DEC-13, Issue #226): *Primary Authority record* added (59.1(a),
+> 59.2(a), 59.3(a)); the *Derived projection* selection sentence amended accordingly; the stale
+> Reconfigure Room explanation in *Room Interaction defaults* corrected without changing its meaning
+> (59.5; the flow was removed under DL-191).
 
 ---
 
@@ -118,8 +122,8 @@ Consumers may rely on these guarantees:
 - A default is written only by the household's explicit save, which confirms a sole proposed
   candidate or records a choice.
 - Adding a participating record never moves the mark.
-- Removing the default keeps its record as `not_selected`, the state the Reconfigure Room flow
-  already gives a cleared assignment.
+- Removing the default keeps its record as `not_selected`, the state a cleared assignment already
+  has.
 - A default whose native object is missing keeps its mark and is reported, never cleaned up.
 - An older reader ignores the key. A record without the key reads as `is_default: false`.
 
@@ -138,11 +142,12 @@ guarantees DL-171 supersedes.* No stored schema changes.
   Capabilities groups. Room Interaction and Room Environment are derived from them only: a stored
   `RoomInteractionFunctionAssignment` or a native Area setting never adds a candidate.
 - **Zero, one, several.** Per role or environmental category: no candidate is not configured; one
-  candidate is in use, with no record written; several need the household's selection. For a role,
+  candidate is in use, with no role record written (an environmental category's sole candidate is
+  recorded as below); several need the household's selection. For a role,
   the selection is the `is_default` marker on that reference's existing record, honoured only while
   the reference is still a candidate. For Temperature and Humidity of a Physical Place, it is the
-  native Area setting (DL-157). Other categories and a Merged Place have no selection record (review
-  §59).
+  native Area setting (DL-157). Every other category of a Physical Place, and every category of a
+  Merged Place, uses the Primary Authority record below (DL-217).
 - **Removal.** A vocabulary save may remove any group or member. It is never refused because a
   summary uses the resource. The save clears every `is_default` marker whose reference is no longer a
   commissioned candidate for its role. The record itself, its participation state, and every native
@@ -150,6 +155,45 @@ guarantees DL-171 supersedes.* No stored schema changes.
 - **Historical records.** Stored Room Interaction records stay as they are. The Foundation retrieval
   seam (`get_room_interaction_assignments`) still returns them, separately from the projection
   (review §70). They are not counted as commissioning.
+
+### Primary Authority record (DEC-13, DL-217)
+
+One Primary Authority per Environmental Purpose (DL-62). The record is Room Configuration held as
+household configuration (DEC-03); it creates no Store, config entry or authority of its own.
+
+- **Record.** A Place records its Primary Authority per Environmental Purpose in its own record in
+  `htbw.household`, as `environment_authority: {purpose: entity_id}`. A Physical Place records every
+  purpose except Temperature and Humidity, which stay the native Area settings (DL-157). A Merged Place
+  records every purpose, Temperature and Humidity included, choosing one of its constituents'
+  commissioned sources.
+- **Surface.** Only an administrator records a choice, in Places Setup. The Place Overview presents the
+  source in use, its reading and its availability, and offers no control. Integration Settings never
+  holds it.
+- **Sole candidate.** When a Place is saved and a purpose has no recorded source, its one eligible
+  source is recorded: the source in use before the save if it was the only one and is still
+  commissioned, otherwise the only one after the save. With several, none is recorded until an
+  administrator chooses.
+- **No silent replacement.** A recorded source stays recorded when another source is commissioned,
+  while it is unavailable, after a restart, and when it stops being commissioned other than by the
+  household's own save (for example a member Place removed permanently through Repairs). It is
+  reported as unavailable or as no longer commissioned, the purpose's fact is unavailable, and nothing
+  is substituted. An administrator may choose a replacement.
+- **Eligible choice.** A new choice is a commissioned, eligible source of that purpose that Home
+  Assistant reports now. Anything else is refused and nothing changes.
+- **Decommissioning.** A save in which the household removes the recorded source from every Devices &
+  Capabilities group of its capability clears the record, as every selection is cleared with its
+  commissioning (DL-171); the sole-candidate rule then applies.
+- **Merge and Unmerge.** A Merged Place's record is its own: member Places' records are never read for
+  it or changed by it. Unmerge removes the Merged Place with its record and copies no selection into
+  the member Places.
+- **Recovery.** The record is part of the Place record, so it is restored and tracked with it (DEC-03,
+  P-09).
+- **Provider indicator.** The air-Q Mold-Free Index is recorded like any purpose, as a
+  Provider-Derived Environmental Indicator whose value is shown as the provider reports it (higher is
+  better). Asset Intelligence's mold heuristic is not a Core capability (DL-169 §8).
+
+Secondary/Corroborating and Explicit Exclusion are not recorded by this record; they remain open
+Release 1.0 obligations (BW-REQ-0058, BW-REQ-1230).
 
 ---
 

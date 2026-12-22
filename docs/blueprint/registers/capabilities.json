@@ -518,9 +518,7 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-26"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-12",
     "WP-19"
@@ -2927,9 +2925,7 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-21"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-11"
    ],
@@ -3506,9 +3502,7 @@
    "issues": [
     "#226"
    ],
-   "open_decisions": [
-    "GAP-22"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-14",
     "WP-70",

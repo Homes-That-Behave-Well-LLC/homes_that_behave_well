@@ -10,7 +10,11 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.14.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.15.0,
+> 2026-12-22 (DL-216 to DL-218: DEC-07, DEC-13 and DEC-15 Owner approved; WP-14 governance (reconfiguration-flow
+> recorded EXEMPT, no Gold claim), WP-11 narrow-screen navigation and WP-12 Room Environment Primary Authority
+> IN PROGRESS on Core 0.6.0; BW-REQ-2264 to BW-REQ-2272 added; BW-REQ-0083 and BW-REQ-0088 amended in place;
+> the DEC-13 coverage condition cleared; not accepted); 0.14.0,
 > 2026-12-22 (DL-215: WP-19 Place Overview and Setup, Phase 1, authorized and IN PROGRESS, Issue #265: Overview and
 > Setup tabs for Places and Merged Places on Core 0.5.0, presentation only; the Concierge helper inventory prepared;
 > WP-11, WP-12, WP-14 and WP-15 unchanged; no requirement minted or changed; not accepted); 0.13.0,
@@ -93,20 +97,20 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2263 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2226 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 712 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 1 | Total active requirements | 2272 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2235 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 721 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 548 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
 | 5 | Requirements not yet implemented | 1346 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
-| 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
-| 7 | Cross-cutting or shared requirements | 674 | this register | mapped to more than one Release 1.0 work package |
+| 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
+| 7 | Cross-cutting or shared requirements | 683 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 49 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
 | 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 31 | this register | a prerequisite is not COMPLETE |
-| 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
+| 14 | Work packages BLOCKED by decisions | 5 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 16 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
 | 17 | Work packages with Owner acceptance evidence | 4 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
@@ -124,14 +128,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 548 | 548 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 18 | 18 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 55 | 55 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
 | NOT YET IMPLEMENTED | 1346 | 0 |
-| BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
-| VERIFICATION ONLY | 63 | 57 |
+| BLOCKED BY DECISION OR DEFINITION | 121 | 3 |
+| VERIFICATION ONLY | 64 | 58 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 45 | 45 |
-| **Total (metric 2)** | 2226 | 712 |
+| **Total (metric 2)** | 2235 | 721 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -208,7 +212,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-005 | Devices & Capabilities commissioning and capability inventory | yes | partial | REFACTOR | WP-15, WP-19 | 42 |
 | CAP-006 | Household vocabulary (contextual vocabulary groups) | partial | partial | REFACTOR | WP-15 | 63 |
 | CAP-007 | Room Interaction functions and defaults | yes | partial | REPLACE | WP-15, WP-19 | 31 |
-| CAP-008 | Room Environment (projection of commissioned environmental sources; environmental authority) | yes | no | RETAIN | WP-12, WP-19 | 29 |
+| CAP-008 | Room Environment (projection of commissioned environmental sources; environmental authority) | yes | no | RETAIN | WP-12, WP-19 | 38 |
 | CAP-009 | Configuration Recovery: Merged Places (P-09) | yes | yes | REFACTOR | WP-13 | 20 |
 | CAP-010 | Configuration Recovery: individual Places | yes | partial | NOT YET IMPLEMENTED | WP-13 | 1 |
 | CAP-011 | Floors as native targeting scope | no | no | NOT YET IMPLEMENTED | WP-16 | 12 |
@@ -278,17 +282,17 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 3 | WP-02 | Performance targets and measurement method | T2 | CAP-190 | #229 | 94 | — | — | READY | G-G |
 | 4 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | T1 | CAP-140 | #230 | 61 | — | — | READY | G-A |
 | 5 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | G | CAP-002, CAP-040 | #226 | 18 | — | — | IN PROGRESS | — |
-| 6 | WP-11 | Narrow-screen navigation fix | T1 | CAP-110 | #226 | 3 | — | DEC-15 | BLOCKED | — |
+| 6 | WP-11 | Narrow-screen navigation fix | T1 | CAP-110 | #226 | 3 | — | — | IN PROGRESS | — |
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
 | 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 179 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
-| 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
-| 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
+| 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 38 | WP-13 | — | IN PROGRESS (critical chain) | — |
+| 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | — | IN PROGRESS | G-C |
 | 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
 | 15 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | COMPLETE | — |
-| 16 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 209 | WP-13 | — | IN PROGRESS | — |
+| 16 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 218 | WP-13 | — | IN PROGRESS | — |
 | 17 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 18 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 19 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
@@ -377,9 +381,9 @@ Automated tests are never acceptance.
 #### WP-11 — Narrow-screen navigation fix
 
 - **Objective:** Fix the narrow-screen navigation defect (bounded).
-- **Deliverables:** Frontend fix, Node tests at 320, 360, 600 px
-- **Automated tests:** Frontend node tests at 320, 360, 600 px
-- **HA-DEV validation:** Owner phone-width check
+- **Deliverables:** Frontend fix (htbw-panel.js header CSS), CSS-contract node tests, Rendered inspection record, Requirement through a dated ui-patterns.md note
+- **Automated tests:** CSS-contract node tests (tests/frontend/narrow-navigation.test.mjs); rendered inspection at 320, 360, 600, 900 and 1024 px, light and dark, narrow true and false
+- **HA-DEV validation:** Owner retest at phone, tablet and desktop widths, light and dark, sidebar open and closed, pointer and keyboard
 - **Owner acceptance / definition of done:** Owner confirms on HA-DEV
 
 #### WP-13A — Store persistence layer (no household-visible change)
@@ -425,17 +429,17 @@ Automated tests are never acceptance.
 #### WP-12 — Environmental authority decisions and implementation
 
 - **Objective:** Environmental authority behaviour per DEC-13, on the htbw.household model.
-- **Deliverables:** environment.py and commissioning changes per DEC-13, test_room_environment.py extension
-- **Automated tests:** test_room_environment.py extension
+- **Deliverables:** environment.py Primary Authority record, projection and sole-candidate rule, htbw/places/environment/update websocket command (administrator), Setup selector and Overview presentation, Room configuration contract amendment and requirements, Backend and frontend tests
+- **Automated tests:** tests/components/htbw/test_environment_authority.py and the test_room_environment.py extension; tests/frontend environment tests
 - **HA-DEV validation:** Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only
 - **Owner acceptance / definition of done:** Owner runtime acceptance
 
 #### WP-14 — Gold reconfiguration-flow evidence
 
 - **Objective:** Gold reconfiguration-flow evidence for the new configuration model.
-- **Deliverables:** Exemption record or reconfigure step per DEC-07, Config flow tests
-- **Automated tests:** Config flow tests
-- **HA-DEV validation:** Owner confirms the reconfigure path
+- **Deliverables:** home-assistant-quality.md reconfiguration-flow row EXEMPT with reason, foundation-architecture.md NF-5 Quality Scale line and row; foundation-decision-package.md line L, Exemption guard test
+- **Automated tests:** test_config_flow.py exemption guard (no reconfigure step; entry data holds only discovery connection data) and the cited existing config flow tests
+- **HA-DEV validation:** None: governance only, no runtime change (the Owner may confirm the entry menu shows no Reconfigure)
 - **Owner acceptance / definition of done:** Quality assessment row updated
 
 #### WP-17 — Foundation contract conformance: object types, stable identity, relationships
@@ -737,14 +741,14 @@ flowchart LR
     WP02["WP-02 READY"]:::ready
     WP03["WP-03 READY"]:::ready
     WP10["WP-10 IN PROGRESS"]:::in_progress
-    WP11["WP-11 BLOCKED"]:::blocked
+    WP11["WP-11 IN PROGRESS"]:::in_progress
     WP13A["WP-13A COMPLETE"]:::complete
     WP30A["WP-30A READY"]:::ready
     WP73["WP-73 READY"]:::ready
     WP13["WP-13 COMPLETE"]:::complete
     WP30B["WP-30B WAITING"]:::waiting
-    WP12["WP-12 BLOCKED"]:::blocked
-    WP14["WP-14 BLOCKED"]:::blocked
+    WP12["WP-12 IN PROGRESS"]:::in_progress
+    WP14["WP-14 IN PROGRESS"]:::in_progress
     WP17["WP-17 IN PROGRESS"]:::in_progress
     WP18["WP-18 COMPLETE"]:::complete
     WP19["WP-19 IN PROGRESS"]:::in_progress
@@ -868,9 +872,9 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 <!-- generated:parallel -->
 | Dependency level | Work packages that may run in parallel once their prerequisites are complete |
 |---|---|
-| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
+| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (IN PROGRESS), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 3 | WP-12 (IN PROGRESS), WP-14 (IN PROGRESS), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
@@ -921,11 +925,11 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-73 | — | BW-REQ-1982 | 0 | — |
 | WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263 | 21 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
-| WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 | 1 | — |
+| WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
 | WP-17 | foundation-contract.md | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 | 0 | — |
 | WP-18 | foundation-contract.md | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2076, BW-REQ-2242 to BW-REQ-2263 | 6 | config_flow.py |
-| WP-19 | room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894 | 19 | — |
+| WP-19 | room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272 | 19 | — |
 | WP-30C | — | see WP-30 | 0 | — |
 | WP-31 | concierge-contract.md, continuity-contract.md, foundation-contract.md, identity-contract.md, operational-trust-contract.md, room-configuration-contract.md, stewardship-contract.md, truth-contract.md | BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1587, BW-REQ-1589 to BW-REQ-1595, BW-REQ-1600 to BW-REQ-1603, BW-REQ-2158 to BW-REQ-2175, BW-REQ-2233 | 0 | — |
 | WP-72 | foundation-contract.md | BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-2091 to BW-REQ-2107 | 2 | __init__.py |
@@ -970,7 +974,6 @@ A blocked requirement stays in the plan; nothing is excluded.
 | Blocker | Requirements | Permanent IDs |
 |---|---|---|
 | DEC-02 | 94 | BW-REQ-1036 to BW-REQ-1129 |
-| DEC-13 | 29 | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 |
 | DEC-17 | 12 | BW-REQ-1194 to BW-REQ-1196, BW-REQ-1465 to BW-REQ-1468, BW-REQ-1555 to BW-REQ-1559 |
 | DEC-20 | 7 | BW-REQ-1223, BW-REQ-1227, BW-REQ-1235, BW-REQ-1238 to BW-REQ-1240, BW-REQ-1242 |
 | DEFINITION GAP | 3 | BW-REQ-1977 to BW-REQ-1978, BW-REQ-1982 |

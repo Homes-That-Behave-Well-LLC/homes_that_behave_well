@@ -586,6 +586,7 @@ def get_place(
             union_groups(holders) if holders else [],
             is_admin=is_admin,
             label=lambda entity_id: _entity_label(hass, entity_id),
+            authority=holders[0].authority if holders else None,
         )
     if record is not None:
         result["room"] = {"configured": True, "readable": holders is not None}
@@ -638,6 +639,7 @@ def _merged_place(
         union_groups([*members, overlay]),
         is_admin=is_admin,
         label=lambda entity_id: _entity_label(hass, entity_id),
+        authority=overlay.authority,
     )
     configuration = _configuration(hass, [*members, overlay], area_ids, is_admin=is_admin)
     result["room"]["functions"] = configuration.pop("functions")

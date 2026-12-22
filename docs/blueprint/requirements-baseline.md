@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 2263 |
-| Release 1.0 | 2226 |
+| Numbered requirements (active) | 2272 |
+| Release 1.0 | 2235 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2209 |
+| Product requirements | 2218 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 69 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1464 / 220 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1473 / 220 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -58,7 +58,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-05 Devices & Capabilities | CAP-005 Devices & Capabilities commissioning and capability inventory | 1.0 | 42 | 1 | yes | Not accepted | #226 |
 | BW-FN-06 Vocabulary | CAP-006 Household vocabulary (contextual vocabulary groups) | 1.0 | 63 | 0 | partial | Not accepted | #226 |
 | BW-FN-07 Room Interaction | CAP-007 Room Interaction functions and defaults | 1.0 | 31 | 0 | yes | Not accepted | #226 |
-| BW-FN-08 Room Environment and environmental authority | CAP-008 Room Environment (projection of commissioned environmental sources; environmental authority) | 1.0 | 29 | 0 | yes | Not accepted | #226 |
+| BW-FN-08 Room Environment and environmental authority | CAP-008 Room Environment (projection of commissioned environmental sources; environmental authority) | 1.0 | 38 | 0 | yes | Not accepted | #226 |
 | BW-FN-09 Truth: Room and People evidence | CAP-050 Truth current-state Facts (including Room Environment Facts) | 1.0 | 81 | 0 | no | Not accepted | — |
 | BW-FN-09 Truth: Room and People evidence | CAP-051 Historical Truth and temporal records | 1.0 | 78 | 0 | no | Not accepted | — |
 | BW-FN-09 Truth: Room and People evidence | CAP-052 Occupancy and presence | 1.0 | 29 | 0 | no | Not accepted | — |
@@ -114,8 +114,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 8 |
-| IMPLEMENTED | 479 |
+| AUTOMATED VERIFIED | 19 |
+| IMPLEMENTED | 477 |
 | NOT STARTED | 1514 |
 | OWNER ACCEPTED | 60 |
 | OWNER RUNTIME VERIFIED | 29 |
@@ -123,13 +123,13 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
-| FEATURE-LEVEL ONLY | 614 |
+| FEATURE-LEVEL ONLY | 612 |
 | NONE | 1530 |
-| REQUIREMENT-LEVEL | 82 |
+| REQUIREMENT-LEVEL | 93 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 632 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 43 |
 | NOT APPLICABLE (not implemented) | 1551 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
@@ -209,7 +209,7 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 ## 7. Gold release blockers (view G)
 
-16 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
+15 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
 
 | ID | Tier | Rule | Assessed | Release-blocking status |
 |---|---|---|---|---|
@@ -226,7 +226,6 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | BW-REQ-1966 | Gold | [entity-disabled-by-default](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-disabled-by-default/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1967 | Gold | [entity-translations](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-translations/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1969 | Gold | [icon-translations](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/icon-translations/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
-| BW-REQ-1970 | Gold | [reconfiguration-flow](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/reconfiguration-flow/) | PASS | AT RISK (the assessed evidence is conditional; see assessment_evidence) |
 | BW-REQ-1971 | Gold | [repair-issues](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/repair-issues/) | PASS | RE-ASSESS FOR RELEASE 1.0 (PASS today; scope grows with CAP-060 and CAP-122, DL-158 addendum) |
 | BW-REQ-1972 | Gold | [stale-devices](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/stale-devices/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 
@@ -234,10 +233,10 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 | Test cases | Count |
 |---|---|
-| FEATURE-LEVEL ONLY | 614 |
-| REQUIREMENT | 131 |
-| UNRESOLVED | 20 |
-| Total | 765 |
+| FEATURE-LEVEL ONLY | 618 |
+| REQUIREMENT | 142 |
+| UNRESOLVED | 25 |
+| Total | 785 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -344,16 +343,16 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-0 | WP-02 | Performance targets and measurement method | R1-FOUNDATION | CAP-190 | 94 | DEC-02 | UNRESOLVED |
 | PH-0 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | R1-FOUNDATION | CAP-140 | 61 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | — | IN_PROGRESS |
-| PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | BLOCKED |
-| PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 29 | DEC-13 | BLOCKED |
+| PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | IN_PROGRESS |
+| PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 38 | DEC-13 | IN_PROGRESS |
 | PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 179 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
-| PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | BLOCKED |
+| PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | IN_PROGRESS |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
-| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 209 | — | IN_PROGRESS |
+| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | IN_PROGRESS |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |

@@ -102,6 +102,13 @@ export function updateAreaEnvironment(hass, areaId, changes) {
   return updateArea(hass, areaId, changes);
 }
 
+// Environmental Primary Authority (DEC-13, DL-217): the administrator's choice for each
+// changed purpose, recorded in the Place's (or Merged Place's) own record. ``authority``
+// maps purpose -> entity_id; the backend checks each is commissioned and available.
+export function updateEnvironmentAuthority(hass, placeId, authority) {
+  return hass.callWS({ type: "htbw/places/environment/update", place_id: placeId, authority });
+}
+
 // Merge Places and Unmerge Place (DL-162). The backend enforces every merge rule.
 export function createMergedPlace(hass, { areaIds, name }) {
   return hass.callWS({ type: "htbw/merged_places/create", area_ids: areaIds, name });

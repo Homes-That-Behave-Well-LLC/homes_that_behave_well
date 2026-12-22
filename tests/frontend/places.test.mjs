@@ -15,7 +15,8 @@ import {
 } from "../../custom_components/htbw/frontend/api.js";
 import {
   ROLE_FUNCTIONS,
-  PENDING_PURPOSES,
+  authorityChanges,
+  environmentBaseline,
   describeWriteError,
   environmentChanges,
   environmentOptions,
@@ -27,6 +28,7 @@ import {
   placeMedia,
   placePath,
   renderPlaceFoundation,
+  renderPlaceOverview,
   renderPlacesList,
   roleCandidates,
   roleState,
@@ -693,19 +695,91 @@ test("Room Environment: a Merged Place and other categories use one source and c
   assert.match(card, /<span>Temperature<\/span><\/dt><dd><span class="subject-meta">2 sources; none is chosen yet\.<\/span><ul class="references"><li>Kitchen temperature <span class="subject-meta">21\.5 °C<\/span><\/li><li>Dining temperature <span class="subject-meta">23 °C<\/span><\/li><\/ul><\/dd>/);
   assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="setup-value">Kitchen humidity<\/span> <span class="subject-meta">40 %<\/span><\/dd>/);
   assert.match(card, /<span>Carbon Dioxide \(CO₂\)<\/span><\/dt><dd><span class="setup-value">Kitchen CO2<\/span> <span class="subject-meta">600 ppm<\/span><\/dd>/);
-  assert.match(card, /A Merged Place can&#39;t record a choice among several sources yet, so none is picked on its behalf\./);
+  assert.match(card, /With several sources for a reading, the one you choose is saved for this Merged Place; each Area keeps its own settings\./);
   assert.ok(!card.includes("combobox") && !card.includes("save-environment"));
   assert.deepEqual(noneRemoved(card), []);
 });
 
-test("Room Environment: categories awaiting a decision are listed, and the mold scales stay apart", () => {
-  const card = section(renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value, "environment-title");
-  assert.equal(PENDING_PURPOSES.length, 15);
-  assert.match(card, /<summary>Categories awaiting a decision \(15\)<\/summary>/);
-  for (const name of ["Dew Point", "Illuminance", "UV", "VOC", "Formaldehyde", "Ozone", "Nitrogen Dioxide", "CO₂", "PM2.5", "PM10", "Mold", "Leak", "Pressure", "Vibration", "Noise"]) {
-    assert.ok(card.includes(`<li>${name}</li>`), name);
-  }
+// --- Environmental Primary Authority (WP-12; DEC-13, DL-217) ----------------------------
+
+const LUX_A = source("sensor.den_window_illuminance", "Den window illuminance", { value: "120", unit: "lx" });
+const LUX_B = source("sensor.den_shelf_illuminance", "Den shelf illuminance", { value: "80", unit: "lx" });
+const LUX_OFF = source("sensor.den_door_illuminance", "Den door illuminance", { available: false, value: "unavailable", unit: "lx" });
+const recordedEnv = (illuminance, extra = {}) => ({ ...NATIVE_ENV, others: { illuminance, ...extra } });
+const severalLux = { candidates: [{ ...LUX_A, settable: true }, { ...LUX_B, settable: true }, { ...LUX_OFF, settable: false }], count: 3, selected: null, recorded: false, commissioned: true };
+
+test("Primary Authority: several sources offer an administrator one choice in Setup", () => {
+  const place = { ...SETUP_DEN, environment: recordedEnv(severalLux) };
+  const card = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(card, /data-combo="env:illuminance" data-selected-label=""/);
+  assert.match(card, /Needs attention: choose one\./);
+  assert.deepEqual(authorityChanges(place, { illuminance: LUX_B.id }), { illuminance: LUX_B.id });
+  assert.deepEqual(authorityChanges(place, { illuminance: LUX_OFF.id }), {}, "an unavailable source is never a new choice");
+  assert.deepEqual(authorityChanges(place, { illuminance: "sensor.elsewhere" }), {}, "never a source that is not commissioned");
+  assert.deepEqual(environmentChanges(place, { illuminance: LUX_B.id }), {}, "never a native Area change");
+  const changed = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace({ environment: { illuminance: LUX_B.id } }) }).value, "environment-title");
+  assert.match(changed, /data-action="save-environment" >Save selections<\/button>/);
+  assert.match(changed, /data-combo="env:illuminance" data-selected-label="Den shelf illuminance"/);
+});
+
+test("Primary Authority: a recorded source is shown, kept, and choosing it again is no change", () => {
+  const recorded = { ...severalLux, selected: LUX_A, recorded: true };
+  const place = { ...SETUP_DEN, environment: recordedEnv(recorded) };
+  assert.equal(environmentBaseline(place, "illuminance"), LUX_A.id);
+  assert.equal(environmentBaseline(place, "temperature"), DEN_T.id, "Physical Temperature compares with the native setting");
+  assert.deepEqual(authorityChanges(place, { illuminance: LUX_A.id }), {});
+  const card = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(card, /data-combo="env:illuminance" data-selected-label="Den window illuminance"/);
+  assert.ok(!card.includes("save-environment"), "nothing to save");
+  // A household user reads the source in use, with no selector.
+  const user = section(renderPlaceFoundation(ready({ ...place, interaction: undefined, environment: { ...place.environment, can_change: false } }), { isAdmin: false, form: null }).value, "environment-title");
+  assert.match(user, /<span class="setup-value">Den window illuminance<\/span> <span class="subject-meta">120 lx<\/span>/);
+  assert.ok(!user.includes("combobox"));
+});
+
+test("Primary Authority: an unavailable or no longer commissioned source is kept and said so", () => {
+  const unavailable = { ...severalLux, selected: LUX_OFF, recorded: true };
+  const card = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: recordedEnv(unavailable) }), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(card, /data-selected-label="Den door illuminance"/);
+  assert.ok(card.includes(STRINGS.places.unavailableTag), "reported unavailable");
+  const stale = { candidates: [{ ...LUX_B, settable: true }], count: 1, selected: LUX_A, recorded: true, commissioned: false };
+  const place = { ...SETUP_DEN, environment: recordedEnv(stale) };
+  const admin = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(admin, /No longer in Devices &amp; Capabilities\. It stays the chosen source until you choose another\./);
+  assert.match(admin, /data-combo="env:illuminance" data-selected-label="Den window illuminance"/, "a replacement can be chosen");
+  assert.deepEqual(authorityChanges(place, { illuminance: LUX_B.id }), { illuminance: LUX_B.id });
+  const overview = renderPlaceOverview(ready(place), { isAdmin: true, setupPath: "/htbw/places/den/setup", dirty: false }).value;
+  assert.match(overview, /No longer in Devices &amp; Capabilities/);
+  assert.ok(!overview.includes('data-combo="env:'), "no authority control on the Overview");
+});
+
+test("Primary Authority: a Merged Place chooses its Temperature among its Areas' sources", () => {
+  const merged = {
+    mode: "merged",
+    can_change: true,
+    purposes: {
+      temperature: { selected: null, count: 2, recorded: false, commissioned: true, candidates: [{ ...source("sensor.kitchen_t", "Kitchen temperature"), settable: true }, { ...source("sensor.dining_t", "Dining temperature", { value: "23" }), settable: true }] },
+      humidity: { selected: source("sensor.kitchen_h", "Kitchen humidity", { value: "40", unit: "%" }), count: 1, recorded: true, commissioned: true, candidates: [] },
+    },
+    others: {},
+  };
+  const place = { ...MERGED_PLACE, environment: merged };
+  const card = section(renderPlaceFoundation(ready(place), { isAdmin: true, form: workspace({ areaId: "merged~1" }) }).value, "environment-title");
+  assert.match(card, /data-combo="env:temperature" data-selected-label=""/);
+  assert.ok(!card.includes("/config/areas/"), "no native Area link for a Merged Place");
+  assert.deepEqual(authorityChanges(place, { temperature: "sensor.dining_t" }), { temperature: "sensor.dining_t" });
+  assert.deepEqual(environmentChanges(place, { temperature: "sensor.dining_t" }), {}, "a Merged Place never writes a native Area setting");
+  assert.equal(environmentBaseline(place, "humidity"), "sensor.kitchen_h");
+});
+
+test("Primary Authority: the air-Q mold-free index keeps its own meaning; the scales stay apart", () => {
+  const mold = { candidates: [{ ...source("sensor.den_mold", "Den mold-free index", { value: "82", unit: "%" }), settable: true }], count: 1, selected: source("sensor.den_mold", "Den mold-free index", { value: "82", unit: "%" }), recorded: true, commissioned: true };
+  const card = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: { ...NATIVE_ENV, others: { airq_mold_index: mold } } }), { isAdmin: true, form: workspace() }).value, "environment-title");
+  assert.match(card, /<span class="setup-value">Den mold-free index<\/span> <span class="subject-meta">82 %<\/span>/);
+  assert.match(card, /Mold-free index from air-Q: higher is better, shown as air-Q reports it\./);
   assert.match(card, /mold-free index \(higher is better, such as air-Q&#39;s\) and Asset Intelligence&#39;s calculated mold risk \(higher is worse\) are different scales, kept separate and never combined\./);
+  assert.match(card, /Secondary sources and exclusions can&#39;t be recorded yet\./);
+  assert.ok(!card.includes("Categories awaiting a decision"));
 });
 
 // --- Room Environment native source icons (DL-177 Room Environment extension) ----------

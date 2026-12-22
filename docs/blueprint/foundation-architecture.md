@@ -95,7 +95,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 |---|---|---|---|---|---|---|---|
 | FR-01 | Native subject reference and provisioning | A C D | Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013). | none (native registries) | CAP-001 CAP-002 CAP-011 CAP-013 CAP-020 | 86 (86) | **IMPLEMENTED** — Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17. |
 | FR-02 | Core configuration persistence and the household entry | B S V | Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration. | Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery. | CAP-112 | 63 (63) | **PROPOSED** — Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation. |
-| FR-03 | Places commissioning | C E F G H | Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id. | htbw.household | CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-012 | 275 (275) | **IMPLEMENTED** — Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 open. |
+| FR-03 | Places commissioning | C E F G H | Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id. | htbw.household | CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-012 | 284 (284) | **IMPLEMENTED** — Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 approved (DL-217), implemented by WP-12 in Core 0.6.0, Owner runtime acceptance pending. |
 | FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 128 (128) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
 | FR-05 | Truth: observations, Facts and evidence foundation | M R H | Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations. | Store htbw.truth (Current Projections and Change Records, DL-92) | CAP-050 CAP-051 CAP-052 CAP-114 | 204 (204) | **APPROVED BUT NOT BUILT** — Room Environment projection exists in FR-03; the Truth responsibility itself is not built. |
 | FR-06 | Stewardship evaluations | H Q R | Evaluation results and Stewardship records. | Store htbw.stewardship | CAP-061 CAP-063 CAP-064 | 101 (101) | **APPROVED BUT NOT BUILT** — At Risk semantics depend on OD-98 (#220). |
@@ -192,7 +192,7 @@ configuration moves into a private partition of `htbw.household`, and every acce
 | People | Person partition of `htbw.household`; authority in `htbw.trust`; no visible subentries (DEC-08) |
 | Messaging | Surface declarations in `htbw.household`; escalation policy in `htbw.trust`; Communications are records in `htbw.communication`, not configuration |
 | Identity | Voiceprint associations in `htbw.trust`; Voiceprints stay in the App |
-| Environmental authority | `htbw.household`, whatever DEC-13 decides |
+| Environmental authority | `htbw.household`: the Primary Authority record in the Place record (DEC-13 approved, DL-217) |
 | Evidence | Not configuration: owner Stores per DL-92 |
 | Recovery | Evidence for every `htbw.household` record; never `htbw.trust` (DEC-05) |
 | Asset absorption | Asset Records are governed records (`htbw.stewardship`); adoption never writes configuration Stores |
@@ -545,7 +545,7 @@ invented.
 | entity-unique-id, has-entity-name, entity-event-setup, entity-unavailable, parallel-updates | EXEMPT (no entities) | Applies once FR-12 ships | `unique_id` from stable IDs (household, Area, Asset); translated names; subscriptions in `async_added_to_hass`; availability from the owner's load state; `PARALLEL_UPDATES = 0` (push, no polling) | WP-41 evidence |
 | devices, dynamic-devices, stale-devices | EXEMPT | Applies with Asset Devices and Place service devices | Devices created with their record, removed with it; `async_remove_config_entry_device` refuses removal of live records | WP-50, WP-41 evidence |
 | entity-category, entity-device-class, entity-disabled-by-default, entity-translations, icon-translations | EXEMPT | Applies with FR-12 | Diagnostic category for completeness; `problem` and enum device classes; low-value entities disabled by default; strings.json and icons.json | WP-41 evidence |
-| reconfiguration-flow | PASS, AT RISK | Applies | Household `async_step_reconfigure` (NF-5) instead of Room subentry flows | DEC-03, DEC-07, WP-14 |
+| reconfiguration-flow | EXEMPT (DL-216) | Applies | Exempt while the entry holds no household-entered setup data (official exception 1); the household `async_step_reconfigure` (NF-5) is added when it does, at the latest with IF-11 pairing | DEC-03, DEC-07 (DL-216), WP-14 |
 | diagnostics | PASS, re-assess | Applies | Diagnostics cover every Store and the Explainability state with redaction | WP-70 |
 | repair-issues | PASS, re-assess | Applies | Store corruption, storage unavailability, recovery and stale references raise actionable issues | WP-70 |
 | docs-removal-instructions | PASS | Applies | Must describe the section 14 table | WP-72 |
@@ -570,7 +570,7 @@ unresolved decision, not a redesign.
 | Identity boundary (accepted, DL-36, DL-154) | SUPPORTS: originating Room | SUPPORTS | SUPPORTS: originator and audience resolution | SUPPORTS | NOT AFFECTED | SUPPORTS | NOT AFFECTED | NOT AFFECTED | SUPPORTS: App data preserved | SUPPORTS: Voiceprints in the App branch | SUPPORTS: no identity entities by default | SUPPORTS: Person and purpose before any request |
 | DEC-12 automation outputs | SUPPORTS: Place service device when needed | CONDITIONAL: DEC-20 | SUPPORTS: delivery outcome event entity | SUPPORTS: nothing private exposed | SUPPORTS: Room Environmental Status | SUPPORTS | SUPPORTS: Repairs | SUPPORTS: Asset Device At Risk | SUPPORTS: entry-scoped | NOT AFFECTED | SUPPORTS | SUPPORTS: same catalog rule |
 | Delivery Surface model (DEC-12) | SUPPORTS: declarations in htbw.household | SUPPORTS: private versus shared audience | SUPPORTS | SUPPORTS | NOT AFFECTED | NOT AFFECTED | SUPPORTS: with household snapshots | NOT AFFECTED | SUPPORTS | NOT AFFECTED | SUPPORTS | SUPPORTS |
-| Evidence foundation (Truth Fact dimensions, accepted) | SUPPORTS: Room Environment Facts | CONDITIONAL: DEC-20 for outputs | NOT AFFECTED | SUPPORTS: evidence families | CONDITIONAL: DEC-13 | SUPPORTS | NOT AFFECTED | CONDITIONAL: OD-98 At Risk semantics | SUPPORTS: retained | SUPPORTS: optional history retention | SUPPORTS | CONDITIONAL: Advanced Analytics undefined (DEC-23) |
+| Evidence foundation (Truth Fact dimensions, accepted) | SUPPORTS: Room Environment Facts | CONDITIONAL: DEC-20 for outputs | NOT AFFECTED | SUPPORTS: evidence families | SUPPORTS: DEC-13 approved (DL-217) | SUPPORTS | NOT AFFECTED | CONDITIONAL: OD-98 At Risk semantics | SUPPORTS: retained | SUPPORTS: optional history retention | SUPPORTS | CONDITIONAL: Advanced Analytics undefined (DEC-23) |
 | DEC-04 removal | SUPPORTS | SUPPORTS | SUPPORTS: retained | SUPPORTS | SUPPORTS | SUPPORTS | SUPPORTS | SUPPORTS: Asset Intelligence untouched | SUPPORTS | SUPPORTS: never silently deleted | SUPPORTS | SUPPORTS |
 <!-- /generated:impact -->
 
@@ -605,8 +605,8 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 834 |
-| CONFIRMED REQUIREMENT | 618 |
+| ARCHITECTURAL CONSTRAINT | 838 |
+| CONFIRMED REQUIREMENT | 623 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |
@@ -615,22 +615,21 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2076 |
-| HOME, CONDITIONAL ON A DECISION | 48 |
+| HOME | 2114 |
+| HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2076 |
-| HOME, CONDITIONAL ON A DECISION | 48 |
+| HOME | 2114 |
+| HOME, CONDITIONAL ON A DECISION | 19 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 106 |
 | NOT COMMITTED (HOME AVAILABLE) | 24 |
 
 | Release 1.0 requirements conditional on | Requirements | Decision |
 |---|---|---|
-| DEC-13 | 29 | existing Owner decision (owner-decision-package.md) |
 | DEC-17 | 12 | existing Owner decision (owner-decision-package.md) |
 | DEC-20 | 7 | existing Owner decision (owner-decision-package.md) |
 
@@ -660,14 +659,15 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 ## 19. Owner architecture decisions (Deliverable Q; directive section 30)
 
 Existing decisions DEC-02, DEC-07, DEC-13, DEC-15 to DEC-18, DEC-20 to DEC-23 are unchanged and stay in
-[owner-decision-package.md](owner-decision-package.md). The packages below give each Foundation-shaping
+[owner-decision-package.md](owner-decision-package.md) (2026-12-22: DEC-07, DEC-13 and DEC-15 are since
+Owner approved, DL-216 to DL-218). The packages below give each Foundation-shaping
 decision's full record; DEC-24 is new.
 
 <!-- generated:decisions -->
 ### DEC-03 — Core configuration persistence and cross-store consistency
 
 - **Status:** OWNER APPROVED (not Owner-approved)
-- **Governing requirements:** 436 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 445 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Config entry, Store helper and Repairs (NF-1 to NF-5, NF-13, NF-16, NF-18). Home Assistant's own registries persist through the same Store helper.
 - **Alternatives considered:**
   - A. Keep Room and Merged Room config subentries: Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): it fails the one-gear target, keeps a second Room workflow, and has no home for People.
@@ -681,7 +681,7 @@ decision's full record; DEC-24 is new.
 - **Trade-offs:** A corrupt htbw.household stops Places and People together (recovered from evidence); configuration leaves the native Integration page, so the panel is the only editing surface; existing subentries need the clean baseline (DEC-16); P-09's subentry trigger is replaced and must be re-accepted at runtime.
 - **Failure behaviour:** C1 to C10. A marked Store that loads as None: ConfigEntryError for htbw.household, fail closed for htbw.trust, protected changes blocked for the recovery Store; nothing initialized empty; Repairs offers governed recovery. Write failure: not acknowledged, read-only until a verified write.
 - **Security:** htbw.household, htbw.trust and the recovery Store use private=True; diagnostics redact the Person partition; recovery never restores trust.
-- **Quality Scale:** reconfiguration-flow by a household reconfigure step (NF-5); repair-issues for C2 to C9; diagnostics with redaction; runtime-data, unique-config-entry and config-entry-unloading unchanged.
+- **Quality Scale:** reconfiguration-flow exempt while the entry holds no household-entered setup data, and by a household reconfigure step (NF-5) as soon as it does, at the latest with IF-11 (amended by DL-216, DEC-07); repair-issues for C2 to C9; diagnostics with redaction; runtime-data, unique-config-entry and config-entry-unloading unchanged.
 - **Release 1.0:** Unblocks WP-13A (Store layer), then WP-13 (Places move) and People (WP-20, WP-21). · **Release 2.0:** IF-11 pairing in the entry; source-scope associations in htbw.trust; no Release 2.0 data in configuration. · **Release 3.0:** A new responsibility adds its own Store with a declared lifecycle, recovery class and removal class.
 - **Verification obligations:** As tests.
 - **Ledger entries amended if approved:** DL-151, DL-162, DL-179

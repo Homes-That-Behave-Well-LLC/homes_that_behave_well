@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2263,
+   "value": 2272,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2226,
+   "value": 2235,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 712,
+   "value": 721,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -60,14 +60,14 @@
   {
    "n": 6,
    "metric": "Requirements blocked by open decisions or definition",
-   "value": 150,
+   "value": 121,
    "source": "this register",
    "rule": "a definition gap or a decision condition on the requirement itself"
   },
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 674,
+   "value": 683,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -116,7 +116,7 @@
   {
    "n": 14,
    "metric": "Work packages BLOCKED by decisions",
-   "value": 8,
+   "value": 5,
    "source": "this register",
    "rule": "an open blocking decision"
   },
@@ -332,10 +332,8 @@
     "#226"
    ],
    "prerequisites": [],
-   "blocking_decisions": [
-    "DEC-15"
-   ],
-   "execution_status": "BLOCKED",
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/frontend/api.js",
@@ -560,8 +558,8 @@
     "CAP-008"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 29,
-   "requirement_ids": "BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894",
+   "requirements": 38,
+   "requirement_ids": "BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272",
    "contracts": [
     "docs/contracts/room-configuration-contract.md"
    ],
@@ -571,10 +569,8 @@
    "prerequisites": [
     "WP-13"
    ],
-   "blocking_decisions": [
-    "DEC-13"
-   ],
-   "execution_status": "BLOCKED",
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/environment.py"
    ],
@@ -602,10 +598,8 @@
    "prerequisites": [
     "WP-13"
    ],
-   "blocking_decisions": [
-    "DEC-07"
-   ],
-   "execution_status": "BLOCKED",
+   "blocking_decisions": [],
+   "execution_status": "IN PROGRESS",
    "existing_code": [
     "custom_components/htbw/config_flow.py"
    ],
@@ -703,8 +697,8 @@
     "CAP-008"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 209,
-   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894",
+   "requirements": 218,
+   "requirement_ids": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272",
    "contracts": [
     "docs/contracts/room-configuration-contract.md"
    ],
@@ -2022,7 +2016,7 @@
     "WP-12",
     "WP-19"
    ],
-   "requirements": 29
+   "requirements": 38
   },
   {
    "id": "CAP-009",
@@ -5830,11 +5824,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -5856,11 +5848,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -5882,11 +5872,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -5908,11 +5896,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29669,11 +29655,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29695,11 +29679,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29721,11 +29703,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29747,11 +29727,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29773,11 +29751,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29799,11 +29775,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -29825,11 +29799,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -30035,13 +30007,11 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-12",
     "WP-19"
@@ -30061,11 +30031,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -30087,11 +30055,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -42152,11 +42118,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -42178,11 +42142,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -42204,11 +42166,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43475,11 +43435,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43501,11 +43459,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43527,11 +43483,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43553,11 +43507,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43579,11 +43531,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43605,11 +43555,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43631,11 +43579,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43657,11 +43603,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43683,11 +43627,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "VERIFICATION ONLY",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -43709,11 +43651,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -44169,11 +44109,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -44195,11 +44133,9 @@
     "#226",
     "#265"
    ],
-   "delivery": "BLOCKED BY DECISION OR DEFINITION",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
-   "blocking": [
-    "DEC-13"
-   ],
+   "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
    "implementation": "IMPLEMENTED",
    "verification": [
@@ -46221,8 +46157,8 @@
    "delivery": "VERIFICATION ONLY",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "IMPLEMENTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-14",
     "WP-70",
@@ -52856,6 +52792,222 @@
     "WP-18"
    ],
    "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))"
+  },
+  {
+   "id": "BW-REQ-2264",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2265",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2266",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2267",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2268",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2269",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2270",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2271",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2272",
+   "feature": "CAP-008",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/room-configuration-contract.md",
+   "work_packages": [
+    "WP-12",
+    "WP-19"
+   ],
+   "issues": [
+    "#226",
+    "#265"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-12",
+    "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
   }
  ]
 }

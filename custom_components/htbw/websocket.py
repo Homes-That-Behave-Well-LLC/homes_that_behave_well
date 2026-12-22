@@ -18,6 +18,7 @@ own record.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import probatio
@@ -48,7 +49,8 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
-from .const import DOMAIN, RECORD_PLACE, InteractionFunction
+from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
+from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
@@ -70,6 +72,7 @@ COMMAND_MERGED_UPDATE = "htbw/merged_places/update"
 COMMAND_MERGED_UNMERGE_PLAN = "htbw/merged_places/unmerge_plan"
 COMMAND_MERGED_UNMERGE = "htbw/merged_places/unmerge"
 COMMAND_INVENTORY = "htbw/capabilities/inventory"
+COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -77,6 +80,8 @@ ERR_ALREADY_CONFIGURED = "already_configured"
 ERR_INVALID_FORMAT = "invalid_format"
 ERR_UNSUPPORTED_REFERENCE_TYPE = "unsupported_reference_type"
 ERR_UNREADABLE_ROOM = "unreadable_room"
+ERR_ENVIRONMENT_NATIVE = "environment_native"
+ERR_ENVIRONMENT_INELIGIBLE = "environment_ineligible"
 
 _ROOM_WRITE_SCHEMA: dict[Any, Any] = {
     probatio.Required("area_id"): str,
@@ -103,6 +108,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_merged_unmerge_plan,
         ws_merged_unmerge,
         ws_capability_inventory,
+        ws_environment_update,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -530,3 +536,73 @@ def ws_capability_inventory(
     Read only and Administrator only: it names every integration and resource.
     """
     connection.send_result(msg["id"], build_inventory(hass))
+
+
+# --- Environmental Primary Authority (DEC-13, DL-217) -----------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_ENVIRONMENT_UPDATE,
+        probatio.Required("place_id"): str,
+        probatio.Required("authority"): {str: str},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_environment_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Record an administrator's Primary Authority choice for a Place (DEC-13, DL-217).
+
+    ``place_id`` is an Area's id or a Merged Place's id; ``authority`` maps each changed
+    purpose to the chosen source. Only those purposes change; everything else in the
+    record stays, and the write is the one verified commit (CR-2) with the record checked
+    unchanged since it was read. A choice must be a commissioned, eligible and available
+    source of that purpose. A Physical Place's Temperature and Humidity are refused: they
+    stay the native Area settings, changed through Home Assistant's own Area update (DL-157).
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    place_id = msg["place_id"]
+    merged = place_id.startswith(MERGED_ID_PREFIX)
+    record = merged_record(entry, place_id) if merged else place_record_for(entry, place_id)
+    if record is None:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Place")
+        return
+    try:
+        if merged:
+            members, owner = place_holders(hass, entry, parse_merged(record))
+            groups = union_groups([*members, owner])
+        else:
+            owner = load_holder(place_id, record)
+            groups = owner.groups
+    except KeyError, TypeError, ValueError:
+        connection.send_error(msg["id"], ERR_UNREADABLE_ROOM, "The stored data is invalid")
+        return
+    choices: dict[str, str] = msg["authority"]
+    if not choices:
+        connection.send_error(msg["id"], ERR_INVALID_FORMAT, "No purpose to change")
+        return
+    allowed = recordable_purposes(merged=merged)
+    for purpose, entity_id in choices.items():
+        if purpose not in allowed:
+            code = ERR_ENVIRONMENT_NATIVE if purpose in NATIVE_PURPOSES else ERR_INVALID_FORMAT
+            connection.send_error(msg["id"], code, f"{purpose} cannot be recorded here")
+            return
+        if not choice_eligible(hass, groups, purpose, entity_id):
+            connection.send_error(
+                msg["id"], ERR_ENVIRONMENT_INELIGIBLE, f"{entity_id} is not an eligible source"
+            )
+            return
+    updated = replace(owner, authority={**owner.authority, **choices})
+    try:
+        protected = await async_commit(
+            hass, entry, [put(replace(record, data=holder_data(updated)), record)]
+        )
+    except CommissioningError as err:
+        _send_commissioning_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], {"place_id": place_id, "recovery_protected": protected})

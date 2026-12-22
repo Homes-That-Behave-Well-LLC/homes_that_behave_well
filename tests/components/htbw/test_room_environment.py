@@ -3,7 +3,8 @@
 Room Environment is derived from commissioned Devices & Capabilities sources only: zero
 is not configured, one is used, several need the household's choice. A native Area
 setting never fills a row by itself; BehavesWell never stores a copy and never writes
-it. A Merged Place chooses none among several. Synthetic data only.
+it. A Merged Place chooses none among several until an administrator records one
+(test_environment_authority.py). Synthetic data only.
 """
 
 from __future__ import annotations
@@ -277,9 +278,16 @@ async def test_merged_place_shows_each_area_and_chooses_none(
     merged_id = created["result"]["merged_id"]
     place = (await _call(client, {"type": "htbw/places/get", "area_id": merged_id}))["result"]
     env = place["environment"]
-    assert env["mode"] == "merged" and env["can_change"] is False
+    # An administrator may record the Merged Place's own choice (DEC-13 59.2(a)).
+    assert env["mode"] == "merged" and env["can_change"] is True
     # The constituents' native settings never fill the Merged Place's rows.
-    assert env["purposes"]["temperature"] == {"selected": None, "count": 0, "candidates": []}
+    assert env["purposes"]["temperature"] == {
+        "selected": None,
+        "count": 0,
+        "candidates": [],
+        "recorded": False,
+        "commissioned": True,
+    }
     temperatures = ["sensor.kitchen_temperature", "sensor.dining_temperature"]
     saved = await _call(
         client,

@@ -374,7 +374,7 @@
    "removal": "Removed with htbw.household.",
    "release_role": "R1 home",
    "status": "IMPLEMENTED",
-   "status_note": "Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 open.",
+   "status_note": "Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 approved (DL-217), implemented by WP-12 in Core 0.6.0, Owner runtime acceptance pending.",
    "decisions": [
     "DEC-03",
     "DEC-05",
@@ -1684,7 +1684,7 @@
    "tradeoffs": "A corrupt htbw.household stops Places and People together (recovered from evidence); configuration leaves the native Integration page, so the panel is the only editing surface; existing subentries need the clean baseline (DEC-16); P-09's subentry trigger is replaced and must be re-accepted at runtime.",
    "failure": "C1 to C10. A marked Store that loads as None: ConfigEntryError for htbw.household, fail closed for htbw.trust, protected changes blocked for the recovery Store; nothing initialized empty; Repairs offers governed recovery. Write failure: not acknowledged, read-only until a verified write.",
    "security": "htbw.household, htbw.trust and the recovery Store use private=True; diagnostics redact the Person partition; recovery never restores trust.",
-   "quality": "reconfiguration-flow by a household reconfigure step (NF-5); repair-issues for C2 to C9; diagnostics with redaction; runtime-data, unique-config-entry and config-entry-unloading unchanged.",
+   "quality": "reconfiguration-flow exempt while the entry holds no household-entered setup data, and by a household reconfigure step (NF-5) as soon as it does, at the latest with IF-11 (amended by DL-216, DEC-07); repair-issues for C2 to C9; diagnostics with redaction; runtime-data, unique-config-entry and config-entry-unloading unchanged.",
    "release_1": "Unblocks WP-13A (Store layer), then WP-13 (Places move) and People (WP-20, WP-21).",
    "release_2": "IF-11 pairing in the entry; source-scope associations in htbw.trust; no Release 2.0 data in configuration.",
    "release_3": "A new responsibility adds its own Store with a declared lifecycle, recovery class and removal class.",
@@ -2230,7 +2230,7 @@
      "People": "CONDITIONAL: DEC-20 for outputs",
      "Messaging": "NOT AFFECTED",
      "Identity": "SUPPORTS: evidence families",
-     "Environmental authority": "CONDITIONAL: DEC-13",
+     "Environmental authority": "SUPPORTS: DEC-13 approved (DL-217)",
      "Evidence": "SUPPORTS",
      "Recovery": "NOT AFFECTED",
      "Asset absorption": "CONDITIONAL: OD-98 At Risk semantics",
@@ -3459,7 +3459,7 @@
    {
     "decision": "DEC-03",
     "current": "config-flow, unique-config-entry, runtime-data and config-entry-unloading evidenced today; reconfiguration rests on subentries",
-    "release_1": "reconfiguration-flow through a household reconfigure step; diagnostics with redaction of the Person partition; test-coverage of C1 to C10",
+    "release_1": "reconfiguration-flow exempt while the entry holds no household-entered setup data (DL-216), and through a household reconfigure step (NF-5) as soon as it does; diagnostics with redaction of the Person partition; test-coverage of C1 to C10",
     "future": "strict-typing (Platinum) unchanged",
     "blocking": "None, if diagnostics redaction and the corruption tests land with WP-13A",
     "exemptions": "None"

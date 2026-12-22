@@ -307,7 +307,7 @@
         "CMP-APP"
       ],
       "release_consequence": "Slice 2",
-      "resolution": "Bounded fix after authorization.",
+      "resolution": "RESOLVED AT DECISION LEVEL (DL-218): DEC-15 approved; the bounded fix is WP-11 (implementation and Owner runtime acceptance pending).",
       "decision": "DEC-15"
     },
     {
@@ -320,7 +320,7 @@
         "CMP-CORE"
       ],
       "release_consequence": "Gold gate",
-      "resolution": "Exemption (recommended) or household reconfigure step.",
+      "resolution": "RESOLVED (DL-216): DEC-07 outcome C; reconfiguration-flow recorded EXEMPT for the current configuration model in home-assistant-quality.md (WP-14); NF-5 required once the entry holds household-entered setup data, at the latest with IF-11.",
       "decision": "DEC-07"
     },
     {
@@ -376,7 +376,7 @@
         "CMP-FND"
       ],
       "release_consequence": "Slice 2",
-      "resolution": "Owner decisions.",
+      "resolution": "RESOLVED AT DECISION LEVEL (DL-217): DEC-13 59.1(a), 59.2(a), 59.3(a), 59.4(b), 59.5 corrected; implementation WP-12 (Owner runtime acceptance pending). Secondary/Corroborating and Explicit Exclusion stay open (BW-REQ-0058, BW-REQ-1230).",
       "decision": "DEC-13"
     },
     {

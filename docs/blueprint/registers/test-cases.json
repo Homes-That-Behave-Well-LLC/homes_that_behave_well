@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 765,
-  "cited": 35,
-  "file_level_only": 730
+  "cases": 785,
+  "cited": 38,
+  "file_level_only": 747
  },
  "entries": [
   {
@@ -963,7 +963,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-1955"
+    "BW-REQ-1955",
+    "BW-REQ-1970"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -1015,6 +1016,36 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_config_flow.py::test_reconfiguration_flow_exemption_holds",
+   "file": "tests/components/htbw/test_config_flow.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-1970: reconfiguration-flow is EXEMPT only while the entry holds no",
+   "cites": [
+    "DL-145",
+    "DL-216"
+   ],
+   "components": [
+    "CMP-CORE"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-112",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1970"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2366,6 +2397,229 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-1953"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_sole_candidate_is_recorded_and_never_silently_replaced",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-1243: one eligible source is recorded when the Place is saved; a later",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1243",
+    "BW-REQ-2264",
+    "BW-REQ-2266",
+    "BW-REQ-2267"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_several_sources_record_none_until_an_administrator_chooses",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "With several sources nothing is recorded until an administrator chooses; a",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2265",
+    "BW-REQ-2268"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_recorded_authority_persists_across_restart",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "The record is household configuration in htbw.household (DEC-03): it survives a",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2264",
+    "BW-REQ-2267",
+    "BW-REQ-2271"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_unavailable_authority_is_kept_reported_and_never_substituted",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "An unavailable recorded source is kept, reported and never substituted; an",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2267",
+    "BW-REQ-2268"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_decommissioning_the_recorded_source_clears_it",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "A selection never outlives its commissioning (DL-171): the household's own save",
+   "cites": [
+    "DL-171"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2269"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_physical_place_temperature_and_humidity_stay_native",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "DL-157: BehavesWell records no Temperature or Humidity for a Physical Place.",
+   "cites": [
+    "DL-157"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2264"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_mold_free_index_is_selectable_with_its_native_meaning",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "DEC-13 59.3(a): the air-Q index is recorded as reported; no heuristic is offered.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2272"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_merged_place_records_one_constituent_source_per_purpose",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "DEC-13 59.2(a): the Merged Place's own record, Temperature included; member Places",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2264",
+    "BW-REQ-2270"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_unmerge_removes_the_selection_and_copies_nothing",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "Unmerge removes the Merged Place with its record and copies no selection.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2270"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_environment_authority.py::test_member_area_removal_keeps_and_reports_the_selection",
+   "file": "tests/components/htbw/test_environment_authority.py",
+   "runner": "pytest",
+   "behaviour": "A recorded source whose member Place is removed permanently is kept and reported",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2267",
+    "BW-REQ-2270"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -14476,6 +14730,101 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
+   "file": "tests/frontend/narrow-navigation.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/narrow-navigation.test.mjs::touch targets, focus outlines and the current-tab mark are unchanged",
+   "file": "tests/frontend/narrow-navigation.test.mjs",
+   "runner": "node:test",
+   "behaviour": "touch targets, focus outlines and the current-tab mark are unchanged",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/narrow-navigation.test.mjs::the phone compact menu is untouched by the correction",
+   "file": "tests/frontend/narrow-navigation.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the phone compact menu is untouched by the correction",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/narrow-navigation.test.mjs::a keyboard-focused tab is brought fully into view inside the header",
+   "file": "tests/frontend/narrow-navigation.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a keyboard-focused tab is brought fully into view inside the header",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/narrow-navigation.test.mjs::both headers keep every destination, in order, with the current one marked",
+   "file": "tests/frontend/narrow-navigation.test.mjs",
+   "runner": "node:test",
+   "behaviour": "both headers keep every destination, in order, with the current one marked",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/native-icon.test.mjs::identifiers are Home Assistant's own prefix:name values; anything else is not an icon",
    "file": "tests/frontend/native-icon.test.mjs",
    "runner": "node:test",
@@ -15950,10 +16299,106 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/places.test.mjs::Room Environment: categories awaiting a decision are listed, and the mold scales stay apart",
+   "id": "tests/frontend/places.test.mjs::Primary Authority: several sources offer an administrator one choice in Setup",
    "file": "tests/frontend/places.test.mjs",
    "runner": "node:test",
-   "behaviour": "Room Environment: categories awaiting a decision are listed, and the mold scales stay apart",
+   "behaviour": "Primary Authority: several sources offer an administrator one choice in Setup",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Primary Authority: a recorded source is shown, kept, and choosing it again is no change",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Primary Authority: a recorded source is shown, kept, and choosing it again is no change",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Primary Authority: an unavailable or no longer commissioned source is kept and said so",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Primary Authority: an unavailable or no longer commissioned source is kept and said so",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Primary Authority: a Merged Place chooses its Temperature among its Areas' sources",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Primary Authority: a Merged Place chooses its Temperature among its Areas' sources",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Primary Authority: the air-Q mold-free index keeps its own meaning; the scales stay apart",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Primary Authority: the air-Q mold-free index keeps its own meaning; the scales stay apart",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -18267,8 +18712,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 614,
-  "REQUIREMENT": 131,
-  "UNRESOLVED": 20
+  "FEATURE-LEVEL ONLY": 618,
+  "REQUIREMENT": 142,
+  "UNRESOLVED": 25
  }
 }

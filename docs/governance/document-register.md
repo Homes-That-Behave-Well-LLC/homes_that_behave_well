@@ -1904,6 +1904,10 @@ bringing the total to 186: `../models/communication.md` and
 
 ---
 
+**Updated 2026-12-22 (DEC-07, DEC-13 and DEC-15 Owner approved; WP-14, WP-11 and WP-12; DL-216 to DL-218)**: `decision-ledger.md` (Canonical governance) gains **DL-216** (DEC-07: reconfiguration-flow recorded as exempt for the current configuration model), **DL-217** (DEC-13: Room Environment Primary Authority) and **DL-218** (DEC-15: narrow-screen navigation). `../contracts/room-configuration-contract.md` (Canonical) gains *Primary Authority record*, which generates BW-REQ-2264 to BW-REQ-2272, and amends in place the *Derived projection* bullets (BW-REQ-0083, BW-REQ-0088 keep their IDs) and corrects the stale Reconfigure Room wording (59.5). `../models/room-configuration.md` (Canonical) corrects the same stale wording. `home-assistant-quality.md` (Operational) records the reconfiguration-flow rule as EXEMPT with its evidence and future obligation; no new Gold claim. `../patterns/ui-patterns.md` (Active — subordinate) gains the narrow-screen navigation and Room Environment Primary Authority records; `../patterns/core-object-experience-standard.md` (Active — subordinate) becomes 0.3.0. `../blueprint/foundation-architecture.md`, `../blueprint/foundation-decision-package.md` and `../blueprint/release-1-implementation-baseline.md` (0.15.0) and their registers record the approvals; `scripts/blueprint/requirements.py` maps the new contract section to CAP-008 and clears the coverage condition of a decision approved only in `owner-decisions.json`. Runtime: Core 0.6.0. Nothing is Owner accepted.
+
+---
+
 ## Related documents
 
 - [document-lifecycle.md](document-lifecycle.md)

@@ -236,6 +236,48 @@ needs its own approval (DL-175).
     stay on their approved Room Setup surfaces.
   - No dialog is built. The event detail dialog needs its own DL-175 approval (standard L-3).
 
+### Narrow-screen navigation (WP-11, DEC-15, DL-218)
+
+> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; not Owner accepted.*
+
+- **Obligation (DL-218).** The primary navigation causes no horizontal page scrolling and clips no
+  destination at any width down to 320 px, in light and dark themes. Every destination is reachable
+  by pointer and keyboard, and the current one is indicated (`aria-current`).
+- **Cause, verified by rendering.** In the wide header (Home Assistant `narrow` false), `nav.primary`
+  kept its flex default `min-width: auto`, so it could not shrink below its tab row. Its own tab
+  scroller therefore never scrolled, and the whole panel scrolled horizontally at every panel width
+  below the tab row, for example a tablet window with the sidebar expanded. The compact header (phone
+  widths) never overflowed.
+- **Correction.**
+  - `.app-header:not(.narrow) nav.primary { flex: 1 1 auto; min-width: 0; }`: the navigation shrinks,
+    wraps to its own full-width line when it does not fit beside the wordmark, and its existing tab
+    scroller scrolls inside the header.
+  - A focused tab is brought fully into view inside that scroller (`scrollIntoView`, nearest). The
+    browser alone left a partly visible tab partly clipped.
+  - Unchanged: tab order, labels, 48 px targets, focus outlines, the current-tab mark, the compact
+    menu, and the layout wherever the tabs fit.
+- **Deviations: none.** No new control, element or dependency.
+
+### Room Environment Primary Authority (WP-12, DEC-13, DL-217)
+
+> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; not Owner accepted.*
+
+- **Setup** chooses. Each purpose recorded as the Place's Primary Authority (every purpose but a
+  Physical Place's Temperature and Humidity; every purpose of a Merged Place) uses the existing Room
+  Environment source selector (`combobox`, `env:<purpose>`) when it has several sources, and the
+  card's existing *Save selections*. Temperature and Humidity of a Physical Place keep the native Area
+  setting path (DL-157).
+- A recorded source that is unavailable keeps its row and shows *Unavailable*. One that is no longer
+  commissioned shows *No longer in Devices & Capabilities* and keeps its selector for a replacement.
+  Nothing is substituted.
+- The air-Q Mold-Free Index row says *higher is better* and shows the value as reported. The *awaiting
+  a decision* list is replaced by a statement of what is not recorded yet (Secondary/Corroborating and
+  Explicit Exclusion).
+- **Overview** presents each source, its reading and its availability, read-only, with no selector
+  (WP-19 rule).
+- **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
+  only.
+
 ---
 
 ## Foundational Rule

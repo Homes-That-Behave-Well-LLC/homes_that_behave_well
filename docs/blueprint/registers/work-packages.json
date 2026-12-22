@@ -236,28 +236,29 @@
    "decisions": [
     "DEC-15"
    ],
-   "scope": "Bounded fix of the overflowing element; existing compact menu",
-   "tests": "Frontend node tests at 320, 360, 600 px",
+   "scope": "Bounded fix of the overflowing element (nav.primary cannot shrink in the wide header); existing compact menu unchanged",
+   "tests": "CSS-contract node tests (tests/frontend/narrow-navigation.test.mjs); rendered inspection at 320, 360, 600, 900 and 1024 px, light and dark, narrow true and false",
    "acceptance": "Owner phone-width check",
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "track": "T1",
    "objective": "Fix the narrow-screen navigation defect (bounded).",
    "deliverables": [
-    "Frontend fix",
-    "Node tests at 320, 360, 600 px"
+    "Frontend fix (htbw-panel.js header CSS)",
+    "CSS-contract node tests",
+    "Rendered inspection record",
+    "Requirement through a dated ui-patterns.md note"
    ],
-   "ha_dev_validation": "Owner phone-width check",
+   "ha_dev_validation": "Owner retest at phone, tablet and desktop widths, light and dark, sidebar open and closed, pointer and keyboard",
    "definition_of_done": "Owner confirms on HA-DEV",
-   "blocking_decisions": [
-    "DEC-15"
-   ],
+   "blocking_decisions": [],
    "refactor_independent": [
     "custom_components/htbw/__init__.py"
    ],
-   "refactor_independent_basis": "WP-11 changes only the panel shell and navigation (htbw-panel.js, navigation.js; RETAIN); the __init__.py refactoring (WP-13A, WP-13) changes persistence setup, not panel registration, and WP-15 re-verifies navigation on the refactored setup."
+   "refactor_independent_basis": "WP-11 changes only the panel shell and navigation (htbw-panel.js, navigation.js; RETAIN); the __init__.py refactoring (WP-13A, WP-13) changes persistence setup, not panel registration, and WP-15 re-verifies navigation on the refactored setup.",
+   "authorization": "DL-218 (Owner, 2026-12-22): \"Implement WP-11 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" Bounded to the overflowing navigation element; tab order, labels, targets, focus, keyboard, compact menu and desktop behaviour preserved."
   },
   {
    "id": "WP-12",
@@ -279,24 +280,26 @@
    "decisions": [
     "DEC-13"
    ],
-   "scope": "Per decisions",
-   "tests": "test_room_environment.py extension",
+   "scope": "DEC-13: a Primary Authority record per Place and Environmental Purpose in the Place or Merged Place record in htbw.household (59.1(a), 59.2(a)); air-Q mold-free index selectable (59.3(a)); no function-name surface (59.4(b)); 59.5 wording correction. Selection in Setup; readings and availability in Overview",
+   "tests": "tests/components/htbw/test_environment_authority.py and the test_room_environment.py extension; tests/frontend environment tests",
    "acceptance": "Owner runtime",
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "track": "T1",
    "objective": "Environmental authority behaviour per DEC-13, on the htbw.household model.",
    "deliverables": [
-    "environment.py and commissioning changes per DEC-13",
-    "test_room_environment.py extension"
+    "environment.py Primary Authority record, projection and sole-candidate rule",
+    "htbw/places/environment/update websocket command (administrator)",
+    "Setup selector and Overview presentation",
+    "Room configuration contract amendment and requirements",
+    "Backend and frontend tests"
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner runtime acceptance",
-   "blocking_decisions": [
-    "DEC-13"
-   ]
+   "blocking_decisions": [],
+   "authorization": "DL-217 (Owner, 2026-12-22): \"Implement WP-12 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" No new Store, second environmental authority, config entry, external service or competing Asset Intelligence model; no Asset Intelligence heuristic change; P-06 and P-07 excluded; no full Places refactoring."
   },
   {
    "id": "WP-13",
@@ -852,24 +855,24 @@
    "decisions": [
     "DEC-07"
    ],
-   "scope": "Exemption record or household reconfigure step",
-   "tests": "Config flow tests",
+   "scope": "DEC-07 outcome C: exemption record with evidence; NF-5 Quality Scale line amended; no runtime change",
+   "tests": "test_config_flow.py exemption guard (no reconfigure step; entry data holds only discovery connection data) and the cited existing config flow tests",
    "acceptance": "Quality assessment row",
    "issues": [
     "#226"
    ],
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "track": "T1",
    "objective": "Gold reconfiguration-flow evidence for the new configuration model.",
    "deliverables": [
-    "Exemption record or reconfigure step per DEC-07",
-    "Config flow tests"
+    "home-assistant-quality.md reconfiguration-flow row EXEMPT with reason",
+    "foundation-architecture.md NF-5 Quality Scale line and row; foundation-decision-package.md line L",
+    "Exemption guard test"
    ],
-   "ha_dev_validation": "Owner confirms the reconfigure path",
+   "ha_dev_validation": "None: governance only, no runtime change (the Owner may confirm the entry menu shows no Reconfigure)",
    "definition_of_done": "Quality assessment row updated",
-   "blocking_decisions": [
-    "DEC-07"
-   ]
+   "blocking_decisions": [],
+   "authorization": "DL-216 (Owner, 2026-12-22): \"Complete WP-14 governance.\" \"Do not implement a duplicate reconfigure flow.\" \"Do not change the current Integration Settings UI.\" \"Do not close WP-14 until the governance evidence passes its acceptance requirements.\""
   },
   {
    "id": "WP-15",

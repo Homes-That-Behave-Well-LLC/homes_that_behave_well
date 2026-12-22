@@ -62,6 +62,7 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
         [
             ("Room Interaction defaults", "CAP-007"),
             ("Derived projection", "CAP-005"),
+            ("Primary Authority record", "CAP-008"),
             ("Merged Place recovery", "CAP-009"),
             ("Sensors and Composite", "CAP-008"),
         ],
@@ -1208,10 +1209,15 @@ def architecture_coverage(entries: list[dict[str, Any]]) -> dict[str, Any]:
             secondary.setdefault(cid, []).append(fr["id"])
     roles = {fr["id"]: fr["release_role"] for fr in foundation["entries"]}
     rule_home = foundation["quality_rule_homes"]
-    # A decision the Owner has approved (recorded in the ledger) no longer conditions coverage.
-    shaping = SHAPING_DECISIONS - {
-        d["id"] for d in foundation["decisions"] if d.get("status") == OWNER_APPROVED
+    # A decision the Owner has approved (recorded in the ledger) no longer conditions coverage,
+    # whether its record is a foundation decision or only an owner-decisions entry (DEC-13).
+    approved = {d["id"] for d in foundation["decisions"] if d.get("status") == OWNER_APPROVED}
+    approved |= {
+        d["id"]
+        for d in load("owner-decisions")["entries"]
+        if d.get("status") == OWNER_APPROVED and d.get("approved_by")
     }
+    shaping = SHAPING_DECISIONS - approved
     first_seen: dict[str, str] = {}
     for r in entries:
         if r["status"] != "ACTIVE" or r["type"] == "HA-QUALITY":

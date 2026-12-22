@@ -3,6 +3,8 @@
 > **Document status: Canonical model.**
 > Terminology: [glossary.md](glossary.md). Owning responsibility: **Foundation**.
 > Contract: [../contracts/room-configuration-contract.md](../contracts/room-configuration-contract.md)
+> Revised 2026-12-22 (DL-217, DEC-13 59.5): a stale reference to the removed Reconfigure Room flow
+> corrected; the Primary Authority record is specified in the contract, *Primary Authority record*.
 
 ---
 
@@ -221,8 +223,8 @@ operation is validated first and applied as one unit, and a failure changes noth
 
 It is stored in the Place's Room (or Merged Place) configuration under `vocabulary`, beside the
 assignments, as `{name, capability, entity_ids}`. Household names for Room Interaction functions are
-stored under `function_names`. Every other write path keeps both keys, including the integration page's
-Reconfigure Room.
+stored under `function_names`. Every other write path keeps both keys (corrected 2026-12-22, DL-217:
+the integration page's Reconfigure Room flow this sentence named was removed under DL-191).
 
 Capability eligibility is read from Home Assistant only, as this implementation mapping shows:
 

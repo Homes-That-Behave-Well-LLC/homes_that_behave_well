@@ -327,7 +327,7 @@ export const STRINGS = Object.freeze({
     interface: "Interface",
     physical_remote: "Physical remote",
   }),
-  // Room Environment (DL-62, DL-157).
+  // Room Environment (DL-62, DL-157, DL-217).
   environment: Object.freeze({
     title: "Room Environment",
     intro:
@@ -348,30 +348,15 @@ export const STRINGS = Object.freeze({
     nativeUnset: "This Area's Home Assistant setting is not set; it is not changed.",
     severalSources: (count) => `${count} sources; none is chosen yet.`,
     mergedDecision:
-      "Sources come only from Devices & Capabilities. A Merged Place can't record a choice " +
-      "among several sources yet, so none is picked on its behalf.",
-    pendingTitle: (count) => `Categories awaiting a decision (${count})`,
-    pendingReason:
-      "A category commissioned under Devices & Capabilities shows its source above when there " +
-      "is exactly one. There is no place to record a choice among several yet, so none is " +
-      "chosen. Nothing is averaged.",
-    pending: Object.freeze({
-      dew_point: "Dew Point",
-      illuminance: "Illuminance",
-      uv: "UV",
-      voc: "VOC",
-      formaldehyde: "Formaldehyde",
-      ozone: "Ozone",
-      nitrogen_dioxide: "Nitrogen Dioxide",
-      co2: "CO₂",
-      pm25: "PM2.5",
-      pm10: "PM10",
-      mold: "Mold",
-      leak: "Leak",
-      pressure: "Pressure",
-      vibration: "Vibration",
-      noise: "Noise",
-    }),
+      "Sources come only from Devices & Capabilities. With several sources for a reading, " +
+      "the one you choose is saved for this Merged Place; each Area keeps its own settings.",
+    recordNote:
+      "With several sources for a reading, the one you choose is saved and kept until you " +
+      "choose another: a new source never replaces it, and an unavailable one is shown as " +
+      "unavailable. Nothing is averaged. Secondary sources and exclusions can't be recorded yet.",
+    noLongerCommissioned:
+      "No longer in Devices & Capabilities. It stays the chosen source until you choose another.",
+    moldMeaning: "Mold-free index from air-Q: higher is better, shown as air-Q reports it.",
     moldNote:
       "Mold: a provider's mold-free index (higher is better, such as air-Q's) and Asset " +
       "Intelligence's calculated mold risk (higher is worse) are different scales, kept " +

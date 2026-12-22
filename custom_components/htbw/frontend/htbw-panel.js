@@ -16,6 +16,7 @@ import {
   saveRoom,
   unmergePlace,
   updateAreaEnvironment,
+  updateEnvironmentAuthority,
 } from "./api.js";
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
@@ -24,6 +25,8 @@ import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./me
 import { nextActive, normalize } from "./combobox.js";
 import {
   describeWriteError,
+  authorityChanges,
+  environmentBaseline,
   environmentChanges,
   interactionChanges,
   placeEditable,
@@ -69,6 +72,10 @@ const STYLE = `
   border-bottom: 1px solid var(--divider-color);
 }
 .brand { display: flex; align-items: center; min-height: 48px; min-width: 0; }
+/* DEC-15 (DL-218, WP-11): the wide header's navigation may shrink below its tab row, so
+   its own tab scroller scrolls inside the header instead of the page scrolling. When it
+   does not fit beside the wordmark it wraps to its own full-width line. */
+.app-header:not(.narrow) nav.primary { flex: 1 1 auto; min-width: 0; }
 .wordmark { display: block; height: 32px; width: auto; max-width: 100%; }
 nav.primary ul, nav.perspectives ul {
   display: flex; gap: 4px; margin: 0; padding: 0; list-style: none;
@@ -454,7 +461,9 @@ function newWorkspace(place) {
 // Home Assistant's Area update reports a rejected source as invalid_info.
 function describeEnvironmentError(error) {
   const code = error && typeof error === "object" ? error.code : error;
-  return code === "invalid_info" ? "environment_invalid" : describeWriteError(error);
+  return code === "invalid_info" || code === "environment_ineligible" || code === "environment_native"
+    ? "environment_invalid"
+    : describeWriteError(error);
 }
 
 function dataKeyFor(route) {
@@ -759,14 +768,25 @@ class HtbwPanel extends HTMLElement {
 
   _saveEnvironment() {
     const place = this._data.state.data;
-    if (!place || !this._form || place.kind === "merged") {
+    if (!place || !this._form) {
       return;
     }
-    const changes = environmentChanges(place, this._form.environment ?? {});
-    if (!Object.keys(changes).length) {
+    const choices = this._form.environment ?? {};
+    const changes = environmentChanges(place, choices);
+    const authority = authorityChanges(place, choices);
+    if (!Object.keys(changes).length && !Object.keys(authority).length) {
       return;
     }
-    this._saveCard("environment", (p) => updateAreaEnvironment(this._hass, p.area_id, changes), {
+    // The Primary Authority record first (Core), then any native Area setting (DL-157).
+    const write = async (p) => {
+      if (Object.keys(authority).length) {
+        await updateEnvironmentAuthority(this._hass, p.area_id, authority);
+      }
+      if (Object.keys(changes).length) {
+        await updateAreaEnvironment(this._hass, p.area_id, changes);
+      }
+    };
+    this._saveCard("environment", write, {
       onSaved: () => ({ environment: {} }),
       describe: describeEnvironmentError,
     });
@@ -1348,13 +1368,14 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(`[data-combo-input="role:${fn}"]`, `[data-action="save-interaction"]`);
   }
 
-  // A Temperature or Humidity source among several; choosing the native setting is no change.
+  // A source among several. Choosing what is already in effect (the native setting, or the
+  // recorded Primary Authority) is no change.
   _chooseEnvironment(purpose, id) {
     const place = this._data.state.data;
-    const native = place?.environment?.purposes?.[purpose]?.native?.id ?? null;
+    const baseline = environmentBaseline(place, purpose);
     this._editForm((form) => {
       const environment = { ...(form.environment ?? {}) };
-      if (id === native) {
+      if (id === baseline) {
         delete environment[purpose];
       } else {
         environment[purpose] = id;
@@ -1415,6 +1436,12 @@ class HtbwPanel extends HTMLElement {
 
   _onFocusIn(event) {
     const target = event.target;
+    // DEC-15 (WP-11): a tab focused by keyboard is brought fully into view inside the
+    // header's tab scroller; the browser alone leaves a partly visible tab clipped.
+    if (target instanceof Element && target.matches(".app-header:not(.narrow) nav.primary a")) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
+    }
     if (target instanceof Element && target.matches("[data-combo-input]")) {
       const combo = this._combo(target);
       if (this._quiet) {

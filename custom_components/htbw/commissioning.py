@@ -44,6 +44,7 @@ from .const import (
     InteractionFunction,
     ReferenceType,
 )
+from .environment import CONF_ENVIRONMENT_AUTHORITY, load_authority, plan_authority
 from .foundation import reference_exists
 from .interaction import DefaultChoice, apply_defaults, clear_stale_defaults
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
@@ -111,6 +112,8 @@ class Holder:
     assignments: list[RoomInteractionFunctionAssignment] = field(default_factory=list)
     groups: list[VocabularyGroup] = field(default_factory=list)
     function_names: dict[str, str] = field(default_factory=dict)
+    # The Place's Primary Authority record (DEC-13, DL-217): {purpose: entity_id}.
+    authority: dict[str, str] = field(default_factory=dict)
 
     @property
     def is_overlay(self) -> bool:
@@ -133,6 +136,7 @@ def load_holder(key: str, record: PlaceRecord | None) -> Holder:
         assignments=parse_assignments(data),
         groups=load_groups(data),
         function_names=load_function_names(data),
+        authority=load_authority(data, merged=record.is_merged),
     )
 
 
@@ -149,6 +153,7 @@ def holder_data(holder: Holder) -> dict[str, Any]:
     for key, value in (
         (CONF_VOCABULARY, [g.to_dict() for g in holder.groups]),
         (CONF_FUNCTION_NAMES, dict(holder.function_names)),
+        (CONF_ENVIRONMENT_AUTHORITY, dict(holder.authority)),
     ):
         if value or key in data:
             data[key] = value
@@ -520,6 +525,13 @@ def plan_place_save(
                 function_names=dict(names),
             )
         )
+    # The Primary Authority record belongs to the Place being saved: the Merged Place's
+    # overlay, or the single Area's Room. Member Rooms keep their own (DL-217).
+    owner = overlay if overlay is not None else members[0]
+    authority = plan_authority(
+        hass, owner.authority, union_groups(holders), groups, merged=overlay is not None
+    )
+    result = [replace(h, authority=authority) if h.key == owner.key else h for h in result]
     if defaults:
         previous = [a for holder in holders for a in holder.assignments]
         marked = apply_defaults([h.assignments for h in result], previous, defaults)

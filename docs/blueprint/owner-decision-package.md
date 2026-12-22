@@ -180,6 +180,8 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 5. DEC-13 — Environmental authority (review sections 59.1-59.5) and P-06/P-07
 
+> **Status note.** Owner, 2026-12-22 (Issue #226): 59.1(a) a stored Primary Authority record per Place and Environmental Purpose in htbw.household, chosen by an administrator in the Core Places UI (Setup); a Physical Place's Temperature and Humidity stay native (DL-157); a sole eligible source may be recorded when the Place is saved; no silent replacement; an unavailable selection is kept and reported; Secondary/Corroborating and Explicit Exclusion stay open Release 1.0 obligations. 59.2(a) a Merged Place selects one constituent source per purpose, Temperature and Humidity included, in its own record; Unmerge removes it and copies nothing. 59.3(a) the air-Q mold-free index as a Provider-Derived Environmental Indicator, higher is better; the Asset Intelligence heuristic is untouched. 59.4(b) no editing surface for function names or default removal. 59.5 obsolete Reconfigure Room wording corrected (DL-191). P-06 and P-07 not implemented under WP-12.
+
 - **Timing:** IMPLEMENTATION NOW · **Gaps:** GAP-26
 - **Governing requirement:** DL-62, DL-157, DL-168, DL-171
 - **Alternatives:** As set out in the review sections 59.1-59.5
@@ -192,6 +194,8 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 6. DEC-15 — Authorize the bounded narrow-screen navigation fix (review section 190)
 
+> **Status note.** Owner, 2026-12-22 (Issue #226): the bounded narrow-screen correction of review section 190 is authorized: no horizontal page scrolling and no clipped destination down to 320 px, light and dark; every destination reachable by pointer and keyboard with the current one indicated; limited to the overflowing navigation element, the Home Assistant Design System and the existing compact menu; desktop and tablet behaviour preserved where the navigation fits. Completion needs Owner runtime acceptance on HA-DEV.
+
 - **Timing:** IMPLEMENTATION NOW · **Gaps:** GAP-21
 - **Governing requirement:** #226; DL-172
 - **Alternatives:** Authorize the bounded fix; Accept the overflow as a known limitation
@@ -203,6 +207,8 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 - **Exact Owner approval required:** Authorize the fix described in review section 190
 
 ### 7. DEC-07 — Gold reconfiguration-flow evidence (review D7)
+
+> **Status note.** Owner, 2026-12-22 (Issue #226): outcome C. reconfiguration-flow is recorded EXEMPT under the official exception 'Integrations without settings in their config flow are exempt from this rule.', for the current configuration model only: the config entry holds no household-entered setup data; the DL-145 retention choice is an optional household setting changed through Integration Settings; connection data is reconciled through discovery. NF-5 stays authoritative for future household-entered connection configuration; a native reconfigure flow becomes required when the entry holds such data, at the latest with IF-11 appliance pairing. WP-14 is governance only. No Gold claim.
 
 - **Timing:** IMPLEMENTATION NOW · **Gaps:** GAP-22
 - **Governing requirement:** DL-155; distribution and quality standard section 6.1
