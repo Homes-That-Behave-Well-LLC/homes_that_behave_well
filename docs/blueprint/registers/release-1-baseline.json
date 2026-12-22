@@ -102,7 +102,7 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 5,
+   "value": 4,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
@@ -639,7 +639,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "IN PROGRESS",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [
@@ -2622,7 +2622,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -2643,7 +2643,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -2664,7 +2664,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -2769,7 +2769,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -2790,7 +2790,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3105,7 +3105,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3147,7 +3147,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3210,7 +3210,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3231,7 +3231,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3273,7 +3273,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3294,7 +3294,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3315,7 +3315,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3336,7 +3336,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3357,7 +3357,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3378,7 +3378,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3399,7 +3399,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3420,7 +3420,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3441,7 +3441,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3462,7 +3462,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3483,7 +3483,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"
@@ -3504,7 +3504,7 @@
    "delivery": "NOT YET IMPLEMENTED",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
+   "existing_tests": "REQUIREMENT-LEVEL",
    "implementation": "NOT STARTED",
    "verification": [
     "WP-17"

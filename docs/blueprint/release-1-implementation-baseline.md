@@ -86,7 +86,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 47 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 5 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 31 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 14 | code-map.json | a source module mapped to it or to its capabilities |
@@ -267,7 +267,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
-| 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | READY | G-B |
+| 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
 | 15 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 16 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 17 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
@@ -708,7 +708,7 @@ flowchart LR
     WP30B["WP-30B WAITING"]:::waiting
     WP12["WP-12 BLOCKED"]:::blocked
     WP14["WP-14 BLOCKED"]:::blocked
-    WP17["WP-17 READY"]:::ready
+    WP17["WP-17 IN PROGRESS"]:::in_progress
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
@@ -829,7 +829,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (READY), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |

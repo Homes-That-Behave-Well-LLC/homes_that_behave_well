@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 47,
+  "with_requirement_level_tests": 68,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 615,
-   "NONE": 1588,
-   "REQUIREMENT-LEVEL": 47
+   "NONE": 1567,
+   "REQUIREMENT-LEVEL": 68
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
@@ -79,8 +79,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 615,
-   "NONE": 1551,
-   "REQUIREMENT-LEVEL": 47
+   "NONE": 1530,
+   "REQUIREMENT-LEVEL": 68
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 7,
@@ -257,8 +257,14 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation_conformance.py::test_merged_place_identity_is_its_own_and_survives_reload",
+    "tests/components/htbw/test_foundation_conformance.py::test_place_identity_survives_reconfiguration_area_rename_and_reload",
+    "tests/components/htbw/test_merged_recovery.py::test_a_deleted_area_opens_a_case_and_reattach_moves_the_place",
+    "tests/components/htbw/test_merged_recovery.py::test_a_lost_place_is_detected_and_restored_with_its_identity",
+    "tests/components/htbw/test_stores.py::test_existing_stores_load_unchanged_on_restart"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -315,8 +321,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_nonparticipating_records_are_not_returned"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -373,8 +381,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_duplicate_group_names_are_rejected",
+    "tests/components/htbw/test_merged_places.py::test_vocabulary_persists_and_survives_reconfigure_and_reload"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -674,8 +685,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_places.py::test_room_whose_area_was_removed_is_kept_and_reported"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -732,8 +745,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_unavailable_state_is_not_treated_as_missing",
+    "tests/components/htbw/test_repairs.py::test_transient_offline_entity_creates_no_issue"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -1602,8 +1618,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_get_room_assignments_returns_every_configured_function"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -1718,8 +1736,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_no_fallback_discovery_for_unrelated_entities_in_same_area",
+    "tests/components/htbw/test_places.py::test_every_native_area_is_discovered_with_its_room_status"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -1892,8 +1913,12 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation_conformance.py::test_merged_place_identity_is_its_own_and_survives_reload",
+    "tests/components/htbw/test_foundation_conformance.py::test_place_identity_survives_reconfiguration_area_rename_and_reload",
+    "tests/components/htbw/test_merged_recovery.py::test_an_area_recreated_under_another_identity_is_never_adopted"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -1950,8 +1975,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation_conformance.py::test_a_vocabulary_name_never_renames_the_native_entity"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2066,8 +2093,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_unavailable_state_is_not_treated_as_missing",
+    "tests/components/htbw/test_repairs.py::test_transient_offline_entity_creates_no_issue"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2124,8 +2154,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_places.py::test_every_native_area_is_discovered_with_its_room_status"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2182,8 +2214,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_unknown_merged_place_is_not_found",
+    "tests/components/htbw/test_places.py::test_unknown_area_is_not_found"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2240,8 +2275,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation_conformance.py::test_an_area_with_no_floor_reports_no_floor_rather_than_a_default"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2298,8 +2335,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_missing_when_reference_no_longer_exists",
+    "tests/components/htbw/test_places.py::test_room_whose_area_was_removed_is_kept_and_reported"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2356,8 +2396,10 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation_conformance.py::test_an_area_with_no_floor_reports_no_floor_rather_than_a_default"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2414,8 +2456,13 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_missing_when_reference_no_longer_exists",
+    "tests/components/htbw/test_merged_recovery.py::test_a_deleted_area_opens_a_case_and_reattach_moves_the_place",
+    "tests/components/htbw/test_places.py::test_room_whose_area_was_removed_is_kept_and_reported",
+    "tests/components/htbw/test_repairs.py::test_missing_reference_creates_a_standing_repairs_issue"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2472,8 +2519,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_external_storage.py::test_check_root_sync_reports_unavailable_when_base_missing",
+    "tests/components/htbw/test_external_storage.py::test_not_configured_is_quiet"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2530,8 +2580,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_foundation.py::test_no_fallback_discovery_for_unrelated_entities_in_same_area",
+    "tests/components/htbw/test_foundation.py::test_not_configured_returns_honest_result"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2588,8 +2641,14 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_merged_places.py::test_duplicate_group_names_are_rejected",
+    "tests/components/htbw/test_merged_places.py::test_exclusive_membership_and_no_nested_merges",
+    "tests/components/htbw/test_merged_recovery.py::test_an_area_recreated_under_another_identity_is_never_adopted",
+    "tests/components/htbw/test_places.py::test_room_create_refuses_an_area_that_is_already_a_room",
+    "tests/components/htbw/test_stores.py::test_a_residual_store_from_an_earlier_installation_is_never_adopted"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2646,8 +2705,12 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_resilience_paths.py::test_unloaded_entries_contribute_no_assignments",
+    "tests/components/htbw/test_stores.py::test_a_lost_household_store_is_never_a_fresh_install",
+    "tests/components/htbw/test_stores.py::test_unreadable_trust_leaves_the_entry_running_and_fails_closed"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -2704,8 +2767,11 @@
     "WP-17"
    ],
    "native_ha": "Native registries own objects; Core references stable native IDs (DL-31) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_resilience_paths.py::test_diagnostics_report_contract_summary_with_person_ids_redacted",
+    "tests/components/htbw/test_voice_evidence.py::test_available_app_synchronizes_existence_without_storing_biometrics"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

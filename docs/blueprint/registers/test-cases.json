@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 734,
+  "cases": 738,
   "cited": 33,
-  "file_level_only": 701
+  "file_level_only": 705
  },
  "entries": [
   {
@@ -1840,11 +1840,13 @@
     "CAP-100"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0040"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2187,11 +2189,13 @@
     "CAP-100"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0040"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2467,11 +2471,13 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0041"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2513,11 +2519,14 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0037",
+    "BW-REQ-0039"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2536,11 +2545,14 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0010",
+    "BW-REQ-0033"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2628,11 +2640,14 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0027",
+    "BW-REQ-0041"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2674,11 +2689,13 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0025"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2720,11 +2737,13 @@
     "CAP-007"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0003"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -2771,6 +2790,93 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_foundation_conformance.py::test_place_identity_survives_reconfiguration_area_rename_and_reload",
+   "file": "tests/components/htbw/test_foundation_conformance.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-0002 and BW-REQ-0030: a Place keeps its HTBW identity through a configuration",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0002",
+    "BW-REQ-0030"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_foundation_conformance.py::test_merged_place_identity_is_its_own_and_survives_reload",
+   "file": "tests/components/htbw/test_foundation_conformance.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-0002 and BW-REQ-0030: a Merged Place is an HTBW object with its own identity,",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0002",
+    "BW-REQ-0030"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_foundation_conformance.py::test_a_vocabulary_name_never_renames_the_native_entity",
+   "file": "tests/components/htbw/test_foundation_conformance.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-0031: a household vocabulary term is a label beside the native object; it",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0031"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_foundation_conformance.py::test_an_area_with_no_floor_reports_no_floor_rather_than_a_default",
+   "file": "tests/components/htbw/test_foundation_conformance.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-0036 and BW-REQ-0038: a property the household has not recorded (here, the",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-0036",
+    "BW-REQ-0038"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3381,11 +3487,13 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0042"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3542,11 +3650,13 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0004"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3588,11 +3698,14 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0004",
+    "BW-REQ-0042"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3680,11 +3793,13 @@
     "CAP-004"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0035"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -3831,11 +3946,13 @@
     "CAP-009"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0002"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -4062,6 +4179,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0002",
+    "BW-REQ-0039",
     "BW-REQ-2078"
    ],
    "purpose_flag": null,
@@ -4189,6 +4308,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0030",
+    "BW-REQ-0042",
     "BW-REQ-2078"
    ],
    "purpose_flag": null,
@@ -4993,11 +5114,14 @@
     "CAP-040"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0027",
+    "BW-REQ-0034"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -5101,11 +5225,13 @@
     "CAP-040"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0035"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -5290,11 +5416,13 @@
     "CAP-040"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0042"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -5506,11 +5634,15 @@
     "CAP-040"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0009",
+    "BW-REQ-0037",
+    "BW-REQ-0039"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -5610,11 +5742,13 @@
     "CAP-121"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0039"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -5656,11 +5790,14 @@
     "CAP-121"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0010",
+    "BW-REQ-0033"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -6200,11 +6337,13 @@
     "CAP-100"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0044"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -6248,11 +6387,13 @@
     "CAP-100"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0043"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -7459,6 +7600,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0002",
     "BW-REQ-2084"
    ],
    "purpose_flag": null,
@@ -7499,6 +7641,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0042",
     "BW-REQ-2067"
    ],
    "purpose_flag": null,
@@ -7520,6 +7663,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0043",
     "BW-REQ-2066",
     "BW-REQ-2068"
    ],
@@ -7649,6 +7793,7 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
+    "BW-REQ-0043",
     "BW-REQ-2061"
    ],
    "purpose_flag": null,
@@ -8026,11 +8171,13 @@
     "CAP-032"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-0044"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17472,8 +17619,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 633,
-  "REQUIREMENT": 95,
+  "FEATURE-LEVEL ONLY": 611,
+  "REQUIREMENT": 121,
   "UNRESOLVED": 6
  }
 }

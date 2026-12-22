@@ -970,7 +970,7 @@
    "issues": [
     "#238"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "G",
    "objective": "Verify the Foundation contract requirements (CAP-013) against the refactored implementation.",
    "deliverables": [
@@ -979,7 +979,9 @@
    ],
    "ha_dev_validation": "None beyond WP-13",
    "definition_of_done": "Owner accepts the conformance evidence",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "authorization": "DL-210 (Owner, 2026-12-22): \"I authorize WP-17, Foundation Contract Conformance, under Issue #238.\" \"Scope is limited to CAP-013, BW-REQ-0001 through BW-REQ-0044, and BW-REQ-2043.\" Not authorized: runtime remediation outside the package (\"stop and report it for separate approval\"), Production, HA-DEV reset, data deletion, new architecture. Completion needs Owner acceptance of the conformance evidence.",
+   "implementation_note": "Conformance evidence delivered for Owner acceptance (foundation-conformance-evidence.md): CONFORMS 11, CONFORMS (implemented scope) 7, PARTIAL 4, NOT IMPLEMENTED 11, NOT YET APPLICABLE 11, GOVERNANCE 1 (45). Four requirement-cited tests (test_foundation_conformance.py) and 28 linked existing tests. No conformance defect requiring runtime remediation; observations C-1 (unresolved_anchor terminology) and C-2 (Gold reconfiguration-flow record, DEC-07). No runtime code changed."
   },
   {
    "id": "WP-20",
