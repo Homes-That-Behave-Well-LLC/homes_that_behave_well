@@ -96,12 +96,9 @@ async def test_household_options_change_retention_only(
     before = den(setup_integration).data
     result = await open_options_section(hass, setup_integration, "voice_evidence")
     assert result["type"] is FlowResultType.FORM
-    # No Voice Evidence App is installed, so "Enable Core access" is not offered (DL-211).
-    assert offered_fields(result) == [
-        CONF_RETAIN_ENROLLMENT_RECORDINGS,
-        CONF_EXTERNAL_STORAGE_PATH,
-    ]
-    assert CONF_VOICE_IDENTITY_ENABLED not in offered_fields(result)
+    # No Voice Evidence App is installed, so "Enable Core access" is not offered (DL-211),
+    # and Voice Evidence never offers a storage field (DL-212).
+    assert offered_fields(result) == [CONF_RETAIN_ENROLLMENT_RECORDINGS]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
     )
@@ -196,18 +193,19 @@ async def test_household_options_saves_an_unauthorized_path_and_guides_authoriza
     assert storage_field.description == {"suggested_value": str(tmp_path)}
 
 
-@pytest.mark.parametrize("section", ["connected_storage", "voice_evidence"])
 async def test_household_options_rejects_a_media_usage_path(
-    hass: HomeAssistant, setup_integration: MockConfigEntry, tmp_path: Path, section: str
+    hass: HomeAssistant, setup_integration: MockConfigEntry, tmp_path: Path
 ) -> None:
-    """A Media-usage path never silently substitutes for Share (spec SS5/SS17/SS25)."""
+    """A Media-usage path never silently substitutes for Share (spec SS5/SS17/SS25).
+
+    The path is entered only in Connected Storage (DL-212).
+    """
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     hass.config.media_dirs = {"local": str(tmp_path)}
-    result = await open_options_section(hass, setup_integration, section)
-    user_input: dict[str, Any] = {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
-    if section == "voice_evidence":
-        user_input[CONF_RETAIN_ENROLLMENT_RECORDINGS] = "retain"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], user_input)
+    result = await open_options_section(hass, setup_integration, "connected_storage")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
+    )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_EXTERNAL_STORAGE_PATH: "media_path_not_supported"}
     assert setup_integration.options.get(CONF_EXTERNAL_STORAGE_PATH, "") == ""

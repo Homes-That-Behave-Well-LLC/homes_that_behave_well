@@ -94,7 +94,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | ID | Responsibility | Checklist | Owns | Placement | Features | Requirements (R1) | Status |
 |---|---|---|---|---|---|---|---|
 | FR-01 | Native subject reference and provisioning | A C D | Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013). | none (native registries) | CAP-001 CAP-002 CAP-011 CAP-013 CAP-020 | 86 (86) | **IMPLEMENTED** — Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17. |
-| FR-02 | Core configuration persistence and the household entry | B S V | Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration. | Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery. | CAP-112 | 62 (62) | **PROPOSED** — Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation. |
+| FR-02 | Core configuration persistence and the household entry | B S V | Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration. | Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery. | CAP-112 | 63 (63) | **PROPOSED** — Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation. |
 | FR-03 | Places commissioning | C E F G H | Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id. | htbw.household | CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-012 | 275 (275) | **IMPLEMENTED** — Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 open. |
 | FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 128 (128) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
 | FR-05 | Truth: observations, Facts and evidence foundation | M R H | Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations. | Store htbw.truth (Current Projections and Change Records, DL-92) | CAP-050 CAP-051 CAP-052 CAP-114 | 204 (204) | **APPROVED BUT NOT BUILT** — Room Environment projection exists in FR-03; the Truth responsibility itself is not built. |
@@ -605,7 +605,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 833 |
+| ARCHITECTURAL CONSTRAINT | 834 |
 | CONFIRMED REQUIREMENT | 618 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
@@ -615,14 +615,14 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2075 |
+| HOME | 2076 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2075 |
+| HOME | 2076 |
 | HOME, CONDITIONAL ON A DECISION | 48 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 106 |
@@ -667,7 +667,7 @@ decision's full record; DEC-24 is new.
 ### DEC-03 — Core configuration persistence and cross-store consistency
 
 - **Status:** OWNER APPROVED (not Owner-approved)
-- **Governing requirements:** 435 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 436 requirements of CAP-112 (Native Integration configuration consolidation (one household gear; no Room rows)), CAP-003 (Room Configuration (Physical Place commissioning)), CAP-004 (Merged Places), CAP-006 (Household vocabulary (contextual vocabulary groups)), CAP-007 (Room Interaction functions and defaults), CAP-008 (Room Environment (projection of commissioned environmental sources; environmental authority)), CAP-012 (Home identity and Home-owned resource associations (Home mailbox and calendar)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')), CAP-025 (Delegated Access Grants (proxy)), CAP-082 (Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes)); first IDs BW-REQ-0049, BW-REQ-0050, BW-REQ-0051, BW-REQ-0052, BW-REQ-0053, BW-REQ-0054, BW-REQ-0055, BW-REQ-0056 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Config entry, Store helper and Repairs (NF-1 to NF-5, NF-13, NF-16, NF-18). Home Assistant's own registries persist through the same Store helper.
 - **Alternatives considered:**
   - A. Keep Room and Merged Room config subentries: Supported, but each subentry is a separately added, changed and removed row on the entry page (NF-4): it fails the one-gear target, keeps a second Room workflow, and has no home for People.

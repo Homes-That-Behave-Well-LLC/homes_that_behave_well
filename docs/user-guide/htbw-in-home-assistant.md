@@ -138,8 +138,10 @@ is offered only while the App is installed and available. It lets BehavesWell Co
 not install or start the App and gives no one access by itself.
 
 - **External Storage must be set up and healthy first.** Turning Voice Identity on creates HTBW's Voice
-  Identity folder inside its External Storage folder; nothing is created before that. If no storage
-  is selected yet, you can select it in the **Voice Evidence** section in the same save.
+  Identity folder inside its External Storage folder; nothing is created before that. Select the
+  storage first in **Configure** > **Connected Storage**, then return to **Configure** > **Voice
+  Evidence** to turn on Voice Identity. The Voice Evidence section shows the storage location and its
+  health but never changes them.
 - **Voiceprints are stored only in that folder**, by the BehavesWell Voice Evidence App, never in the
   App's own storage and never by the Integration. HTBW tells the App which storage you selected,
   using an identifier rather than a folder path, and the App uses no other storage. HTBW folders

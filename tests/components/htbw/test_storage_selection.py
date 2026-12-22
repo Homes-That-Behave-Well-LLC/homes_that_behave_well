@@ -198,7 +198,7 @@ async def test_storage_changes_freely_while_voice_identity_is_off(
     entry = await _setup(hass, _entry(tmp_path))
     other = tmp_path / "other"
     other.mkdir()
-    result = await _options(hass, entry, **{CONF_EXTERNAL_STORAGE_PATH: str(other)})
+    result = await _storage(hass, entry, str(other))
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(other)
 

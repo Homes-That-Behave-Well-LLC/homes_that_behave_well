@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 745,
-  "cited": 34,
-  "file_level_only": 711
+  "cases": 748,
+  "cited": 35,
+  "file_level_only": 713
  },
  "entries": [
   {
@@ -896,7 +896,9 @@
    "file": "tests/components/htbw/test_config_flow.py",
    "runner": "pytest",
    "behaviour": "A Media-usage path never silently substitutes for Share (spec SS5/SS17/SS25).",
-   "cites": [],
+   "cites": [
+    "DL-212"
+   ],
    "components": [
     "CMP-CORE"
    ],
@@ -1504,13 +1506,70 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_connected_storage_lock.py::test_storage_and_voice_identity_are_still_saved_together_when_unlocked",
+   "id": "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_never_offers_a_storage_selector",
    "file": "tests/components/htbw/test_connected_storage_lock.py",
    "runner": "pytest",
-   "behaviour": "The 0.3.3 combined save is preserved where no lock applies (#232).",
-   "cites": [
-    "#232"
+   "behaviour": "test_voice_evidence_never_offers_a_storage_selector",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-XST",
+    "CMP-VE"
    ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-100",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2263"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_connected_storage_lock.py::test_unavailable_storage_health_is_reported_read_only",
+   "file": "tests/components/htbw/test_connected_storage_lock.py",
+   "runner": "pytest",
+   "behaviour": "test_unavailable_storage_health_is_reported_read_only",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-XST",
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-100",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2253",
+    "BW-REQ-2263"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_connected_storage_lock.py::test_without_storage_voice_identity_is_refused_and_points_to_connected_storage",
+   "file": "tests/components/htbw/test_connected_storage_lock.py",
+   "runner": "pytest",
+   "behaviour": "E, F. The prerequisite is explained, enablement refused, storage stays its own.",
+   "cites": [],
    "components": [
     "CMP-CORE",
     "CMP-XST",
@@ -1528,8 +1587,37 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-1597",
-    "BW-REQ-1794",
-    "BW-REQ-2254"
+    "BW-REQ-2263"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_text_explains_the_storage_prerequisite_without_a_selector",
+   "file": "tests/components/htbw/test_connected_storage_lock.py",
+   "runner": "pytest",
+   "behaviour": "E, L. The storage prerequisite is explained; the retired combined save is gone.",
+   "cites": [],
+   "components": [
+    "CMP-CORE",
+    "CMP-XST",
+    "CMP-VE"
+   ],
+   "capabilities": [
+    "CAP-112",
+    "CAP-100",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2259",
+    "BW-REQ-2263"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -9103,10 +9191,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity.py::test_first_storage_and_voice_identity_are_saved_together",
+   "id": "tests/components/htbw/test_voice_identity.py::test_storage_is_selected_first_then_voice_identity_is_turned_on",
    "file": "tests/components/htbw/test_voice_identity.py",
    "runner": "pytest",
-   "behaviour": "The proposed path is checked as the periodic check would, then both are saved.",
+   "behaviour": "test_storage_is_selected_first_then_voice_identity_is_turned_on",
    "cites": [],
    "components": [
     "CMP-IDN"
@@ -9130,10 +9218,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity.py::test_a_new_storage_path_and_voice_identity_are_saved_together",
+   "id": "tests/components/htbw/test_voice_identity.py::test_a_changed_storage_location_is_used_when_voice_identity_is_turned_on",
    "file": "tests/components/htbw/test_voice_identity.py",
    "runner": "pytest",
-   "behaviour": "test_a_new_storage_path_and_voice_identity_are_saved_together",
+   "behaviour": "test_a_changed_storage_location_is_used_when_voice_identity_is_turned_on",
    "cites": [],
    "components": [
     "CMP-IDN"
@@ -9157,10 +9245,39 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity.py::test_unauthorized_proposed_storage_saves_nothing",
+   "id": "tests/components/htbw/test_voice_identity.py::test_unauthorized_storage_is_kept_but_voice_identity_stays_off",
    "file": "tests/components/htbw/test_voice_identity.py",
    "runner": "pytest",
-   "behaviour": "Home Assistant's allowlist is never bypassed to enable Voice Identity.",
+   "behaviour": "Home Assistant's allowlist is never bypassed to enable Voice Identity (#211 kept).",
+   "cites": [
+    "#211"
+   ],
+   "components": [
+    "CMP-IDN"
+   ],
+   "capabilities": [
+    "CAP-031",
+    "CAP-032"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-1794"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_voice_identity.py::test_unavailable_storage_keeps_voice_identity_off",
+   "file": "tests/components/htbw/test_voice_identity.py",
+   "runner": "pytest",
+   "behaviour": "test_unavailable_storage_keeps_voice_identity_off",
    "cites": [],
    "components": [
     "CMP-IDN"
@@ -9184,10 +9301,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity.py::test_unavailable_proposed_storage_saves_nothing",
+   "id": "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_saves_nothing",
    "file": "tests/components/htbw/test_voice_identity.py",
    "runner": "pytest",
-   "behaviour": "test_unavailable_proposed_storage_saves_nothing",
+   "behaviour": "test_failed_provisioning_saves_nothing",
    "cites": [],
    "components": [
     "CMP-IDN"
@@ -9211,37 +9328,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_on_proposed_storage_saves_nothing",
+   "id": "tests/components/htbw/test_voice_identity.py::test_voice_identity_without_any_storage_saves_nothing",
    "file": "tests/components/htbw/test_voice_identity.py",
    "runner": "pytest",
-   "behaviour": "test_failed_provisioning_on_proposed_storage_saves_nothing",
-   "cites": [],
-   "components": [
-    "CMP-IDN"
-   ],
-   "capabilities": [
-    "CAP-031",
-    "CAP-032"
-   ],
-   "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-1597",
-    "BW-REQ-1794"
-   ],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_voice_identity.py::test_voice_identity_without_any_storage_path_saves_nothing",
-   "file": "tests/components/htbw/test_voice_identity.py",
-   "runner": "pytest",
-   "behaviour": "test_voice_identity_without_any_storage_path_saves_nothing",
+   "behaviour": "test_voice_identity_without_any_storage_saves_nothing",
    "cites": [],
    "components": [
     "CMP-IDN"
@@ -9483,10 +9573,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_combined_and_separate_saves_reach_the_same_state",
+   "id": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_storage_then_voice_identity_reaches_the_converged_state",
    "file": "tests/components/htbw/test_voice_identity_provisioning_paths.py",
    "runner": "pytest",
-   "behaviour": "test_combined_and_separate_saves_reach_the_same_state",
+   "behaviour": "test_storage_then_voice_identity_reaches_the_converged_state",
    "cites": [],
    "components": [
     "CMP-VE",
@@ -17841,7 +17931,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 611,
-  "REQUIREMENT": 128,
+  "REQUIREMENT": 131,
   "UNRESOLVED": 6
  }
 }

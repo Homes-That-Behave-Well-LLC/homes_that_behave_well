@@ -158,20 +158,24 @@ async def test_the_options_flow_saves_the_household_store_before_the_entry(
         order.append(("household", entry_.options.get(CONF_EXTERNAL_STORAGE_PATH)))
         await real_commit(hass_, entry_, settings)
 
-    result = await open_options_section(hass, entry, "voice_evidence")
-    assert offered_fields(result) == [
-        RETAIN,
-        CONF_EXTERNAL_STORAGE_PATH,
-        ENABLED,
-    ]
+    # Connected Storage is configured only in its own section (DL-212).
+    result = await open_options_section(hass, entry, "connected_storage")
     with patch("custom_components.htbw.config_flow.async_commit_settings", commit):
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {RETAIN: "delete", CONF_EXTERNAL_STORAGE_PATH: str(tmp_path), ENABLED: True},
+            result["flow_id"], {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert order == [("household", None)]
+    assert order == []  # the storage path alone is an entry option, not a Household Setting
+    result = await open_options_section(hass, entry, "voice_evidence")
+    assert offered_fields(result) == [RETAIN, ENABLED]
+    with patch("custom_components.htbw.config_flow.async_commit_settings", commit):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {RETAIN: "delete", ENABLED: True}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert order == [("household", str(tmp_path))]
     assert entry.options == {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
     assert stored_settings(entry) == {RETAIN: "delete", ENABLED: True}
     assert voice_identity_enabled(entry) is True
@@ -194,7 +198,7 @@ async def test_an_unverified_household_write_saves_nothing(
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            {RETAIN: "retain", CONF_EXTERNAL_STORAGE_PATH: str(tmp_path), ENABLED: False},
+            {RETAIN: "retain", ENABLED: False},
         )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "household_settings_not_saved"}
@@ -219,7 +223,7 @@ async def test_a_settings_only_change_reloads_the_entry_once(
     options_before = dict(entry.options)
     result = await open_options_section(hass, entry, "voice_evidence")
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {RETAIN: "retain", CONF_EXTERNAL_STORAGE_PATH: ""}
+        result["flow_id"], {RETAIN: "retain"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()

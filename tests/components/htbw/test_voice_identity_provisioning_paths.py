@@ -1,4 +1,4 @@
-"""Combined and separate Voice Identity provisioning reach the same state (WP-13, #232).
+"""Voice Identity provisioning converges after storage is selected (WP-13, #232; DL-212).
 
 Controlled reproduction of the Owner's IC-2 runtime evidence (Core 0.3.1, App 0.1.5).
 Core runs under the official Home Assistant harness. The Voice Evidence App is a
@@ -136,18 +136,21 @@ def app(share: Path, aioclient_mock: AiohttpClientMocker) -> Any:
 
 
 async def _save(hass: HomeAssistant, entry: MockConfigEntry, path: str, enabled: bool) -> Any:
-    """Submit the Voice Evidence section (DL-211)."""
+    """Select storage in Connected Storage when it changes, then submit Voice Evidence.
+
+    Connected Storage is configured only in its own section (DL-212); the combined save
+    of WP-13 IC-2 is retired.
+    """
+    if path != entry.options.get(CONF_EXTERNAL_STORAGE_PATH, ""):
+        stored = await _storage(hass, entry, path)
+        assert stored["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done(wait_background_tasks=True)
     flow = await open_options_section(hass, entry, "voice_evidence")
+    assert CONF_EXTERNAL_STORAGE_PATH not in offered_fields(flow)
     user_input: dict[str, Any] = {
         CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete",
         CONF_VOICE_IDENTITY_ENABLED: enabled,
     }
-    if CONF_EXTERNAL_STORAGE_PATH in offered_fields(flow):
-        if path:
-            user_input[CONF_EXTERNAL_STORAGE_PATH] = path  # a cleared field is omitted
-    else:
-        # Connected Storage is locked while Voice Identity is on: no path change here.
-        assert path == entry.options.get(CONF_EXTERNAL_STORAGE_PATH, "")
     result = await hass.config_entries.options.async_configure(flow["flow_id"], user_input)
     await hass.async_block_till_done(wait_background_tasks=True)
     return result
@@ -216,17 +219,16 @@ async def _start_unconfigured(
     return entry
 
 
-# A-J. Both paths: same transient, same convergence, same final state -------------------
-@pytest.mark.parametrize("path", ["combined", "separate"])
-async def test_combined_and_separate_saves_reach_the_same_state(
-    hass: HomeAssistant, share: Path, app: SimulatedApp, path: str
+# A-J. Storage first, then Voice Identity: the transient, convergence and final state -----
+# The combined save is retired (DL-212); its convergence obligations hold for this sequence.
+async def test_storage_then_voice_identity_reaches_the_converged_state(
+    hass: HomeAssistant, share: Path, app: SimulatedApp
 ) -> None:
     clock = Clock()
     entry = await _start_unconfigured(hass, share, app)
-    if path == "separate":
-        await _save(hass, entry, str(share), False)
-        app.check()
-        assert app.applied is None  # Voice Identity off: no root is mirrored
+    await _save(hass, entry, str(share), False)
+    app.check()
+    assert app.applied is None  # Voice Identity off: no root is mirrored
     result = await _save(hass, entry, str(share), True)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     root_id = entry.runtime_data.external_storage.root_id

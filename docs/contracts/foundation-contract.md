@@ -14,6 +14,8 @@
 > between Home Assistant, the Core Integration UI and the Core UI; no other change.
 > Revised 2026-12-22 (DL-211, WP-18): adds *Integration Settings and the Connected Storage Dependency
 > Lock*; no other change.
+> Revised 2026-12-22 (DL-212, WP-18 remediation, #264): that section adds that Connected Storage is
+> configured only in its own section; no other change.
 
 ---
 
@@ -260,6 +262,12 @@ lifecycle itself (identity-contract.md, Contract D, household scope) is unchange
   clearing it does and which extensions that affects, and why it may be locked.
 - A newly selected Connected Storage path is saved even before Home Assistant authorizes it; Repairs
   guides the one-time authorization, and no other path is substituted (#211).
+- Connected Storage is configured only in its own section (DL-212): selecting, changing and clearing
+  the location happen nowhere else. An extension section consumes the configured location: it shows
+  the location and its health read-only, never offers a storage field in any state, and, when the
+  extension needs storage that is not configured or not available, explains that and directs the
+  household to Connected Storage. Storage is selected first and the extension is enabled afterwards;
+  no save selects storage and enables an extension together.
 - Connected Storage Dependency Lock: the selected location cannot be changed, replaced or cleared
   while any governed extension that depends on it is enabled, is being turned off, has incomplete
   cleanup, or has a state Core cannot establish. An installed extension that is not enabled does not

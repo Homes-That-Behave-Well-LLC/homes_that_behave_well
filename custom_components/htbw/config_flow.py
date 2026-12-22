@@ -71,10 +71,8 @@ from .extensions import (
 from .external_storage import (
     CapabilityNotEmptyError,
     ExternalStorageUnavailableError,
-    async_evaluate_storage_path,
     discover_share_candidates_sync,
     is_media_path_sync,
-    provision_capability_sync,
 )
 from .household import async_commit_settings
 from .repairs_support import async_project_voice_identity_disable_issue
@@ -241,7 +239,6 @@ class HTBWOptionsFlow(OptionsFlow):
 
     _pending_options: dict[str, Any]
     _pending_settings: dict[str, Any]
-    _storage_offered: bool = False
     _switch_offered: bool = False
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -323,33 +320,24 @@ class HTBWOptionsFlow(OptionsFlow):
         The switch authorizes Core to use the App for Voice Identity; it does not install,
         start or configure the App and grants no Person access. It is offered only while
         the App is installed and available (or Voice Identity is already on, so it can be
-        turned off). Turning it off runs the existing governed deletion
-        (``voice_identity_disable``); the storage location is not touched by that.
+        turned off). Turning it on needs the configured Connected Storage to be available;
+        turning it off runs the existing governed deletion (``voice_identity_disable``).
 
-        While Connected Storage is unlocked, the section also offers the storage path, so
-        the household can select storage and turn Voice Identity on in one save (#232);
-        a newly selected path is then checked as the periodic check would, and nothing
-        is saved on any refusal.
+        Voice Evidence consumes Connected Storage and never configures it (DL-212): the
+        section shows the location and its health read-only and offers no storage field
+        in any state. The location is selected, changed or cleared only in the Connected
+        Storage section; the combined storage-and-enablement save is retired.
         """
         errors: dict[str, str] = {}
         current_path = self._current_path()
         was_enabled = voice_identity_enabled(self.config_entry)
         if user_input is not None:
-            path = (
-                (user_input.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
-                if self._storage_offered
-                else current_path
-            )
             enable = (
                 user_input.get(CONF_VOICE_IDENTITY_ENABLED) is True
                 if self._switch_offered
                 else was_enabled
             )
-            if error := await self._async_media_error(path):
-                errors[CONF_EXTERNAL_STORAGE_PATH] = error
-            elif path != current_path and self._blocking():
-                errors["base"] = "storage_locked"
-            elif (
+            if (
                 enable
                 and not was_enabled
                 and not voice_evidence_status(self.config_entry).available
@@ -365,12 +353,10 @@ class HTBWOptionsFlow(OptionsFlow):
                     for key, value in self.config_entry.options.items()
                     if key not in HOUSEHOLD_SETTINGS
                 },
-                CONF_EXTERNAL_STORAGE_PATH: path,
+                CONF_EXTERNAL_STORAGE_PATH: current_path,
             }
             if not errors and enable and not was_enabled:
-                error = await self._async_provision_voice_identity(
-                    path, storage_changed=path != current_path
-                )
+                error = await self._async_provision_voice_identity()
                 if error is not None:
                     errors[CONF_VOICE_IDENTITY_ENABLED] = error
             if not errors and was_enabled and not enable:
@@ -381,18 +367,11 @@ class HTBWOptionsFlow(OptionsFlow):
                 if await self._async_save_settings(settings, options):
                     return self.async_create_entry(title="", data=options)
                 errors["base"] = "household_settings_not_saved"
-        blocking = self._blocking()
         status = voice_evidence_status(self.config_entry)
-        self._storage_offered = not blocking
         self._switch_offered = was_enabled or status.available
         fields = _retention_field(
             household_setting(self.config_entry, CONF_RETAIN_ENROLLMENT_RECORDINGS)
         )
-        if self._storage_offered:
-            fields |= _storage_field(
-                current_path,
-                await self.hass.async_add_executor_job(discover_share_candidates_sync),
-            )
         if self._switch_offered:
             fields[probatio.Optional(CONF_VOICE_IDENTITY_ENABLED, default=was_enabled)] = (
                 selector.BooleanSelector()
@@ -403,10 +382,23 @@ class HTBWOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders={
                 **status.as_placeholders(),
-                "path": current_path or "-",
-                "blocking": describe_blocking(blocking),
+                "path": current_path or "not configured",
+                "storage_health": self._storage_health(),
             },
         )
+
+    def _storage_health(self) -> str:
+        """Connected Storage health, read-only, for the Voice Evidence section."""
+        manager = getattr(
+            getattr(self.config_entry, "runtime_data", None), "external_storage", None
+        )
+        if manager is None:
+            return "unknown"
+        if manager.outcome is ExternalStorageOutcome.NOT_CONFIGURED:
+            return "not configured"
+        if manager.is_available():
+            return "available"
+        return "not available (see Settings > System > Repairs)"
 
     async def _async_save_settings(self, settings: dict[str, Any], options: dict[str, Any]) -> bool:
         """Commit the Household Settings to htbw.household, before the entry (DL-203).
@@ -427,47 +419,22 @@ class HTBWOptionsFlow(OptionsFlow):
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
         return True
 
-    async def _async_provision_voice_identity(
-        self, path: str, *, storage_changed: bool
-    ) -> str | None:
+    async def _async_provision_voice_identity(self) -> str | None:
         """Enable: create the Voice Identity branch just in time (DL-151 SS2.3, #209).
 
-        Requires healthy External Storage now; never pre-creates anything otherwise.
-        Readiness of the App, consent, and enrollment are evaluated separately.
-
-        When the same submission also selects a new path, that *proposed* path is
-        checked exactly as the periodic check would (Home Assistant's allowlist
-        included) and the branch is created there, before anything is saved; on any
-        refusal nothing is saved (WP-13, #232). The options flow stays the only
-        writer of these settings; saving commits htbw.household and then the entry
-        (DL-203) and reloads the entry, whose storage check then adopts the root and
-        mirrors its identifier to the App.
+        Requires the configured Connected Storage to be available now; never pre-creates
+        anything otherwise. Readiness of the App, consent, and enrollment are evaluated
+        separately. The storage location itself is configured only in the Connected
+        Storage section (DL-212). Saving commits htbw.household and then the entry
+        (DL-203) and reloads the entry, whose storage check then mirrors the root to the
+        App.
         """
-        if storage_changed:
-            return await self._async_provision_on_proposed_storage(path)
         manager = getattr(self.config_entry.runtime_data, "external_storage", None)
         if manager is None or not manager.is_available():
             return "voice_identity_requires_storage"
         try:
             await manager.async_provision_capability(VOICE_IDENTITY_CAPABILITY_ID)
         except ExternalStorageUnavailableError, OSError:
-            return "voice_identity_storage_failed"
-        return None
-
-    async def _async_provision_on_proposed_storage(self, path: str) -> str | None:
-        """Check a newly selected path and create the branch there, or say why not."""
-        if not path:
-            return "voice_identity_requires_storage"
-        evaluation = await async_evaluate_storage_path(self.hass, path)
-        if evaluation.outcome is ExternalStorageOutcome.PATH_NOT_ALLOWED:
-            return "voice_identity_storage_not_allowed"
-        if evaluation.root is None:
-            return "voice_identity_storage_unhealthy"
-        try:
-            await self.hass.async_add_executor_job(
-                provision_capability_sync, evaluation.root, VOICE_IDENTITY_CAPABILITY_ID
-            )
-        except OSError:
             return "voice_identity_storage_failed"
         return None
 

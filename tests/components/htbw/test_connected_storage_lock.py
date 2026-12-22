@@ -543,7 +543,6 @@ async def test_enabling_is_refused_when_the_app_stops_being_available(
         form["flow_id"],
         {
             "retain_enrollment_recordings": "delete",
-            CONF_EXTERNAL_STORAGE_PATH: str(tmp_path),
             CONF_VOICE_IDENTITY_ENABLED: True,
         },
     )
@@ -553,23 +552,91 @@ async def test_enabling_is_refused_when_the_app_stops_being_available(
     assert not _branch(tmp_path).exists()
 
 
-async def test_storage_and_voice_identity_are_still_saved_together_when_unlocked(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
+# DL-212: Voice Evidence consumes Connected Storage; it never configures it ---------------
+@pytest.mark.parametrize(
+    ("storage", "enabled", "expected_path", "expected_health"),
+    [
+        ("tmp", True, "tmp", "available"),  # A. enabled
+        ("tmp", False, "tmp", "available"),  # B. disabled
+        (None, False, "not configured", "not configured"),  # C. storage unconfigured
+    ],
+    ids=["voice_identity_on", "voice_identity_off", "storage_unconfigured"],
+)
+async def test_voice_evidence_never_offers_a_storage_selector(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    tmp_path: Path,
+    storage: str | None,
+    enabled: bool,
+    expected_path: str,
+    expected_health: str,
 ) -> None:
-    """The 0.3.3 combined save is preserved where no lock applies (#232)."""
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     aioclient_mock.get(URL, json=_status())
-    entry = await _setup(hass, _entry(None))
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_EXTERNAL_STORAGE_PATH: str(tmp_path), CONF_VOICE_IDENTITY_ENABLED: True},
+    entry = await _setup(hass, _entry(tmp_path if storage else None, enabled=enabled))
+    result = await open_options_section(hass, entry, "voice_evidence")
+    assert result["step_id"] == "voice_evidence"
+    # A, B, C. Retention and the Core access switch only: never a storage field.
+    assert offered_fields(result) == [
+        "retain_enrollment_recordings",
+        CONF_VOICE_IDENTITY_ENABLED,
+    ]
+    # D. The current location and its health are shown, read-only.
+    placeholders = result["description_placeholders"]
+    assert placeholders["path"] == (str(tmp_path) if expected_path == "tmp" else expected_path)
+    assert placeholders["storage_health"] == expected_health
+
+
+async def test_unavailable_storage_health_is_reported_read_only(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
+) -> None:
+    hass.config.allowlist_external_dirs = set()  # selected, not yet allowed (#211)
+    aioclient_mock.get(URL, json=_status())
+    entry = await _setup(hass, _entry(tmp_path))
+    result = await open_options_section(hass, entry, "voice_evidence")
+    assert CONF_EXTERNAL_STORAGE_PATH not in offered_fields(result)
+    assert result["description_placeholders"]["path"] == str(tmp_path)
+    assert result["description_placeholders"]["storage_health"] == (
+        "not available (see Settings > System > Repairs)"
     )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
-    assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
-    assert voice_identity_enabled(entry) is True
-    await _locked(hass, entry)
+
+
+async def test_without_storage_voice_identity_is_refused_and_points_to_connected_storage(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
+) -> None:
+    """E, F. The prerequisite is explained, enablement refused, storage stays its own."""
+    aioclient_mock.get(URL, json=_status())
+    entry = await _setup(hass, _entry(None))
+    before = dict(entry.options)
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
+    assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_requires_storage"}
+    assert dict(entry.options) == before
+    assert voice_identity_enabled(entry) is False
+    error = _strings()["options"]["error"]["voice_identity_requires_storage"]
+    assert "open Connected Storage" in error
+    # G. Connected Storage stays configurable in its own section.
+    await _unlocked(hass, entry)
+
+
+def test_voice_evidence_text_explains_the_storage_prerequisite_without_a_selector() -> None:
+    """E, L. The storage prerequisite is explained; the retired combined save is gone."""
+    step = _strings()["options"]["step"]["voice_evidence"]
+    description = step["description"]
+    assert "Connected Storage must be configured and available before you can turn on" in (
+        description
+    )
+    assert "go back to Integration Settings and open Connected Storage" in description
+    assert "While Voice Identity is on, the storage location is locked." in description
+    assert "{path}" in description and "{storage_health}" in description
+    assert "belong to the Voice Evidence App" in description
+    assert "Voice Identity folder" in description
+    assert "same save" not in description
+    assert CONF_EXTERNAL_STORAGE_PATH not in step["data"]
+    assert CONF_EXTERNAL_STORAGE_PATH not in step["data_description"]
+    errors = _strings()["options"]["error"]
+    assert "voice_identity_storage_not_allowed" not in errors  # proposed-path checks retired
+    assert "voice_identity_storage_unhealthy" not in errors
+    assert not any("same save" in text for text in errors.values())
 
 
 async def test_clearing_storage_in_its_section_is_kept_with_voice_identity_off(

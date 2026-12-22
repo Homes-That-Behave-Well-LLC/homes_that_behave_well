@@ -351,16 +351,14 @@ async def test_branch_is_never_created_while_voice_identity_is_off(
 async def _options(hass: HomeAssistant, entry: MockConfigEntry, **values: Any) -> Any:
     """Submit the Voice Evidence section (DL-211) with the given values.
 
-    The section offers the storage path only while Connected Storage is unlocked; the
-    current path is submitted unchanged then, unless the test gives another.
+    Voice Evidence never offers a storage field (DL-212): storage is configured only in
+    the Connected Storage section (``_storage``).
     """
     result = await open_options_section(hass, entry, "voice_evidence")
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "voice_evidence"
-    user_input: dict[str, Any] = {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
-    if CONF_EXTERNAL_STORAGE_PATH in offered_fields(result):
-        user_input[CONF_EXTERNAL_STORAGE_PATH] = entry.options.get(CONF_EXTERNAL_STORAGE_PATH, "")
-    user_input.update(values)
+    assert CONF_EXTERNAL_STORAGE_PATH not in offered_fields(result)
+    user_input: dict[str, Any] = {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete", **values}
     return await hass.config_entries.options.async_configure(result["flow_id"], user_input)
 
 
@@ -398,21 +396,23 @@ async def test_enabling_without_healthy_storage_is_refused(
     assert CONF_VOICE_IDENTITY_ENABLED not in entry.options
 
 
-# WP-13 IC-2 remediation (#232), Defect B: storage and Voice Identity in one save ------
-async def test_first_storage_and_voice_identity_are_saved_together(
+# Storage first, then Voice Identity (DL-212; supersedes the #232 combined save) ---------
+# The WP-13 IC-2 combined save (DL-202) is retired: Connected Storage is configured only in
+# its own section, and Voice Evidence turns Voice Identity on against the saved location.
+async def test_storage_is_selected_first_then_voice_identity_is_turned_on(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:
-    """The proposed path is checked as the periodic check would, then both are saved."""
     share = tmp_path / "share"
     share.mkdir()
     hass.config.allowlist_external_dirs = {str(share)}
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(None))
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_EXTERNAL_STORAGE_PATH: str(share), CONF_VOICE_IDENTITY_ENABLED: True},
-    )
+    result = await _storage(hass, entry, str(share))
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert voice_identity_enabled(entry) is False
+    assert not _branch(share).exists()  # nothing is created until Voice Identity is on
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(share)
@@ -425,7 +425,7 @@ async def test_first_storage_and_voice_identity_are_saved_together(
     assert _issues(hass, "external_storage_") == []
 
 
-async def test_a_new_storage_path_and_voice_identity_are_saved_together(
+async def test_a_changed_storage_location_is_used_when_voice_identity_is_turned_on(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:
     hass.config.allowlist_external_dirs = {str(tmp_path)}
@@ -433,11 +433,9 @@ async def test_a_new_storage_path_and_voice_identity_are_saved_together(
     entry = await _setup(hass, _entry(tmp_path))
     other = tmp_path / "other"
     other.mkdir()
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_VOICE_IDENTITY_ENABLED: True, CONF_EXTERNAL_STORAGE_PATH: str(other)},
-    )
+    assert (await _storage(hass, entry, str(other)))["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(other)
@@ -445,75 +443,70 @@ async def test_a_new_storage_path_and_voice_identity_are_saved_together(
     assert not _branch(tmp_path).exists()
 
 
-async def test_unauthorized_proposed_storage_saves_nothing(
+async def test_unauthorized_storage_is_kept_but_voice_identity_stays_off(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:
-    """Home Assistant's allowlist is never bypassed to enable Voice Identity."""
+    """Home Assistant's allowlist is never bypassed to enable Voice Identity (#211 kept)."""
     hass.config.allowlist_external_dirs = set()
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(None))
+    await _storage(hass, entry, str(tmp_path))
+    await hass.async_block_till_done()
     before = dict(entry.options)
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_EXTERNAL_STORAGE_PATH: str(tmp_path), CONF_VOICE_IDENTITY_ENABLED: True},
-    )
+    assert before[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_storage_not_allowed"}
+    assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_requires_storage"}
     assert dict(entry.options) == before
+    assert voice_identity_enabled(entry) is False
     assert not (tmp_path / "HTBW").exists()
 
 
-async def test_unavailable_proposed_storage_saves_nothing(
+async def test_unavailable_storage_keeps_voice_identity_off(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:
     missing = tmp_path / "not_connected"
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(None))
+    await _storage(hass, entry, str(missing))
+    await hass.async_block_till_done()
     before = dict(entry.options)
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_EXTERNAL_STORAGE_PATH: str(missing), CONF_VOICE_IDENTITY_ENABLED: True},
-    )
-    assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_storage_unhealthy"}
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
+    assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_requires_storage"}
     assert dict(entry.options) == before
+    assert voice_identity_enabled(entry) is False
     assert not missing.exists()
 
 
-async def test_failed_provisioning_on_proposed_storage_saves_nothing(
+async def test_failed_provisioning_saves_nothing(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
 ) -> None:
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     aioclient_mock.get(URL, json=_status())
-    entry = await _setup(hass, _entry(None))
+    entry = await _setup(hass, _entry(tmp_path))
     before = dict(entry.options)
     with patch(
-        "custom_components.htbw.config_flow.provision_capability_sync",
+        "custom_components.htbw.external_storage.provision_capability_sync",
         side_effect=OSError("synthetic write failure"),
     ):
-        result = await _options(
-            hass,
-            entry,
-            **{CONF_EXTERNAL_STORAGE_PATH: str(tmp_path), CONF_VOICE_IDENTITY_ENABLED: True},
-        )
+        result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_storage_failed"}
     assert dict(entry.options) == before
+    assert voice_identity_enabled(entry) is False
     assert not _branch(tmp_path).exists()
 
 
-async def test_voice_identity_without_any_storage_path_saves_nothing(
+async def test_voice_identity_without_any_storage_saves_nothing(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(None))
     before = dict(entry.options)
-    result = await _options(
-        hass, entry, **{CONF_EXTERNAL_STORAGE_PATH: "", CONF_VOICE_IDENTITY_ENABLED: True}
-    )
+    result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})
     assert result["errors"] == {CONF_VOICE_IDENTITY_ENABLED: "voice_identity_requires_storage"}
     assert dict(entry.options) == before
+    assert voice_identity_enabled(entry) is False
 
 
 async def test_a_path_alone_is_still_saved_before_home_assistant_allows_it(
@@ -523,7 +516,7 @@ async def test_a_path_alone_is_still_saved_before_home_assistant_allows_it(
     hass.config.allowlist_external_dirs = set()
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(None))
-    result = await _options(hass, entry, **{CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)})
+    result = await _storage(hass, entry, str(tmp_path))
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)

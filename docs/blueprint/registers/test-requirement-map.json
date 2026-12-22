@@ -227,52 +227,52 @@
    "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_first_storage_and_voice_identity_are_saved_together",
+   "test": "tests/components/htbw/test_voice_identity.py::test_storage_is_selected_first_then_voice_identity_is_turned_on",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_a_new_storage_path_and_voice_identity_are_saved_together",
+   "test": "tests/components/htbw/test_voice_identity.py::test_a_changed_storage_location_is_used_when_voice_identity_is_turned_on",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_unauthorized_proposed_storage_saves_nothing",
+   "test": "tests/components/htbw/test_voice_identity.py::test_unauthorized_storage_is_kept_but_voice_identity_stays_off",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_unavailable_proposed_storage_saves_nothing",
+   "test": "tests/components/htbw/test_voice_identity.py::test_unavailable_storage_keeps_voice_identity_off",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_on_proposed_storage_saves_nothing",
+   "test": "tests/components/htbw/test_voice_identity.py::test_failed_provisioning_saves_nothing",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity.py::test_voice_identity_without_any_storage_path_saves_nothing",
+   "test": "tests/components/htbw/test_voice_identity.py::test_voice_identity_without_any_storage_saves_nothing",
    "requirements": [
     "BW-REQ-1794",
     "BW-REQ-1597"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-20); WP-13 IC-2 remediation (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
    "test": "tests/components/htbw/test_voice_evidence_lifecycle.py::test_core_installed_after_the_app_converges_without_a_repairs_issue",
@@ -361,7 +361,7 @@
    "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 storage clearing remediation (#232)"
   },
   {
-   "test": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_combined_and_separate_saves_reach_the_same_state",
+   "test": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_storage_then_voice_identity_reaches_the_converged_state",
    "requirements": [
     "BW-REQ-0691",
     "BW-REQ-0695",
@@ -369,7 +369,7 @@
     "BW-REQ-1597",
     "BW-REQ-1794"
    ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-21); WP-13 IC-2 provisioning-path equivalence (#232)"
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   },
   {
    "test": "tests/components/htbw/test_voice_identity_provisioning_paths.py::test_a_quick_second_change_never_leaves_a_stale_app_selection",
@@ -810,15 +810,6 @@
    "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 Connected Storage Dependency Lock (DL-211)"
   },
   {
-   "test": "tests/components/htbw/test_connected_storage_lock.py::test_storage_and_voice_identity_are_still_saved_together_when_unlocked",
-   "requirements": [
-    "BW-REQ-1597",
-    "BW-REQ-1794",
-    "BW-REQ-2254"
-   ],
-   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 Connected Storage Dependency Lock (DL-211)"
-  },
-  {
    "test": "tests/components/htbw/test_connected_storage_lock.py::test_clearing_storage_in_its_section_is_kept_with_voice_identity_off",
    "requirements": [
     "BW-REQ-1794",
@@ -826,6 +817,37 @@
     "BW-REQ-2257"
    ],
    "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 Connected Storage Dependency Lock (DL-211)"
+  },
+  {
+   "test": "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_never_offers_a_storage_selector",
+   "requirements": [
+    "BW-REQ-2263"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
+  },
+  {
+   "test": "tests/components/htbw/test_connected_storage_lock.py::test_unavailable_storage_health_is_reported_read_only",
+   "requirements": [
+    "BW-REQ-2253",
+    "BW-REQ-2263"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
+  },
+  {
+   "test": "tests/components/htbw/test_connected_storage_lock.py::test_without_storage_voice_identity_is_refused_and_points_to_connected_storage",
+   "requirements": [
+    "BW-REQ-1597",
+    "BW-REQ-2263"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
+  },
+  {
+   "test": "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_text_explains_the_storage_prerequisite_without_a_selector",
+   "requirements": [
+    "BW-REQ-2259",
+    "BW-REQ-2263"
+   ],
+   "basis": "Docstring and test name checked against the requirement statement (2026-12-22); WP-18 remediation, Connected Storage configured only in its section (DL-212)"
   }
  ]
 }
