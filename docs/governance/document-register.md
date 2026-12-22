@@ -1908,6 +1908,10 @@ bringing the total to 186: `../models/communication.md` and
 
 ---
 
+**Updated 2026-12-22 (WP-11 and WP-12 Owner accepted, WP-14 closed; DL-219)**: `decision-ledger.md` (Canonical governance) gains **DL-219**, the Owner's runtime acceptance of WP-11 and WP-12 on Core 0.6.0 at `f5d5d6d` and the directed WP-14 governance closure. `../blueprint/registers/work-packages.json` marks WP-11, WP-12 and WP-14 COMPLETED with their acceptance records; requirement-level acceptance covers BW-REQ-2273 (new, from DL-218 clause 1) and BW-REQ-2264 to BW-REQ-2270 and BW-REQ-2272. `../blueprint/registers/capabilities.json` lists the requirements each existing feature-level acceptance covered (CAP-009, CAP-110), and `scripts/blueprint/requirements.py` no longer extends a feature-level acceptance to a requirement minted later, and skips ledger clauses headed *Recording notes*. `../blueprint/release-1-implementation-baseline.md` (0.16.0), `home-assistant-quality.md` (Operational), `../patterns/ui-patterns.md` and `../patterns/core-object-experience-standard.md` (0.3.1; both Active — subordinate) record the acceptance. No runtime change; WP-19 unchanged.
+
+---
+
 ## Related documents
 
 - [document-lifecycle.md](document-lifecycle.md)

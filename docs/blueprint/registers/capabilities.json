@@ -599,6 +599,19 @@
    "release_conflicts": [],
    "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
    "owner_acceptance_evidence": "Decision ledger note 2026-12-15: formal Owner acceptance of the P-09 Merged Place recovery lifecycle (checkpoints A-E); evidence boundaries listed there remain automated only",
+   "owner_accepted_requirements": [
+    "BW-REQ-0138",
+    "BW-REQ-0139",
+    "BW-REQ-0140",
+    "BW-REQ-0141",
+    "BW-REQ-0142",
+    "BW-REQ-0143",
+    "BW-REQ-2080",
+    "BW-REQ-2082",
+    "BW-REQ-2085",
+    "BW-REQ-2088",
+    "BW-REQ-2089"
+   ],
    "carries": [
     "CAP-010"
    ]
@@ -2899,7 +2912,8 @@
     "#226",
     "DL-149",
     "DL-172",
-    "DL-18"
+    "DL-18",
+    "DL-218"
    ],
    "release": "R1-FOUNDATION",
    "data": [],
@@ -2948,7 +2962,12 @@
    ],
    "release_conflicts": [],
    "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
-   "owner_acceptance_evidence": "Issue #226: Slice 1 Owner accepted"
+   "owner_acceptance_evidence": "Issue #226: Slice 1 Owner accepted",
+   "owner_accepted_requirements": [
+    "BW-REQ-1895",
+    "BW-REQ-1897",
+    "BW-REQ-1901"
+   ]
   },
   {
    "id": "CAP-112",

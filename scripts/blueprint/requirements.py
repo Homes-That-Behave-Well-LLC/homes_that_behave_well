@@ -123,6 +123,7 @@ NORMATIVE = re.compile(
     r"\b(must|shall|never|must not|may not|cannot|is required|are required|only|no longer|always)\b",
     re.I,
 )
+RECORDING_NOTES = re.compile(r"^\*\*\d+\.\s+Recording notes\b", re.I)
 META = re.compile(
     r"(this ledger|no agent decided|notes section|this row|formal acceptance review|records only what|"
     r"remains accepted|second decision|was reopened|reopened|raised on|this correction|precedent|"
@@ -481,7 +482,10 @@ def dl_units(text: str) -> list[tuple[str, str]]:
             units.append(("intro", intro))
         for n, m in enumerate(marks):
             end = marks[n + 1].start() if n + 1 < len(marks) else len(text)
-            units.append((f"clause {m.group(1)}", text[m.start() : end].strip()))
+            clause = text[m.start() : end].strip()
+            # A "Recording notes" clause records provenance, never an obligation (DL-218).
+            if not RECORDING_NOTES.match(clause):
+                units.append((f"clause {m.group(1)}", clause))
         return units
     sentences = re.split(r"(?<=[.;])\s+(?=[A-Z*(])", text)
     return [
@@ -781,6 +785,18 @@ def assign_ids(
 # --------------------------------------------------------------------------- enrichment
 
 
+def feature_accepted(cap: dict[str, Any], rid: str) -> bool:
+    """Whether a feature-level Owner acceptance covers this requirement.
+
+    A feature accepted as a whole may list the requirements its acceptance covered
+    (owner_accepted_requirements). A requirement minted under it later is then not accepted
+    through the feature: it needs its own requirement-level acceptance (WP-11, DL-218)."""
+    if cap["readiness"].get("owner_accepted") != "yes":
+        return False
+    covered = cap.get("owner_accepted_requirements")
+    return covered is None or rid in covered
+
+
 def implementation_status(
     cap: dict[str, Any], req: dict[str, Any], tests: list[str]
 ) -> tuple[str, str]:
@@ -802,7 +818,7 @@ def implementation_status(
         return "RELEASE READY", "feature readiness"
     if r["implemented"] == "no":
         return "NOT STARTED", "feature not implemented"
-    if r.get("owner_accepted") == "yes":
+    if feature_accepted(cap, req["id"]):
         return "OWNER ACCEPTED", "feature-level Owner acceptance (" + cap.get(
             "owner_acceptance_evidence", ""
         ) + ")"
@@ -859,6 +875,16 @@ def enrich(
         if w.get("status") == "COMPLETED" and w.get("acceptance"):
             for rid in w.get("accepted_requirements", []):
                 _accept(rid, w["id"], w["acceptance"])
+    # A feature-level acceptance lists only requirements of that feature (feature_accepted).
+    known = {(r["id"], r["feature"]) for r in entries}
+    unknown = sorted(
+        f"{cid}: {rid}"
+        for cid, cap in caps.items()
+        for rid in cap.get("owner_accepted_requirements", [])
+        if (rid, cid) not in known
+    )
+    if unknown:
+        raise SystemExit("owner_accepted_requirements not of that feature: " + ", ".join(unknown))
     for r in entries:
         if r.get("status") == "SUPERSEDED":
             continue
@@ -922,9 +948,7 @@ def enrich(
             else None
         )
         r["acceptance_status"] = (
-            "OWNER ACCEPTED (feature level)"
-            if cap["readiness"].get("owner_accepted") == "yes"
-            else "NOT ACCEPTED"
+            "OWNER ACCEPTED (feature level)" if feature_accepted(cap, r["id"]) else "NOT ACCEPTED"
         )
         if (accepted := accepted_by.get(r["id"])) is not None:
             package_id, acceptance = accepted

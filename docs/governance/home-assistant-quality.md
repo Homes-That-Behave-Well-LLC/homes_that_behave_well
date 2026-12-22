@@ -268,6 +268,12 @@ must be re-assessed in that change.
 > subentry evidence. No runtime, flow, entity, device, action or Repair change. This record makes no
 > new Gold claim: section 1's self-assessment dates from 2026-11-08 and has not been re-run against the
 > WP-13 configuration model; that re-assessment stays open under CAP-140.
+>
+> **WP-14 closed 2026-12-22 (DL-219).** Governance acceptance PASS, Owner-directed: the official
+> exception was re-read the same day and still reads "Integrations without settings in their config
+> flow are exempt from this rule."; the config flow, options flow and translations are unchanged at
+> `f5d5d6d`. No requirement is accepted and no Gold claim is made; the NF-5 obligation and the IF-11
+> trigger stand.
 
 ### Platinum (engineering north star — not the mandatory delivery gate)
 

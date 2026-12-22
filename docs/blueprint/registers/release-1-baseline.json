@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2272,
+   "value": 2273,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2235,
+   "value": 2236,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 721,
+   "value": 722,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 4,
+   "value": 6,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -325,15 +325,15 @@
     "CAP-110"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 3,
-   "requirement_ids": "BW-REQ-1895, BW-REQ-1897, BW-REQ-1901",
+   "requirements": 4,
+   "requirement_ids": "BW-REQ-1895, BW-REQ-1897, BW-REQ-1901, BW-REQ-2273",
    "contracts": [],
    "issues": [
     "#226"
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/__init__.py",
     "custom_components/htbw/frontend/api.js",
@@ -570,7 +570,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/environment.py"
    ],
@@ -599,7 +599,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/config_flow.py"
    ],
@@ -2514,7 +2514,7 @@
    "work_packages": [
     "WP-11"
    ],
-   "requirements": 3
+   "requirements": 4
   },
   {
    "id": "CAP-112",
@@ -52806,16 +52806,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2265",
@@ -52830,16 +52830,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2266",
@@ -52854,16 +52854,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2267",
@@ -52878,16 +52878,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2268",
@@ -52902,16 +52902,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2269",
@@ -52926,16 +52926,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2270",
@@ -52950,16 +52950,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   },
   {
    "id": "BW-REQ-2271",
@@ -52998,16 +52998,37 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
+  },
+  {
+   "id": "BW-REQ-2273",
+   "feature": "CAP-110",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-11"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "OWNER ACCEPTED",
+   "verification": [
+    "WP-11"
+   ],
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-11, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
   }
  ]
 }

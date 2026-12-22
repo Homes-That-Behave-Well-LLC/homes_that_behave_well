@@ -617,6 +617,8 @@ def validate(strict: bool) -> int:
             "owner_acceptance_evidence"
         ):
             errors.append(f"{cid}: owner_accepted=yes without owner_acceptance_evidence")
+        if "owner_accepted_requirements" in cap and cap["readiness"].get("owner_accepted") != "yes":
+            errors.append(f"{cid}: owner_accepted_requirements without owner_accepted=yes")
         if not cap["work_packages"]:
             warnings.append(f"{cid}: no work package")
         if release in OPEN_RELEASES:

@@ -374,7 +374,7 @@
    "removal": "Removed with htbw.household.",
    "release_role": "R1 home",
    "status": "IMPLEMENTED",
-   "status_note": "Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 approved (DL-217), implemented by WP-12 in Core 0.6.0, Owner runtime acceptance pending.",
+   "status_note": "Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 approved (DL-217), implemented by WP-12 in Core 0.6.0 and Owner accepted (DL-219).",
    "decisions": [
     "DEC-03",
     "DEC-05",

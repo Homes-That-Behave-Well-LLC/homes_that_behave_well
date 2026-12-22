@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 69 |
-| Numbered requirements (active) | 2272 |
-| Release 1.0 | 2235 |
+| Numbered requirements (active) | 2273 |
+| Release 1.0 | 2236 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2218 |
+| Product requirements | 2219 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
-| Compound (decompose) | 69 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1473 / 220 / 572 |
+| Compound (decompose) | 70 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1473 / 221 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -40,7 +40,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|---|---|---|---|---|---|
 | BW-FN-01 Foundation and Integration setup | CAP-013 Foundation object model and stable identity | 1.0 | 45 | 0 | no | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-112 Native Integration configuration consolidation (one household gear; no Room rows) | 1.0 | 60 | 0 | no | Not accepted | #226 |
-| BW-FN-01 Foundation and Integration setup | CAP-110 Application shell and subject-first navigation (Slice 1) | 1.0 | 3 | 0 | yes | Owner accepted | #226 |
+| BW-FN-01 Foundation and Integration setup | CAP-110 Application shell and subject-first navigation (Slice 1) | 1.0 | 4 | 0 | yes | Owner accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-113 Review & Readiness (DL-41 states only) | 1.0 | 5 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-011 Floors as native targeting scope | 1.0 | 12 | 0 | no | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-012 Home identity and Home-owned resource associations (Home mailbox and calendar) | 1.0 | 12 | 0 | no | Not accepted | — |
@@ -114,10 +114,10 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 19 |
+| AUTOMATED VERIFIED | 11 |
 | IMPLEMENTED | 477 |
 | NOT STARTED | 1514 |
-| OWNER ACCEPTED | 60 |
+| OWNER ACCEPTED | 69 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
@@ -125,21 +125,22 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | FEATURE-LEVEL ONLY | 612 |
 | NONE | 1530 |
-| REQUIREMENT-LEVEL | 93 |
+| REQUIREMENT-LEVEL | 94 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 632 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 624 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 43 |
 | NOT APPLICABLE (not implemented) | 1551 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
+| OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)) | 9 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 | OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
 | OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)) | 11 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 60**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
+**Owner-accepted requirements: 69**, all through feature-level acceptance: CAP-008, CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -234,8 +235,8 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | FEATURE-LEVEL ONLY | 618 |
-| REQUIREMENT | 142 |
-| UNRESOLVED | 25 |
+| REQUIREMENT | 147 |
+| UNRESOLVED | 20 |
 | Total | 785 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
@@ -343,11 +344,11 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-0 | WP-02 | Performance targets and measurement method | R1-FOUNDATION | CAP-190 | 94 | DEC-02 | UNRESOLVED |
 | PH-0 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | R1-FOUNDATION | CAP-140 | 61 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | — | IN_PROGRESS |
-| PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 3 | DEC-15 | IN_PROGRESS |
-| PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 38 | DEC-13 | IN_PROGRESS |
+| PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 4 | DEC-15 | COMPLETED |
+| PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 38 | DEC-13 | COMPLETED |
 | PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 179 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
-| PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | IN_PROGRESS |
+| PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | COMPLETED |
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |

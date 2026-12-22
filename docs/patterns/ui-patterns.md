@@ -238,7 +238,7 @@ needs its own approval (DL-175).
 
 ### Narrow-screen navigation (WP-11, DEC-15, DL-218)
 
-> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; not Owner accepted.*
+> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; Owner runtime acceptance PASS on Core 0.6.0 at `f5d5d6d` (DL-219); WP-11 and WP-12 COMPLETED.*
 
 - **Obligation (DL-218).** The primary navigation causes no horizontal page scrolling and clips no
   destination at any width down to 320 px, in light and dark themes. Every destination is reachable
@@ -260,7 +260,7 @@ needs its own approval (DL-175).
 
 ### Room Environment Primary Authority (WP-12, DEC-13, DL-217)
 
-> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; not Owner accepted.*
+> *Added 2026-12-22 (Core 0.6.0, Issue #226). Implemented; Owner runtime acceptance PASS on Core 0.6.0 at `f5d5d6d` (DL-219); WP-11 and WP-12 COMPLETED.*
 
 - **Setup** chooses. Each purpose recorded as the Place's Primary Authority (every purpose but a
   Physical Place's Temperature and Humidity; every purpose of a Merged Place) uses the existing Room

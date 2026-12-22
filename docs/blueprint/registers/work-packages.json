@@ -238,11 +238,19 @@
    ],
    "scope": "Bounded fix of the overflowing element (nav.primary cannot shrink in the wide header); existing compact menu unchanged",
    "tests": "CSS-contract node tests (tests/frontend/narrow-navigation.test.mjs); rendered inspection at 320, 360, 600, 900 and 1024 px, light and dark, narrow true and false",
-   "acceptance": "Owner phone-width check",
+   "acceptance": {
+    "decision": "DL-219",
+    "disposition": "OWNER RUNTIME ACCEPTANCE: PASS",
+    "date": "2026-12-22",
+    "commit": "f5d5d6dd4cef6e91ce5a2fcfa9f2da4f69c1b984",
+    "checkpoint": "Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)",
+    "issue": "#226",
+    "evidence": "Owner HA-DEV validation of Core 0.6.0: narrow widths, no horizontal page scrolling, no clipped destination, pointer and keyboard navigation, focus visibility, current destination, light and dark, sidebar open and closed, desktop preserved; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/frontend/narrow-navigation.test.mjs)"
+   },
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Fix the narrow-screen navigation defect (bounded).",
    "deliverables": [
@@ -258,7 +266,10 @@
     "custom_components/htbw/__init__.py"
    ],
    "refactor_independent_basis": "WP-11 changes only the panel shell and navigation (htbw-panel.js, navigation.js; RETAIN); the __init__.py refactoring (WP-13A, WP-13) changes persistence setup, not panel registration, and WP-15 re-verifies navigation on the refactored setup.",
-   "authorization": "DL-218 (Owner, 2026-12-22): \"Implement WP-11 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" Bounded to the overflowing navigation element; tab order, labels, targets, focus, keyboard, compact menu and desktop behaviour preserved."
+   "authorization": "DL-218 (Owner, 2026-12-22): \"Implement WP-11 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" Bounded to the overflowing navigation element; tab order, labels, targets, focus, keyboard, compact menu and desktop behaviour preserved.",
+   "accepted_requirements": [
+    "BW-REQ-2273"
+   ]
   },
   {
    "id": "WP-12",
@@ -282,11 +293,19 @@
    ],
    "scope": "DEC-13: a Primary Authority record per Place and Environmental Purpose in the Place or Merged Place record in htbw.household (59.1(a), 59.2(a)); air-Q mold-free index selectable (59.3(a)); no function-name surface (59.4(b)); 59.5 wording correction. Selection in Setup; readings and availability in Overview",
    "tests": "tests/components/htbw/test_environment_authority.py and the test_room_environment.py extension; tests/frontend environment tests",
-   "acceptance": "Owner runtime",
+   "acceptance": {
+    "decision": "DL-219",
+    "disposition": "OWNER RUNTIME ACCEPTANCE: PASS",
+    "date": "2026-12-22",
+    "commit": "f5d5d6dd4cef6e91ce5a2fcfa9f2da4f69c1b984",
+    "checkpoint": "Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)",
+    "issue": "#226",
+    "evidence": "Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)"
+   },
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Environmental authority behaviour per DEC-13, on the htbw.household model.",
    "deliverables": [
@@ -299,7 +318,18 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner runtime acceptance",
    "blocking_decisions": [],
-   "authorization": "DL-217 (Owner, 2026-12-22): \"Implement WP-12 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" No new Store, second environmental authority, config entry, external service or competing Asset Intelligence model; no Asset Intelligence heuristic change; P-06 and P-07 excluded; no full Places refactoring."
+   "authorization": "DL-217 (Owner, 2026-12-22): \"Implement WP-12 within its approved bounded scope.\" \"Deploy the verified runtime build to HA-DEV.\" \"This does not authorize Production deployment. This does not constitute runtime Owner acceptance.\" No new Store, second environmental authority, config entry, external service or competing Asset Intelligence model; no Asset Intelligence heuristic change; P-06 and P-07 excluded; no full Places refactoring.",
+   "accepted_requirements": [
+    "BW-REQ-2264",
+    "BW-REQ-2265",
+    "BW-REQ-2266",
+    "BW-REQ-2267",
+    "BW-REQ-2268",
+    "BW-REQ-2269",
+    "BW-REQ-2270",
+    "BW-REQ-2272"
+   ],
+   "closure_note": "Completed ahead of WP-13 closure, on the htbw.household Place record WP-13 already delivered (IC-1, IC-2). BW-REQ-2271 (restore through P-09 recovery) is not accepted: the runtime scenarios covered restart persistence, not a P-09 restore. Secondary/Corroborating sources and Explicit Exclusion stay open (BW-REQ-0058, BW-REQ-1230)."
   },
   {
    "id": "WP-13",
@@ -857,11 +887,19 @@
    ],
    "scope": "DEC-07 outcome C: exemption record with evidence; NF-5 Quality Scale line amended; no runtime change",
    "tests": "test_config_flow.py exemption guard (no reconfigure step; entry data holds only discovery connection data) and the cited existing config flow tests",
-   "acceptance": "Quality assessment row",
+   "acceptance": {
+    "decision": "DL-219",
+    "disposition": "GOVERNANCE ACCEPTANCE: PASS (Owner-directed)",
+    "date": "2026-12-22",
+    "commit": "f5d5d6dd4cef6e91ce5a2fcfa9f2da4f69c1b984",
+    "checkpoint": "governance review (no runtime change)",
+    "issue": "#226",
+    "evidence": "DL-216 Owner approval; the official Gold rule's exception \"Integrations without settings in their config flow are exempt from this rule.\" re-read 2026-12-22; home-assistant-quality.md row EXEMPT with the NF-5 obligation and the IF-11 trigger; guard test test_reconfiguration_flow_exemption_holds; config flow, options flow and translations unchanged by 339aeb4 and f5d5d6d; no async_step_reconfigure; CI success on f5d5d6d"
+   },
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Gold reconfiguration-flow evidence for the new configuration model.",
    "deliverables": [
@@ -872,7 +910,9 @@
    "ha_dev_validation": "None: governance only, no runtime change (the Owner may confirm the entry menu shows no Reconfigure)",
    "definition_of_done": "Quality assessment row updated",
    "blocking_decisions": [],
-   "authorization": "DL-216 (Owner, 2026-12-22): \"Complete WP-14 governance.\" \"Do not implement a duplicate reconfigure flow.\" \"Do not change the current Integration Settings UI.\" \"Do not close WP-14 until the governance evidence passes its acceptance requirements.\""
+   "authorization": "DL-216 (Owner, 2026-12-22): \"Complete WP-14 governance.\" \"Do not implement a duplicate reconfigure flow.\" \"Do not change the current Integration Settings UI.\" \"Do not close WP-14 until the governance evidence passes its acceptance requirements.\"",
+   "accepted_requirements": [],
+   "closure_note": "Governance only: no requirement is accepted. BW-REQ-1970 keeps its rule assessment (EXEMPT); no Gold claim. A native reconfigure flow stays required once the entry holds household-entered setup data, at the latest with IF-11 appliance pairing (NF-5). Completed ahead of WP-13 closure: the exemption is assessed on the current configuration model."
   },
   {
    "id": "WP-15",

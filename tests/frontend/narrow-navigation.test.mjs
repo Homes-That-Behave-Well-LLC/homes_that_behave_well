@@ -17,6 +17,7 @@ const STYLE = PANEL.slice(PANEL.indexOf("const STYLE = `"), PANEL.indexOf("`;", 
 const squash = (text) => text.replace(/\s+/g, " ");
 
 test("the wide header's navigation may shrink, so its own tab row scrolls instead of the page", () => {
+  // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   const css = squash(STYLE);
   assert.match(css, /\.app-header:not\(\.narrow\) nav\.primary \{ flex: 1 1 auto; min-width: 0; \}/);
   // The tab scroller it relies on is unchanged.
@@ -26,6 +27,7 @@ test("the wide header's navigation may shrink, so its own tab row scrolls instea
 });
 
 test("touch targets, focus outlines and the current-tab mark are unchanged", () => {
+  // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   const css = squash(STYLE);
   assert.match(css, /nav\.primary a, nav\.perspectives a \{[^}]*min-height: 48px;[^}]*white-space: nowrap;/);
   assert.match(css, /a:focus-visible, button:focus-visible, summary:focus-visible, h1:focus-visible \{ outline: 2px solid var\(--primary-color\); outline-offset: 2px; \}/);
@@ -33,6 +35,7 @@ test("touch targets, focus outlines and the current-tab mark are unchanged", () 
 });
 
 test("the phone compact menu is untouched by the correction", () => {
+  // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   const css = squash(STYLE);
   assert.match(css, /nav\.primary\.compact ul \{ position: absolute;[^}]*overflow: visible;/);
   // The new rule never applies to the compact header.
@@ -40,11 +43,13 @@ test("the phone compact menu is untouched by the correction", () => {
 });
 
 test("a keyboard-focused tab is brought fully into view inside the header", () => {
+  // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   const handler = squash(PANEL.slice(PANEL.indexOf("_onFocusIn(event) {"), PANEL.indexOf("_onFocusIn(event) {") + 600));
   assert.match(handler, /target\.matches\("\.app-header:not\(\.narrow\) nav\.primary a"\)\) \{ target\.scrollIntoView\(\{ block: "nearest", inline: "nearest" \}\);/);
 });
 
 test("both headers keep every destination, in order, with the current one marked", () => {
+  // Verifies BW-REQ-2273 (DEC-15, DL-218; WP-11).
   for (const narrow of [false, true]) {
     for (const item of PRIMARY) {
       const markup = renderHeader(parseRoute(item.key === "home" ? "/" : `/${item.key}`), { narrow }).value;

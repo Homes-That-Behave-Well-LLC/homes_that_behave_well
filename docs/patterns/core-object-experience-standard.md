@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -182,7 +182,7 @@ Room Setup governs:
 |---|---|---|
 | Device and entity associations; capability classifications | Devices & Capabilities, the sole commissioning authority (DL-170, DL-171) | Yes (*Room Setup*, Places) |
 | Room Interaction assignments and defaults | Room Configuration (DL-169) | Yes |
-| Environmental authority selection | Room Configuration (DL-62); native Area settings for Physical Place Temperature and Humidity (DL-157) | Yes: native settings for Physical Place Temperature and Humidity; the Place's Primary Authority record for every other purpose and every Merged Place purpose (DL-217, WP-12; not Owner accepted) |
+| Environmental authority selection | Room Configuration (DL-62); native Area settings for Physical Place Temperature and Humidity (DL-157) | Yes: native settings for Physical Place Temperature and Humidity; the Place's Primary Authority record for every other purpose and every Merged Place purpose (DL-217, WP-12; Owner accepted, DL-219) |
 | Vocabulary configuration | Vocabulary groups (DL-163) | Yes |
 | Room-specific defaults (Room Posture default, music continuity, normal, duck and TTS volume) | Room Configuration in `htbw.household`, once a contract defines them (L-5) | No |
 | Device-specific configuration, where applicable | Section 11 (device scope) | No |
@@ -337,7 +337,7 @@ link to it, but never hold a second copy.
 | Overview/Setup tabs and layout | A route and navigation change of the accepted shell (UX/IA §18; `routes.js`, `navigation.js`); DEC-15 overflow rule |
 | Activity & Evidence | Core Explainability (WP-30B, WP-31, WP-32); Extended Explainability App (WP-30C, WP-30D); Operational Trust disclosure (WP-24); Native-First assessment of history sources (L-4); dialog approval (L-3) |
 | Room Status | Room Posture and occupancy runtime sources; Identity (WP-23); Asset Intelligence absorption (WP-50, WP-51) |
-| Room Environment | DEC-13 approved (DL-217); WP-12 implemented in Core 0.6.0, Owner runtime acceptance pending |
+| Room Environment | DEC-13 approved (DL-217); WP-12 COMPLETED: Owner runtime acceptance on Core 0.6.0 (DL-219); Secondary sources and Explicit Exclusion open |
 | Audio & Media and Room defaults | Concierge helper inventory (section 9); Continuity and restoration (WP-62); a Room defaults contract (L-5) |
 | People Overview and Setup | WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-62; viewer authorization (L-6) |
 | Assets | WP-50, WP-51 |

@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2273,
+ "next_number": 2274,
  "counts": {
-  "active": 2272,
+  "active": 2273,
   "superseded": 0,
   "by_release": {
-   "1.0": 2235,
+   "1.0": 2236,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,37 +33,38 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2218
+   "PRODUCT": 2219
   },
   "by_source_kind": {
    "contract bullet": 686,
    "contract para": 182,
    "contract row": 551,
-   "decision clause": 220,
+   "decision clause": 221,
    "decision sentence": 572,
    "feature-level placeholder": 7,
    "quality rule": 54
   },
   "definition_gaps": 106,
-  "compound": 69,
+  "compound": 70,
   "by_extraction_confidence": {
    "HIGH": 1473,
    "LOW": 572,
-   "MEDIUM": 220,
+   "MEDIUM": 221,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 93,
+  "with_requirement_level_tests": 94,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
    "NONE": 1567,
-   "REQUIREMENT-LEVEL": 93
+   "REQUIREMENT-LEVEL": 94
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 632,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 624,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
    "NOT APPLICABLE (not implemented)": 1551,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
+   "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
    "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3,
    "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1,
@@ -71,23 +72,23 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 19,
+   "AUTOMATED VERIFIED": 11,
    "IMPLEMENTED": 477,
    "NOT STARTED": 1514,
-   "OWNER ACCEPTED": 60,
+   "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
    "NONE": 1530,
-   "REQUIREMENT-LEVEL": 93
+   "REQUIREMENT-LEVEL": 94
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 19,
+   "AUTOMATED VERIFIED": 11,
    "IMPLEMENTED": 477,
    "NOT STARTED": 1551,
-   "OWNER ACCEPTED": 60,
+   "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -99,18 +100,18 @@
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
     "QUALITY OBLIGATION": 54,
-    "SOURCE REQUIRING REVIEW": 635
+    "SOURCE REQUIRING REVIEW": 636
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2114,
+    "HOME": 2115,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2114,
+    "HOME": 2115,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -132,7 +133,7 @@
     "FR-15": 18,
     "FR-16": 18,
     "FR-17": 32,
-    "FR-18": 5,
+    "FR-18": 6,
     "FR-19": 52,
     "FR-20": 4,
     "FR-21": 123
@@ -131510,7 +131511,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/governance/home-assistant-quality.md",
     "section": "6. Integration Quality Scale > Platinum > async-dependency",
-    "line": 279,
+    "line": 285,
     "existing_id": "async-dependency",
     "decision_status": "Canonical governance (DL-155)",
     "revision": "7c43fd3",
@@ -131584,7 +131585,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/governance/home-assistant-quality.md",
     "section": "6. Integration Quality Scale > Platinum > inject-websession",
-    "line": 280,
+    "line": 286,
     "existing_id": "inject-websession",
     "decision_status": "Canonical governance (DL-155)",
     "revision": "7c43fd3",
@@ -131658,7 +131659,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/governance/home-assistant-quality.md",
     "section": "6. Integration Quality Scale > Platinum > strict-typing",
-    "line": 281,
+    "line": 287,
     "existing_id": "strict-typing",
     "decision_status": "Canonical governance (DL-155)",
     "revision": "7c43fd3",
@@ -151483,16 +151484,16 @@
     "tests/components/htbw/test_environment_authority.py::test_sole_candidate_is_recorded_and_never_silently_replaced"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151556,16 +151557,16 @@
     "tests/components/htbw/test_environment_authority.py::test_several_sources_record_none_until_an_administrator_chooses"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151629,16 +151630,16 @@
     "tests/components/htbw/test_environment_authority.py::test_sole_candidate_is_recorded_and_never_silently_replaced"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151705,16 +151706,16 @@
     "tests/components/htbw/test_environment_authority.py::test_unavailable_authority_is_kept_reported_and_never_substituted"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151779,16 +151780,16 @@
     "tests/components/htbw/test_environment_authority.py::test_unavailable_authority_is_kept_reported_and_never_substituted"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151853,16 +151854,16 @@
     "tests/components/htbw/test_environment_authority.py::test_decommissioning_the_recorded_source_clears_it"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -151928,16 +151929,16 @@
     "tests/components/htbw/test_environment_authority.py::test_unmerge_removes_the_selection_and_copies_nothing"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -152075,16 +152076,16 @@
     "tests/components/htbw/test_environment_authority.py::test_mold_free_index_is_selectable_with_its_native_meaning"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/environment.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: native Physical Place Temperature and Humidity, sole candidate, several sources, no silent replacement, unavailability, administrator selection, non-administrator presentation, Merged Place, Unmerge, member-Area removal, restart persistence, air-Q mold-free index, no environmental configuration in Integration Settings; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/components/htbw/test_environment_authority.py, test_room_environment.py, tests/frontend/places.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-12, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-13"
    ],
@@ -152097,6 +152098,91 @@
      "FR-05",
      "FR-06",
      "FR-12"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "1. Decision. No horizontal page scrolling and no clipped destination at any supported width down to 320 px, in light and dark themes; every destination reachable by pointer and keyboard, with the current destination clearly indicated; limited to the overflowing navigation element, using the Home Assistant Design System and the existing compact menu; desktop and tablet behaviour preserved where the navigation already fits. WP-11: the smallest supported fix lets the navigation bar shrink and scroll its tabs within the header; \"Verify the actual cause before changing CSS.\"; tab order, labels, touch targets, focus outlines, keyboard access, the phone compact menu and desktop behaviour preserved; verification at 320, 360, 600, 900 and 1024 px, light and dark, sidebar open and closed, pointer and keyboard, current-tab indication, no page scrolling, no clipped destinations; \"Automated tests may verify the CSS contract. Visual layout requires rendered inspection.\" Owner runtime acceptance is still required.",
+   "feature": "CAP-110",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-218",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-218 clause 1",
+    "line": 415,
+    "existing_id": "DL-218",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "c544e502db86f5f4",
+   "id": "BW-REQ-2273",
+   "status": "ACTIVE",
+   "title": "1.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-218"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-11"
+   ],
+   "native_ha": "Native custom panel (panel_custom) and Design System (DL-172) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/narrow-navigation.test.mjs::a keyboard-focused tab is brought fully into view inside the header",
+    "tests/frontend/narrow-navigation.test.mjs::both headers keep every destination, in order, with the current one marked",
+    "tests/frontend/narrow-navigation.test.mjs::the phone compact menu is untouched by the correction",
+    "tests/frontend/narrow-navigation.test.mjs::the wide header's navigation may shrink, so its own tab row scrolls instead of the page",
+    "tests/frontend/narrow-navigation.test.mjs::touch targets, focus outlines and the current-tab mark are unchanged"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
+   "implementation": {
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-11, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
+    "modules": [
+     "custom_components/htbw/__init__.py",
+     "custom_components/htbw/frontend/api.js",
+     "custom_components/htbw/frontend/glyphs.js",
+     "custom_components/htbw/frontend/htbw-panel.js",
+     "custom_components/htbw/frontend/html.js",
+     "custom_components/htbw/frontend/icons.js",
+     "custom_components/htbw/frontend/mdi.js",
+     "custom_components/htbw/frontend/navigation.js",
+     "custom_components/htbw/frontend/routes.js",
+     "custom_components/htbw/frontend/strings.js",
+     "custom_components/htbw/frontend/view-state.js",
+     "custom_components/htbw/frontend/views.js",
+     "custom_components/htbw/panel.py"
+    ]
+   },
+   "owner_runtime_evidence": "OWNER RUNTIME ACCEPTANCE: PASS 2026-12-22 on f5d5d6d (WP-11, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)): Owner HA-DEV validation of Core 0.6.0: narrow widths, no horizontal page scrolling, no clipped destination, pointer and keyboard navigation, focus visibility, current destination, light and dark, sidebar open and closed, desktop preserved; automated on f5d5d6d: Windows Ruff, format and strict mypy; 546 WSL official HA pytest; CI, Validate and App workflows success (tests/frontend/narrow-navigation.test.mjs)",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-11, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))",
+   "required_decisions": [
+    "DEC-15"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
     ],
     "role": "R1 home",
     "coverage": "HOME",
