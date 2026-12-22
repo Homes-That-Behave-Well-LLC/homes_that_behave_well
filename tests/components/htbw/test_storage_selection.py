@@ -24,7 +24,8 @@ from custom_components.htbw.const import (
 )
 from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT, voice_identity_enabled
 
-from .test_voice_identity import URL, _branch, _entry, _options, _setup, _status
+from .conftest import offered_fields, open_options_section
+from .test_voice_identity import URL, _branch, _entry, _options, _setup, _status, _storage
 
 DELETE_URL = "http://local-htbw-voice-evidence:8099/v1/enrollments/delete"
 KNOWN_ID = "0123456789abcdef0123456789abcdef"
@@ -162,36 +163,27 @@ async def test_identifier_is_stable_across_restarts_and_health_checks(
 
 
 # D1: no silent relocation while Voice Identity is on -----------------------------------
-# Clearing the path is no longer refused: it runs the guided Voice Identity removal
-# first (Owner decision, WP-13 #232); test_storage_clearing.py verifies that, and the
-# clear case below verifies nothing changes before the household continues.
-@pytest.mark.parametrize("new_path", ["other", ""])
-@pytest.mark.parametrize("enable", [True, False])
+# The Connected Storage Dependency Lock (DL-211) supersedes the guided combined clear:
+# neither section offers the path while Voice Identity is on, and nothing changes;
+# test_connected_storage_lock.py verifies the lock and its backend enforcement.
 async def test_storage_cannot_change_while_voice_identity_is_on(
-    hass: HomeAssistant,
-    aioclient_mock: AiohttpClientMocker,
-    tmp_path: Path,
-    mirror: Any,
-    new_path: str,
-    enable: bool,
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path, mirror: Any
 ) -> None:
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     aioclient_mock.get(URL, json=_status())
     entry = await _setup(hass, _entry(tmp_path, enabled=True))
     other = tmp_path / "other"
     other.mkdir()
-    target = str(other) if new_path else ""
-    result = await _options(
-        hass,
-        entry,
-        **{CONF_VOICE_IDENTITY_ENABLED: enable, CONF_EXTERNAL_STORAGE_PATH: target},
+    result = await open_options_section(hass, entry, "connected_storage")
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "connected_storage_locked"
+    result = await open_options_section(hass, entry, "voice_evidence")
+    assert CONF_EXTERNAL_STORAGE_PATH not in offered_fields(result)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"retain_enrollment_recordings": "delete"}
     )
-    if new_path:
-        assert result["type"] is FlowResultType.FORM
-        assert result["errors"] == {CONF_EXTERNAL_STORAGE_PATH: "voice_identity_storage_locked"}
-    else:
-        assert result["type"] is FlowResultType.MENU
-        assert result["step_id"] == "storage_clear"
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
     assert entry.options[CONF_EXTERNAL_STORAGE_PATH] == str(tmp_path)
     assert voice_identity_enabled(entry) is True
     assert _branch(tmp_path).is_dir()
@@ -230,7 +222,7 @@ async def test_governed_relocation_sequence(
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    result = await _options(hass, entry, **{CONF_EXTERNAL_STORAGE_PATH: str(second)})
+    result = await _storage(hass, entry, str(second))  # unlocked once the deletion verified
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     result = await _options(hass, entry, **{CONF_VOICE_IDENTITY_ENABLED: True})

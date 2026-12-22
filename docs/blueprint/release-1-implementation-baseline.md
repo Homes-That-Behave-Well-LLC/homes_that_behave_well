@@ -10,8 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.10.0,
-> 2026-12-21 (DL-209: Foundation Progression Gate Owner approved; WP-13 COMPLETED with a qualified Owner acceptance, deferred
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.11.0,
+> 2026-12-22 (DL-211: WP-18 authorized and IN PROGRESS, Issue #264: Integration Settings menu and the Connected Storage
+> Dependency Lock, superseding the IC-2 guided combined clear of DL-202 from Core 0.4.0; BW-REQ-2251 to BW-REQ-2262 added;
+> not accepted); 0.10.0, 2026-12-21 (DL-209: Foundation Progression Gate Owner approved; WP-13 COMPLETED with a qualified Owner acceptance, deferred
 > obligations D-1 to D-11 carried by release gates; no requirement newly accepted; Release 1.0 not accepted; WP-17 dependency-ready); 0.9.0,
 > 2026-12-21 (DL-208: X-1 successful Household Store-loss recovery path Owner accepted; BW-REQ-2047 and BW-REQ-2081
 > accepted at requirement level; failure paths and WP-13 as a whole not accepted); 0.8.1,
@@ -29,9 +31,11 @@
 > 2026-12-20 (DL-200: WP-13A Owner accepted at IC-1, recorded per requirement); 0.2.0, 2026-12-20
 > (DL-199: accepted; metric reporting corrected; WP-13A authorized, Issue #231); 0.1.0, 2026-12-20
 > (Issue #226). **WP-13A and WP-13 are complete** (DL-200; DL-209: qualified Owner acceptance, Foundation
-> Progression Gate OWNER APPROVED, deferred obligations D-1 to D-11 carried by the release gates). No work
-> package is currently authorized for implementation (WP-00 and WP-10 are review and procedure work); each needs its own Owner authorization (DL-209 authorizes
-> continuation of Release 1.0 under the approved architecture, not a specific package). Release 1.0 is not accepted.
+> Progression Gate OWNER APPROVED, deferred obligations D-1 to D-11 carried by the release gates). WP-17
+> (DL-210, Foundation conformance evidence, Issue #238) and WP-18 (DL-211, Integration Settings and the Connected
+> Storage Dependency Lock, Issue #264) are authorized and IN PROGRESS; every other package needs its own Owner
+> authorization (DL-209 authorizes continuation of Release 1.0 under the approved architecture, not a specific
+> package). Release 1.0 is not accepted.
 
 ## 1. What this baseline answers
 
@@ -75,21 +79,21 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2250 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2213 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 1 | Total active requirements | 2262 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2225 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
 | 3 | Release 1.0 requirements already implemented (in whole or part) | 701 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
-| 4 | Requirements needing refactoring | 530 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
-| 5 | Requirements not yet implemented | 1344 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 4 | Requirements needing refactoring | 548 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
+| 5 | Requirements not yet implemented | 1356 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
-| 7 | Cross-cutting or shared requirements | 485 | this register | mapped to more than one Release 1.0 work package |
+| 7 | Cross-cutting or shared requirements | 562 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
-| 11 | Release 1.0 work packages | 47 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
+| 11 | Release 1.0 work packages | 48 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
 | 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 31 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
-| 15 | Work packages with existing implementation | 14 | code-map.json | a source module mapped to it or to its capabilities |
+| 15 | Work packages with existing implementation | 15 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
 | 17 | Work packages with Owner acceptance evidence | 3 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
 | 18 | Missing or unresolved delivery dependencies | 0 | work-packages.json | a prerequisite outside the Release 1.0 plan or unknown |
@@ -105,15 +109,15 @@ column below shows how (planning correction recorded in DL-199):
 <!-- generated:delivery -->
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
-| IMPLEMENTED - REFACTOR REQUIRED | 530 | 530 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 36 | 36 |
+| IMPLEMENTED - REFACTOR REQUIRED | 548 | 548 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 18 | 18 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
-| NOT YET IMPLEMENTED | 1344 | 0 |
+| NOT YET IMPLEMENTED | 1356 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
 | VERIFICATION ONLY | 63 | 57 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 34 | 34 |
-| **Total (metric 2)** | 2213 | 701 |
+| **Total (metric 2)** | 2225 | 701 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -149,10 +153,11 @@ the replacement at runtime.
 | __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). WP-13A part implemented (Issue #231): StoreSet setup with markers and C1 to C9 before the update listener, reconciliation at every setup, Stores removed with the Integration; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): household entry version 3 without subentries; async_migrate_entry refuses versions 1 and 2 (DEC-16, DL-201); setup refreshes the runtime view from htbw.household, tracks references, reconciles recovery under the configuration lock and listens for Area deletion; no reload per save. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): setup moves Household Settings still in the entry into htbw.household before anything reads them, without a reload. | WP-13A, WP-13, WP-72 | #231, #232, #240, #262, #263 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
 | authorization.py | RETAIN | — | Command authorization (household user, admin writes, proxy fails closed) conforms. WP-24 adds policy evaluation from htbw.trust beside it. | WP-24 | #251 | Extended in WP-24. |
 | commissioning.py | REFACTOR | Persists or reads Room, Merged Place or vocabulary configuration in config subentries (Issue #162 decision B, DL-162). DL-191 (DEC-03): one household config entry without subentries; configuration in htbw.household with one verified commit (CR-1 to CR-4). Multi-subentry writes use compensating rollback operations instead of one commit. | WP-13: keep Merged Place distribution, ownership and unmerge rules; replace the rollback-based multi-subentry write with one verified htbw.household commit and pending_operations. WP-13 part implemented (Issue #232; not accepted): every operation returns record changes committed in one verified htbw.household write (household.async_commit); the rollback operations are removed. | WP-13 | #232, #262, #263 | WP-13. |
-| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). WP-13 part implemented (Issue #232; not accepted): Room subentry flows removed (no subentry types; VERSION 3) at implementation rather than after acceptance, because DEC-16 (DL-201) leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in options pending PE-03 (resolved by DL-203). WP-13 IC-2 remediation (Issue #232; Owner accepted at IC-2, DL-202): a new storage path and Voice Identity are saved together after the proposed path passes the same checks as the periodic check; on refusal nothing is saved. Ownership of these settings was unchanged at IC-2. WP-13 IC-2 storage clearing (Issue #232; Owner accepted at IC-2, DL-202): the path field is suggested, never defaulted, so a cleared path is persisted as unconfigured; clearing it while Voice Identity is on runs the guided warning and the existing governed Voice Identity removal before the path is cleared; any other registered storage dependency without a guided removal blocks the clear; the acknowledgment is a checkbox. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): Voice Identity household enablement and "Retain Enrollment Recordings" are held in htbw.household; the options flow keeps its fields, steps, checks and guided removal, commits htbw.household first with one verified write and then the entry (External Storage Path); a refused or unverified household write saves nothing; a settings-only change reloads the entry itself; the installation retention choice is left in the entry for setup to move. | WP-13, WP-14 | #226, #232, #262, #263 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
+| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). WP-13 part implemented (Issue #232; not accepted): Room subentry flows removed (no subentry types; VERSION 3) at implementation rather than after acceptance, because DEC-16 (DL-201) leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in options pending PE-03 (resolved by DL-203). WP-13 IC-2 remediation (Issue #232; Owner accepted at IC-2, DL-202): a new storage path and Voice Identity are saved together after the proposed path passes the same checks as the periodic check; on refusal nothing is saved. Ownership of these settings was unchanged at IC-2. WP-13 IC-2 storage clearing (Issue #232; Owner accepted at IC-2, DL-202): the path field is suggested, never defaulted, so a cleared path is persisted as unconfigured; clearing it while Voice Identity is on runs the guided warning and the existing governed Voice Identity removal before the path is cleared; any other registered storage dependency without a guided removal blocks the clear; the acknowledgment is a checkbox. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): Voice Identity household enablement and "Retain Enrollment Recordings" are held in htbw.household; the options flow keeps its fields, steps, checks and guided removal, commits htbw.household first with one verified write and then the entry (External Storage Path); a refused or unverified household write saves nothing; a settings-only change reloads the entry itself; the installation retention choice is left in the entry for setup to move. WP-18 (Issue #264; DL-211; not accepted): the options flow is a native menu, Connected Storage first (connected_storage, or connected_storage_locked while a governed extension depends on it), then the Voice Evidence section (voice_evidence); the Connected Storage Dependency Lock supersedes the IC-2 guided combined clear, which is removed (storage_clear, storage_clear_cancel); a storage change is re-checked against extensions.py at submit; the Voice Identity disablement step and its deletion lifecycle are unchanged; "Enable Core access (Voice Identity)" is offered only while the App is installed and available or Voice Identity is on. | WP-13, WP-14, WP-18 | #226, #232, #262, #263, #264 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
 | const.py | RETAIN | — | Subentry type constants removed with WP-13. | WP-13 | #232, #262, #263 | WP-13 (constants only). |
 | diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. WP-13A part implemented (Issue #231): Store conditions, markers, generation and operation counts, no content; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): Place records with redacted identifiers; recovery area-case counts. WP-13 deployment traceability (Issue #232; Owner accepted at IC-2, DL-202): the deployment record (installed version, source commit, deployment time) written by scripts/deploy-to-ha.ps1 after a verified deployment, and whether it matches the installed manifest; Voice Identity removal-in-progress. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): retention read from htbw.household; settings_held_in says where the Household Settings are held, never their values beyond the existing retention field. | WP-13A, WP-13 | #231, #232, #262, #263 | WP-13A. |
 | environment.py | RETAIN | — | Projection kept; environmental authority behaviour changes only under DEC-13 (WP-12), after WP-13. | WP-12 | #226 | WP-12. |
+| extensions.py | RETAIN | — | New in WP-18 (not accepted): the governed storage-dependency inventory (Voice Evidence only), lock evaluation (enabled, turning off, cleanup incomplete or unknown state blocks) and the Voice Evidence installed, available, enabled and ready states. A storage dependency is added only with its approved contract and the extension lifecycle checklist. | WP-18 | #264 | WP-18. |
 | external_storage.py | RETAIN | — | WP-13A/WP-24: the RM-9 revocation reference branch (DL-190) is added; WP-72: branch removal at Core removal. | WP-72 | #240 | Extended later; no refactor. |
 | foundation.py | REFACTOR | The retrieval seam iterates subentries. | WP-13: keep get_room_interaction_assignments(hass, room_id, function) unchanged; source becomes htbw.household. | WP-13 | #232, #262, #263 | WP-13. |
 | interaction.py | RETAIN | — | Pure projection over commissioned data; input source changes with WP-13 only. | WP-15 | #226 | Verified in WP-15. |
@@ -225,9 +230,9 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-091 | Explainability Record repository (SQLite in the optional Explainability App) | no | no | NOT YET IMPLEMENTED | WP-30, WP-76 | 51 |
 | CAP-092 | Explanation presentation through Assist and governed historical retrieval | no | no | NOT YET IMPLEMENTED | WP-32 | 37 |
 | CAP-093 | Evidence Packages | no | no | NOT YET IMPLEMENTED | WP-33 | 14 |
-| CAP-100 | External Storage foundation (connect once, canonical root, guided authorization) | yes | partial | RETAIN | WP-70 | 18 |
+| CAP-100 | External Storage foundation (connect once, canonical root, guided authorization) | yes | partial | REFACTOR | WP-70, WP-18 | 18 |
 | CAP-110 | Application shell and subject-first navigation (Slice 1) | yes | yes | REFACTOR | WP-11 | 3 |
-| CAP-112 | Native Integration configuration consolidation (one household gear; no Room rows) | no | no | REFACTOR | WP-13 | 47 |
+| CAP-112 | Native Integration configuration consolidation (one household gear; no Room rows) | no | no | REFACTOR | WP-13, WP-18 | 59 |
 | CAP-113 | Review & Readiness (DL-41 states only) | partial | no | RETAIN | WP-15 | 5 |
 | CAP-114 | Assessment-to-Platform: materialized assessment artifact and reassessment cadence | no | no | NOT YET IMPLEMENTED | WP-42 | 15 |
 | CAP-120 | Diagnostics with redaction | yes | no | REFACTOR | WP-70 | 1 |
@@ -263,44 +268,45 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
-| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 166 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
+| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 178 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
 | 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
-| 15 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
-| 16 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
-| 17 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
-| 18 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | WAITING (critical chain) | — |
-| 19 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
-| 20 | WP-16 | Floors as native targeting scope in Places | T2 | CAP-011 | #241 | 12 | WP-15 | — | WAITING | — |
-| 21 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
-| 22 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
-| 23 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | T2 | CAP-091, CAP-090 | #237 | 100 | WP-30A, WP-30B, WP-30C, WP-30D | — | WAITING | — |
-| 24 | WP-40 | Truth current-state and historical Facts | T3 | CAP-050, CAP-051, CAP-052 | #243 | 188 | WP-15, WP-31 | — | WAITING | G-D |
-| 25 | WP-71 | Data portability and erasure | T3 | CAP-130 | #244 | 43 | WP-31, WP-30D | — | WAITING | — |
-| 26 | WP-21 | Person Setup and DL-56 consent records | T3 | CAP-021 | #225 | 58 | WP-20 | — | WAITING (critical chain) | G-E |
-| 27 | WP-41 | Automation interfaces (first governed entities and events) | T3 | CAP-122 | #245 | 31 | WP-40 | — | WAITING | — |
-| 28 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | T3 | CAP-114 | #246 | 15 | WP-40 | — | WAITING | — |
-| 29 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | T3 | CAP-060, CAP-061, CAP-062, CAP-063 | #222, #220, #221 | 62 | WP-13, WP-31, WP-40 | — | WAITING | — |
-| 30 | WP-22 | Voice enrollment (channel-aware) | T3 | CAP-031, CAP-032 | #163 | 245 | WP-21 | — | WAITING | — |
-| 31 | WP-23 | Identity Assertion and fusion engine | T3 | CAP-030 | #247 | 121 | WP-21 | — | WAITING (critical chain) | G-D |
-| 32 | WP-25 | Person external-resource associations (email, calendar, sources) | T3 | CAP-022 | #248 | 5 | WP-21 | — | WAITING | G-E |
-| 33 | WP-51 | Asset Intelligence adoption (migration) | T3 | CAP-065 | #222 | 12 | WP-50 | DEC-17 | BLOCKED | G-K |
-| 34 | WP-52 | Person Environmental Requirements | T3 | CAP-024 | #249 | 7 | WP-21, WP-40 | DEC-20 | BLOCKED | — |
-| 35 | WP-53 | Stewardship obligations | T3 | CAP-064 | #250 | 74 | WP-50 | — | WAITING | G-D |
-| 36 | WP-70 | Gold evidence completion and External Storage documentation | G | CAP-100, CAP-120, CAP-121, CAP-140 | #259, #213 | 88 | WP-15, WP-14, WP-41, WP-50, WP-72 | — | WAITING | G-C |
-| 37 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 180 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
-| 38 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 260 | WP-22, WP-30C | — | WAITING | — |
-| 39 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22, WP-23 | — | WAITING | — |
-| 40 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 37 | WP-31, WP-24 | — | WAITING | — |
-| 41 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 96 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
-| 42 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 10 | WP-24 | — | WAITING (critical chain) | G-E |
-| 43 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
-| 44 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
-| 45 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 113 | WP-60 | — | WAITING | G-D |
-| 46 | WP-75 | Predecessor retirement criteria | G | — | #258 | 0 | WP-51, WP-60 | DEC-18 | BLOCKED | — |
-| 47 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | T3 | CAP-162 | #260 | 44 | WP-31, WP-23, WP-24, WP-25, WP-83 | — | WAITING (critical chain) | G-I |
+| 15 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 77 | WP-13 | — | IN PROGRESS | — |
+| 16 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
+| 17 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
+| 18 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
+| 19 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | WAITING (critical chain) | — |
+| 20 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
+| 21 | WP-16 | Floors as native targeting scope in Places | T2 | CAP-011 | #241 | 12 | WP-15 | — | WAITING | — |
+| 22 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
+| 23 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
+| 24 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | T2 | CAP-091, CAP-090 | #237 | 100 | WP-30A, WP-30B, WP-30C, WP-30D | — | WAITING | — |
+| 25 | WP-40 | Truth current-state and historical Facts | T3 | CAP-050, CAP-051, CAP-052 | #243 | 188 | WP-15, WP-31 | — | WAITING | G-D |
+| 26 | WP-71 | Data portability and erasure | T3 | CAP-130 | #244 | 43 | WP-31, WP-30D | — | WAITING | — |
+| 27 | WP-21 | Person Setup and DL-56 consent records | T3 | CAP-021 | #225 | 58 | WP-20 | — | WAITING (critical chain) | G-E |
+| 28 | WP-41 | Automation interfaces (first governed entities and events) | T3 | CAP-122 | #245 | 31 | WP-40 | — | WAITING | — |
+| 29 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | T3 | CAP-114 | #246 | 15 | WP-40 | — | WAITING | — |
+| 30 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | T3 | CAP-060, CAP-061, CAP-062, CAP-063 | #222, #220, #221 | 62 | WP-13, WP-31, WP-40 | — | WAITING | — |
+| 31 | WP-22 | Voice enrollment (channel-aware) | T3 | CAP-031, CAP-032 | #163 | 245 | WP-21 | — | WAITING | — |
+| 32 | WP-23 | Identity Assertion and fusion engine | T3 | CAP-030 | #247 | 121 | WP-21 | — | WAITING (critical chain) | G-D |
+| 33 | WP-25 | Person external-resource associations (email, calendar, sources) | T3 | CAP-022 | #248 | 5 | WP-21 | — | WAITING | G-E |
+| 34 | WP-51 | Asset Intelligence adoption (migration) | T3 | CAP-065 | #222 | 12 | WP-50 | DEC-17 | BLOCKED | G-K |
+| 35 | WP-52 | Person Environmental Requirements | T3 | CAP-024 | #249 | 7 | WP-21, WP-40 | DEC-20 | BLOCKED | — |
+| 36 | WP-53 | Stewardship obligations | T3 | CAP-064 | #250 | 74 | WP-50 | — | WAITING | G-D |
+| 37 | WP-70 | Gold evidence completion and External Storage documentation | G | CAP-100, CAP-120, CAP-121, CAP-140 | #259, #213 | 88 | WP-15, WP-14, WP-41, WP-50, WP-72 | — | WAITING | G-C |
+| 38 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 180 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
+| 39 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 260 | WP-22, WP-30C | — | WAITING | — |
+| 40 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22, WP-23 | — | WAITING | — |
+| 41 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 37 | WP-31, WP-24 | — | WAITING | — |
+| 42 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 96 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
+| 43 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 10 | WP-24 | — | WAITING (critical chain) | G-E |
+| 44 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
+| 45 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
+| 46 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 113 | WP-60 | — | WAITING | G-D |
+| 47 | WP-75 | Predecessor retirement criteria | G | — | #258 | 0 | WP-51, WP-60 | DEC-18 | BLOCKED | — |
+| 48 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | T3 | CAP-162 | #260 | 44 | WP-31, WP-23, WP-24, WP-25, WP-83 | — | WAITING (critical chain) | G-I |
 <!-- /generated:plan -->
 
 ### 5.1 Work-package definitions
@@ -424,6 +430,14 @@ Automated tests are never acceptance.
 - **Automated tests:** Automated tests citing the CAP-013 requirements
 - **HA-DEV validation:** None beyond WP-13
 - **Owner acceptance / definition of done:** Owner accepts the conformance evidence
+
+#### WP-18 — Integration Settings menu and Connected Storage Dependency Lock (DL-211)
+
+- **Objective:** Reorganize Integration Settings into foundational dependencies and platform extensions, and lock Connected Storage while a governed extension depends on it (DL-211).
+- **Deliverables:** Native Integration Settings menu, Connected Storage section and Dependency Lock, Voice Evidence section, Extension lifecycle checklist, Core 0.4.0 deployed to HA-DEV
+- **Automated tests:** tests/components/htbw/test_connected_storage_lock.py (directive tests A to P) and the adapted options-flow regression tests
+- **HA-DEV validation:** Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it, the combined save and #211 persistence
+- **Owner acceptance / definition of done:** Owner runtime acceptance on HA-DEV
 
 #### WP-30C — Optional Explainability App
 
@@ -709,6 +723,7 @@ flowchart LR
     WP12["WP-12 BLOCKED"]:::blocked
     WP14["WP-14 BLOCKED"]:::blocked
     WP17["WP-17 IN PROGRESS"]:::in_progress
+    WP18["WP-18 IN PROGRESS"]:::in_progress
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
@@ -748,6 +763,7 @@ flowchart LR
     WP13 --> WP12
     WP13 --> WP14
     WP13 --> WP17
+    WP13 --> WP18
     WP30B --> WP30C
     WP30B --> WP31
     WP13 --> WP72
@@ -829,7 +845,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-18 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
@@ -878,11 +894,12 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-13A | — | see WP-13 | 6 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
 | WP-30A | — | see WP-30 | 0 | — |
 | WP-73 | — | BW-REQ-1982 | 0 | — |
-| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2250 | 20 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
+| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2262 | 21 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
 | WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
 | WP-17 | foundation-contract.md | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 | 0 | — |
+| WP-18 | foundation-contract.md | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2076, BW-REQ-2242 to BW-REQ-2262 | 6 | config_flow.py |
 | WP-30C | — | see WP-30 | 0 | — |
 | WP-31 | concierge-contract.md, continuity-contract.md, foundation-contract.md, identity-contract.md, operational-trust-contract.md, room-configuration-contract.md, stewardship-contract.md, truth-contract.md | BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1587, BW-REQ-1589 to BW-REQ-1595, BW-REQ-1600 to BW-REQ-1603, BW-REQ-2158 to BW-REQ-2175, BW-REQ-2233 | 0 | — |
 | WP-72 | foundation-contract.md | BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-2091 to BW-REQ-2107 | 2 | __init__.py |
@@ -898,15 +915,15 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-41 | foundation-contract.md | BW-REQ-1506 to BW-REQ-1520, BW-REQ-1810 to BW-REQ-1811, BW-REQ-2219 to BW-REQ-2232 | 0 | — |
 | WP-42 | — | BW-REQ-1413 to BW-REQ-1415, BW-REQ-1417 to BW-REQ-1422, BW-REQ-1437 to BW-REQ-1439, BW-REQ-1441 to BW-REQ-1442, BW-REQ-1444 | 0 | — |
 | WP-50 | stewardship-contract.md | BW-REQ-0439 to BW-REQ-0446, BW-REQ-1156 to BW-REQ-1157, BW-REQ-1159 to BW-REQ-1160, BW-REQ-1162 to BW-REQ-1163, BW-REQ-1166, BW-REQ-1168 to BW-REQ-1170, BW-REQ-1176 to BW-REQ-1184, BW-REQ-1236 to BW-REQ-1237, BW-REQ-1241, BW-REQ-1298 to BW-REQ-1312, BW-REQ-1779 to BW-REQ-1788, BW-REQ-1796, BW-REQ-1815 to BW-REQ-1820 | 0 | — |
-| WP-22 | identity-contract.md, operational-trust-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042 | 19 | — |
+| WP-22 | identity-contract.md, operational-trust-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042 | 20 | — |
 | WP-23 | identity-contract.md | BW-REQ-0613 to BW-REQ-0619, BW-REQ-0630 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920 | 1 | — |
 | WP-25 | — | BW-REQ-1366, BW-REQ-1703 to BW-REQ-1706 | 0 | — |
 | WP-51 | — | BW-REQ-1194 to BW-REQ-1196, BW-REQ-1465 to BW-REQ-1468, BW-REQ-1555 to BW-REQ-1559 | 0 | — |
 | WP-52 | — | BW-REQ-1223, BW-REQ-1227, BW-REQ-1235, BW-REQ-1238 to BW-REQ-1240, BW-REQ-1242 | 0 | — |
 | WP-53 | stewardship-contract.md | BW-REQ-0396 to BW-REQ-0438, BW-REQ-0447 to BW-REQ-0477 | 0 | — |
-| WP-70 | — | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1246 to BW-REQ-1253, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975, BW-REQ-1978 | 5 | — |
+| WP-70 | — | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1246 to BW-REQ-1253, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975, BW-REQ-1978 | 7 | — |
 | WP-24 | operational-trust-contract.md | BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037 | 1 | — |
-| WP-76 | foundation-contract.md, identity-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185 | 19 | apps/htbw_voice_evidence/htbw_voice_evidence/storage.py |
+| WP-76 | foundation-contract.md, identity-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185 | 20 | apps/htbw_voice_evidence/htbw_voice_evidence/storage.py |
 | WP-91 | — | BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1763 | 0 | — |
 | WP-32 | foundation-contract.md | BW-REQ-1604 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1624, BW-REQ-1639 to BW-REQ-1648, BW-REQ-1707 to BW-REQ-1709, BW-REQ-2140 to BW-REQ-2144 | 0 | — |
 | WP-60 | concierge-contract.md | BW-REQ-0922 to BW-REQ-0985, BW-REQ-1002 to BW-REQ-1033 | 0 | — |

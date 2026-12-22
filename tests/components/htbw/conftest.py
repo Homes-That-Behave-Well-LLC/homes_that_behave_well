@@ -16,6 +16,7 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.htbw.const import (
@@ -235,6 +236,26 @@ async def setup_integration(
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
     return mock_config_entry
+
+
+# Integration Settings sections (DL-211), in the order the native menu offers them.
+OPTIONS_SECTIONS = ["connected_storage", "voice_evidence"]
+
+
+async def open_options_section(hass: HomeAssistant, entry: MockConfigEntry, section: str) -> Any:
+    """Open Integration Settings and choose one section from its native menu."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "init"
+    assert result["menu_options"] == OPTIONS_SECTIONS
+    return await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": section}
+    )
+
+
+def offered_fields(result: Any) -> list[str]:
+    """The field names a form offers, in order."""
+    return [key.schema for key in result["data_schema"].schema]
 
 
 async def update_place_data(

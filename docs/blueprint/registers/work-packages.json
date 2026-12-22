@@ -984,6 +984,49 @@
    "implementation_note": "Conformance evidence delivered for Owner acceptance (foundation-conformance-evidence.md): CONFORMS 11, CONFORMS (implemented scope) 7, PARTIAL 4, NOT IMPLEMENTED 11, NOT YET APPLICABLE 11, GOVERNANCE 1 (45). Four requirement-cited tests (test_foundation_conformance.py) and 28 linked existing tests. No conformance defect requiring runtime remediation; observations C-1 (unresolved_anchor terminology) and C-2 (Gold reconfiguration-flow record, DEC-07). No runtime code changed."
   },
   {
+   "id": "WP-18",
+   "phase": "PH-1",
+   "title": "Integration Settings menu and Connected Storage Dependency Lock (DL-211)",
+   "components": [
+    "CMP-CORE",
+    "CMP-XST"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [
+    "CAP-112",
+    "CAP-100"
+   ],
+   "contracts": [
+    "docs/contracts/foundation-contract.md",
+    "docs/contracts/identity-contract.md"
+   ],
+   "prerequisites": [
+    "WP-13"
+   ],
+   "decisions": [],
+   "scope": "Native options-flow menu (Connected Storage first, then the Voice Evidence section); the Connected Storage Dependency Lock with its governed inventory and backend enforcement; household text; the extension lifecycle checklist; the planned Extended Explainability section (documentation only)",
+   "tests": "tests/components/htbw/test_connected_storage_lock.py (directive tests A to P) and the adapted options-flow regression tests",
+   "acceptance": "Owner runtime acceptance on HA-DEV of the menu, the lock, the unchanged Voice Identity disablement and the storage change after it",
+   "issues": [
+    "#264"
+   ],
+   "status": "IN_PROGRESS",
+   "track": "T1",
+   "objective": "Reorganize Integration Settings into foundational dependencies and platform extensions, and lock Connected Storage while a governed extension depends on it (DL-211).",
+   "deliverables": [
+    "Native Integration Settings menu",
+    "Connected Storage section and Dependency Lock",
+    "Voice Evidence section",
+    "Extension lifecycle checklist",
+    "Core 0.4.0 deployed to HA-DEV"
+   ],
+   "ha_dev_validation": "Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it, the combined save and #211 persistence",
+   "definition_of_done": "Owner runtime acceptance on HA-DEV",
+   "blocking_decisions": [],
+   "authorization": "DL-211 (Owner, 2026-12-22): \"RUNTIME IMPLEMENTATION: AUTHORIZED FOR THIS BOUNDED SCOPE\" \"HA-DEV DEPLOYMENT: AUTHORIZED\" \"PRODUCTION: NOT AUTHORIZED\". Not authorized: HA-DEV reset, new App functionality, the Explainability App, new authorization or storage architecture, unapproved cleanup, Owner acceptance. DEC-07, DEC-13 and DEC-15 untouched.",
+   "implementation_note": "Core 0.4.0: config_flow.py menu (init, connected_storage, connected_storage_locked, voice_evidence; voice_identity_disable unchanged); extensions.py governed inventory (Voice Evidence only) and lock evaluation; strings.json household text. The guided combined clear (DL-202) is removed; the Voice Identity deletion lifecycle is unchanged. Requirements BW-REQ-2251 to BW-REQ-2262 (foundation-contract.md). Awaiting HA-DEV runtime validation and Owner acceptance."
+  },
+  {
    "id": "WP-20",
    "phase": "PH-2",
    "title": "People Slice 3: Person discovery and Add Person",

@@ -3618,9 +3618,11 @@
     "BW-REQ-1790",
     "BW-REQ-1794",
     "BW-REQ-1795",
-    "BW-REQ-1797"
+    "BW-REQ-1797",
+    "BW-REQ-2253"
    ],
    "work_packages": [
+    "WP-18",
     "WP-70"
    ]
   },
@@ -3871,6 +3873,7 @@
     "BW-REQ-2004"
    ],
    "work_packages": [
+    "WP-18",
     "WP-22",
     "WP-70",
     "WP-76"
@@ -3912,6 +3915,7 @@
     "BW-REQ-1797"
    ],
    "work_packages": [
+    "WP-18",
     "WP-70"
    ]
   },
@@ -4968,7 +4972,19 @@
     "BW-REQ-2247",
     "BW-REQ-2248",
     "BW-REQ-2249",
-    "BW-REQ-2250"
+    "BW-REQ-2250",
+    "BW-REQ-2251",
+    "BW-REQ-2252",
+    "BW-REQ-2253",
+    "BW-REQ-2254",
+    "BW-REQ-2255",
+    "BW-REQ-2256",
+    "BW-REQ-2257",
+    "BW-REQ-2258",
+    "BW-REQ-2259",
+    "BW-REQ-2260",
+    "BW-REQ-2261",
+    "BW-REQ-2262"
    ],
    "work_packages": [
     "WP-00",
@@ -4980,6 +4996,7 @@
     "WP-13",
     "WP-14",
     "WP-15",
+    "WP-18",
     "WP-20",
     "WP-70",
     "WP-72"
@@ -5560,7 +5577,7 @@
   {
    "issue": "#262",
    "title": "WP-13 IC-3 — Household Settings placement (PE-03) and remaining WP-13 obligations",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
@@ -5576,7 +5593,7 @@
   {
    "issue": "#263",
    "title": "WP-13 completion checkpoint — X-1 recovery triggers, htbw.household loss and recovery, re-verification (baseline IC-2 remainder)",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "PRODUCT",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
@@ -5593,6 +5610,22 @@
    ],
    "work_packages": [
     "WP-13"
+   ]
+  },
+  {
+   "issue": "#264",
+   "title": "WP-18 — Integration Settings menu and Connected Storage Dependency Lock (DL-211)",
+   "state": "OPEN",
+   "primary_classification": "UNCLASSIFIED",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "Unassigned",
+   "relation": "UNMAPPED (classification pending)",
+   "functions": [],
+   "features": [],
+   "requirements": [],
+   "work_packages": [
+    "WP-18"
    ]
   }
  ]

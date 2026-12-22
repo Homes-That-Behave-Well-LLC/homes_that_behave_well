@@ -46,7 +46,7 @@ from custom_components.htbw.voice_enrollment import (
 )
 from custom_components.htbw.voice_evidence import voice_identity_enabled
 
-from .conftest import household_entry
+from .conftest import household_entry, offered_fields, open_options_section
 
 SECRET = "Q" * 43
 URL = "http://local-htbw-voice-evidence:8099/v1/status"
@@ -349,15 +349,28 @@ async def test_branch_is_never_created_while_voice_identity_is_off(
 
 
 async def _options(hass: HomeAssistant, entry: MockConfigEntry, **values: Any) -> Any:
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    """Submit the Voice Evidence section (DL-211) with the given values.
+
+    The section offers the storage path only while Connected Storage is unlocked; the
+    current path is submitted unchanged then, unless the test gives another.
+    """
+    result = await open_options_section(hass, entry, "voice_evidence")
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "voice_evidence"
+    user_input: dict[str, Any] = {CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete"}
+    if CONF_EXTERNAL_STORAGE_PATH in offered_fields(result):
+        user_input[CONF_EXTERNAL_STORAGE_PATH] = entry.options.get(CONF_EXTERNAL_STORAGE_PATH, "")
+    user_input.update(values)
+    return await hass.config_entries.options.async_configure(result["flow_id"], user_input)
+
+
+async def _storage(hass: HomeAssistant, entry: MockConfigEntry, path: str) -> Any:
+    """Submit the Connected Storage section; an empty path is omitted, as the UI does."""
+    result = await open_options_section(hass, entry, "connected_storage")
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "connected_storage"
     return await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete",
-            CONF_EXTERNAL_STORAGE_PATH: entry.options.get(CONF_EXTERNAL_STORAGE_PATH, ""),
-            **values,
-        },
+        result["flow_id"], {CONF_EXTERNAL_STORAGE_PATH: path} if path else {}
     )
 
 

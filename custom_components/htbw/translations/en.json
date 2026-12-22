@@ -30,29 +30,49 @@
   "options": {
     "step": {
       "init": {
-        "title": "Household settings",
-        "description": "Retain Enrollment Recordings controls only the ten source recordings captured during Voice Identity enrollment. Changing from Retain to Delete removes recordings already kept; every working Voiceprint is kept and no one needs to enroll again.\n\nExternal Storage Path is optional. Set it only after you have connected a Share-usage external storage location to Home Assistant under Settings > System > Storage (or its current equivalent). HTBW manages its own folder beneath that path; it never asks for NAS credentials, and nothing is created there until a capability that needs it is enabled. Your selection is always saved -- if Home Assistant needs one more security step before HTBW can use it, you'll see clear instructions under Settings > System > Repairs. To stop using External Storage, clear the field and save; nothing stored there is deleted.\n\nVoice Identity lets household members enroll their voice. Turning it on creates HTBW's Voice Identity folder in External Storage, so External Storage must be set up and healthy first. It does not enroll anyone: each person still needs to give consent and enroll, and enrollment also needs the BehavesWell Voice Evidence App. Voiceprints are stored only in that folder.",
+        "title": "Integration Settings",
+        "description": "Settings are grouped in two parts. Set up the foundational dependencies first.\n\nFOUNDATIONAL DEPENDENCIES\nConnected Storage: the household-managed storage location for extensions that need to retain files.\n\nBEHAVESWELL PLATFORM EXTENSIONS\nVoice Evidence: Voice Identity, provided by the BehavesWell Voice Evidence App.\n\nExplainability is planned and not available yet. Core Explainability will be part of BehavesWell Core, assembling explanations when asked from the evidence Home Assistant has, with no setting. Extended Explainability is planned as an optional BehavesWell Explainability App that keeps a durable history of evidence in its own storage on the Home Assistant server (not Connected Storage), using additional server storage and backup capacity. Extended Explainability is planned but not available yet, so it has no setting here.",
+        "menu_options": {
+          "connected_storage": "Connected Storage",
+          "voice_evidence": "Voice Evidence"
+        },
+        "menu_option_descriptions": {
+          "connected_storage": "Foundational dependency: where extensions keep their files, what uses it, and whether it can be changed now.",
+          "voice_evidence": "Platform extension: the Voice Evidence App, Voice Identity and enrollment recordings."
+        }
+      },
+      "connected_storage": {
+        "title": "Connected Storage",
+        "description": "CONNECTED STORAGE\n\nBehavesWell uses this household-managed storage location for extensions that need to retain files. It is a foundational dependency, not an App: Share-usage external storage that you have already connected to Home Assistant under Settings > System > Storage. BehavesWell keeps its own HTBW folder beneath the location you select. It never asks for NAS credentials, and nothing is created there until an extension that needs it is turned on.\n\nSelecting it: pick your Share-usage storage from the list, or type its path, for example /share/htbw-storage. Your selection is always saved. If Home Assistant needs a one-time security step before BehavesWell can use it, Settings > System > Repairs explains that step; BehavesWell never switches to another location instead.\n\nAvailability and health: if the location is disconnected, not writable or not yet allowed by Home Assistant, Settings > System > Repairs says so.\n\nWhat uses it:\n- Voice Evidence (available): Voiceprints and retained enrollment recordings, in the Voice Identity folder.\n- Asset Intelligence documents (approved, not available yet).\n\nChanging or clearing it: to protect the information these extensions manage, you cannot change or remove this storage location while an extension that depends on it is enabled. First, open each dependent extension's settings and turn it off. BehavesWell explains what information that extension retains or deletes and guides you through any required cleanup. Once every dependent extension has completed turning off, you can change or remove the storage location here; clearing the field stops using Connected Storage. Changing the storage location does not automatically delete unrelated household files, and an earlier location is never deleted automatically.",
+        "data": {
+          "external_storage_path": "Storage location"
+        },
+        "data_description": {
+          "external_storage_path": "Your Home Assistant-managed Share-usage storage, for example /share/htbw-storage. Leave blank if you have not connected external storage yet, or clear it to stop using Connected Storage."
+        }
+      },
+      "connected_storage_locked": {
+        "title": "Storage location locked",
+        "description": "STORAGE LOCATION LOCKED\n\nConnected Storage: {path}\n\nThe following extensions must be turned off before this storage location can be changed:\n{blocking}\n\nOpen each extension below and turn it off there. Each extension handles its own information when you turn it off; nothing is turned off or deleted automatically. When every one of them has completed turning off, open Integration Settings > Connected Storage again to change or remove the location. Changing the storage location does not automatically delete unrelated household files.",
+        "menu_options": {
+          "voice_evidence": "Open Voice Evidence settings"
+        },
+        "menu_option_descriptions": {
+          "voice_evidence": "Turn off Voice Identity there. Its Voiceprints and enrollment recordings are deleted only after you confirm."
+        }
+      },
+      "voice_evidence": {
+        "title": "Voice Evidence",
+        "description": "Voice Evidence is a BehavesWell platform extension. It lets household members enroll their voice so BehavesWell can recognize who is speaking (Voice Identity). It needs the BehavesWell Voice Evidence App, which you install separately as a Home Assistant App; the App creates and holds the Voiceprints.\n\nStatus\n- App installed: {installed}\n- App available: {available}\n- Enabled for Core: {enabled}\n- Ready for use: {ready}\n\nEnable Core access (Voice Identity) lets BehavesWell Core use the App. It does not install, start or configure the App, and it gives no one access by itself: each household member still gives consent and enrolls. It is offered only while the App is installed and available.\n\nStorage: Voiceprints and retained enrollment recordings are kept only in BehavesWell's Voice Identity folder in Connected Storage (current location: {path}). Turning Voice Identity on creates that folder, so Connected Storage must be set up and healthy first; while Connected Storage can be changed, you can select it here in the same save. While Voice Identity is on, Connected Storage is locked.\n\nRetain Enrollment Recordings controls only the ten source recordings captured during enrollment. Changing from Retain to Delete removes recordings already kept; every working Voiceprint is kept and no one needs to enroll again.\n\nTurning Voice Identity off permanently deletes all Voiceprints and enrollment recordings through the App, after you confirm. If that cannot complete, Voice Identity stays on and Settings > System > Repairs explains how to try again.",
         "data": {
           "retain_enrollment_recordings": "Retain Enrollment Recordings",
-          "external_storage_path": "External Storage Path",
-          "voice_identity_enabled": "Voice Identity"
+          "external_storage_path": "Connected Storage",
+          "voice_identity_enabled": "Enable Core access (Voice Identity)"
         },
         "data_description": {
           "retain_enrollment_recordings": "Retain keeps the enrollment recordings for a possible future automatic rebuild. Delete removes them; working Voiceprints are never deleted.",
-          "external_storage_path": "Pick your Home Assistant-managed Share-usage external storage from the list, or type a path, for example /share/htbw-storage. Leave blank if you have not connected external storage yet, or clear it to stop using External Storage. Your choice is kept even if Home Assistant needs one more one-time security step before HTBW can use it. While Voice Identity is on, this cannot be changed to another path; clearing it guides you through turning off Voice Identity first.",
-          "voice_identity_enabled": "Turn on to let household members enroll their voice. Requires healthy External Storage."
-        }
-      },
-      "storage_clear": {
-        "title": "Remove External Storage Path?",
-        "description": "Voice Identity currently uses this storage location.\n\nRemoving the location will also turn off Voice Identity.\n\nTurning off Voice Identity permanently deletes all Voiceprints and retained enrollment recordings through the BehavesWell Voice Evidence App.\n\nYou can cancel to keep your current settings or continue to review the Voice Identity removal warning.",
-        "menu_options": {
-          "storage_clear_cancel": "Cancel",
-          "voice_identity_disable": "Continue"
-        },
-        "menu_option_descriptions": {
-          "storage_clear_cancel": "Keep External Storage Path and Voice Identity as they are. Nothing is changed.",
-          "voice_identity_disable": "Review what turning off Voice Identity deletes. Nothing is deleted until you confirm there."
+          "external_storage_path": "Only while Connected Storage can be changed: select it here to turn on Voice Identity in the same save. Your choice is kept even if Home Assistant needs one more one-time security step.",
+          "voice_identity_enabled": "Turn on to let household members enroll their voice. Requires the App and healthy Connected Storage. Turning it off deletes all Voiceprints after you confirm."
         }
       },
       "voice_identity_disable": {
@@ -66,7 +86,7 @@
     },
     "error": {
       "media_path_not_supported": "This path is a Home Assistant Media-usage folder. HTBW uses Share-usage external storage only, never Media, so your existing Media content stays separate. Use the path to your Share-usage connection instead (Settings > System > Storage).",
-      "voice_identity_requires_storage": "Voice Identity needs healthy External Storage. Choose an External Storage Path (you can turn on Voice Identity in the same save), or, if one is already set, check Settings > System > Repairs for an External Storage problem first. Nothing was saved.",
+      "voice_identity_requires_storage": "Voice Identity needs healthy Connected Storage. Select a storage location (you can turn on Voice Identity in the same save), or, if one is already set, check Settings > System > Repairs for a Connected Storage problem first. Nothing was saved.",
       "voice_identity_storage_not_allowed": "Nothing was saved: Home Assistant has not yet allowed HTBW to use this External Storage Path, so Voice Identity cannot be turned on there. Either save the path alone now (Settings > System > Repairs then explains the one-time permission step) and turn on Voice Identity after Home Assistant restarts, or complete that step first and save both together.",
       "voice_identity_storage_unhealthy": "Nothing was saved: HTBW cannot use this External Storage Path, so Voice Identity cannot be turned on there. The path may not exist, may not be connected, or may not be writable. Check the path and its storage connection (Settings > System > Storage), then try again.",
       "voice_identity_storage_failed": "HTBW could not create its Voice Identity folder in External Storage. Check that the storage is connected and writable, then try again.",
@@ -75,14 +95,11 @@
       "voice_identity_storage_unavailable": "Voice Identity stays on: HTBW cannot reach External Storage to check and remove its Voice Identity folder. Reconnect the storage and try again. Nothing was deleted.",
       "voice_identity_delete_failed": "Voice Identity stays on: the BehavesWell Voice Evidence App could not delete and verify all biometric evidence, or could not be reached. Nothing was reported as deleted that was not. Make sure the App is running and External Storage is connected, then try again; Settings > System > Repairs shows the reason.",
       "voice_identity_app_unavailable": "Voice Identity stays on: files remain in the Voice Identity folder, and only the BehavesWell Voice Evidence App may delete them, but it is not installed. Install the App, then try again.",
-      "voice_identity_storage_locked": "External Storage cannot be moved to another path while Voice Identity is on, because Voiceprints are kept there. To change it: 1. turn off Voice Identity (the BehavesWell Voice Evidence App deletes all its biometric evidence); 2. wait for that to complete; 3. change External Storage; 4. turn Voice Identity back on. To stop using External Storage instead, clear the path: you are guided through turning off Voice Identity. Earlier storage locations are never deleted automatically.",
-      "voice_identity_removal_in_progress": "Voice Identity is already being turned off. Wait for that to finish, then reopen Household settings. Nothing else was changed.",
-      "storage_in_use": "External Storage Path was not cleared: {dependency} still uses this storage location, and it cannot be turned off from here. Turn off {dependency} first, then clear the path. Nothing was changed.",
+      "voice_identity_removal_in_progress": "Voice Identity is already being turned off. Wait for that to finish, then reopen Integration Settings. Nothing else was changed.",
       "household_settings_not_saved": "BehavesWell Core could not confirm that these settings were saved, so nothing was changed. Check Repairs for a problem with the household configuration, then try again.",
-      "voice_identity_disable_not_saved": "The Voice Identity data was deleted, but BehavesWell Core could not confirm that Voice Identity was recorded as turned off. Check Repairs for a problem with the household configuration, then confirm again; the deletion is repeated safely."
-    },
-    "abort": {
-      "storage_clear_cancelled": "Nothing was changed. External Storage Path and Voice Identity are as they were."
+      "voice_identity_disable_not_saved": "The Voice Identity data was deleted, but BehavesWell Core could not confirm that Voice Identity was recorded as turned off. Check Repairs for a problem with the household configuration, then confirm again; the deletion is repeated safely.",
+      "storage_locked": "The storage location was not changed: an extension that depends on it is still enabled, being turned off, or did not finish its cleanup:\n{blocking}\nTurn it off in its own section first. Your saved storage location is kept, and nothing was deleted.",
+      "voice_evidence_app_not_available": "Voice Identity was not turned on: the BehavesWell Voice Evidence App is not installed or not available. Install and start the App, then try again. Nothing was saved."
     }
   },
   "selector": {

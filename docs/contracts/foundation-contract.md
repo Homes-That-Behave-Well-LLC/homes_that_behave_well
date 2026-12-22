@@ -12,6 +12,8 @@
 > Revised 2026-12-21 (DL-203, PE-03): *Configuration placement* names where the household Voice
 > Identity settings are held, and *Configuration surfaces (PE-03)* records the Owner-approved split
 > between Home Assistant, the Core Integration UI and the Core UI; no other change.
+> Revised 2026-12-22 (DL-211, WP-18): adds *Integration Settings and the Connected Storage Dependency
+> Lock*; no other change.
 
 ---
 
@@ -239,6 +241,56 @@ BehavesWell Core UI applies the BehavesWell Framework. These are distinct respon
 - A save that changes settings held in both places commits `htbw.household` first, with one verified
   write, and then the entry (CR-2, CR-8). A refused or unverified household write changes neither.
   Disabling a capability completes its governed removal before either is written.
+
+### Integration Settings and the Connected Storage Dependency Lock (DL-211)
+
+Owner-approved 2026-12-22 (DL-211). This extends *Configuration surfaces* for the Core Integration UI.
+It supersedes the guided combined clear accepted at WP-13 IC-2 (DL-202), in which clearing External
+Storage while Voice Identity was on started Voice Identity's removal; the Voice Identity deletion
+lifecycle itself (identity-contract.md, Contract D, household scope) is unchanged.
+
+- Integration Settings are a native options-flow menu of focused sections, in this order:
+  foundational dependencies (Connected Storage), then BehavesWell platform extensions, each with its
+  own section. They use no custom frontend and no private Home Assistant interface, present no other
+  installed integration, and expose no control for an extension whose contract is not approved.
+- Connected Storage is presented as a foundational dependency, not an App. Its section explains what
+  it provides, how the household selects it, the Share-usage storage and Home Assistant authorization
+  it needs, its availability and health, which extensions use it (distinguishing available from
+  approved but not built, and never presenting future functionality as available), what changing or
+  clearing it does and which extensions that affects, and why it may be locked.
+- A newly selected Connected Storage path is saved even before Home Assistant authorizes it; Repairs
+  guides the one-time authorization, and no other path is substituted (#211).
+- Connected Storage Dependency Lock: the selected location cannot be changed, replaced or cleared
+  while any governed extension that depends on it is enabled, is being turned off, has incomplete
+  cleanup, or has a state Core cannot establish. An installed extension that is not enabled does not
+  block.
+- While the location is locked, its section keeps the location visible, offers no edit, names every
+  blocking extension with its actual state, and routes to each blocking extension's own section. The
+  location becomes editable only when every blocker has cleared.
+- Core re-evaluates the lock whenever a storage change is submitted. A blocked change is rejected
+  with a specific explanation, nothing is reported as saved, the saved location is kept, and no other
+  location is substituted.
+- No automatic cascade: each dependent extension is turned off individually through its own approved
+  disablement lifecycle, and changing or clearing Connected Storage never turns off an extension or
+  deletes its data. Changing the location never deletes unrelated household files.
+- The storage dependencies form a governed inventory in Core. Each entry declares the extension's
+  identifier, its storage use, its enablement and cleanup state, whether it currently blocks, its
+  disablement lifecycle and its recovery. Only extensions with an approved contract are declared;
+  installed integrations are never trusted dynamically, and the inventory is no new storage authority.
+- When a storage dependency is added or changed, its contract, the inventory, the Connected Storage
+  household text, dependency validation, cleanup, tests, documentation and requirement traceability
+  change together, and the change is verified on HA-DEV.
+- Each platform extension section presents the extension's purpose, what it adds to Core, the
+  required App, its installation, compatibility, availability and health, its Core access control,
+  dependencies, storage implications, retention, disablement consequences, and repairs and recovery,
+  and distinguishes installed, available, enabled for Core and ready for use.
+- The Core access control authorizes Core to use an installed extension only. It does not install,
+  start or configure the App, override the App's own policies, or grant any Person access. It is
+  offered only while the App is installed, compatible and available, or while the extension is
+  already enabled so that it can be turned off.
+- No extension section offers an operational control before the extension's lifecycle checklist
+  decisions ([../governance/extension-lifecycle-checklist.md](../governance/extension-lifecycle-checklist.md))
+  are resolved and approved.
 
 ### Cross-store consistency (CR-1 to CR-9)
 

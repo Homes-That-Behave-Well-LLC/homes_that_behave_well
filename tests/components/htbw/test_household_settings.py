@@ -35,7 +35,7 @@ from custom_components.htbw.recovery import fingerprint, rebuild_household
 from custom_components.htbw.storage import household_setting, stored_settings
 from custom_components.htbw.voice_evidence import voice_identity_enabled
 
-from .conftest import household_entry
+from .conftest import household_entry, offered_fields, open_options_section
 from .test_voice_identity import URL, _entry, _start_disable, _status
 
 RETAIN = CONF_RETAIN_ENROLLMENT_RECORDINGS
@@ -158,8 +158,8 @@ async def test_the_options_flow_saves_the_household_store_before_the_entry(
         order.append(("household", entry_.options.get(CONF_EXTERNAL_STORAGE_PATH)))
         await real_commit(hass_, entry_, settings)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert [k.schema for k in result["data_schema"].schema] == [
+    result = await open_options_section(hass, entry, "voice_evidence")
+    assert offered_fields(result) == [
         RETAIN,
         CONF_EXTERNAL_STORAGE_PATH,
         ENABLED,
@@ -187,7 +187,7 @@ async def test_an_unverified_household_write_saves_nothing(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     options_before, settings_before = dict(entry.options), stored_settings(entry)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_options_section(hass, entry, "voice_evidence")
     with patch(
         "custom_components.htbw.config_flow.async_commit_settings",
         AsyncMock(side_effect=CommissioningError("not_saved")),
@@ -217,7 +217,7 @@ async def test_a_settings_only_change_reloads_the_entry_once(
     await hass.async_block_till_done()
     reloads = _track_reloads(hass, monkeypatch)
     options_before = dict(entry.options)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_options_section(hass, entry, "voice_evidence")
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {RETAIN: "retain", CONF_EXTERNAL_STORAGE_PATH: ""}
     )

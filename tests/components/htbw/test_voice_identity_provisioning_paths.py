@@ -41,7 +41,8 @@ from custom_components.htbw.const import (
 from custom_components.htbw.voice_enrollment import household_enrollment_blocker
 from custom_components.htbw.voice_evidence import APP_OPTION_STORAGE_ROOT, voice_identity_enabled
 
-from .test_voice_identity import URL, _entry, _issues, _setup, _status
+from .conftest import offered_fields, open_options_section
+from .test_voice_identity import URL, _entry, _issues, _setup, _status, _storage
 
 APP_SOURCE = Path(__file__).parents[3] / "apps" / "htbw_voice_evidence"
 if str(APP_SOURCE) not in sys.path:
@@ -135,26 +136,36 @@ def app(share: Path, aioclient_mock: AiohttpClientMocker) -> Any:
 
 
 async def _save(hass: HomeAssistant, entry: MockConfigEntry, path: str, enabled: bool) -> Any:
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    """Submit the Voice Evidence section (DL-211)."""
+    flow = await open_options_section(hass, entry, "voice_evidence")
     user_input: dict[str, Any] = {
         CONF_RETAIN_ENROLLMENT_RECORDINGS: "delete",
         CONF_VOICE_IDENTITY_ENABLED: enabled,
     }
-    if path:
-        user_input[CONF_EXTERNAL_STORAGE_PATH] = path  # a cleared field is omitted
+    if CONF_EXTERNAL_STORAGE_PATH in offered_fields(flow):
+        if path:
+            user_input[CONF_EXTERNAL_STORAGE_PATH] = path  # a cleared field is omitted
+    else:
+        # Connected Storage is locked while Voice Identity is on: no path change here.
+        assert path == entry.options.get(CONF_EXTERNAL_STORAGE_PATH, "")
     result = await hass.config_entries.options.async_configure(flow["flow_id"], user_input)
     await hass.async_block_till_done(wait_background_tasks=True)
     return result
 
 
-async def _guided_clear(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """Clear storage while Voice Identity is on: warning, deletion, both saved."""
-    result = await _save(hass, entry, "", True)
-    assert result["type"] is FlowResultType.MENU
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"next_step_id": "voice_identity_disable"}
-    )
+async def _disable_then_clear(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """Stop using storage while Voice Identity is on (Dependency Lock, DL-211).
+
+    Voice Identity is turned off in its own section first (verified deletion), and only
+    then is Connected Storage cleared; it replaces the earlier guided combined clear.
+    """
+    path = entry.options[CONF_EXTERNAL_STORAGE_PATH]
+    result = await _save(hass, entry, path, False)
+    assert result["step_id"] == "voice_identity_disable"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"confirm": True})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done(wait_background_tasks=True)
+    result = await _storage(hass, entry, "")
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done(wait_background_tasks=True)
 
@@ -243,7 +254,7 @@ async def test_combined_and_separate_saves_reach_the_same_state(
 
 
 # The verified defect: a change made again within the App's 30-second window ------------
-@pytest.mark.parametrize("second_change", ["combined_save", "enable_again"])
+@pytest.mark.parametrize("second_change", ["disable_then_clear", "enable_again"])
 async def test_a_quick_second_change_never_leaves_a_stale_app_selection(
     hass: HomeAssistant, share: Path, app: SimulatedApp, second_change: str
 ) -> None:
@@ -264,8 +275,8 @@ async def test_a_quick_second_change_never_leaves_a_stale_app_selection(
     assert _state(entry, app, hass) == _healthy(root_id)
 
     # First change: storage cleared (A) or Voice Identity turned off (C).
-    if second_change == "combined_save":
-        await _guided_clear(hass, entry)
+    if second_change == "disable_then_clear":
+        await _disable_then_clear(hass, entry)
     else:
         result = await _save(hass, entry, str(share), False)
         result = await hass.config_entries.options.async_configure(

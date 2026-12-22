@@ -34,6 +34,8 @@ from .conftest import (
     INITIALIZED_MARKERS,
     den,
     household_entry,
+    offered_fields,
+    open_options_section,
 )
 
 SECRET = "A" * 43
@@ -92,13 +94,14 @@ async def test_household_options_change_retention_only(
     Storage Path in the entry.
     """
     before = den(setup_integration).data
-    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await open_options_section(hass, setup_integration, "voice_evidence")
     assert result["type"] is FlowResultType.FORM
-    assert [k.schema for k in result["data_schema"].schema] == [
+    # No Voice Evidence App is installed, so "Enable Core access" is not offered (DL-211).
+    assert offered_fields(result) == [
         CONF_RETAIN_ENROLLMENT_RECORDINGS,
         CONF_EXTERNAL_STORAGE_PATH,
-        CONF_VOICE_IDENTITY_ENABLED,
     ]
+    assert CONF_VOICE_IDENTITY_ENABLED not in offered_fields(result)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain"}
     )
@@ -121,7 +124,7 @@ async def test_household_options_offers_a_dropdown_of_attached_share_storage(
         "custom_components.htbw.config_flow.discover_share_candidates_sync",
         return_value=["/share/nas-mount-1", "/share/nas-mount-2"],
     ):
-        result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+        result = await open_options_section(hass, setup_integration, "connected_storage")
 
     storage_field = next(
         key for key in result["data_schema"].schema if key.schema == CONF_EXTERNAL_STORAGE_PATH
@@ -143,11 +146,13 @@ async def test_household_options_dropdown_includes_a_currently_configured_custom
         }
     )
     entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     with patch(
         "custom_components.htbw.config_flow.discover_share_candidates_sync",
         return_value=["/share/nas-mount-1"],
     ):
-        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await open_options_section(hass, entry, "connected_storage")
 
     storage_field = next(
         key for key in result["data_schema"].schema if key.schema == CONF_EXTERNAL_STORAGE_PATH
@@ -166,13 +171,9 @@ async def test_household_options_saves_an_unauthorized_path_and_guides_authoriza
     the one-time step through a Repair instead of rejecting the form and making the
     household pick the storage again later.
     """
-    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await open_options_section(hass, setup_integration, "connected_storage")
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain",
-            CONF_EXTERNAL_STORAGE_PATH: str(tmp_path),
-        },
+        result["flow_id"], {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -188,29 +189,28 @@ async def test_household_options_saves_an_unauthorized_path_and_guides_authoriza
     # The dropdown still shows the saved (not-yet-authorized) path as the current
     # selection -- the household never has to choose it again. It is suggested, not
     # defaulted, so that clearing it is not silently undone (WP-13, #232).
-    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await open_options_section(hass, setup_integration, "connected_storage")
     storage_field = next(
         key for key in result["data_schema"].schema if key.schema == CONF_EXTERNAL_STORAGE_PATH
     )
     assert storage_field.description == {"suggested_value": str(tmp_path)}
 
 
+@pytest.mark.parametrize("section", ["connected_storage", "voice_evidence"])
 async def test_household_options_rejects_a_media_usage_path(
-    hass: HomeAssistant, setup_integration: MockConfigEntry, tmp_path: Path
+    hass: HomeAssistant, setup_integration: MockConfigEntry, tmp_path: Path, section: str
 ) -> None:
     """A Media-usage path never silently substitutes for Share (spec SS5/SS17/SS25)."""
     hass.config.allowlist_external_dirs = {str(tmp_path)}
     hass.config.media_dirs = {"local": str(tmp_path)}
-    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            CONF_RETAIN_ENROLLMENT_RECORDINGS: "retain",
-            CONF_EXTERNAL_STORAGE_PATH: str(tmp_path),
-        },
-    )
+    result = await open_options_section(hass, setup_integration, section)
+    user_input: dict[str, Any] = {CONF_EXTERNAL_STORAGE_PATH: str(tmp_path)}
+    if section == "voice_evidence":
+        user_input[CONF_RETAIN_ENROLLMENT_RECORDINGS] = "retain"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], user_input)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_EXTERNAL_STORAGE_PATH: "media_path_not_supported"}
+    assert setup_integration.options.get(CONF_EXTERNAL_STORAGE_PATH, "") == ""
 
 
 def _discovery(**config: Any) -> HassioServiceInfo:

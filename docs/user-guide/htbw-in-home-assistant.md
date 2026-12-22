@@ -93,7 +93,7 @@ entry cannot be created.
 |---|---|
 | **Retain Enrollment Recordings** | Required. **Retain** keeps the ten recordings captured when someone enrolls their voice, so a future speaker-model update may rebuild their Voiceprint automatically (never guaranteed). **Delete** removes them once the Voiceprint is created; a future incompatible model then needs that person to enroll again. This setting never deletes a working Voiceprint. |
 
-You can change **Retain Enrollment Recordings** later with **Configure** on the household entry. HTBW
+You can change **Retain Enrollment Recordings** later with **Configure** > **Voice Evidence** on the household entry. HTBW
 copies the value into the App; changes made on the App's own Configuration tab are overwritten.
 
 ### External Storage (optional)
@@ -106,15 +106,22 @@ connection, rather than each asking you to connect storage separately. Today tha
    connection (**Settings** > **System** > **Storage**, or your current Home Assistant version's
    equivalent). HTBW never asks for a NAS hostname, address, username, password, or mount options —
    that configuration belongs to Home Assistant alone.
-2. Open **Configure** on the household HTBW entry. **External Storage path** offers a dropdown of
-   storage Home Assistant already shows as attached; pick yours, or type a path (for example
-   `/share/htbw-storage`) if yours is not listed.
+2. Open **Configure** on the household HTBW entry and choose **Connected Storage** (the first section,
+   because extensions depend on it). **Storage location** offers a dropdown of storage Home Assistant
+   already shows as attached; pick yours, or type a path (for example `/share/htbw-storage`) if yours
+   is not listed.
 3. Select **Submit**. Your choice is always saved, even if Home Assistant has not yet given HTBW
    permission to use it — you will never need to select it again. If a one-time permission step is
    needed, **Settings** > **System** > **Repairs** will explain it in plain language; see
    [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw) below.
 4. Leave the field blank if you have not connected External Storage yet, or do not want HTBW
    capabilities that use it. Nothing is required until a capability that needs it is enabled.
+
+**Locked while an extension depends on it.** While an extension that keeps files there is on (today,
+Voice Identity), **Connected Storage** shows **Storage location locked**: the current location, each
+extension that must be turned off first and its state, and a link to that extension's own section.
+Nothing is turned off automatically. Once every such extension has finished turning off, the location
+can be changed or cleared; clearing it stops HTBW using External Storage and deletes nothing there.
 
 You never create HTBW's own folder by hand: HTBW creates it, and each capability's own structure
 inside it, only once that capability actually needs it. **Media-usage** storage (for example the
@@ -124,12 +131,15 @@ silently mixing its content with Media.
 
 ### Voice Identity (optional)
 
-Voice Identity lets household members enroll their voice. Turn it on with **Configure** on the household
-entry, using the **Voice Identity** switch.
+Voice Identity lets household members enroll their voice. Turn it on with **Configure** > **Voice
+Evidence** on the household entry, using the **Enable Core access (Voice Identity)** switch. The section
+shows separately whether the App is installed, available, enabled for Core and ready for use; the switch
+is offered only while the App is installed and available. It lets BehavesWell Core use the App; it does
+not install or start the App and gives no one access by itself.
 
 - **External Storage must be set up and healthy first.** Turning Voice Identity on creates HTBW's Voice
-  Identity folder inside its External Storage folder; nothing is created before that. If you are
-  changing the External Storage path, save that first, then turn on Voice Identity.
+  Identity folder inside its External Storage folder; nothing is created before that. If no storage
+  is selected yet, you can select it in the **Voice Evidence** section in the same save.
 - **Voiceprints are stored only in that folder**, by the BehavesWell Voice Evidence App, never in the
   App's own storage and never by the Integration. HTBW tells the App which storage you selected,
   using an identifier rather than a folder path, and the App uses no other storage. HTBW folders
@@ -137,9 +147,10 @@ entry, using the **Voice Identity** switch.
   automatically.
 - **While Voice Identity is on, External Storage cannot be changed or cleared**, so Voiceprints are
   never silently moved. To change storage:
-  1. Turn off Voice Identity. The App deletes all its biometric evidence.
-  2. Wait for that to complete.
-  3. Change External Storage.
+  1. In **Configure** > **Voice Evidence** (or from the link in the locked **Connected Storage**
+     section), turn off Voice Identity. The App deletes all its biometric evidence.
+  2. Wait for that to complete. Storage stays as it is.
+  3. Change External Storage in **Configure** > **Connected Storage**.
   4. Turn Voice Identity back on.
 - **Turning it on does not enroll anyone.** Enrollment also needs the App to be installed and ready,
   each person's own consent, and no existing Voiceprint for that person. If the App is missing,
@@ -438,7 +449,7 @@ Problems you can fix appear under **Settings** > **System** > **Repairs**:
 | **The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App** | The setting did not reach the App, or, after a change to **Delete**, the App could not confirm that every kept recording was deleted. Check that the App is running and read its **Log** tab. HTBW keeps retrying. |
 | **Turning off Voice Identity did not complete** | Voice Identity is still on and its folder was kept. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again. The reason code tells you which step failed: `connection_failed` or `timeout` (App not reachable), `storage_error` or `delete_incomplete` (the App could not delete everything), `external_storage_*` (the App cannot reach the folder), `unexpected_files_remain` (files that are not the App's are in the folder; HTBW never deletes them), `app_not_configured` (files remain but the App is not installed). |
 | **One more step: allow HTBW to use your selected storage** | Expected, not an error. Shows the exact path you selected and the one-time permission step; see [Authorizing External Storage for HTBW](#authorizing-external-storage-for-htbw). Clears automatically after you restart with the permission added. |
-| **External Storage is unavailable: this path is Media-usage, not Share-usage** | Open **Configure** on the HTBW entry and set **External Storage path** to your Share-usage connection instead; Media storage is never an acceptable substitute. |
+| **External Storage is unavailable: this path is Media-usage, not Share-usage** | Open **Configure** > **Connected Storage** on the HTBW entry and set **Storage location** to your Share-usage connection instead; Media storage is never an acceptable substitute. |
 | **External Storage is unavailable** | Check that the storage is connected and powered on under **Settings** > **System** > **Storage**. |
 | **External Storage is read-only** | Check the storage's own permissions. |
 | **External Storage write failed** | Check free space and connectivity on the storage. |

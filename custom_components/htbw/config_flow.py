@@ -13,6 +13,11 @@ Configuration hierarchy (WP-13; DEC-03, DL-191):
   verified write, and then the entry; a household write that cannot be verified saves
   nothing. The retention choice made when the Integration is added stays in the entry
   only until setup moves it into htbw.household.
+- Integration Settings are a native menu of focused sections (DL-211): foundational
+  dependencies first (Connected Storage), then BehavesWell platform extensions (Voice
+  Evidence). Connected Storage is locked while a governed extension that depends on it
+  is enabled, turning off, or has incomplete cleanup (``extensions.py``); each extension
+  is turned off in its own section, and nothing is disabled or deleted automatically.
 - Places, Merged Places, vocabulary and Room Interaction are household configuration
   in the htbw.household Store, commissioned only in the BehavesWell Core Places
   workspace (``websocket.py``). No subentry type is offered, so the integration page
@@ -21,8 +26,7 @@ Configuration hierarchy (WP-13; DEC-03, DL-191):
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Sequence
 from typing import Any
 
 import probatio
@@ -56,6 +60,14 @@ from .const import (
     VOICE_IDENTITY_CAPABILITY_ID,
     ExternalStorageOutcome,
 )
+from .extensions import (
+    STEP_VOICE_EVIDENCE,
+    DependencyState,
+    StorageDependency,
+    blocking_dependencies,
+    describe_blocking,
+    voice_evidence_status,
+)
 from .external_storage import (
     CapabilityNotEmptyError,
     ExternalStorageUnavailableError,
@@ -70,80 +82,52 @@ from .storage import HOUSEHOLD_SETTINGS, household_setting
 from .voice_evidence import voice_identity_enabled
 
 CONF_CONFIRM = "confirm"
+STEP_CONNECTED_STORAGE = "connected_storage"
+STEP_CONNECTED_STORAGE_LOCKED = "connected_storage_locked"
 STEP_VOICE_IDENTITY_DISABLE = "voice_identity_disable"
-
-
-@dataclass(frozen=True, slots=True)
-class StorageDependency:
-    """A household capability that needs the selected External Storage location.
-
-    ``guided_removal_step`` names the options step of an approved lifecycle that
-    removes the capability's use of the storage together with the selection; a
-    dependency without one blocks clearing the selection (WP-13, #232).
-    """
-
-    name: str
-    in_use: Callable[[ConfigEntry], bool]
-    guided_removal_step: str | None = None
-
-
-# Every capability that keeps data in the selected location. Voice Identity is the
-# only one today (DL-151 SS2.3); a capability added later registers itself here.
-STORAGE_DEPENDENCIES: tuple[StorageDependency, ...] = (
-    StorageDependency("Voice Identity", voice_identity_enabled, STEP_VOICE_IDENTITY_DISABLE),
-)
 
 
 def _retention_schema(default: str | None = None) -> probatio.Schema:
     """The household's explicit DL-145 choice; deliberately no implicit default."""
+    return probatio.Schema(_retention_field(default))
+
+
+def _retention_field(default: str | None) -> dict[Any, Any]:
+    """The household's DL-145 retention choice, defaulted to its saved value."""
     key = (
         probatio.Required(CONF_RETAIN_ENROLLMENT_RECORDINGS, default=default)
         if default is not None
         else probatio.Required(CONF_RETAIN_ENROLLMENT_RECORDINGS)
     )
-    return probatio.Schema(
-        {
-            key: selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[RETENTION_RETAIN, RETENTION_DELETE],
-                    translation_key="retain_enrollment_recordings",
-                    mode=selector.SelectSelectorMode.LIST,
-                )
+    return {
+        key: selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[RETENTION_RETAIN, RETENTION_DELETE],
+                translation_key="retain_enrollment_recordings",
+                mode=selector.SelectSelectorMode.LIST,
             )
-        }
-    )
+        )
+    }
 
 
-def _options_schema(
-    retention_default: str | None,
-    external_storage_path_default: str | None,
-    share_candidates: Sequence[str],
-    voice_identity_default: bool = False,
-) -> probatio.Schema:
-    """Household options: DL-145 retention plus the optional #211 External Storage path.
+def _storage_field(current_path: str | None, share_candidates: Sequence[str]) -> dict[Any, Any]:
+    """The optional #211 Connected Storage path.
 
-    The External Storage field offers a dropdown of Share-usage storage
-    Home Assistant already has attached (``share_candidates``), with
-    ``custom_value=True`` so the household can still type a different path
-    -- for example on a non-Supervisor install, where no candidates exist
-    and this falls back to an ordinary text field.
+    A dropdown of the Share-usage storage Home Assistant already has attached
+    (``share_candidates``), with ``custom_value=True`` so the household can still type
+    a different path -- for example on a non-Supervisor install, where no candidates
+    exist and this falls back to an ordinary text field.
     """
-    retention_key = (
-        probatio.Required(CONF_RETAIN_ENROLLMENT_RECORDINGS, default=retention_default)
-        if retention_default is not None
-        else probatio.Required(CONF_RETAIN_ENROLLMENT_RECORDINGS)
-    )
     # A suggested value, never a default (WP-13, #232): the frontend leaves a cleared
     # field out of the submission, and a schema default would silently put the
     # previous path back -- the household's explicit clear must reach the flow.
-    storage_key = probatio.Optional(
-        CONF_EXTERNAL_STORAGE_PATH,
-        description={"suggested_value": external_storage_path_default or ""},
+    key = probatio.Optional(
+        CONF_EXTERNAL_STORAGE_PATH, description={"suggested_value": current_path or ""}
     )
     options = list(share_candidates)
-    if external_storage_path_default and external_storage_path_default not in options:
-        options.append(external_storage_path_default)
-    storage_selector: selector.Selector[Any] = (
+    if current_path and current_path not in options:
+        options.append(current_path)
+    field: selector.Selector[Any] = (
         selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=sorted(options),
@@ -154,21 +138,7 @@ def _options_schema(
         if options
         else selector.TextSelector()
     )
-    return probatio.Schema(
-        {
-            retention_key: selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[RETENTION_RETAIN, RETENTION_DELETE],
-                    translation_key="retain_enrollment_recordings",
-                    mode=selector.SelectSelectorMode.LIST,
-                )
-            ),
-            storage_key: storage_selector,
-            probatio.Optional(
-                CONF_VOICE_IDENTITY_ENABLED, default=voice_identity_default
-            ): selector.BooleanSelector(),
-        }
-    )
+    return {key: field}
 
 
 def _discovery_connection(discovery_info: HassioServiceInfo) -> dict[str, Any] | None:
@@ -253,45 +223,138 @@ class HTBWConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HTBWOptionsFlow(OptionsFlow):
-    """Household/Integration-scoped options only. Room settings never appear here."""
+    """Household Integration Settings: a menu of focused sections (DL-211).
+
+    Room settings never appear here. Connected Storage asks only for the path HTBW
+    should use beneath the household's already Home-Assistant-managed Share-usage
+    connection -- never NAS credentials, protocol, or mount options (DL-151 SS7). A
+    Media-usage path is rejected inline (Media never silently substitutes for Share).
+
+    Home Assistant's own file-path allowlist (``is_allowed_path()``) is deliberately
+    **not** checked when the path alone is saved (Issue #211 remediation, Owner Decision
+    2026-11-09): the household's selection is always saved and preserved, even if Home
+    Assistant has not yet authorized it. ExternalStorageManager.async_refresh() performs
+    that check on every reload and raises a guided, plain-language Repair naming the
+    exact selected path and the one-time authorization step; no other path is ever
+    substituted.
+    """
 
     _pending_options: dict[str, Any]
     _pending_settings: dict[str, Any]
+    _storage_offered: bool = False
+    _switch_offered: bool = False
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Change "Retain Enrollment Recordings" (DL-145) and External Storage (#211, DL-151).
+        """Integration Settings: foundational dependencies first, then extensions."""
+        return self.async_show_menu(
+            step_id="init", menu_options=[STEP_CONNECTED_STORAGE, STEP_VOICE_EVIDENCE]
+        )
 
-        External Storage asks only for the path HTBW should use beneath the
-        household's already Home-Assistant-managed Share-usage connection --
-        never NAS credentials, protocol, or mount options (DL-151 SS7). A
-        Media-usage path is rejected inline (Media never silently
-        substitutes for Share, spec SS5/SS17/SS25) -- that is a wrong
-        choice, not a one-time Home Assistant permission gap.
+    def _current_path(self) -> str:
+        return (self.config_entry.options.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
 
-        Home Assistant's own file-path allowlist (``is_allowed_path()``) is
-        deliberately **not** checked here (Issue #211 remediation, Owner
-        Decision 2026-11-09): the household's selection is always saved and
-        preserved, even if Home Assistant has not yet authorized it.
-        ExternalStorageManager.async_refresh() performs that check on every
-        reload/reconciliation and raises a guided, plain-language Repair --
-        naming the exact selected path and a one-time authorization step --
-        rather than this form silently discarding the household's choice and
-        making them pick it again later.
+    def _blocking(self) -> list[tuple[StorageDependency, DependencyState]]:
+        return blocking_dependencies(self.hass, self.config_entry)
+
+    async def _async_media_error(self, path: str) -> str | None:
+        """A Media-usage path never substitutes for Share (spec SS5/SS17/SS25)."""
+        if not path:
+            return None
+        is_media: bool = await self.hass.async_add_executor_job(
+            is_media_path_sync, path, dict(self.hass.config.media_dirs)
+        )
+        return "media_path_not_supported" if is_media else None
+
+    async def async_step_connected_storage(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Connected Storage: the foundational storage dependency (DL-211, #211).
+
+        While a governed extension depends on the location (``extensions.py``), the
+        section shows the location, why it is locked and which extension to turn off
+        first, with a route to that extension's section, and accepts no change. A
+        change is re-evaluated against the lock when it is submitted: a blocked change
+        is rejected with the reason, and the saved location is kept. Clearing the
+        location deletes nothing.
         """
         errors: dict[str, str] = {}
-        placeholders = {"dependency": ""}
-        current_path = (self.config_entry.options.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
+        current_path = self._current_path()
+        blocking = self._blocking()
         if user_input is not None:
             # An omitted path is the household clearing it, never "unchanged" (#232).
             path = (user_input.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
-            if path:
-                is_media = await self.hass.async_add_executor_job(
-                    is_media_path_sync, path, dict(self.hass.config.media_dirs)
+            if error := await self._async_media_error(path):
+                errors[CONF_EXTERNAL_STORAGE_PATH] = error
+            elif path != current_path and blocking:
+                errors["base"] = "storage_locked"
+            else:
+                return self.async_create_entry(
+                    title="",
+                    data={**self.config_entry.options, CONF_EXTERNAL_STORAGE_PATH: path},
                 )
-                if is_media:
-                    errors[CONF_EXTERNAL_STORAGE_PATH] = "media_path_not_supported"
-            enable = user_input.get(CONF_VOICE_IDENTITY_ENABLED) is True
-            was_enabled = voice_identity_enabled(self.config_entry)
+        elif blocking:
+            return self.async_show_menu(
+                step_id=STEP_CONNECTED_STORAGE_LOCKED,
+                menu_options=list(dict.fromkeys(dep.section_step for dep, _ in blocking)),
+                description_placeholders={
+                    "path": current_path or "-",
+                    "blocking": describe_blocking(blocking),
+                },
+            )
+        share_candidates = await self.hass.async_add_executor_job(discover_share_candidates_sync)
+        return self.async_show_form(
+            step_id=STEP_CONNECTED_STORAGE,
+            data_schema=probatio.Schema(_storage_field(current_path, share_candidates)),
+            errors=errors,
+            description_placeholders={"blocking": describe_blocking(blocking)},
+        )
+
+    async def async_step_connected_storage_locked(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The locked presentation of Connected Storage; the lock is evaluated again."""
+        return await self.async_step_connected_storage()
+
+    async def async_step_voice_evidence(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Voice Evidence: "Enable Core access" for the Voice Evidence App, and retention.
+
+        The switch authorizes Core to use the App for Voice Identity; it does not install,
+        start or configure the App and grants no Person access. It is offered only while
+        the App is installed and available (or Voice Identity is already on, so it can be
+        turned off). Turning it off runs the existing governed deletion
+        (``voice_identity_disable``); the storage location is not touched by that.
+
+        While Connected Storage is unlocked, the section also offers the storage path, so
+        the household can select storage and turn Voice Identity on in one save (#232);
+        a newly selected path is then checked as the periodic check would, and nothing
+        is saved on any refusal.
+        """
+        errors: dict[str, str] = {}
+        current_path = self._current_path()
+        was_enabled = voice_identity_enabled(self.config_entry)
+        if user_input is not None:
+            path = (
+                (user_input.get(CONF_EXTERNAL_STORAGE_PATH) or "").strip()
+                if self._storage_offered
+                else current_path
+            )
+            enable = (
+                user_input.get(CONF_VOICE_IDENTITY_ENABLED) is True
+                if self._switch_offered
+                else was_enabled
+            )
+            if error := await self._async_media_error(path):
+                errors[CONF_EXTERNAL_STORAGE_PATH] = error
+            elif path != current_path and self._blocking():
+                errors["base"] = "storage_locked"
+            elif (
+                enable
+                and not was_enabled
+                and not voice_evidence_status(self.config_entry).available
+            ):
+                errors[CONF_VOICE_IDENTITY_ENABLED] = "voice_evidence_app_not_available"
             settings = {
                 CONF_RETAIN_ENROLLMENT_RECORDINGS: user_input[CONF_RETAIN_ENROLLMENT_RECORDINGS],
                 CONF_VOICE_IDENTITY_ENABLED: enable,
@@ -304,21 +367,6 @@ class HTBWOptionsFlow(OptionsFlow):
                 },
                 CONF_EXTERNAL_STORAGE_PATH: path,
             }
-            if not errors and current_path and not path:
-                blocking = self._blocking_storage_dependencies()
-                if blocking:
-                    errors[CONF_EXTERNAL_STORAGE_PATH] = "storage_in_use"
-                    placeholders["dependency"] = ", ".join(blocking)
-                elif was_enabled:
-                    # Guided removal (Owner decision, #232): warn, then the existing
-                    # governed Voice Identity removal; the path is cleared only after it.
-                    self._pending_settings = {**settings, CONF_VOICE_IDENTITY_ENABLED: False}
-                    self._pending_options = options
-                    return await self.async_step_storage_clear()
-            if not errors and was_enabled and path and path != current_path:
-                # No silent relocation (connected-storage.md; DL-151 SS2.4; #212): while
-                # Voice Identity is on, its storage location cannot move elsewhere.
-                errors[CONF_EXTERNAL_STORAGE_PATH] = "voice_identity_storage_locked"
             if not errors and enable and not was_enabled:
                 error = await self._async_provision_voice_identity(
                     path, storage_changed=path != current_path
@@ -333,17 +381,31 @@ class HTBWOptionsFlow(OptionsFlow):
                 if await self._async_save_settings(settings, options):
                     return self.async_create_entry(title="", data=options)
                 errors["base"] = "household_settings_not_saved"
-        share_candidates = await self.hass.async_add_executor_job(discover_share_candidates_sync)
-        return self.async_show_form(
-            step_id="init",
-            data_schema=_options_schema(
-                household_setting(self.config_entry, CONF_RETAIN_ENROLLMENT_RECORDINGS),
+        blocking = self._blocking()
+        status = voice_evidence_status(self.config_entry)
+        self._storage_offered = not blocking
+        self._switch_offered = was_enabled or status.available
+        fields = _retention_field(
+            household_setting(self.config_entry, CONF_RETAIN_ENROLLMENT_RECORDINGS)
+        )
+        if self._storage_offered:
+            fields |= _storage_field(
                 current_path,
-                share_candidates,
-                voice_identity_enabled(self.config_entry),
-            ),
+                await self.hass.async_add_executor_job(discover_share_candidates_sync),
+            )
+        if self._switch_offered:
+            fields[probatio.Optional(CONF_VOICE_IDENTITY_ENABLED, default=was_enabled)] = (
+                selector.BooleanSelector()
+            )
+        return self.async_show_form(
+            step_id=STEP_VOICE_EVIDENCE,
+            data_schema=probatio.Schema(fields),
             errors=errors,
-            description_placeholders=placeholders,
+            description_placeholders={
+                **status.as_placeholders(),
+                "path": current_path or "-",
+                "blocking": describe_blocking(blocking),
+            },
         )
 
     async def _async_save_settings(self, settings: dict[str, Any], options: dict[str, Any]) -> bool:
@@ -364,33 +426,6 @@ class HTBWOptionsFlow(OptionsFlow):
         if options == dict(self.config_entry.options):
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
         return True
-
-    def _blocking_storage_dependencies(self) -> list[str]:
-        """Capabilities using the selected location that have no guided removal."""
-        return [
-            dependency.name
-            for dependency in STORAGE_DEPENDENCIES
-            if dependency.guided_removal_step is None and dependency.in_use(self.config_entry)
-        ]
-
-    async def async_step_storage_clear(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """First warning: clearing the path also turns off Voice Identity (#232).
-
-        Nothing is deleted or changed here: Cancel ends the flow, Continue shows the
-        existing Turn off Voice Identity warning.
-        """
-        return self.async_show_menu(
-            step_id="storage_clear",
-            menu_options=["storage_clear_cancel", STEP_VOICE_IDENTITY_DISABLE],
-        )
-
-    async def async_step_storage_clear_cancel(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Keep the current settings: nothing was changed."""
-        return self.async_abort(reason="storage_clear_cancelled")
 
     async def _async_provision_voice_identity(
         self, path: str, *, storage_changed: bool
@@ -445,10 +480,10 @@ class HTBWOptionsFlow(OptionsFlow):
         Contract D, household scope; 4-5. the App deletes all biometric evidence it
         owns (attributable or not, legacy included) and verifies none remains, and
         HTBW checks that answer and Contract A; 6. only then HTBW removes the now-empty
-        Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled,
-        and, when the household reached this step by clearing External Storage Path
-        (#232), the path is cleared in the same save -- never before deletion completed.
-        That save commits htbw.household first, then the entry (DL-203).
+        Voice Identity folder (never a file); 7. Voice Identity is recorded as disabled;
+        that save commits htbw.household first, then the entry (DL-203). The storage
+        location is never changed here: Connected Storage becomes editable once the
+        deletion is verified (Dependency Lock, DL-211; no cascade).
 
         The Integration never deletes biometric files itself. On any failure nothing
         is claimed: Voice Identity stays enabled, the folder stays, and the failure is
