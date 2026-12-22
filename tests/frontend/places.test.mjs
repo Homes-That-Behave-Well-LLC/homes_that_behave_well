@@ -630,7 +630,8 @@ test("Room Environment: one commissioned source is used; none is Not configured"
   assert.match(card, /<span>Humidity<\/span><\/dt><dd><span class="subject-meta">Not configured<\/span><\/dd>/);
   assert.match(card, /Sources come only from Devices &amp; Capabilities\. With several Temperature or Humidity sources, the one you choose is saved as this Area&#39;s own Home Assistant setting; BehavesWell keeps no copy\. <a href="\/config\/areas\/area\/den" data-nav>Open Area settings<\/a>/);
   assert.ok(!card.includes("save-environment"));
-  assert.ok(!/averag|aggregat|combine/i.test(card.slice(0, card.indexOf("<details"))), "no averaging is offered");
+  assert.ok(!/averag|aggregat|combine/i.test(card.slice(0, card.indexOf("Nothing is averaged"))), "no averaging is offered");
+  assert.ok(card.includes("Nothing is averaged"), "the record note states that nothing is averaged");
   assert.deepEqual(noneRemoved(card), []);
   // A household user: the source in use, read-only, with no link.
   const user = section(renderPlaceFoundation(ready({ ...SETUP_DEN, interaction: undefined, environment: { ...NATIVE_ENV, can_change: false } }), { isAdmin: false, form: null }).value, "environment-title");
