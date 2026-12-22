@@ -174,7 +174,7 @@ test("H: missing and unavailable sources are reported as Home Assistant reports 
   assert.match(view("/places/study", ADMIN, { ...STUDY, stale: true }), /<span class="warning">Removed from Home Assistant<\/span>/);
   const unreadable = view("/places/study", ADMIN, { ...STUDY, room: { ...STUDY.room, readable: false } });
   assert.match(unreadable, /<span class="warning">Room configuration cannot be read<\/span>/);
-  assert.match(unreadable, /This Room's stored configuration cannot be read\./);
+  assert.match(unreadable, /This Room&#39;s stored configuration cannot be read\./);
   assert.ok(!unreadable.includes("overview-interaction-title"), "nothing is shown from configuration that cannot be read");
   // Health has no supported source yet: it says so, and shows no state (Asset Intelligence).
   assert.match(section(overview, "overview-status-title"), /<span>Health<\/span><\/dt><dd><span class="subject-meta">Not available yet<\/span>/);

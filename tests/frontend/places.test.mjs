@@ -818,7 +818,9 @@ test("Room Environment icons add no listeners, timers, mappings or private icon 
   assert.ok(!/addEventListener|setTimeout|setInterval|whenDefined|customElements/.test(places));
   // One call site: the selected source's ID, with the existing bundled icon as fallback.
   assert.equal(places.match(/entityIcon\(/g).length, 1);
-  assert.match(places, /return source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
+  // The Place Overview (WP-19) is outside the DL-177/DL-178 surfaces, so it turns the
+  // native icon off and keeps the bundled one.
+  assert.match(places, /return nativeIcons && source\?\.id \? entityIcon\(\{ id: source\.id \}, 20, fallback\) : fallback;/);
   // No category-to-icon table was added: the bundled icons are the three existing ones.
   const purposeIcon = places.slice(places.indexOf("function purposeIcon"), places.indexOf("function sourceIcon"));
   assert.ok(purposeIcon.includes('return purpose === "temperature" ? "thermometer" : purpose === "humidity" ? "water-percent" : "devices";'));
