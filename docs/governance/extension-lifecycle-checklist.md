@@ -1,7 +1,10 @@
 # Extension Lifecycle Checklist
 
 > **Document status: Operational.**
-> Owner-mandated checklist (DL-211, 2026-12-22; WP-18). It creates no architecture authority:
+> Owner-mandated checklist (DL-211, 2026-12-22; WP-18), accepted with WP-18 and mandatory for every
+> future extension (DL-213: "The extension lifecycle checklist is mandatory for future extensions.";
+> "Each extension's cleanup behavior must be decided individually."; "Do not generalize Voice Evidence
+> biometric deletion to other Apps."). It creates no architecture authority:
 > contracts and the decision ledger prevail. The rules it applies are in
 > [../contracts/foundation-contract.md](../contracts/foundation-contract.md), *Integration Settings
 > and the Connected Storage Dependency Lock*, and in the Specialized App Standard
@@ -50,7 +53,7 @@ The first extension section, Core 0.4.0. Its decisions are resolved for the hous
 | G | Contract D household scope: the App deletes all biometric evidence it holds and verifies none remains; Core checks that and Contract A, then removes only the empty Voice Identity folder (DL-151 SS2.4, #209). Unrelated files are never deleted. Connected Storage is not changed; it unlocks once this is verified (DL-211). |
 | H | On any failure Voice Identity stays on, nothing is claimed, the Repairs issue `voice_identity_disable_failed` explains it, and the same turn-off is retried (idempotent). One turn-off at a time (`removal_in_progress`). Connected Storage stays locked until the retry succeeds. |
 | I | Section "Voice Evidence"; switch "Enable Core access (Voice Identity)"; the existing biometric deletion warning and unchecked acknowledgment checkbox, "Turn off Voice Identity" (strings.json). |
-| J | `test_connected_storage_lock.py`, `test_voice_identity.py`, `test_contract_d.py`, `test_voice_identity_provisioning_paths.py`, `test_household_settings.py`; HA-DEV retest and Owner acceptance pending (WP-18). |
+| J | `test_connected_storage_lock.py`, `test_voice_identity.py`, `test_contract_d.py`, `test_voice_identity_provisioning_paths.py`, `test_household_settings.py`; HA-DEV retest PASS and Owner accepted on Core 0.4.1 (DL-213, WP-18, #264). Automated-only limits: the turning-off, cleanup-incomplete and unknown-state lock blockers and the submit-time rejection (WP-18 O-3, O-4). |
 
 ## 4. Extended Explainability (planned section, not implemented)
 

@@ -116,8 +116,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 8 |
 | IMPLEMENTED | 479 |
-| NOT STARTED | 1525 |
-| OWNER ACCEPTED | 49 |
+| NOT STARTED | 1514 |
+| OWNER ACCEPTED | 60 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 136 |
 
@@ -131,14 +131,15 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 623 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 43 |
-| NOT APPLICABLE (not implemented) | 1562 |
+| NOT APPLICABLE (not implemented) | 1551 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 | OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
+| OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)) | 11 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 49**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
+**Owner-accepted requirements: 60**, all through feature-level acceptance: CAP-009, CAP-010, CAP-032, CAP-110, CAP-112.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 
@@ -351,7 +352,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | — | BLOCKED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | — | APPROVED_NOT_BUILT |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |
-| PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | IN_PROGRESS |
+| PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |

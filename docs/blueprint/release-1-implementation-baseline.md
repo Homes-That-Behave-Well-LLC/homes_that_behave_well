@@ -10,7 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.11.1,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.12.0,
+> 2026-12-22 (DL-213: WP-18 Owner accepted on Core 0.4.1 at `3bc17e6` and COMPLETED, Issue #264 closed; BW-REQ-2251,
+> BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258 and BW-REQ-2260 to BW-REQ-2263 accepted at requirement level; BW-REQ-2253 and
+> BW-REQ-2259 open (O-1, O-2), limits O-3 and O-4 recorded; future extensions not accepted); 0.11.1,
 > 2026-12-22 (DL-212: WP-18 remediation on Core 0.4.1, Issue #264: Connected Storage is configured only in its own
 > section, the Voice Evidence section shows it read-only, the combined save is retired; BW-REQ-2263 added; not
 > accepted); 0.11.0, 2026-12-22 (DL-211: WP-18 authorized and IN PROGRESS, Issue #264: Integration Settings menu and the Connected Storage
@@ -33,9 +36,10 @@
 > 2026-12-20 (DL-200: WP-13A Owner accepted at IC-1, recorded per requirement); 0.2.0, 2026-12-20
 > (DL-199: accepted; metric reporting corrected; WP-13A authorized, Issue #231); 0.1.0, 2026-12-20
 > (Issue #226). **WP-13A and WP-13 are complete** (DL-200; DL-209: qualified Owner acceptance, Foundation
-> Progression Gate OWNER APPROVED, deferred obligations D-1 to D-11 carried by the release gates). WP-17
-> (DL-210, Foundation conformance evidence, Issue #238) and WP-18 (DL-211, Integration Settings and the Connected
-> Storage Dependency Lock, Issue #264) are authorized and IN PROGRESS; every other package needs its own Owner
+> Progression Gate OWNER APPROVED, deferred obligations D-1 to D-11 carried by the release gates). **WP-18 is
+> complete** (DL-213: Integration Settings and the Connected Storage Dependency Lock, Owner accepted on Core 0.4.1,
+> Issue #264 closed). WP-17 (DL-210, Foundation conformance evidence, Issue #238) is authorized and IN PROGRESS;
+> every other package needs its own Owner
 > authorization (DL-209 authorizes continuation of Release 1.0 under the approved architecture, not a specific
 > package). Release 1.0 is not accepted.
 
@@ -83,9 +87,9 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 |---|---|---|---|---|
 | 1 | Total active requirements | 2263 | requirements.json | status ACTIVE |
 | 2 | Release 1.0 requirements | 2226 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 701 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 712 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 548 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json |
-| 5 | Requirements not yet implemented | 1357 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1346 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 150 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 563 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
@@ -97,7 +101,7 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 | 14 | Work packages BLOCKED by decisions | 8 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 15 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
-| 17 | Work packages with Owner acceptance evidence | 3 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
+| 17 | Work packages with Owner acceptance evidence | 4 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
 | 18 | Missing or unresolved delivery dependencies | 0 | work-packages.json | a prerequisite outside the Release 1.0 plan or unknown |
 | 19 | Release acceptance gates without defined evidence | 0 | work-packages.json release_gates | gate with no evidence |
 | 20 | Known Release 2.0 dependencies (requirements) | 44 | this register | R2-DEPENDENCY requirements (CAP-162) built in Release 1.0 |
@@ -114,12 +118,12 @@ column below shows how (planning correction recorded in DL-199):
 | IMPLEMENTED - REFACTOR REQUIRED | 548 | 548 |
 | IMPLEMENTED - RETAIN (RE-VERIFY) | 18 | 18 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 12 | 12 |
-| NOT YET IMPLEMENTED | 1357 | 0 |
+| NOT YET IMPLEMENTED | 1346 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 150 | 32 |
 | VERIFICATION ONLY | 63 | 57 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
-| OWNER ACCEPTED (REQUIREMENT LEVEL) | 34 | 34 |
-| **Total (metric 2)** | 2226 | 701 |
+| OWNER ACCEPTED (REQUIREMENT LEVEL) | 45 | 45 |
+| **Total (metric 2)** | 2226 | 712 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -155,11 +159,11 @@ the replacement at runtime.
 | __init__.py | REFACTOR | Setup loads no Stores, has no initialization markers or corruption classification; Room subentries are created and migrated (async_migrate_entry from the #201 per-Room entries); removal does not remove Stores. | WP-13A: StoreSet setup with markers and C1 to C9 (ConfigEntryNotReady/ConfigEntryError, NF-16), runtime data carries the Stores. WP-13: remove the subentry hierarchy and the #201 migration chain (no migration tooling for disposable HA-DEV data, DL-197; subject to DEC-16). WP-72: async_remove_entry removes the Stores (RM-1, RM-2, RM-4). WP-13A part implemented (Issue #231): StoreSet setup with markers and C1 to C9 before the update listener, reconciliation at every setup, Stores removed with the Integration; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): household entry version 3 without subentries; async_migrate_entry refuses versions 1 and 2 (DEC-16, DL-201); setup refreshes the runtime view from htbw.household, tracks references, reconciles recovery under the configuration lock and listens for Area deletion; no reload per save. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): setup moves Household Settings still in the entry into htbw.household before anything reads them, without a reload. | WP-13A, WP-13, WP-72 | #231, #232, #240, #262, #263 | First: WP-13A precedes every dependent package; WP-13 before WP-14, WP-15, WP-17 and People (WP-20). |
 | authorization.py | RETAIN | — | Command authorization (household user, admin writes, proxy fails closed) conforms. WP-24 adds policy evaluation from htbw.trust beside it. | WP-24 | #251 | Extended in WP-24. |
 | commissioning.py | REFACTOR | Persists or reads Room, Merged Place or vocabulary configuration in config subentries (Issue #162 decision B, DL-162). DL-191 (DEC-03): one household config entry without subentries; configuration in htbw.household with one verified commit (CR-1 to CR-4). Multi-subentry writes use compensating rollback operations instead of one commit. | WP-13: keep Merged Place distribution, ownership and unmerge rules; replace the rollback-based multi-subentry write with one verified htbw.household commit and pending_operations. WP-13 part implemented (Issue #232; not accepted): every operation returns record changes committed in one verified htbw.household write (household.async_commit); the rollback operations are removed. | WP-13 | #232, #262, #263 | WP-13. |
-| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). WP-13 part implemented (Issue #232; not accepted): Room subentry flows removed (no subentry types; VERSION 3) at implementation rather than after acceptance, because DEC-16 (DL-201) leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in options pending PE-03 (resolved by DL-203). WP-13 IC-2 remediation (Issue #232; Owner accepted at IC-2, DL-202): a new storage path and Voice Identity are saved together after the proposed path passes the same checks as the periodic check; on refusal nothing is saved. Ownership of these settings was unchanged at IC-2. WP-13 IC-2 storage clearing (Issue #232; Owner accepted at IC-2, DL-202): the path field is suggested, never defaulted, so a cleared path is persisted as unconfigured; clearing it while Voice Identity is on runs the guided warning and the existing governed Voice Identity removal before the path is cleared; any other registered storage dependency without a guided removal blocks the clear; the acknowledgment is a checkbox. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): Voice Identity household enablement and "Retain Enrollment Recordings" are held in htbw.household; the options flow keeps its fields, steps, checks and guided removal, commits htbw.household first with one verified write and then the entry (External Storage Path); a refused or unverified household write saves nothing; a settings-only change reloads the entry itself; the installation retention choice is left in the entry for setup to move. WP-18 (Issue #264; DL-211; not accepted): the options flow is a native menu, Connected Storage first (connected_storage, or connected_storage_locked while a governed extension depends on it), then the Voice Evidence section (voice_evidence); the Connected Storage Dependency Lock supersedes the IC-2 guided combined clear, which is removed (storage_clear, storage_clear_cancel); a storage change is re-checked against extensions.py at submit; the Voice Identity disablement step and its deletion lifecycle are unchanged; "Enable Core access (Voice Identity)" is offered only while the App is installed and available or Voice Identity is on. WP-18 remediation (Issue #264; DL-212; not accepted): the Voice Evidence section never offers a storage field and shows the location and storage health read-only; the combined storage-and-enablement save and its proposed-path provisioning are removed. | WP-13, WP-14, WP-18 | #226, #232, #262, #263, #264 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
+| config_flow.py | REFACTOR | Room subentry flows (Add Room, reconfigure) exist; the options flow holds household settings ("Retain Enrollment Recordings", Voice Identity enabled) beside the External Storage path. | WP-13: retire the Room subentry flows once the Store replacement is accepted at runtime; move household settings that are not provider connections to htbw.household (placement confirmed in the WP-13 Native-First assessment); keep the household config flow, Voice Evidence discovery and the External Storage path. WP-14: reconfiguration-flow evidence for the new model (DEC-07). WP-13 part implemented (Issue #232; not accepted): Room subentry flows removed (no subentry types; VERSION 3) at implementation rather than after acceptance, because DEC-16 (DL-201) leaves no subentry configuration for them to serve. Household Voice Identity settings stayed in options pending PE-03 (resolved by DL-203). WP-13 IC-2 remediation (Issue #232; Owner accepted at IC-2, DL-202): a new storage path and Voice Identity are saved together after the proposed path passes the same checks as the periodic check; on refusal nothing is saved. Ownership of these settings was unchanged at IC-2. WP-13 IC-2 storage clearing (Issue #232; Owner accepted at IC-2, DL-202): the path field is suggested, never defaulted, so a cleared path is persisted as unconfigured; clearing it while Voice Identity is on runs the guided warning and the existing governed Voice Identity removal before the path is cleared; any other registered storage dependency without a guided removal blocks the clear; the acknowledgment is a checkbox. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): Voice Identity household enablement and "Retain Enrollment Recordings" are held in htbw.household; the options flow keeps its fields, steps, checks and guided removal, commits htbw.household first with one verified write and then the entry (External Storage Path); a refused or unverified household write saves nothing; a settings-only change reloads the entry itself; the installation retention choice is left in the entry for setup to move. WP-18 (Issue #264; DL-211; Owner accepted, DL-213): the options flow is a native menu, Connected Storage first (connected_storage, or connected_storage_locked while a governed extension depends on it), then the Voice Evidence section (voice_evidence); the Connected Storage Dependency Lock supersedes the IC-2 guided combined clear, which is removed (storage_clear, storage_clear_cancel); a storage change is re-checked against extensions.py at submit; the Voice Identity disablement step and its deletion lifecycle are unchanged; "Enable Core access (Voice Identity)" is offered only while the App is installed and available or Voice Identity is on. WP-18 remediation (Issue #264; DL-212; Owner accepted, DL-213): the Voice Evidence section never offers a storage field and shows the location and storage health read-only; the combined storage-and-enablement save and its proposed-path provisioning are removed. | WP-13, WP-14, WP-18 | #226, #232, #262, #263, #264 | WP-13 (after WP-13A); subentry flows retired only after Owner runtime acceptance of the replacement. |
 | const.py | RETAIN | — | Subentry type constants removed with WP-13. | WP-13 | #232, #262, #263 | WP-13 (constants only). |
 | diagnostics.py | REFACTOR | Reads subentries; reports no Store state. | WP-13A: report Stores, markers, generation and pending operations with redaction; WP-20 onward: Person partition redacted. WP-13A part implemented (Issue #231): Store conditions, markers, generation and operation counts, no content; Owner accepted at IC-1 (DL-200). WP-13 part implemented (Issue #232; not accepted): Place records with redacted identifiers; recovery area-case counts. WP-13 deployment traceability (Issue #232; Owner accepted at IC-2, DL-202): the deployment record (installed version, source commit, deployment time) written by scripts/deploy-to-ha.ps1 after a verified deployment, and whether it matches the installed manifest; Voice Identity removal-in-progress. WP-13 IC-3 (Issue #262; Owner accepted at IC-3, DL-204; PE-03, DL-203): retention read from htbw.household; settings_held_in says where the Household Settings are held, never their values beyond the existing retention field. | WP-13A, WP-13 | #231, #232, #262, #263 | WP-13A. |
 | environment.py | RETAIN | — | Projection kept; environmental authority behaviour changes only under DEC-13 (WP-12), after WP-13. | WP-12 | #226 | WP-12. |
-| extensions.py | RETAIN | — | New in WP-18 (not accepted): the governed storage-dependency inventory (Voice Evidence only), lock evaluation (enabled, turning off, cleanup incomplete or unknown state blocks) and the Voice Evidence installed, available, enabled and ready states. A storage dependency is added only with its approved contract and the extension lifecycle checklist. | WP-18 | #264 | WP-18. |
+| extensions.py | RETAIN | — | New in WP-18 (Owner accepted, DL-213): the governed storage-dependency inventory (Voice Evidence only), lock evaluation (enabled, turning off, cleanup incomplete or unknown state blocks) and the Voice Evidence installed, available, enabled and ready states. A storage dependency is added only with its approved contract and the extension lifecycle checklist. | WP-18 | #264 | WP-18. |
 | external_storage.py | RETAIN | — | WP-13A/WP-24: the RM-9 revocation reference branch (DL-190) is added; WP-72: branch removal at Core removal. | WP-72 | #240 | Extended later; no refactor. |
 | foundation.py | REFACTOR | The retrieval seam iterates subentries. | WP-13: keep get_room_interaction_assignments(hass, room_id, function) unchanged; source becomes htbw.household. | WP-13 | #232, #262, #263 | WP-13. |
 | interaction.py | RETAIN | — | Pure projection over commissioned data; input source changes with WP-13 only. | WP-15 | #226 | Verified in WP-15. |
@@ -275,7 +279,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 29 | WP-13 | DEC-13 | BLOCKED (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | DEC-07 | BLOCKED | G-C |
 | 14 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
-| 15 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | IN PROGRESS | — |
+| 15 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | COMPLETE | — |
 | 16 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 17 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 18 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
@@ -436,9 +440,9 @@ Automated tests are never acceptance.
 #### WP-18 — Integration Settings menu and Connected Storage Dependency Lock (DL-211)
 
 - **Objective:** Reorganize Integration Settings into foundational dependencies and platform extensions, and lock Connected Storage while a governed extension depends on it (DL-211).
-- **Deliverables:** Native Integration Settings menu, Connected Storage section and Dependency Lock, Voice Evidence section, Extension lifecycle checklist, Core 0.4.0 deployed to HA-DEV
+- **Deliverables:** Native Integration Settings menu, Connected Storage section and Dependency Lock, Voice Evidence section, Extension lifecycle checklist, Core 0.4.0 deployed to HA-DEV, Core 0.4.1 remediation (DL-212) deployed to HA-DEV
 - **Automated tests:** tests/components/htbw/test_connected_storage_lock.py (directive tests A to P) and the adapted options-flow regression tests
-- **HA-DEV validation:** Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it, the combined save and #211 persistence
+- **HA-DEV validation:** Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it and persistence; after DL-212, the read-only storage presentation in Voice Evidence and storage-first enablement (Core 0.4.1)
 - **Owner acceptance / definition of done:** Owner runtime acceptance on HA-DEV
 
 #### WP-30C — Optional Explainability App
@@ -725,7 +729,7 @@ flowchart LR
     WP12["WP-12 BLOCKED"]:::blocked
     WP14["WP-14 BLOCKED"]:::blocked
     WP17["WP-17 IN PROGRESS"]:::in_progress
-    WP18["WP-18 IN PROGRESS"]:::in_progress
+    WP18["WP-18 COMPLETE"]:::complete
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
@@ -847,7 +851,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 |---|---|
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (BLOCKED), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-18 (IN PROGRESS), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 3 | WP-12 (BLOCKED), WP-14 (BLOCKED), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
 | 4 | WP-15 (WAITING), WP-30D (WAITING) |
 | 5 | WP-16 (WAITING), WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |

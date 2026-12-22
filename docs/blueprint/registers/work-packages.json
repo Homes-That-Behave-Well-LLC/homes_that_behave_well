@@ -1006,11 +1006,20 @@
    "decisions": [],
    "scope": "Native options-flow menu (Connected Storage first, then the Voice Evidence section); the Connected Storage Dependency Lock with its governed inventory and backend enforcement; household text; the extension lifecycle checklist; the planned Extended Explainability section (documentation only)",
    "tests": "tests/components/htbw/test_connected_storage_lock.py (directive tests A to P) and the adapted options-flow regression tests",
-   "acceptance": "Owner runtime acceptance on HA-DEV of the menu, the lock, the unchanged Voice Identity disablement and the storage change after it",
+   "acceptance": {
+    "decision": "DL-213",
+    "disposition": "OWNER ACCEPTANCE: PASS",
+    "date": "2026-12-22",
+    "commit": "3bc17e6b0e935cf1388805664e1fefe12b787fb5",
+    "version": "0.4.1",
+    "checkpoint": "WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)",
+    "issue": "#264",
+    "evidence": "Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4)."
+   },
    "issues": [
     "#264"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Reorganize Integration Settings into foundational dependencies and platform extensions, and lock Connected Storage while a governed extension depends on it (DL-211).",
    "deliverables": [
@@ -1018,13 +1027,78 @@
     "Connected Storage section and Dependency Lock",
     "Voice Evidence section",
     "Extension lifecycle checklist",
-    "Core 0.4.0 deployed to HA-DEV"
+    "Core 0.4.0 deployed to HA-DEV",
+    "Core 0.4.1 remediation (DL-212) deployed to HA-DEV"
    ],
-   "ha_dev_validation": "Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it, the combined save and #211 persistence",
+   "ha_dev_validation": "Owner retest of the menu, the locked presentation, Voice Identity disablement through its section, storage change after it and persistence; after DL-212, the read-only storage presentation in Voice Evidence and storage-first enablement (Core 0.4.1)",
    "definition_of_done": "Owner runtime acceptance on HA-DEV",
    "blocking_decisions": [],
    "authorization": "DL-211 (Owner, 2026-12-22): \"RUNTIME IMPLEMENTATION: AUTHORIZED FOR THIS BOUNDED SCOPE\" \"HA-DEV DEPLOYMENT: AUTHORIZED\" \"PRODUCTION: NOT AUTHORIZED\". Not authorized: HA-DEV reset, new App functionality, the Explainability App, new authorization or storage architecture, unapproved cleanup, Owner acceptance. DEC-07, DEC-13 and DEC-15 untouched.",
-   "implementation_note": "Core 0.4.0: config_flow.py menu (init, connected_storage, connected_storage_locked, voice_evidence; voice_identity_disable unchanged); extensions.py governed inventory (Voice Evidence only) and lock evaluation; strings.json household text. The guided combined clear (DL-202) is removed; the Voice Identity deletion lifecycle is unchanged. Requirements BW-REQ-2251 to BW-REQ-2262 (foundation-contract.md). Awaiting HA-DEV runtime validation and Owner acceptance. Remediation, Core 0.4.1 (DL-212, Owner runtime finding on 0.4.0): the Voice Evidence section offered an editable Connected Storage field while Voice Identity was off; it now never offers one, shows the location and storage health read-only, and directs the household to Connected Storage; the combined storage-and-enablement save is retired. Awaiting Owner retest."
+   "implementation_note": "Core 0.4.0: config_flow.py menu (init, connected_storage, connected_storage_locked, voice_evidence; voice_identity_disable unchanged); extensions.py governed inventory (Voice Evidence only) and lock evaluation; strings.json household text. The guided combined clear (DL-202) is removed; the Voice Identity deletion lifecycle is unchanged. Requirements BW-REQ-2251 to BW-REQ-2262 (foundation-contract.md). Awaiting HA-DEV runtime validation and Owner acceptance. Remediation, Core 0.4.1 (DL-212, Owner runtime finding on 0.4.0): the Voice Evidence section offered an editable Connected Storage field while Voice Identity was off; it now never offers one, shows the location and storage health read-only, and directs the household to Connected Storage; the combined storage-and-enablement save is retired. Awaiting Owner retest. Owner accepted 2026-12-22 (DL-213) on Core 0.4.1 at 3bc17e6: WP-18 COMPLETED, Issue #264 closed; BW-REQ-2251, 2252, 2254 to 2258 and 2260 to 2263 accepted at requirement level; BW-REQ-2253 and BW-REQ-2259 stay open (O-1, O-2); limits O-3 and O-4 recorded. Future extensions are not accepted.",
+   "accepted_requirements": [
+    "BW-REQ-2251",
+    "BW-REQ-2252",
+    "BW-REQ-2254",
+    "BW-REQ-2255",
+    "BW-REQ-2256",
+    "BW-REQ-2257",
+    "BW-REQ-2258",
+    "BW-REQ-2260",
+    "BW-REQ-2261",
+    "BW-REQ-2262",
+    "BW-REQ-2263"
+   ],
+   "open_obligations": [
+    {
+     "id": "O-1",
+     "obligation": "A newly selected Connected Storage path is saved before Home Assistant authorizes it and Repairs guides the authorization (#211)",
+     "requirements": [
+      "BW-REQ-2253"
+     ],
+     "status": "OPEN: automated verified only; not part of the Owner's WP-18 retest report; not accepted",
+     "tests": [
+      "test_storage_selection.py",
+      "test_voice_identity.py::test_unauthorized_storage_is_kept_but_voice_identity_stays_off"
+     ],
+     "owner_gate": "Next Owner runtime check of External Storage authorization (WP-70, gate G-C)"
+    },
+    {
+     "id": "O-2",
+     "obligation": "When a storage dependency is added or changed, its contract, inventory, household text, validation, cleanup, tests, documentation and traceability change together and are verified on HA-DEV",
+     "requirements": [
+      "BW-REQ-2259"
+     ],
+     "status": "OPEN: applies to each future storage dependency; none has been added since Voice Evidence; not accepted",
+     "tests": [
+      "test_connected_storage_lock.py"
+     ],
+     "owner_gate": "Owner acceptance of each future extension that depends on Connected Storage (extension lifecycle checklist)"
+    },
+    {
+     "id": "O-3",
+     "obligation": "Runtime evidence that Connected Storage stays locked while Voice Identity is turning off, has incomplete cleanup, or has a state Core cannot establish",
+     "requirements": [
+      "BW-REQ-2254"
+     ],
+     "status": "OPEN (limit of the DL-213 acceptance): automated verified only; the Owner's retest exercised the enabled and the successfully disabled states",
+     "tests": [
+      "test_connected_storage_lock.py"
+     ],
+     "owner_gate": "Failure-path runtime verification with WP-22 (D-11) or a dedicated Owner check"
+    },
+    {
+     "id": "O-4",
+     "obligation": "Runtime evidence that a storage change submitted while a dependency blocks (for example from a form opened before Voice Identity was turned on) is rejected and nothing is saved",
+     "requirements": [
+      "BW-REQ-2256"
+     ],
+     "status": "OPEN (limit of the DL-213 acceptance): automated verified only; at runtime the locked section offers no edit",
+     "tests": [
+      "test_connected_storage_lock.py"
+     ],
+     "owner_gate": "Dedicated Owner check if the Owner requires it"
+    }
+   ]
   },
   {
    "id": "WP-20",

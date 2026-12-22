@@ -62,18 +62,19 @@
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 623,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
-   "NOT APPLICABLE (not implemented)": 1562,
+   "NOT APPLICABLE (not implemented)": 1551,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
    "OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation))": 3,
    "OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation))": 1,
+   "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))": 11,
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 8,
    "IMPLEMENTED": 479,
-   "NOT STARTED": 1525,
-   "OWNER ACCEPTED": 49,
+   "NOT STARTED": 1514,
+   "OWNER ACCEPTED": 60,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -85,8 +86,8 @@
   "by_implementation": {
    "AUTOMATED VERIFIED": 8,
    "IMPLEMENTED": 479,
-   "NOT STARTED": 1562,
-   "OWNER ACCEPTED": 49,
+   "NOT STARTED": 1551,
+   "OWNER ACCEPTED": 60,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 136
   },
@@ -150257,10 +150258,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_no_unapproved_extension_control_is_offered"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150268,8 +150269,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150336,10 +150337,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_connected_storage_text_names_every_governed_dependency"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150347,8 +150348,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150502,10 +150503,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_storage_stays_locked_while_voice_identity_is_being_turned_off"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150513,8 +150514,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150585,10 +150586,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_storage_unlocks_after_voice_identity_is_turned_off_in_its_section"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150596,8 +150597,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150665,10 +150666,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_a_state_core_cannot_establish_blocks"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150676,8 +150677,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150746,10 +150747,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_storage_unlocks_after_voice_identity_is_turned_off_in_its_section"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150757,8 +150758,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150826,10 +150827,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_voice_evidence_is_the_only_governed_storage_dependency"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150837,8 +150838,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -150986,10 +150987,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_the_switch_is_not_offered_without_an_installed_app"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -150997,8 +150998,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -151066,10 +151067,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_the_switch_is_not_offered_without_an_installed_app"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -151077,8 +151078,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -151145,10 +151146,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_no_unapproved_extension_control_is_offered"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -151156,8 +151157,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
@@ -151228,10 +151229,10 @@
     "tests/components/htbw/test_connected_storage_lock.py::test_without_storage_voice_identity_is_refused_and_points_to_connected_storage"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "OWNER RUNTIME VERIFIED (WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "OWNER ACCEPTED",
+    "basis": "requirement-level Owner acceptance (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",
@@ -151239,8 +151240,8 @@
      "custom_components/htbw/stores.py"
     ]
    },
-   "owner_runtime_evidence": null,
-   "acceptance_status": "NOT ACCEPTED",
+   "owner_runtime_evidence": "OWNER ACCEPTANCE: PASS 2026-12-22 on 3bc17e6 (WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation)): Owner retest on HA-DEV, Core 0.4.1 at 3bc17e6, reported PASS: native Home Assistant Integration Settings menu; Connected Storage presented first; Voice Evidence presented as a separate platform extension; Connected Storage configuration remains in its own section; Voice Evidence never exposes an editable storage selector; current storage location and health displayed read-only in Voice Evidence; Voice Identity enablement requires configured and available Connected Storage; storage dependency lock operates correctly; enabled dependent extensions prevent storage changes; Voice Identity must be disabled through its own governed lifecycle before storage can change; no automatic cascading disablement; biometric deletion warning and checkbox acknowledgment; storage unlocks after successful Voice Identity disablement; storage changes persist; Voice Identity enablement and retention settings persist; Voice Evidence App convergence; existing Repairs behavior; integration version visibility. Automated (not acceptance): 535 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict 0 errors, CI, Validate and App on 3bc17e6. Limits: the lock's turning-off, cleanup-incomplete and unknown-state blockers (BW-REQ-2254) and the submit-time rejection of a changed location (BW-REQ-2256) are verified by automated tests only (open obligations O-3, O-4).",
+   "acceptance_status": "OWNER ACCEPTED (requirement level: WP-18, DL-213, WP-18 targeted runtime retest (HA-DEV, Owner runtime validation))",
    "required_decisions": [
     "DEC-03",
     "DEC-04",
