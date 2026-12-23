@@ -59,7 +59,7 @@ globalThis.history = {
 };
 globalThis.window = { dispatchEvent: () => {}, addEventListener: () => {}, removeEventListener: () => {} };
 globalThis.CSS = { escape: (value) => String(value) };
-// A minimal element: closest() and matches() over its own attributes only.
+// A minimal element: closest() and matches() over its own attributes and classes only.
 globalThis.Element = class {
   constructor(attributes = {}) {
     this.attributes = attributes;
@@ -75,7 +75,12 @@ globalThis.Element = class {
   closest(selector) {
     const tag = selector.match(/^(\w+)?/)[1];
     const attrs = [...selector.matchAll(/\[([\w-]+)\]/g)].map((m) => m[1]);
-    const ok = (!tag || this.attributes.tag === tag) && attrs.every((a) => a in this.attributes);
+    const classes = [...selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    const own = (this.attributes.class ?? "").split(" ");
+    const ok =
+      (!tag || this.attributes.tag === tag) &&
+      attrs.every((a) => a in this.attributes) &&
+      classes.every((c) => own.includes(c));
     return ok ? this : null;
   }
   matches(selector) {
