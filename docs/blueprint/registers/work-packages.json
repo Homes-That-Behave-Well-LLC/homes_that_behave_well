@@ -1285,7 +1285,8 @@
    ],
    "decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "scope": "One shared frontend mechanism in the existing panel code (no new framework, no second configuration authority): last saved and edited state, dirty detection, saving and save-failed states, the three-action Unsaved changes dialog, in-panel and browser navigation protection, accessibility and navigation after a successful save. Applied to every existing explicit-save surface of the panel: Room Interaction and Room Environment cards, vocabulary cards, the Merged Place name (Rename dirty state, DL-223 clause 7), the Merge and Unmerge forms and the Create and Update Area dialog. Each surface keeps its own governed save and discard. Home Assistant's native options flow (Integration and Household Settings) and immediate-commit controls (vocabulary Delete) are preserved, not reimplemented. Not in scope: People, Assets or other surfaces not yet built (they conform when built: WP-20, WP-21, WP-50); any change to the rename operation or the Rename label; restyling beyond the dirty-state appearance.",
    "tests": "Node tests in tests/frontend (CI) for criteria A to F; the full official HA pytest suite unchanged",
@@ -1331,9 +1332,10 @@
     ]
    },
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T1",
    "objective": "Make every existing explicit-save configuration surface of BehavesWell Core meet the Owner-approved Unsaved Changes Protection standard (DL-223) through one shared mechanism, including the Merged Place Rename dirty-state correction found in MA-1 (DL-222).",
    "deliverables": [
@@ -1346,13 +1348,52 @@
    "ha_dev_validation": "Owner observation on HA-DEV, synthetic data only, together with the remaining MA-1 items",
    "definition_of_done": "Owner runtime acceptance on HA-DEV against criteria A to F",
    "blocking_decisions": [],
-   "authorization": "DL-223 approves the standard and records the obligation. Implementation is not authorized by it (Owner: \"Do not implement the UI corrections yet.\"); the next Owner execution authorizes it through the Delivery Map.",
+   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD — ACTIVE TASK WP-19A — Core-Wide Unsaved Changes Protection\" (2026-12-23, #266): \"The Owner explicitly authorizes full implementation of WP-19A.\" Not authorized: Production; restarting Home Assistant; new People or Assets screens to demonstrate the standard; renaming Rename; Owner acceptance.",
    "adopting_packages": {
     "WP-20": "Person discovery and Add Person, where Core owns an explicit-save surface",
     "WP-21": "Person Setup and consent records",
-    "WP-50": "Asset configuration where Core owns editable configuration"
+    "WP-24": "Delegated Access Grants and policy configuration, where Core owns an explicit-save surface",
+    "WP-25": "Person external-resource associations",
+    "WP-26": "Home identity and Home-owned resource associations",
+    "WP-50": "Asset configuration where Core owns editable configuration",
+    "WP-52": "Person Environmental Requirements",
+    "WP-62": "Continuity preferences"
    },
-   "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7)"
+   "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7); DL-224 clause 1 (completion gate, CAP-115)",
+   "implementation": {
+    "commit": "1788014",
+    "shared_mechanism": "custom_components/htbw/frontend/unsaved-changes.js: save states (CLEAN, DIRTY, SAVING, SAVE FAILED, SAVED), the Save action class, the UnsavedChangesGuard (sources with their own save and discard, one question at a time, Save and leave only after verified success, Discard of uncommitted input only, Keep editing with focus returned, beforeunload while unsaved) and the Unsaved changes dialog (native <dialog>, alertdialog, labelled and described, Keep editing focused first, Escape keeps editing, actions held while saving)",
+    "surfaces": {
+     "Room Setup (Room Interaction, Room Environment, vocabulary cards, Merged Place name)": "one source; Save and leave runs each unsaved card's own save in turn and stops at the first failure or invalid card",
+     "Merged Place Rename": "outlined when clean; blue while the name differs, while saving and after a failure; label and rename operation unchanged (DL-223 clause 7)",
+     "Merge and Unmerge forms": "one source; Save and leave runs Create Merged Place or Unmerge",
+     "Create/Update Area dialog": "one source; its close (Cancel, close button, Escape) asks through the shared dialog, replacing the browser confirm",
+     "Vocabulary Delete": "immediate commit: no warning once persisted",
+     "Integration and Household Settings": "Home Assistant's native options flow: preserved, not reimplemented"
+    },
+    "navigation": {
+     "panel links (Core tabs, Place Overview and Setup tabs, breadcrumbs, Place cards, other sections, Home Assistant links)": "three-action dialog",
+     "switching Places": "three-action dialog",
+     "closing an editing dialog": "three-action dialog",
+     "browser Back and Forward within the panel": "held; the previous address restored; three-action dialog; the move is made after Save and leave or Discard changes",
+     "refresh, closing the tab, leaving the site": "the browser's own beforeunload warning, only while something is unsaved",
+     "Home Assistant sidebar": "platform limitation (no supported interface); see native_first and limitations"
+    },
+    "native_first": "DL-175 assessment (WP-19A, 2026-12-23). Home Assistant's own editors protect unsaved work with PreventUnsavedMixin (src/mixins/prevent-unsaved-mixin.ts: a beforeunload listener that calls preventDefault, added only while dirty and connected) and with an unsaved-changes guard that navigate() and handleHistoryPop() consult (src/common/navigate.ts: registerUnsavedChangesGuard adds to a module-level set). The documented custom panel interface gives a panel only hass, narrow, route and panel (developer documentation, Custom panels) and documents no navigation guard; the guard registry is a module of Home Assistant's frontend bundle, not exposed to a separately loaded panel module, so it is not used. Used: the beforeunload warning exactly as the mixin uses it (plus returnValue for older browsers); for in-panel route changes the panel's own route property, the History API and location-changed, Home Assistant's navigation convention the panel already uses; a native <dialog> with showModal(), as the DL-173 Area modal. No undocumented internal is hooked.",
+    "limitations": [
+     "Navigation through Home Assistant's sidebar (or any Home Assistant navigation that leaves the panel) cannot be held through a supported interface: Home Assistant removes the panel without consulting it. Strongest supported protection: the browser's own warning covers refresh, closing the tab and leaving the site; every panel link, tab, breadcrumb and in-panel Back or Forward asks. Escalated to the Owner (only this route); regression coverage: the guard's beforeunload tests and the panel route tests."
+    ],
+    "tests": "tests/frontend/unsaved-changes.test.mjs (15), room-setup-panel.test.mjs (14 new; M and N updated for DL-223 clause 5), area-dialog.test.mjs (3 new; the confirm test replaced), places.test.mjs (Rename states, amending the 2026-12-11 outlined-in-every-state check for the unsaved states only); CI Node runner 253 passed (221 before); WSL official HA pytest 549 passed"
+   },
+   "owner_retest": [
+    "Restart HA-DEV and refresh the browser",
+    "Merged Place: change the name; Rename turns blue; change it back; Rename returns to outlined",
+    "With a changed name, select another Place, the Places breadcrumb or the Overview tab: Unsaved changes appears; Keep editing keeps the name; Discard changes leaves without saving; Save and leave renames, then opens the chosen page",
+    "Room Setup: change a Room Environment source and a vocabulary card; leave; Save and leave saves both; Discard changes keeps the stored values",
+    "Create/Update Area dialog: type a change, select Cancel; the same three actions",
+    "Browser Back with an unsaved change: the dialog appears; refresh or close the tab: the browser's own warning",
+    "Home Assistant sidebar with an unsaved change: no dialog (recorded platform limitation); the browser warning still covers refresh and closing the tab"
+   ]
   },
   {
    "id": "WP-20",
@@ -1389,7 +1430,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; non-admin checks",
    "definition_of_done": "Owner runtime acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-21",
@@ -1425,7 +1467,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner runtime acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-22",
@@ -1552,7 +1595,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-25",
@@ -1584,7 +1628,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-26",
@@ -1614,7 +1659,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Contract tests and Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-30",
@@ -2043,7 +2089,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; parity review",
    "definition_of_done": "Owner parity review",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-51",
@@ -2117,7 +2164,8 @@
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [
     "DEC-20"
-   ]
+   ],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-53",
@@ -2256,7 +2304,8 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
   },
   {
    "id": "WP-70",
@@ -2939,6 +2988,28 @@
    ],
    "work_packages": [
     "WP-51"
+   ]
+  },
+  {
+   "id": "G-L",
+   "name": "Unsaved Changes Protection (DL-223, DL-224)",
+   "evidence": [
+    "WP-19A Owner-accepted on HA-DEV (criteria A to F)",
+    "Every configuration work package that builds or changes an explicit-save surface verifies applicable compliance through the shared mechanism and automated UI tests before it is complete (DL-224 clause 1)",
+    "Native Home Assistant flows (Integration and Household Settings) keep Home Assistant's own mechanisms"
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "carried_obligations": [
+    "WP-20: Person discovery and Add Person, where Core owns an explicit-save surface",
+    "WP-21: Person Setup and consent records",
+    "WP-24: Delegated Access Grants and policy configuration, where Core owns an explicit-save surface",
+    "WP-25: Person external-resource associations",
+    "WP-26: Home identity and Home-owned resource associations",
+    "WP-50: Asset configuration where Core owns editable configuration",
+    "WP-52: Person Environmental Requirements",
+    "WP-62: Continuity preferences"
    ]
   }
  ],

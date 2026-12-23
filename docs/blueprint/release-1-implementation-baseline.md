@@ -10,7 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.19.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.20.0,
+> 2026-12-23 (WP-19A built: CAP-115 implemented and automated verified, BW-REQ-2274 to BW-REQ-2280 AUTOMATED
+> VERIFIED, WP-19A IN_PROGRESS awaiting Owner acceptance; DL-224: integration-wide scope and completion gate
+> BW-REQ-2281, release gate G-L); 0.19.0,
 > 2026-12-22 (DL-222: MA-1 Owner results recorded, five PASS and Rename functional PASS, MA-1 not complete, no
 > requirement-level acceptance; DL-223: Core-wide Unsaved Changes Protection approved, new feature CAP-115 with
 > BW-REQ-2274 to BW-REQ-2280, NOT STARTED, delivered by WP-19A in MS-1, APPROVED_NOT_BUILT); 0.18.0,
@@ -109,18 +112,18 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2280 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2243 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 759 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 1 | Total active requirements | 2281 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2244 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 767 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1318 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1311 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 683 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 50 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 5 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 30 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 5 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 16 | code-map.json | a source module mapped to it or to its capabilities |
@@ -140,14 +143,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 273 | 273 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 281 | 281 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 100 | 100 |
-| NOT YET IMPLEMENTED | 1318 | 0 |
+| NOT YET IMPLEMENTED | 1311 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 3 |
 | VERIFICATION ONLY | 64 | 60 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 54 | 54 |
-| **Total (metric 2)** | 2243 | 759 |
+| **Total (metric 2)** | 2244 | 767 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -265,7 +268,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-112 | Native Integration configuration consolidation (one household gear; no Room rows) | partial | partial | REFACTOR | WP-13, WP-18 | 60 |
 | CAP-113 | Review & Readiness (DL-41 states only) | partial | no | RETAIN | WP-15 | 5 |
 | CAP-114 | Assessment-to-Platform: materialized assessment artifact and reassessment cadence | no | no | NOT YET IMPLEMENTED | WP-42 | 15 |
-| CAP-115 | Unsaved Changes Protection (Core-wide configuration editing standard) | no | no | NOT YET IMPLEMENTED | WP-19A | 7 |
+| CAP-115 | Unsaved Changes Protection (Core-wide configuration editing standard) | yes | no | NOT YET IMPLEMENTED | WP-19A | 8 |
 | CAP-120 | Diagnostics with redaction | yes | no | REFACTOR | WP-70 | 1 |
 | CAP-121 | Repairs projection | yes | partial | REFACTOR | WP-70 | 8 |
 | CAP-122 | Home Assistant automation interfaces (entities, events, actions) | no | no | NOT YET IMPLEMENTED | WP-41 | 31 |
@@ -311,7 +314,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 19 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 20 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
 | 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | WAITING (critical chain) | — |
-| 22 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | T1 | CAP-115 | #226 | 7 | WP-19 | — | READY | — |
+| 22 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | T1 | CAP-115 | #226, #266 | 8 | WP-19 | — | IN PROGRESS | G-L |
 | 23 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
 | 24 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
 | 25 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
@@ -779,7 +782,7 @@ flowchart LR
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
     WP15["WP-15 WAITING"]:::waiting
-    WP19A["WP-19A READY"]:::ready
+    WP19A["WP-19A IN PROGRESS"]:::in_progress
     WP30D["WP-30D WAITING"]:::waiting
     WP20["WP-20 WAITING"]:::waiting
     WP26["WP-26 WAITING"]:::waiting
@@ -899,7 +902,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (COMPLETE), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
 | 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-16 (IN PROGRESS), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
-| 4 | WP-15 (WAITING), WP-19A (READY), WP-30D (WAITING) |
+| 4 | WP-15 (WAITING), WP-19A (IN PROGRESS), WP-30D (WAITING) |
 | 5 | WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
 | 7 | WP-22 (WAITING), WP-23 (WAITING), WP-25 (WAITING), WP-51 (BLOCKED), WP-52 (BLOCKED), WP-53 (WAITING), WP-70 (WAITING) |
@@ -959,7 +962,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-31 | concierge-contract.md, continuity-contract.md, foundation-contract.md, identity-contract.md, operational-trust-contract.md, room-configuration-contract.md, stewardship-contract.md, truth-contract.md | BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1587, BW-REQ-1589 to BW-REQ-1595, BW-REQ-1600 to BW-REQ-1603, BW-REQ-2158 to BW-REQ-2175, BW-REQ-2233 | 0 | — |
 | WP-72 | foundation-contract.md | BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-2091 to BW-REQ-2107 | 2 | __init__.py |
 | WP-15 | contextual-vocabulary-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916 | 35 | — |
-| WP-19A | — | BW-REQ-2274 to BW-REQ-2280 | 0 | — |
+| WP-19A | — | BW-REQ-2274 to BW-REQ-2281 | 0 | — |
 | WP-30D | — | see WP-30 | 0 | — |
 | WP-20 | — | BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858 | 0 | — |
 | WP-26 | — | BW-REQ-1331 to BW-REQ-1336, BW-REQ-1440, BW-REQ-1443, BW-REQ-1521 to BW-REQ-1524 | 0 | — |
@@ -1050,6 +1053,7 @@ Production deployment, Production migration or Production configuration changes 
 | G-I | Release 1.0 / Release 2.0 boundary | Core-side IF-11 contract tests against the stub appliance pass (WP-80), Core operates with no appliance (dormant), No appliance capability claimed; no end-to-end appliance performance claimed | WP-80 |
 | G-J | Owner acceptance | Owner HA-DEV eyes-and-ears acceptance recorded per work package, independent of automated tests | — |
 | G-K | Production readiness (separately governed) | Separate Owner authorization for any Production deployment, migration (#222) or configuration change; development completion authorizes none of them | WP-51 |
+| G-L | Unsaved Changes Protection (DL-223, DL-224) | WP-19A Owner-accepted on HA-DEV (criteria A to F), Every configuration work package that builds or changes an explicit-save surface verifies applicable compliance through the shared mechanism and automated UI tests before it is complete (DL-224 clause 1), Native Home Assistant flows (Integration and Household Settings) keep Home Assistant's own mechanisms | WP-19A |
 <!-- /generated:gates -->
 
 ## 11. Planning exceptions

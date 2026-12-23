@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2281,
+ "next_number": 2282,
  "counts": {
-  "active": 2280,
+  "active": 2281,
   "superseded": 0,
   "by_release": {
-   "1.0": 2243,
+   "1.0": 2244,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,13 +33,13 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2226
+   "PRODUCT": 2227
   },
   "by_source_kind": {
    "contract bullet": 686,
    "contract para": 182,
    "contract row": 551,
-   "decision clause": 228,
+   "decision clause": 229,
    "decision sentence": 572,
    "feature-level placeholder": 7,
    "quality rule": 54
@@ -49,20 +49,20 @@
   "by_extraction_confidence": {
    "HIGH": 1473,
    "LOW": 572,
-   "MEDIUM": 228,
+   "MEDIUM": 229,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 99,
+  "with_requirement_level_tests": 106,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1569,
-   "REQUIREMENT-LEVEL": 99
+   "NONE": 1563,
+   "REQUIREMENT-LEVEL": 106
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 661,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 669,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
-   "NOT APPLICABLE (not implemented)": 1521,
+   "NOT APPLICABLE (not implemented)": 1514,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
@@ -72,29 +72,29 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 21,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1484,
+   "AUTOMATED VERIFIED": 28,
+   "IMPLEMENTED": 478,
+   "NOT STARTED": 1477,
    "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 163
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1532,
-   "REQUIREMENT-LEVEL": 99
+   "NONE": 1526,
+   "REQUIREMENT-LEVEL": 106
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 21,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1521,
+   "AUTOMATED VERIFIED": 28,
+   "IMPLEMENTED": 478,
+   "NOT STARTED": 1514,
    "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 163
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 843,
+    "ARCHITECTURAL CONSTRAINT": 844,
     "CONFIRMED REQUIREMENT": 625,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
@@ -104,14 +104,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2122,
+    "HOME": 2123,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2122,
+    "HOME": 2123,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -133,7 +133,7 @@
     "FR-15": 18,
     "FR-16": 18,
     "FR-17": 32,
-    "FR-18": 13,
+    "FR-18": 14,
     "FR-19": 52,
     "FR-20": 4,
     "FR-21": 123
@@ -3078,7 +3078,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3159,7 +3159,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3240,7 +3240,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3321,7 +3321,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3402,7 +3402,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3486,7 +3486,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3567,7 +3567,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3648,7 +3648,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3729,7 +3729,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3813,7 +3813,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3897,7 +3897,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -3978,7 +3978,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4061,7 +4061,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4142,7 +4142,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4223,7 +4223,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4304,7 +4304,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4385,7 +4385,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4466,7 +4466,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4547,7 +4547,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4628,7 +4628,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4709,7 +4709,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4790,7 +4790,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4871,7 +4871,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -4952,7 +4952,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5033,7 +5033,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5114,7 +5114,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5197,7 +5197,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5279,7 +5279,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5353,7 +5353,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5428,7 +5428,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5502,7 +5502,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5576,7 +5576,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5650,7 +5650,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5724,7 +5724,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5804,7 +5804,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5878,7 +5878,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -5952,7 +5952,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6026,7 +6026,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6399,7 +6399,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6480,7 +6480,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6561,7 +6561,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6642,7 +6642,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6723,7 +6723,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6804,7 +6804,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6885,7 +6885,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -6966,7 +6966,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7047,7 +7047,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7128,7 +7128,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7211,7 +7211,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7294,7 +7294,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7375,7 +7375,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7456,7 +7456,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7537,7 +7537,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7618,7 +7618,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7699,7 +7699,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7780,7 +7780,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7861,7 +7861,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -7942,7 +7942,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8023,7 +8023,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8104,7 +8104,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8187,7 +8187,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8268,7 +8268,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8349,7 +8349,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8430,7 +8430,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8511,7 +8511,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8592,7 +8592,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8673,7 +8673,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8754,7 +8754,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8835,7 +8835,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8916,7 +8916,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -8997,7 +8997,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9358,7 +9358,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9439,7 +9439,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9520,7 +9520,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9601,7 +9601,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9682,7 +9682,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9765,7 +9765,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9846,7 +9846,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -9927,7 +9927,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10008,7 +10008,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10089,7 +10089,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10637,7 +10637,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10779,7 +10779,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10860,7 +10860,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -10941,7 +10941,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11022,7 +11022,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11103,7 +11103,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -11184,7 +11184,7 @@
    ],
    "native_ha": "Config subentries today; Store proposed (DEC-03) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (154 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (168 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88612,7 +88612,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88687,7 +88687,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88762,7 +88762,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88837,7 +88837,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88912,7 +88912,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -88987,7 +88987,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89062,7 +89062,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89393,7 +89393,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89468,7 +89468,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89544,7 +89544,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89621,7 +89621,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89696,7 +89696,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89771,7 +89771,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -89847,7 +89847,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -117723,7 +117723,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -117794,7 +117794,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123851,7 +123851,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -123931,7 +123931,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -124007,7 +124007,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -124083,7 +124083,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -124160,7 +124160,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -124243,7 +124243,7 @@
    ],
    "native_ha": "Native Assist targeting; Core extension (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (58 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (72 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127052,7 +127052,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127123,7 +127123,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127194,7 +127194,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127266,7 +127266,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127337,7 +127337,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127408,7 +127408,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127479,7 +127479,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127551,7 +127551,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127622,7 +127622,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127693,7 +127693,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127765,7 +127765,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127836,7 +127836,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127907,7 +127907,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -127978,7 +127978,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -128051,7 +128051,7 @@
    ],
    "native_ha": "Native admin-only config/area_registry and label_registry commands (DL-149, DL-173) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (48 feature test cases; mapping pending, WP-03)",
+   "test_coverage": "FEATURE-LEVEL ONLY (51 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
     "status": "IMPLEMENTED",
@@ -152990,25 +152990,31 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/room-setup-panel.test.mjs::Overview and Setup are links: the tab and Change in Setup move between them on the same Place",
+    "tests/frontend/unsaved-changes.test.mjs::nothing unsaved (or only immediate commits already saved): no question, the move goes at once",
+    "tests/frontend/unsaved-changes.test.mjs::the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -153056,25 +153062,29 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/unsaved-changes.test.mjs::the five save states, from the surface's own facts"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -153122,25 +153132,29 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/unsaved-changes.test.mjs::Save is blue (Home Assistant's accent action) only while something is unsaved"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -153188,25 +153202,31 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/unsaved-changes.test.mjs::Save is blue (Home Assistant's accent action) only while something is unsaved",
+    "tests/frontend/unsaved-changes.test.mjs::the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing",
+    "tests/frontend/unsaved-changes.test.mjs::the dialog says what the standard says, with three named actions"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -153254,25 +153274,31 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/unsaved-changes.test.mjs::Save is blue (Home Assistant's accent action) only while something is unsaved",
+    "tests/frontend/unsaved-changes.test.mjs::one question at a time: a second move while asking keeps editing",
+    "tests/frontend/unsaved-changes.test.mjs::the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -153320,25 +153346,30 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
    ],
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/frontend/unsaved-changes.test.mjs::only the surfaces a move would leave are asked about",
+    "tests/frontend/unsaved-changes.test.mjs::the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -153386,7 +153417,80 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    266
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/places.test.mjs::the last legacy buttons use Home Assistant's button styling in every state (DL-172, review §158)",
+    "tests/frontend/room-setup-panel.test.mjs::Overview and Setup are links: the tab and Change in Setup move between them on the same Place"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223",
+    "DL-224"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "1. Completion gate for configuration work. No Release 1.0 or later BehavesWell Core configuration work package is complete until its applicable compliance with the Unsaved Changes Protection standard (DL-223) is verified: every explicit-save configuration surface it builds or changes uses the shared mechanism, never independent dirty-state or navigation-guard logic; automated UI tests verify that surface's save states and navigation protection; and the verification is one of the package's acceptance criteria. Configuration presented through a native Home Assistant flow keeps Home Assistant's own interaction mechanisms and is not replaced by a custom UI.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-224",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-224 clause 1",
+    "line": 421,
+    "existing_id": "DL-224",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "33d24d7c89cd5243",
+   "id": "BW-REQ-2281",
+   "status": "ACTIVE",
+   "title": "1.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223",
+    "DL-224"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    266
    ],
    "work_packages": [
     "WP-19A"
@@ -153394,17 +153498,18 @@
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-222",
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {

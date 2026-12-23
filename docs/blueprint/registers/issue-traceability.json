@@ -5003,7 +5003,8 @@
     "BW-REQ-2277",
     "BW-REQ-2278",
     "BW-REQ-2279",
-    "BW-REQ-2280"
+    "BW-REQ-2280",
+    "BW-REQ-2281"
    ],
    "work_packages": [
     "WP-00",
@@ -5663,6 +5664,35 @@
    "requirements": [],
    "work_packages": [
     "WP-19"
+   ]
+  },
+  {
+   "issue": "#266",
+   "title": "WP-19A — Core-wide Unsaved Changes Protection (DL-223)",
+   "state": "OPEN",
+   "primary_classification": "PRODUCT",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "1.0",
+   "relation": "PRODUCT DELIVERY",
+   "functions": [
+    "BW-FN-01"
+   ],
+   "features": [
+    "CAP-115"
+   ],
+   "requirements": [
+    "BW-REQ-2274",
+    "BW-REQ-2275",
+    "BW-REQ-2276",
+    "BW-REQ-2277",
+    "BW-REQ-2278",
+    "BW-REQ-2279",
+    "BW-REQ-2280",
+    "BW-REQ-2281"
+   ],
+   "work_packages": [
+    "WP-19A"
    ]
   }
  ]

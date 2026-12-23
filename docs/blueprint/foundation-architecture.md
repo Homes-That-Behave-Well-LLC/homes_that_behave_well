@@ -110,7 +110,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-15 | External Storage | T | The governed namespace layout, not the storage itself (HA is the provider, DL-44). | Connected Storage namespace | CAP-100 | 18 (18) | **IMPLEMENTED** — #211 closed. |
 | FR-16 | Diagnostics, Repairs and readiness | U | Nothing authoritative (ADX-09). | Native issue registry | CAP-113 CAP-120 CAP-121 | 18 (18) | **IMPLEMENTED** — Gold diagnostics and repair-issues need re-assessment as the product grows. |
 | FR-17 | Installation, upgrade, backup and removal | V | Lifecycle sequencing. | n/a | CAP-131 CAP-180 | 32 (31) | **IMPLEMENTED** — Installation and entry lifecycle IMPLEMENTED; complete removal contract PROPOSED (DEC-04); distribution split unverified (CAP-180). |
-| FR-18 | Household application surface | B C D | Presentation only. | none | CAP-110 CAP-170 CAP-115 | 13 (13) | **OWNER ACCEPTED** — Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15. Unsaved Changes Protection (CAP-115, DL-223) approved, not implemented (WP-19A). |
+| FR-18 | Household application surface | B C D | Presentation only. | none | CAP-110 CAP-170 CAP-115 | 14 (14) | **OWNER ACCEPTED** — Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15. Unsaved Changes Protection (CAP-115, DL-223) approved, not implemented (WP-19A). |
 | FR-19 | Release 2.0 boundary: Extended Intelligence and Advanced Analytics | W | Core side of IF-11 only. | none in Core (appliance-local) | CAP-162 CAP-160 CAP-163 CAP-165 CAP-161 | 52 (44) | **PROPOSED** — IF-11 requirements DEC-10; Advanced Analytics has no definition (GAP-29, DEC-23). |
 | FR-20 | Release 3.0 extension boundaries | X | Compatibility rules only. | n/a | CAP-153 | 4 (0) | **PROPOSED** — No framework is built for hypothetical expansion. |
 | FR-21 | Quality, performance and release evidence | V | Evidence, not behaviour. | n/a | CAP-140 CAP-190 | 123 (123) | **IMPLEMENTED** — Gates run in CI; Gold not claimed; performance targets DEC-02. |
@@ -605,7 +605,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 843 |
+| ARCHITECTURAL CONSTRAINT | 844 |
 | CONFIRMED REQUIREMENT | 625 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
@@ -615,14 +615,14 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2122 |
+| HOME | 2123 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2122 |
+| HOME | 2123 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 106 |

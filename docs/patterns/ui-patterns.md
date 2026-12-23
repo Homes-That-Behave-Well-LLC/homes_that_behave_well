@@ -63,7 +63,7 @@ authority.** **Standard B: Gold is the minimum release gate; Platinum is the eng
 | Primary action | Button, `accent` appearance (pill, loud fill) | `.button.accent`: Save; *Add Place* with a white plus |
 | Secondary action | Button, `outlined` appearance | `.button.outlined`: *Unmerge Place*, *Merge Places* (same geometry as *Add Place*, DL-174) |
 | Form actions | Dialog footer pair: `accent` confirm, `plain` dismiss | Merge and Unmerge forms: *Create Merged Place* / *Unmerge* `.button.accent`, *Cancel* `.button.plain`, in every state (review Part XXI; Owner runtime PASS, §154) |
-| Remaining actions | Same variants by role | *Save selections* `.button.accent`; *Rename* `.button.outlined`; *Try again* in the "could not be refreshed" alert `.button.plain`; *Try again* on the Places and application error views `.button.accent`. The legacy rectangular `.action`/`.secondary`/`.retry` rule is removed (review §162) |
+| Remaining actions | Same variants by role | *Save selections* `.button.accent`; *Rename* `.button.outlined` when clean and `.button.accent` while the name is unsaved (DL-223 clause 7); *Try again* in the "could not be refreshed" alert `.button.plain`; *Try again* on the Places and application error views `.button.accent`. The legacy rectangular `.action`/`.secondary`/`.retry` rule is removed (review §162) |
 | Soft add action | Button, `filled` appearance | `.button.filled.pill-add`: *Add vocabulary* with a blue plus |
 | Destructive action | Button, `danger` variant, never brand color | `.button.plain.danger`: red *Delete* |
 | Card footer | `ha-dialog-footer`: secondary then primary | Delete then Save, bottom right |
@@ -278,60 +278,90 @@ needs its own approval (DL-175).
 - **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
   only.
 
-### Unsaved Changes Protection (CAP-115, DL-223)
+### Unsaved Changes Protection (CAP-115, DL-223, DL-224)
 
-> *Added 2026-12-22 (Issue #226). Owner-approved standard (DL-223); **not implemented**. Delivered by
-> WP-19A in MS-1; its requirements are BW-REQ-2274 to BW-REQ-2280, all NOT STARTED. MA-1 found the
-> need (DL-222, Test 6: Rename saved correctly but did not turn blue when the name changed).*
+> *Added 2026-12-22 (Issue #226); revised 2026-12-23 (WP-19A, Issue #266). Owner-approved standard
+> (DL-223), made permanent and integration-wide with a completion gate for configuration work (DL-224).
+> **Implemented and automated-verified (WP-19A); awaiting the Owner's HA-DEV acceptance.** Requirements
+> BW-REQ-2274 to BW-REQ-2281. MA-1 found the need (DL-222, Test 6).*
+
+**Scope (DL-224).** A mandatory interaction standard for the whole BehavesWell Core integration, not a
+Places feature: Foundation configuration, Places, People, Assets, Identity, Operational Trust,
+Stewardship, Continuity, Concierge, Explainability, Integration Settings, Household Settings and every
+future capability configuration screen that needs an explicit save. No BehavesWell-owned explicit-save
+surface is exempt because it is hosted inside Home Assistant. Configuration presented through a native
+Home Assistant flow keeps Home Assistant's own mechanisms.
 
 - **Principle (BW-REQ-2274).** "BehavesWell Core must not silently discard unsaved household
-  configuration changes." It applies to every existing and future surface that needs an explicit Save
-  or equivalent commit, and never to a control whose change is already committed. An immediate commit
-  still pending or failed is shown as such. Home Assistant's own configuration behaviour is preserved.
+  configuration changes." Never applied to a control whose change is already committed: an immediate
+  commit raises no warning once persisted.
 - **States (BW-REQ-2275).** CLEAN, DIRTY, SAVING, SAVE FAILED, SAVED, against the last successfully
-  persisted values.
-- **Save action (BW-REQ-2276).** DIRTY makes Save (or the equivalent) enabled and `.button.accent`.
-  Reverting returns to CLEAN. *Saving…* blocks a second submission. Success returns to CLEAN and may
-  confirm *Saved*. A failure stays DIRTY, keeps the values, shows the reason and is never shown as
-  Saved. No new button style.
-- **Leaving (BW-REQ-2277, BW-REQ-2278).** Internal navigation away from a DIRTY surface opens
-  *Unsaved changes*: "You have changes that haven't been saved. Would you like to save them before
-  leaving?" with *Save and leave* (navigates only after the save succeeds), *Discard changes* and
-  *Keep editing* (focus returns to the editor). Nothing is saved just because the user navigated. It
-  covers tabs, internal links, breadcrumbs, switching Places or People, changing sections and
-  closing an editing dialog. Browser Back, refresh and closing the tab get the browser's own warning
-  where the browser controls them. The dialog is keyboard and screen-reader accessible.
-- **One shared mechanism (BW-REQ-2279).** It holds saved and edited state, dirty detection, the save
-  states, interception, the dialog and continuation. Each surface supplies only its own governed save
-  and discard. No second configuration authority and no new framework.
-- **Merged Place Rename (BW-REQ-2280).** Clean: as today, outlined. Name changed: enabled and blue.
-  *Saving…*, success and failure as above; the label stays *Rename* and the rename operation is
-  unchanged. This amends the Rename entry of the conventions table above for the dirty state only.
+  persisted values (`saveState()`).
+- **Save action (BW-REQ-2276).** While input is unsaved (DIRTY, SAVING, SAVE FAILED) the Save or
+  equivalent action is `.button.accent`; otherwise the surface's own clean appearance
+  (`saveActionClass()`). Reverting returns to CLEAN. *Saving…* holds a second submission. A failure
+  keeps the values, shows the reason and is never shown as Saved. No new button style.
+- **Leaving (BW-REQ-2277, BW-REQ-2278).** *Unsaved changes*: "You have changes that haven't been saved.
+  Would you like to save them before leaving?" with *Keep editing*, *Discard changes* and *Save and
+  leave* (Home Assistant's sentence case and order, primary action last). Save and leave runs each
+  unsaved surface's own save in turn and moves only after all succeed; a failure or an invalid value
+  stays, keeps the input and brings the surface's own error into focus. Discard changes drops only
+  uncommitted input. Keep editing cancels the move and returns focus. The dialog is a native `<dialog>`
+  shown with `showModal()` (page inert, focus kept inside), `role="alertdialog"`, labelled by its
+  title and described by its message; *Keep editing* has focus first, so Enter never discards; Escape
+  keeps editing; the backdrop does not dismiss it; while saving, every action is held and a status line
+  says *Saving…*.
+- **One shared mechanism (BW-REQ-2279, BW-REQ-2281).** `custom_components/htbw/frontend/unsaved-changes.js`.
+  A surface registers a source with the guard: `isDirty()`, its own governed `save()` (true only after
+  verified success, validation included), `discard()` and optionally `afterFailure()`. A departure calls
+  `guard.leave(proceed, { sources })` with the surfaces it would leave. Future screens use it; they never
+  implement their own dirty-state or navigation-guard logic, and automated UI tests verify each surface
+  before its package is complete (DL-224 clause 1; release gate G-L).
+- **Merged Place Rename (BW-REQ-2280).** Outlined when the name matches the saved name; blue while it
+  differs, while saving and after a failed save (the entered name is kept). The label stays *Rename*
+  and the rename operation is unchanged. This amends the Rename entry of the conventions table above for
+  the unsaved states only.
 
-**Native-First reference.** Home Assistant's frontend does the same in its automation editor:
-`PreventUnsavedMixin` (`src/mixins/prevent-unsaved-mixin.ts`) adds a `beforeunload` warning while
-the editor is dirty and registers a guard that `navigate()` (`src/common/navigate.ts`) consults before
-any route change, including browser Back. The editor's own dialog (`dialog-automation-save.ts`) offers
-Save, *Don't save* and *Cancel*. Whether a custom panel can use that guard through a supported
-interface is assessed under the Native-First gate (DL-175) before WP-19A is built. If none exists,
-the work stops with a deviation record.
+**Navigation routes.**
 
-**Surface inventory (current Core 0.6.0).**
+| Route | Protection |
+|---|---|
+| Panel links: Core section tabs, a Place's Overview and Setup tabs, breadcrumbs, Place cards, links to Home Assistant pages | Three-action dialog |
+| Switching Places | Three-action dialog |
+| Closing an editing dialog (Create/Update Area: Cancel, close button, Escape) | Three-action dialog |
+| Browser Back and Forward within the panel | The move is held, the previous address restored, then the three-action dialog; the move is made after Save and leave or Discard changes |
+| Refresh, closing the tab, leaving the site | The browser's own `beforeunload` warning, present only while something is unsaved |
+| Home Assistant's sidebar to another Home Assistant page | **Platform limitation**: not held (see Native-First) |
 
-| Surface | Commit | Today | Needed (WP-19A) |
-|---|---|---|---|
-| Room Interaction, Room Environment cards | Explicit *Save selections* | Shown, blue, only for a change; *Saving…*; failure keeps input | Shared mechanism; navigation protection |
-| Vocabulary cards | Explicit *Save* | Gray and disabled until a valid change, then blue (BW-REQ-1898) | Shared mechanism; navigation protection |
-| Vocabulary *Delete* | Immediate | Persisted at once, refusal shown (DL-171) | None: no false warning |
-| Merged Place name | Explicit *Rename* | Outlined in every state | Blue when changed; navigation protection |
-| Merge and Unmerge forms | Explicit | Draft dropped silently on leaving | Navigation protection |
-| Create/Update Area dialog | Explicit *Create*/*Save* | Two-action browser `confirm` before discarding | Three-action dialog |
-| Leaving the panel by a panel link | — | Two-action browser `confirm` for Room Setup only | Three-action dialog for every surface |
-| Home Assistant's sidebar | — | Not intercepted; input dropped | Interception only through a supported interface (Native-First) |
-| Switching Places, browser Back | — | Room Setup input dropped silently (the Overview/Setup tabs keep it) | Interception |
-| Refresh, closing the tab | — | No warning | Browser's own warning |
-| Integration and Household Settings | Home Assistant options flow | Home Assistant's own | Preserved, not reimplemented |
-| People, Assets | Not built | — | Conform when built (WP-20, WP-21, WP-50) |
+Moving to the same Place's Setup tab (including its old `foundation` address) is no departure.
+Leaving Setup for the Overview tab asks (DL-223 clause 5); the Overview's "Setup has changes that are
+not saved yet" notice remains only as a fallback.
+
+**Native-First (DL-175), WP-19A assessment.** Home Assistant's editors use `PreventUnsavedMixin`
+(`src/mixins/prevent-unsaved-mixin.ts`: a `beforeunload` listener calling `preventDefault()`, added
+only while dirty and connected) and an unsaved-changes guard consulted by `navigate()` and
+`handleHistoryPop()` (`src/common/navigate.ts`: `registerUnsavedChangesGuard` adds to a module-level
+set). The documented custom panel interface gives a panel only `hass`, `narrow`, `route` and `panel`
+(developer documentation, *Custom panels*) and documents no navigation guard; the guard registry lives in
+Home Assistant's frontend bundle and is not exposed to a separately loaded panel, so it is not used and
+no undocumented internal is hooked. Used instead: the same `beforeunload` warning; for in-panel moves
+the panel's own `route` property, the History API and `location-changed` (Home Assistant's navigation
+convention, already used by the panel); a native `<dialog>` as in the DL-173 Area modal. Home
+Assistant removes the panel on sidebar navigation without consulting it, so that one route cannot be
+held through a supported interface; it is escalated to the Owner (WP-19A, #266).
+
+**Surface inventory (WP-19A).**
+
+| Surface | Commit | Protection |
+|---|---|---|
+| Room Interaction, Room Environment cards | Explicit *Save selections* (shown, blue, only for a change) | Room Setup source |
+| Vocabulary cards | Explicit *Save* (gray until a valid change, then blue; BW-REQ-1898) | Room Setup source; a typed name counts at once |
+| Vocabulary *Delete* | Immediate (DL-171) | None needed: no false warning |
+| Merged Place name | Explicit *Rename* | Room Setup source; blue while changed |
+| Merge and Unmerge forms | Explicit *Create Merged Place* / *Unmerge* | Merge source |
+| Create/Update Area dialog | Explicit *Create* / *Save* | Area dialog source; replaces the browser `confirm` |
+| Integration and Household Settings | Home Assistant options flow | Home Assistant's own; preserved |
+| People, Assets and later configuration screens | Not built | Adopt the shared mechanism when built (WP-20, WP-21, WP-24, WP-25, WP-26, WP-50, WP-52, WP-62; gate G-L) |
 
 ---
 

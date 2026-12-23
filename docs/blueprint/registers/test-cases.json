@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 788,
-  "cited": 41,
-  "file_level_only": 747
+  "cases": 820,
+  "cited": 43,
+  "file_level_only": 777
  },
  "entries": [
   {
@@ -14199,10 +14199,83 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/area-dialog.test.mjs::Cancel writes nothing; unsaved input is discarded only after the household confirms",
+   "id": "tests/frontend/area-dialog.test.mjs::Cancel writes nothing; unsaved input asks through the shared Unsaved changes dialog (DL-223)",
    "file": "tests/frontend/area-dialog.test.mjs",
    "runner": "node:test",
-   "behaviour": "Cancel writes nothing; unsaved input is discarded only after the household confirms",
+   "behaviour": "Cancel writes nothing; unsaved input asks through the shared Unsaved changes dialog (DL-223)",
+   "cites": [
+    "DL-223"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-002"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/area-dialog.test.mjs::Save and leave from the Area modal saves through its own Update, then closes (DL-223)",
+   "file": "tests/frontend/area-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave from the Area modal saves through its own Update, then closes (DL-223)",
+   "cites": [
+    "DL-223"
+   ],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-002"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/area-dialog.test.mjs::Save and leave that fails keeps the Area modal open with the entered values and the error",
+   "file": "tests/frontend/area-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave that fails keeps the Area modal open with the entered values and the error",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-002"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/area-dialog.test.mjs::an invalid Area (empty name) is not saved by Save and leave; the modal stays",
+   "file": "tests/frontend/area-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an invalid Area (empty name) is not saved by Save and leave; the modal stays",
    "cites": [],
    "components": [
     "CMP-APP"
@@ -17400,11 +17473,13 @@
     "CAP-003"
    ],
    "mapping_level": "file",
-   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2280"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -18050,6 +18125,345 @@
     "CAP-007"
    ],
    "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2274",
+    "BW-REQ-2280"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2280: Rename is outlined when clean, blue while the name differs, clean again when reverted",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2280: Rename is outlined when clean, blue while the name differs, clean again when reverted",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2280: Saving… holds Rename; success persists the name, shows Saved and returns to clean",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2280: Saving… holds Rename; success persists the name, shows Saved and returns to clean",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2280: a failed Rename keeps the name, stays blue, says why, and can be retried",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2280: a failed Rename keeps the name, stays blue, says why, and can be retried",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2280: leaving with an unsaved name asks; Keep editing stays with the name",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2280: leaving with an unsaved name asks; Keep editing stays with the name",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2277: Save and leave renames first, then goes where the household asked",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2277: Save and leave renames first, then goes where the household asked",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2277: Save and leave that fails stays on Setup with the name and the error",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2277: Save and leave that fails stays on Setup with the name and the error",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2277: Discard changes drops only the unsaved input, writes nothing, and goes on",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2277: Discard changes drops only the unsaved input, writes nothing, and goes on",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::navigation routes: tabs, breadcrumbs, switching Places and leaving the panel all ask; the same Setup tab does not",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "navigation routes: tabs, breadcrumbs, switching Places and leaving the panel all ask; the same Setup tab does not",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::browser Back: the move is held, the address restored, and the household asked",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "browser Back: the move is held, the address restored, and the household asked",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::BW-REQ-2278: the browser's own warning is present only while input is unsaved",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2278: the browser's own warning is present only while input is unsaved",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::Save and leave saves every unsaved Room Setup card through its own save, then goes",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave saves every unsaved Room Setup card through its own save, then goes",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::Save and leave with an invalid vocabulary card saves nothing of it and stays",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave with an invalid vocabulary card saves nothing of it and stays",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::immediate commits raise no false warning: a removed vocabulary group is already saved",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "immediate commits raise no false warning: a removed vocabulary group is already saved",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::the Merge form: an unsaved selection asks before leaving the Places list; Discard drops it",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Merge form: an unsaved selection asks before leaving the Places list; Discard drops it",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
    "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
@@ -18281,6 +18695,310 @@
    ],
    "mapping_level": "file",
    "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::the five save states, from the surface's own facts",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the five save states, from the surface's own facts",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2275"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::Save is blue (Home Assistant's accent action) only while something is unsaved",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save is blue (Home Assistant's accent action) only while something is unsaved",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2276",
+    "BW-REQ-2277",
+    "BW-REQ-2278"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::the dialog says what the standard says, with three named actions",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the dialog says what the standard says, with three named actions",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2277"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::while Save and leave runs, the dialog says Saving… and holds every action",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "while Save and leave runs, the dialog says Saving… and holds every action",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2274",
+    "BW-REQ-2277",
+    "BW-REQ-2278",
+    "BW-REQ-2279"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::nothing unsaved (or only immediate commits already saved): no question, the move goes at once",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "nothing unsaved (or only immediate commits already saved): no question, the move goes at once",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2274"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::Keep editing: the move is cancelled, input kept, focus returned",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Keep editing: the move is cancelled, input kept, focus returned",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::Discard changes: only the uncommitted input is dropped, then the move goes on",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Discard changes: only the uncommitted input is dropped, then the move goes on",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::Save and leave: the move waits for the save to succeed",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave: the move waits for the save to succeed",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::Save and leave that fails stays, keeps the input and shows the surface's error; retry works",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave that fails stays, keeps the input and shows the surface's error; retry works",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::several unsaved surfaces: saved in turn; the first failure stops before the next",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "several unsaved surfaces: saved in turn; the first failure stops before the next",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::a save that throws is a failure, never a success",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a save that throws is a failure, never a success",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::only the surfaces a move would leave are asked about",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "only the surfaces a move would leave are asked about",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2279"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::one question at a time: a second move while asking keeps editing",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "one question at a time: a second move while asking keeps editing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2278"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/unsaved-changes.test.mjs::refresh and closing the tab: the browser's own warning, only while something is unsaved",
+   "file": "tests/frontend/unsaved-changes.test.mjs",
+   "runner": "node:test",
+   "behaviour": "refresh and closing the tab: the browser's own warning, only while something is unsaved",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
@@ -18812,8 +19530,8 @@
   }
  ],
  "requirement_counts": {
-  "FEATURE-LEVEL ONLY": 615,
-  "REQUIREMENT": 153,
-  "UNRESOLVED": 20
+  "FEATURE-LEVEL ONLY": 630,
+  "REQUIREMENT": 162,
+  "UNRESOLVED": 28
  }
 }

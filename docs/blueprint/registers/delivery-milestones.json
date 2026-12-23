@@ -41,7 +41,7 @@
    "depends_on": [],
    "enabling_packages": [],
    "remaining": [
-    "WP-19A Core-wide Unsaved Changes Protection (DL-223): shared mechanism and the existing Places surfaces, including the Merged Place Rename dirty state; approved, not built; implementation awaits the next Owner execution",
+    "WP-19A Core-wide Unsaved Changes Protection (DL-223, DL-224): built and automated-verified (commit 1788014); HA-DEV deployment evidence is recorded on #266; IN_PROGRESS until the Owner's runtime acceptance (criteria A to F); sidebar navigation is a recorded platform limitation",
     "MA-1 completion: the Owner observes WP-19A and the items not reported in DL-222 (resource selector by keyboard; BW-REQ-2271 choice; DEC-06; CAP-112 coverage statement; WP-17 evidence review)",
     "WP-16 engineering delta complete (DL-221); Floors observed PASS in MA-1 (DL-222); completion recorded with MA-1",
     "WP-10 and WP-15: one shared MA-1 session (DL-221); five of six tests PASS and Rename functional PASS (DL-222); both stay IN_PROGRESS"
@@ -142,7 +142,7 @@
      "classification": "PARTIAL",
      "evidence": "§162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
      "requirements": "DL-172; BW-REQ-2280 (Rename dirty state, DL-223)",
-     "new_result": "Observe the WP-19A Rename dirty state (DL-223 clause 7); the three Try again buttons stay on automated evidence",
+     "new_result": "Observe the Rename dirty state now built by WP-19A (DL-223 clause 7); the three Try again buttons stay on automated evidence",
      "owner_result": "Rename: FUNCTIONAL PASS (saved and retained); UI CONSISTENCY REMEDIATION REQUIRED: not blue when the name changed (DL-222)"
     },
     {
@@ -195,14 +195,14 @@
     },
     {
      "criterion": "Unsaved Changes Protection (DL-223; CAP-115, WP-19A)",
-     "classification": "MISSING",
-     "evidence": "Approved standard only. Existing parts: Room Setup dirty check, Save selections and vocabulary Save blue only for a change (BW-REQ-1898), two-action browser confirmations on the Area dialog and on leaving the panel (area-dialog.test.mjs, places.test.mjs)",
-     "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7; CAP-115)",
-     "new_result": "After WP-19A is deployed: criteria A to F on the Places surfaces, including the Merged Place Rename",
+     "classification": "PARTIAL",
+     "evidence": "WP-19A built (commit 1788014): shared mechanism unsaved-changes.js on every existing explicit-save surface; Node tests in CI (unsaved-changes.test.mjs, room-setup-panel.test.mjs, area-dialog.test.mjs, places.test.mjs; 253 passed). Not yet observed on HA-DEV. Sidebar navigation: platform limitation (ui-patterns.md)",
+     "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7); DL-224 clause 1; CAP-115",
+     "new_result": "Owner on HA-DEV: criteria A to F (WP-19A owner_retest), including the Merged Place Rename",
      "owner_result": null
     }
    ],
-   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation not yet authorized"
+   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate"
   },
   {
    "id": "MS-2",
@@ -537,6 +537,11 @@
    "id": "F-5",
    "finding": "MA-1 showed that the Merged Place Rename did not signal an unsaved change (DL-222 Test 6; functional PASS). The Owner approved the Core-wide Unsaved Changes Protection standard (DL-223); no existing feature or open frontend package could carry it without misstating status, so the new feature CAP-115 (implemented: no) and the bounded package WP-19A are placed in MS-1, and WP-16 is not expanded.",
    "records": "capabilities.json CAP-115; work-packages.json WP-19A; requirements.json BW-REQ-2274 to BW-REQ-2280"
+  },
+  {
+   "id": "F-6",
+   "finding": "WP-19A was built on the existing panel code with no new framework. Home Assistant's own navigation guard is not part of the documented custom panel interface, so navigation through Home Assistant's sidebar cannot be held; every Core-controlled route asks and the browser's own warning covers refresh and closing the tab. Only the sidebar route is escalated.",
+   "records": "work-packages.json WP-19A implementation; ui-patterns.md Unsaved Changes Protection; DL-224"
   }
  ],
  "carried_requirements": [

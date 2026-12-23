@@ -131,6 +131,7 @@ function fakeWindow() {
 // --- Save states and the Save action (BW-REQ-2275, BW-REQ-2276) ---------------------------
 
 test("the five save states, from the surface's own facts", () => {
+  // BW-REQ-2275: CLEAN, DIRTY, SAVING, SAVE FAILED, SAVED against the last persisted values.
   assert.equal(saveState({}), SAVE_STATE.CLEAN);
   assert.equal(saveState({ dirty: true }), SAVE_STATE.DIRTY);
   assert.equal(saveState({ dirty: true, saving: true }), SAVE_STATE.SAVING);
@@ -141,6 +142,7 @@ test("the five save states, from the surface's own facts", () => {
 });
 
 test("Save is blue (Home Assistant's accent action) only while something is unsaved", () => {
+  // BW-REQ-2276: the Save action is prominent only while input is unsaved; no new style.
   for (const state of [SAVE_STATE.DIRTY, SAVE_STATE.SAVING, SAVE_STATE.FAILED]) {
     assert.equal(hasUnsaved(state), true);
     assert.equal(saveActionClass(state), "button accent", state);
@@ -155,6 +157,7 @@ test("Save is blue (Home Assistant's accent action) only while something is unsa
 // --- The dialog (BW-REQ-2277, BW-REQ-2278) ------------------------------------------------
 
 test("the dialog says what the standard says, with three named actions", () => {
+  // BW-REQ-2277: title, message and the three actions.
   const markup = renderUnsavedDialog().value;
   assert.match(markup, /<h2 id="unsaved-title" class="dialog-title">Unsaved changes<\/h2>/);
   assert.match(markup, /<p id="unsaved-message">You have changes that haven&#39;t been saved\. Would you like to save them before leaving\?<\/p>/);
@@ -172,6 +175,7 @@ test("while Save and leave runs, the dialog says Saving… and holds every actio
 });
 
 test("the dialog element: a labelled, described modal; Keep editing focused; Escape keeps editing", async () => {
+  // BW-REQ-2278: keyboard and screen-reader access; focus managed; no accidental dismissal.
   const host = new FakeNode("#root");
   const dialog = domDialog(host);
   const answer = dialog.ask();
@@ -200,6 +204,7 @@ test("the dialog element: a labelled, described modal; Keep editing focused; Esc
 // --- The guard (BW-REQ-2274, BW-REQ-2277, BW-REQ-2279) --------------------------------------
 
 test("nothing unsaved (or only immediate commits already saved): no question, the move goes at once", async () => {
+  // BW-REQ-2274: never a false warning for what is already committed.
   const dialog = scripted();
   const guard = new UnsavedChangesGuard({ dialog, win: null });
   const clean = surface();
@@ -290,6 +295,7 @@ test("a save that throws is a failure, never a success", async () => {
 });
 
 test("only the surfaces a move would leave are asked about", async () => {
+  // BW-REQ-2279: one shared guard; each surface supplies only its own save and discard.
   const dialog = scripted();
   const guard = new UnsavedChangesGuard({ dialog, win: null });
   const kept = surface({ edited: "Family Room" });

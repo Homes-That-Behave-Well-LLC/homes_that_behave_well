@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2280,
+   "value": 2281,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2243,
+   "value": 2244,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 759,
+   "value": 767,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1318,
+   "value": 1311,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -102,7 +102,7 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 5,
+   "value": 4,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
@@ -950,20 +950,23 @@
     "CAP-115"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 7,
-   "requirement_ids": "BW-REQ-2274 to BW-REQ-2280",
+   "requirements": 8,
+   "requirement_ids": "BW-REQ-2274 to BW-REQ-2281",
    "contracts": [],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
    "prerequisites": [
     "WP-19"
    ],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "IN PROGRESS",
    "existing_code": [],
    "legacy_changes": [],
-   "gates": [],
+   "gates": [
+    "G-L"
+   ],
    "critical_chain": false
   },
   {
@@ -2590,14 +2593,14 @@
   {
    "id": "CAP-115",
    "name": "Unsaved Changes Protection (Core-wide configuration editing standard)",
-   "implemented": "no",
+   "implemented": "yes",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
     "WP-19A"
    ],
-   "requirements": 7
+   "requirements": 8
   },
   {
    "id": "CAP-120",
@@ -53078,13 +53081,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53099,13 +53103,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53120,13 +53125,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53141,13 +53147,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53162,13 +53169,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53183,13 +53191,14 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-19A"
    ],
@@ -53204,13 +53213,36 @@
     "WP-19A"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2281",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226",
+    "#266"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "IMPLEMENTED",
    "verification": [
     "WP-19A"
    ],

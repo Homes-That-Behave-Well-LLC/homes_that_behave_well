@@ -3162,7 +3162,8 @@
    "description": "Core never silently discards unsaved household configuration: one shared mechanism tracks clean, dirty, saving, save-failed and saved states, highlights the pending Save, and interrupts navigation away from unsaved changes with Save and leave, Discard changes and Keep editing (DL-223).",
    "component": "CMP-APP",
    "governing": [
-    "DL-223"
+    "DL-223",
+    "DL-224"
    ],
    "release": "R1-FOUNDATION",
    "data": [],
@@ -3181,15 +3182,16 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "yes",
+    "automated_verified": "yes",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
    },
-   "readiness_note": "DL-223 approves the standard; it is not implemented by being recorded. Parts exist today and are inventoried in ui-patterns.md (Unsaved Changes Protection): Room Setup's dirty check (places.js workspaceDirty), Save selections and the vocabulary Save shown blue only for a change (BW-REQ-1898), two two-action browser confirmations (the Area dialog's discard question; leaving the panel). The shared mechanism, the three-action dialog, in-panel and browser navigation protection and the Rename dirty state are not built (WP-19A).",
+   "readiness_note": "DL-223 approves the standard; DL-224 makes it permanent and integration-wide and adds the completion gate for configuration work. WP-19A built it (commit 1788014): the shared mechanism custom_components/htbw/frontend/unsaved-changes.js and every existing explicit-save surface on it (Room Setup cards, Merged Place name, Merge and Unmerge forms, Create/Update Area dialog); Node tests in CI. Not HA-DEV runtime verified or Owner accepted: WP-19A awaits the Owner's HA-DEV check (criteria A to F). Sidebar navigation is a recorded platform limitation (ui-patterns.md).",
    "issues": [
-    "#226"
+    "#226",
+    "#266"
    ],
    "open_decisions": [],
    "work_packages": [
