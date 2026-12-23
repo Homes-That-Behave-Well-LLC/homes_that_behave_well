@@ -20,18 +20,18 @@ Each requirement records its extraction confidence. Contract units and rules are
 | Measure | Count |
 |---|---|
 | Functions | 25 |
-| Features | 69 |
-| Numbered requirements (active) | 2273 |
-| Release 1.0 | 2236 |
+| Features | 70 |
+| Numbered requirements (active) | 2280 |
+| Release 1.0 | 2243 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2219 |
+| Product requirements | 2226 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 70 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1473 / 221 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1473 / 228 / 572 |
 | Decision units carried by contracts (not duplicated) | 74 |
 
 ## 3. Functions and features (view A)
@@ -41,6 +41,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-01 Foundation and Integration setup | CAP-013 Foundation object model and stable identity | 1.0 | 45 | 0 | no | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-112 Native Integration configuration consolidation (one household gear; no Room rows) | 1.0 | 60 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-110 Application shell and subject-first navigation (Slice 1) | 1.0 | 4 | 0 | yes | Owner accepted | #226 |
+| BW-FN-01 Foundation and Integration setup | CAP-115 Unsaved Changes Protection (Core-wide configuration editing standard) | 1.0 | 7 | 0 | no | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-113 Review & Readiness (DL-41 states only) | 1.0 | 5 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-011 Floors as native targeting scope | 1.0 | 12 | 0 | partial | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-012 Home identity and Home-owned resource associations (Home mailbox and calendar) | 1.0 | 12 | 0 | no | Not accepted | — |
@@ -116,7 +117,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | AUTOMATED VERIFIED | 21 |
 | IMPLEMENTED | 477 |
-| NOT STARTED | 1477 |
+| NOT STARTED | 1484 |
 | OWNER ACCEPTED | 69 |
 | OWNER RUNTIME VERIFIED | 29 |
 | PARTIAL | 163 |
@@ -124,14 +125,14 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 612 |
-| NONE | 1525 |
+| NONE | 1532 |
 | REQUIREMENT-LEVEL | 99 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
 | AWAITING HA-DEV RUNTIME VERIFICATION | 661 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 43 |
-| NOT APPLICABLE (not implemented) | 1514 |
+| NOT APPLICABLE (not implemented) | 1521 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)) | 9 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
@@ -295,7 +296,7 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #223 | OD-100 - General Reasoning Room-Scoped Authorization and Provider Fallback | CAP-042 | PRODUCT DELIVERY | WP-83 |
 | #224 | Engineering-Agent Access to Production Home Assistant: Purpose, Least Privilege, and MCP S | — | OUTSIDE PRODUCT DELIVERY (OPERATIONS: Engineering-agent access to Production Home Assistant (environment: PRODUCTION)) | — |
 | #225 | Voice Identity Person Setup and DL-56 Consent Record Implementation | CAP-021 CAP-031 | PRODUCT DELIVERY | WP-21 WP-22 |
-| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-01 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-18 WP-19 WP-20 WP-70 WP-72 |
+| #226 | HTBW Application Shell — Sidebar Panel, Subject-First Navigation, and Native People/Places | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-009 CAP-010 CAP-020 CAP-040 CAP-110 CAP-112 CAP-113 CAP-115 CAP-121 CAP-131 CAP-140 | PRODUCT DELIVERY | WP-00 WP-01 WP-03 WP-10 WP-11 WP-12 WP-13 WP-14 WP-15 WP-18 WP-19 WP-19A WP-20 WP-70 WP-72 |
 | #227 | BehavesWell Core square Integration icon (design, Owner approval, brand-image adoption) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #228 | BehavesWell Voice Evidence App icon (approved mark A, theme-safe, App packaging) | CAP-170 | PRODUCT DELIVERY | WP-73 |
 | #229 | WP-02 — Performance targets and measurement method | — | UNMAPPED (classification pending) | WP-02 |
@@ -343,17 +344,18 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-0 | WP-01 | Consolidated release roadmap: Owner approval of the derived mapping (DEC-01) | R1-FOUNDATION | — | 0 | DEC-01 DEC-23 | UNRESOLVED |
 | PH-0 | WP-02 | Performance targets and measurement method | R1-FOUNDATION | CAP-190 | 94 | DEC-02 | UNRESOLVED |
 | PH-0 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | R1-FOUNDATION | CAP-140 | 61 | — | APPROVED_NOT_BUILT |
-| PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | DL-221 | IN_PROGRESS |
+| PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | DL-221 DL-222 | IN_PROGRESS |
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 4 | DEC-15 | COMPLETED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 38 | DEC-13 | COMPLETED |
 | PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 179 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | COMPLETED |
-| PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | DL-221 | IN_PROGRESS |
-| PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | DL-162 DL-221 | IN_PROGRESS |
+| PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | DL-221 DL-222 | IN_PROGRESS |
+| PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | DL-162 DL-221 DL-222 | IN_PROGRESS |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | — | IN_PROGRESS |
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
 | PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | COMPLETED |
+| PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 7 | DL-222 DL-223 | APPROVED_NOT_BUILT |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |

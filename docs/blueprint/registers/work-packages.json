@@ -204,7 +204,8 @@
    "contracts": [],
    "prerequisites": [],
    "decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "scope": "Owner-run checks; no code",
    "tests": "Review section 189 checklists",
@@ -222,7 +223,13 @@
    "definition_of_done": "Results recorded; they do not by themselves complete any requirement after WP-13 changes persistence",
    "blocking_decisions": [],
    "session": "MA-1 consolidated Places session (DL-221)",
-   "session_note": "Consolidated with WP-15 into one Owner session in MA-1 (DL-221). WP-10 keeps its own record; only its residual items are run (review 189.1 step 4 is covered by Home Assistant's own admin-only fix flow and an automated test)."
+   "session_note": "Consolidated with WP-15 into one Owner session in MA-1 (DL-221). WP-10 keeps its own record; only its residual items are run (review 189.1 step 4 is covered by Home Assistant's own admin-only fix flow and an automated test).",
+   "owner_observations": [
+    "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
+   ],
+   "carried_obligations": [
+    "Review §189.2 step 2, the resource selector by keyboard (type to search, arrow keys, Enter, Escape): not among the MA-1 tests reported in DL-222"
+   ]
   },
   {
    "id": "WP-11",
@@ -946,7 +953,8 @@
     "WP-14"
    ],
    "decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "scope": "Matrix A-M (review section 188)",
    "tests": "All gates",
@@ -964,10 +972,14 @@
    "definition_of_done": "Owner Slice 2 acceptance",
    "blocking_decisions": [],
    "carried_obligations": [
-    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): automated P-09 restore tests added (DL-221); accept only with the Owner's runtime Restore observation in MA-1; no destructive restore solely to close it"
+    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): automated P-09 restore tests added (DL-221); accept only with the Owner's runtime Restore observation in MA-1; no destructive restore solely to close it",
+    "Merged Place Rename visual state (DL-222 Test 6: functional PASS; REMEDIATION REQUIRED, not blue when the name changed): corrected by WP-19A under DL-223 clause 7 (BW-REQ-2280) and observed in MA-1 before WP-15 completes"
    ],
    "session": "MA-1 consolidated Places session (DL-221)",
-   "session_note": "Consolidated with WP-10 into one Owner session in MA-1 (DL-221), after WP-16's engineering delta. Only evidence classified PARTIAL or MISSING in delivery-milestones.json MS-1 is run; DEC-06 is decided in the session."
+   "session_note": "Consolidated with WP-10 into one Owner session in MA-1 (DL-221), after WP-16's engineering delta. Only evidence classified PARTIAL or MISSING in delivery-milestones.json MS-1 is run; DEC-06 is decided in the session.",
+   "owner_observations": [
+    "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
+   ]
   },
   {
    "id": "WP-16",
@@ -986,7 +998,8 @@
    ],
    "decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "scope": "Reconcile the twelve DL-125 Floor requirements against the implemented Places behaviour; implement only genuine gaps (DL-221). DL-149 Tier 1 floor_registry/create is available but mandated by no Release 1.0 requirement (BW-REQ-1584)",
    "tests": "Places tests",
@@ -1031,6 +1044,9 @@
     "BW-REQ-1577, BW-REQ-1578 to MS-2 (policy scopes, WP-24)",
     "BW-REQ-1576, BW-REQ-1579, BW-REQ-1583 term resolution to MS-4 (Concierge, WP-60)",
     "BW-REQ-1585 to MS-5 (Decision Trace, WP-30)"
+   ],
+   "owner_observations": [
+    "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
    ]
   },
   {
@@ -1249,6 +1265,94 @@
    },
    "accepted_requirements": [],
    "closure_note": "No permanent requirement of its own (DL-215; core-object-experience-standard.md L-8): no requirement-level acceptance recorded, none minted. The event-detail dialog and the other deferred items stay deferred; their absence is not an acceptance failure (DL-220)."
+  },
+  {
+   "id": "WP-19A",
+   "phase": "PH-1",
+   "title": "Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223)",
+   "components": [
+    "CMP-APP"
+   ],
+   "release": "R1-FOUNDATION",
+   "capabilities": [
+    "CAP-115"
+   ],
+   "contracts": [
+    "docs/patterns/ui-patterns.md"
+   ],
+   "prerequisites": [
+    "WP-19"
+   ],
+   "decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "scope": "One shared frontend mechanism in the existing panel code (no new framework, no second configuration authority): last saved and edited state, dirty detection, saving and save-failed states, the three-action Unsaved changes dialog, in-panel and browser navigation protection, accessibility and navigation after a successful save. Applied to every existing explicit-save surface of the panel: Room Interaction and Room Environment cards, vocabulary cards, the Merged Place name (Rename dirty state, DL-223 clause 7), the Merge and Unmerge forms and the Create and Update Area dialog. Each surface keeps its own governed save and discard. Home Assistant's native options flow (Integration and Household Settings) and immediate-commit controls (vocabulary Delete) are preserved, not reimplemented. Not in scope: People, Assets or other surfaces not yet built (they conform when built: WP-20, WP-21, WP-50); any change to the rename operation or the Rename label; restyling beyond the dirty-state appearance.",
+   "tests": "Node tests in tests/frontend (CI) for criteria A to F; the full official HA pytest suite unchanged",
+   "acceptance": "Owner runtime acceptance on HA-DEV against acceptance_criteria A to F",
+   "acceptance_criteria": {
+    "A. Dirty state": [
+     "changing a value enables and highlights Save",
+     "reverting the value clears the dirty state",
+     "several field changes are tracked correctly"
+    ],
+    "B. Save": [
+     "save succeeds",
+     "save fails safely (form stays dirty, values kept, meaningful error, never shown as Saved)",
+     "Saving… is shown",
+     "duplicate saves are prevented",
+     "successful persistence clears the dirty state"
+    ],
+    "C. Navigation": [
+     "internal navigation is intercepted",
+     "Save and leave works",
+     "Discard changes works",
+     "Keep editing works",
+     "a failed save prevents navigation",
+     "browser navigation uses the supported native warning"
+    ],
+    "D. Accessibility": [
+     "dialog focus is managed correctly",
+     "keyboard operation works",
+     "screen-reader labels are meaningful",
+     "focus returns appropriately after cancellation"
+    ],
+    "E. Nonregression": [
+     "existing configuration saves still work",
+     "immediate-commit controls raise no false unsaved warning",
+     "existing Home Assistant native configuration behaviour is preserved"
+    ],
+    "F. Merged Place": [
+     "the rename operation remains functional",
+     "the blue dirty-state indication appears",
+     "Saving… remains functional",
+     "the Saved confirmation is accurate",
+     "unsaved navigation is protected"
+    ]
+   },
+   "issues": [
+    "#226"
+   ],
+   "status": "APPROVED_NOT_BUILT",
+   "track": "T1",
+   "objective": "Make every existing explicit-save configuration surface of BehavesWell Core meet the Owner-approved Unsaved Changes Protection standard (DL-223) through one shared mechanism, including the Merged Place Rename dirty-state correction found in MA-1 (DL-222).",
+   "deliverables": [
+    "Native-First assessment (DL-175) of navigation interception from a custom panel, citing Home Assistant's frontend pattern; a deviation record and a stop if no supported interface exists",
+    "Shared unsaved-changes mechanism and the three-action Unsaved changes dialog",
+    "The existing Places surfaces moved onto it (surface inventory in ui-patterns.md)",
+    "Merged Place Rename dirty state (DL-223 clause 7)",
+    "Node tests for criteria A to F; a Core build deployed to HA-DEV through scripts/deploy-to-ha.ps1 (dry run first)"
+   ],
+   "ha_dev_validation": "Owner observation on HA-DEV, synthetic data only, together with the remaining MA-1 items",
+   "definition_of_done": "Owner runtime acceptance on HA-DEV against criteria A to F",
+   "blocking_decisions": [],
+   "authorization": "DL-223 approves the standard and records the obligation. Implementation is not authorized by it (Owner: \"Do not implement the UI corrections yet.\"); the next Owner execution authorizes it through the Delivery Map.",
+   "adopting_packages": {
+    "WP-20": "Person discovery and Add Person, where Core owns an explicit-save surface",
+    "WP-21": "Person Setup and consent records",
+    "WP-50": "Asset configuration where Core owns editable configuration"
+   },
+   "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7)"
   },
   {
    "id": "WP-20",

@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2274,
+ "next_number": 2281,
  "counts": {
-  "active": 2273,
+  "active": 2280,
   "superseded": 0,
   "by_release": {
-   "1.0": 2236,
+   "1.0": 2243,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,13 +33,13 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2219
+   "PRODUCT": 2226
   },
   "by_source_kind": {
    "contract bullet": 686,
    "contract para": 182,
    "contract row": 551,
-   "decision clause": 221,
+   "decision clause": 228,
    "decision sentence": 572,
    "feature-level placeholder": 7,
    "quality rule": 54
@@ -49,20 +49,20 @@
   "by_extraction_confidence": {
    "HIGH": 1473,
    "LOW": 572,
-   "MEDIUM": 221,
+   "MEDIUM": 228,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
   "with_requirement_level_tests": 99,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1562,
+   "NONE": 1569,
    "REQUIREMENT-LEVEL": 99
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 661,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 43,
-   "NOT APPLICABLE (not implemented)": 1514,
+   "NOT APPLICABLE (not implemented)": 1521,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
@@ -74,28 +74,28 @@
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 21,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1477,
+   "NOT STARTED": 1484,
    "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 163
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1525,
+   "NONE": 1532,
    "REQUIREMENT-LEVEL": 99
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 21,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1514,
+   "NOT STARTED": 1521,
    "OWNER ACCEPTED": 69,
    "OWNER RUNTIME VERIFIED": 29,
    "PARTIAL": 163
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 839,
-    "CONFIRMED REQUIREMENT": 622,
+    "ARCHITECTURAL CONSTRAINT": 843,
+    "CONFIRMED REQUIREMENT": 625,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
@@ -104,14 +104,14 @@
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2115,
+    "HOME": 2122,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2115,
+    "HOME": 2122,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -133,7 +133,7 @@
     "FR-15": 18,
     "FR-16": 18,
     "FR-17": 32,
-    "FR-18": 6,
+    "FR-18": 13,
     "FR-19": 52,
     "FR-20": 4,
     "FR-21": 123
@@ -3101,7 +3101,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3181,7 +3182,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3261,7 +3263,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3341,7 +3344,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3421,7 +3425,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3504,7 +3509,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3584,7 +3590,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3664,7 +3671,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3744,7 +3752,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3827,7 +3836,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -3910,7 +3920,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -3990,7 +4001,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4072,7 +4084,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4152,7 +4165,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4232,7 +4246,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4312,7 +4327,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4392,7 +4408,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4472,7 +4489,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4552,7 +4570,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4632,7 +4651,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4712,7 +4732,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4792,7 +4813,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -4872,7 +4894,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -4952,7 +4975,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5032,7 +5056,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5112,7 +5137,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5194,7 +5220,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5269,7 +5296,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5342,7 +5370,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5416,7 +5445,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5489,7 +5519,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5562,7 +5593,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5635,7 +5667,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5708,7 +5741,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5787,7 +5821,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -5860,7 +5895,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -5933,7 +5969,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6006,7 +6043,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6078,7 +6116,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6161,7 +6200,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6232,7 +6272,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6303,7 +6344,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6380,7 +6422,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6460,7 +6503,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6540,7 +6584,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6620,7 +6665,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6700,7 +6746,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -6780,7 +6827,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6860,7 +6908,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -6940,7 +6989,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7020,7 +7070,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7100,7 +7151,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7182,7 +7234,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7264,7 +7317,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7344,7 +7398,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7424,7 +7479,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7504,7 +7560,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7584,7 +7641,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -7664,7 +7722,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7744,7 +7803,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
@@ -7824,7 +7884,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
@@ -7904,7 +7965,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -7984,7 +8046,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -8064,7 +8127,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -8146,7 +8210,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -8226,7 +8291,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8306,7 +8372,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8386,7 +8453,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8466,7 +8534,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8546,7 +8615,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8626,7 +8696,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8706,7 +8777,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8786,7 +8858,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8866,7 +8939,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -8946,7 +9020,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9306,7 +9381,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9386,7 +9462,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9466,7 +9543,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -9546,7 +9624,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9626,7 +9705,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9708,7 +9788,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9788,7 +9869,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9868,7 +9950,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -9948,7 +10031,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -10028,7 +10112,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -10575,7 +10660,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10716,7 +10802,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -10796,7 +10883,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10876,7 +10964,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -10956,7 +11045,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11036,7 +11126,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11116,7 +11207,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11185,7 +11277,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11252,7 +11345,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11319,7 +11413,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11386,7 +11481,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11453,7 +11549,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11523,7 +11620,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11592,7 +11690,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11661,7 +11760,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11730,7 +11830,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11799,7 +11900,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -11868,7 +11970,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -11937,7 +12040,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -12004,7 +12108,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12071,7 +12176,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12138,7 +12244,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12205,7 +12312,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12272,7 +12380,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12339,7 +12448,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12406,7 +12516,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12473,7 +12584,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -12540,7 +12652,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -12607,7 +12720,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -12674,7 +12788,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12741,7 +12856,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12808,7 +12924,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12875,7 +12992,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -12942,7 +13060,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13009,7 +13128,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13076,7 +13196,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13143,7 +13264,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13210,7 +13332,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13277,7 +13400,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13344,7 +13468,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13411,7 +13536,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13478,7 +13604,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13545,7 +13672,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13612,7 +13740,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13679,7 +13808,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -13746,7 +13876,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -13813,7 +13944,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -13882,7 +14014,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -13949,7 +14082,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14016,7 +14150,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14083,7 +14218,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14150,7 +14286,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14217,7 +14354,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14284,7 +14422,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14351,7 +14490,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14418,7 +14558,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14485,7 +14626,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14552,7 +14694,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14619,7 +14762,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14686,7 +14830,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14755,7 +14900,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14822,7 +14968,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -14889,7 +15036,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -14956,7 +15104,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -15023,7 +15172,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -15090,7 +15240,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -15157,7 +15308,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -15224,7 +15376,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -15291,7 +15444,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -15358,7 +15512,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -74922,7 +75077,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -74995,7 +75151,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -75248,7 +75405,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -75316,7 +75474,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -75447,7 +75606,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -75515,7 +75675,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -75583,7 +75744,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82859,7 +83021,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -82939,7 +83102,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83017,7 +83181,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83096,7 +83261,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83175,7 +83341,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83253,7 +83420,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83333,7 +83501,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83413,7 +83582,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83492,7 +83662,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -83572,7 +83743,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88457,7 +88629,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88531,7 +88704,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88605,7 +88779,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88679,7 +88854,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88753,7 +88929,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88827,7 +89004,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -88901,7 +89079,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89231,7 +89410,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89305,7 +89485,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89380,7 +89561,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89456,7 +89638,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89530,7 +89713,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89604,7 +89788,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -89679,7 +89864,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104271,7 +104457,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104343,7 +104530,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -104408,7 +104596,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104473,7 +104662,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104539,7 +104729,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104607,7 +104798,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104676,7 +104868,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104749,7 +104942,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104822,7 +105016,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104887,7 +105082,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -104955,7 +105151,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -105020,7 +105217,8 @@
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
     "DL-162",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -117539,7 +117737,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -117609,7 +117808,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -117749,7 +117949,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -117822,7 +118023,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120797,7 +120999,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120875,7 +121078,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -120954,7 +121158,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121033,7 +121238,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121112,7 +121318,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121187,7 +121394,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121267,7 +121475,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121345,7 +121554,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121418,7 +121628,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121496,7 +121707,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121574,7 +121786,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121652,7 +121865,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121730,7 +121944,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121803,7 +122018,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121882,7 +122098,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -121966,7 +122183,8 @@
     "DEC-06",
     "DEC-07",
     "DEC-16",
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122039,7 +122257,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122111,7 +122330,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122183,7 +122403,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122255,7 +122476,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122327,7 +122549,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122399,7 +122622,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122471,7 +122695,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122543,7 +122768,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122615,7 +122841,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122687,7 +122914,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122759,7 +122987,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122831,7 +123060,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122903,7 +123133,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -122975,7 +123206,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123047,7 +123279,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123119,7 +123352,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123191,7 +123425,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123263,7 +123498,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123336,7 +123572,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123408,7 +123645,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123630,7 +123868,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123709,7 +123948,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -123784,7 +124024,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -123859,7 +124100,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -123935,7 +124177,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -124017,7 +124260,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124833,7 +125077,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -124907,7 +125152,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -124979,7 +125225,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125051,7 +125298,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125123,7 +125371,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -125195,7 +125444,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -125269,7 +125519,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125341,7 +125592,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125423,7 +125675,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -125497,7 +125750,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -125569,7 +125823,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125641,7 +125896,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -125713,7 +125969,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -125785,7 +126042,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125858,7 +126116,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -125930,7 +126189,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -126002,7 +126262,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -126083,7 +126344,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
@@ -126804,7 +127066,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -126874,7 +127137,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -126944,7 +127208,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -127015,7 +127280,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127085,7 +127351,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127155,7 +127422,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127225,7 +127493,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127296,7 +127565,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -127366,7 +127636,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -127436,7 +127707,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127507,7 +127779,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127577,7 +127850,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -127647,7 +127921,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -127717,7 +127992,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -127789,7 +128065,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -132316,7 +132593,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DL-221"
+    "DL-221",
+    "DL-222"
    ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
@@ -152667,6 +152945,468 @@
     "DEC-15"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "1. Principle and scope. \"BehavesWell Core must not silently discard unsaved household configuration changes.\" The standard applies to existing and future configuration surfaces that require an explicit Save or equivalent commit action (for example Places, Merged Places, Room Interaction, vocabulary, People, Assets where Core owns editable configuration, Household Settings, Integration Settings and future capability configuration screens), and not to controls whose changes have already been successfully committed immediately; an immediate commit that is still pending or has failed is represented accurately. Immediate-commit controls never raise a false unsaved warning, and existing Home Assistant native configuration behaviour is preserved.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 1",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "a993759e3fab088c",
+   "id": "BW-REQ-2274",
+   "status": "ACTIVE",
+   "title": "1.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "2. Edit states. Every applicable editable configuration surface distinguishes CLEAN (the displayed values match the last successfully persisted values), DIRTY (one or more editable values differ from them), SAVING (a save is in progress), SAVE FAILED (a save was attempted and did not complete) and SAVED (the latest changes were persisted).",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 2",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "a4be9ac08f1d2bb9",
+   "id": "BW-REQ-2275",
+   "status": "ACTIVE",
+   "title": "2.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "3. Save behaviour. Changing an editable value makes the form DIRTY, and the Save or equivalent action becomes enabled and visually prominent in the standard blue action-button appearance; restoring the last saved values returns the form to CLEAN, and several changed fields are tracked together. During persistence the action shows *Saving…* and prevents duplicate submissions. After verified persistence the form returns to CLEAN and may confirm *Saved*; a successful save leaves no false unsaved indication. A failed save leaves the form DIRTY, keeps the entered values, shows a meaningful error and is never represented as Saved. The existing Core visual language is used; no competing button style is created.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 3",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "a44fa2a37e929c86",
+   "id": "BW-REQ-2276",
+   "status": "ACTIVE",
+   "title": "3.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "4. Leaving with unsaved changes. An attempt to leave a DIRTY surface through internal Core navigation is interrupted by a dialog titled \"Unsaved changes\" with the message \"You have changes that haven't been saved. Would you like to save them before leaving?\" and three actions. *Save and leave* validates the proposed changes, runs the surface's governed save and navigates only after persistence succeeds; if saving fails it stays on the current screen, keeps the edits and shows the error. *Discard changes* discards only the uncommitted edits, keeps the last successfully saved configuration and continues the requested navigation. *Keep editing* cancels the navigation, keeps every edit and returns focus to the editing surface. Changes are never saved automatically merely because the user attempted to navigate.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 4",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "07872967ca75fc72",
+   "id": "BW-REQ-2277",
+   "status": "ACTIVE",
+   "title": "4.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "5. Navigation paths and accessibility. The protection covers Core navigation tabs, internal links, breadcrumbs, switching between Places, switching between People, changing configuration sections and closing an editing dialog, through the three-action dialog; browser Back, refresh and tab closure use the supported native browser warning where the browser controls the navigation, and no custom three-action dialog is promised where browser security restrictions prevent it. The dialog manages focus, works by keyboard, carries meaningful screen-reader labels and returns focus appropriately after cancellation.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 5",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "3c4be521c000d130",
+   "id": "BW-REQ-2278",
+   "status": "ACTIVE",
+   "title": "5.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "6. One shared mechanism. One shared mechanism holds the last successfully saved state, the current edited state, dirty detection, the saving and save-failure states, navigation interception, the confirmation dialog, the save, discard and continue actions, accessibility and navigation after a successful save; each configuration surface provides only its own governed save and discard operations. It creates no second configuration authority and introduces no new frontend framework.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 6",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "a9200158f95eb5b0",
+   "id": "BW-REQ-2279",
+   "status": "ACTIVE",
+   "title": "6.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-18",
+    "responsibilities": [
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "7. Merged Place Rename. With the name unchanged, the existing button behaviour remains. When the name is modified, *Rename* becomes enabled and blue, so the household can recognize that changes remain unsaved. Saving keeps the existing *Saving…* behaviour. On success the existing rename behaviour remains, the button returns to its normal clean state and a Saved confirmation is shown appropriately. On failure the edited name remains, a meaningful error is shown and the action remains available for retry. Leaving with an unsaved name invokes the protection of clauses 4 and 5. The underlying rename operation is not changed unless the accepted behaviour requires it, and the action keeps the label *Rename*: it is not renamed to Save without a separate UI consistency decision.",
+   "feature": "CAP-115",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-223",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-223 clause 7",
+    "line": 420,
+    "existing_id": "DL-223",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "545755eaceac4f9a",
+   "id": "BW-REQ-2280",
+   "status": "ACTIVE",
+   "title": "7.",
+   "function": "BW-FN-01",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-223"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226
+   ],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-222",
+    "DL-223"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-18",
     "responsibilities": [

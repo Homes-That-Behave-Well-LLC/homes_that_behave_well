@@ -1248,7 +1248,8 @@
    ],
    "features": [
     "CAP-110",
-    "CAP-170"
+    "CAP-170",
+    "CAP-115"
    ],
    "secondary_features": [
     "CAP-001",
@@ -1276,7 +1277,7 @@
    "removal": "Panel unregistered on unload.",
    "release_role": "R1 home",
    "status": "OWNER ACCEPTED",
-   "status_note": "Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15.",
+   "status_note": "Slice 1 shell OWNER ACCEPTED; narrow-screen defect DEC-15. Unsaved Changes Protection (CAP-115, DL-223) approved, not implemented (WP-19A).",
    "decisions": [
     "DEC-15"
    ],

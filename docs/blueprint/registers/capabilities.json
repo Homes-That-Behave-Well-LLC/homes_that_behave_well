@@ -3157,6 +3157,60 @@
    "release_conflicts": []
   },
   {
+   "id": "CAP-115",
+   "name": "Unsaved Changes Protection (Core-wide configuration editing standard)",
+   "description": "Core never silently discards unsaved household configuration: one shared mechanism tracks clean, dirty, saving, save-failed and saved states, highlights the pending Save, and interrupts navigation away from unsaved changes with Save and leave, Discard changes and Keep editing (DL-223).",
+   "component": "CMP-APP",
+   "governing": [
+    "DL-223"
+   ],
+   "release": "R1-FOUNDATION",
+   "data": [],
+   "interfaces": [
+    "IF-04"
+   ],
+   "depends_on": [
+    "CAP-110"
+   ],
+   "authorization": "Administrator configuration surfaces; each surface's own governed save and backend authorization are unchanged",
+   "evidence": "n/a",
+   "explainability": "n/a",
+   "automation_exposure": "None",
+   "recovery": "Unsaved edits are never written by leaving; a failed save keeps them",
+   "removal": "Presentation only; nothing stored",
+   "readiness": {
+    "defined": "yes",
+    "owner_approved": "yes",
+    "implemented": "no",
+    "automated_verified": "no",
+    "ha_dev_runtime_verified": "no",
+    "owner_accepted": "no",
+    "release_ready": "no"
+   },
+   "readiness_note": "DL-223 approves the standard; it is not implemented by being recorded. Parts exist today and are inventoried in ui-patterns.md (Unsaved Changes Protection): Room Setup's dirty check (places.js workspaceDirty), Save selections and the vocabulary Save shown blue only for a change (BW-REQ-1898), two two-action browser confirmations (the Area dialog's discard question; leaving the panel). The shared mechanism, the three-action dialog, in-panel and browser navigation protection and the Rename dirty state are not built (WP-19A).",
+   "issues": [
+    "#226"
+   ],
+   "open_decisions": [],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "release_evidence": [
+    {
+     "rank": 4,
+     "source": "DL-223",
+     "statement": "Owner-approved Core-wide UI standard; no release deferral stated"
+    },
+    {
+     "rank": 7,
+     "source": "Owner directive 'Correct Release Classification' (2026-12-15, #226)",
+     "statement": "Release 1.0 default: a current, governed, committed requirement without explicit later-release deferral belongs to Release 1.0"
+    }
+   ],
+   "release_conflicts": [],
+   "superseded_release_candidate": null
+  },
+  {
    "id": "CAP-120",
    "name": "Diagnostics with redaction",
    "description": "Provides diagnostics with identifiers redacted.",

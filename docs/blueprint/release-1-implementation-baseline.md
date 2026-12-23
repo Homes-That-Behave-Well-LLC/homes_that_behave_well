@@ -10,7 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.18.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.19.0,
+> 2026-12-22 (DL-222: MA-1 Owner results recorded, five PASS and Rename functional PASS, MA-1 not complete, no
+> requirement-level acceptance; DL-223: Core-wide Unsaved Changes Protection approved, new feature CAP-115 with
+> BW-REQ-2274 to BW-REQ-2280, NOT STARTED, delivered by WP-19A in MS-1, APPROVED_NOT_BUILT); 0.18.0,
 > 2026-12-22 (DL-221: Delivery Map approved; WP-16 IN_PROGRESS with prerequisite WP-13 and PLACES AUTOMATED VERIFICATION
 > PASSED; CAP-011 and CAP-112 readiness corrected; a legacy change is pending only while its package is open, so
 > CAP-003 and CAP-006 lose the refactor flag; BW-REQ-1581 amended to DL-162); 0.17.0,
@@ -106,18 +109,18 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2273 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2236 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 1 | Total active requirements | 2280 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2243 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
 | 3 | Release 1.0 requirements already implemented (in whole or part) | 759 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1311 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1318 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 683 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
-| 11 | Release 1.0 work packages | 49 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 11 | Release 1.0 work packages | 50 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
+| 12 | Work packages READY | 5 | this register | no open blocking decision; every prerequisite COMPLETE |
 | 13 | Work packages WAITING | 30 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 5 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 16 | code-map.json | a source module mapped to it or to its capabilities |
@@ -139,12 +142,12 @@ column below shows how (planning correction recorded in DL-199):
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
 | IMPLEMENTED - RETAIN (RE-VERIFY) | 273 | 273 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 100 | 100 |
-| NOT YET IMPLEMENTED | 1311 | 0 |
+| NOT YET IMPLEMENTED | 1318 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 3 |
 | VERIFICATION ONLY | 64 | 60 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 54 | 54 |
-| **Total (metric 2)** | 2236 | 759 |
+| **Total (metric 2)** | 2243 | 759 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -262,6 +265,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-112 | Native Integration configuration consolidation (one household gear; no Room rows) | partial | partial | REFACTOR | WP-13, WP-18 | 60 |
 | CAP-113 | Review & Readiness (DL-41 states only) | partial | no | RETAIN | WP-15 | 5 |
 | CAP-114 | Assessment-to-Platform: materialized assessment artifact and reassessment cadence | no | no | NOT YET IMPLEMENTED | WP-42 | 15 |
+| CAP-115 | Unsaved Changes Protection (Core-wide configuration editing standard) | no | no | NOT YET IMPLEMENTED | WP-19A | 7 |
 | CAP-120 | Diagnostics with redaction | yes | no | REFACTOR | WP-70 | 1 |
 | CAP-121 | Repairs projection | yes | partial | REFACTOR | WP-70 | 8 |
 | CAP-122 | Home Assistant automation interfaces (entities, events, actions) | no | no | NOT YET IMPLEMENTED | WP-41 | 31 |
@@ -307,34 +311,35 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 19 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 20 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
 | 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | WAITING (critical chain) | — |
-| 22 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
-| 23 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
-| 24 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
-| 25 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | T2 | CAP-091, CAP-090 | #237 | 100 | WP-30A, WP-30B, WP-30C, WP-30D | — | WAITING | — |
-| 26 | WP-40 | Truth current-state and historical Facts | T3 | CAP-050, CAP-051, CAP-052 | #243 | 188 | WP-15, WP-31 | — | WAITING | G-D |
-| 27 | WP-71 | Data portability and erasure | T3 | CAP-130 | #244 | 43 | WP-31, WP-30D | — | WAITING | — |
-| 28 | WP-21 | Person Setup and DL-56 consent records | T3 | CAP-021 | #225 | 58 | WP-20 | — | WAITING (critical chain) | G-E |
-| 29 | WP-41 | Automation interfaces (first governed entities and events) | T3 | CAP-122 | #245 | 31 | WP-40 | — | WAITING | — |
-| 30 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | T3 | CAP-114 | #246 | 15 | WP-40 | — | WAITING | — |
-| 31 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | T3 | CAP-060, CAP-061, CAP-062, CAP-063 | #222, #220, #221 | 62 | WP-13, WP-31, WP-40 | — | WAITING | — |
-| 32 | WP-22 | Voice enrollment (channel-aware) | T3 | CAP-031, CAP-032 | #163 | 245 | WP-21 | — | WAITING | — |
-| 33 | WP-23 | Identity Assertion and fusion engine | T3 | CAP-030 | #247 | 121 | WP-21 | — | WAITING (critical chain) | G-D |
-| 34 | WP-25 | Person external-resource associations (email, calendar, sources) | T3 | CAP-022 | #248 | 5 | WP-21 | — | WAITING | G-E |
-| 35 | WP-51 | Asset Intelligence adoption (migration) | T3 | CAP-065 | #222 | 12 | WP-50 | DEC-17 | BLOCKED | G-K |
-| 36 | WP-52 | Person Environmental Requirements | T3 | CAP-024 | #249 | 7 | WP-21, WP-40 | DEC-20 | BLOCKED | — |
-| 37 | WP-53 | Stewardship obligations | T3 | CAP-064 | #250 | 74 | WP-50 | — | WAITING | G-D |
-| 38 | WP-70 | Gold evidence completion and External Storage documentation | G | CAP-100, CAP-120, CAP-121, CAP-140 | #259, #213 | 88 | WP-15, WP-14, WP-41, WP-50, WP-72 | — | WAITING | G-C |
-| 39 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 180 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
-| 40 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 260 | WP-22, WP-30C | — | WAITING | — |
-| 41 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22, WP-23 | — | WAITING | — |
-| 42 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 37 | WP-31, WP-24 | — | WAITING | — |
-| 43 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 96 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
-| 44 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 10 | WP-24 | — | WAITING (critical chain) | G-E |
-| 45 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
-| 46 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
-| 47 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 113 | WP-60 | — | WAITING | G-D |
-| 48 | WP-75 | Predecessor retirement criteria | G | — | #258 | 0 | WP-51, WP-60 | DEC-18 | BLOCKED | — |
-| 49 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | T3 | CAP-162 | #260 | 44 | WP-31, WP-23, WP-24, WP-25, WP-83 | — | WAITING (critical chain) | G-I |
+| 22 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | T1 | CAP-115 | #226 | 7 | WP-19 | — | READY | — |
+| 23 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
+| 24 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
+| 25 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
+| 26 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | T2 | CAP-091, CAP-090 | #237 | 100 | WP-30A, WP-30B, WP-30C, WP-30D | — | WAITING | — |
+| 27 | WP-40 | Truth current-state and historical Facts | T3 | CAP-050, CAP-051, CAP-052 | #243 | 188 | WP-15, WP-31 | — | WAITING | G-D |
+| 28 | WP-71 | Data portability and erasure | T3 | CAP-130 | #244 | 43 | WP-31, WP-30D | — | WAITING | — |
+| 29 | WP-21 | Person Setup and DL-56 consent records | T3 | CAP-021 | #225 | 58 | WP-20 | — | WAITING (critical chain) | G-E |
+| 30 | WP-41 | Automation interfaces (first governed entities and events) | T3 | CAP-122 | #245 | 31 | WP-40 | — | WAITING | — |
+| 31 | WP-42 | Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107) | T3 | CAP-114 | #246 | 15 | WP-40 | — | WAITING | — |
+| 32 | WP-50 | Asset absorption in Core (#222 IMPLEMENT NOW list) | T3 | CAP-060, CAP-061, CAP-062, CAP-063 | #222, #220, #221 | 62 | WP-13, WP-31, WP-40 | — | WAITING | — |
+| 33 | WP-22 | Voice enrollment (channel-aware) | T3 | CAP-031, CAP-032 | #163 | 245 | WP-21 | — | WAITING | — |
+| 34 | WP-23 | Identity Assertion and fusion engine | T3 | CAP-030 | #247 | 121 | WP-21 | — | WAITING (critical chain) | G-D |
+| 35 | WP-25 | Person external-resource associations (email, calendar, sources) | T3 | CAP-022 | #248 | 5 | WP-21 | — | WAITING | G-E |
+| 36 | WP-51 | Asset Intelligence adoption (migration) | T3 | CAP-065 | #222 | 12 | WP-50 | DEC-17 | BLOCKED | G-K |
+| 37 | WP-52 | Person Environmental Requirements | T3 | CAP-024 | #249 | 7 | WP-21, WP-40 | DEC-20 | BLOCKED | — |
+| 38 | WP-53 | Stewardship obligations | T3 | CAP-064 | #250 | 74 | WP-50 | — | WAITING | G-D |
+| 39 | WP-70 | Gold evidence completion and External Storage documentation | G | CAP-100, CAP-120, CAP-121, CAP-140 | #259, #213 | 88 | WP-15, WP-14, WP-41, WP-50, WP-72 | — | WAITING | G-C |
+| 40 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 180 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
+| 41 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 260 | WP-22, WP-30C | — | WAITING | — |
+| 42 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22, WP-23 | — | WAITING | — |
+| 43 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 37 | WP-31, WP-24 | — | WAITING | — |
+| 44 | WP-60 | Concierge command resolution and Room Capability Model | T3 | CAP-080 | #254 | 96 | WP-24, WP-31, WP-40 | — | WAITING | G-D |
+| 45 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 10 | WP-24 | — | WAITING (critical chain) | G-E |
+| 46 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
+| 47 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
+| 48 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 113 | WP-60 | — | WAITING | G-D |
+| 49 | WP-75 | Predecessor retirement criteria | G | — | #258 | 0 | WP-51, WP-60 | DEC-18 | BLOCKED | — |
+| 50 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | T3 | CAP-162 | #260 | 44 | WP-31, WP-23, WP-24, WP-25, WP-83 | — | WAITING (critical chain) | G-I |
 <!-- /generated:plan -->
 
 ### 5.1 Work-package definitions
@@ -514,6 +519,14 @@ Automated tests are never acceptance.
 - **Automated tests:** All gates
 - **HA-DEV validation:** Owner runs the Slice 2 matrix on HA-DEV
 - **Owner acceptance / definition of done:** Owner Slice 2 acceptance
+
+#### WP-19A — Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223)
+
+- **Objective:** Make every existing explicit-save configuration surface of BehavesWell Core meet the Owner-approved Unsaved Changes Protection standard (DL-223) through one shared mechanism, including the Merged Place Rename dirty-state correction found in MA-1 (DL-222).
+- **Deliverables:** Native-First assessment (DL-175) of navigation interception from a custom panel, citing Home Assistant's frontend pattern; a deviation record and a stop if no supported interface exists, Shared unsaved-changes mechanism and the three-action Unsaved changes dialog, The existing Places surfaces moved onto it (surface inventory in ui-patterns.md), Merged Place Rename dirty state (DL-223 clause 7), Node tests for criteria A to F; a Core build deployed to HA-DEV through scripts/deploy-to-ha.ps1 (dry run first)
+- **Automated tests:** Node tests in tests/frontend (CI) for criteria A to F; the full official HA pytest suite unchanged
+- **HA-DEV validation:** Owner observation on HA-DEV, synthetic data only, together with the remaining MA-1 items
+- **Owner acceptance / definition of done:** Owner runtime acceptance on HA-DEV against criteria A to F
 
 #### WP-30D — Explainability backup consistency, retention and erasure
 
@@ -766,6 +779,7 @@ flowchart LR
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
     WP15["WP-15 WAITING"]:::waiting
+    WP19A["WP-19A READY"]:::ready
     WP30D["WP-30D WAITING"]:::waiting
     WP20["WP-20 WAITING"]:::waiting
     WP26["WP-26 WAITING"]:::waiting
@@ -812,6 +826,7 @@ flowchart LR
     WP12 --> WP15
     WP13 --> WP15
     WP14 --> WP15
+    WP19 --> WP19A
     WP30C --> WP30D
     WP15 --> WP20
     WP15 --> WP26
@@ -884,7 +899,7 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 | 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (COMPLETE), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
 | 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-16 (IN PROGRESS), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
-| 4 | WP-15 (WAITING), WP-30D (WAITING) |
+| 4 | WP-15 (WAITING), WP-19A (READY), WP-30D (WAITING) |
 | 5 | WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
 | 7 | WP-22 (WAITING), WP-23 (WAITING), WP-25 (WAITING), WP-51 (BLOCKED), WP-52 (BLOCKED), WP-53 (WAITING), WP-70 (WAITING) |
@@ -944,6 +959,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-31 | concierge-contract.md, continuity-contract.md, foundation-contract.md, identity-contract.md, operational-trust-contract.md, room-configuration-contract.md, stewardship-contract.md, truth-contract.md | BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1587, BW-REQ-1589 to BW-REQ-1595, BW-REQ-1600 to BW-REQ-1603, BW-REQ-2158 to BW-REQ-2175, BW-REQ-2233 | 0 | — |
 | WP-72 | foundation-contract.md | BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-2091 to BW-REQ-2107 | 2 | __init__.py |
 | WP-15 | contextual-vocabulary-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916 | 35 | — |
+| WP-19A | — | BW-REQ-2274 to BW-REQ-2280 | 0 | — |
 | WP-30D | — | see WP-30 | 0 | — |
 | WP-20 | — | BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858 | 0 | — |
 | WP-26 | — | BW-REQ-1331 to BW-REQ-1336, BW-REQ-1440, BW-REQ-1443, BW-REQ-1521 to BW-REQ-1524 | 0 | — |

@@ -278,6 +278,61 @@ needs its own approval (DL-175).
 - **Deviations: none new.** The DL-177/DL-178 native icon stays on Room Setup's Room Environment rows
   only.
 
+### Unsaved Changes Protection (CAP-115, DL-223)
+
+> *Added 2026-12-22 (Issue #226). Owner-approved standard (DL-223); **not implemented**. Delivered by
+> WP-19A in MS-1; its requirements are BW-REQ-2274 to BW-REQ-2280, all NOT STARTED. MA-1 found the
+> need (DL-222, Test 6: Rename saved correctly but did not turn blue when the name changed).*
+
+- **Principle (BW-REQ-2274).** "BehavesWell Core must not silently discard unsaved household
+  configuration changes." It applies to every existing and future surface that needs an explicit Save
+  or equivalent commit, and never to a control whose change is already committed. An immediate commit
+  still pending or failed is shown as such. Home Assistant's own configuration behaviour is preserved.
+- **States (BW-REQ-2275).** CLEAN, DIRTY, SAVING, SAVE FAILED, SAVED, against the last successfully
+  persisted values.
+- **Save action (BW-REQ-2276).** DIRTY makes Save (or the equivalent) enabled and `.button.accent`.
+  Reverting returns to CLEAN. *Saving…* blocks a second submission. Success returns to CLEAN and may
+  confirm *Saved*. A failure stays DIRTY, keeps the values, shows the reason and is never shown as
+  Saved. No new button style.
+- **Leaving (BW-REQ-2277, BW-REQ-2278).** Internal navigation away from a DIRTY surface opens
+  *Unsaved changes*: "You have changes that haven't been saved. Would you like to save them before
+  leaving?" with *Save and leave* (navigates only after the save succeeds), *Discard changes* and
+  *Keep editing* (focus returns to the editor). Nothing is saved just because the user navigated. It
+  covers tabs, internal links, breadcrumbs, switching Places or People, changing sections and
+  closing an editing dialog. Browser Back, refresh and closing the tab get the browser's own warning
+  where the browser controls them. The dialog is keyboard and screen-reader accessible.
+- **One shared mechanism (BW-REQ-2279).** It holds saved and edited state, dirty detection, the save
+  states, interception, the dialog and continuation. Each surface supplies only its own governed save
+  and discard. No second configuration authority and no new framework.
+- **Merged Place Rename (BW-REQ-2280).** Clean: as today, outlined. Name changed: enabled and blue.
+  *Saving…*, success and failure as above; the label stays *Rename* and the rename operation is
+  unchanged. This amends the Rename entry of the conventions table above for the dirty state only.
+
+**Native-First reference.** Home Assistant's frontend does the same in its automation editor:
+`PreventUnsavedMixin` (`src/mixins/prevent-unsaved-mixin.ts`) adds a `beforeunload` warning while
+the editor is dirty and registers a guard that `navigate()` (`src/common/navigate.ts`) consults before
+any route change, including browser Back. The editor's own dialog (`dialog-automation-save.ts`) offers
+Save, *Don't save* and *Cancel*. Whether a custom panel can use that guard through a supported
+interface is assessed under the Native-First gate (DL-175) before WP-19A is built. If none exists,
+the work stops with a deviation record.
+
+**Surface inventory (current Core 0.6.0).**
+
+| Surface | Commit | Today | Needed (WP-19A) |
+|---|---|---|---|
+| Room Interaction, Room Environment cards | Explicit *Save selections* | Shown, blue, only for a change; *Saving…*; failure keeps input | Shared mechanism; navigation protection |
+| Vocabulary cards | Explicit *Save* | Gray and disabled until a valid change, then blue (BW-REQ-1898) | Shared mechanism; navigation protection |
+| Vocabulary *Delete* | Immediate | Persisted at once, refusal shown (DL-171) | None: no false warning |
+| Merged Place name | Explicit *Rename* | Outlined in every state | Blue when changed; navigation protection |
+| Merge and Unmerge forms | Explicit | Draft dropped silently on leaving | Navigation protection |
+| Create/Update Area dialog | Explicit *Create*/*Save* | Two-action browser `confirm` before discarding | Three-action dialog |
+| Leaving the panel by a panel link | — | Two-action browser `confirm` for Room Setup only | Three-action dialog for every surface |
+| Home Assistant's sidebar | — | Not intercepted; input dropped | Interception only through a supported interface (Native-First) |
+| Switching Places, browser Back | — | Room Setup input dropped silently (the Overview/Setup tabs keep it) | Interception |
+| Refresh, closing the tab | — | No warning | Browser's own warning |
+| Integration and Household Settings | Home Assistant options flow | Home Assistant's own | Preserved, not reimplemented |
+| People, Assets | Not built | — | Conform when built (WP-20, WP-21, WP-50) |
+
 ---
 
 ## Foundational Rule

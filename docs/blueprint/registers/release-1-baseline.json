@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2273,
+   "value": 2280,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2236,
+   "value": 2243,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1311,
+   "value": 1318,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -95,14 +95,14 @@
   {
    "n": 11,
    "metric": "Release 1.0 work packages",
-   "value": 49,
+   "value": 50,
    "source": "work-packages.json",
    "rule": "release R1 or R2-DEPENDENCY, or a sub-package of one"
   },
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 4,
+   "value": 5,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
@@ -942,6 +942,33 @@
   {
    "sequence": 22,
    "level": 4,
+   "id": "WP-19A",
+   "title": "Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223)",
+   "track": "T1",
+   "parent": null,
+   "capabilities": [
+    "CAP-115"
+   ],
+   "release": "R1-FOUNDATION",
+   "requirements": 7,
+   "requirement_ids": "BW-REQ-2274 to BW-REQ-2280",
+   "contracts": [],
+   "issues": [
+    "#226"
+   ],
+   "prerequisites": [
+    "WP-19"
+   ],
+   "blocking_decisions": [],
+   "execution_status": "READY",
+   "existing_code": [],
+   "legacy_changes": [],
+   "gates": [],
+   "critical_chain": false
+  },
+  {
+   "sequence": 23,
+   "level": 4,
    "id": "WP-30D",
    "title": "Explainability backup consistency, retention and erasure",
    "track": "T2",
@@ -967,7 +994,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 23,
+   "sequence": 24,
    "level": 5,
    "id": "WP-20",
    "title": "People Slice 3: Person discovery and Add Person",
@@ -994,7 +1021,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 24,
+   "sequence": 25,
    "level": 5,
    "id": "WP-26",
    "title": "Home identity and Home-owned resource associations",
@@ -1021,7 +1048,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 25,
+   "sequence": 26,
    "level": 5,
    "id": "WP-30",
    "title": "Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build)",
@@ -1061,7 +1088,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 26,
+   "sequence": 27,
    "level": 5,
    "id": "WP-40",
    "title": "Truth current-state and historical Facts",
@@ -1095,7 +1122,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 27,
+   "sequence": 28,
    "level": 5,
    "id": "WP-71",
    "title": "Data portability and erasure",
@@ -1125,7 +1152,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 28,
+   "sequence": 29,
    "level": 6,
    "id": "WP-21",
    "title": "Person Setup and DL-56 consent records",
@@ -1162,7 +1189,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 29,
+   "sequence": 30,
    "level": 6,
    "id": "WP-41",
    "title": "Automation interfaces (first governed entities and events)",
@@ -1191,7 +1218,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 30,
+   "sequence": 31,
    "level": 6,
    "id": "WP-42",
    "title": "Assessment-to-Platform artifact and reassessment (DL-22, DL-105, DL-107)",
@@ -1218,7 +1245,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 31,
+   "sequence": 32,
    "level": 6,
    "id": "WP-50",
    "title": "Asset absorption in Core (#222 IMPLEMENT NOW list)",
@@ -1254,7 +1281,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 32,
+   "sequence": 33,
    "level": 7,
    "id": "WP-22",
    "title": "Voice enrollment (channel-aware)",
@@ -1306,7 +1333,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 33,
+   "sequence": 34,
    "level": 7,
    "id": "WP-23",
    "title": "Identity Assertion and fusion engine",
@@ -1339,7 +1366,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 34,
+   "sequence": 35,
    "level": 7,
    "id": "WP-25",
    "title": "Person external-resource associations (email, calendar, sources)",
@@ -1368,7 +1395,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 35,
+   "sequence": 36,
    "level": 7,
    "id": "WP-51",
    "title": "Asset Intelligence adoption (migration)",
@@ -1399,7 +1426,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 36,
+   "sequence": 37,
    "level": 7,
    "id": "WP-52",
    "title": "Person Environmental Requirements",
@@ -1429,7 +1456,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 37,
+   "sequence": 38,
    "level": 7,
    "id": "WP-53",
    "title": "Stewardship obligations",
@@ -1460,7 +1487,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 38,
+   "sequence": 39,
    "level": 7,
    "id": "WP-70",
    "title": "Gold evidence completion and External Storage documentation",
@@ -1505,7 +1532,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 39,
+   "sequence": 40,
    "level": 8,
    "id": "WP-24",
    "title": "Policy and disclosure evaluation; Delegated Access Grants",
@@ -1541,7 +1568,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 40,
+   "sequence": 41,
    "level": 8,
    "id": "WP-76",
    "title": "Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37)",
@@ -1596,7 +1623,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 41,
+   "sequence": 42,
    "level": 8,
    "id": "WP-91",
    "title": "Runtime voice matching and speaker plurality (DL-144, DL-147)",
@@ -1627,7 +1654,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 42,
+   "sequence": 43,
    "level": 9,
    "id": "WP-32",
    "title": "Explanation through Assist and governed retrieval",
@@ -1657,7 +1684,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 43,
+   "sequence": 44,
    "level": 9,
    "id": "WP-60",
    "title": "Concierge command resolution and Room Capability Model",
@@ -1690,7 +1717,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 44,
+   "sequence": 45,
    "level": 9,
    "id": "WP-83",
    "title": "General Reasoning authorization model (DL-93; OD-100)",
@@ -1720,7 +1747,7 @@
    "critical_chain": true
   },
   {
-   "sequence": 45,
+   "sequence": 46,
    "level": 10,
    "id": "WP-33",
    "title": "Evidence Packages (DL-135)",
@@ -1747,7 +1774,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 46,
+   "sequence": 47,
    "level": 10,
    "id": "WP-61",
    "title": "Communication and delivery across surfaces",
@@ -1777,7 +1804,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 47,
+   "sequence": 48,
    "level": 10,
    "id": "WP-62",
    "title": "Continuity: preferences, restoration, Follow-Me",
@@ -1809,7 +1836,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 48,
+   "sequence": 49,
    "level": 10,
    "id": "WP-75",
    "title": "Predecessor retirement criteria",
@@ -1837,7 +1864,7 @@
    "critical_chain": false
   },
   {
-   "sequence": 49,
+   "sequence": 50,
    "level": 10,
    "id": "WP-80",
    "title": "Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable)",
@@ -2559,6 +2586,18 @@
     "WP-42"
    ],
    "requirements": 15
+  },
+  {
+   "id": "CAP-115",
+   "name": "Unsaved Changes Protection (Core-wide configuration editing standard)",
+   "implemented": "no",
+   "owner_accepted": "no",
+   "classification": "NOT YET IMPLEMENTED",
+   "modules": [],
+   "work_packages": [
+    "WP-19A"
+   ],
+   "requirements": 7
   },
   {
    "id": "CAP-120",
@@ -53029,6 +53068,153 @@
     "WP-11"
    ],
    "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-11, DL-219, Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))"
+  },
+  {
+   "id": "BW-REQ-2274",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2275",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2276",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2277",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2278",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2279",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2280",
+   "feature": "CAP-115",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-19A"
+   ],
+   "issues": [
+    "#226"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
   }
  ]
 }

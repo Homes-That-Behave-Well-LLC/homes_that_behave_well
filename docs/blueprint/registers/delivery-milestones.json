@@ -32,7 +32,8 @@
     "CAP-040",
     "CAP-110",
     "CAP-112",
-    "CAP-113"
+    "CAP-113",
+    "CAP-115"
    ],
    "additional_packages": [
     "WP-13A"
@@ -40,10 +41,10 @@
    "depends_on": [],
    "enabling_packages": [],
    "remaining": [
-    "WP-16 engineering delta complete (DL-221): twelve requirements reconciled, one focused Floor test added, no runtime change; Owner observation in the MA-1 session",
-    "WP-17 Foundation conformance (CAP-013): evidence delivered; Owner review of the document only",
-    "WP-10 and WP-15: one shared Owner session (MA-1) for the residual evidence below; DEC-06 (keep the Add hub) decided there",
-    "BW-REQ-2271: automated P-09 restore tests added (DL-221); the one runtime Restore observation remains"
+    "WP-19A Core-wide Unsaved Changes Protection (DL-223): shared mechanism and the existing Places surfaces, including the Merged Place Rename dirty state; approved, not built; implementation awaits the next Owner execution",
+    "MA-1 completion: the Owner observes WP-19A and the items not reported in DL-222 (resource selector by keyboard; BW-REQ-2271 choice; DEC-06; CAP-112 coverage statement; WP-17 evidence review)",
+    "WP-16 engineering delta complete (DL-221); Floors observed PASS in MA-1 (DL-222); completion recorded with MA-1",
+    "WP-10 and WP-15: one shared MA-1 session (DL-221); five of six tests PASS and Rename functional PASS (DL-222); both stay IN_PROGRESS"
    ],
    "deferred": [
     "WP-19 Phase 2 (DL-215): Room Posture, Audio & Media, Occupancy and Identity, Room health, Device defaults, Activity & Evidence events and their detail dialog (needs the WP-30B Room event source, L-3 and L-4)",
@@ -52,7 +53,7 @@
    ],
    "acceptance": {
     "milestone": "MA-1 Places complete",
-    "scenario": "One HA-DEV session on Core 0.6.0 (the MS-1 engineering delta changed no runtime code, so there is no new build): create a synthetic Area on a Floor; start a Merge and see Areas on other Floors unavailable; on a synthetic Merged Place record a Room Environment source; check the residual keyboard, focus and screen-reader items; trigger the duplicate Area-name refusal; look at Rename; decide DEC-06 and how BW-REQ-2271 is evidenced (a P-09 Restore is offered only after a record leaves htbw.household without a governed change, so a runtime Restore needs an X-1-style isolation that the Owner authorizes separately). Previously accepted behaviour is not retested.",
+    "scenario": "One HA-DEV session on Core 0.6.0 was run in part (DL-222): Floors, keyboard selection for a Merge, the Create Area dialog by keyboard, Narrator on the tested Places experience and the duplicate Area name passed; Rename saved correctly but did not show the blue unsaved state. To complete MA-1, after WP-19A is built and deployed: observe Unsaved Changes Protection on the Places surfaces (criteria A to F, including the Merged Place Rename) and the resource selector by keyboard, and decide DEC-06, how BW-REQ-2271 is evidenced (a P-09 Restore needs an X-1-style isolation that the Owner authorizes separately), the CAP-112 coverage statement and the WP-17 evidence review. Previously accepted behaviour is not retested.",
     "exceptions": []
    },
    "evidence": [
@@ -61,122 +62,147 @@
      "classification": "SATISFIED",
      "evidence": "DL-209 WP-13 qualified closure (Core 0.3.3, 72d62e6) over IC-1 DL-200, IC-2 DL-202, IC-3 DL-204, X-1 DL-208; WP-18 completed",
      "requirements": "CAP-112 accepted set (35)",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; §59 decisions",
      "classification": "SATISFIED",
      "evidence": "DL-216 to DL-219: WP-12 Owner accepted, Core 0.6.0, f5d5d6d",
      "requirements": "BW-REQ-2264 to BW-REQ-2270, BW-REQ-2272",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 F: narrow-width navigation",
      "classification": "SATISFIED",
      "evidence": "DL-219: WP-11 Owner accepted, Core 0.6.0, f5d5d6d",
      "requirements": "BW-REQ-2273",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 G / WP-10 189.3 A: individual Place after a real restart",
      "classification": "SATISFIED",
      "evidence": "DL-219 restart persistence of Place records on Core 0.6.0; DL-209 persistence after restart",
      "requirements": "CAP-003, CAP-112",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 L: individual Place deletion and recovery",
      "classification": "SATISFIED",
      "evidence": "BW-REQ-1976 accepted through BW-REQ-2078 (DL-207; IC-2, DL-202)",
      "requirements": "BW-REQ-1976",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "Places Overview and Setup presentation, administrator boundaries, responsive layout",
      "classification": "SATISFIED",
      "evidence": "DL-220: WP-19 Owner accepted, Core 0.6.0, f5d5d6d",
      "requirements": "none of its own (L-8)",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 D / WP-10 189.1: non-administrator",
      "classification": "SATISFIED",
      "evidence": "DL-219 non-administrator Room Environment presentation; DL-220 administrator boundaries of Overview and Setup; backend require_admin tests. Areas editing (189.1 step 3) is Home Assistant's own permission; 189.1 step 4: Restore and Remove permanently exist only inside Home Assistant's own Repairs fix flow, whose flow endpoint Home Assistant restricts to administrators (test_merged_recovery.py: a household user is refused with 401 and nothing is restored) (DL-221)",
      "requirements": "CAP-040, CAP-002",
-     "new_result": null
+     "new_result": null,
+     "owner_result": null
     },
     {
      "criterion": "WP-15 E / WP-10 189.2: keyboard and screen reader",
      "classification": "PARTIAL",
      "evidence": "DL-219 keyboard navigation, focus visibility and narrow width (189.2 steps 1 and 5, navigation); markup and keyboard tests",
      "requirements": "CAP-110, CAP-005",
-     "new_result": "Resource selector by keyboard (step 2); Create Area modal focus and Escape (step 3); screen-reader labels on a Place and the selector (step 4)"
+     "new_result": "Resource selector by keyboard (§189.2 step 2: type to search, arrow keys, Enter, Escape), not among the reported tests",
+     "owner_result": "PASS (DL-222): Merge selection by keyboard (Tab, Space); Create Area dialog Tab, Enter and Escape; Narrator on the tested Places experience (not generalized to every Core screen)"
     },
     {
      "criterion": "WP-15 H / WP-10 189.3 B, E, F: duplicate Area name refused",
-     "classification": "MISSING",
+     "classification": "SATISFIED",
      "evidence": "Modal refusal tests only",
      "requirements": "CAP-002 (DL-173)",
-     "new_result": "Create an Area with a name already in use: refused natively; nothing created; no success message; the typed values stay (this one step also covers row I)"
+     "new_result": null,
+     "owner_result": "PASS (DL-222): the duplicate was rejected with a readable message, the entered value kept, no duplicate Area created"
     },
     {
      "criterion": "WP-15 I / WP-10 189.3 C, D: Area create/update failure recovery",
-     "classification": "PARTIAL",
+     "classification": "SATISFIED",
      "evidence": "Create and update success PASS (Slice 2 partial runtime pass); modal tests",
      "requirements": "CAP-002 (DL-173)",
-     "new_result": "Observed in the duplicate-name step (row H); no separate step"
+     "new_result": null,
+     "owner_result": "PASS through the duplicate-name refusal (DL-222): the modal kept its values"
     },
     {
      "criterion": "Five native buttons (§162)",
      "classification": "PARTIAL",
      "evidence": "§162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
-     "requirements": "DL-172",
-     "new_result": "Look at Rename (outlined) on the synthetic Merged Place; the three Try again buttons appear only after a failure and are not induced at runtime (automated evidence only)"
+     "requirements": "DL-172; BW-REQ-2280 (Rename dirty state, DL-223)",
+     "new_result": "Observe the WP-19A Rename dirty state (DL-223 clause 7); the three Try again buttons stay on automated evidence",
+     "owner_result": "Rename: FUNCTIONAL PASS (saved and retained); UI CONSISTENCY REMEDIATION REQUIRED: not blue when the name changed (DL-222)"
     },
     {
      "criterion": "BW-REQ-2271: Primary Authority record restored through P-09",
      "classification": "PARTIAL",
      "evidence": "Automated P-09 restore tests (DL-221): test_merged_recovery.py test_recorded_environment_authority_is_restored_with_the_merged_place and test_recorded_environment_authority_is_restored_with_a_place (same record, same source, no other record holds it, native Area settings untouched). The restart test no longer cites BW-REQ-2271. IC-1 (DL-200) and X-1 (DL-208) restores ran before the record existed",
      "requirements": "BW-REQ-2271",
-     "new_result": "Owner choice: (a) accept on the automated P-09 restore tests together with the X-1 runtime proof (DL-208) that Restore rebuilds records from the same evidence snapshot, or (b) separately authorize an X-1-style isolation of htbw.household on HA-DEV (protected copy, no backup restore) and observe that the restored Merged Place keeps its recorded source"
+     "new_result": "Owner choice: (a) accept on the automated P-09 restore tests together with the X-1 runtime proof (DL-208) that Restore rebuilds records from the same evidence snapshot, or (b) separately authorize an X-1-style isolation of htbw.household on HA-DEV (protected copy, no backup restore) and observe that the restored Merged Place keeps its recorded source",
+     "owner_result": "Not reported in DL-222; open"
     },
     {
      "criterion": "WP-17 Foundation conformance (CAP-013)",
      "classification": "PARTIAL",
      "evidence": "foundation-conformance-evidence.md delivered (DL-210); four requirement-cited tests; awaiting Owner review",
      "requirements": "BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043",
-     "new_result": "Owner review of the evidence document (no runtime test)"
+     "new_result": "Owner review of the evidence document (no runtime test)",
+     "owner_result": "Not reported in DL-222; open"
     },
     {
      "criterion": "Floors (CAP-011)",
-     "classification": "PARTIAL",
+     "classification": "SATISFIED",
      "evidence": "Implemented and reconciled (WP-16, DL-221): Floors read live, Unassigned grouping, same-Floor merge rule, Floor assignment on Area creation; Python and Node tests incl. the new rename and deletion test; IC-2 (DL-202) different-Floor refusal on Reattach",
      "requirements": "BW-REQ-1574, BW-REQ-1575, BW-REQ-1580 to BW-REQ-1582, BW-REQ-1584",
-     "new_result": "Create a synthetic Area with a Floor; start a Merge and see Areas on other Floors unavailable"
+     "new_result": null,
+     "owner_result": "PASS (DL-222): the same-Floor restriction was enforced during Merged Place selection"
     },
     {
      "criterion": "WP-15 K: P-06 and P-07",
      "classification": "BLOCKED",
      "evidence": "Owner decisions outstanding",
      "requirements": "§27, §118",
-     "new_result": "None in MA-1 unless decided"
+     "new_result": "None in MA-1 unless decided",
+     "owner_result": null
     },
     {
      "criterion": "CAP-112 requirements outside any completed package's accepted list",
      "classification": "PARTIAL",
      "evidence": "WP-13 qualified closure (DL-209); WP-18 accepted (DL-213); named tests on BW-REQ-2051, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259",
      "requirements": "BW-REQ-1921, BW-REQ-2051, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244, BW-REQ-2245, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259",
-     "new_result": "Owner states whether the WP-13 and WP-18 acceptances cover them (no runtime test); any not confirmed stays open"
+     "new_result": "Owner states whether the WP-13 and WP-18 acceptances cover them (no runtime test); any not confirmed stays open",
+     "owner_result": "Not reported in DL-222; open"
     },
     {
      "criterion": "DEC-06: keep the Add hub (review D6)",
      "classification": "MISSING",
      "evidence": "Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
      "requirements": "DEC-06 (CAP-110)",
-     "new_result": "Owner decision: Keep (recommended) or Remove"
+     "new_result": "Owner decision: Keep (recommended) or Remove",
+     "owner_result": "Not reported in DL-222; open"
+    },
+    {
+     "criterion": "Unsaved Changes Protection (DL-223; CAP-115, WP-19A)",
+     "classification": "MISSING",
+     "evidence": "Approved standard only. Existing parts: Room Setup dirty check, Save selections and vocabulary Save blue only for a change (BW-REQ-1898), two-action browser confirmations on the Area dialog and on leaving the panel (area-dialog.test.mjs, places.test.mjs)",
+     "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7; CAP-115)",
+     "new_result": "After WP-19A is deployed: criteria A to F on the Places surfaces, including the Merged Place Rename",
+     "owner_result": null
     }
    ],
-   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged"
+   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation not yet authorized"
   },
   {
    "id": "MS-2",
@@ -506,6 +532,11 @@
    "id": "F-4",
    "finding": "CAP-012 (Home identity, WP-26) is assigned to MS-4, not MS-1: its Home mailbox and calendar serve Communication and delivery, and its 12 requirements are LOW-confidence decision sentences without contract text, so it is not buildable yet and would otherwise hold MA-1.",
    "records": "capabilities.json CAP-012; requirements.json CAP-012 (SOURCE REQUIRING REVIEW)"
+  },
+  {
+   "id": "F-5",
+   "finding": "MA-1 showed that the Merged Place Rename did not signal an unsaved change (DL-222 Test 6; functional PASS). The Owner approved the Core-wide Unsaved Changes Protection standard (DL-223); no existing feature or open frontend package could carry it without misstating status, so the new feature CAP-115 (implemented: no) and the bounded package WP-19A are placed in MS-1, and WP-16 is not expanded.",
+   "records": "capabilities.json CAP-115; work-packages.json WP-19A; requirements.json BW-REQ-2274 to BW-REQ-2280"
   }
  ],
  "carried_requirements": [

@@ -595,11 +595,11 @@ no AMENDMENT REQUIRED requirement; they are listed in section 7.1.
 <!-- generated:pkg_coverage -->
 | Release 1.0 coverage | Requirements |
 |---|---|
-| HOME | 2115 |
+| HOME | 2122 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
-Total Release 1.0: 2236. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
+Total Release 1.0: 2243. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
 <!-- /generated:pkg_coverage -->
 
 <!-- generated:pkg_amendments -->

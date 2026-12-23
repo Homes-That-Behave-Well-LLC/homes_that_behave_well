@@ -204,13 +204,21 @@ def write_doc(
         )
         + "\n\n"
         + table(
-            ["Criterion", "Class", "Existing evidence", "Requirements", "New result required"],
+            [
+                "Criterion",
+                "Class",
+                "Existing evidence",
+                "Requirements",
+                "Owner result",
+                "New result required",
+            ],
             [
                 [
                     e["criterion"],
                     e["classification"],
                     e["evidence"],
                     e["requirements"],
+                    e.get("owner_result") or "—",
                     e["new_result"] or "none (reused)",
                 ]
                 for e in m["evidence"]
