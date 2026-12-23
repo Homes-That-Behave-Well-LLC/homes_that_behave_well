@@ -11,10 +11,10 @@
 > [registers/delivery-milestones.json](registers/delivery-milestones.json); every table between
 > `generated` markers is rebuilt by `python scripts/blueprint/blueprint.py inventory` into
 > [registers/release-1-delivery-map.json](registers/release-1-delivery-map.json), which maps every
-> requirement to its milestone. Version 0.4.0, 2026-12-23 (WP-19A built: Core-wide Unsaved Changes
-> Protection, awaiting Owner acceptance; DL-224: the standard is integration-wide, with a completion gate
-> for configuration work; 0.3.0: DL-222, DL-223; 0.2.0: DL-221). Baseline: Core 0.6.0 at `f5d5d6d`;
-> WP-19A changes the panel frontend only and ships as Core 0.6.1 (Issue #266).
+> requirement to its milestone. Version 0.5.0, 2026-12-23 (DL-225: WP-19A Owner accepted, Issue #266
+> closed, MS-1 evidence reconciled; 0.4.0: WP-19A built, DL-224; 0.3.0: DL-222, DL-223; 0.2.0:
+> DL-221). Baseline: Core 0.6.1 at `d4b10c5` (WP-19A; the panel frontend only changed from Core 0.6.0
+> at `f5d5d6d`).
 
 ## 1. How delivery and acceptance work from here
 
@@ -34,7 +34,7 @@
 <!-- generated:summary -->
 | Seq | Milestone | Household experience | Requirements: accepted / verified / implemented / not implemented / blocked | Packages done / open | Depends on | Owner acceptance | Authorization |
 |---|---|---|---|---|---|---|---|
-| 1 | **MS-1 Places and Foundation** | An administrator commissions every Place (Physical and Merged, by Floor) through native Areas, Devices & Capabilities, vocabulary, Room Interaction and Room Environment; the household sees each Place's Overview; configuration persists, recovers and refuses unauthorized change. | 68 / 40 / 281 / 45 / 2 | 6 / 5 | — | MA-1 Places complete | DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate |
+| 1 | **MS-1 Places and Foundation** | An administrator commissions every Place (Physical and Merged, by Floor) through native Areas, Devices & Capabilities, vocabulary, Room Interaction and Room Environment; the household sees each Place's Overview; configuration persists, recovers and refuses unauthorized change. | 76 / 33 / 280 / 45 / 2 | 7 / 4 | — | MA-1 Places complete | DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled |
 | 2 | **MS-2 People, Identity and Trust** | An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result. | 1 / 4 / 246 / 382 / 2 | 0 / 8 | MS-1 | MA-2 People and trust (exceptions E-1) | Not authorized (WP-20 to WP-25, WP-91, WP-76) |
 | 3 | **MS-5 Explainability and Evidence** | Every decision is captured with its correlation identity; a household member asks 'why' through Assist and receives a governed explanation; evidence packages, backup, retention, portability and erasure behave as contracted, with or without the optional App. | 0 / 0 / 3 / 194 / 0 | 0 / 10 | MS-1 | MA-5 Explainability | Not authorized |
 | 4 | **MS-3 Home Awareness: Truth, Environment, Assets and Stewardship** | BehavesWell turns commissioned sources into current and historical Facts per Place and Person, evaluates Asset environmental risk and stewardship obligations, adopts Asset Intelligence records once, and exposes governed entities and events for native automations. | 0 / 0 / 0 / 368 / 21 | 0 / 7 | MS-1, MS-2 | MA-3 Home awareness (exceptions E-2) | Not authorized |
@@ -43,7 +43,7 @@
 <!-- /generated:summary -->
 
 <!-- generated:comparison -->
-Work-package approach: **43** open Release 1.0 packages each end in an Owner acceptance or decision (WP-00, WP-01, WP-02, WP-03, WP-10, WP-15, WP-16, WP-17, WP-19A, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-26, WP-30, WP-30A, WP-30B, WP-30C, WP-30D, WP-31, WP-32, WP-33, WP-40, WP-41, WP-42, WP-50, WP-51, WP-52, WP-53, WP-60, WP-61, WP-62, WP-70, WP-71, WP-72, WP-73, WP-75, WP-76, WP-80, WP-83, WP-91). Consolidated approach: **6** integrated Owner acceptance milestones plus **2** documented exceptions.
+Work-package approach: **42** open Release 1.0 packages each end in an Owner acceptance or decision (WP-00, WP-01, WP-02, WP-03, WP-10, WP-15, WP-16, WP-17, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-26, WP-30, WP-30A, WP-30B, WP-30C, WP-30D, WP-31, WP-32, WP-33, WP-40, WP-41, WP-42, WP-50, WP-51, WP-52, WP-53, WP-60, WP-61, WP-62, WP-70, WP-71, WP-72, WP-73, WP-75, WP-76, WP-80, WP-83, WP-91). Consolidated approach: **6** integrated Owner acceptance milestones plus **2** documented exceptions.
 <!-- /generated:comparison -->
 
 ## 3. Packages under each milestone
@@ -51,7 +51,7 @@ Work-package approach: **43** open Release 1.0 packages each end in an Owner acc
 <!-- generated:packages -->
 | Milestone | Capabilities | Completed packages | Open packages |
 |---|---|---|---|
-| MS-1 | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-040, CAP-110, CAP-112, CAP-113, CAP-115 | WP-11 (DL-219), WP-12 (DL-219), WP-13 (DL-209), WP-13A (DL-200), WP-18 (DL-213), WP-19 (DL-220) | WP-10 IN_PROGRESS, WP-15 IN_PROGRESS, WP-16 IN_PROGRESS, WP-17 IN_PROGRESS, WP-19A IN_PROGRESS |
+| MS-1 | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-040, CAP-110, CAP-112, CAP-113, CAP-115 | WP-11 (DL-219), WP-12 (DL-219), WP-13 (DL-209), WP-13A (DL-200), WP-18 (DL-213), WP-19 (DL-220), WP-19A (DL-225) | WP-10 IN_PROGRESS, WP-15 IN_PROGRESS, WP-16 IN_PROGRESS, WP-17 IN_PROGRESS |
 | MS-2 | CAP-020, CAP-021, CAP-022, CAP-025, CAP-030, CAP-031, CAP-032, CAP-033, CAP-041, CAP-125 | — | WP-20 BLOCKED, WP-21 APPROVED_NOT_BUILT, WP-22 APPROVED_NOT_BUILT, WP-23 APPROVED_NOT_BUILT, WP-24 APPROVED_NOT_BUILT, WP-25 APPROVED_NOT_BUILT, WP-76 UNRESOLVED, WP-91 APPROVED_NOT_BUILT |
 | MS-5 | CAP-090, CAP-091, CAP-092, CAP-093, CAP-130 | — | WP-30 APPROVED_NOT_BUILT, WP-30A APPROVED_NOT_BUILT, WP-30B APPROVED_NOT_BUILT, WP-30C APPROVED_NOT_BUILT, WP-30D APPROVED_NOT_BUILT, WP-31 APPROVED_NOT_BUILT, WP-32 APPROVED_NOT_BUILT, WP-33 APPROVED_NOT_BUILT, WP-71 APPROVED_NOT_BUILT, WP-76 UNRESOLVED |
 | MS-3 | CAP-024, CAP-050, CAP-051, CAP-052, CAP-060, CAP-061, CAP-062, CAP-063, CAP-064, CAP-065, CAP-114, CAP-122 | — | WP-40 APPROVED_NOT_BUILT, WP-41 APPROVED_NOT_BUILT, WP-42 APPROVED_NOT_BUILT, WP-50 APPROVED_NOT_BUILT, WP-51 APPROVED_NOT_BUILT, WP-52 APPROVED_NOT_BUILT, WP-53 APPROVED_NOT_BUILT |
@@ -62,7 +62,7 @@ Work-package approach: **43** open Release 1.0 packages each end in an Owner acc
 <!-- generated:remaining -->
 | Milestone | Remaining implementation | Deferred beyond this milestone or release |
 |---|---|---|
-| MS-1 | WP-19A Core-wide Unsaved Changes Protection (DL-223, DL-224): built and automated-verified (commit 1788014); HA-DEV deployment evidence is recorded on #266; IN_PROGRESS until the Owner's runtime acceptance (criteria A to F); sidebar navigation is a recorded platform limitation; MA-1 completion: the Owner observes WP-19A and the items not reported in DL-222 (resource selector by keyboard; BW-REQ-2271 choice; DEC-06; CAP-112 coverage statement; WP-17 evidence review); WP-16 engineering delta complete (DL-221); Floors observed PASS in MA-1 (DL-222); completion recorded with MA-1; WP-10 and WP-15: one shared MA-1 session (DL-221); five of six tests PASS and Rename functional PASS (DL-222); both stay IN_PROGRESS | WP-19 Phase 2 (DL-215): Room Posture, Audio & Media, Occupancy and Identity, Room health, Device defaults, Activity & Evidence events and their detail dialog (needs the WP-30B Room event source, L-3 and L-4); Secondary/Corroborating sources and Explicit Exclusion (BW-REQ-0058, BW-REQ-1230): implemented only as Primary Authority; the remaining states are not decided (DL-217); P-06 solar geometry and P-07 lighting baseline: Owner decisions outstanding; not implemented (DL-217) |
+| MS-1 | MA-1 completion: one targeted Owner test (resource selector by keyboard: type to search, arrow keys, Enter, Escape) and the Owner decision DEC-06 (Keep recommended); then WP-10 and WP-15 can complete (DL-225); WP-17: Owner acceptance of foundation-conformance-evidence.md (its definition of done; no other evidence missing); CAP-112: 13 requirements stay unaccepted for want of requirement-specific Owner evidence (DL-225 (f)); they are carried, not MS-1 blockers of their own; WP-16 engineering delta complete (DL-221); Floors observed PASS in MA-1 (DL-222); completion recorded with MA-1 | WP-19 Phase 2 (DL-215): Room Posture, Audio & Media, Occupancy and Identity, Room health, Device defaults, Activity & Evidence events and their detail dialog (needs the WP-30B Room event source, L-3 and L-4); Secondary/Corroborating sources and Explicit Exclusion (BW-REQ-0058, BW-REQ-1230): implemented only as Primary Authority; the remaining states are not decided (DL-217); P-06 solar geometry and P-07 lighting baseline: Owner decisions outstanding; not implemented (DL-217) |
 | MS-2 | WP-20 Person discovery and Add Person; WP-21 Person Setup and DL-56 consent records; WP-25 external-resource associations; WP-22 voice enrollment; WP-91 runtime voice matching and speaker plurality; WP-76 Specialized App Standard conformance (shared with MS-5); WP-23 Identity Assertion and fusion; WP-24 policy, disclosure, autonomy and Delegated Access Grants | CAP-034 passive conversation-state evidence (release unassigned) |
 | MS-5 | WP-30A benchmark (the Owner sets thresholds from the measurements: a decision, not a test); WP-30B Core reconstruction, outbox and capture API (also the Room event source WP-19 Phase 2 needs); WP-31 capture library: automated verification only, no Owner session; WP-30C optional App; WP-30D backup, retention and erasure; WP-32 explanation through Assist; WP-33 Evidence Packages; WP-71 portability and erasure | — |
 | MS-3 | WP-40 Truth Facts (needs WP-31); WP-41 automation interfaces; WP-42 assessment artifacts; WP-50 Asset absorption; WP-53 stewardship; WP-51 adoption (DEC-17); WP-52 Person Environmental Requirements (DEC-20) | — |
@@ -76,7 +76,7 @@ Classes: **SATISFIED** (existing evidence covers it), **PARTIAL**, **STALE**, **
 Provenance (version, commit, date, authority) is in the cited ledger entries.
 
 <!-- generated:evidence -->
-**MS-1 — MA-1 Places complete.** One HA-DEV session on Core 0.6.0 was run in part (DL-222): Floors, keyboard selection for a Merge, the Create Area dialog by keyboard, Narrator on the tested Places experience and the duplicate Area name passed; Rename saved correctly but did not show the blue unsaved state. To complete MA-1, after WP-19A is built and deployed: observe Unsaved Changes Protection on the Places surfaces (criteria A to F, including the Merged Place Rename) and the resource selector by keyboard, and decide DEC-06, how BW-REQ-2271 is evidenced (a P-09 Restore needs an X-1-style isolation that the Owner authorizes separately), the CAP-112 coverage statement and the WP-17 evidence review. Previously accepted behaviour is not retested.
+**MS-1 — MA-1 Places complete.** One HA-DEV session on Core 0.6.0 was run in part (DL-222): Floors, keyboard selection for a Merge, the Create Area dialog by keyboard, Narrator on the tested Places experience and the duplicate Area name passed; Rename saved correctly but did not show the blue unsaved state. To complete MA-1, after WP-19A is built and deployed: observe Unsaved Changes Protection on the Places surfaces (criteria A to F, including the Merged Place Rename) and the resource selector by keyboard, and decide DEC-06, how BW-REQ-2271 is evidenced (a P-09 Restore needs an X-1-style isolation that the Owner authorizes separately), the CAP-112 coverage statement and the WP-17 evidence review. Previously accepted behaviour is not retested. Status after DL-225 (2026-12-23): Unsaved Changes Protection and the Rename dirty state accepted with WP-19A; BW-REQ-2271 accepted on reused evidence; CAP-112 reviewed (no further acceptance). Remaining: the resource selector by keyboard, DEC-06, and the WP-17 evidence acceptance.
 
 | Criterion | Class | Existing evidence | Requirements | Owner result | New result required |
 |---|---|---|---|---|---|
@@ -87,17 +87,17 @@ Provenance (version, commit, date, authority) is in the cited ledger entries.
 | WP-15 L: individual Place deletion and recovery | SATISFIED | BW-REQ-1976 accepted through BW-REQ-2078 (DL-207; IC-2, DL-202) | BW-REQ-1976 | — | none (reused) |
 | Places Overview and Setup presentation, administrator boundaries, responsive layout | SATISFIED | DL-220: WP-19 Owner accepted, Core 0.6.0, f5d5d6d | none of its own (L-8) | — | none (reused) |
 | WP-15 D / WP-10 189.1: non-administrator | SATISFIED | DL-219 non-administrator Room Environment presentation; DL-220 administrator boundaries of Overview and Setup; backend require_admin tests. Areas editing (189.1 step 3) is Home Assistant's own permission; 189.1 step 4: Restore and Remove permanently exist only inside Home Assistant's own Repairs fix flow, whose flow endpoint Home Assistant restricts to administrators (test_merged_recovery.py: a household user is refused with 401 and nothing is restored) (DL-221) | CAP-040, CAP-002 | — | none (reused) |
-| WP-15 E / WP-10 189.2: keyboard and screen reader | PARTIAL | DL-219 keyboard navigation, focus visibility and narrow width (189.2 steps 1 and 5, navigation); markup and keyboard tests | CAP-110, CAP-005 | PASS (DL-222): Merge selection by keyboard (Tab, Space); Create Area dialog Tab, Enter and Escape; Narrator on the tested Places experience (not generalized to every Core screen) | Resource selector by keyboard (§189.2 step 2: type to search, arrow keys, Enter, Escape), not among the reported tests |
+| WP-15 E / WP-10 189.2: keyboard and screen reader | PARTIAL | DL-219 keyboard navigation, focus visibility and narrow width (189.2 steps 1 and 5, navigation); markup and keyboard tests | CAP-110, CAP-005 | PASS (DL-222): Merge selection by keyboard (Tab, Space); Create Area dialog Tab, Enter and Escape; Narrator on the tested Places experience (not generalized to every Core screen) | Resource selector by keyboard (section 189.2 step 2: type to search, arrow keys, Enter, Escape): no existing Owner evidence; one targeted Owner test (DL-225) |
 | WP-15 H / WP-10 189.3 B, E, F: duplicate Area name refused | SATISFIED | Modal refusal tests only | CAP-002 (DL-173) | PASS (DL-222): the duplicate was rejected with a readable message, the entered value kept, no duplicate Area created | none (reused) |
 | WP-15 I / WP-10 189.3 C, D: Area create/update failure recovery | SATISFIED | Create and update success PASS (Slice 2 partial runtime pass); modal tests | CAP-002 (DL-173) | PASS through the duplicate-name refusal (DL-222): the modal kept its values | none (reused) |
-| Five native buttons (§162) | PARTIAL | §162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220) | DL-172; BW-REQ-2280 (Rename dirty state, DL-223) | Rename: FUNCTIONAL PASS (saved and retained); UI CONSISTENCY REMEDIATION REQUIRED: not blue when the name changed (DL-222) | Observe the Rename dirty state now built by WP-19A (DL-223 clause 7); the three Try again buttons stay on automated evidence |
-| BW-REQ-2271: Primary Authority record restored through P-09 | PARTIAL | Automated P-09 restore tests (DL-221): test_merged_recovery.py test_recorded_environment_authority_is_restored_with_the_merged_place and test_recorded_environment_authority_is_restored_with_a_place (same record, same source, no other record holds it, native Area settings untouched). The restart test no longer cites BW-REQ-2271. IC-1 (DL-200) and X-1 (DL-208) restores ran before the record existed | BW-REQ-2271 | Not reported in DL-222; open | Owner choice: (a) accept on the automated P-09 restore tests together with the X-1 runtime proof (DL-208) that Restore rebuilds records from the same evidence snapshot, or (b) separately authorize an X-1-style isolation of htbw.household on HA-DEV (protected copy, no backup restore) and observe that the restored Merged Place keeps its recorded source |
-| WP-17 Foundation conformance (CAP-013) | PARTIAL | foundation-conformance-evidence.md delivered (DL-210); four requirement-cited tests; awaiting Owner review | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 | Not reported in DL-222; open | Owner review of the evidence document (no runtime test) |
+| Five native buttons (§162) | SATISFIED | §162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220) | DL-172; BW-REQ-2280 (Rename dirty state, DL-223) | Rename: FUNCTIONAL PASS (DL-222) and dirty state (blue when edited, clean when reverted) PASS with WP-19A (DL-225); the three Try again buttons rest on automated evidence | none (reused) |
+| BW-REQ-2271: Primary Authority record restored through P-09 | SATISFIED | Automated P-09 restore tests (DL-221): test_merged_recovery.py test_recorded_environment_authority_is_restored_with_the_merged_place and test_recorded_environment_authority_is_restored_with_a_place (same record, same source, no other record holds it, native Area settings untouched). The restart test no longer cites BW-REQ-2271. IC-1 (DL-200) and X-1 (DL-208) restores ran before the record existed | BW-REQ-2271 | ACCEPTED on reused evidence under the Owner's direction (DL-225 (e)): the two automated P-09 restore tests and the X-1 runtime Restore (DL-208) over an unchanged recovery path; no HA-DEV restore of a Place holding a recorded source was observed | none (reused) |
+| WP-17 Foundation conformance (CAP-013) | PARTIAL | foundation-conformance-evidence.md delivered (DL-210); four requirement-cited tests; awaiting Owner review | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 | Deliverables present; definition of done (Owner acceptance of the evidence) not met; no other evidence missing (DL-225 (g)) | Owner review of the evidence document (no runtime test) |
 | Floors (CAP-011) | SATISFIED | Implemented and reconciled (WP-16, DL-221): Floors read live, Unassigned grouping, same-Floor merge rule, Floor assignment on Area creation; Python and Node tests incl. the new rename and deletion test; IC-2 (DL-202) different-Floor refusal on Reattach | BW-REQ-1574, BW-REQ-1575, BW-REQ-1580 to BW-REQ-1582, BW-REQ-1584 | PASS (DL-222): the same-Floor restriction was enforced during Merged Place selection | none (reused) |
 | WP-15 K: P-06 and P-07 | BLOCKED | Owner decisions outstanding | §27, §118 | — | None in MA-1 unless decided |
-| CAP-112 requirements outside any completed package's accepted list | PARTIAL | WP-13 qualified closure (DL-209); WP-18 accepted (DL-213); named tests on BW-REQ-2051, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259 | BW-REQ-1921, BW-REQ-2051, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244, BW-REQ-2245, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259 | Not reported in DL-222; open | Owner states whether the WP-13 and WP-18 acceptances cover them (no runtime test); any not confirmed stays open |
-| DEC-06: keep the Add hub (review D6) | MISSING | Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery | DEC-06 (CAP-110) | Not reported in DL-222; open | Owner decision: Keep (recommended) or Remove |
-| Unsaved Changes Protection (DL-223; CAP-115, WP-19A) | PARTIAL | WP-19A built (commit 1788014): shared mechanism unsaved-changes.js on every existing explicit-save surface; Node tests in CI (unsaved-changes.test.mjs, room-setup-panel.test.mjs, area-dialog.test.mjs, places.test.mjs; 253 passed). Not yet observed on HA-DEV. Sidebar navigation: platform limitation (ui-patterns.md) | BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7); DL-224 clause 1; CAP-115 | — | Owner on HA-DEV: criteria A to F (WP-19A owner_retest), including the Merged Place Rename |
+| CAP-112 requirements outside any completed package's accepted list | PARTIAL | WP-13 qualified closure (DL-209); WP-18 accepted (DL-213); named tests on BW-REQ-2051, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259 | BW-REQ-1921, BW-REQ-2051, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244, BW-REQ-2245, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259 | Reviewed under the Owner's direction (DL-225 (f)): none has requirement-specific Owner evidence beyond what DL-204, DL-209 and DL-213 assessed; all 13 stay unaccepted with their gaps recorded | none (reused) |
+| DEC-06: keep the Add hub (review D6) | MISSING | Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery | DEC-06 (CAP-110) | Not decided; stays PROPOSED, Keep recommended (DL-225) | Owner decision: Keep (recommended) or Remove |
+| Unsaved Changes Protection (DL-223; CAP-115, WP-19A) | SATISFIED | WP-19A built (commit 1788014): shared mechanism unsaved-changes.js on every existing explicit-save surface; Node tests in CI (unsaved-changes.test.mjs, room-setup-panel.test.mjs, area-dialog.test.mjs, places.test.mjs; 253 passed). Deployed to HA-DEV as Core 0.6.1 at d4b10c5 (60 files, 0 mismatches) and Owner accepted (DL-225). Sidebar navigation: platform limitation (ui-patterns.md) | BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7); DL-224 clause 1; CAP-115 | PASS (DL-225): WP-19A accepted on HA-DEV, Core 0.6.1 at d4b10c5; sidebar navigation is a platform exception | none (reused) |
 
 **MS-2 — MA-2 People and trust.** One HA-DEV session with synthetic People: add two People and a Guest, record consent, enroll, speak from two rooms, observe identity confidence and a refused disclosure, grant and revoke delegated access.
 
@@ -168,24 +168,24 @@ The Owner ran six tests on HA-DEV with Core 0.6.0. The *Owner result* column abo
 | 5. Duplicate Area name | PASS: rejected with a readable message, value kept, no duplicate created |
 | 6. Merged Place Rename | Functional PASS (saved, retained). UI consistency: REMEDIATION REQUIRED, the button did not turn blue when the name changed |
 
-MA-1 is **not complete** and no requirement-level acceptance is recorded. WP-10, WP-15 and WP-16 stay
-IN_PROGRESS, and no issue is closed.
+MA-1 is **not complete**. DL-225 accepts WP-19A (BW-REQ-2274 to BW-REQ-2280; Issue #266 closed) and
+BW-REQ-2271 on reused evidence; WP-10, WP-15, WP-16 and WP-17 stay IN_PROGRESS.
 
 ### MA-1 remaining checklist
 
-WP-19A is built and automated-verified (Issue #266); after its HA-DEV deployment, one HA-DEV session on
-synthetic data:
+Reconciled by DL-225 (2026-12-23); previously accepted behaviour is not retested.
 
-1. **Unsaved Changes Protection** on the Places surfaces: WP-19A criteria A to F (section *Core-wide
-   Unsaved Changes Protection* below). This includes the Merged Place Rename: blue when the name
-   changes, *Saving…*, then clean and *Saved*.
-2. **Resource selector by keyboard** (§189.2 step 2: type to search, arrow keys, Enter, Escape). It
-   was not among the reported tests; Test 2 used the Merge selection.
-3. **BW-REQ-2271.** Choose (a) accept on the automated P-09 restore tests together with X-1's runtime
-   Restore (DL-208), or (b) separately authorize an X-1-style isolation of `htbw.household` on HA-DEV.
-4. **Decisions and statements, no test:** DEC-06 (keep or remove the Add hub); whether the WP-13 and
-   WP-18 acceptances cover the 13 CAP-112 requirements listed above; review of the WP-17 conformance
-   evidence.
+1. ~~Unsaved Changes Protection~~ **Done:** WP-19A Owner accepted on Core 0.6.1, including the Merged
+   Place Rename dirty state; sidebar navigation is an explicit platform exception.
+2. **Resource selector by keyboard** (§189.2 step 2: type to search, arrow keys, Enter, Escape): no
+   existing Owner evidence; **one targeted Owner test remains** (Test 2 used the Merge selection).
+3. ~~BW-REQ-2271~~ **Done:** accepted on the two automated P-09 restore tests and X-1's runtime
+   Restore (DL-208) over a recovery path unchanged since; no destructive test was run.
+4. **DEC-06** (keep or remove the Add hub): **Owner decision remains**; Keep is recommended.
+5. **CAP-112:** reviewed; no further requirement is accepted (DL-225 (f) lists each gap). The 13 are
+   carried as open requirements, not as an MA-1 test.
+6. **WP-17:** its tests and evidence document exist; **Owner acceptance of the conformance evidence
+   remains** (its definition of done). No other evidence is missing.
 
 ### Core-wide Unsaved Changes Protection (DL-223, DL-224)
 
@@ -201,32 +201,36 @@ synthetic data:
 3. **Navigation protection (built).** Every panel link, tab, breadcrumb and Place switch, closing the
    Area dialog, and browser Back and Forward within the panel ask through the three-action dialog;
    refresh and closing the tab get the browser's own warning. The two browser `confirm` prompts are
-   gone. Home Assistant's sidebar is a recorded platform limitation (no supported interface; escalated).
+   gone. Home Assistant's sidebar is a documented platform limitation and an explicit exception to the
+   integration-wide standard (DL-225): it is not protected, and no unsupported hook is added.
 4. **Screens conforming.** Room Interaction and Room Environment cards, vocabulary cards, the Merged
    Place name, the Merge and Unmerge forms, the Create/Update Area dialog. Vocabulary Delete is an
    immediate commit (no warning). Integration and Household Settings stay Home Assistant's options flow.
 5. **Merged Place.** *Rename* is outlined when clean and blue while the name is unsaved, saving or
    after a failure; label and operation unchanged (BW-REQ-2280).
 6. **Shared work.** One mechanism and dialog in the existing panel code (BW-REQ-2279); no framework.
-7. **Requirements.** BW-REQ-2274 to BW-REQ-2280 AUTOMATED VERIFIED (requirement-level Node tests);
-   BW-REQ-2281 IMPLEMENTED (release gate G-L); none accepted. BW-REQ-1898 is reused, not duplicated.
-8. **Package and issue.** WP-19A (MS-1), Issue #266 under #226, IN_PROGRESS until Owner acceptance.
-   The Merged Place correction is also carried by WP-15 (BW-REQ-2280). WP-16 is not expanded.
+7. **Requirements.** BW-REQ-2274 to BW-REQ-2280 OWNER ACCEPTED (DL-225), with requirement-level Node
+   tests; BW-REQ-2281 is a standing gate (release gate G-L), met by WP-19A for its own surfaces and
+   verified package by package. BW-REQ-1898 is reused, not duplicated.
+8. **Package and issue.** WP-19A (MS-1) COMPLETED; Issue #266 under #226 CLOSED (DL-225). The
+   Merged Place correction carried by WP-15 is resolved. WP-16 is not expanded.
 9. **Future screens.** WP-20, WP-21, WP-24, WP-25, WP-26, WP-50, WP-52 and WP-62 carry the standard as
    an acceptance criterion (`ui_standard_acceptance`), and release gate G-L holds every configuration
    package to it (DL-224 clause 1).
 10. **Automated verification.** Node tests in CI (253 passed; 32 new), the official HA pytest suite
     unchanged (549 passed).
-11. **Owner acceptance.** Criteria A to F on HA-DEV, in the MA-1 completion session above.
+11. **Owner acceptance.** PASS on HA-DEV, Core 0.6.1 at `d4b10c5` (DL-225): "WP-19A tests correctly."
 
 ## 5. Sequence and critical path
 
 1. **MS-1 Places and Foundation.** The engineering delta is complete (DL-221). MA-1 ran in part:
    five tests PASS and Rename functional PASS (DL-222). WP-19A, the Unsaved Changes Protection
-   (DL-223, DL-224), is built and awaits the Owner's HA-DEV check; MA-1 then completes in one session
-   with the remaining checklist.
+   (DL-223, DL-224), is Owner accepted (DL-225). MA-1 completes with one targeted test (resource
+   selector by keyboard), DEC-06 and the WP-17 evidence acceptance.
 2. **MS-2 People, Identity and Trust.** This is the critical chain WP-20 → WP-21 → WP-23 → WP-24. It
-   starts when its own Foundation, Identity and Trust prerequisites are met; WP-20 still lists WP-15.
+   starts when its own Foundation, Identity and Trust prerequisites are met. WP-20 is BLOCKED only by
+   its prerequisite WP-15 (Owner Slice 2 acceptance through MA-1); DEC-08, which it implements, is
+   Owner approved, and no engineering-only prerequisite remains (DL-225).
    Exception E-1 applies.
 3. **MS-5 Explainability.** Its enabling track (WP-30A → WP-30B → WP-31) needs no Owner session and
    runs in parallel from now, because it has no prerequisite. WP-30B also supplies the Room event
@@ -239,8 +243,9 @@ synthetic data:
 The baseline's critical chain (WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 WP-83 → WP-80) runs through MS-1, MS-2 and MS-4 unchanged.
 
-**Next step: Owner acceptance of WP-19A, then the MA-1 completion session.** WP-19A is built and
-automated-verified; its deployment to HA-DEV and the Owner's retest list are on Issue #266.
+**Next step: complete MA-1.** The Owner runs the one targeted test (resource selector by keyboard),
+decides DEC-06 and accepts or remediates the WP-17 evidence; WP-15 then completes and WP-20 becomes
+dependency-ready.
 
 ## 6. Requirement map
 
@@ -267,9 +272,9 @@ its reason (DL-221). It is counted in the milestone that delivers it.
 
 | State | Requirements |
 |---|---|
-| OWNER ACCEPTED | BW-REQ-0138 to BW-REQ-0143, BW-REQ-1895, BW-REQ-1897, BW-REQ-1901, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2050, BW-REQ-2057 to BW-REQ-2058, BW-REQ-2060 to BW-REQ-2064, BW-REQ-2066 to BW-REQ-2075, BW-REQ-2077 to BW-REQ-2090, BW-REQ-2251 to BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258, BW-REQ-2260 to BW-REQ-2270, BW-REQ-2272 to BW-REQ-2273 |
-| VERIFIED | BW-REQ-1243, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1574 to BW-REQ-1575, BW-REQ-1580 to BW-REQ-1582, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-2051, BW-REQ-2249 to BW-REQ-2250, BW-REQ-2253, BW-REQ-2259, BW-REQ-2271, BW-REQ-2274 to BW-REQ-2280 |
-| IMPLEMENTED | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1244 to BW-REQ-1245, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1584, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1825 to BW-REQ-1827, BW-REQ-1829, BW-REQ-1834, BW-REQ-1837 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1891, BW-REQ-1893 to BW-REQ-1894, BW-REQ-1902 to BW-REQ-1916, BW-REQ-1921, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244 to BW-REQ-2245, BW-REQ-2281 |
+| OWNER ACCEPTED | BW-REQ-0138 to BW-REQ-0143, BW-REQ-1895, BW-REQ-1897, BW-REQ-1901, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2050, BW-REQ-2057 to BW-REQ-2058, BW-REQ-2060 to BW-REQ-2064, BW-REQ-2066 to BW-REQ-2075, BW-REQ-2077 to BW-REQ-2090, BW-REQ-2251 to BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258, BW-REQ-2260 to BW-REQ-2280 |
+| VERIFIED | BW-REQ-1243, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1574 to BW-REQ-1575, BW-REQ-1580 to BW-REQ-1582, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-2051, BW-REQ-2249 to BW-REQ-2250, BW-REQ-2253, BW-REQ-2259, BW-REQ-2281 |
+| IMPLEMENTED | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1244 to BW-REQ-1245, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1584, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1825 to BW-REQ-1827, BW-REQ-1829, BW-REQ-1834, BW-REQ-1837 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1891, BW-REQ-1893 to BW-REQ-1894, BW-REQ-1902 to BW-REQ-1916, BW-REQ-1921, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244 to BW-REQ-2245 |
 | NOT IMPLEMENTED | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 |
 | BLOCKED | BW-REQ-1892, BW-REQ-1977 |
 
@@ -350,8 +355,9 @@ Findings are recorded in
   Core-wide standard (DL-223), and its new feature CAP-115 is placed in MS-1 with WP-19A.
 - **F-6.** WP-19A could not use Home Assistant's own navigation guard: it is not part of the
   documented custom panel interface. Sidebar navigation is therefore not held; every Core-controlled
-  route asks, and the browser's warning covers refresh and closing the tab. Only the sidebar route is
-  escalated to the Owner.
+  route asks, and the browser's warning covers refresh and closing the tab. *Resolved (DL-225):* the
+  Owner recorded the sidebar route as a documented platform limitation and an explicit exception to
+  the integration-wide standard.
 
 None of these is an architectural contradiction. Each is a record-state or definition item.
 

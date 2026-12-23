@@ -282,8 +282,9 @@ needs its own approval (DL-175).
 
 > *Added 2026-12-22 (Issue #226); revised 2026-12-23 (WP-19A, Issue #266). Owner-approved standard
 > (DL-223), made permanent and integration-wide with a completion gate for configuration work (DL-224).
-> **Implemented and automated-verified (WP-19A); awaiting the Owner's HA-DEV acceptance.** Requirements
-> BW-REQ-2274 to BW-REQ-2281. MA-1 found the need (DL-222, Test 6).*
+> **Implemented and Owner accepted on HA-DEV (WP-19A, Core 0.6.1, DL-225), with the sidebar exception
+> below.** Requirements BW-REQ-2274 to BW-REQ-2281 (BW-REQ-2281 is the standing completion gate for
+> every later configuration package). MA-1 found the need (DL-222, Test 6).*
 
 **Scope (DL-224).** A mandatory interaction standard for the whole BehavesWell Core integration, not a
 Places feature: Foundation configuration, Places, People, Assets, Identity, Operational Trust,
@@ -348,7 +349,9 @@ no undocumented internal is hooked. Used instead: the same `beforeunload` warnin
 the panel's own `route` property, the History API and `location-changed` (Home Assistant's navigation
 convention, already used by the panel); a native `<dialog>` as in the DL-173 Area modal. Home
 Assistant removes the panel on sidebar navigation without consulting it, so that one route cannot be
-held through a supported interface; it is escalated to the Owner (WP-19A, #266).
+held through a supported interface. The Owner recorded it as a documented platform limitation and an
+explicit exception to the integration-wide standard (DL-225): sidebar navigation is not protected, and
+no unsupported frontend hook may be added to protect it. Every other route above stays mandatory.
 
 **Surface inventory (WP-19A).**
 

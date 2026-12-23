@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 7,
+   "value": 8,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -961,7 +961,7 @@
     "WP-19"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [
@@ -2594,7 +2594,7 @@
    "id": "CAP-115",
    "name": "Unsaved Changes Protection (Core-wide configuration editing standard)",
    "implemented": "yes",
-   "owner_accepted": "no",
+   "owner_accepted": "partial",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
@@ -53016,16 +53016,16 @@
     "#226",
     "#265"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-12",
     "WP-19"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-15, DL-225, MS-1 reconciliation (no runtime test run))"
   },
   {
    "id": "BW-REQ-2272",
@@ -53084,15 +53084,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2275",
@@ -53106,15 +53106,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2276",
@@ -53128,15 +53128,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2277",
@@ -53150,15 +53150,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2278",
@@ -53172,15 +53172,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2279",
@@ -53194,15 +53194,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2280",
@@ -53216,15 +53216,15 @@
     "#226",
     "#266"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-19A"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-19A, DL-225, WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2281",
@@ -53242,7 +53242,7 @@
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-19A"
    ],

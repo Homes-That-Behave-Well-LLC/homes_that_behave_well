@@ -954,7 +954,8 @@
    ],
    "decisions": [
     "DL-221",
-    "DL-222"
+    "DL-222",
+    "DL-225"
    ],
    "scope": "Matrix A-M (review section 188)",
    "tests": "All gates",
@@ -972,13 +973,30 @@
    "definition_of_done": "Owner Slice 2 acceptance",
    "blocking_decisions": [],
    "carried_obligations": [
-    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): automated P-09 restore tests added (DL-221); accept only with the Owner's runtime Restore observation in MA-1; no destructive restore solely to close it",
-    "Merged Place Rename visual state (DL-222 Test 6: functional PASS; REMEDIATION REQUIRED, not blue when the name changed): corrected by WP-19A under DL-223 clause 7 (BW-REQ-2280) and observed in MA-1 before WP-15 completes"
+    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): ACCEPTED on reused evidence under the Owner's direction (DL-225, interim_acceptances); no destructive restore was run",
+    "Merged Place Rename visual state (DL-222 Test 6): corrected by WP-19A (BW-REQ-2280) and Owner accepted with WP-19A (DL-225); resolved",
+    "Resource selector by keyboard (review section 189.2 step 2: type to search, arrow keys, Enter, Escape): no Owner evidence; one targeted Owner test remains (DL-225)",
+    "DEC-06 Add hub: PROPOSED (Keep recommended); Owner decision required in the Slice 2 review"
    ],
    "session": "MA-1 consolidated Places session (DL-221)",
    "session_note": "Consolidated with WP-10 into one Owner session in MA-1 (DL-221), after WP-16's engineering delta. Only evidence classified PARTIAL or MISSING in delivery-milestones.json MS-1 is run; DEC-06 is decided in the session.",
    "owner_observations": [
     "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
+   ],
+   "interim_acceptances": [
+    {
+     "decision": "DL-225",
+     "disposition": "OWNER-AUTHORIZED EVIDENCE REUSE: ACCEPTED",
+     "date": "2026-12-23",
+     "commit": "d4b10c5ef3b0845054ca319f6eada3991997be45",
+     "version": "0.6.1",
+     "checkpoint": "MS-1 reconciliation (no runtime test run)",
+     "issue": "#226",
+     "evidence": "Owner direction (2026-12-23): \"Reuse the two automated Restore tests and existing X-1 runtime recovery evidence where they cover the same contract. If evidence is sufficient, record acceptance.\" Assessed sufficient by the engineering agent: P-09 captures and restores the whole Place record (recovery.py snapshot and restore copy record.data whole), so the Primary Authority record, a field of that record, is restored with it; recovery.py, household.py, stores.py, storage.py and models.py are unchanged from the X-1 accepted commit 72d62e6 (Owner runtime Restore, DL-208) to d4b10c5; test_merged_recovery.py test_recorded_environment_authority_is_restored_with_a_place and test_recorded_environment_authority_is_restored_with_the_merged_place verify the recorded source returns unchanged and once. Limit: no HA-DEV restore of a Place holding a recorded source was observed (the record postdates X-1); no destructive Store test was run.",
+     "accepted_requirements": [
+      "BW-REQ-2271"
+     ]
+    }
    ]
   },
   {
@@ -1286,11 +1304,21 @@
    "decisions": [
     "DL-222",
     "DL-223",
-    "DL-224"
+    "DL-224",
+    "DL-225"
    ],
    "scope": "One shared frontend mechanism in the existing panel code (no new framework, no second configuration authority): last saved and edited state, dirty detection, saving and save-failed states, the three-action Unsaved changes dialog, in-panel and browser navigation protection, accessibility and navigation after a successful save. Applied to every existing explicit-save surface of the panel: Room Interaction and Room Environment cards, vocabulary cards, the Merged Place name (Rename dirty state, DL-223 clause 7), the Merge and Unmerge forms and the Create and Update Area dialog. Each surface keeps its own governed save and discard. Home Assistant's native options flow (Integration and Household Settings) and immediate-commit controls (vocabulary Delete) are preserved, not reimplemented. Not in scope: People, Assets or other surfaces not yet built (they conform when built: WP-20, WP-21, WP-50); any change to the rename operation or the Rename label; restyling beyond the dirty-state appearance.",
    "tests": "Node tests in tests/frontend (CI) for criteria A to F; the full official HA pytest suite unchanged",
-   "acceptance": "Owner runtime acceptance on HA-DEV against acceptance_criteria A to F",
+   "acceptance": {
+    "decision": "DL-225",
+    "disposition": "OWNER RUNTIME ACCEPTANCE: PASS",
+    "date": "2026-12-23",
+    "commit": "d4b10c5ef3b0845054ca319f6eada3991997be45",
+    "version": "0.6.1",
+    "checkpoint": "WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart)",
+    "issue": "#266",
+    "evidence": "Owner: \"WP-19A tests correctly.\" Owner result PASS for the targeted WP-19A session on HA-DEV, Core 0.6.1 at d4b10c5. Accepted scope as the Owner listed it (the overall PASS applies to the session; the Owner did not enumerate each test): dirty-state detection; blue Save/Rename appearance when edited; return to clean appearance when edits are reverted; Save and leave; Discard changes; Keep editing; Core-controlled navigation protection; browser navigation warnings; Room Setup and vocabulary configuration protection; Merged Place Rename protection; Setup-to-Overview navigation protection. Automated (as reported, not acceptance): 253 frontend tests (CI), 549 Home Assistant tests (WSL), Ruff, format, strict mypy, blueprint validate --strict and links, CI, Validate and App on d4b10c5; HA-DEV deployment verified 60 runtime files, 0 mismatches; Production untouched. Exception: Home Assistant sidebar navigation is outside supported interception (platform limitation, explicit exception to the integration-wide standard)."
+   },
    "acceptance_criteria": {
     "A. Dirty state": [
      "changing a value enables and highlights Save",
@@ -1335,7 +1363,7 @@
     "#226",
     "#266"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T1",
    "objective": "Make every existing explicit-save configuration surface of BehavesWell Core meet the Owner-approved Unsaved Changes Protection standard (DL-223) through one shared mechanism, including the Merged Place Rename dirty-state correction found in MA-1 (DL-222).",
    "deliverables": [
@@ -1394,7 +1422,17 @@
     "Create/Update Area dialog: type a change, select Cancel; the same three actions",
     "Browser Back with an unsaved change: the dialog appears; refresh or close the tab: the browser's own warning",
     "Home Assistant sidebar with an unsaved change: no dialog (recorded platform limitation); the browser warning still covers refresh and closing the tab"
-   ]
+   ],
+   "accepted_requirements": [
+    "BW-REQ-2274",
+    "BW-REQ-2275",
+    "BW-REQ-2276",
+    "BW-REQ-2277",
+    "BW-REQ-2278",
+    "BW-REQ-2279",
+    "BW-REQ-2280"
+   ],
+   "closure_note": "Issue #266 closed with the acceptance comment (DL-225). Sidebar navigation is a documented Home Assistant platform limitation and an explicit exception to the integration-wide standard: Core-controlled navigation, browser Back and Forward within Core, refresh and tab closure are protected; the sidebar is not, and no unsupported frontend hook is used. BW-REQ-2281 (DL-224 clause 1) is satisfied for WP-19A's own surfaces and stays a standing obligation on every later configuration package through release gate G-L and the adopting_packages below. The integration-wide standard (DL-223, DL-224) stays mandatory."
   },
   {
    "id": "WP-20",

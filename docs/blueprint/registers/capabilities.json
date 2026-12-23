@@ -3184,11 +3184,11 @@
     "owner_approved": "yes",
     "implemented": "yes",
     "automated_verified": "yes",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "ha_dev_runtime_verified": "yes",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
-   "readiness_note": "DL-223 approves the standard; DL-224 makes it permanent and integration-wide and adds the completion gate for configuration work. WP-19A built it (commit 1788014): the shared mechanism custom_components/htbw/frontend/unsaved-changes.js and every existing explicit-save surface on it (Room Setup cards, Merged Place name, Merge and Unmerge forms, Create/Update Area dialog); Node tests in CI. Not HA-DEV runtime verified or Owner accepted: WP-19A awaits the Owner's HA-DEV check (criteria A to F). Sidebar navigation is a recorded platform limitation (ui-patterns.md).",
+   "readiness_note": "DL-223 approves the standard; DL-224 makes it permanent and integration-wide and adds the completion gate for configuration work. WP-19A built it (commit 1788014, Core 0.6.1 at d4b10c5): the shared mechanism custom_components/htbw/frontend/unsaved-changes.js and every existing explicit-save surface on it (Room Setup cards, Merged Place name, Merge and Unmerge forms, Create/Update Area dialog); Node tests in CI. Owner accepted on HA-DEV (DL-225): BW-REQ-2274 to BW-REQ-2280. Partial only because BW-REQ-2281 (the completion gate) is a standing obligation verified package by package (release gate G-L). Exception: Home Assistant sidebar navigation cannot be intercepted through a supported custom-panel interface and is not protected (platform limitation, ui-patterns.md).",
    "issues": [
     "#226",
     "#266"
@@ -3210,7 +3210,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": null
+   "superseded_release_candidate": null,
+   "owner_acceptance_evidence": "DL-225 (2026-12-23): Owner acceptance PASS of WP-19A on HA-DEV, Core 0.6.1 at d4b10c5 (\"WP-19A tests correctly.\"); sidebar navigation is a documented platform exception"
   },
   {
    "id": "CAP-120",

@@ -5669,7 +5669,7 @@
   {
    "issue": "#266",
    "title": "WP-19A — Core-wide Unsaved Changes Protection (DL-223)",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "PRODUCT",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
