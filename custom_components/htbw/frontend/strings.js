@@ -441,38 +441,124 @@ export const STRINGS = Object.freeze({
       picture_failed: "The picture could not be uploaded. Try again.",
     }),
   }),
-  // People (WP-20, CAP-020): Home Assistant's own People, read live (DL-31, DL-166).
+  // People (WP-20, CAP-020): Home Assistant's own People, read live (DL-31, DL-166), laid
+  // out as Places are (DL-227), and the household's Guest setting.
   people: Object.freeze({
     intro:
-      "Everyone Home Assistant knows as a Person. Their names, pictures and accounts stay in " +
-      "Home Assistant.",
+      "Everyone Home Assistant knows as a Person, and how the home treats a guest. Names, " +
+      "pictures, device trackers and sign-ins stay in Home Assistant.",
     empty: "Home Assistant has no People yet.",
     emptyAdmin: "Use Add Person to add the first one.",
     you: "You",
     toolbar: "People actions",
     addPerson: "Add Person",
     addPersonLabel: "Add a Person to Home Assistant",
-    addIntro:
-      "The Person is added to Home Assistant's People. You can add a picture, an account and " +
-      "device trackers later, in Home Assistant.",
-    name: "Name",
-    add: "Add",
-    adding: "Adding…",
-    cancel: "Cancel",
-    nameRequired: "Enter a name. Nothing was added.",
-    sameName: (name) => `A Person named ${name} already exists.`,
-    sameNameConfirm: "Add another Person with this name",
-    sameNameRequired:
-      "A Person with this name already exists. Confirm that you want to add another, or change " +
-      "the name. Nothing was added.",
+    editPersonLabel: (name) => `Edit ${name}`,
     created: (name) => `${name} was added to Home Assistant's People.`,
-    errors: Object.freeze({
-      unauthorized: "Only a Home Assistant administrator can add a Person. Nothing was added.",
-      invalid: "Home Assistant did not accept this name. Nothing was added.",
-      connection:
-        "The connection to Home Assistant was lost. Your entry is kept; check the connection, " +
-        "then try again.",
-      failed: "Home Assistant could not add this Person. Your entry is kept; try again.",
+    createdNoSignIn: (name) =>
+      `${name} was added to Home Assistant's People, but the sign-in was not created. Edit ` +
+      `${name} to try again.`,
+    saved: (name) => `Saved ${name}.`,
+    deleted: (name) => `${name} was deleted from Home Assistant's People.`,
+    personGone: "This Person does not exist in Home Assistant.",
+    backToPeople: "Back to People",
+    card: Object.freeze({
+      notSetUp: "No BehavesWell Setup Yet",
+      trackers: (count) => (count === 1 ? "1 device tracker" : `${count} device trackers`),
+      noTracker: "No device tracker",
+      canSignIn: "Can sign in",
+      cannotSignIn: "No sign-in",
+      configured: "Defined in Home Assistant's configuration",
+    }),
+    tabsNavigation: "Person views",
+    presence: Object.freeze({
+      home: "Home",
+      not_home: "Away",
+      unknown: "Unknown",
+      unavailable: "Unknown",
+    }),
+    overview: Object.freeze({
+      statusTitle: "Person Status",
+      person: "Home Assistant Person",
+      present: "Present",
+      presence: "Presence",
+      trackers: "Device trackers",
+      noTrackers: "None",
+      setup: "BehavesWell Setup",
+      setupUnavailable: "Not available yet",
+      setupNote:
+        "Person Setup, consent, permissions and preferences arrive in later updates of " +
+        "BehavesWell Core.",
+      identityTitle: "Identity & Evidence",
+      activityEmpty: "No activity to show for this Person yet.",
+      activityEmptyNote:
+        "BehavesWell Core does not record a Person's activity yet. When it does, what happened, " +
+        "when, and the evidence behind it will appear in this column.",
+    }),
+    setup: Object.freeze({
+      nativeTitle: "Home Assistant Person",
+      nativeIntro:
+        "Name, picture, device trackers and sign-in belong to Home Assistant; changes made here " +
+        "are saved in Home Assistant.",
+      name: "Name",
+      picture: "Picture",
+      pictureSet: "Set",
+      pictureNone: "None",
+      trackers: "Device trackers",
+      noTrackers: "None",
+      signIn: "Sign-in",
+      signInAccount: (username, administrator, localOnly) =>
+        [
+          username ? `Can sign in as ${username}` : "Can sign in",
+          administrator ? "administrator" : null,
+          localOnly ? "local network only" : null,
+        ]
+          .filter(Boolean)
+          .join(", ") + ".",
+      signInMissing: "Linked to a Home Assistant user that no longer exists.",
+      signInNone: "Cannot sign in.",
+      edit: "Edit",
+      editSelf: "Edit your name and picture",
+      configured:
+        "This Person is defined in Home Assistant's configuration files, so it can't be changed " +
+        "here.",
+      personSetupTitle: "Person Setup",
+      personSetupNote:
+        "BehavesWell's own setup for this Person, including consent and voice enrollment, " +
+        "arrives in a later update.",
+      permissionsTitle: "Permissions",
+      permissionsNote:
+        "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
+        "later update.",
+    }),
+    // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
+    guest: Object.freeze({
+      name: "Guest",
+      cardMeta: "Household setting, not a Person",
+      status: "Not available yet",
+      intro:
+        "Guest is a household setting, not a Person. It describes how the home will treat " +
+        "someone who is not a member of the household. It never creates a Home Assistant " +
+        "Person or user, and never takes on a named Person's permissions.",
+      statusTitle: "Guest Status",
+      kind: "Kind",
+      kindValue: "Household setting",
+      treatment: "Guest treatment",
+      treatmentNote:
+        "What a guest may do is decided by Operational Trust, which arrives in a later update. " +
+        "Nothing about guests can be configured yet.",
+      experience: "Guest experience",
+      experienceNote:
+        "How a guest's experience is restored, without anyone's personal preferences, is part " +
+        "of Continuity, which arrives in a later update.",
+      setupTitle: "Guest Configuration",
+      setupIntro:
+        "Guest treatment and guest capabilities will be configured here. They arrive in later " +
+        "updates; nothing is assumed until then.",
+      activityEmpty: "No activity to show for guests yet.",
+      activityEmptyNote:
+        "BehavesWell Core does not record guest activity yet. Guest activity will never be " +
+        "attributed to a named Person.",
     }),
     voiceIdentity: Object.freeze({
       title: "Voice Identity",
@@ -507,11 +593,96 @@ export const STRINGS = Object.freeze({
         unknown: "Voice Identity's status could not be determined.",
       }),
     }),
-    nativeTitle: "In Home Assistant",
-    nativeIntro:
-      "This Person's name, picture, account and device trackers are kept by Home Assistant. " +
-      "Edit or delete them there.",
-    manageInHomeAssistant: "Open People in Home Assistant",
+  }),
+  // The Add Person and Edit Person dialog (WP-20, DL-227), worded as Home Assistant's own
+  // Person and Add user dialogs.
+  personDialog: Object.freeze({
+    createTitle: "Add person",
+    updateTitle: "Edit person",
+    close: "Close",
+    cancel: "Cancel",
+    create: "Create",
+    creating: "Creating…",
+    save: "Save",
+    saving: "Saving…",
+    delete: "Delete",
+    deleting: "Deleting…",
+    loading: "Loading…",
+    loadFailed: "Home Assistant's People could not be read. Close this and try again.",
+    notFound:
+      "This Person no longer exists in Home Assistant, or is defined in its configuration " +
+      "files. Nothing was changed.",
+    name: "Name",
+    sameName: (name) => `A Person named ${name} already exists.`,
+    sameNameConfirm: "Add another Person with this name",
+    picture: "Picture",
+    pictureAlt: (name) => `Picture of ${name}`,
+    pictureUpload: "Upload picture",
+    pictureReplace: "Replace picture",
+    pictureClear: "Clear picture",
+    pictureUploading: "Uploading…",
+    pictureHint: "PNG, JPEG or GIF, up to 10 MB. Stored by Home Assistant's image upload.",
+    trackers: "Track device",
+    trackersHint:
+      "Choose the devices whose location shows where this Person is. With several, the most " +
+      "recent one counts.",
+    trackersNone: "Home Assistant has no device trackers yet.",
+    login: "Sign-in",
+    allowLogin: "Allow login",
+    allowLoginHint: "Creates a Home Assistant user so this Person can sign in.",
+    loginIntro: "Home Assistant keeps the username and password; BehavesWell never stores them.",
+    username: "Username",
+    password: "Password",
+    confirmPassword: "Confirm password",
+    localOnly: "Can only log in from the local network",
+    localOnlyHint: "Signing in from outside the home network is refused.",
+    administrator: "Administrator",
+    administratorHint: "Can change Home Assistant's settings, users and People.",
+    accountSummary: (username, administrator, localOnly) =>
+      [
+        username ? `Can sign in as ${username}` : "Can sign in",
+        administrator ? "administrator" : null,
+        localOnly ? "local network only" : null,
+      ]
+        .filter(Boolean)
+        .join(", ") + ".",
+    accountMissing: "Linked to a Home Assistant user that no longer exists.",
+    accountHandoff:
+      "To change the password, administrator or local network setting, or to remove the " +
+      "sign-in, use Settings > People > Users in Home Assistant.",
+    selfNote:
+      "You can change your own name and picture. An administrator manages device trackers and " +
+      "sign-in.",
+    deleteTitle: "Delete person",
+    deleteConfirm: (name) => `Delete ${name}? This removes the Person from Home Assistant.`,
+    deleteKeepsAccount:
+      "Their Home Assistant user is kept. Delete it under Settings > People > Users if it is " +
+      "no longer needed.",
+    problems: Object.freeze({
+      name_required: "Enter a name.",
+      same_name: "Confirm that you want another Person with this name, or change the name.",
+      username_required: "Enter a username.",
+      password_required: "Enter a password.",
+      password_mismatch: "The passwords don't match.",
+      picture_type: "Choose a PNG, JPEG or GIF picture.",
+      picture_too_large: "That picture is larger than 10 MB.",
+      picture_failed: "The picture could not be uploaded. Try again.",
+      picture_missing: "The picture could not be uploaded. Try again.",
+    }),
+    errors: Object.freeze({
+      unauthorized: "Only a Home Assistant administrator can do this. Nothing was changed.",
+      invalid: "Home Assistant did not accept this. Your entries are kept.",
+      network: "The connection to Home Assistant was lost. Your entries are kept; try again.",
+      failed: "Home Assistant could not save this. Your entries are kept; try again.",
+      credentials_exist: "That username is already in use. Choose another; the Person was saved.",
+      signin_failed:
+        "The Person was saved, but Home Assistant did not create the sign-in. Your entries are " +
+        "kept; correct them and select Save.",
+      picture_type: "Choose a PNG, JPEG or GIF picture.",
+      picture_too_large: "That picture is larger than 10 MB.",
+      picture_failed: "The picture could not be uploaded. Try again.",
+      picture_missing: "The picture could not be uploaded. Try again.",
+    }),
   }),
   writeErrors: Object.freeze({
     unauthorized: "Only a Home Assistant administrator can do this. Nothing was changed.",

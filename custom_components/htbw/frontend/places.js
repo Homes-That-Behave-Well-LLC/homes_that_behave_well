@@ -138,13 +138,13 @@ export function describeWriteError(error) {
   return WRITE_ERRORS[code] ?? "unknown";
 }
 
-function retryBlock(state) {
+export function retryBlock(state) {
   const kind = state.error ? state.error.kind : "unknown";
   return html`<p role="alert">${STRINGS.errors[kind]}</p>
 <p><button type="button" class="button accent" data-action="reload-data">${STRINGS.retry}</button></p>`;
 }
 
-function loading() {
+export function loading() {
   return html`<p class="loading" role="status">${STRINGS.loading}</p>`;
 }
 
@@ -465,7 +465,7 @@ const ROLE_ICONS = Object.freeze({
   physical_remote: "remote",
 });
 
-function tag(text, warning = false) {
+export function tag(text, warning = false) {
   return html` <span class="status${warning ? " warning" : ""}">${text}</span>`;
 }
 
@@ -963,7 +963,7 @@ ${room || editable ? devicesCard(place, workspace, isAdmin) : ""}</section>`;
 // writes nothing, and shows nothing Setup would not show this user. Resources and
 // vocabulary stay administrator-only (Owner decision O3), as the backend already sends them.
 
-function overviewCard(id, title, intro, body, setupLink = "") {
+export function overviewCard(id, title, intro, body, setupLink = "") {
   return html`<section class="setup-card overview-card" aria-labelledby="${id}"><div class="card-head"><h3 id="${id}" class="card-title">${title}</h3>${setupLink}</div>
 ${intro ? html`<p class="card-intro">${intro}</p>` : ""}${body}</section>`;
 }
@@ -975,7 +975,7 @@ function setupLink(setupPath, section, show) {
     : "";
 }
 
-function statusRow(label, value) {
+export function statusRow(label, value) {
   return html`<div class="setup-row"><dt><span>${label}</span></dt><dd>${value}</dd></div>`;
 }
 
@@ -1077,11 +1077,16 @@ function vocabularyOverview(place, isAdmin, setupPath, canChange) {
 
 // Activity & Evidence. Core Explainability is the baseline source and the optional App is
 // never required; no supported Room event source exists yet (WP-30B), so this column says
-// so. No event is assembled here and no history is read (DL-130).
-function activityColumn() {
-  return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${STRINGS.overview.activityTitle}</h3></div>
-<p class="activity-empty" role="status">${STRINGS.overview.activityEmpty}</p>
-<p class="subject-meta">${STRINGS.overview.activityEmptyNote}</p></section></aside>`;
+// so. No event is assembled here and no history is read (DL-130). People share this
+// column (WP-20) with their own wording.
+export function activityColumn({
+  title = STRINGS.overview.activityTitle,
+  empty = STRINGS.overview.activityEmpty,
+  note = STRINGS.overview.activityEmptyNote,
+} = {}) {
+  return html`<aside class="overview-side" aria-labelledby="overview-activity-title"><section class="setup-card overview-card activity"><div class="card-head"><h3 id="overview-activity-title" class="card-title">${title}</h3></div>
+<p class="activity-empty" role="status">${empty}</p>
+<p class="subject-meta">${note}</p></section></aside>`;
 }
 
 // The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds: Room

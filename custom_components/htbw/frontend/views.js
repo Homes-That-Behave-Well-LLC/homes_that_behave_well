@@ -21,7 +21,17 @@ import {
   renderPlaceOverview,
   renderPlacesList,
 } from "./places.js";
-import { personName, renderPeopleList, renderPersonIdentity } from "./people.js";
+import {
+  isGuest,
+  personEditAction,
+  personHeaderIcon,
+  personName,
+  renderGuestOverview,
+  renderGuestSetup,
+  renderPeopleList,
+  renderPersonOverview,
+  renderPersonSetup,
+} from "./people.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
@@ -142,7 +152,11 @@ export function renderPerspectives(route) {
   if (links.length === 0) {
     return "";
   }
-  const label = tabs ? STRINGS.tabs.navigation : STRINGS.perspectiveNavigation;
+  const label = tabs
+    ? route.destination === "people"
+      ? STRINGS.people.tabsNavigation
+      : STRINGS.tabs.navigation
+    : STRINGS.perspectiveNavigation;
   return html`<nav class="perspectives${tabs ? " subject-tabs" : ""}" aria-label="${label}"><ul>${links}</ul></nav>`;
 }
 
@@ -241,16 +255,28 @@ function renderPlaces(route, appState, context) {
   });
 }
 
-// People (WP-20): the list of Home Assistant's People, and a Person's Identity perspective.
+// People (WP-20, DL-227): the People cards, and a Person's (or Guest's) Overview and
+// Setup tabs, as Places have.
 function renderPeople(route, appState, context) {
   const data = context.data ?? INITIAL;
   const isAdmin = Boolean(appState.data && appState.data.is_admin);
+  const notice = context.notice ?? null;
   if (route.subjectId === null) {
-    return renderPeopleList(data, { isAdmin, form: context.personForm ?? null });
+    return renderPeopleList(data, { isAdmin, notice });
+  }
+  const tab = currentPerspective(route);
+  const setup = Boolean(tab && tab.key === "setup");
+  if (isGuest(route.subjectId)) {
+    return renderSubject(route, {
+      subjectName: personName(data, route.subjectId),
+      content: setup ? renderGuestSetup() : renderGuestOverview(),
+    });
   }
   return renderSubject(route, {
     subjectName: personName(data),
-    content: renderPersonIdentity(data, { isAdmin, created: context.notice?.kind === "person-created" }),
+    action: personEditAction(data, isAdmin),
+    subjectIcon: personHeaderIcon(data),
+    content: setup ? renderPersonSetup(data, { isAdmin, notice }) : renderPersonOverview(data, { notice }),
   });
 }
 

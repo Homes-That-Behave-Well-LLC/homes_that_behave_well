@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -195,6 +195,13 @@ Room Overview does not exist yet.
 People are not implemented beyond the accepted shell (People Slice 3, WP-20, waits on WP-15). This
 section is the standard those packages implement.
 
+*Implemented in part (DL-227, WP-20, Core 0.8.0; see section 12).* A Person has the Overview and Setup
+tabs. Overview shows Person Status and Identity & Evidence (Voice Identity) beside the Activity &
+Evidence column, which says there is no activity yet. Setup shows the Home Assistant Person (name,
+picture, device trackers, and sign-in for administrators), then Person Setup, Voice Identity and
+Permissions, each saying what arrives later. The household's Guest has its own card and pages, as a
+household setting with readiness only (DL-33, DL-227 clause 2).
+
 **People Overview: left column.**
 
 | Section | Content | Authoritative source |
@@ -326,8 +333,9 @@ link to it, but never hold a second copy.
 | Activity & Evidence events and their detail dialog | **Not implemented.** Core has no Room event source yet (WP-30B), so the column shows an empty state; the dialog needs an event and its own DL-175 approval (L-3) |
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
-| People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **Owner acceptance pending** |
-| People Overview and Setup | **Not implemented**; specified here. People keep their Identity perspective until their packages are built (section 13) |
+| People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **superseded** in Core 0.8.0 by the row below |
+| **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Delete and Allow login, through Home Assistant's own commands and authorization | Implemented in Core 0.8.0; **Owner acceptance pending** |
+| People Overview and Setup, later sections: Person Setup, consent and enrollment, permissions, preferences, relationships, experience continuity, Person activity | **Not implemented**; each shows readiness only (WP-21 to WP-25, WP-62; section 13) |
 
 ## 13. Implementation dependencies and unresolved details (L)
 

@@ -364,7 +364,7 @@ no unsupported frontend hook may be added to protect it. Every other route above
 | Merge and Unmerge forms | Explicit *Create Merged Place* / *Unmerge* | Merge source |
 | Create/Update Area dialog | Explicit *Create* / *Save* | Area dialog source; replaces the browser `confirm` |
 | Integration and Household Settings | Home Assistant options flow | Home Assistant's own; preserved |
-| Add Person form (WP-20, Issue #267) | Explicit *Add* (outlined until a name is typed, then blue); Home Assistant's own `person/create` | Add Person source; *Save and leave* adds the Person, then continues; *Cancel* discards |
+| Add Person and Edit Person dialog (WP-20, DL-227, Issue #267) | Explicit *Create* / *Save*; Home Assistant's own `person/*`, `config/auth/create` and `config/auth_provider/homeassistant/create` | Person dialog source, as the Area dialog; replaces the inline Add Person form |
 | Later People, Assets and configuration screens | Not built | Adopt the shared mechanism when built (WP-21, WP-24, WP-25, WP-26, WP-50, WP-52, WP-62; gate G-L) |
 
 ---
@@ -944,6 +944,15 @@ The people path must use Home Assistant person entities as the starting point.
 > commissioning as Places where supported. Person and User management have different native
 > authorization boundaries: DL-149 is preserved, and no BehavesWell Person modal creates or manages Home
 > Assistant users without a separately approved governance amendment.
+>
+> *DL-227 (2026-12-23; implemented in WP-20, Issue #267).* That amendment is DL-227. Add Person is a
+> dialog like Add Area (Name, Picture, device trackers, optional Allow login); the pencil opens Edit
+> person, with Delete. Every write is Home Assistant's own command with the household's own session,
+> and Home Assistant's own administrator authorization decides who may use it (DL-227 clause 6): the
+> controls are shown only to those it authorizes, and hiding them is never the protection. A password
+> goes only to Home Assistant's sign-in command and is never kept by BehavesWell. Changing an existing
+> sign-in stays on Home Assistant's own Users page, a named hand-off. Guest is a household setting
+> with its own card, never a Person or a user.
 
 People setup configures:
 

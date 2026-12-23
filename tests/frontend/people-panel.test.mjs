@@ -1,13 +1,12 @@
-// Add Person in the panel (WP-20, CAP-020; Issue #226 scope item 3).
+// People in the panel (WP-20, CAP-020, DL-227; Issue #267).
 //
 // Drives the real panel element with minimal browser stand-ins and a scripted Home
-// Assistant connection. Verifies BW-REQ-1776 (adding a Person is Home Assistant's own
-// person/create; the new Person opens by its native identifier, and nothing else is
-// written), BW-REQ-2065 for People (a refused create adds nothing and keeps the
-// household's input to try again) and the Unsaved Changes standard on this surface:
-// BW-REQ-2274 (no silent loss of a typed name), BW-REQ-2277 (Save and leave, Discard
-// changes, Keep editing) and BW-REQ-2279 (Add Person uses the one shared guard, giving
-// only its own save and discard). Synthetic data only.
+// Assistant connection. Verifies BW-REQ-1776 (People are Home Assistant's own, read live;
+// the panel itself writes nothing: every native write is the Person dialog's, tested in
+// person-dialog.test.mjs), the Person dialog's outcomes in the panel (a new Person opens
+// by its native identifier with a notice; a deleted Person returns to the People cards),
+// Guest as a household setting read from nowhere, and that Add Person and editing follow
+// Home Assistant's own rule. Synthetic data only.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -103,13 +102,17 @@ function answering(panel, ...answers) {
   return log;
 }
 
-// Home Assistant's People, and the writes the panel sends.
-function connection({ isAdmin = true, failCreate = null } = {}) {
+// Home Assistant's People through BehavesWell's read-only People commands.
+function connection({ isAdmin = true } = {}) {
   const state = {
-    people: [{ person_id: "alex", name: "Alex", is_self: true }],
+    people: [
+      { person_id: "alex", name: "Alex", is_self: true, picture: null, device_trackers: 1, editable: true },
+      { person_id: "sam", name: "Sam", is_self: false, picture: null, device_trackers: 0, editable: true },
+    ],
     calls: [],
   };
   state.hass = {
+    states: {},
     callWS: async (msg) => {
       state.calls.push(msg);
       if (msg.type === "htbw/app/info") {
@@ -123,15 +126,12 @@ function connection({ isAdmin = true, failCreate = null } = {}) {
         if (!person) {
           throw { code: "not_found" };
         }
-        return { ...person, voice_identity: { blocker: "consent_not_granted" } };
-      }
-      if (msg.type === "person/create") {
-        if (failCreate) {
-          throw failCreate;
-        }
-        const id = msg.name.toLowerCase();
-        state.people.push({ person_id: id, name: msg.name, is_self: false });
-        return { id, name: msg.name, user_id: null, device_trackers: [], picture: null };
+        return {
+          ...person,
+          presence: "home",
+          device_trackers: [],
+          voice_identity: { blocker: person.is_self ? "consent_not_granted" : "private" },
+        };
       }
       throw new Error(`unexpected ${msg.type}`);
     },
@@ -145,10 +145,10 @@ const settle = async () => {
   }
 };
 
-async function openPeople(options) {
+async function openAt(path, options) {
   const ha = connection(options);
   const panel = new Panel();
-  panel.route = { prefix: "/htbw", path: "/people" };
+  panel.route = { prefix: "/htbw", path };
   panel.hass = ha.hass;
   await settle();
   navigations = 0;
@@ -156,115 +156,90 @@ async function openPeople(options) {
   return { ha, panel, html: () => panel.shadowRoot.html };
 }
 
-function typeName(panel, name) {
-  click(panel, { tag: "button", "data-action": "add-person" });
-  panel._syncPersonName({ value: name });
-}
-
 const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && !c.type.startsWith("htbw/people/"));
 
-test("the People list reads Home Assistant's People", async () => {
-  const { ha, html } = await openPeople();
+test("the People cards read Home Assistant's People, with Guest after them", async () => {
+  const { ha, html } = await openAt("/people");
   assert.ok(ha.calls.some((c) => c.type === "htbw/people/list"));
-  assert.match(html(), /<a href="\/htbw\/people\/alex" data-nav>/);
+  assert.match(html(), /<a class="place-card" href="\/htbw\/people\/alex" data-nav>/);
+  assert.match(html(), /<a class="place-card guest-card" href="\/htbw\/people\/~guest" data-nav>/);
   assert.match(html(), /data-action="add-person"/);
+  assert.equal(writes(ha).length, 0, "reading writes nothing");
 });
 
-test("Add Person is Home Assistant's own person/create, then the new Person opens", async () => {
-  const { ha, panel, html } = await openPeople();
-  typeName(panel, "  Robin ");
-  assert.match(html(), /<form class="inline-form person-form" data-form="person"/);
-  await panel._submitPerson(null);
-  await settle();
-  assert.deepEqual(writes(ha), [{ type: "person/create", name: "Robin" }], "only Home Assistant's own Person is written");
-  assert.equal(panel._personForm, null);
-  assert.equal(lastPath, "/htbw/people/robin", "the new Person, by its native identifier");
-  // Home Assistant hands the panel the new route.
+test("a new Person opens by its native identifier, with a notice; nothing else is written", async () => {
+  const { ha, panel, html } = await openAt("/people");
+  ha.people.push({ person_id: "robin", name: "Robin", is_self: false, picture: null, device_trackers: 0, editable: true });
+  await panel._personSaved({ mode: "create", personId: "robin", name: "Robin", complete: true });
+  assert.equal(lastPath, "/htbw/people/robin");
   panel.route = { prefix: "/htbw", path: "/people/robin" };
   await settle();
   assert.ok(ha.calls.some((c) => c.type === "htbw/people/get" && c.person_id === "robin"));
   assert.match(html(), /<h1 id="main-heading" tabindex="-1">Robin<\/h1>/);
   assert.match(html(), /Robin was added to Home Assistant&#39;s People\./);
-  assert.match(html(), /data-voice-identity="consent_not_granted"/);
+  assert.match(html(), /aria-label="Person views"/);
+  assert.equal(writes(ha).length, 0, "the panel itself writes nothing");
 });
 
-test("a refused create adds nothing and keeps the typed name to try again", async () => {
-  const { ha, panel, html } = await openPeople({ failCreate: { code: "unauthorized" } });
-  typeName(panel, "Robin");
-  assert.equal(await panel._submitPerson(null), false);
+test("a new Person whose sign-in was not created says so", async () => {
+  const { ha, panel, html } = await openAt("/people");
+  ha.people.push({ person_id: "robin", name: "Robin", is_self: false, picture: null, device_trackers: 0, editable: true });
+  await panel._personSaved({ mode: "create", personId: "robin", name: "Robin", complete: false });
+  panel.route = { prefix: "/htbw", path: "/people/robin" };
   await settle();
-  assert.equal(navigations, 0, "stays on the People list");
-  assert.equal(panel._personForm.name, "Robin");
-  assert.equal(panel._personForm.pending, false);
-  assert.match(html(), /data-person-name value="Robin"/);
-  assert.match(html(), /role="alert" class="form-error">Only a Home Assistant administrator can add a Person/);
-  assert.equal(ha.people.length, 1, "no Person was added");
-  assert.equal(panel._guard.dirtySources([panel._personSource]).length, 1, "still unsaved");
+  assert.match(html(), /class="notice warning-box" role="status">Robin was added[\s\S]*sign-in was not created/);
 });
 
-test("a name already in use is added only after the household confirms", async () => {
-  const { ha, panel, html } = await openPeople();
-  typeName(panel, "alex");
-  assert.equal(await panel._submitPerson(null), false);
-  assert.equal(writes(ha).length, 0, "nothing sent before the confirmation");
-  assert.match(html(), /A Person named alex already exists\./);
-  const box = new Element({ tag: "input", "data-person-confirm": "" });
-  box.checked = true;
-  panel._onChange({ target: box });
-  assert.equal(await panel._submitPerson(null), true);
-  assert.deepEqual(writes(ha), [{ type: "person/create", name: "alex" }]);
+test("an edited Person is read again on the same page", async () => {
+  const { ha, panel, html } = await openAt("/people/sam/setup");
+  ha.people[1].name = "Samantha";
+  await panel._personSaved({ mode: "update", personId: "sam", name: "Samantha", complete: true });
+  await settle();
+  assert.equal(navigations, 0, "stays on the Person");
+  assert.match(html(), /<h1 id="main-heading" tabindex="-1">Samantha<\/h1>/);
+  assert.match(html(), /Saved Samantha\./);
 });
 
-test("Cancel discards the typed name; an empty name is never sent", async () => {
-  const { ha, panel } = await openPeople();
-  typeName(panel, " ");
-  assert.equal(await panel._submitPerson(null), false);
-  assert.equal(panel._personForm.error, "name_required");
-  panel._syncPersonName({ value: "Robin" });
-  click(panel, { tag: "button", "data-action": "cancel-person" });
-  assert.equal(panel._personForm, null);
+test("a deleted Person returns to the People cards with a notice", async () => {
+  const { ha, panel, html } = await openAt("/people/sam");
+  ha.people.splice(1, 1);
+  await panel._personDeleted({ personId: "sam", name: "Sam" });
+  assert.equal(lastPath, "/htbw/people");
+  panel.route = { prefix: "/htbw", path: "/people" };
+  await settle();
+  assert.match(html(), /Sam was deleted from Home Assistant&#39;s People\./);
+  assert.ok(!html().includes("/htbw/people/sam"));
+});
+
+test("Guest is a household setting: its page reads nothing from Home Assistant", async () => {
+  const { ha, html } = await openAt("/people/~guest");
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/people/get"), "no Person is looked up");
+  assert.match(html(), /<h1 id="main-heading" tabindex="-1">Guest<\/h1>/);
+  assert.match(html(), /Guest is a household setting, not a Person\./);
+  assert.ok(!html().includes('data-action="edit-person"'));
   assert.equal(writes(ha).length, 0);
 });
 
-test("leaving with a typed name asks first: Keep editing, Discard changes, Save and leave", async () => {
-  const { ha, panel } = await openPeople();
-  typeName(panel, "Robin");
-  // Keep editing: nothing changes.
-  let asked = answering(panel, LEAVE.KEEP);
-  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
-  await settle();
-  assert.deepEqual(asked, ["ask", "close"]);
-  assert.equal(navigations, 0);
-  assert.equal(panel._personForm.name, "Robin");
-  // Save and leave: Home Assistant adds the Person, then the household goes where it was going.
-  asked = answering(panel, LEAVE.SAVE);
-  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
-  await settle();
-  assert.deepEqual(writes(ha), [{ type: "person/create", name: "Robin" }]);
-  assert.equal(lastPath, "/htbw/places", "the requested destination, not the new Person");
-  // Discard changes: the typed name is dropped and nothing is sent.
-  const second = await openPeople();
-  typeName(second.panel, "Jordan");
-  answering(second.panel, LEAVE.DISCARD);
-  click(second.panel, { tag: "a", "data-nav": "", href: "/htbw" });
-  await settle();
-  assert.equal(second.panel._personForm, null);
-  assert.equal(writes(second.ha).length, 0);
-  assert.equal(lastPath, "/htbw");
+test("a household member who is not an administrator: no Add Person, and edits only their own Person", async () => {
+  const list = await openAt("/people", { isAdmin: false });
+  assert.match(list.html(), /href="\/htbw\/people\/alex"/);
+  assert.ok(!list.html().includes('data-action="add-person"'));
+  // Even when asked directly, the panel opens no administrator dialog.
+  click(list.panel, { tag: "button", "data-action": "add-person" });
+  click(list.panel, { tag: "button", "data-action": "edit-person", "data-person-id": "sam", "data-mode": "update" });
+  assert.equal(list.panel._personDialog, null);
+  const own = await openAt("/people/alex", { isAdmin: false });
+  assert.match(own.html(), /data-action="edit-person" data-person-id="alex" data-mode="self"/);
+  const other = await openAt("/people/sam", { isAdmin: false });
+  assert.ok(!other.html().includes('data-action="edit-person"'));
+  assert.match(other.html(), /steps are shown only to them\./, "another Person's Voice Identity stays private");
 });
 
-test("opening a Person from the list with no typed name does not ask", async () => {
-  const { panel } = await openPeople();
+test("opening a Person from the cards does not ask about unsaved changes", async () => {
+  const { panel } = await openAt("/people");
   const asked = answering(panel);
   click(panel, { tag: "a", "data-nav": "", href: "/htbw/people/alex" });
   await settle();
   assert.equal(asked.length, 0);
   assert.equal(lastPath, "/htbw/people/alex");
-});
-
-test("a household member who is not an administrator is not offered Add Person", async () => {
-  const { ha, html } = await openPeople({ isAdmin: false });
-  assert.match(html(), /<a href="\/htbw\/people\/alex" data-nav>/);
-  assert.ok(!html().includes('data-action="add-person"'));
-  assert.equal(writes(ha).length, 0);
 });

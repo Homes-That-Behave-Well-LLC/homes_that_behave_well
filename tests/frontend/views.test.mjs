@@ -180,6 +180,6 @@ test("a selected subject stays fixed above its perspective tabs", () => {
   assert.match(withPerspective, /<span aria-current="page">Setup<\/span>/);
   // The earlier Foundation link still opens Setup.
   assert.match(renderSubject(parseRoute("/places/area_den/foundation")).value, /<span aria-current="page">Setup<\/span>/);
-  // A Framework perspective elsewhere keeps its stage icon and Layer tag.
-  assert.match(renderSubject(parseRoute("/people/alex")).value, /<nav class="perspectives" aria-label="Framework perspectives">/);
+  // A Person has the same two tabs, named for People (DL-227, WP-20).
+  assert.match(renderSubject(parseRoute("/people/alex")).value, /<nav class="perspectives subject-tabs" aria-label="Person views"><ul><li><a href="\/htbw\/people\/alex\/overview" data-nav aria-current="page">/);
 });

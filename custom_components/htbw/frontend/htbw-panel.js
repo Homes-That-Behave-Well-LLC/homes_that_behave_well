@@ -9,7 +9,6 @@
 
 import {
   createMergedPlace,
-  createPerson,
   getPerson,
   getPlace,
   getUnmergePlan,
@@ -24,6 +23,7 @@ import {
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
+import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import {
@@ -57,14 +57,7 @@ import {
   vocabularyWithout,
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
-import {
-  describePersonError,
-  newPersonForm,
-  personFormDirty,
-  personPath,
-  personProblem,
-  personSaveState,
-} from "./people.js";
+import { GUEST_ID, personPath } from "./people.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -184,7 +177,6 @@ button:disabled, input:disabled { opacity: 0.6; cursor: default; }
 .success { color: var(--success-color, var(--primary-text-color)); font-weight: 500; }
 .inline-form, .room-form { max-width: 640px; }
 .inline-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 16px; }
-.inline-form label.check { display: flex; align-items: center; gap: 8px; }
 .inline-form input {
   font: inherit; padding: 8px; border-radius: 4px; max-width: 360px;
   color: var(--primary-text-color); background: var(--card-background-color, transparent);
@@ -215,6 +207,8 @@ section.floor h2 { margin-top: 16px; }
   border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px);
 }
 .place-card:hover { background: var(--secondary-background-color); }
+.guest-card { border-style: dashed; background: transparent; }
+.title-row .person-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; }
 .card-media {
   display: grid; place-items: center; flex: none; height: 96px; overflow: hidden;
   background: var(--secondary-background-color); color: var(--secondary-text-color);
@@ -491,6 +485,10 @@ function dataKeyFor(route) {
     return route.subjectId === null ? "places" : `place:${route.subjectId}`;
   }
   if (route.destination === "people") {
+    // Guest is a household setting with nothing to read yet (DL-227): no request at all.
+    if (route.subjectId === GUEST_ID) {
+      return "guest";
+    }
     return route.subjectId === null ? "people" : `person:${route.subjectId}`;
   }
   return null;
@@ -526,7 +524,6 @@ class HtbwPanel extends HTMLElement {
     this._data = { key: null, state: INITIAL };
     this._form = null;
     this._merge = null;
-    this._personForm = null;
     this._notice = null;
     this._unsubscribe = [];
     this._refreshTimer = null;
@@ -534,6 +531,8 @@ class HtbwPanel extends HTMLElement {
     this._app = undefined;
     this._areaDialog = null;
     this._areaOpener = null;
+    this._personDialog = null;
+    this._personOpener = null;
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
     this._guard = new UnsavedChangesGuard({
@@ -556,20 +555,8 @@ class HtbwPanel extends HTMLElement {
       },
       afterFailure: () => this._focus('.merge-form [role="alert"]') ?? this._focus(".merge-form h2"),
     };
-    // Add Person (WP-20): Save and leave adds the Person and continues where the household
-    // was going; Discard drops the typed name.
-    this._personSource = {
-      isDirty: () => personFormDirty(this._personForm),
-      save: () => this._submitPerson(null, { stay: true }),
-      discard: () => {
-        this._personForm = null;
-        this._render();
-      },
-      afterFailure: () => this._focus('.person-form [role="alert"]') ?? this._focus("#person-name"),
-    };
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
-    this._guard.register(this._personSource);
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -712,7 +699,6 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._form = keepForm ? this._form : null;
       this._merge = null;
-      this._personForm = null;
       // A notice meant for the view being opened (a Person just added) is kept.
       this._notice = this._notice?.key === key ? this._notice : null;
     } else if (this._data.state.status !== "idle") {
@@ -736,6 +722,8 @@ class HtbwPanel extends HTMLElement {
         ? () => listPlaces(this._hass)
         : key === "people"
           ? () => listPeople(this._hass)
+          : key === "guest"
+            ? () => Promise.resolve({ guest: true })
           : key.startsWith("person:")
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
@@ -1113,70 +1101,6 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
-  // Add Person (WP-20): Home Assistant's own person/create, with the household's session;
-  // Home Assistant requires an administrator. Only a confirmed create closes the form and
-  // opens the new Person; a refusal keeps the typed name with the reason. ``stay`` is the
-  // Unsaved Changes dialog's Save and leave, which then continues where the household was
-  // going instead.
-  async _submitPerson(form, { stay = false } = {}) {
-    const current = this._personForm;
-    if (!current || current.pending) {
-      return false;
-    }
-    const name = form?.querySelector("input[data-person-name]")?.value ?? current.name;
-    const confirmSame = form?.querySelector("input[data-person-confirm]")?.checked ?? current.confirmSame;
-    const people = this._data.state.data?.people ?? [];
-    const problem = personProblem(people, { name, confirmSame });
-    if (problem) {
-      this._personForm = { ...current, name, confirmSame, error: problem };
-      this._render();
-      this._focus(problem === "same_name" ? "input[data-person-confirm]" : "#person-name");
-      return false;
-    }
-    const key = this._data.key;
-    this._personForm = { ...current, name, confirmSame, pending: true, error: null };
-    this._render();
-    try {
-      const created = await createPerson(this._hass, { name: name.trim() });
-      this._personForm = null;
-      if (stay || this._data.key !== key) {
-        return true;
-      }
-      if (created && typeof created.id === "string" && created.id) {
-        this._notice = { kind: "person-created", key: `person:${created.id}` };
-        navigate(personPath(created.id));
-      } else {
-        await this._loadData();
-      }
-      return true;
-    } catch (error) {
-      if (this._personForm) {
-        this._personForm = { ...this._personForm, pending: false, error: describePersonError(error) };
-        if (this._data.key === key) {
-          this._render();
-          if (!stay) {
-            this._focus('.person-form [role="alert"]');
-          }
-        }
-      }
-      return false;
-    }
-  }
-
-  // While typing a name, only the Add button follows it; the form is not redrawn, so focus
-  // and the caret stay where they are.
-  _syncPersonName(input) {
-    if (!this._personForm || this._personForm.pending) {
-      return;
-    }
-    this._personForm = { ...this._personForm, name: input.value };
-    this._guard.sync();
-    const button = this.shadowRoot.querySelector("[data-person-save]");
-    if (button) {
-      button.className = saveActionClass(personSaveState(this._personForm));
-    }
-  }
-
   _onSubmit(event) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) {
@@ -1191,8 +1115,6 @@ class HtbwPanel extends HTMLElement {
       this._submitMerge(form);
     } else if (form.dataset.form === "unmerge") {
       this._submitUnmerge();
-    } else if (form.dataset.form === "person") {
-      this._submitPerson(form);
     }
   }
 
@@ -1206,7 +1128,6 @@ class HtbwPanel extends HTMLElement {
       data: this._data.state,
       form: this._form,
       merge: this._merge,
-      personForm: this._personForm,
       notice: this._notice,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
@@ -1293,6 +1214,68 @@ class HtbwPanel extends HTMLElement {
   _areaDialogClosed() {
     const opener = this._areaOpener;
     this._areaOpener = null;
+    if (opener) {
+      setTimeout(() => this._focus(opener), 0);
+    }
+  }
+
+  // --- The Person dialog (WP-20, DL-227) ----------------------------------------------
+  //
+  // Add Person and the pencil beside a Person's name open one dialog inside BehavesWell
+  // Core, as Places do. It writes only through Home Assistant's own People and user
+  // commands with the household's own session, and Home Assistant decides who may use
+  // them: an administrator, or a household member changing their own name and picture.
+  // The controls follow the same rule, but Home Assistant's refusal is the protection.
+
+  _openPersonDialog(mode, personId = null) {
+    const allowed = mode === "self" || this._isAdmin();
+    if (!allowed || typeof document === "undefined") {
+      return;
+    }
+    definePersonDialog();
+    if (!this._personDialog) {
+      this._personDialog = document.createElement(PERSON_DIALOG_TAG);
+      this._personDialog.addEventListener("htbw-person-saved", (event) => this._personSaved(event.detail));
+      this._personDialog.addEventListener("htbw-person-deleted", (event) => this._personDeleted(event.detail));
+      this._personDialog.addEventListener("htbw-person-dialog-closed", () => this._personDialogClosed());
+      this._personDialog.leaveGuard = this._guard;
+      this._guard.register(this._personDialog.leaveSource);
+      this.shadowRoot.append(this._personDialog);
+    }
+    this._personOpener = mode === "create" ? '[data-action="add-person"]' : '[data-action="edit-person"]';
+    this._personDialog.open({ hass: this._hass, mode, personId });
+  }
+
+  // Home Assistant has confirmed the Person. A new Person's page opens; an edited Person's
+  // page, or the People cards, are read again.
+  _personSaved({ mode, personId, complete }) {
+    if (mode === "create" && personId) {
+      const key = `person:${personId}`;
+      this._notice = { kind: complete ? "person-created" : "person-created-no-sign-in", key };
+      if (this._data.key !== key) {
+        this._personOpener = null;
+        navigate(personPath(personId));
+        return Promise.resolve();
+      }
+    } else if (personId && complete) {
+      this._notice = { kind: "person-saved", key: `person:${personId}` };
+    }
+    return this._loadData();
+  }
+
+  _personDeleted({ name }) {
+    this._personOpener = null;
+    this._notice = { kind: "person-deleted", name, key: "people" };
+    if (this._data.key === "people") {
+      return this._loadData();
+    }
+    navigate(personPath(null));
+    return Promise.resolve();
+  }
+
+  _personDialogClosed() {
+    const opener = this._personOpener;
+    this._personOpener = null;
     if (opener) {
       setTimeout(() => this._focus(opener), 0);
     }
@@ -1390,16 +1373,9 @@ class HtbwPanel extends HTMLElement {
         this._render();
         this._focus(".merge-form h2");
       } else if (action.dataset.action === "add-person") {
-        this._personForm = newPersonForm();
-        this._render();
-        this._focus("#person-name");
-      } else if (action.dataset.action === "cancel-person") {
-        // Cancel discards the typed name, like the Merge form's Cancel.
-        if (this._personForm && !this._personForm.pending) {
-          this._personForm = null;
-          this._render();
-          this._focus(`[data-action="add-person"]`);
-        }
+        this._openPersonDialog("create");
+      } else if (action.dataset.action === "edit-person") {
+        this._openPersonDialog(action.dataset.mode === "self" ? "self" : "update", action.dataset.personId);
       } else if (action.dataset.action === "cancel-merge") {
         this._merge = null;
         this._render();
@@ -1461,10 +1437,9 @@ class HtbwPanel extends HTMLElement {
 
   // The surfaces a move to `path` (a panel route path, or null for outside the panel)
   // would leave. Room Setup is left unless the move stays on the same Place's Setup tab;
-  // the Merge and Unmerge forms unless it stays on the Places list; the Add Person form
-  // unless it stays on the People list. The same page is no
-  // departure. The Area modal stays open over any panel view, so only leaving the panel
-  // leaves it.
+  // the Merge and Unmerge forms unless it stays on the Places list. The same page is no
+  // departure. The Area and Person dialogs stay open over any panel view, so only leaving
+  // the panel leaves them.
   _departing(path) {
     if (path !== null && this._route && path === this._route.path) {
       return [];
@@ -1480,11 +1455,11 @@ class HtbwPanel extends HTMLElement {
     if (!(places && target.subjectId === null)) {
       sources.push(this._mergeSource);
     }
-    if (!(Boolean(target?.valid) && target.destination === "people" && target.subjectId === null)) {
-      sources.push(this._personSource);
-    }
     if (path === null && this._areaDialog?.leaveSource) {
       sources.push(this._areaDialog.leaveSource);
+    }
+    if (path === null && this._personDialog?.leaveSource) {
+      sources.push(this._personDialog.leaveSource);
     }
     return sources;
   }
@@ -1517,10 +1492,6 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
-      return;
-    }
-    if (target.matches("input[data-person-confirm]") && this._personForm && !this._personForm.pending) {
-      this._personForm = { ...this._personForm, confirmSame: target.checked };
       return;
     }
     if (!this._form || this._form.pending) {
@@ -1717,10 +1688,6 @@ class HtbwPanel extends HTMLElement {
     }
     if (target instanceof Element && target.matches("input[data-merged-name]")) {
       this._syncMergedName(target);
-      return;
-    }
-    if (target instanceof Element && target.matches("input[data-person-name]")) {
-      this._syncPersonName(target);
       return;
     }
     if (target instanceof Element && target.matches("input[data-merge-name]") && this._merge && !this._merge.pending) {

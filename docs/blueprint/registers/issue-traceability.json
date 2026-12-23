@@ -5004,7 +5004,14 @@
     "BW-REQ-2278",
     "BW-REQ-2279",
     "BW-REQ-2280",
-    "BW-REQ-2281"
+    "BW-REQ-2281",
+    "BW-REQ-2282",
+    "BW-REQ-2283",
+    "BW-REQ-2284",
+    "BW-REQ-2285",
+    "BW-REQ-2286",
+    "BW-REQ-2287",
+    "BW-REQ-2288"
    ],
    "work_packages": [
     "WP-00",
@@ -5713,7 +5720,14 @@
    "requirements": [
     "BW-REQ-1776",
     "BW-REQ-1857",
-    "BW-REQ-1858"
+    "BW-REQ-1858",
+    "BW-REQ-2282",
+    "BW-REQ-2283",
+    "BW-REQ-2284",
+    "BW-REQ-2285",
+    "BW-REQ-2286",
+    "BW-REQ-2287",
+    "BW-REQ-2288"
    ],
    "work_packages": [
     "WP-20"

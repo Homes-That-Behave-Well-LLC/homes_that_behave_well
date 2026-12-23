@@ -32,30 +32,37 @@ export const LAYERS = Object.freeze([
   Object.freeze({ key: "concierge", layer: 6 }),
 ]);
 
-// Perspectives that accepted architecture establishes for each subject in #226:
-// People > Identity (Voice Identity, #225). Settings are never invented for symmetry
-// (UX/IA §18); later issues add perspectives only as architecture establishes them.
-// Assets arrive with #222. Places use the Overview and Setup tabs below (WP-19); their
-// Foundation configuration is in Setup.
+// Perspectives that accepted architecture establishes for each subject in #226. Settings
+// are never invented for symmetry (UX/IA §18); later issues add perspectives only as
+// architecture establishes them. Assets arrive with #222. Places and People use the
+// Overview and Setup tabs below.
 export const APPLICABLE = Object.freeze({
-  people: Object.freeze(["identity"]),
   assets: Object.freeze([]),
 });
 
 // A selected Place has two tabs, Overview (the default) then Setup (DL-214, WP-19), in
 // place of its Foundation perspective. The Framework stays within the subject: every Setup
-// section of a Place is a Foundation (Layer 0) responsibility, and Setup says so. People
-// keep their Identity perspective until their own Overview/Setup package is built.
+// section of a Place is a Foundation (Layer 0) responsibility, and Setup says so. A
+// selected Person, and the household's Guest, have the same two tabs (DL-227, WP-20);
+// their Setup spans several Framework responsibilities, so it names none.
 export const SUBJECT_TABS = Object.freeze({
   places: Object.freeze([
     Object.freeze({ key: "overview", tab: true }),
     Object.freeze({ key: "setup", tab: true, layer: 0, framework: "foundation" }),
   ]),
+  people: Object.freeze([
+    Object.freeze({ key: "overview", tab: true }),
+    Object.freeze({ key: "setup", tab: true }),
+  ]),
 });
 
 // Earlier links keep working: /places/<id>/foundation opens Setup, which holds the
-// Foundation configuration the Foundation perspective used to show.
-const TAB_ALIASES = Object.freeze({ places: Object.freeze({ foundation: "setup" }) });
+// Foundation configuration the Foundation perspective used to show; /people/<id>/identity
+// opens a Person's Overview, which holds the Voice Identity status Identity used to show.
+const TAB_ALIASES = Object.freeze({
+  places: Object.freeze({ foundation: "setup" }),
+  people: Object.freeze({ identity: "overview" }),
+});
 
 export function perspectivesFor(destination) {
   if (SUBJECT_TABS[destination]) {

@@ -1,133 +1,214 @@
-// People, Slice 3 (WP-20, CAP-020; Issue #226 scope item 3): the People list, Add Person
-// and a Person's Identity perspective, as pure views.
+// People (WP-20, CAP-020; Issue #267): the People cards, the household's Guest, and a
+// Person's Overview and Setup tabs, as pure views laid out as Places are (DL-227).
 //
-// Verifies BW-REQ-1776 (every Home Assistant Person is shown, by Home Assistant's own
-// name; adding one is Home Assistant's own Person) and BW-REQ-2276 (the Add button turns
-// blue only while a typed name is unsaved). Synthetic data only.
+// Verifies BW-REQ-1776 (every Home Assistant Person is shown by Home Assistant's own name,
+// read live, with no copy), the Places presentation reused for People, Guest as a
+// household setting that is never a Person, viewer-scoped detail (sign-in details for
+// administrators only; Voice Identity detail for the Person only) and that nothing is
+// invented: no activity, no setup, no Guest permissions. Synthetic data only.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  NATIVE_PEOPLE_PATH,
-  describePersonError,
-  newPersonForm,
-  personFormDirty,
+  GUEST_ID,
+  isGuest,
+  personEditAction,
+  personEditMode,
   personName,
   personPath,
-  personProblem,
+  renderGuestOverview,
+  renderGuestSetup,
   renderPeopleList,
-  renderPersonIdentity,
-  sameNameExists,
+  renderPersonOverview,
+  renderPersonSetup,
 } from "../../custom_components/htbw/frontend/people.js";
 import { renderMain } from "../../custom_components/htbw/frontend/views.js";
 import { parseRoute } from "../../custom_components/htbw/frontend/routes.js";
 
+const PICTURE = "/api/image/serve/0123456789abcdef0123456789abcdef/512x512";
 const PEOPLE = [
-  { person_id: "alex", name: "Alex", is_self: true },
-  { person_id: "sam", name: "Sam <b>", is_self: false },
+  { person_id: "alex", name: "Alex", is_self: true, picture: PICTURE, device_trackers: 2, editable: true },
+  { person_id: "sam", name: "Sam <b>", is_self: false, picture: null, device_trackers: 0, editable: true },
+  { person_id: "robin", name: "Robin", is_self: false, picture: null, device_trackers: 1, editable: false },
 ];
+const ADMIN_PEOPLE = PEOPLE.map((p, i) => ({ ...p, can_sign_in: i === 0 }));
 const READY = (data) => ({ status: "ready", data, error: null });
-const LIST = READY({ people: PEOPLE });
 const APP = (isAdmin) => ({ status: "ready", data: { version: "test", is_admin: isAdmin }, error: null });
+const PERSON = (extra = {}) =>
+  READY({
+    person_id: "alex",
+    name: "Alex",
+    is_self: true,
+    picture: PICTURE,
+    editable: true,
+    presence: "home",
+    device_trackers: [{ entity_id: "device_tracker.alex_phone", name: "Alex's phone" }],
+    voice_identity: { blocker: "consent_not_granted" },
+    ...extra,
+  });
 
-test("every Person is listed by Home Assistant's name, each opening its Person page", () => {
-  const view = renderPeopleList(LIST, { isAdmin: false }).value;
-  assert.match(view, /<a href="\/htbw\/people\/alex" data-nav>[\s\S]*?<span class="subject-name">Alex<\/span><span class="subject-meta">You<\/span>/);
-  assert.match(view, /<a href="\/htbw\/people\/sam" data-nav>[\s\S]*?Sam &lt;b&gt;<\/span><\/span>/, "names are escaped");
-  assert.ok(!view.includes("user_id"), "no Home Assistant account identifier is shown");
+test("People cards: picture or the People icon, name, setup status, trackers; each opens its page", () => {
+  const view = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: false }).value;
+  assert.match(view, /<ul class="place-grid people-grid">/, "the Places card grid");
+  assert.match(view, /<a class="place-card" href="\/htbw\/people\/alex" data-nav>\s*<span class="card-media has-picture"><img src="\/api\/image\/serve\/0123456789abcdef0123456789abcdef\/512x512" alt="" loading="lazy">/);
+  assert.match(view, /<span class="subject-name">Alex<\/span><span class="subject-meta">You<\/span><span class="status">No BehavesWell Setup Yet<\/span><span class="status configured">2 device trackers<\/span>/);
+  assert.match(view, /href="\/htbw\/people\/sam" data-nav>\s*<span class="card-media"><svg class="icon"/, "the People icon without a picture");
+  assert.match(view, /Sam &lt;b&gt;<\/span>/, "names are escaped");
+  assert.match(view, /No device tracker/);
+  assert.match(view, /Defined in Home Assistant&#39;s configuration/, "a YAML Person says so");
   assert.equal(personPath("alex"), "/htbw/people/alex");
 });
 
-test("only an administrator is offered Add Person", () => {
-  assert.ok(!renderPeopleList(LIST, { isAdmin: false }).value.includes('data-action="add-person"'));
-  const admin = renderPeopleList(LIST, { isAdmin: true }).value;
-  assert.match(admin, /<button type="button" class="button accent" data-action="add-person" aria-label="Add a Person to Home Assistant">/);
-  // While the form is open, the toolbar's Add Person gives way to it.
-  const open = renderPeopleList(LIST, { isAdmin: true, form: newPersonForm() }).value;
-  assert.ok(!open.includes('data-action="add-person"'));
-  assert.match(open, /<form class="inline-form person-form" data-form="person"/);
+test("People cards never show Home Assistant user ids; sign-in status is an administrator's", () => {
+  const member = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: false }).value;
+  assert.ok(!member.includes("user_id") && !member.includes("Can sign in") && !member.includes("No sign-in"));
+  const admin = renderPeopleList(READY({ people: ADMIN_PEOPLE }), { isAdmin: true }).value;
+  assert.match(admin, /<span class="status configured">Can sign in<\/span>/);
+  assert.match(admin, /<span class="status">No sign-in<\/span>/);
+  assert.ok(!/voiceprint/i.test(admin));
 });
 
-test("an empty household, loading and a failed load each say so", () => {
-  assert.match(renderPeopleList(READY({ people: [] }), { isAdmin: true }).value, /Home Assistant has no People yet\. Use Add Person/);
+test("Guest: its own card, drawn apart, a household setting and never a Person", () => {
+  const view = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: true }).value;
+  assert.match(view, /<li class="guest"><a class="place-card guest-card" href="\/htbw\/people\/~guest" data-nav>/);
+  assert.match(view, /<span class="subject-name">Guest<\/span><span class="subject-meta">Household setting, not a Person<\/span><span class="status">Not available yet<\/span>/);
+  assert.ok(view.indexOf('class="guest"') > view.indexOf("/htbw/people/robin"), "after the People");
+  const empty = renderPeopleList(READY({ people: [] }), { isAdmin: true }).value;
+  assert.match(empty, /Home Assistant has no People yet\. Use Add Person/);
+  assert.match(empty, /guest-card/, "Guest is there even before any Person");
+  assert.equal(isGuest(GUEST_ID), true);
+  assert.equal(isGuest("guest"), false, "a Person with the id guest is a Person");
+});
+
+test("Guest's pages show readiness only: no permissions, defaults or behaviour are invented", () => {
+  const overview = renderGuestOverview().value;
+  assert.match(overview, /Guest is a household setting, not a Person\./);
+  assert.match(overview, /never takes on a named Person&#39;s permissions/);
+  assert.match(overview, /Nothing about guests can be configured yet\./);
+  assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);
+  const setup = renderGuestSetup().value;
+  assert.match(setup, /Guest Configuration/);
+  assert.ok(!/<input|<select|<button/.test(setup), "nothing to set yet");
+  assert.ok(!/<input|<select|<button/.test(overview));
+});
+
+test("only an administrator is offered Add Person, which opens a dialog", () => {
+  assert.ok(!renderPeopleList(READY({ people: PEOPLE }), { isAdmin: false }).value.includes('data-action="add-person"'));
+  const admin = renderPeopleList(READY({ people: PEOPLE }), { isAdmin: true }).value;
+  assert.match(admin, /<button type="button" class="button accent" data-action="add-person" aria-label="Add a Person to Home Assistant">/);
+  assert.ok(!admin.includes("<form"), "not an inline form");
+});
+
+test("loading, a failed load, and a deleted Person's notice", () => {
   assert.match(renderPeopleList({ status: "loading", data: null, error: null }, { isAdmin: true }).value, /role="status">Loading…/);
   const failed = renderPeopleList({ status: "error", data: null, error: { kind: "connection" } }, { isAdmin: true }).value;
   assert.match(failed, /role="alert">The connection to Home Assistant was lost/);
   assert.match(failed, /data-action="reload-data"/);
+  const deleted = renderPeopleList(READY({ people: [] }), { isAdmin: true, notice: { kind: "person-deleted", name: "Sam" } }).value;
+  assert.match(deleted, /class="success" role="status">Sam was deleted from Home Assistant&#39;s People\./);
 });
 
-test("the Add button is blue only while a typed name is unsaved (BW-REQ-2276)", () => {
-  const empty = renderPeopleList(LIST, { isAdmin: true, form: newPersonForm() }).value;
-  assert.match(empty, /<button type="submit" class="button outlined" data-person-save >Add<\/button>/);
-  const typed = renderPeopleList(LIST, { isAdmin: true, form: { ...newPersonForm(), name: "Robin" } }).value;
-  assert.match(typed, /<button type="submit" class="button accent" data-person-save >Add<\/button>/);
-  const sending = renderPeopleList(LIST, { isAdmin: true, form: { ...newPersonForm(), name: "Robin", pending: true } }).value;
-  assert.match(sending, /class="button accent" data-person-save disabled>Adding…<\/button>/);
-  assert.match(sending, /data-person-name value="Robin" disabled/);
+test("Overview: Person Status and Identity & Evidence beside Activity & Evidence, nothing fabricated", () => {
+  const view = renderPersonOverview(PERSON()).value;
+  const at = (text) => view.indexOf(text);
+  assert.ok(at('<div class="overview-main">') < at("Person Status"));
+  assert.ok(at("Person Status") < at("Identity &amp; Evidence"));
+  assert.ok(at("Identity &amp; Evidence") < at('<aside class="overview-side"'), "about two-thirds, then the Activity column");
+  assert.match(view, /data-presence>Home</);
+  assert.match(view, /Alex&#39;s phone/);
+  assert.match(view, /BehavesWell Setup<\/span><\/dt><dd><span class="subject-meta">Not available yet/);
+  assert.match(view, /role="status">No activity to show for this Person yet\./);
+  assert.match(renderPersonOverview(PERSON({ presence: "not_home" })).value, /data-presence>Away</);
+  assert.match(renderPersonOverview(PERSON({ presence: "Work" })).value, /data-presence>Work</, "a zone by its name");
+  assert.match(
+    renderPersonOverview(PERSON({ presence: "unknown", device_trackers: [] })).value,
+    /data-presence>Unknown<[\s\S]*Device trackers<\/span><\/dt><dd><span class="setup-value">None/,
+  );
 });
 
-test("the typed name is unsaved input until Home Assistant has the Person", () => {
-  assert.equal(personFormDirty(null), false);
-  assert.equal(personFormDirty(newPersonForm()), false);
-  assert.equal(personFormDirty({ ...newPersonForm(), name: "  " }), false);
-  assert.equal(personFormDirty({ ...newPersonForm(), name: "Robin" }), true);
-  assert.equal(personFormDirty({ ...newPersonForm(), name: "Robin", pending: true }), false, "a request already sent");
-});
-
-test("a name is required, and a name already in use needs the household's confirmation", () => {
-  assert.equal(personProblem(PEOPLE, { name: " " }), "name_required");
-  assert.equal(sameNameExists(PEOPLE, "  alex "), true);
-  assert.equal(personProblem(PEOPLE, { name: "ALEX", confirmSame: false }), "same_name");
-  assert.equal(personProblem(PEOPLE, { name: "ALEX", confirmSame: true }), null);
-  assert.equal(personProblem(PEOPLE, { name: "Robin" }), null);
-  const view = renderPeopleList(LIST, { isAdmin: true, form: { ...newPersonForm(), name: "Alex", error: "same_name" } }).value;
-  assert.match(view, /A Person named Alex already exists\./);
-  assert.match(view, /<input type="checkbox" data-person-confirm aria-describedby="person-same"/);
-  assert.match(view, /role="alert" class="form-error">A Person with this name already exists\./);
-});
-
-test("a refused create keeps the typed name and says why", () => {
-  assert.equal(describePersonError({ code: "unauthorized" }), "unauthorized");
-  assert.equal(describePersonError({ code: 3 }), "connection");
-  assert.equal(describePersonError({ code: "invalid_format" }), "invalid");
-  assert.equal(describePersonError(new Error("boom")), "failed");
-  const view = renderPeopleList(LIST, { isAdmin: true, form: { ...newPersonForm(), name: "Robin", error: "unauthorized" } }).value;
-  assert.match(view, /data-person-name value="Robin"/);
-  assert.match(view, /role="alert" class="form-error">Only a Home Assistant administrator can add a Person\. Nothing was added\./);
-  assert.match(view, /class="button accent" data-person-save >Add/, "still unsaved after a failed save");
-});
-
-test("a Person's Identity perspective shows Voice Identity's current step", () => {
-  const person = (blocker) => READY({ person_id: "alex", name: "Alex", is_self: true, voice_identity: { blocker } });
-  assert.match(renderPersonIdentity(person("consent_not_granted"), { isAdmin: false }).value, /data-voice-identity="consent_not_granted">Not available yet: this Person has not given consent/);
-  assert.match(renderPersonIdentity(person("external_storage_not_configured"), { isAdmin: false }).value, /external storage, where voice data is kept, is not set up/);
-  assert.match(renderPersonIdentity(person("private"), { isAdmin: false }).value, /steps are shown only to them\./);
-  assert.match(renderPersonIdentity(person(null), { isAdmin: false }).value, /data-voice-identity="ready">Everything Voice Identity needs is ready/);
-  assert.match(renderPersonIdentity(person("something_new"), { isAdmin: false }).value, /could not be determined/);
-  assert.equal(personName(person(null)), "Alex");
+test("Voice Identity: the Person's own steps; anyone else, an administrator included, sees it is private", () => {
+  const blocker = (b) => renderPersonOverview(PERSON({ voice_identity: { blocker: b } })).value;
+  assert.match(blocker("consent_not_granted"), /data-voice-identity="consent_not_granted">Not available yet: this Person has not given consent/);
+  assert.match(blocker("external_storage_not_configured"), /external storage, where voice data is kept, is not set up/);
+  assert.match(blocker("private"), /steps are shown only to them\./);
+  assert.match(blocker(null), /data-voice-identity="ready">Everything Voice Identity needs is ready/);
+  assert.match(blocker("something_new"), /could not be determined/);
+  assert.equal(personName(PERSON()), "Alex");
   assert.equal(personName({ status: "loading", data: null, error: null }), null);
+  assert.equal(personName({ status: "idle", data: null, error: null }, GUEST_ID), "Guest");
 });
 
-test("editing a Person stays in Home Assistant's own People page", () => {
-  const person = READY({ person_id: "alex", name: "Alex", is_self: false, voice_identity: { blocker: "private" } });
-  assert.match(renderPersonIdentity(person, { isAdmin: true }).value, new RegExp(`<a href="${NATIVE_PEOPLE_PATH}" data-nav>Open People in Home Assistant</a>`));
-  assert.ok(!renderPersonIdentity(person, { isAdmin: false }).value.includes(NATIVE_PEOPLE_PATH), "only administrators can edit People");
-  assert.match(renderPersonIdentity(person, { isAdmin: true, created: true }).value, /class="success" role="status">Alex was added to Home Assistant&#39;s People\./);
+test("Setup: Home Assistant's Person, then Person Setup, Voice Identity and Permissions as later updates", () => {
+  const view = renderPersonSetup(PERSON(), { isAdmin: false }).value;
+  const order = ["Home Assistant Person", "Person Setup", "Voice Identity", "Permissions"].map((t) => view.indexOf(t));
+  assert.ok(order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), "in that order");
+  assert.match(view, /Name<\/span><\/dt><dd><span class="setup-value">Alex/);
+  assert.match(view, /Picture<\/span><\/dt><dd><span class="setup-value">Set/);
+  assert.match(view, /arrives in a later update/);
+  assert.ok(!view.includes("Sign-in"), "sign-in details are an administrator's");
+  assert.ok(!view.includes("In Home Assistant") && !view.includes("/config/person"), "no standalone hand-off section");
 });
 
-test("People routes show the list and the Person page, not a placeholder", () => {
-  const list = renderMain(parseRoute("/people"), APP(true), { data: LIST }).value;
+test("Setup: an administrator sees the sign-in; the edit control follows Home Assistant's rule", () => {
+  const account = { linked: true, found: true, username: "alex", administrator: true, local_only: false };
+  const admin = renderPersonSetup(PERSON({ is_self: false, account }), { isAdmin: true }).value;
+  assert.match(admin, /data-sign-in>Can sign in as alex, administrator\./);
+  assert.match(admin, /data-action="edit-person" data-person-id="alex" data-mode="update">Edit</);
+  assert.match(renderPersonSetup(PERSON({ account: { linked: false } }), { isAdmin: true }).value, /data-sign-in>Cannot sign in\./);
+  assert.match(renderPersonSetup(PERSON({ account: { linked: true, found: false } }), { isAdmin: true }).value, /no longer exists/);
+  // Yourself, not an administrator: your own name and picture.
+  assert.match(renderPersonSetup(PERSON(), { isAdmin: false }).value, /data-mode="self">Edit your name and picture</);
+  // Someone else, not an administrator: nothing to change.
+  assert.ok(!renderPersonSetup(PERSON({ is_self: false }), { isAdmin: false }).value.includes("edit-person"));
+  // A Person from Home Assistant's configuration files: no one changes it here.
+  const yaml = renderPersonSetup(PERSON({ editable: false }), { isAdmin: true }).value;
+  assert.ok(!yaml.includes("edit-person"));
+  assert.match(yaml, /defined in Home Assistant&#39;s configuration files/);
+});
+
+test("the pencil beside the name: administrators, or the Person themself", () => {
+  assert.equal(personEditMode(PERSON().data, true), "update");
+  assert.equal(personEditMode(PERSON().data, false), "self");
+  assert.equal(personEditMode(PERSON({ is_self: false }).data, false), null);
+  assert.equal(personEditMode(PERSON({ editable: false }).data, true), null);
+  assert.match(
+    personEditAction(PERSON(), true).value,
+    /class="icon-button edit-place edit-person" data-action="edit-person" data-person-id="alex" data-mode="update" aria-label="Edit Alex"/,
+  );
+  assert.equal(personEditAction(PERSON({ is_self: false }), false), "");
+});
+
+test("notices: a new Person, one whose sign-in was not created, and a saved Person", () => {
+  const notice = (kind) => renderPersonOverview(PERSON(), { notice: { kind, key: "person:alex" } }).value;
+  assert.match(notice("person-created"), /class="success" role="status">Alex was added to Home Assistant&#39;s People\./);
+  assert.match(notice("person-created-no-sign-in"), /class="notice warning-box" role="status">Alex was added[\s\S]*sign-in was not created/);
+  assert.match(notice("person-saved"), /Saved Alex\./);
+  assert.ok(!renderPersonOverview(PERSON(), { notice: { kind: "person-created", key: "person:sam" } }).value.includes("was added"));
+});
+
+test("People routes: cards, a Person's Overview and Setup tabs, Guest, and a removed Person", () => {
+  const list = renderMain(parseRoute("/people"), APP(true), { data: READY({ people: PEOPLE }) }).value;
   assert.match(list, /<h1 id="main-heading" tabindex="-1">People<\/h1>/);
-  assert.match(list, /data-action="add-person"/);
-  const page = renderMain(parseRoute("/people/alex"), APP(false), {
-    data: READY({ person_id: "alex", name: "Alex", is_self: true, voice_identity: { blocker: "consent_not_granted" } }),
-  }).value;
+  const page = renderMain(parseRoute("/people/alex"), APP(false), { data: PERSON() }).value;
   assert.match(page, /<h1 id="main-heading" tabindex="-1">Alex<\/h1>/);
-  assert.match(page, /aria-label="Framework perspectives"/, "the Identity perspective");
-  assert.match(page, /id="voice-identity-title"/);
+  assert.match(page, /<nav class="perspectives subject-tabs" aria-label="Person views">/);
+  assert.match(page, /<a href="\/htbw\/people\/alex\/overview" data-nav aria-current="page"><span>Overview<\/span>/);
+  assert.match(page, /<a href="\/htbw\/people\/alex\/setup" data-nav ><span>Setup<\/span>/);
+  assert.match(page, /<img class="person-avatar"/, "the Person's picture in the header");
+  assert.match(page, /data-action="edit-person"[^>]*data-mode="self"/);
+  const setup = renderMain(parseRoute("/people/alex/setup"), APP(false), { data: PERSON() }).value;
+  assert.match(setup, /aria-current="page"><span>Setup/);
+  assert.match(setup, /Person Setup/);
+  // Earlier Identity links open the Overview.
+  assert.match(renderMain(parseRoute("/people/alex/identity"), APP(false), { data: PERSON() }).value, /Person Status/);
+  const guest = renderMain(parseRoute(`/people/${GUEST_ID}`), APP(true), { data: READY({ guest: true }) }).value;
+  assert.match(guest, /<h1 id="main-heading" tabindex="-1">Guest<\/h1>/);
+  assert.ok(!guest.includes("edit-person"), "Guest is not a native Person");
+  assert.match(guest, /Guest Status/);
   const missing = renderMain(parseRoute("/people/gone"), APP(false), {
     data: { status: "error", data: null, error: { kind: "not_found" } },
   }).value;
-  assert.match(missing, /role="alert">This page&#39;s subject no longer exists in Home Assistant\./);
+  assert.match(missing, /This Person does not exist in Home Assistant\./);
+  assert.match(missing, /href="\/htbw\/people" data-nav>Back to People/);
 });

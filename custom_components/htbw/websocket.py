@@ -191,15 +191,15 @@ def ws_people_list(
     {probatio.Required("type"): COMMAND_PEOPLE_GET, probatio.Required("person_id"): str}
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@callback
-def ws_people_get(
+@websocket_api.async_response
+async def ws_people_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """One native Person with its read-only Voice Identity entry point (WP-20)."""
+    """One native Person: Home Assistant attributes and Voice Identity status (WP-20)."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
-    person = get_person(hass, entry, connection.user, msg["person_id"])
+    person = await get_person(hass, entry, connection.user, msg["person_id"])
     if person is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Person")
         return

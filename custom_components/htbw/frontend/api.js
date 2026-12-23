@@ -20,11 +20,56 @@ export function getPerson(hass, personId) {
   return hass.callWS({ type: "htbw/people/get", person_id: personId });
 }
 
-// Home Assistant's own person/create (DL-149 Tier 1), with the household's own session;
-// Home Assistant requires an administrator. Resolves with the new Person, including its id.
-// Only the name is sent: picture, account and device trackers stay in Home Assistant.
-export function createPerson(hass, { name }) {
-  return hass.callWS({ type: "person/create", name });
+// --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------
+// Home Assistant's own commands, with the household's own session. Home Assistant decides
+// who may use each: person/list is open to any signed-in user; person/update_own_profile
+// changes only the caller's own Person; every other command here is administrator-only.
+// BehavesWell keeps no copy of any of it, and a password goes only to Home Assistant.
+
+// { storage: [...], config: [...] }: People made in the UI, and those in YAML.
+export function listPersonRegistry(hass) {
+  return hass.callWS({ type: "person/list" });
+}
+
+// Resolves with the new Person, including its id.
+export function createPerson(hass, fields) {
+  return hass.callWS({ type: "person/create", ...fields });
+}
+
+export function updatePerson(hass, personId, fields) {
+  return hass.callWS({ type: "person/update", person_id: personId, ...fields });
+}
+
+export function deletePerson(hass, personId) {
+  return hass.callWS({ type: "person/delete", person_id: personId });
+}
+
+// The caller's own name and picture (no administrator needed).
+export function updateOwnProfile(hass, changes) {
+  return hass.callWS({ type: "person/update_own_profile", ...changes });
+}
+
+export function listUsers(hass) {
+  return hass.callWS({ type: "config/auth/list" });
+}
+
+// Resolves with { user }, including its id.
+export function createUser(hass, fields) {
+  return hass.callWS({ type: "config/auth/create", ...fields });
+}
+
+// Home Assistant's own sign-in (username and password) for a user.
+export function createSignIn(hass, { userId, username, password }) {
+  return hass.callWS({
+    type: "config/auth_provider/homeassistant/create",
+    user_id: userId,
+    username,
+    password,
+  });
+}
+
+export function deleteUser(hass, userId) {
+  return hass.callWS({ type: "config/auth/delete", user_id: userId });
 }
 
 // --- Native Area, Floor and Label registries (DL-149 Tier 1, DL-173) --------------------

@@ -138,7 +138,7 @@ Each approval statement is text the Owner may make, amend or refuse; none is rec
 ### DEC-08 — People boundary: Person configuration in htbw.household, authority in htbw.trust (Group A, OWNER APPROVED)
 
 - **A. Title:** People boundary: Person configuration in htbw.household, authority in htbw.trust
-- **B. Governing requirements:** 131 active requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); ledger: DL-151
+- **B. Governing requirements:** 138 active requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); ledger: DL-151
 - **Owner direction:** Owner direction of 2026-12-19, recorded as DL-184: accept the combined household configuration store. Person configuration belongs in the private Person partition of htbw.household; relationships that confer or govern access belong in htbw.trust; Person-related relationships are not placed in trust merely because they reference a Person; each item has one authoritative owner; the Voice Evidence App and Core split is preserved and Voiceprints and biometric evidence never move into a configuration store. Owner approval of 2026-12-19, recorded verbatim as DL-193: the People boundary table (all 15 rows), Person configuration in the private Person partition of htbw.household, every access-granting record in htbw.trust, never recovered from configuration snapshots contrary to the approved trust contract, and the DL-151 Person placement amendment approved. Core owns Person configuration, Person relationships, authorization, identity resolution, evidence eligibility and household policy; Specialized Apps keep their own data-processing and lifecycle responsibilities; the Voice Evidence/Core boundary and the DEC-05 behaviour are preserved. Incorporated in the Foundation contract (People boundary).
 - **C. Current approved architecture:** No accepted People persistence (DL-151 places Person configuration in config entries or subentries). Proposed at 5f2a03e: htbw.people holding configuration and external associations.
 - **D. Proposed change:** Fifteen People items assigned (13 after the Owner-directed review and 2 proposed under DL-187, GAP-40; people_boundary; the Voiceprint association is split into an identity association in the Person partition and voice authorization in htbw.trust): configuration in the Person partition of htbw.household; consent, associations that grant access, delegated access and voice authorization in htbw.trust; identity evidence in Explainability; Voiceprints in App storage; native Person and User untouched.
@@ -595,11 +595,11 @@ no AMENDMENT REQUIRED requirement; they are listed in section 7.1.
 <!-- generated:pkg_coverage -->
 | Release 1.0 coverage | Requirements |
 |---|---|
-| HOME | 2123 |
+| HOME | 2130 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
-Total Release 1.0: 2244. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
+Total Release 1.0: 2251. Amendments by decision: . Every AMENDMENT REQUIRED requirement appears in the amendment table above (checked by blueprint.py validate).
 <!-- /generated:pkg_coverage -->
 
 <!-- generated:pkg_amendments -->

@@ -1521,8 +1521,8 @@
    "decisions": [
     "DEC-08"
    ],
-   "scope": "#226 scope item 3",
-   "tests": "People tests; non-admin",
+   "scope": "#226 scope item 3, corrected and extended by DL-227 (#267): People cards, Guest, Person Overview and Setup tabs, native Person administration (Add Person dialog, edit, delete, Allow login), native administration authorization",
+   "tests": "People, Person dialog and People panel tests; non-admin refusal of native writes",
    "acceptance": "Owner runtime",
    "issues": [
     "#226",
@@ -1530,7 +1530,7 @@
    ],
    "status": "IN_PROGRESS",
    "track": "T2",
-   "objective": "People Slice 3: native Person discovery and Add Person, Person partition in htbw.household.",
+   "objective": "People Slice 3: native Person discovery as Places-style cards, the household Guest card, Person Overview and Setup tabs, and native Person administration through Home Assistant's own commands (DL-227).",
    "deliverables": [
     "People subject pages",
     "Person partition records"
@@ -1539,36 +1539,42 @@
    "definition_of_done": "Owner runtime acceptance",
    "blocking_decisions": [],
    "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
-   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - ACTIVE TASK: Complete MA-1 Owner Acceptance / Close Completed MS-1 Work / Reconcile CAP-112 / Advance to MS-2 / WP-20\" (2026-12-23, #226; recorded by DL-226 for its decisions): \"If WP-20 is dependency-ready, proceed directly with its bounded implementation. Do not initiate another planning cycle.\" Not authorized: \"Do not begin WP-21 or another subsequent package. Do not expand WP-20 into the entire MS-2 milestone.\"; Production; restarting Home Assistant; an HA-DEV reset; deleting household data. Dependency readiness: WP-15 COMPLETED (DL-226); DEC-08 OWNER APPROVED (DL-193); no blocking decision.",
-   "requirements": "BW-REQ-1776, BW-REQ-1857, BW-REQ-1858 (CAP-020); the Unsaved Changes standard BW-REQ-2274 to BW-REQ-2279 on the Add Person form (DL-224 clause 1, gate G-L)",
-   "native_first": "Discovery reads Home Assistant's own person entities live by their native identifier (DL-31, DL-166 clause 5); Add Person is Home Assistant's own person/create websocket command sent from the panel with the household's own session (DL-149 Tier 1), administrator-only as Home Assistant enforces it (the same command Home Assistant's own People settings page uses); editing and deleting stay on Home Assistant's own People page, linked from the Person page. Core has no People write command and acts as no privileged proxy (BW-REQ-1857). No deviation.",
+   "authorization": "Owner directive \"WP-20 — People Experience Alignment, Native Home Assistant Administration and Core UI Consistency\" (2026-12-23, #267; recorded by DL-227): \"a bounded correction of WP-20\", to implement, test, commit, push, verify CI and deploy to HA-DEV. Not authorized: \"Do not close Issue #267. Do not mark WP-20 Owner Accepted. Do not begin WP-21.\"; Production; restarting Home Assistant; an HA-DEV reset. Earlier: the MA-1 directive (2026-12-23, DL-226) that started WP-20.",
+   "requirements": "BW-REQ-1776, BW-REQ-1857, BW-REQ-1858 (CAP-020) and BW-REQ-2282 to BW-REQ-2288 (DL-227 clauses 1 to 7: People cards, Guest, Person page, native Person management and Add Person, Allow login, native administration authorization, shared UI and deferred capabilities); the Unsaved Changes standard BW-REQ-2274 to BW-REQ-2279 on the Person dialog (DL-224 clause 1, gate G-L)",
+   "native_first": "People are read live from Home Assistant's own person entities by their native identifier (DL-31, DL-166 clause 5). Every native write is Home Assistant's own websocket command sent from the panel with the household's own session (DL-149 Tier 1), the same commands Home Assistant's own People and Users pages use: person/create, person/update, person/delete, person/update_own_profile, config/auth/create, config/auth_provider/homeassistant/create and config/auth/delete. Home Assistant enforces their authorization (DL-227 clause 6); Core has no People write command and acts as no privileged proxy (BW-REQ-1857). Named hand-off to Home Assistant's Users page for changing an existing sign-in. No deviation.",
    "implementation": {
-    "commit": "b724bba (implementation), edef6ac (test harness fix)",
-    "backend": "custom_components/htbw/people.py (list_people, get_person: read live, minimized, no user identifier; the Person-specific Voice Identity steps are shown only to that Person, never inferred from administrator status alone, core-object-experience-standard.md section 8, L-6); websocket.py htbw/people/list and htbw/people/get (household users; system users refused)",
-    "frontend": "custom_components/htbw/frontend/people.js (People list, Add Person form, Person Identity perspective with a read-only Voice Identity entry point and a link to Home Assistant's People page); api.js listPeople, getPerson, createPerson (person/create); views.js People routing; htbw-panel.js data loading, the Add Person form and its Unsaved Changes source",
-    "unsaved_changes": "Add Person registers one source on the shared guard (unsaved-changes.js): a typed name is unsaved; the Add button is blue only while unsaved; leaving the People list asks (Save and leave adds the Person then continues; Discard changes drops the name; Keep editing stays); Cancel discards like the Merge form",
-    "failure": "A refused create adds nothing, keeps the typed name and shows the reason (BW-REQ-2065 for People); a Person created but whose page fails to load stays listed by Home Assistant",
-    "tests": "tests/components/htbw/test_people.py (official HA harness, including non-admin and native person/create refusal); tests/frontend/people.test.mjs and tests/frontend/people-panel.test.mjs (Node, CI)",
-    "verification": "Windows Ruff check and format, strict mypy (28 source files): passed; WSL official HA pytest: 556 passed; frontend Node tests in CI at edef6ac: 271 passed, 0 failed; blueprint validate --strict: errors 0. Automated verification is not runtime acceptance."
+    "commit": "Recorded in the #267 progress checkpoint (WP-20 alignment, Core 0.8.0); earlier b724bba, edef6ac (Core 0.7.0)",
+    "backend": "custom_components/htbw/people.py: list_people (cards: name, picture, device tracker count, editable, is_self; can_sign_in for administrators only; no user identifier) and get_person (presence, device trackers, Voice Identity status scoped to the Person (L-6); the linked sign-in for administrators only, read from Home Assistant's auth store, never a credential); websocket.py htbw/people/list and htbw/people/get (household users; system users refused)",
+    "frontend": "people.js (People cards in the Places grid, Guest card and pages, Person Overview and Setup), built from places.js overviewCard, statusRow and activityColumn; person-form.js, person-dialog-view.js and person-dialog.js (the Add Person and Edit Person dialog, modelled on the Area dialog); api.js native People and User commands; navigation.js People Overview and Setup tabs (the Identity link opens Overview); views.js; htbw-panel.js dialog wiring, notices and the Guest route",
+    "unsaved_changes": "The Person dialog registers its own source on the shared guard (unsaved-changes.js), as the Area dialog does: closing with unsaved input asks (Save and leave saves through the dialog's own Create or Save; Discard changes; Keep editing); a failed save keeps every value; the inline Add Person form and its source are removed",
+    "failure": "A refused write keeps the dialog open with every value and Home Assistant's reason; a refused sign-in after the Person was created removes the unfinished user, keeps the Person and continues as Edit Person, so a retry creates no duplicate",
+    "tests": "tests/components/htbw/test_people.py (official HA harness: cards, privacy, native create, edit and delete, Allow login sequence, no password in responses or htbw storage, non-admin refusal of Person, User and Area registry writes, own-profile edit); tests/frontend/people.test.mjs, people-panel.test.mjs, person-dialog.test.mjs, navigation.test.mjs and views.test.mjs (Node, CI)",
+    "verification": "Recorded in the #267 progress checkpoint. Automated verification is not runtime acceptance."
    },
    "deviations": [
     {
      "deliverable": "Person partition records",
-     "disposition": "Not written by WP-20: no governed Person partition field exists before Person Setup and consent (WP-21, #225); WP-20 writes no BehavesWell record. The People boundary (DEC-08) is unchanged."
+     "disposition": "Not written by WP-20: no governed Person partition field exists before Person Setup and consent (WP-21, #225); WP-20 writes no BehavesWell record, and Guest has no storage. The People boundary (DEC-08) is unchanged."
     },
     {
      "deliverable": "People subject pages",
-     "disposition": "The Person page keeps the accepted Identity perspective; the People Overview and Setup tabs (DL-214) depend on WP-21 to WP-25 and WP-62 (core-object-experience-standard.md sections 12 and 13)."
+     "disposition": "Overview and Setup tabs are built (DL-227); their later sections (Person Setup, consent, permissions, preferences, richer Activity) show readiness only and stay with WP-21 to WP-25 and WP-62 (core-object-experience-standard.md sections 12 and 13)."
     }
    ],
    "owner_retest": [
     "Restart HA-DEV and refresh the browser",
-    "As an administrator: People lists every Home Assistant Person by name, with You beside your own",
-    "Add Person: type a new name; Add turns blue; Add; the new Person opens with a confirmation and also appears in Home Assistant Settings > People",
-    "Add Person with a name already in use: the form asks for confirmation before adding a second Person",
-    "With a typed name, select Places or Home: Unsaved changes appears; Keep editing keeps the name; Discard changes drops it; Cancel drops it without asking",
-    "A Person page shows Voice Identity's current step (yours: the next step for you; another Person's: only the household-wide step or that it is private) and, for administrators, Open People in Home Assistant",
-    "As a non-administrator household user: People lists the same People; no Add Person; a Person page opens"
+    "People cards: each Home Assistant Person as a card with picture or People icon, name, You on your own, BehavesWell setup status and device trackers; no user identifiers",
+    "Guest card: after the People, dashed, 'Household setting, not a Person'; its page shows Overview and Setup with readiness only; nothing appears in Home Assistant Settings > People",
+    "Person Overview: Person Status and Identity & Evidence on the left, Activity & Evidence on the right with no invented activity",
+    "Person Setup: Home Assistant Person (with Sign-in for administrators), Person Setup, Voice Identity, Permissions",
+    "Activity & Evidence: the same column and wording style as Places",
+    "Native editing: the pencil or Edit opens Edit person; change name, picture or device trackers; Save; the change appears in Home Assistant Settings > People; Delete removes the Person and keeps their user",
+    "Add Person dialog: name, picture, device trackers; same name asks for confirmation; Create opens the new Person's page and the card appears",
+    "Allow login: with Allow login, username, password and confirmation, Local only and Administrator; the new user appears in Home Assistant Settings > People > Users linked to the Person and can sign in",
+    "Admin-only operations: Add Person, Edit and Delete for administrators; Add Place and the Place pencil unchanged for administrators",
+    "Non-admin view: no Add Person or Add Place; no pencil on other People; your own Person offers 'Edit your name and picture' only; no sign-in details",
+    "Unsaved Changes: with changes in the dialog, Cancel or Escape asks; Keep editing, Discard changes and Save and leave behave as in the Area dialog",
+    "Places nonregression: Places cards, Add Place and Area editing work as before"
    ]
   },
   {

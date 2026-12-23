@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2281,
+   "value": 2288,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2244,
+   "value": 2251,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 815,
+   "value": 822,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -1007,8 +1007,8 @@
     "CAP-020"
    ],
    "release": "R1-FOUNDATION",
-   "requirements": 3,
-   "requirement_ids": "BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858",
+   "requirements": 10,
+   "requirement_ids": "BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858, BW-REQ-2282 to BW-REQ-2288",
    "contracts": [],
    "issues": [
     "#226",
@@ -2123,7 +2123,7 @@
    "work_packages": [
     "WP-20"
    ],
-   "requirements": 3
+   "requirements": 10
   },
   {
    "id": "CAP-021",
@@ -53249,6 +53249,160 @@
    "implementation": "OWNER RUNTIME VERIFIED",
    "verification": [
     "WP-19A"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2282",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2283",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2284",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2285",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2286",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2287",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2288",
+   "feature": "CAP-020",
+   "component": "CMP-APP",
+   "contract": null,
+   "work_packages": [
+    "WP-20"
+   ],
+   "issues": [
+    "#226",
+    "#267"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "IMPLEMENTED",
+   "verification": [
+    "WP-20"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

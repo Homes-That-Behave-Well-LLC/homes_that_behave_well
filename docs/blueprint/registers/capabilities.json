@@ -847,7 +847,8 @@
     "DL-31",
     "DL-149",
     "#226",
-    "DL-166"
+    "DL-166",
+    "DL-227"
    ],
    "release": "R1-FOUNDATION",
    "data": [
@@ -860,7 +861,7 @@
    "depends_on": [
     "CAP-110"
    ],
-   "authorization": "Read household; write admin; same-name confirmation",
+   "authorization": "Read household; native Person and User writes follow Home Assistant's own administrator authorization, enforced by Home Assistant (DL-227 clause 6); a household member edits only their own name and picture; same-name confirmation",
    "evidence": "n/a",
    "explainability": "n/a",
    "automation_exposure": "None",
