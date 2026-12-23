@@ -326,7 +326,8 @@ link to it, but never hold a second copy.
 | Activity & Evidence events and their detail dialog | **Not implemented.** Core has no Room event source yet (WP-30B), so the column shows an empty state; the dialog needs an event and its own DL-175 approval (L-3) |
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
-| People Overview and Setup | **Not implemented**; specified here. People keep their Identity perspective until their package is built |
+| People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **Owner acceptance pending** |
+| People Overview and Setup | **Not implemented**; specified here. People keep their Identity perspective until their packages are built (section 13) |
 
 ## 13. Implementation dependencies and unresolved details (L)
 

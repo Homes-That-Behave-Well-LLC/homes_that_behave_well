@@ -53,16 +53,16 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 106,
+  "with_requirement_level_tests": 109,
   "by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1563,
-   "REQUIREMENT-LEVEL": 106
+   "FEATURE-LEVEL ONLY": 611,
+   "NONE": 1561,
+   "REQUIREMENT-LEVEL": 109
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 692,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 695,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
-   "NOT APPLICABLE (not implemented)": 1469,
+   "NOT APPLICABLE (not implemented)": 1466,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation))": 28,
@@ -76,25 +76,25 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 29,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1432,
+   "AUTOMATED VERIFIED": 32,
+   "IMPLEMENTED": 478,
+   "NOT STARTED": 1429,
    "OWNER ACCEPTED": 90,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 186
+   "PARTIAL": 185
   },
   "release_1_by_test_coverage": {
-   "FEATURE-LEVEL ONLY": 612,
-   "NONE": 1526,
-   "REQUIREMENT-LEVEL": 106
+   "FEATURE-LEVEL ONLY": 611,
+   "NONE": 1524,
+   "REQUIREMENT-LEVEL": 109
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 29,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1469,
+   "AUTOMATED VERIFIED": 32,
+   "IMPLEMENTED": 478,
+   "NOT STARTED": 1466,
    "OWNER ACCEPTED": 90,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 186
+   "PARTIAL": 185
   },
   "architecture": {
    "by_requirement_class": {
@@ -118337,18 +118337,21 @@
    "definition_gap": null,
    "granularity": "SINGLE",
    "issues": [
-    226
+    226,
+    267
    ],
    "work_packages": [
     "WP-20"
    ],
    "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_people.py::test_add_person_is_native_and_the_new_person_opens_at_once"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
@@ -124253,18 +124256,22 @@
    "definition_gap": null,
    "granularity": "COMPOUND (decompose)",
    "issues": [
-    226
+    226,
+    267
    ],
    "work_packages": [
     "WP-20"
    ],
    "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_people.py::test_every_native_person_is_listed_by_name_without_user_identifiers",
+    "tests/components/htbw/test_people.py::test_only_an_administrator_can_add_a_person"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
@@ -124329,7 +124336,8 @@
    "definition_gap": "Depends on open decision OD-100",
    "granularity": "COMPOUND (decompose)",
    "issues": [
-    226
+    226,
+    267
    ],
    "work_packages": [
     "WP-20"
@@ -124337,10 +124345,10 @@
    "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
@@ -138800,12 +138808,15 @@
     "WP-18"
    ],
    "native_ha": "Native config entries and subentries (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "FEATURE-LEVEL ONLY (45 feature test cases; mapping pending, WP-03)",
+   "tests": [
+    "tests/components/htbw/test_people.py::test_add_person_is_native_and_the_new_person_opens_at_once",
+    "tests/components/htbw/test_people.py::test_every_native_person_is_listed_by_name_without_user_identifiers"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": [
      "custom_components/htbw/config_flow.py",
      "custom_components/htbw/extensions.py",

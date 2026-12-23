@@ -39,7 +39,7 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 812,
+   "value": 815,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1267,
+   "value": 1265,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -102,7 +102,7 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 6,
+   "value": 5,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
@@ -1011,13 +1011,14 @@
    "requirement_ids": "BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858",
    "contracts": [],
    "issues": [
-    "#226"
+    "#226",
+    "#267"
    ],
    "prerequisites": [
     "WP-15"
    ],
    "blocking_decisions": [],
-   "execution_status": "READY",
+   "execution_status": "IN PROGRESS",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -2115,7 +2116,7 @@
   {
    "id": "CAP-020",
    "name": "People: native Person discovery and Add Person (Slice 3)",
-   "implemented": "no",
+   "implemented": "yes",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
@@ -41439,13 +41440,14 @@
     "WP-20"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#267"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-20"
    ],
@@ -43285,13 +43287,14 @@
     "WP-20"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#267"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-20"
    ],
@@ -43306,7 +43309,8 @@
     "WP-20"
    ],
    "issues": [
-    "#226"
+    "#226",
+    "#267"
    ],
    "delivery": "BLOCKED BY DECISION OR DEFINITION",
    "cross_cutting": false,
@@ -43314,7 +43318,7 @@
     "OD-100"
    ],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "IMPLEMENTED",
    "verification": [
     "WP-20"
    ],
@@ -48071,11 +48075,11 @@
     "#263",
     "#264"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": true,
    "blocking": [],
-   "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "PARTIAL",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-13",
     "WP-18"

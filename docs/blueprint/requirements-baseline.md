@@ -50,7 +50,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-03 Places | CAP-002 Add Place and Create/Update Area through native Area registry | 1.0 | 17 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-003 Room Configuration (Physical Place commissioning) | 1.0 | 77 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-004 Merged Places | 1.0 | 21 | 0 | yes | Not accepted | #226 |
-| BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 3 | 1 | no | Not accepted | #226 |
+| BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 3 | 1 | yes | Not accepted | #226 #267 |
 | BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 58 | 1 | no | Not accepted | #225 |
 | BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 5 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 58 | 0 | no | Not accepted | — |
@@ -115,24 +115,24 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 29 |
-| IMPLEMENTED | 477 |
-| NOT STARTED | 1432 |
+| AUTOMATED VERIFIED | 32 |
+| IMPLEMENTED | 478 |
+| NOT STARTED | 1429 |
 | OWNER ACCEPTED | 90 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 186 |
+| PARTIAL | 185 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
-| FEATURE-LEVEL ONLY | 612 |
-| NONE | 1526 |
-| REQUIREMENT-LEVEL | 106 |
+| FEATURE-LEVEL ONLY | 611 |
+| NONE | 1524 |
+| REQUIREMENT-LEVEL | 109 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 692 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 695 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1469 |
+| NOT APPLICABLE (not implemented) | 1466 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)) | 9 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
@@ -240,9 +240,9 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | FEATURE-LEVEL ONLY | 630 |
-| REQUIREMENT | 162 |
-| UNRESOLVED | 28 |
-| Total | 820 |
+| REQUIREMENT | 165 |
+| UNRESOLVED | 50 |
+| Total | 845 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -333,8 +333,9 @@ Owner decisions that remain open are in [owner-decision-package.md](owner-decisi
 | #260 | WP-80 — Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1. | — | UNMAPPED (classification pending) | WP-80 |
 | #261 | WP-83 — General Reasoning authorization model (DL-93; OD-100) | — | UNMAPPED (classification pending) | WP-83 |
 | #265 | WP-19 — Place Overview and Setup (Phase 1) | — | UNMAPPED (classification pending) | WP-19 |
+| #267 | WP-20 — People Slice 3: Person discovery and Add Person | CAP-020 | PRODUCT DELIVERY | WP-20 |
 
-All issues: UNMAPPED 143, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 53 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
+All issues: UNMAPPED 143, OUTSIDE PRODUCT DELIVERY 70, PRODUCT DELIVERY 54 ([registers/issue-traceability.json](registers/issue-traceability.json)). Closed unmapped issues are historical and block nothing.
 
 ## 11. Development order (view H)
 
@@ -358,7 +359,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
 | PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | COMPLETED |
 | PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 8 | DL-222 DL-223 DL-224 DL-225 | COMPLETED |
-| PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | BLOCKED |
+| PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 3 | DEC-08 | IN_PROGRESS |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 58 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |

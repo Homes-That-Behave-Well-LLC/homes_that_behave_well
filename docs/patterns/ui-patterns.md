@@ -364,7 +364,8 @@ no unsupported frontend hook may be added to protect it. Every other route above
 | Merge and Unmerge forms | Explicit *Create Merged Place* / *Unmerge* | Merge source |
 | Create/Update Area dialog | Explicit *Create* / *Save* | Area dialog source; replaces the browser `confirm` |
 | Integration and Household Settings | Home Assistant options flow | Home Assistant's own; preserved |
-| People, Assets and later configuration screens | Not built | Adopt the shared mechanism when built (WP-20, WP-21, WP-24, WP-25, WP-26, WP-50, WP-52, WP-62; gate G-L) |
+| Add Person form (WP-20, Issue #267) | Explicit *Add* (outlined until a name is typed, then blue); Home Assistant's own `person/create` | Add Person source; *Save and leave* adds the Person, then continues; *Cancel* discards |
+| Later People, Assets and configuration screens | Not built | Adopt the shared mechanism when built (WP-21, WP-24, WP-25, WP-26, WP-50, WP-52, WP-62; gate G-L) |
 
 ---
 

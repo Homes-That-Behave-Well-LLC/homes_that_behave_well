@@ -21,6 +21,7 @@ import {
   renderPlaceOverview,
   renderPlacesList,
 } from "./places.js";
+import { personName, renderPeopleList, renderPersonIdentity } from "./people.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
@@ -199,6 +200,9 @@ export function renderMain(route, appState, context = {}) {
   if (route.destination === "places") {
     return renderPlaces(route, appState, context);
   }
+  if (route.destination === "people") {
+    return renderPeople(route, appState, context);
+  }
   if (route.subjectId !== null) {
     return renderSubject(route);
   }
@@ -234,6 +238,19 @@ function renderPlaces(route, appState, context) {
     action: placeEditAction(data, isAdmin),
     subjectIcon: placeHeaderIcon(data),
     content,
+  });
+}
+
+// People (WP-20): the list of Home Assistant's People, and a Person's Identity perspective.
+function renderPeople(route, appState, context) {
+  const data = context.data ?? INITIAL;
+  const isAdmin = Boolean(appState.data && appState.data.is_admin);
+  if (route.subjectId === null) {
+    return renderPeopleList(data, { isAdmin, form: context.personForm ?? null });
+  }
+  return renderSubject(route, {
+    subjectName: personName(data),
+    content: renderPersonIdentity(data, { isAdmin, created: context.notice?.kind === "person-created" }),
   });
 }
 

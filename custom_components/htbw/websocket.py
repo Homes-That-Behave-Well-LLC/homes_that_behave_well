@@ -8,12 +8,12 @@ CR-2); a write that cannot be verified is reported as not saved. Results are min
 (Owner decision O3): never another user's Home Assistant user ID, secrets, credentials,
 storage paths or privileged configuration.
 
-Native Areas are never created here: the panel calls Home Assistant's own
-``config/area_registry/create`` (DL-149 Tier 1). There are no delete commands; Rooms
-are removed only through Repairs after their native Area was deleted, and native records
-never by BehavesWell Core. A Merged Place is created and dissolved here (DL-162);
-unmerging only ever adds configuration to member Rooms and removes the Merged Place's
-own record.
+Native Areas and People are never created here: the panel calls Home Assistant's own
+``config/area_registry/create`` and ``person/create`` (DL-149 Tier 1). There are no
+delete commands; Rooms are removed only through Repairs after their native Area was
+deleted, and native records never by BehavesWell Core. A Merged Place is created and
+dissolved here (DL-162); unmerging only ever adds configuration to member Rooms and
+removes the Merged Place's own record.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
+from .people import get_person, list_people
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import get_place, household_entry, list_places
@@ -73,6 +74,8 @@ COMMAND_MERGED_UNMERGE_PLAN = "htbw/merged_places/unmerge_plan"
 COMMAND_MERGED_UNMERGE = "htbw/merged_places/unmerge"
 COMMAND_INVENTORY = "htbw/capabilities/inventory"
 COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
+COMMAND_PEOPLE_LIST = "htbw/people/list"
+COMMAND_PEOPLE_GET = "htbw/people/get"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -109,6 +112,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_merged_unmerge,
         ws_capability_inventory,
         ws_environment_update,
+        ws_people_list,
+        ws_people_get,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -167,6 +172,38 @@ def ws_places_get(
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Place")
         return
     connection.send_result(msg["id"], place)
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_PEOPLE_LIST})
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_people_list(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Every native Person, read live (household users; WP-20)."""
+    if household_entry(hass) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(msg["id"], {"people": list_people(hass, connection.user)})
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_PEOPLE_GET, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_people_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """One native Person with its read-only Voice Identity entry point (WP-20)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    person = get_person(hass, entry, connection.user, msg["person_id"])
+    if person is None:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Person")
+        return
+    connection.send_result(msg["id"], person)
 
 
 def _validated(

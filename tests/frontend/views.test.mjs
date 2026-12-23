@@ -157,9 +157,13 @@ test("Home rows keep their existing canon icons", () => {
 });
 
 test("unbuilt destinations say so rather than presenting future functionality", () => {
-  // Places is built in Slice 2 (places.test.mjs); the rest are not yet.
-  for (const path of ["/people", "/assets", "/readiness", "/settings", "/help"]) {
+  // Places is built in Slice 2 (places.test.mjs) and People in Slice 3 (people.test.mjs,
+  // WP-20); the rest are not yet.
+  for (const path of ["/assets", "/readiness", "/settings", "/help"]) {
     assert.match(renderMain(parseRoute(path), READY).value, /not available yet/, path);
+  }
+  for (const path of ["/people", "/people/alex"]) {
+    assert.doesNotMatch(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
 });
 

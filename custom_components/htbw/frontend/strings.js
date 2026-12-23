@@ -441,6 +441,78 @@ export const STRINGS = Object.freeze({
       picture_failed: "The picture could not be uploaded. Try again.",
     }),
   }),
+  // People (WP-20, CAP-020): Home Assistant's own People, read live (DL-31, DL-166).
+  people: Object.freeze({
+    intro:
+      "Everyone Home Assistant knows as a Person. Their names, pictures and accounts stay in " +
+      "Home Assistant.",
+    empty: "Home Assistant has no People yet.",
+    emptyAdmin: "Use Add Person to add the first one.",
+    you: "You",
+    toolbar: "People actions",
+    addPerson: "Add Person",
+    addPersonLabel: "Add a Person to Home Assistant",
+    addIntro:
+      "The Person is added to Home Assistant's People. You can add a picture, an account and " +
+      "device trackers later, in Home Assistant.",
+    name: "Name",
+    add: "Add",
+    adding: "Adding…",
+    cancel: "Cancel",
+    nameRequired: "Enter a name. Nothing was added.",
+    sameName: (name) => `A Person named ${name} already exists.`,
+    sameNameConfirm: "Add another Person with this name",
+    sameNameRequired:
+      "A Person with this name already exists. Confirm that you want to add another, or change " +
+      "the name. Nothing was added.",
+    created: (name) => `${name} was added to Home Assistant's People.`,
+    errors: Object.freeze({
+      unauthorized: "Only a Home Assistant administrator can add a Person. Nothing was added.",
+      invalid: "Home Assistant did not accept this name. Nothing was added.",
+      connection:
+        "The connection to Home Assistant was lost. Your entry is kept; check the connection, " +
+        "then try again.",
+      failed: "Home Assistant could not add this Person. Your entry is kept; try again.",
+    }),
+    voiceIdentity: Object.freeze({
+      title: "Voice Identity",
+      intro: "Whether this Person's voice can be enrolled, so the home can recognize who is speaking.",
+      ready: "Everything Voice Identity needs is ready. Enrolling a voice arrives in a later update.",
+      blockers: Object.freeze({
+        external_storage_not_configured:
+          "Not available yet: the household's external storage, where voice data is kept, is not " +
+          "set up. An administrator sets it up under Connected Storage in BehavesWell Core's options.",
+        external_storage_unhealthy:
+          "Not available right now: the household's external storage can't be reached. Home " +
+          "Assistant's Repairs says what to check.",
+        voice_identity_disabled: "Not available: Voice Identity is turned off for this household.",
+        app_not_installed: "Not available yet: the Voice Evidence app is not installed.",
+        app_unreachable: "Not available right now: the Voice Evidence app can't be reached.",
+        app_authentication_failed:
+          "Not available right now: the Voice Evidence app did not accept BehavesWell Core's " +
+          "connection.",
+        app_incompatible: "Not available: the installed Voice Evidence app is not a compatible version.",
+        app_external_storage_unavailable:
+          "Not available right now: the Voice Evidence app can't reach the household's external " +
+          "storage.",
+        app_not_ready: "Not available yet: the Voice Evidence app is still starting.",
+        model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
+        encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
+        consent_not_granted:
+          "Not available yet: this Person has not given consent for Voice Identity. Consent is " +
+          "part of Person Setup, which arrives in a later update.",
+        voiceprint_exists: "This Person's voice is already enrolled.",
+        private:
+          "The rest of this Person's Voice Identity steps are shown only to them.",
+        unknown: "Voice Identity's status could not be determined.",
+      }),
+    }),
+    nativeTitle: "In Home Assistant",
+    nativeIntro:
+      "This Person's name, picture, account and device trackers are kept by Home Assistant. " +
+      "Edit or delete them there.",
+    manageInHomeAssistant: "Open People in Home Assistant",
+  }),
   writeErrors: Object.freeze({
     unauthorized: "Only a Home Assistant administrator can do this. Nothing was changed.",
     duplicate: "An Area with this name already exists. Nothing was created.",

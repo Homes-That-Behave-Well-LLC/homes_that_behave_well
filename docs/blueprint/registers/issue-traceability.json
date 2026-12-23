@@ -5694,6 +5694,30 @@
    "work_packages": [
     "WP-19A"
    ]
+  },
+  {
+   "issue": "#267",
+   "title": "WP-20 — People Slice 3: Person discovery and Add Person",
+   "state": "OPEN",
+   "primary_classification": "PRODUCT",
+   "traceability_category": "UNCLASSIFIED",
+   "product": "BehavesWell Core",
+   "release_relationship": "1.0",
+   "relation": "PRODUCT DELIVERY",
+   "functions": [
+    "BW-FN-04"
+   ],
+   "features": [
+    "CAP-020"
+   ],
+   "requirements": [
+    "BW-REQ-1776",
+    "BW-REQ-1857",
+    "BW-REQ-1858"
+   ],
+   "work_packages": [
+    "WP-20"
+   ]
   }
  ]
 }

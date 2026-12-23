@@ -9,8 +9,11 @@
 
 import {
   createMergedPlace,
+  createPerson,
+  getPerson,
   getPlace,
   getUnmergePlan,
+  listPeople,
   listPlaces,
   saveMergedPlace,
   saveRoom,
@@ -54,6 +57,14 @@ import {
   vocabularyWithout,
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
+import {
+  describePersonError,
+  newPersonForm,
+  personFormDirty,
+  personPath,
+  personProblem,
+  personSaveState,
+} from "./people.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -173,6 +184,7 @@ button:disabled, input:disabled { opacity: 0.6; cursor: default; }
 .success { color: var(--success-color, var(--primary-text-color)); font-weight: 500; }
 .inline-form, .room-form { max-width: 640px; }
 .inline-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 16px; }
+.inline-form label.check { display: flex; align-items: center; gap: 8px; }
 .inline-form input {
   font: inherit; padding: 8px; border-radius: 4px; max-width: 360px;
   color: var(--primary-text-color); background: var(--card-background-color, transparent);
@@ -472,10 +484,16 @@ function describeEnvironmentError(error) {
 }
 
 function dataKeyFor(route) {
-  if (!route.valid || route.destination !== "places") {
+  if (!route.valid) {
     return null;
   }
-  return route.subjectId === null ? "places" : `place:${route.subjectId}`;
+  if (route.destination === "places") {
+    return route.subjectId === null ? "places" : `place:${route.subjectId}`;
+  }
+  if (route.destination === "people") {
+    return route.subjectId === null ? "people" : `person:${route.subjectId}`;
+  }
+  return null;
 }
 
 // mdiMenu, used only when Home Assistant's own ha-menu-button is not available.
@@ -508,6 +526,7 @@ class HtbwPanel extends HTMLElement {
     this._data = { key: null, state: INITIAL };
     this._form = null;
     this._merge = null;
+    this._personForm = null;
     this._notice = null;
     this._unsubscribe = [];
     this._refreshTimer = null;
@@ -537,8 +556,20 @@ class HtbwPanel extends HTMLElement {
       },
       afterFailure: () => this._focus('.merge-form [role="alert"]') ?? this._focus(".merge-form h2"),
     };
+    // Add Person (WP-20): Save and leave adds the Person and continues where the household
+    // was going; Discard drops the typed name.
+    this._personSource = {
+      isDirty: () => personFormDirty(this._personForm),
+      save: () => this._submitPerson(null, { stay: true }),
+      discard: () => {
+        this._personForm = null;
+        this._render();
+      },
+      afterFailure: () => this._focus('.person-form [role="alert"]') ?? this._focus("#person-name"),
+    };
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
+    this._guard.register(this._personSource);
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -681,7 +712,9 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._form = keepForm ? this._form : null;
       this._merge = null;
-      this._notice = null;
+      this._personForm = null;
+      // A notice meant for the view being opened (a Person just added) is kept.
+      this._notice = this._notice?.key === key ? this._notice : null;
     } else if (this._data.state.status !== "idle") {
       return; // Already loading or loaded for this view.
     }
@@ -701,7 +734,11 @@ class HtbwPanel extends HTMLElement {
     const request =
       key === "places"
         ? () => listPlaces(this._hass)
-        : () => getPlace(this._hass, key.slice("place:".length));
+        : key === "people"
+          ? () => listPeople(this._hass)
+          : key.startsWith("person:")
+            ? () => getPerson(this._hass, key.slice("person:".length))
+            : () => getPlace(this._hass, key.slice("place:".length));
     return loadWith(request, (event) => {
       if (this._data.key !== key) {
         return; // The user has moved on; this result belongs to another view.
@@ -1076,6 +1113,70 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
+  // Add Person (WP-20): Home Assistant's own person/create, with the household's session;
+  // Home Assistant requires an administrator. Only a confirmed create closes the form and
+  // opens the new Person; a refusal keeps the typed name with the reason. ``stay`` is the
+  // Unsaved Changes dialog's Save and leave, which then continues where the household was
+  // going instead.
+  async _submitPerson(form, { stay = false } = {}) {
+    const current = this._personForm;
+    if (!current || current.pending) {
+      return false;
+    }
+    const name = form?.querySelector("input[data-person-name]")?.value ?? current.name;
+    const confirmSame = form?.querySelector("input[data-person-confirm]")?.checked ?? current.confirmSame;
+    const people = this._data.state.data?.people ?? [];
+    const problem = personProblem(people, { name, confirmSame });
+    if (problem) {
+      this._personForm = { ...current, name, confirmSame, error: problem };
+      this._render();
+      this._focus(problem === "same_name" ? "input[data-person-confirm]" : "#person-name");
+      return false;
+    }
+    const key = this._data.key;
+    this._personForm = { ...current, name, confirmSame, pending: true, error: null };
+    this._render();
+    try {
+      const created = await createPerson(this._hass, { name: name.trim() });
+      this._personForm = null;
+      if (stay || this._data.key !== key) {
+        return true;
+      }
+      if (created && typeof created.id === "string" && created.id) {
+        this._notice = { kind: "person-created", key: `person:${created.id}` };
+        navigate(personPath(created.id));
+      } else {
+        await this._loadData();
+      }
+      return true;
+    } catch (error) {
+      if (this._personForm) {
+        this._personForm = { ...this._personForm, pending: false, error: describePersonError(error) };
+        if (this._data.key === key) {
+          this._render();
+          if (!stay) {
+            this._focus('.person-form [role="alert"]');
+          }
+        }
+      }
+      return false;
+    }
+  }
+
+  // While typing a name, only the Add button follows it; the form is not redrawn, so focus
+  // and the caret stay where they are.
+  _syncPersonName(input) {
+    if (!this._personForm || this._personForm.pending) {
+      return;
+    }
+    this._personForm = { ...this._personForm, name: input.value };
+    this._guard.sync();
+    const button = this.shadowRoot.querySelector("[data-person-save]");
+    if (button) {
+      button.className = saveActionClass(personSaveState(this._personForm));
+    }
+  }
+
   _onSubmit(event) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) {
@@ -1090,6 +1191,8 @@ class HtbwPanel extends HTMLElement {
       this._submitMerge(form);
     } else if (form.dataset.form === "unmerge") {
       this._submitUnmerge();
+    } else if (form.dataset.form === "person") {
+      this._submitPerson(form);
     }
   }
 
@@ -1103,6 +1206,7 @@ class HtbwPanel extends HTMLElement {
       data: this._data.state,
       form: this._form,
       merge: this._merge,
+      personForm: this._personForm,
       notice: this._notice,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
@@ -1285,6 +1389,17 @@ class HtbwPanel extends HTMLElement {
             : { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
         this._render();
         this._focus(".merge-form h2");
+      } else if (action.dataset.action === "add-person") {
+        this._personForm = newPersonForm();
+        this._render();
+        this._focus("#person-name");
+      } else if (action.dataset.action === "cancel-person") {
+        // Cancel discards the typed name, like the Merge form's Cancel.
+        if (this._personForm && !this._personForm.pending) {
+          this._personForm = null;
+          this._render();
+          this._focus(`[data-action="add-person"]`);
+        }
       } else if (action.dataset.action === "cancel-merge") {
         this._merge = null;
         this._render();
@@ -1346,7 +1461,8 @@ class HtbwPanel extends HTMLElement {
 
   // The surfaces a move to `path` (a panel route path, or null for outside the panel)
   // would leave. Room Setup is left unless the move stays on the same Place's Setup tab;
-  // the Merge and Unmerge forms unless it stays on the Places list. The same page is no
+  // the Merge and Unmerge forms unless it stays on the Places list; the Add Person form
+  // unless it stays on the People list. The same page is no
   // departure. The Area modal stays open over any panel view, so only leaving the panel
   // leaves it.
   _departing(path) {
@@ -1363,6 +1479,9 @@ class HtbwPanel extends HTMLElement {
     }
     if (!(places && target.subjectId === null)) {
       sources.push(this._mergeSource);
+    }
+    if (!(Boolean(target?.valid) && target.destination === "people" && target.subjectId === null)) {
+      sources.push(this._personSource);
     }
     if (path === null && this._areaDialog?.leaveSource) {
       sources.push(this._areaDialog.leaveSource);
@@ -1398,6 +1517,10 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
+      return;
+    }
+    if (target.matches("input[data-person-confirm]") && this._personForm && !this._personForm.pending) {
+      this._personForm = { ...this._personForm, confirmSame: target.checked };
       return;
     }
     if (!this._form || this._form.pending) {
@@ -1594,6 +1717,10 @@ class HtbwPanel extends HTMLElement {
     }
     if (target instanceof Element && target.matches("input[data-merged-name]")) {
       this._syncMergedName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-person-name]")) {
+      this._syncPersonName(target);
       return;
     }
     if (target instanceof Element && target.matches("input[data-merge-name]") && this._merge && !this._merge.pending) {

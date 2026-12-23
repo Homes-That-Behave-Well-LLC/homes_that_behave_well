@@ -9,6 +9,24 @@ export function getPlace(hass, areaId) {
   return hass.callWS({ type: "htbw/places/get", area_id: areaId });
 }
 
+// --- People (WP-20, CAP-020; DL-31, DL-166) ------------------------------------------------
+// Home Assistant's own People, read live by the backend; nothing is copied.
+
+export function listPeople(hass) {
+  return hass.callWS({ type: "htbw/people/list" });
+}
+
+export function getPerson(hass, personId) {
+  return hass.callWS({ type: "htbw/people/get", person_id: personId });
+}
+
+// Home Assistant's own person/create (DL-149 Tier 1), with the household's own session;
+// Home Assistant requires an administrator. Resolves with the new Person, including its id.
+// Only the name is sent: picture, account and device trackers stay in Home Assistant.
+export function createPerson(hass, { name }) {
+  return hass.callWS({ type: "person/create", name });
+}
+
 // --- Native Area, Floor and Label registries (DL-149 Tier 1, DL-173) --------------------
 // The Create/Update Area modal reads and writes Home Assistant's own registries with the
 // household's own session: listing is open to any signed-in user; creating and updating

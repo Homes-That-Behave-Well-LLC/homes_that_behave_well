@@ -869,14 +869,15 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
+    "implemented": "yes",
     "automated_verified": "no",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
    },
    "issues": [
-    "#226"
+    "#226",
+    "#267"
    ],
    "open_decisions": [],
    "work_packages": [

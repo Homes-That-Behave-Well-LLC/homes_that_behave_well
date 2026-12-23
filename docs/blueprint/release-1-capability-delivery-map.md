@@ -11,7 +11,8 @@
 > [registers/delivery-milestones.json](registers/delivery-milestones.json); every table between
 > `generated` markers is rebuilt by `python scripts/blueprint/blueprint.py inventory` into
 > [registers/release-1-delivery-map.json](registers/release-1-delivery-map.json), which maps every
-> requirement to its milestone. Version 0.6.0, 2026-12-23 (DL-226: MA-1 accepted, DEC-06 Keep, WP-17
+> requirement to its milestone. Version 0.6.1, 2026-12-23 (WP-20 IN PROGRESS under the Owner directive of
+> 2026-12-23, Issue #267; 0.6.0: DL-226: MA-1 accepted, DEC-06 Keep, WP-17
 > evidence accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled; 0.5.0: DL-225, WP-19A
 > Owner accepted, Issue #266 closed; 0.4.0: WP-19A built, DL-224; 0.3.0: DL-222, DL-223; 0.2.0:
 > DL-221). Baseline: Core 0.6.1 at `d4b10c5` (WP-19A; the panel frontend only changed from Core 0.6.0
@@ -36,7 +37,7 @@
 | Seq | Milestone | Household experience | Requirements: accepted / verified / implemented / not implemented / blocked | Packages done / open | Depends on | Owner acceptance | Authorization |
 |---|---|---|---|---|---|---|---|
 | 1 | **MS-1 Places and Foundation** | An administrator commissions every Place (Physical and Merged, by Floor) through native Areas, Devices & Capabilities, vocabulary, Room Interaction and Room Environment; the household sees each Place's Overview; configuration persists, recovers and refuses unauthorized change. | 89 / 39 / 298 / 0 / 2 | 11 / 0 | — | MA-1 Places complete | DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled |
-| 2 | **MS-2 People, Identity and Trust** | An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result. | 1 / 5 / 248 / 382 / 2 | 0 / 8 | MS-1 | MA-2 People and trust (exceptions E-1) | Not authorized (WP-20 to WP-25, WP-91, WP-76) |
+| 2 | **MS-2 People, Identity and Trust** | An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result. | 1 / 8 / 247 / 380 / 2 | 0 / 8 | MS-1 | MA-2 People and trust (exceptions E-1) | Not authorized (WP-20 to WP-25, WP-91, WP-76) |
 | 3 | **MS-5 Explainability and Evidence** | Every decision is captured with its correlation identity; a household member asks 'why' through Assist and receives a governed explanation; evidence packages, backup, retention, portability and erasure behave as contracted, with or without the optional App. | 0 / 0 / 4 / 194 / 0 | 0 / 10 | MS-1 | MA-5 Explainability | Not authorized |
 | 4 | **MS-3 Home Awareness: Truth, Environment, Assets and Stewardship** | BehavesWell turns commissioned sources into current and historical Facts per Place and Person, evaluates Asset environmental risk and stewardship obligations, adopts Asset Intelligence records once, and exposes governed entities and events for native automations. | 0 / 0 / 0 / 368 / 21 | 0 / 7 | MS-1, MS-2 | MA-3 Home awareness (exceptions E-2) | Not authorized |
 | 5 | **MS-4 Voice, Concierge, Communication and Continuity** | A household member asks by voice in a Place; Concierge resolves the request against the Room Capability Model and the Person's authority, delivers messages across surfaces, restores experiences and follows the Person, and routes general questions through governed reasoning. | 0 / 1 / 4 / 370 / 0 | 0 / 6 | MS-1, MS-2, MS-3 | MA-4 Voice and Concierge | Not authorized |
@@ -53,7 +54,7 @@ Work-package approach: **38** open Release 1.0 packages each end in an Owner acc
 | Milestone | Capabilities | Completed packages | Open packages |
 |---|---|---|---|
 | MS-1 | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-040, CAP-110, CAP-112, CAP-113, CAP-115 | WP-10 (DL-226), WP-11 (DL-219), WP-12 (DL-219), WP-13 (DL-209), WP-13A (DL-200), WP-15 (DL-226), WP-16 (DL-226), WP-17 (DL-226), WP-18 (DL-213), WP-19 (DL-220), WP-19A (DL-225) | — |
-| MS-2 | CAP-020, CAP-021, CAP-022, CAP-025, CAP-030, CAP-031, CAP-032, CAP-033, CAP-041, CAP-125 | — | WP-20 BLOCKED, WP-21 APPROVED_NOT_BUILT, WP-22 APPROVED_NOT_BUILT, WP-23 APPROVED_NOT_BUILT, WP-24 APPROVED_NOT_BUILT, WP-25 APPROVED_NOT_BUILT, WP-76 UNRESOLVED, WP-91 APPROVED_NOT_BUILT |
+| MS-2 | CAP-020, CAP-021, CAP-022, CAP-025, CAP-030, CAP-031, CAP-032, CAP-033, CAP-041, CAP-125 | — | WP-20 IN_PROGRESS, WP-21 APPROVED_NOT_BUILT, WP-22 APPROVED_NOT_BUILT, WP-23 APPROVED_NOT_BUILT, WP-24 APPROVED_NOT_BUILT, WP-25 APPROVED_NOT_BUILT, WP-76 UNRESOLVED, WP-91 APPROVED_NOT_BUILT |
 | MS-5 | CAP-090, CAP-091, CAP-092, CAP-093, CAP-130 | — | WP-30 APPROVED_NOT_BUILT, WP-30A APPROVED_NOT_BUILT, WP-30B APPROVED_NOT_BUILT, WP-30C APPROVED_NOT_BUILT, WP-30D APPROVED_NOT_BUILT, WP-31 APPROVED_NOT_BUILT, WP-32 APPROVED_NOT_BUILT, WP-33 APPROVED_NOT_BUILT, WP-71 APPROVED_NOT_BUILT, WP-76 UNRESOLVED |
 | MS-3 | CAP-024, CAP-050, CAP-051, CAP-052, CAP-060, CAP-061, CAP-062, CAP-063, CAP-064, CAP-065, CAP-114, CAP-122 | — | WP-40 APPROVED_NOT_BUILT, WP-41 APPROVED_NOT_BUILT, WP-42 APPROVED_NOT_BUILT, WP-50 APPROVED_NOT_BUILT, WP-51 APPROVED_NOT_BUILT, WP-52 APPROVED_NOT_BUILT, WP-53 APPROVED_NOT_BUILT |
 | MS-4 | CAP-012, CAP-023, CAP-042, CAP-070, CAP-080, CAP-081, CAP-082, CAP-162 | — | WP-26 APPROVED_NOT_BUILT, WP-60 APPROVED_NOT_BUILT, WP-61 APPROVED_NOT_BUILT, WP-62 APPROVED_NOT_BUILT, WP-80 APPROVED_NOT_BUILT, WP-83 UNRESOLVED |
@@ -277,8 +278,9 @@ commit; it verifies BW-REQ-2065 for Persons. No release allocation changes.
 The baseline's critical chain (WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 WP-83 → WP-80) runs through MS-1, MS-2 and MS-4 unchanged.
 
-**Next step: WP-20 (MS-2), People Slice 3.** Native Person discovery and Add Person, under the
-Unsaved Changes standard (G-L).
+**Current step: WP-20 (MS-2), People Slice 3, IN PROGRESS (Issue #267).** Native Person discovery
+and Add Person, under the Unsaved Changes standard (G-L), implemented in Core 0.7.0 and awaiting the
+Owner's HA-DEV runtime acceptance. WP-21 and the rest of MS-2 are not started.
 
 ## 6. Requirement map
 
@@ -320,9 +322,9 @@ its reason (DL-221). It is counted in the milestone that delivers it.
 | State | Requirements |
 |---|---|
 | OWNER ACCEPTED | BW-REQ-0691 |
-| VERIFIED | BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-2249 |
-| IMPLEMENTED | BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2056, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248 |
-| NOT IMPLEMENTED | BW-REQ-0479 to BW-REQ-0602, BW-REQ-0613 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1366, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-1703 to BW-REQ-1706, BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1773, BW-REQ-1776, BW-REQ-1857, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2108 to BW-REQ-2118, BW-REQ-2120 to BW-REQ-2127 |
+| VERIFIED | BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-1776, BW-REQ-1857, BW-REQ-2056, BW-REQ-2249 |
+| IMPLEMENTED | BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248 |
+| NOT IMPLEMENTED | BW-REQ-0479 to BW-REQ-0602, BW-REQ-0613 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1366, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-1703 to BW-REQ-1706, BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1773, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2108 to BW-REQ-2118, BW-REQ-2120 to BW-REQ-2127 |
 | BLOCKED | BW-REQ-1858, BW-REQ-2119 |
 
 **MS-5 Explainability and Evidence**

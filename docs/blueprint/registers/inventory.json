@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 1,
+   "ORPHANED": 3,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,13 +58,13 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 7,
+   "ORPHANED": 10,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
   },
   "issue": {
-   "MAPPED": 137,
+   "MAPPED": 138,
    "CONFLICTING": 0,
    "ORPHANED": 0,
    "SUPERSEDED": 0,
@@ -104,7 +104,7 @@
    "GOVERNANCE-RECORD": 86,
    "SUPERSEDED": 0,
    "EXPLORATORY-PROPOSAL": 0,
-   "UNCLASSIFIED": 177
+   "UNCLASSIFIED": 178
   }
  },
  "artifacts": [
@@ -4877,6 +4877,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/people.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/recovery.py",
    "status": "present",
    "classification": "MAPPED"
@@ -5030,6 +5036,12 @@
    "id": "custom_components/htbw/frontend/navigation.js",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/people.js",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5297,6 +5309,12 @@
   },
   {
    "type": "test",
+   "id": "tests/components/htbw/test_people.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
    "id": "tests/components/htbw/test_places.py",
    "status": "present",
    "classification": "MAPPED"
@@ -5438,6 +5456,18 @@
    "id": "tests/frontend/panel.test.mjs",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/frontend/people-panel.test.mjs",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/frontend/people.test.mjs",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "test",
@@ -7462,6 +7492,13 @@
    "type": "issue",
    "id": "#266",
    "status": "CLOSED",
+   "classification": "MAPPED",
+   "traceability_category": "UNCLASSIFIED"
+  },
+  {
+   "type": "issue",
+   "id": "#267",
+   "status": "OPEN",
    "classification": "MAPPED",
    "traceability_category": "UNCLASSIFIED"
   }
