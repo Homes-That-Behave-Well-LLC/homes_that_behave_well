@@ -205,15 +205,25 @@
    "prerequisites": [],
    "decisions": [
     "DL-221",
-    "DL-222"
+    "DL-222",
+    "DL-226"
    ],
    "scope": "Owner-run checks; no code",
    "tests": "Review section 189 checklists",
-   "acceptance": "Owner results recorded",
+   "acceptance": {
+    "decision": "DL-226",
+    "disposition": "OWNER RESULTS RECORDED: PASS",
+    "date": "2026-12-23",
+    "commit": "d4b10c5ef3b0845054ca319f6eada3991997be45",
+    "version": "0.6.1",
+    "checkpoint": "MA-1 Places session (HA-DEV, Owner runtime validation; DL-222 and DL-226)",
+    "issue": "#226",
+    "evidence": "Review section 189 residual items run in MA-1: non-administrator (189.1, DL-219, DL-220 and the admin-only Repairs fix flow); keyboard and screen reader (189.2: Merge selection by keyboard, Create Area dialog, Narrator on the tested Places experience, DL-222; resource selector by keyboard, DL-226); restart and Area failure (189.3, DL-219, DL-222). Results complete no requirement by themselves (definition of done)."
+   },
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "G",
    "objective": "Owner runtime procedures for the current Slice 2 implementation (review section 189).",
    "deliverables": [
@@ -225,11 +235,14 @@
    "session": "MA-1 consolidated Places session (DL-221)",
    "session_note": "Consolidated with WP-15 into one Owner session in MA-1 (DL-221). WP-10 keeps its own record; only its residual items are run (review 189.1 step 4 is covered by Home Assistant's own admin-only fix flow and an automated test).",
    "owner_observations": [
-    "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
+    "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged",
+    "MA-1 completion, 2026-12-23 (DL-226): resource selector by keyboard PASS (type to search, arrow keys, Enter, Escape); MA-1 OWNER ACCEPTANCE PASS"
    ],
    "carried_obligations": [
-    "Review §189.2 step 2, the resource selector by keyboard (type to search, arrow keys, Enter, Escape): not among the MA-1 tests reported in DL-222"
-   ]
+    "Review section 189.2 step 2, the resource selector by keyboard: OWNER TEST PASS (DL-226); resolved"
+   ],
+   "accepted_requirements": [],
+   "closure_note": "Results recorded; WP-10 governs no issue of its own (#226 stays open)."
   },
   {
    "id": "WP-11",
@@ -955,15 +968,25 @@
    "decisions": [
     "DL-221",
     "DL-222",
-    "DL-225"
+    "DL-225",
+    "DL-226"
    ],
    "scope": "Matrix A-M (review section 188)",
    "tests": "All gates",
-   "acceptance": "Owner Slice 2 acceptance",
+   "acceptance": {
+    "decision": "DL-226",
+    "disposition": "OWNER SLICE 2 ACCEPTANCE: PASS (MA-1)",
+    "date": "2026-12-23",
+    "commit": "d4b10c5ef3b0845054ca319f6eada3991997be45",
+    "version": "0.6.1",
+    "checkpoint": "MA-1 Places complete (HA-DEV, Owner runtime validation; DL-222, DL-225, DL-226)",
+    "issue": "#226",
+    "evidence": "Matrix A to M of review section 188 against delivery-milestones.json MS-1: A, B, C, D, E, F, G, H, I, J and L SATISFIED by existing Owner evidence (DL-209, DL-213, DL-216 to DL-220, DL-222) and the MA-1 results (DL-222; Unsaved Changes Protection and the Rename dirty state, DL-225; resource selector by keyboard, DL-226); five native buttons SATISFIED; BW-REQ-2271 accepted (DL-225); DEC-06 decided Keep (DL-226). K (P-06, P-07) is deferred beyond MS-1 by the approved Delivery Map (DL-221) and stays an open Owner decision. M (formal review) is this record."
+   },
    "issues": [
     "#226"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "G",
    "objective": "Formal Slice 2 review on the refactored implementation (matrix A to M); DEC-06 decided in the review.",
    "deliverables": [
@@ -973,10 +996,12 @@
    "definition_of_done": "Owner Slice 2 acceptance",
    "blocking_decisions": [],
    "carried_obligations": [
-    "BW-REQ-2271 (Primary Authority record restored with the Place through P-09 recovery; DL-219, DL-220): ACCEPTED on reused evidence under the Owner's direction (DL-225, interim_acceptances); no destructive restore was run",
-    "Merged Place Rename visual state (DL-222 Test 6): corrected by WP-19A (BW-REQ-2280) and Owner accepted with WP-19A (DL-225); resolved",
-    "Resource selector by keyboard (review section 189.2 step 2: type to search, arrow keys, Enter, Escape): no Owner evidence; one targeted Owner test remains (DL-225)",
-    "DEC-06 Add hub: PROPOSED (Keep recommended); Owner decision required in the Slice 2 review"
+    "BW-REQ-2271: ACCEPTED on reused evidence (DL-225); no destructive restore was run",
+    "Merged Place Rename visual state: resolved by WP-19A (DL-225)",
+    "Resource selector by keyboard: OWNER TEST PASS (DL-226)",
+    "DEC-06: OWNER APPROVED, Keep (DL-226)",
+    "K: P-06 and P-07 Owner decisions open; deferred beyond MS-1 (DL-221)",
+    "WP-13 D-1 Room Interaction assignment recovery after Store loss: carried by release gate G-F (DL-226)"
    ],
    "session": "MA-1 consolidated Places session (DL-221)",
    "session_note": "Consolidated with WP-10 into one Owner session in MA-1 (DL-221), after WP-16's engineering delta. Only evidence classified PARTIAL or MISSING in delivery-milestones.json MS-1 is run; DEC-06 is decided in the session.",
@@ -997,7 +1022,9 @@
       "BW-REQ-2271"
      ]
     }
-   ]
+   ],
+   "accepted_requirements": [],
+   "closure_note": "No requirement is accepted by WP-15's completion beyond its interim acceptance of BW-REQ-2271 (DL-225). WP-13 D-1 (Room Interaction assignment recovery after Store loss; BW-REQ-1832, BW-REQ-2051) was never exercised on HA-DEV and is carried by release gate G-F alone. Issue #226 stays open (it governs further work)."
   },
   {
    "id": "WP-16",
@@ -1017,15 +1044,25 @@
    "decisions": [
     "DL-162",
     "DL-221",
-    "DL-222"
+    "DL-222",
+    "DL-226"
    ],
    "scope": "Reconcile the twelve DL-125 Floor requirements against the implemented Places behaviour; implement only genuine gaps (DL-221). DL-149 Tier 1 floor_registry/create is available but mandated by no Release 1.0 requirement (BW-REQ-1584)",
    "tests": "Places tests",
-   "acceptance": "Owner runtime, in the consolidated MA-1 Places session (DL-221)",
+   "acceptance": {
+    "decision": "DL-226",
+    "disposition": "OWNER RUNTIME ACCEPTANCE: PASS (MA-1)",
+    "date": "2026-12-23",
+    "commit": "d4b10c5ef3b0845054ca319f6eada3991997be45",
+    "version": "0.6.1",
+    "checkpoint": "MA-1 Places session (HA-DEV, Owner runtime validation; DL-222 Test 1)",
+    "issue": "#241",
+    "evidence": "Owner: \"The Owner confirmed that the same-Floor restriction was enforced during Merged Place selection.\" (DL-222 Test 1, Core 0.6.0 at f5d5d6d; the Places Floor code is unchanged in 0.6.1); IC-2 (DL-202) different-Floor refusal on Reattach. Automated: the Places Floor tests, including the rename and deletion test (DL-221)."
+   },
    "issues": [
     "#241"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "T2",
    "objective": "Floors as native targeting scope in Places: Home Assistant owns Floors; Places reads them live, groups by them, assigns an Area's Floor natively and keeps merges on one Floor (DL-125, DL-162, DL-221).",
    "deliverables": [
@@ -1065,7 +1102,11 @@
    ],
    "owner_observations": [
     "MA-1 partial session, 2026-12-22, HA-DEV, Core 0.6.0 at f5d5d6d (DL-222): results recorded in delivery-milestones.json MS-1; no requirement-level acceptance; status unchanged"
-   ]
+   ],
+   "accepted_requirements": [
+    "BW-REQ-1581"
+   ],
+   "closure_note": "Accepted at requirement level only where the Owner exercised the whole requirement: BW-REQ-1581. BW-REQ-1574, BW-REQ-1575, BW-REQ-1580, BW-REQ-1582 and BW-REQ-1584 stay AUTOMATED VERIFIED (native-read and no-copy obligations are not observable at runtime). BW-REQ-1576 to BW-REQ-1579, BW-REQ-1583 and BW-REQ-1585 stay carried to MS-2, MS-4 and MS-5 (DL-221). Issue #241 closed."
   },
   {
    "id": "WP-17",
@@ -1082,14 +1123,25 @@
    "prerequisites": [
     "WP-13"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-226"
+   ],
    "scope": "Verify and close the Foundation contract requirements (BW-REQ entries of CAP-013) against the implementation",
    "tests": "Automated tests citing the CAP-013 requirements",
-   "acceptance": "Owner acceptance of the Foundation conformance evidence",
+   "acceptance": {
+    "decision": "DL-226",
+    "disposition": "OWNER ACCEPTANCE OF CONFORMANCE EVIDENCE: PASS",
+    "date": "2026-12-23",
+    "commit": "72d62e6b2cf87a32d5e1b6418f727efcdf1e8b13",
+    "version": "0.3.3",
+    "checkpoint": "WP-17 conformance evidence review (no runtime test)",
+    "issue": "#238",
+    "evidence": "Owner: \"The Owner accepts the existing WP-17 conformance evidence deliverable.\" \"This acceptance applies to the documented WP-17 evidence and its defined scope.\" Evidence: foundation-conformance-evidence.md (CAP-013, BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043); four requirement-cited tests in test_foundation_conformance.py and 28 linked tests, part of the 549 Home Assistant tests that passed on d4b10c5. Not blanket acceptance of unrelated requirements or capabilities."
+   },
    "issues": [
     "#238"
    ],
-   "status": "IN_PROGRESS",
+   "status": "COMPLETED",
    "track": "G",
    "objective": "Verify the Foundation contract requirements (CAP-013) against the refactored implementation.",
    "deliverables": [
@@ -1100,7 +1152,22 @@
    "definition_of_done": "Owner accepts the conformance evidence",
    "blocking_decisions": [],
    "authorization": "DL-210 (Owner, 2026-12-22): \"I authorize WP-17, Foundation Contract Conformance, under Issue #238.\" \"Scope is limited to CAP-013, BW-REQ-0001 through BW-REQ-0044, and BW-REQ-2043.\" Not authorized: runtime remediation outside the package (\"stop and report it for separate approval\"), Production, HA-DEV reset, data deletion, new architecture. Completion needs Owner acceptance of the conformance evidence.",
-   "implementation_note": "Conformance evidence delivered for Owner acceptance (foundation-conformance-evidence.md): CONFORMS 11, CONFORMS (implemented scope) 7, PARTIAL 4, NOT IMPLEMENTED 11, NOT YET APPLICABLE 11, GOVERNANCE 1 (45). Four requirement-cited tests (test_foundation_conformance.py) and 28 linked existing tests. No conformance defect requiring runtime remediation; observations C-1 (unresolved_anchor terminology) and C-2 (Gold reconfiguration-flow record, DEC-07). No runtime code changed."
+   "implementation_note": "Conformance evidence delivered for Owner acceptance (foundation-conformance-evidence.md): CONFORMS 11, CONFORMS (implemented scope) 7, PARTIAL 4, NOT IMPLEMENTED 11, NOT YET APPLICABLE 11, GOVERNANCE 1 (45). Four requirement-cited tests (test_foundation_conformance.py) and 28 linked existing tests. No conformance defect requiring runtime remediation; observations C-1 (unresolved_anchor terminology) and C-2 (Gold reconfiguration-flow record, DEC-07). No runtime code changed.",
+   "accepted_requirements": [
+    "BW-REQ-0009",
+    "BW-REQ-0010",
+    "BW-REQ-0027",
+    "BW-REQ-0031",
+    "BW-REQ-0033",
+    "BW-REQ-0034",
+    "BW-REQ-0035",
+    "BW-REQ-0037",
+    "BW-REQ-0039",
+    "BW-REQ-0040",
+    "BW-REQ-0043",
+    "BW-REQ-2043"
+   ],
+   "closure_note": "Accepted at requirement level only where the evidence classifies the whole obligation CONFORMS or GOVERNANCE. CONFORMS (implemented scope) (BW-REQ-0002, 0030, 0036, 0038, 0041, 0042, 0044), PARTIAL (0001, 0003, 0004, 0025), NOT IMPLEMENTED and NOT YET APPLICABLE stay with the packages the evidence names. Issue #238 closed."
   },
   {
    "id": "WP-18",

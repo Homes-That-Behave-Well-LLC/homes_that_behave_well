@@ -1,6 +1,6 @@
 # Foundation Contract Conformance Evidence (WP-17)
 
-> **Document status: Operational — evidence for Owner acceptance, not accepted.** WP-17 (Issue #238)
+> **Document status: Operational — Owner accepted (DL-226, 2026-12-23).** WP-17 (Issue #238)
 > conformance evidence for CAP-013, requirements BW-REQ-0001 to BW-REQ-0044 and BW-REQ-2043, against the
 > canonical [foundation-contract.md](../contracts/foundation-contract.md) and the Owner-approved Foundation
 > architecture (DEC-24, DL-198). Authorized by the Owner on 2026-12-22 (DL-210). It creates no
@@ -112,3 +112,9 @@ New tests are in `test_foundation_conformance.py` (marked *new*); other tests ar
 WP-17's definition of done is "Owner accepts the conformance evidence". This document is that evidence;
 it is not accepted until the Owner says so. Acceptance of the evidence would not make NOT IMPLEMENTED or
 NOT YET APPLICABLE requirements accepted: they stay with the packages named above.
+
+**Accepted 2026-12-23 (DL-226).** "The Owner accepts the existing WP-17 conformance evidence
+deliverable." "This acceptance applies to the documented WP-17 evidence and its defined scope." Accepted
+at requirement level: the eleven CONFORMS requirements and BW-REQ-2043 (GOVERNANCE). CONFORMS
+(implemented scope), PARTIAL, NOT IMPLEMENTED and NOT YET APPLICABLE requirements stay with the
+packages named above. WP-17 is COMPLETED and Issue #238 is closed.

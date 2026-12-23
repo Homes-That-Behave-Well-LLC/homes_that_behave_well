@@ -5215,7 +5215,7 @@
   {
    "issue": "#238",
    "title": "WP-17 — Foundation contract conformance: object types, stable identity, relationships",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",
@@ -5263,7 +5263,7 @@
   {
    "issue": "#241",
    "title": "WP-16 — Floors as native targeting scope in Places",
-   "state": "OPEN",
+   "state": "CLOSED",
    "primary_classification": "UNCLASSIFIED",
    "traceability_category": "UNCLASSIFIED",
    "product": "BehavesWell Core",

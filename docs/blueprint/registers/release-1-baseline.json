@@ -39,7 +39,7 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 767,
+   "value": 812,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1311,
+   "value": 1267,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -102,14 +102,14 @@
   {
    "n": 12,
    "metric": "Work packages READY",
-   "value": 4,
+   "value": 6,
    "source": "this register",
    "rule": "no open blocking decision; every prerequisite COMPLETE"
   },
   {
    "n": 13,
    "metric": "Work packages WAITING",
-   "value": 30,
+   "value": 27,
    "source": "this register",
    "rule": "a prerequisite is not COMPLETE"
   },
@@ -137,7 +137,7 @@
   {
    "n": 17,
    "metric": "Work packages with Owner acceptance evidence",
-   "value": 8,
+   "value": 12,
    "source": "work-packages.json; capabilities.json",
    "rule": "a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring)"
   },
@@ -303,7 +303,7 @@
    ],
    "prerequisites": [],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/authorization.py",
     "custom_components/htbw/frontend/area-dialog-view.js",
@@ -632,7 +632,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -661,7 +661,7 @@
     "WP-13"
    ],
    "blocking_decisions": [],
-   "execution_status": "IN PROGRESS",
+   "execution_status": "COMPLETE",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [
@@ -897,7 +897,7 @@
     "WP-14"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "COMPLETE",
    "existing_code": [
     "custom_components/htbw/commissioning.py",
     "custom_components/htbw/config_flow.py",
@@ -1017,7 +1017,7 @@
     "WP-15"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "READY",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -1044,7 +1044,7 @@
     "WP-15"
    ],
    "blocking_decisions": [],
-   "execution_status": "WAITING",
+   "execution_status": "READY",
    "existing_code": [],
    "legacy_changes": [],
    "gates": [],
@@ -2103,8 +2103,8 @@
   {
    "id": "CAP-013",
    "name": "Foundation object model and stable identity",
-   "implemented": "no",
-   "owner_accepted": "no",
+   "implemented": "partial",
+   "owner_accepted": "partial",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
@@ -2744,11 +2744,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2765,11 +2765,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -2786,11 +2786,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -2807,11 +2807,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -2828,11 +2828,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2849,11 +2849,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2870,11 +2870,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2891,11 +2891,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2912,15 +2912,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0010",
@@ -2933,15 +2933,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0011",
@@ -2954,11 +2954,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2975,11 +2975,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -2996,11 +2996,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3017,11 +3017,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3038,11 +3038,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3059,11 +3059,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3080,11 +3080,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3101,11 +3101,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3122,11 +3122,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3143,11 +3143,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3164,11 +3164,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3185,11 +3185,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3206,11 +3206,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3227,11 +3227,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3248,11 +3248,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3269,11 +3269,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3290,15 +3290,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0028",
@@ -3311,11 +3311,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3332,11 +3332,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3353,11 +3353,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3374,15 +3374,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0032",
@@ -3395,11 +3395,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-17"
    ],
@@ -3416,15 +3416,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0034",
@@ -3437,15 +3437,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0035",
@@ -3458,15 +3458,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0036",
@@ -3479,11 +3479,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3500,15 +3500,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0038",
@@ -3521,11 +3521,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3542,15 +3542,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0040",
@@ -3563,15 +3563,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0041",
@@ -3584,11 +3584,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3605,11 +3605,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -3626,15 +3626,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-0044",
@@ -3647,11 +3647,11 @@
    "issues": [
     "#238"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "NOT STARTED",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-17"
    ],
@@ -37216,15 +37216,15 @@
    "issues": [
     "#241"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-16"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-16, DL-226, MA-1 Places session (HA-DEV, Owner runtime validation; DL-222 Test 1))"
   },
   {
    "id": "BW-REQ-1582",
@@ -47734,15 +47734,15 @@
    "issues": [
     "#238"
    ],
-   "delivery": "VERIFICATION ONLY",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-17"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))"
   },
   {
    "id": "BW-REQ-2044",

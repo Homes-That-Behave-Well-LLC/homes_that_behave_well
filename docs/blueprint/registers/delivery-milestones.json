@@ -41,10 +41,9 @@
    "depends_on": [],
    "enabling_packages": [],
    "remaining": [
-    "MA-1 completion: one targeted Owner test (resource selector by keyboard: type to search, arrow keys, Enter, Escape) and the Owner decision DEC-06 (Keep recommended); then WP-10 and WP-15 can complete (DL-225)",
-    "WP-17: Owner acceptance of foundation-conformance-evidence.md (its definition of done; no other evidence missing)",
-    "CAP-112: 13 requirements stay unaccepted for want of requirement-specific Owner evidence (DL-225 (f)); they are carried, not MS-1 blockers of their own",
-    "WP-16 engineering delta complete (DL-221); Floors observed PASS in MA-1 (DL-222); completion recorded with MA-1"
+    "MA-1 accepted (DL-226); no MS-1 work package remains open",
+    "CAP-112 requirements kept in MS-1 (DL-226 (g)): BW-REQ-1921 and BW-REQ-2253 (one targeted Owner check each); BW-REQ-2059 and BW-REQ-2250 failure paths (release gates G-F, G-H); BW-REQ-2065 (no test of a native object kept after a failed commit)",
+    "WP-13 D-1 Room Interaction assignment recovery after Store loss (BW-REQ-1832, BW-REQ-2051): release gate G-F"
    ],
    "deferred": [
     "WP-19 Phase 2 (DL-215): Room Posture, Audio & Media, Occupancy and Identity, Room health, Device defaults, Activity & Evidence events and their detail dialog (needs the WP-30B Room event source, L-3 and L-4)",
@@ -53,7 +52,7 @@
    ],
    "acceptance": {
     "milestone": "MA-1 Places complete",
-    "scenario": "One HA-DEV session on Core 0.6.0 was run in part (DL-222): Floors, keyboard selection for a Merge, the Create Area dialog by keyboard, Narrator on the tested Places experience and the duplicate Area name passed; Rename saved correctly but did not show the blue unsaved state. To complete MA-1, after WP-19A is built and deployed: observe Unsaved Changes Protection on the Places surfaces (criteria A to F, including the Merged Place Rename) and the resource selector by keyboard, and decide DEC-06, how BW-REQ-2271 is evidenced (a P-09 Restore needs an X-1-style isolation that the Owner authorizes separately), the CAP-112 coverage statement and the WP-17 evidence review. Previously accepted behaviour is not retested. Status after DL-225 (2026-12-23): Unsaved Changes Protection and the Rename dirty state accepted with WP-19A; BW-REQ-2271 accepted on reused evidence; CAP-112 reviewed (no further acceptance). Remaining: the resource selector by keyboard, DEC-06, and the WP-17 evidence acceptance.",
+    "scenario": "One HA-DEV session on Core 0.6.0 was run in part (DL-222): Floors, keyboard selection for a Merge, the Create Area dialog by keyboard, Narrator on the tested Places experience and the duplicate Area name passed; Rename saved correctly but did not show the blue unsaved state. To complete MA-1, after WP-19A is built and deployed: observe Unsaved Changes Protection on the Places surfaces (criteria A to F, including the Merged Place Rename) and the resource selector by keyboard, and decide DEC-06, how BW-REQ-2271 is evidenced (a P-09 Restore needs an X-1-style isolation that the Owner authorizes separately), the CAP-112 coverage statement and the WP-17 evidence review. Previously accepted behaviour is not retested. Status after DL-225 (2026-12-23): Unsaved Changes Protection and the Rename dirty state accepted with WP-19A; BW-REQ-2271 accepted on reused evidence; CAP-112 reviewed (no further acceptance). Remaining: the resource selector by keyboard, DEC-06, and the WP-17 evidence acceptance. MA-1 OWNER ACCEPTANCE: PASS (DL-226, 2026-12-23): the resource selector by keyboard passed, DEC-06 is Keep and the WP-17 evidence is accepted; WP-10, WP-15, WP-16 and WP-17 are COMPLETED.",
     "exceptions": []
    },
    "evidence": [
@@ -115,11 +114,11 @@
     },
     {
      "criterion": "WP-15 E / WP-10 189.2: keyboard and screen reader",
-     "classification": "PARTIAL",
+     "classification": "SATISFIED",
      "evidence": "DL-219 keyboard navigation, focus visibility and narrow width (189.2 steps 1 and 5, navigation); markup and keyboard tests",
      "requirements": "CAP-110, CAP-005",
-     "new_result": "Resource selector by keyboard (section 189.2 step 2: type to search, arrow keys, Enter, Escape): no existing Owner evidence; one targeted Owner test (DL-225)",
-     "owner_result": "PASS (DL-222): Merge selection by keyboard (Tab, Space); Create Area dialog Tab, Enter and Escape; Narrator on the tested Places experience (not generalized to every Core screen)"
+     "new_result": null,
+     "owner_result": "PASS (DL-222): Merge selection by keyboard (Tab, Space); Create Area dialog Tab, Enter and Escape; Narrator on the tested Places experience (not generalized to every Core screen). PASS (DL-226): resource selector by keyboard (type to search, arrow keys, Enter, Escape)"
     },
     {
      "criterion": "WP-15 H / WP-10 189.3 B, E, F: duplicate Area name refused",
@@ -155,11 +154,11 @@
     },
     {
      "criterion": "WP-17 Foundation conformance (CAP-013)",
-     "classification": "PARTIAL",
+     "classification": "SATISFIED",
      "evidence": "foundation-conformance-evidence.md delivered (DL-210); four requirement-cited tests; awaiting Owner review",
      "requirements": "BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043",
-     "new_result": "Owner review of the evidence document (no runtime test)",
-     "owner_result": "Deliverables present; definition of done (Owner acceptance of the evidence) not met; no other evidence missing (DL-225 (g))"
+     "new_result": null,
+     "owner_result": "OWNER ACCEPTED (DL-226): the conformance evidence and its defined scope; 12 requirements accepted (CONFORMS and GOVERNANCE)"
     },
     {
      "criterion": "Floors (CAP-011)",
@@ -175,23 +174,23 @@
      "evidence": "Owner decisions outstanding",
      "requirements": "§27, §118",
      "new_result": "None in MA-1 unless decided",
-     "owner_result": null
+     "owner_result": "Not decided; deferred beyond MS-1 by the approved Delivery Map (DL-221); open Owner decisions (DL-226)"
     },
     {
      "criterion": "CAP-112 requirements outside any completed package's accepted list",
      "classification": "PARTIAL",
      "evidence": "WP-13 qualified closure (DL-209); WP-18 accepted (DL-213); named tests on BW-REQ-2051, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259",
-     "requirements": "BW-REQ-1921, BW-REQ-2051, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244, BW-REQ-2245, BW-REQ-2249, BW-REQ-2250, BW-REQ-2253, BW-REQ-2259",
+     "requirements": "BW-REQ-1921, BW-REQ-2059, BW-REQ-2065, BW-REQ-2250, BW-REQ-2253 (kept in MS-1); BW-REQ-2051, BW-REQ-2053, BW-REQ-2056, BW-REQ-2242, BW-REQ-2244, BW-REQ-2245, BW-REQ-2249, BW-REQ-2259 (carried)",
      "new_result": null,
-     "owner_result": "Reviewed under the Owner's direction (DL-225 (f)): none has requirement-specific Owner evidence beyond what DL-204, DL-209 and DL-213 assessed; all 13 stay unaccepted with their gaps recorded"
+     "owner_result": "Reconciled (DL-226 (g)): none accepted; 9 carried to the milestones that realize them; 5 kept in MS-1 with named evidence (release-1-capability-delivery-map.md, CAP-112 reconciliation); not an MA-1 test and not a blocker of MA-1 or WP-20"
     },
     {
      "criterion": "DEC-06: keep the Add hub (review D6)",
-     "classification": "MISSING",
+     "classification": "SATISFIED",
      "evidence": "Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
      "requirements": "DEC-06 (CAP-110)",
-     "new_result": "Owner decision: Keep (recommended) or Remove",
-     "owner_result": "Not decided; stays PROPOSED, Keep recommended (DL-225)"
+     "new_result": null,
+     "owner_result": "OWNER APPROVED (DL-226): Keep Home Assistant's native Add hub; no custom hiding"
     },
     {
      "criterion": "Unsaved Changes Protection (DL-223; CAP-115, WP-19A)",
@@ -202,7 +201,7 @@
      "owner_result": "PASS (DL-225): WP-19A accepted on HA-DEV, Core 0.6.1 at d4b10c5; sidebar navigation is a platform exception"
     }
    ],
-   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled"
+   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled"
   },
   {
    "id": "MS-2",
@@ -604,6 +603,44 @@
    ],
    "milestone": "MS-6",
    "reason": "Cross-cutting obligations of every package (the DL-175 Native-First gate; the Core UI framework across Places, People, behaviours and results), verified once at Release Readiness (DL-221)"
+  },
+  {
+   "requirements": [
+    "BW-REQ-2053",
+    "BW-REQ-2056",
+    "BW-REQ-2249"
+   ],
+   "milestone": "MS-2",
+   "reason": "The remainder needs People: Person snapshots in the recovery evidence, native Persons and Users referenced and never copied, and Person-level retention consent in htbw.trust (WP-20, WP-21, WP-24); the Places and Household Settings parts are implemented and tested in MS-1 (DL-226)"
+  },
+  {
+   "requirements": [
+    "BW-REQ-2245"
+   ],
+   "milestone": "MS-5",
+   "reason": "Installed, enabled and ready stay distinct for Voice Evidence (IC-3 DL-204, DL-213); the next extension is the Explainability App (WP-30C), where the obligation is complete (DL-226)"
+  },
+  {
+   "requirements": [
+    "BW-REQ-2051"
+   ],
+   "milestone": "MS-4",
+   "reason": "htbw.household holds every MS-1 record kind (IC-3 DL-204, X-1 DL-208); Home identity (WP-26), Delivery Surface declarations (WP-61) and the Person partition (WP-20, WP-21) complete the placement row (DL-226)"
+  },
+  {
+   "requirements": [
+    "BW-REQ-2244"
+   ],
+   "milestone": "MS-6",
+   "reason": "Integration Settings is the lifecycle surface for Connected Storage and Voice Evidence (DL-213); extension installation, compatibility, removal and recovery are completed with the removal contract (WP-72) (DL-226)"
+  },
+  {
+   "requirements": [
+    "BW-REQ-2242",
+    "BW-REQ-2259"
+   ],
+   "milestone": "MS-6",
+   "reason": "Cross-cutting obligations of every package (no duplicated integration or device management; every storage dependency change made together and verified on HA-DEV), verified once at Release Readiness as BW-REQ-1917 to BW-REQ-1920 (DL-226)"
   }
  ]
 }

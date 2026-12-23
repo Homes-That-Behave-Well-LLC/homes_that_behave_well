@@ -200,7 +200,10 @@
    "release_impact": "Release 1.0 foundation (CAP-110)",
    "deferral_consequence": "Slice 2 review leaves one UI question open",
    "critical_path": "Minor; part of the Slice 2 review",
-   "approval_required": "Keep or remove the Add hub"
+   "approval_required": "Keep or remove the Add hub",
+   "status": "OWNER APPROVED",
+   "approved_by": "DL-226",
+   "status_note": "Owner, 2026-12-23 (Issue #226): \"DEC-06: KEEP\" \"The Owner approves retaining Home Assistant's native Add hub button.\" \"Do not implement custom hiding behavior.\" \"Preserve the existing duplicate-configuration refusal and Voice Evidence reconnection compatibility.\" No code change (ADX-17)."
   },
   {
    "id": "DEC-08",

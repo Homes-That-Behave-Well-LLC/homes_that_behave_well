@@ -814,10 +814,10 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "no",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [],
@@ -835,7 +835,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "UNASSIGNED"
+   "superseded_release_candidate": "UNASSIGNED",
+   "readiness_note": "WP-17 conformance evidence Owner accepted (DL-226): 12 requirements accepted (CONFORMS and GOVERNANCE); the rest stay with the packages that build their objects (foundation-conformance-evidence.md)."
   },
   {
    "id": "CAP-020",

@@ -222,6 +222,8 @@ impact, consequence of deferral, critical-path impact and the exact Owner approv
 
 ### 8. DEC-06 — Keep the Add hub (review D6)
 
+> **Status note.** Owner, 2026-12-23 (Issue #226): "DEC-06: KEEP" "The Owner approves retaining Home Assistant's native Add hub button." "Do not implement custom hiding behavior." "Preserve the existing duplicate-configuration refusal and Voice Evidence reconnection compatibility." No code change (ADX-17).
+
 - **Timing:** IMPLEMENTATION NOW · **Gaps:** none
 - **Governing requirement:** #226; DL-172
 - **Alternatives:** Keep; Remove

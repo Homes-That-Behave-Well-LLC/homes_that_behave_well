@@ -10,7 +10,10 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.21.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.22.0,
+> 2026-12-23 (DL-226: MA-1 Owner accepted; resource selector PASS; DEC-06 OWNER APPROVED, Keep; WP-17
+> evidence accepted with 12 CAP-013 requirements; BW-REQ-1581 accepted; WP-10, WP-15, WP-16, WP-17 COMPLETED;
+> Issues #238 and #241 closed; CAP-112 reconciled, 8 carried, none accepted; WP-20 dependency-ready); 0.21.0,
 > 2026-12-23 (DL-225: WP-19A COMPLETED and Owner accepted on Core 0.6.1 at `d4b10c5`, BW-REQ-2274 to
 > BW-REQ-2280 OWNER ACCEPTED, CAP-115 owner accepted partial with BW-REQ-2281 standing, sidebar navigation an
 > explicit platform exception, Issue #266 CLOSED; BW-REQ-2271 accepted on reused evidence; CAP-112 reviewed, no
@@ -118,21 +121,21 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 |---|---|---|---|---|
 | 1 | Total active requirements | 2281 | requirements.json | status ACTIVE |
 | 2 | Release 1.0 requirements | 2244 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 767 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 812 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1311 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1267 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 683 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
 | 11 | Release 1.0 work packages | 50 | work-packages.json | release R1 or R2-DEPENDENCY, or a sub-package of one |
-| 12 | Work packages READY | 4 | this register | no open blocking decision; every prerequisite COMPLETE |
-| 13 | Work packages WAITING | 30 | this register | a prerequisite is not COMPLETE |
+| 12 | Work packages READY | 6 | this register | no open blocking decision; every prerequisite COMPLETE |
+| 13 | Work packages WAITING | 27 | this register | a prerequisite is not COMPLETE |
 | 14 | Work packages BLOCKED by decisions | 5 | this register | an open blocking decision |
 | 15 | Work packages with existing implementation | 16 | code-map.json | a source module mapped to it or to its capabilities |
 | 16 | Work packages requiring new implementation | 34 | work-packages.json | track T2 or T3 |
-| 17 | Work packages with Owner acceptance evidence | 8 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
+| 17 | Work packages with Owner acceptance evidence | 12 | work-packages.json; capabilities.json | a COMPLETED package with a recorded Owner acceptance, or a capability with recorded Owner acceptance (legacy, feature level; re-verified after refactoring) |
 | 18 | Missing or unresolved delivery dependencies | 0 | work-packages.json | a prerequisite outside the Release 1.0 plan or unknown |
 | 19 | Release acceptance gates without defined evidence | 0 | work-packages.json release_gates | gate with no evidence |
 | 20 | Known Release 2.0 dependencies (requirements) | 44 | this register | R2-DEPENDENCY requirements (CAP-162) built in Release 1.0 |
@@ -147,14 +150,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 273 | 273 |
-| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 100 | 100 |
-| NOT YET IMPLEMENTED | 1311 | 0 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 282 | 282 |
+| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 123 | 123 |
+| NOT YET IMPLEMENTED | 1267 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 3 |
-| VERIFICATION ONLY | 64 | 60 |
+| VERIFICATION ONLY | 63 | 60 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
-| OWNER ACCEPTED (REQUIREMENT LEVEL) | 62 | 62 |
-| **Total (metric 2)** | 2244 | 767 |
+| OWNER ACCEPTED (REQUIREMENT LEVEL) | 75 | 75 |
+| **Total (metric 2)** | 2244 | 812 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -236,7 +239,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-010 | Configuration Recovery: individual Places | yes | partial | NOT YET IMPLEMENTED | WP-13 | 1 |
 | CAP-011 | Floors as native targeting scope | partial | no | NOT YET IMPLEMENTED | WP-16 | 12 |
 | CAP-012 | Home identity and Home-owned resource associations (Home mailbox and calendar) | no | no | NOT YET IMPLEMENTED | WP-26 | 12 |
-| CAP-013 | Foundation object model and stable identity | no | no | NOT YET IMPLEMENTED | WP-17 | 45 |
+| CAP-013 | Foundation object model and stable identity | partial | partial | NOT YET IMPLEMENTED | WP-17 | 45 |
 | CAP-020 | People: native Person discovery and Add Person (Slice 3) | no | no | NOT YET IMPLEMENTED | WP-20 | 3 |
 | CAP-021 | Person Setup and consent records (DL-56) | no | no | NOT YET IMPLEMENTED | WP-21 | 58 |
 | CAP-022 | Person-to-external-resource associations (email, calendar, personal sources, General Questions) | no | no | NOT YET IMPLEMENTED | WP-25 | 5 |
@@ -301,7 +304,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 2 | WP-01 | Consolidated release roadmap: Owner approval of the derived mapping (DEC-01) | G | — | #226 | 0 | — | DEC-01 | BLOCKED | — |
 | 3 | WP-02 | Performance targets and measurement method | T2 | CAP-190 | #229 | 94 | — | — | READY | G-G |
 | 4 | WP-03 | Requirement-level test traceability (BW-REQ references in tests) | T1 | CAP-140 | #230 | 61 | — | — | READY | G-A |
-| 5 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | G | CAP-002, CAP-040 | #226 | 18 | — | — | IN PROGRESS | — |
+| 5 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | G | CAP-002, CAP-040 | #226 | 18 | — | — | COMPLETE | — |
 | 6 | WP-11 | Narrow-screen navigation fix | T1 | CAP-110 | #226 | 4 | — | — | COMPLETE | — |
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
@@ -310,18 +313,18 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 38 | WP-13 | — | COMPLETE (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | — | COMPLETE | G-C |
-| 14 | WP-16 | Floors as native targeting scope in Places | T2 | CAP-011 | #241 | 12 | WP-13 | — | IN PROGRESS | — |
-| 15 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | IN PROGRESS | G-B |
+| 14 | WP-16 | Floors as native targeting scope in Places | T2 | CAP-011 | #241 | 12 | WP-13 | — | COMPLETE | — |
+| 15 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | COMPLETE | G-B |
 | 16 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | COMPLETE | — |
 | 17 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 218 | WP-13 | — | COMPLETE | — |
 | 18 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 19 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 20 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
-| 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | WAITING (critical chain) | — |
+| 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 265 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | COMPLETE (critical chain) | — |
 | 22 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | T1 | CAP-115 | #226, #266 | 8 | WP-19 | — | COMPLETE | G-L |
 | 23 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
-| 24 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | WAITING (critical chain) | — |
-| 25 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | WAITING | — |
+| 24 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226 | 3 | WP-15 | — | READY (critical chain) | — |
+| 25 | WP-26 | Home identity and Home-owned resource associations | T3 | CAP-012 | #242 | 12 | WP-15 | — | READY | — |
 | 26 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | T2 | CAP-091, CAP-090 | #237 | 100 | WP-30A, WP-30B, WP-30C, WP-30D | — | WAITING | — |
 | 27 | WP-40 | Truth current-state and historical Facts | T3 | CAP-050, CAP-051, CAP-052 | #243 | 188 | WP-15, WP-31 | — | WAITING | G-D |
 | 28 | WP-71 | Data portability and erasure | T3 | CAP-130 | #244 | 43 | WP-31, WP-30D | — | WAITING | — |
@@ -769,7 +772,7 @@ flowchart LR
     WP01["WP-01 BLOCKED"]:::blocked
     WP02["WP-02 READY"]:::ready
     WP03["WP-03 READY"]:::ready
-    WP10["WP-10 IN PROGRESS"]:::in_progress
+    WP10["WP-10 COMPLETE"]:::complete
     WP11["WP-11 COMPLETE"]:::complete
     WP13A["WP-13A COMPLETE"]:::complete
     WP30A["WP-30A READY"]:::ready
@@ -778,18 +781,18 @@ flowchart LR
     WP30B["WP-30B WAITING"]:::waiting
     WP12["WP-12 COMPLETE"]:::complete
     WP14["WP-14 COMPLETE"]:::complete
-    WP16["WP-16 IN PROGRESS"]:::in_progress
-    WP17["WP-17 IN PROGRESS"]:::in_progress
+    WP16["WP-16 COMPLETE"]:::complete
+    WP17["WP-17 COMPLETE"]:::complete
     WP18["WP-18 COMPLETE"]:::complete
     WP19["WP-19 COMPLETE"]:::complete
     WP30C["WP-30C WAITING"]:::waiting
     WP31["WP-31 WAITING"]:::waiting
     WP72["WP-72 WAITING"]:::waiting
-    WP15["WP-15 WAITING"]:::waiting
+    WP15["WP-15 COMPLETE"]:::complete
     WP19A["WP-19A COMPLETE"]:::complete
     WP30D["WP-30D WAITING"]:::waiting
-    WP20["WP-20 WAITING"]:::waiting
-    WP26["WP-26 WAITING"]:::waiting
+    WP20["WP-20 READY"]:::ready
+    WP26["WP-26 READY"]:::ready
     WP30["WP-30 WAITING"]:::waiting
     WP40["WP-40 WAITING"]:::waiting
     WP71["WP-71 WAITING"]:::waiting
@@ -903,11 +906,11 @@ WP-13A → WP-13 → WP-12 → WP-15 → WP-20 → WP-21 → WP-23 → WP-24 →
 <!-- generated:parallel -->
 | Dependency level | Work packages that may run in parallel once their prerequisites are complete |
 |---|---|
-| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (IN PROGRESS), WP-11 (COMPLETE), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
+| 1 | WP-00 (BLOCKED), WP-01 (BLOCKED), WP-02 (READY), WP-03 (READY), WP-10 (COMPLETE), WP-11 (COMPLETE), WP-13A (COMPLETE), WP-30A (READY), WP-73 (READY) |
 | 2 | WP-13 (COMPLETE), WP-30B (WAITING) |
-| 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-16 (IN PROGRESS), WP-17 (IN PROGRESS), WP-18 (COMPLETE), WP-19 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
-| 4 | WP-15 (WAITING), WP-19A (COMPLETE), WP-30D (WAITING) |
-| 5 | WP-20 (WAITING), WP-26 (WAITING), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
+| 3 | WP-12 (COMPLETE), WP-14 (COMPLETE), WP-16 (COMPLETE), WP-17 (COMPLETE), WP-18 (COMPLETE), WP-19 (COMPLETE), WP-30C (WAITING), WP-31 (WAITING), WP-72 (WAITING) |
+| 4 | WP-15 (COMPLETE), WP-19A (COMPLETE), WP-30D (WAITING) |
+| 5 | WP-20 (READY), WP-26 (READY), WP-30 (WAITING), WP-40 (WAITING), WP-71 (WAITING) |
 | 6 | WP-21 (WAITING), WP-41 (WAITING), WP-42 (WAITING), WP-50 (WAITING) |
 | 7 | WP-22 (WAITING), WP-23 (WAITING), WP-25 (WAITING), WP-51 (BLOCKED), WP-52 (BLOCKED), WP-53 (WAITING), WP-70 (WAITING) |
 | 8 | WP-24 (WAITING), WP-76 (WAITING), WP-91 (WAITING) |

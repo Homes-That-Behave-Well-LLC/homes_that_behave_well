@@ -41,40 +41,38 @@
     "WP-19A"
    ],
    "completed": [
+    "WP-10",
     "WP-11",
     "WP-12",
     "WP-13",
     "WP-13A",
+    "WP-15",
+    "WP-16",
+    "WP-17",
     "WP-18",
     "WP-19",
     "WP-19A"
    ],
-   "remaining_packages": [
-    "WP-10",
-    "WP-15",
-    "WP-16",
-    "WP-17"
-   ],
+   "remaining_packages": [],
    "depends_on": [],
    "states": {
-    "OWNER ACCEPTED": 76,
-    "VERIFIED": 33,
-    "IMPLEMENTED": 280,
-    "NOT IMPLEMENTED": 45,
+    "OWNER ACCEPTED": 89,
+    "VERIFIED": 39,
+    "IMPLEMENTED": 298,
+    "NOT IMPLEMENTED": 0,
     "BLOCKED": 2,
     "DEFERRED": 0
    },
    "feature_level_accepted": 14,
    "requirement_ranges": {
-    "OWNER ACCEPTED": "BW-REQ-0138 to BW-REQ-0143, BW-REQ-1895, BW-REQ-1897, BW-REQ-1901, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2050, BW-REQ-2057 to BW-REQ-2058, BW-REQ-2060 to BW-REQ-2064, BW-REQ-2066 to BW-REQ-2075, BW-REQ-2077 to BW-REQ-2090, BW-REQ-2251 to BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258, BW-REQ-2260 to BW-REQ-2280",
-    "VERIFIED": "BW-REQ-1243, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1574 to BW-REQ-1575, BW-REQ-1580 to BW-REQ-1582, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-2051, BW-REQ-2249 to BW-REQ-2250, BW-REQ-2253, BW-REQ-2259, BW-REQ-2281",
-    "IMPLEMENTED": "BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1244 to BW-REQ-1245, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1584, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1825 to BW-REQ-1827, BW-REQ-1829, BW-REQ-1834, BW-REQ-1837 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1891, BW-REQ-1893 to BW-REQ-1894, BW-REQ-1902 to BW-REQ-1916, BW-REQ-1921, BW-REQ-2053, BW-REQ-2056, BW-REQ-2059, BW-REQ-2065, BW-REQ-2242, BW-REQ-2244 to BW-REQ-2245",
-    "NOT IMPLEMENTED": "BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043",
+    "OWNER ACCEPTED": "BW-REQ-0009 to BW-REQ-0010, BW-REQ-0027, BW-REQ-0031, BW-REQ-0033 to BW-REQ-0035, BW-REQ-0037, BW-REQ-0039 to BW-REQ-0040, BW-REQ-0043, BW-REQ-0138 to BW-REQ-0143, BW-REQ-1581, BW-REQ-1895, BW-REQ-1897, BW-REQ-1901, BW-REQ-1976, BW-REQ-2043 to BW-REQ-2050, BW-REQ-2057 to BW-REQ-2058, BW-REQ-2060 to BW-REQ-2064, BW-REQ-2066 to BW-REQ-2075, BW-REQ-2077 to BW-REQ-2090, BW-REQ-2251 to BW-REQ-2252, BW-REQ-2254 to BW-REQ-2258, BW-REQ-2260 to BW-REQ-2280",
+    "VERIFIED": "BW-REQ-0002 to BW-REQ-0004, BW-REQ-0025, BW-REQ-0030, BW-REQ-0036, BW-REQ-0038, BW-REQ-0041 to BW-REQ-0042, BW-REQ-0044, BW-REQ-1243, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1574 to BW-REQ-1575, BW-REQ-1580, BW-REQ-1582, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-2250, BW-REQ-2253, BW-REQ-2281",
+    "IMPLEMENTED": "BW-REQ-0001, BW-REQ-0005 to BW-REQ-0008, BW-REQ-0011 to BW-REQ-0024, BW-REQ-0026, BW-REQ-0028 to BW-REQ-0029, BW-REQ-0032, BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1244 to BW-REQ-1245, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1584, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1825 to BW-REQ-1827, BW-REQ-1829, BW-REQ-1834, BW-REQ-1837 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1891, BW-REQ-1893 to BW-REQ-1894, BW-REQ-1902 to BW-REQ-1916, BW-REQ-1921, BW-REQ-2059, BW-REQ-2065",
     "BLOCKED": "BW-REQ-1892, BW-REQ-1977"
    },
    "acceptance": "MA-1 Places complete",
    "exceptions": [],
-   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled"
+   "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled"
   },
   {
    "id": "MS-2",
@@ -118,8 +116,8 @@
    ],
    "states": {
     "OWNER ACCEPTED": 1,
-    "VERIFIED": 4,
-    "IMPLEMENTED": 246,
+    "VERIFIED": 5,
+    "IMPLEMENTED": 248,
     "NOT IMPLEMENTED": 382,
     "BLOCKED": 2,
     "DEFERRED": 0
@@ -127,8 +125,8 @@
    "feature_level_accepted": 0,
    "requirement_ranges": {
     "OWNER ACCEPTED": "BW-REQ-0691",
-    "VERIFIED": "BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752",
-    "IMPLEMENTED": "BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248",
+    "VERIFIED": "BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-2249",
+    "IMPLEMENTED": "BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2056, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248",
     "NOT IMPLEMENTED": "BW-REQ-0479 to BW-REQ-0602, BW-REQ-0613 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1366, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-1703 to BW-REQ-1706, BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1773, BW-REQ-1776, BW-REQ-1857, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2108 to BW-REQ-2118, BW-REQ-2120 to BW-REQ-2127",
     "BLOCKED": "BW-REQ-1858, BW-REQ-2119"
    },
@@ -180,14 +178,14 @@
    "states": {
     "OWNER ACCEPTED": 0,
     "VERIFIED": 0,
-    "IMPLEMENTED": 3,
+    "IMPLEMENTED": 4,
     "NOT IMPLEMENTED": 194,
     "BLOCKED": 0,
     "DEFERRED": 0
    },
    "feature_level_accepted": 0,
    "requirement_ranges": {
-    "IMPLEMENTED": "BW-REQ-1585, BW-REQ-2055, BW-REQ-2076",
+    "IMPLEMENTED": "BW-REQ-1585, BW-REQ-2055, BW-REQ-2076, BW-REQ-2245",
     "NOT IMPLEMENTED": "BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0603 to BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1416, BW-REQ-1586 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1688, BW-REQ-1707 to BW-REQ-1709, BW-REQ-1791 to BW-REQ-1793, BW-REQ-2128 to BW-REQ-2185, BW-REQ-2233"
    },
    "acceptance": "MA-5 Explainability",
@@ -292,7 +290,7 @@
    ],
    "states": {
     "OWNER ACCEPTED": 0,
-    "VERIFIED": 0,
+    "VERIFIED": 1,
     "IMPLEMENTED": 4,
     "NOT IMPLEMENTED": 370,
     "BLOCKED": 0,
@@ -300,6 +298,7 @@
    },
    "feature_level_accepted": 0,
    "requirement_ranges": {
+    "VERIFIED": "BW-REQ-2051",
     "IMPLEMENTED": "BW-REQ-1576, BW-REQ-1579, BW-REQ-1583, BW-REQ-2054",
     "NOT IMPLEMENTED": "BW-REQ-0321 to BW-REQ-0394, BW-REQ-0922 to BW-REQ-0992, BW-REQ-1002 to BW-REQ-1033, BW-REQ-1134 to BW-REQ-1135, BW-REQ-1143, BW-REQ-1197 to BW-REQ-1210, BW-REQ-1264 to BW-REQ-1277, BW-REQ-1313 to BW-REQ-1322, BW-REQ-1331 to BW-REQ-1336, BW-REQ-1362 to BW-REQ-1365, BW-REQ-1367 to BW-REQ-1402, BW-REQ-1440, BW-REQ-1443, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1521 to BW-REQ-1524, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1614 to BW-REQ-1615, BW-REQ-1689 to BW-REQ-1702, BW-REQ-1710 to BW-REQ-1721, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2186 to BW-REQ-2218, BW-REQ-2234 to BW-REQ-2241"
    },
@@ -355,16 +354,16 @@
    ],
    "states": {
     "OWNER ACCEPTED": 0,
-    "VERIFIED": 13,
-    "IMPLEMENTED": 104,
+    "VERIFIED": 14,
+    "IMPLEMENTED": 106,
     "NOT IMPLEMENTED": 0,
     "BLOCKED": 96,
     "DEFERRED": 0
    },
    "feature_level_accepted": 0,
    "requirement_ranges": {
-    "VERIFIED": "BW-REQ-1246 to BW-REQ-1253, BW-REQ-1794, BW-REQ-1943, BW-REQ-1953, BW-REQ-1955, BW-REQ-1970",
-    "IMPLEMENTED": "BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1917 to BW-REQ-1920, BW-REQ-1922 to BW-REQ-1942, BW-REQ-1944 to BW-REQ-1952, BW-REQ-1954, BW-REQ-1956 to BW-REQ-1969, BW-REQ-1971 to BW-REQ-1975, BW-REQ-2091 to BW-REQ-2107, BW-REQ-2247",
+    "VERIFIED": "BW-REQ-1246 to BW-REQ-1253, BW-REQ-1794, BW-REQ-1943, BW-REQ-1953, BW-REQ-1955, BW-REQ-1970, BW-REQ-2259",
+    "IMPLEMENTED": "BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1917 to BW-REQ-1920, BW-REQ-1922 to BW-REQ-1942, BW-REQ-1944 to BW-REQ-1952, BW-REQ-1954, BW-REQ-1956 to BW-REQ-1969, BW-REQ-1971 to BW-REQ-1975, BW-REQ-2091 to BW-REQ-2107, BW-REQ-2242, BW-REQ-2244, BW-REQ-2247",
     "BLOCKED": "BW-REQ-1036 to BW-REQ-1129, BW-REQ-1978, BW-REQ-1982"
    },
    "acceptance": "MA-6 Release readiness",
@@ -373,16 +372,12 @@
   }
  ],
  "comparison": {
-  "open_packages_needing_owner": 42,
+  "open_packages_needing_owner": 38,
   "packages": [
    "WP-00",
    "WP-01",
    "WP-02",
    "WP-03",
-   "WP-10",
-   "WP-15",
-   "WP-16",
-   "WP-17",
    "WP-20",
    "WP-21",
    "WP-22",
@@ -441,8 +436,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -455,8 +450,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 5,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -469,8 +464,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 1,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -483,8 +478,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 2,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -497,8 +492,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -511,8 +506,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -525,8 +520,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -539,8 +534,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -553,10 +548,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -567,10 +562,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -581,8 +576,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -595,8 +590,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -609,8 +604,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -623,8 +618,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -637,8 +632,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -651,8 +646,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -665,8 +660,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -679,8 +674,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -693,8 +688,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -707,8 +702,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -721,8 +716,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -735,8 +730,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -749,8 +744,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -763,8 +758,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -777,8 +772,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 1,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -791,8 +786,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -805,10 +800,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -819,8 +814,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -833,8 +828,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -847,8 +842,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 3,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -861,10 +856,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -875,8 +870,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -889,10 +884,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -903,10 +898,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -917,10 +912,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -931,8 +926,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 1,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -945,10 +940,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -959,8 +954,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 1,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -973,10 +968,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 4,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -987,10 +982,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 2,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -1001,8 +996,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 2,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -1015,8 +1010,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 5,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -1029,10 +1024,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 3,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -1043,8 +1038,8 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "VERIFIED",
+   "implementation": "AUTOMATED VERIFIED",
    "tests": 2,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -22959,10 +22954,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "VERIFIED",
-   "implementation": "AUTOMATED VERIFIED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-16, DL-226, MA-1 Places session (HA-DEV, Owner runtime validation; DL-222 Test 1))",
    "work_packages": [
     "WP-16"
    ]
@@ -29707,10 +29702,10 @@
    "milestone": "MS-1",
    "carried_from": null,
    "carried_reason": null,
-   "state": "NOT IMPLEMENTED",
-   "implementation": "NOT STARTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 0,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-17, DL-226, WP-17 conformance evidence review (no runtime test))",
    "work_packages": [
     "WP-17"
    ]
@@ -29823,9 +29818,9 @@
   {
    "id": "BW-REQ-2051",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-4",
+   "carried_from": "MS-1",
+   "carried_reason": "htbw.household holds every MS-1 record kind (IC-3 DL-204, X-1 DL-208); Home identity (WP-26), Delivery Surface declarations (WP-61) and the Person partition (WP-20, WP-21) complete the placement row (DL-226)",
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
    "tests": 9,
@@ -29853,9 +29848,9 @@
   {
    "id": "BW-REQ-2053",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-2",
+   "carried_from": "MS-1",
+   "carried_reason": "The remainder needs People: Person snapshots in the recovery evidence, native Persons and Users referenced and never copied, and Person-level retention consent in htbw.trust (WP-20, WP-21, WP-24); the Places and Household Settings parts are implemented and tested in MS-1 (DL-226)",
    "state": "IMPLEMENTED",
    "implementation": "PARTIAL",
    "tests": 0,
@@ -29898,9 +29893,9 @@
   {
    "id": "BW-REQ-2056",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-2",
+   "carried_from": "MS-1",
+   "carried_reason": "The remainder needs People: Person snapshots in the recovery evidence, native Persons and Users referenced and never copied, and Person-level retention consent in htbw.trust (WP-20, WP-21, WP-24); the Places and Household Settings parts are implemented and tested in MS-1 (DL-226)",
    "state": "IMPLEMENTED",
    "implementation": "PARTIAL",
    "tests": 0,
@@ -32577,9 +32572,9 @@
   {
    "id": "BW-REQ-2242",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-6",
+   "carried_from": "MS-1",
+   "carried_reason": "Cross-cutting obligations of every package (no duplicated integration or device management; every storage dependency change made together and verified on HA-DEV), verified once at Release Readiness as BW-REQ-1917 to BW-REQ-1920 (DL-226)",
    "state": "IMPLEMENTED",
    "implementation": "PARTIAL",
    "tests": 0,
@@ -32607,9 +32602,9 @@
   {
    "id": "BW-REQ-2244",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-6",
+   "carried_from": "MS-1",
+   "carried_reason": "Integration Settings is the lifecycle surface for Connected Storage and Voice Evidence (DL-213); extension installation, compatibility, removal and recovery are completed with the removal contract (WP-72) (DL-226)",
    "state": "IMPLEMENTED",
    "implementation": "PARTIAL",
    "tests": 0,
@@ -32622,9 +32617,9 @@
   {
    "id": "BW-REQ-2245",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-5",
+   "carried_from": "MS-1",
+   "carried_reason": "Installed, enabled and ready stay distinct for Voice Evidence (IC-3 DL-204, DL-213); the next extension is the Explainability App (WP-30C), where the obligation is complete (DL-226)",
    "state": "IMPLEMENTED",
    "implementation": "PARTIAL",
    "tests": 0,
@@ -32682,9 +32677,9 @@
   {
    "id": "BW-REQ-2249",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-2",
+   "carried_from": "MS-1",
+   "carried_reason": "The remainder needs People: Person snapshots in the recovery evidence, native Persons and Users referenced and never copied, and Person-level retention consent in htbw.trust (WP-20, WP-21, WP-24); the Places and Household Settings parts are implemented and tested in MS-1 (DL-226)",
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
    "tests": 4,
@@ -32832,9 +32827,9 @@
   {
    "id": "BW-REQ-2259",
    "feature": "CAP-112",
-   "milestone": "MS-1",
-   "carried_from": null,
-   "carried_reason": null,
+   "milestone": "MS-6",
+   "carried_from": "MS-1",
+   "carried_reason": "Cross-cutting obligations of every package (no duplicated integration or device management; every storage dependency change made together and verified on HA-DEV), verified once at Release Readiness as BW-REQ-1917 to BW-REQ-1920 (DL-226)",
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
    "tests": 2,
