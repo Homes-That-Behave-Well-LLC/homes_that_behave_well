@@ -870,7 +870,7 @@
     "defined": "yes",
     "owner_approved": "yes",
     "implemented": "yes",
-    "automated_verified": "no",
+    "automated_verified": "yes",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"

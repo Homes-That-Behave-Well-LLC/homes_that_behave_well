@@ -1543,11 +1543,13 @@
    "requirements": "BW-REQ-1776, BW-REQ-1857, BW-REQ-1858 (CAP-020); the Unsaved Changes standard BW-REQ-2274 to BW-REQ-2279 on the Add Person form (DL-224 clause 1, gate G-L)",
    "native_first": "Discovery reads Home Assistant's own person entities live by their native identifier (DL-31, DL-166 clause 5); Add Person is Home Assistant's own person/create websocket command sent from the panel with the household's own session (DL-149 Tier 1), administrator-only as Home Assistant enforces it (the same command Home Assistant's own People settings page uses); editing and deleting stay on Home Assistant's own People page, linked from the Person page. Core has no People write command and acts as no privileged proxy (BW-REQ-1857). No deviation.",
    "implementation": {
+    "commit": "b724bba (implementation), edef6ac (test harness fix)",
     "backend": "custom_components/htbw/people.py (list_people, get_person: read live, minimized, no user identifier; the Person-specific Voice Identity steps are shown only to that Person, never inferred from administrator status alone, core-object-experience-standard.md section 8, L-6); websocket.py htbw/people/list and htbw/people/get (household users; system users refused)",
     "frontend": "custom_components/htbw/frontend/people.js (People list, Add Person form, Person Identity perspective with a read-only Voice Identity entry point and a link to Home Assistant's People page); api.js listPeople, getPerson, createPerson (person/create); views.js People routing; htbw-panel.js data loading, the Add Person form and its Unsaved Changes source",
     "unsaved_changes": "Add Person registers one source on the shared guard (unsaved-changes.js): a typed name is unsaved; the Add button is blue only while unsaved; leaving the People list asks (Save and leave adds the Person then continues; Discard changes drops the name; Keep editing stays); Cancel discards like the Merge form",
     "failure": "A refused create adds nothing, keeps the typed name and shows the reason (BW-REQ-2065 for People); a Person created but whose page fails to load stays listed by Home Assistant",
-    "tests": "tests/components/htbw/test_people.py (official HA harness, including non-admin and native person/create refusal); tests/frontend/people.test.mjs and tests/frontend/people-panel.test.mjs (Node, CI)"
+    "tests": "tests/components/htbw/test_people.py (official HA harness, including non-admin and native person/create refusal); tests/frontend/people.test.mjs and tests/frontend/people-panel.test.mjs (Node, CI)",
+    "verification": "Windows Ruff check and format, strict mypy (28 source files): passed; WSL official HA pytest: 556 passed; frontend Node tests in CI at edef6ac: 271 passed, 0 failed; blueprint validate --strict: errors 0. Automated verification is not runtime acceptance."
    },
    "deviations": [
     {
