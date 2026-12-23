@@ -8,6 +8,16 @@ export const STRINGS = Object.freeze({
   breadcrumb: "Breadcrumb",
   openHomeAssistantSidebar: "Open the Home Assistant sidebar",
   sections: "Sections",
+  // Unsaved Changes Protection (CAP-115, DL-223): the one dialog every explicit-save
+  // surface uses when the household would leave input that is not saved.
+  unsaved: Object.freeze({
+    title: "Unsaved changes",
+    message: "You have changes that haven't been saved. Would you like to save them before leaving?",
+    saveAndLeave: "Save and leave",
+    discard: "Discard changes",
+    keepEditing: "Keep editing",
+    saving: "Saving…",
+  }),
   destinations: Object.freeze({
     home: "Home",
     people: "People",
@@ -113,7 +123,6 @@ export const STRINGS = Object.freeze({
     addPlace: "Add Place",
     addPlaceLabel: "Add Place: create a Home Assistant area",
     editPlaceLabel: (name) => `Edit area ${name}`,
-    leaveUnsaved: "Room Setup has unsaved changes. Leave this page and discard them?",
     cancel: "Cancel",
     setupTitle: "Room Setup",
     setupIntro:
@@ -401,7 +410,6 @@ export const STRINGS = Object.freeze({
     alias: (n) => `Alias ${n}`,
     aliasRemove: (n) => `Remove alias ${n}`,
     addAlias: "Add alias",
-    discard: "Discard the changes in this area?",
     created: (name) => `Created ${name}.`,
     saved: (name) => `Saved ${name}.`,
     labelTitle: "Create label",

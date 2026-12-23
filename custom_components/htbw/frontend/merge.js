@@ -63,3 +63,15 @@ export function mergeProblem(selected, name) {
 export function unmergeReady(plan, destinations) {
   return (plan?.items ?? []).every((item) => Boolean(destinations?.[item.key]));
 }
+
+// Unsaved Changes Protection (CAP-115, DL-223): whether the open Merge or Unmerge form
+// holds a choice not yet committed. A write already sent is not unsaved input.
+export function mergeDirty(merge) {
+  if (!merge || merge.pending) {
+    return false;
+  }
+  if (merge.mode === "merge") {
+    return (merge.selected ?? []).length > 0 || String(merge.name ?? "").trim() !== "";
+  }
+  return merge.mode === "unmerge" && merge.selected !== null && merge.selected !== undefined;
+}

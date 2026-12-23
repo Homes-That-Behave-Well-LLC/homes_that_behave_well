@@ -49,10 +49,18 @@ globalThis.customElements = {
   },
 };
 let lastPath = null;
-globalThis.history = { pushState: (_state, _title, path) => (navigations++, (lastPath = path)) };
-let confirmAnswer = true;
-let confirmations = 0;
-globalThis.window = { dispatchEvent: () => {}, confirm: () => (confirmations++, confirmAnswer) };
+let restored = [];
+globalThis.history = {
+  pushState: (_state, _title, path) => (navigations++, (lastPath = path)),
+  replaceState: (_state, _title, path) => restored.push(path),
+};
+// The browser window: location-changed announcements and the beforeunload warning.
+const unloadListeners = new Map();
+globalThis.window = {
+  dispatchEvent: () => {},
+  addEventListener: (type, listener) => unloadListeners.set(type, listener),
+  removeEventListener: (type, listener) => unloadListeners.get(type) === listener && unloadListeners.delete(type),
+};
 globalThis.CSS = { escape: (value) => String(value) };
 // A minimal element for click events: closest() over its own attributes only.
 globalThis.Element = class {
@@ -83,6 +91,19 @@ const click = (panel, attributes) =>
   panel._onClick({ target: new Element(attributes), button: 0, defaultPrevented: false, preventDefault() {} });
 
 await import(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url).href);
+const { LEAVE } = await import(new URL("../../custom_components/htbw/frontend/unsaved-changes.js", import.meta.url).href);
+
+// The shared "Unsaved changes" dialog (DL-223), answered by the test in order; Keep
+// editing when no answer is left. Returns what the panel asked of it.
+function answering(panel, ...answers) {
+  const log = [];
+  panel._guard._dialog = {
+    ask: async () => (log.push("ask"), answers.shift() ?? LEAVE.KEEP),
+    saving: (on) => log.push(on ? "saving" : "idle"),
+    close: () => log.push("close"),
+  };
+  return log;
+}
 
 // Room Interaction and Room Environment as the backend projects them (DL-171).
 const role = (capability, candidates = [], selected = null) => ({ candidates, selected, source: { capability } });
@@ -398,19 +419,22 @@ test("Add vocabulary adds one unsaved card, keeps other edits, and never navigat
 
 test("the Place header pencil opens the Update area modal in place: no navigation, no question (DL-173)", async () => {
   const { panel } = await openDen({ vocabulary: LAMPS });
+  const asked = answering(panel, LEAVE.KEEP);
   const opened = [];
   panel._openAreaDialog = (mode, areaId) => opened.push([mode, areaId]);
   panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }] }));
   const before = navigations;
-  const asked = confirmations;
   click(panel, { tag: "button", class: "icon-button edit-place", "data-action": "edit-area", "data-area-id": "den" });
   assert.deepEqual(opened, [["update", "den"]]);
   assert.equal(navigations, before, "the household stays on the Place");
-  assert.equal(confirmations, asked, "nothing is discarded, so nothing is asked");
+  assert.equal(asked.length, 0, "nothing is discarded, so nothing is asked");
   assert.equal(panel._form.groups[0].name, "Lights", "unsaved Room Setup input is kept");
-  // Moving within BehavesWell keeps the workspace as before, without a question.
+  // Leaving for the Places list would discard it: the shared dialog asks (DL-223).
   click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
-  assert.equal(confirmations, asked);
+  await settle();
+  assert.deepEqual(asked, ["ask", "close"]);
+  assert.equal(navigations, before, "Keep editing: no navigation");
+  assert.equal(panel._form.groups[0].name, "Lights");
 });
 
 test("after the modal saves an Area, the same Place is read again with its unsaved input kept", async () => {
@@ -504,7 +528,7 @@ function greatRoom(vocabulary) {
 
 function mergedConnection({ targets, failWrite = null } = {}) {
   const store = (ids) => [{ name: "Shades", capability: "covers", targets: byMember(ids).map(shade) }];
-  const state = { place: greatRoom(store(targets)), calls: [] };
+  const state = { place: greatRoom(store(targets)), calls: [], failWrite };
   state.hass = {
     callWS: async (msg) => {
       state.calls.push(msg);
@@ -515,8 +539,13 @@ function mergedConnection({ targets, failWrite = null } = {}) {
         return structuredClone(state.place);
       }
       if (msg.type === "htbw/merged_places/update") {
-        if (failWrite) {
-          throw failWrite;
+        if (state.failWrite) {
+          throw state.failWrite;
+        }
+        if (msg.name !== undefined && !msg.vocabulary) {
+          // Rename: the Merged Place's name, nothing else.
+          state.place = { ...state.place, name: msg.name, merged: { ...state.place.merged, name: msg.name } };
+          return { merged_id: "merged~1" };
         }
         const group = msg.vocabulary.find((g) => g.name === "Shades");
         state.place = greatRoom(group ? store(group.entity_ids) : []);
@@ -692,7 +721,7 @@ const overviewTemperature = (markup) => markup.slice(markup.indexOf('aria-labell
 
 test("M and N: a Setup change made from the Overview's tabs is saved, shown on Overview, and kept on reopening", async () => {
   const { ha, panel, html } = await openDen();
-  const moves = navigations;
+  const asked = answering(panel, LEAVE.KEEP);
   await go(panel, "/places/den");
   assert.match(html(), /<section class="room overview"/, "the Place opens on Overview");
   assert.equal(overviewTemperature(html()), "Den temperature");
@@ -700,13 +729,15 @@ test("M and N: a Setup change made from the Overview's tabs is saved, shown on O
   // Switch to Setup and choose the other temperature source, without saving yet.
   await go(panel, "/places/den/setup");
   panel._chooseEnvironment("temperature", "sensor.den_t2");
+  // Leaving Setup for the Overview tab with an unsaved choice asks first (DL-223 clause 5).
+  const moves = navigations;
   await go(panel, "/places/den/overview");
+  assert.deepEqual(asked, ["ask", "close"], "asked once; Keep editing");
+  assert.equal(panel._route.path, "/places/den/setup", "Keep editing: Setup stays");
   assert.equal(ha.calls.filter((c) => c.type === "htbw/places/get").length, reads, "switching tabs does not reload the Place");
-  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "the unsaved choice is kept across tabs");
-  assert.match(html(), /Setup has changes that are not saved yet\./);
-  assert.equal(overviewTemperature(html()), "Den temperature", "Overview shows what is saved, not the draft");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "the unsaved choice is kept");
+  assert.equal(navigations, moves);
   // Back in Setup, the existing save writes Home Assistant's own Area setting.
-  await go(panel, "/places/den/setup");
   assert.match(html(), /data-action="save-environment"/);
   panel._saveEnvironment();
   await settle();
@@ -717,6 +748,7 @@ test("M and N: a Setup change made from the Overview's tabs is saved, shown on O
   );
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"), "no BehavesWell copy of the setting");
   await go(panel, "/places/den");
+  assert.equal(asked.length, 2, "saved: the Overview tab opens with no question");
   assert.equal(overviewTemperature(html()), "Den presence temperature", "the Overview shows the updated relationship");
   assert.ok(!html().includes("not saved yet"));
   // Reopening the Place reads it again and shows the same saved relationship.
@@ -738,4 +770,217 @@ test("Overview and Setup are links: the tab and Change in Setup move between the
   assert.equal(navigations, before + 1);
   assert.equal(lastPath, "/htbw/places/den/setup");
   assert.equal(panel._data.key, "place:den", "the same Place");
+});
+
+// --- Unsaved Changes Protection (WP-19A; CAP-115, DL-223) -------------------------------
+//
+// BW-REQ-2274 to BW-REQ-2280 on the real panel: Merged Place Rename's save states, and
+// every Core navigation route out of a surface with unsaved input asking through the one
+// shared dialog, with Save and leave, Discard changes and Keep editing.
+
+const RENAME = (cls) => new RegExp(`<button type="submit" class="button ${cls}" data-rename `);
+const typeName = (panel, value) => panel._syncMergedName({ value });
+
+test("BW-REQ-2280: Rename is outlined when clean, blue while the name differs, clean again when reverted", async () => {
+  const { panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  assert.match(html(), RENAME("outlined"), "unchanged: the normal clean appearance");
+  assert.match(html(), />Rename<\/button>/, "the label stays Rename");
+  typeName(panel, "Family Room");
+  panel._render();
+  assert.match(html(), RENAME("accent"), "name changed: blue");
+  assert.ok(panel._guard.dirty());
+  typeName(panel, "Great Room");
+  panel._render();
+  assert.match(html(), RENAME("outlined"), "back to the saved name: clean, no false warning");
+  assert.equal(panel._guard.dirty(), false);
+});
+
+test("BW-REQ-2280: Saving… holds Rename; success persists the name, shows Saved and returns to clean", async () => {
+  const { ha, panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  typeName(panel, "Family Room");
+  const saving = panel._submitMergedName(null);
+  assert.match(html(), /class="button accent" data-rename disabled aria-busy="true">Saving…<\/button>/, "no duplicate submission");
+  assert.equal(await saving, true);
+  await settle();
+  const writes = ha.calls.filter((c) => c.type === "htbw/merged_places/update");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].name, "Family Room", "the existing rename operation, unchanged");
+  assert.equal(panel._data.state.data.name, "Family Room");
+  assert.match(html(), RENAME("outlined"));
+  assert.match(html(), /id="name-feedback" tabindex="-1">Saved\./);
+  assert.equal(panel._guard.dirty(), false);
+});
+
+test("BW-REQ-2280: a failed Rename keeps the name, stays blue, says why, and can be retried", async () => {
+  const { ha, panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"], failWrite: { code: "unauthorized" } });
+  typeName(panel, "Family Room");
+  assert.equal(await panel._submitMergedName(null), false);
+  assert.equal(panel._form.name, "Family Room", "the entered name is kept");
+  assert.match(html(), RENAME("accent"), "still unsaved: blue and enabled");
+  assert.match(html(), /role="alert" class="form-error" id="name-feedback" tabindex="-1">Only a Home Assistant administrator can do this\./);
+  assert.ok(!html().includes("Saved."), "never shown as Saved");
+  ha.failWrite = null;
+  assert.equal(await panel._submitMergedName(null), true, "retry");
+  await settle();
+  assert.equal(panel._data.state.data.name, "Family Room");
+  assert.match(html(), RENAME("outlined"));
+});
+
+test("BW-REQ-2280: leaving with an unsaved name asks; Keep editing stays with the name", async () => {
+  const { panel } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  const asked = answering(panel, LEAVE.KEEP);
+  typeName(panel, "Family Room");
+  const before = navigations;
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  assert.deepEqual(asked, ["ask", "close"]);
+  assert.equal(navigations, before);
+  assert.equal(panel._form.name, "Family Room");
+});
+
+test("BW-REQ-2277: Save and leave renames first, then goes where the household asked", async () => {
+  const { ha, panel } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  const asked = answering(panel, LEAVE.SAVE);
+  typeName(panel, "Family Room");
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  assert.deepEqual(asked, ["ask", "saving", "close"]);
+  assert.equal(ha.calls.filter((c) => c.type === "htbw/merged_places/update").length, 1);
+  assert.equal(ha.place.name, "Family Room");
+  assert.equal(lastPath, "/htbw/places", "the original destination");
+});
+
+test("BW-REQ-2277: Save and leave that fails stays on Setup with the name and the error", async () => {
+  const { panel, html } = await openGreatRoom({ targets: ["cover.kitchen_shade"], failWrite: { code: "unauthorized" } });
+  answering(panel, LEAVE.SAVE);
+  typeName(panel, "Family Room");
+  const before = navigations;
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  assert.equal(navigations, before, "never navigates after a failed save");
+  assert.equal(panel._form.name, "Family Room");
+  assert.match(html(), /id="name-feedback" tabindex="-1">Only a Home Assistant administrator/);
+  assert.equal(panel._failureFocus, null, "the error was brought into focus");
+});
+
+test("BW-REQ-2277: Discard changes drops only the unsaved input, writes nothing, and goes on", async () => {
+  const { ha, panel } = await openGreatRoom({ targets: ["cover.kitchen_shade"] });
+  answering(panel, LEAVE.DISCARD);
+  typeName(panel, "Family Room");
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places/den/setup" });
+  await settle();
+  assert.equal(lastPath, "/htbw/places/den/setup", "switching Places goes on after Discard");
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/merged_places/update"), "nothing written");
+  assert.equal(ha.place.name, "Great Room", "the saved name stays");
+  assert.equal(panel._form?.name, undefined, "the unsaved name is gone");
+});
+
+test("navigation routes: tabs, breadcrumbs, switching Places and leaving the panel all ask; the same Setup tab does not", async () => {
+  const { panel } = await openDen();
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  const asked = answering(panel);
+  const before = navigations;
+  // The same Place's Setup tab (also its old Foundation address): no departure, no question.
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places/den/setup" });
+  await settle();
+  assert.equal(asked.length, 0);
+  assert.equal(navigations, before + 1);
+  for (const href of ["/htbw/places/den", "/htbw/places/den/overview", "/htbw/places", "/htbw/places/kitchen", "/htbw", "/htbw/people", "/config/areas/area/den"]) {
+    click(panel, { tag: "a", "data-nav": "", href });
+    await settle();
+  }
+  assert.equal(asked.filter((step) => step === "ask").length, 7, "Overview tab, breadcrumb, Places, another Place, Home, a Core section, Home Assistant");
+  assert.equal(navigations, before + 1, "Keep editing each time");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" });
+});
+
+test("browser Back: the move is held, the address restored, and the household asked", async () => {
+  const { panel } = await openDen();
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  answering(panel, LEAVE.KEEP);
+  restored = [];
+  await go(panel, "/places");
+  assert.deepEqual(restored, ["/htbw/places/den/foundation"], "the previous address is put back");
+  assert.equal(panel._data.key, "place:den", "still the same Place");
+  assert.deepEqual(panel._form.environment, { temperature: "sensor.den_t2" }, "Keep editing: nothing lost");
+  // Discard changes this time: the held move is made.
+  answering(panel, LEAVE.DISCARD);
+  const before = navigations;
+  await go(panel, "/places");
+  assert.equal(navigations, before + 1);
+  assert.equal(lastPath, "/htbw/places");
+  // Home Assistant then hands the panel that route: nothing unsaved, so it simply opens.
+  await go(panel, "/places");
+  assert.equal(panel._data.key, "places");
+});
+
+test("BW-REQ-2278: the browser's own warning is present only while input is unsaved", async () => {
+  unloadListeners.clear(); // earlier tests' panels are gone
+  const { panel } = await openDen();
+  assert.equal(unloadListeners.has("beforeunload"), false, "clean: no warning");
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  const handler = unloadListeners.get("beforeunload");
+  assert.equal(typeof handler, "function", "refresh or closing the tab warns");
+  const event = { preventDefault() {
+    this.prevented = true;
+  } };
+  handler(event);
+  assert.equal(event.prevented, true);
+  panel._saveEnvironment();
+  await settle();
+  assert.equal(unloadListeners.has("beforeunload"), false, "saved: the warning is gone");
+  panel.disconnectedCallback();
+});
+
+test("Save and leave saves every unsaved Room Setup card through its own save, then goes", async () => {
+  const { ha, panel } = await openDen({ vocabulary: LAMPS });
+  answering(panel, LEAVE.SAVE);
+  panel._chooseEnvironment("temperature", "sensor.den_t2");
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "Lights" }] }));
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  await settle();
+  assert.deepEqual(
+    ha.calls.filter((c) => c.type === "config/area_registry/update").map((c) => c.temperature_entity_id),
+    ["sensor.den_t2"],
+  );
+  const vocabulary = ha.calls.filter((c) => c.type === "htbw/rooms/update").map((c) => c.vocabulary.map((g) => g.name));
+  assert.deepEqual(vocabulary, [["Lights"]]);
+  assert.equal(lastPath, "/htbw/places");
+});
+
+test("Save and leave with an invalid vocabulary card saves nothing of it and stays", async () => {
+  const { ha, panel } = await openDen({ vocabulary: LAMPS });
+  answering(panel, LEAVE.SAVE);
+  panel._editForm((form) => ({ groups: [{ ...form.groups[0], name: "" }] }));
+  const before = navigations;
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  assert.equal(navigations, before);
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update"));
+  assert.equal(panel._form.groups[0].name, "", "the input is kept for correction");
+});
+
+test("immediate commits raise no false warning: a removed vocabulary group is already saved", async () => {
+  const { panel } = await openDen({ vocabulary: LAMPS });
+  const asked = answering(panel);
+  panel._removeGroup(0);
+  await settle();
+  assert.equal(panel._guard.dirty(), false);
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places" });
+  await settle();
+  assert.equal(asked.length, 0);
+  assert.equal(lastPath, "/htbw/places");
+});
+
+test("the Merge form: an unsaved selection asks before leaving the Places list; Discard drops it", async () => {
+  const { panel } = await openDen();
+  await go(panel, "/places");
+  const asked = answering(panel, LEAVE.DISCARD);
+  panel._merge = { mode: "merge", selected: ["den"], name: "", pending: false, error: null };
+  click(panel, { tag: "a", "data-nav": "", href: "/htbw/places/den" });
+  await settle();
+  assert.deepEqual(asked, ["ask", "close"]);
+  assert.equal(panel._merge, null, "the draft is dropped; nothing was created");
+  assert.equal(lastPath, "/htbw/places/den");
 });

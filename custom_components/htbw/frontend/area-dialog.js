@@ -46,6 +46,7 @@ import {
 } from "./area-dialog-view.js";
 import { html } from "./html.js";
 import { STRINGS } from "./strings.js";
+import { UnsavedChangesGuard, domDialog } from "./unsaved-changes.js";
 
 export const AREA_DIALOG_TAG = "htbw-area-dialog";
 const ADD_LABEL = "__add__";
@@ -77,6 +78,17 @@ export class HtbwAreaDialog extends HTMLElement {
     this._hass = null;
     this._dialog = null;
     this._token = 0;
+    // Unsaved Changes Protection (CAP-115, DL-223): this modal is one explicit-save
+    // surface of the shared mechanism. The panel hands in its guard (leaveGuard); alone,
+    // the modal uses a guard of its own with the same dialog.
+    this.leaveGuard = null;
+    this._ownGuard = null;
+    this.leaveSource = {
+      isDirty: () => this.dirty(),
+      save: () => this.save(),
+      discard: () => this._close("cancel"),
+      afterFailure: () => this._focusProblem(),
+    };
     const root = this.shadowRoot;
     root.addEventListener("click", (event) => this._onClick(event));
     root.addEventListener("input", (event) => this._onInput(event));
@@ -150,7 +162,7 @@ export class HtbwAreaDialog extends HTMLElement {
   // Whether closing now would discard something the household entered.
   dirty() {
     const state = this._state;
-    if (state.status !== "ready") {
+    if (!state.open || state.status !== "ready") {
       return false;
     }
     const label = state.view === "label" && labelPayload(state.labelForm).name !== "";
@@ -160,19 +172,52 @@ export class HtbwAreaDialog extends HTMLElement {
     return label || Object.keys(areaChanges(state.entry, state.form)).length > 0;
   }
 
-  // Cancel, the close button and Escape. Unsaved input is discarded only after the
-  // household confirms; nothing is ever written by closing.
+  // Cancel, the close button and Escape. With nothing entered the modal closes at once
+  // (true). Otherwise the shared "Unsaved changes" dialog asks (false: the modal stays
+  // until the household chooses): Save and leave runs this modal's own Create or Save and
+  // closes only after Home Assistant confirms; Discard changes closes without writing;
+  // Keep editing returns to the field that had focus. Nothing is written by closing.
   requestClose() {
     if (this._state.pending === "save" || this._state.pending === "label") {
       return false;
     }
-    if (this.dirty() && typeof window !== "undefined" && typeof window.confirm === "function") {
-      if (!window.confirm(STRINGS.areaDialog.discard)) {
+    this._readFields();
+    if (!this.dirty()) {
+      this._close("cancel");
+      return true;
+    }
+    const guard =
+      this.leaveGuard ?? (this._ownGuard ??= new UnsavedChangesGuard({ dialog: domDialog(this.shadowRoot), win: null }));
+    guard.leave(
+      () => {
+        if (this._state.open) {
+          this._close("cancel");
+        }
+      },
+      { sources: [this.leaveSource], returnFocus: this.shadowRoot.activeElement ?? null },
+    );
+    return false;
+  }
+
+  // Save and leave: this modal's own governed Create or Save. True only after Home
+  // Assistant confirmed it (the modal has then closed); a problem or a failure keeps the
+  // modal open with every value and says why.
+  async save() {
+    if (this._state.view === "label") {
+      // A Label being created is finished (Create) or left (back) first; never dropped.
+      if (labelPayload(this._state.labelForm).name !== "") {
         return false;
       }
+      this._state = { ...this._state, view: "area", error: null };
+      this._render();
     }
-    this._close("cancel");
-    return true;
+    await this._submit();
+    return !this._state.open;
+  }
+
+  _focusProblem() {
+    const target = this._dialog?.querySelector?.('[role="alert"]') ?? this._dialog?.querySelector?.("#area-name");
+    target?.focus?.();
   }
 
   _close(reason, detail = {}) {

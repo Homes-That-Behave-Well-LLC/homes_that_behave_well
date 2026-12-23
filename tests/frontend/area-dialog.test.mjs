@@ -22,8 +22,7 @@ globalThis.HTMLElement = class {
     return true;
   }
 };
-let confirmAnswer = true;
-globalThis.window = { confirm: () => confirmAnswer };
+globalThis.window = {};
 
 const form = await import(new URL("../../custom_components/htbw/frontend/area-form.js", import.meta.url).href);
 const view = await import(new URL("../../custom_components/htbw/frontend/area-dialog-view.js", import.meta.url).href);
@@ -31,6 +30,24 @@ const { HtbwAreaDialog, AREA_DIALOG_TAG } = await import(
   new URL("../../custom_components/htbw/frontend/area-dialog.js", import.meta.url).href
 );
 const { AREA_ICONS } = await import(new URL("../../custom_components/htbw/frontend/area-icons.js", import.meta.url).href);
+const { UnsavedChangesGuard, LEAVE, OUTCOME } = await import(
+  new URL("../../custom_components/htbw/frontend/unsaved-changes.js", import.meta.url).href
+);
+
+// The shared "Unsaved changes" dialog (DL-223), answered by the test.
+function scriptedGuard(...answers) {
+  const asked = { count: 0, saving: 0, closed: 0 };
+  const guard = new UnsavedChangesGuard({
+    win: null,
+    dialog: {
+      ask: async () => (asked.count++, answers.shift()),
+      saving: () => asked.saving++,
+      close: () => asked.closed++,
+    },
+  });
+  return { guard, asked };
+}
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const FLOORS = [
   { floor_id: "upper", name: "Upper", level: 1, icon: null },
@@ -411,18 +428,65 @@ test("picture clear and replace; refused uploads keep the current picture", asyn
   assert.deepEqual(writes(wrong.ha), [{ type: "config/area_registry/update", area_id: "den", picture: null }]);
 });
 
-test("Cancel writes nothing; unsaved input is discarded only after the household confirms", async () => {
+test("Cancel writes nothing; unsaved input asks through the shared Unsaved changes dialog (DL-223)", async () => {
   const { ha, dialog } = await opened("update", "den");
-  assert.equal(dialog.requestClose(), true, "nothing entered: closes at once");
+  const { guard, asked } = scriptedGuard(LEAVE.KEEP, LEAVE.DISCARD);
+  dialog.leaveGuard = guard;
+  assert.equal(dialog.requestClose(), true, "nothing entered: closes at once, no question");
+  assert.equal(asked.count, 0);
   await dialog.open({ hass: ha.hass, mode: "update", areaId: "den" });
   dialog.setField("name", "Family Room");
-  confirmAnswer = false;
+  // Keep editing: the modal stays with the entered name.
   assert.equal(dialog.requestClose(), false);
+  await settled();
+  assert.equal(asked.count, 1);
   assert.equal(dialog.state.open, true);
   assert.equal(dialog.state.form.name, "Family Room");
-  confirmAnswer = true;
-  assert.equal(dialog.requestClose(), true);
+  // Discard changes: the modal closes; nothing is written.
+  dialog.requestClose();
+  await settled();
+  assert.equal(asked.count, 2);
+  assert.equal(dialog.state.open, false);
   assert.equal(dialog.events.at(-1).detail.reason, "cancel");
+  assert.deepEqual(writes(ha), []);
+  assert.equal(dialog.dirty(), false, "a closed modal holds nothing unsaved");
+});
+
+test("Save and leave from the Area modal saves through its own Update, then closes (DL-223)", async () => {
+  const { ha, dialog } = await opened("update", "den");
+  const { guard, asked } = scriptedGuard(LEAVE.SAVE);
+  dialog.leaveGuard = guard;
+  dialog.setField("name", "Family Room");
+  dialog.requestClose();
+  await settled();
+  await settled();
+  assert.equal(asked.saving, 1, "the dialog shows Saving… while the save runs");
+  assert.deepEqual(writes(ha), [{ type: "config/area_registry/update", area_id: "den", name: "Family Room" }]);
+  assert.equal(dialog.state.open, false);
+  assert.equal(dialog.events.at(-1).detail.reason, "saved");
+});
+
+test("Save and leave that fails keeps the Area modal open with the entered values and the error", async () => {
+  const { ha, dialog } = await opened("update", "den", { fail: { "config/area_registry/update": { code: "unauthorized" } } });
+  const { guard } = scriptedGuard(LEAVE.SAVE);
+  dialog.leaveGuard = guard;
+  dialog.setField("name", "Family Room");
+  const outcome = guard.leave(() => dialog._close("cancel"), { sources: [dialog.leaveSource] });
+  assert.equal(await outcome, OUTCOME.FAILED);
+  assert.equal(dialog.state.open, true, "never closed after a failed save");
+  assert.equal(dialog.state.form.name, "Family Room");
+  assert.ok(dialog.state.error, "the reason is shown");
+  assert.equal(writes(ha).length, 1);
+  assert.equal(dialog.dirty(), true, "still unsaved");
+});
+
+test("an invalid Area (empty name) is not saved by Save and leave; the modal stays", async () => {
+  const { ha, dialog } = await opened("update", "den");
+  const { guard } = scriptedGuard(LEAVE.SAVE);
+  dialog.leaveGuard = guard;
+  dialog.setField("name", "");
+  assert.equal(await guard.leave(() => dialog._close("cancel"), { sources: [dialog.leaveSource] }), OUTCOME.FAILED);
+  assert.equal(dialog.state.open, true);
   assert.deepEqual(writes(ha), []);
 });
 

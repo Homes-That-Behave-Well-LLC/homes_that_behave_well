@@ -14,6 +14,7 @@ import { html } from "./html.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
+import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
   groupDirty,
   renderVocabularyEditor,
@@ -838,10 +839,27 @@ ${form.pending === "vocabulary" ? html`<p class="subject-meta" role="status">${S
   return view ? html`<div class="setup-card">${view}</div>` : "";
 }
 
+// The Merged Place name's save state (DL-223 clause 7, BW-REQ-2280): Rename keeps its
+// outlined clean appearance and turns blue while the name differs from the saved name,
+// while saving, and after a failed save (the entered name is kept).
+export function mergedNameState(place, form) {
+  return saveState({
+    dirty: mergedNameDirty(place, form),
+    saving: form?.pending === "name",
+    failed: form?.error?.card === "name",
+    saved: form?.saved === "name",
+  });
+}
+
+export function mergedNameDirty(place, form) {
+  return Boolean(place && form) && form.name !== undefined && String(form.name).trim() !== place.name;
+}
+
 function mergedNameForm(place, form) {
   const disabled = form.pending ? html`disabled` : "";
+  const state = mergedNameState(place, form);
   return html`<form class="inline-form merged-name" data-form="merged-name" novalidate><div class="field-row"><label for="merged-name">${STRINGS.places.mergedName}</label><input id="merged-name" type="text" autocomplete="off" data-merged-name value="${form.name ?? place.name}" ${disabled}></div>
-<div class="form-actions"><button type="submit" class="button outlined" ${disabled}>${form.pending === "name" ? STRINGS.places.saving : STRINGS.places.rename}</button></div>${cardFeedback(form, "name")}</form>`;
+<div class="form-actions"><button type="submit" class="${saveActionClass(state)}" data-rename ${disabled}${state === SAVE_STATE.SAVING ? html` aria-busy="true"` : ""}>${form.pending === "name" ? STRINGS.places.saving : STRINGS.places.rename}</button></div>${cardFeedback(form, "name")}</form>`;
 }
 
 // "group:<kind>:<n>" errors come from checking the draft before it is sent.
@@ -879,7 +897,7 @@ export function workspaceDirty(place, form) {
     (form.groups ?? []).some((group) => groupDirty(place, group)) ||
     Object.keys(form.defaults ?? {}).length > 0 ||
     Object.keys(form.environment ?? {}).length > 0 ||
-    (form.name !== undefined && String(form.name).trim() !== place.name)
+    mergedNameDirty(place, form)
   );
 }
 

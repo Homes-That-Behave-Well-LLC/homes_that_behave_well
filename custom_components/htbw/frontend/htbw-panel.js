@@ -21,7 +21,7 @@ import {
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
-import { mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
+import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import {
   describeWriteError,
@@ -29,6 +29,8 @@ import {
   environmentBaseline,
   environmentChanges,
   interactionChanges,
+  mergedNameDirty,
+  mergedNameState,
   placeEditable,
   sameAsSaved,
   storedSelections,
@@ -37,6 +39,7 @@ import {
 import {
   addGroup,
   afterGroupSaved,
+  groupDirty,
   groupSaveReady,
   removeGroup,
   removeGroupTarget,
@@ -50,8 +53,10 @@ import {
   vocabularyWith,
   vocabularyWithout,
 } from "./vocabulary.js";
+import { currentPerspective } from "./navigation.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
+import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
 import { INITIAL, loadAppInfo, loadWith, transition } from "./view-state.js";
 import { renderShell } from "./views.js";
 
@@ -510,6 +515,30 @@ class HtbwPanel extends HTMLElement {
     this._app = undefined;
     this._areaDialog = null;
     this._areaOpener = null;
+    // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
+    // explicit-save surface of the panel. Each surface gives only its own save and discard.
+    this._guard = new UnsavedChangesGuard({
+      dialog: domDialog(this.shadowRoot),
+      activeElement: () => this.shadowRoot.activeElement ?? null,
+    });
+    this._failureFocus = null;
+    this._setupSource = {
+      isDirty: () => workspaceDirty(this._data.state.data, this._form),
+      save: () => this._saveWorkspace(),
+      discard: () => this._discardWorkspace(),
+      afterFailure: () => this._focusFailure(),
+    };
+    this._mergeSource = {
+      isDirty: () => mergeDirty(this._merge),
+      save: () => (this._merge?.mode === "merge" ? this._submitMerge(null) : this._submitUnmerge()),
+      discard: () => {
+        this._merge = null;
+        this._render();
+      },
+      afterFailure: () => this._focus('.merge-form [role="alert"]') ?? this._focus(".merge-form h2"),
+    };
+    this._guard.register(this._setupSource);
+    this._guard.register(this._mergeSource);
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -554,8 +583,13 @@ class HtbwPanel extends HTMLElement {
   }
 
   set route(route) {
-    this._route = route;
     const key = route ? route.path : "";
+    // A move that would leave unsaved input is held while the household chooses (DL-223);
+    // the current route stays until then.
+    if (key !== this._routeKey && this._holdRoute(route)) {
+      return;
+    }
+    this._route = route;
     if (key !== this._routeKey) {
       const changed = this._routeKey !== null;
       this._routeKey = key;
@@ -589,6 +623,7 @@ class HtbwPanel extends HTMLElement {
       this._entityIconsReady ??= whenEntityIconRenderer(() => this._syncEntityIcons());
     }
     this._render();
+    this._guard.sync();
   }
 
   disconnectedCallback() {
@@ -599,6 +634,7 @@ class HtbwPanel extends HTMLElement {
     }
     this._unsubscribe = [];
     clearTimeout(this._refreshTimer);
+    this._guard.detach();
   }
 
   // Native Area and Floor changes refresh the Places list or the selected Place, so a
@@ -719,9 +755,11 @@ class HtbwPanel extends HTMLElement {
   // Runs one card's save: shows it pending, writes, reads the Place again, then reports.
   // On failure the card's unsaved input is kept and nothing else changes.
   async _saveCard(card, write, { onSaved = () => ({}), describe = describeWriteError } = {}) {
+    // Resolves true only after Home Assistant has confirmed the write (Save and leave
+    // continues only then); false when nothing was written or the write failed.
     const key = this._data.key;
     if (!this._form || this._form.pending) {
-      return;
+      return false;
     }
     this._form = { ...this._form, pending: card, error: null, saved: null };
     this._render();
@@ -730,33 +768,84 @@ class HtbwPanel extends HTMLElement {
     } catch (error) {
       if (this._data.key === key && this._form) {
         this._form = { ...this._form, pending: null, error: { card, code: describe(error) } };
+        this._failureFocus = `#${card}-feedback`;
         this._render();
         this._focus(`#${card}-feedback`);
       }
-      return;
+      return false;
     }
     if (this._data.key !== key) {
-      return; // Saved; the user has moved on.
+      return true; // Saved; the user has moved on.
     }
     await this._loadData();
     if (this._data.key !== key || !this._form) {
-      return;
+      return true;
     }
     this._form = { ...this._form, ...onSaved(this._form), pending: null, saved: card };
     this._render();
     this._focus(`#${card}-feedback`);
+    return true;
+  }
+
+  // Save and leave for Room Setup (DL-223 clause 4): each card with unsaved input is saved
+  // through its own governed save, one at a time; the first failure (or an invalid card)
+  // stops, keeps every input and is shown on its card. True only when nothing is left unsaved.
+  async _saveWorkspace() {
+    this._failureFocus = null;
+    this._syncTextFields(this.shadowRoot);
+    const steps = [
+      () => (Object.keys(this._form?.defaults ?? {}).length ? this._saveInteraction() : true),
+      () => (Object.keys(this._form?.environment ?? {}).length ? this._saveEnvironment() : true),
+      () => (mergedNameDirty(this._data.state.data, this._form) ? this._submitMergedName(null) : true),
+    ];
+    for (const step of steps) {
+      if (!this._form || !(await step())) {
+        return false;
+      }
+    }
+    for (let round = 0; round < 64 && this._form; round += 1) {
+      const place = this._data.state.data;
+      const groups = this._form.groups ?? [];
+      const index = groups.findIndex((group) => groupDirty(place, group));
+      if (index < 0) {
+        break;
+      }
+      if (!groupSaveReady(place, groups, index)) {
+        this._failureFocus = `input[data-group-name="${index}"]`;
+        return false;
+      }
+      if (!(await this._saveGroup(index))) {
+        return false;
+      }
+    }
+    return !workspaceDirty(this._data.state.data, this._form);
+  }
+
+  // Discard changes: drop the uncommitted Room Setup input; the next view starts again
+  // from what Home Assistant holds. Nothing stored is touched.
+  _discardWorkspace() {
+    this._form = null;
+    this._render();
+  }
+
+  _focusFailure() {
+    const selector = this._failureFocus;
+    this._failureFocus = null;
+    if (selector) {
+      this._focus(selector);
+    }
   }
 
   _saveInteraction() {
     const place = this._data.state.data;
     if (!place || !this._form) {
-      return;
+      return Promise.resolve(false);
     }
     const { selections, defaults } = interactionChanges(place, this._form.defaults ?? {});
     if (!Object.keys(defaults).length) {
-      return;
+      return Promise.resolve(false);
     }
-    this._saveCard(
+    return this._saveCard(
       "interaction",
       (p) =>
         p.kind === "merged"
@@ -769,13 +858,13 @@ class HtbwPanel extends HTMLElement {
   _saveEnvironment() {
     const place = this._data.state.data;
     if (!place || !this._form) {
-      return;
+      return Promise.resolve(false);
     }
     const choices = this._form.environment ?? {};
     const changes = environmentChanges(place, choices);
     const authority = authorityChanges(place, choices);
     if (!Object.keys(changes).length && !Object.keys(authority).length) {
-      return;
+      return Promise.resolve(false);
     }
     // The Primary Authority record first (Core), then any native Area setting (DL-157).
     const write = async (p) => {
@@ -786,7 +875,7 @@ class HtbwPanel extends HTMLElement {
         await updateAreaEnvironment(this._hass, p.area_id, changes);
       }
     };
-    this._saveCard("environment", write, {
+    return this._saveCard("environment", write, {
       onSaved: () => ({ environment: {} }),
       describe: describeEnvironmentError,
     });
@@ -799,7 +888,7 @@ class HtbwPanel extends HTMLElement {
   _saveGroup(index, form) {
     const place = this._data.state.data;
     if (!this._form || !place || this._form.pending) {
-      return;
+      return Promise.resolve(false);
     }
     if (form) {
       this._syncTextFields(form);
@@ -807,13 +896,13 @@ class HtbwPanel extends HTMLElement {
     const groups = this._form.groups ?? startGroups(place);
     const group = groups[Number(index)];
     if (!group || !groupSaveReady(place, groups, index)) {
-      return;
+      return Promise.resolve(false);
     }
     const card = `group-${Number(index)}`;
     const vocabulary = vocabularyPayload(vocabularyWith(place, group), place.capability_kinds ?? {});
     const selections = storedSelections(place);
     this._form = { ...this._form, groups };
-    this._saveCard(
+    return this._saveCard(
       card,
       (p) =>
         p.kind === "merged"
@@ -821,6 +910,21 @@ class HtbwPanel extends HTMLElement {
           : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
       { onSaved: (current) => ({ groups: afterGroupSaved(this._data.state.data, current.groups ?? groups, index), removed: null }) },
     );
+  }
+
+  // While typing the Merged Place name, Rename follows it (DL-223 clause 7): blue while
+  // the name differs from the saved name, its clean outline when it matches again. The
+  // page is not redrawn, so focus and the caret stay where they are.
+  _syncMergedName(input) {
+    if (!this._form || this._form.pending) {
+      return;
+    }
+    this._form = { ...this._form, name: input.value, saved: null };
+    const button = this.shadowRoot.querySelector("[data-rename]");
+    if (button) {
+      button.className = saveActionClass(mergedNameState(this._data.state.data, this._form));
+    }
+    this._guard.sync();
   }
 
   // While typing a name, only this card's Save button follows it; the page is not
@@ -832,6 +936,9 @@ class HtbwPanel extends HTMLElement {
     }
     const index = input.dataset.groupName;
     const groups = setGroupName(this._form.groups ?? startGroups(place), index, input.value);
+    // The draft follows the typing, so leaving at once still knows about it (DL-223).
+    this._form = { ...this._form, groups };
+    this._guard.sync();
     const button = this.shadowRoot.querySelector(`[data-save-group="${CSS.escape(index)}"]`);
     if (button) {
       button.disabled = Boolean(this._form.pending) || !groupSaveReady(place, groups, index);
@@ -877,12 +984,14 @@ class HtbwPanel extends HTMLElement {
   _submitMergedName(form) {
     const place = this._data.state.data;
     if (!this._form || !place || place.kind !== "merged" || this._form.pending) {
-      return;
+      return Promise.resolve(false);
     }
-    this._syncTextFields(form);
+    if (form) {
+      this._syncTextFields(form);
+    }
     const name = String(this._form.name ?? place.name).trim();
     const selections = storedSelections(place);
-    this._saveCard("name", (p) => saveMergedPlace(this._hass, { mergedId: p.area_id, name, selections }), {
+    return this._saveCard("name", (p) => saveMergedPlace(this._hass, { mergedId: p.area_id, name, selections }), {
       onSaved: () => ({ name: undefined }),
     });
   }
@@ -890,14 +999,14 @@ class HtbwPanel extends HTMLElement {
   async _submitMerge(form) {
     const merge = this._merge;
     if (!merge || merge.mode !== "merge" || merge.pending) {
-      return;
+      return false;
     }
-    const name = form.querySelector("input[data-merge-name]")?.value ?? merge.name;
+    const name = form?.querySelector("input[data-merge-name]")?.value ?? merge.name;
     const problem = mergeProblem(merge.selected, name);
     if (problem) {
       this._merge = { ...merge, name, error: problem };
       this._render();
-      return;
+      return false;
     }
     const key = this._data.key;
     this._merge = { ...merge, name, pending: true, error: null };
@@ -905,16 +1014,18 @@ class HtbwPanel extends HTMLElement {
     try {
       await createMergedPlace(this._hass, { areaIds: merge.selected, name: name.trim() });
       if (this._data.key !== key) {
-        return;
+        return true;
       }
       this._merge = null;
       this._notice = { kind: "merged", name: name.trim() };
       await this._loadData();
+      return true;
     } catch (error) {
       if (this._data.key === key && this._merge) {
         this._merge = { ...this._merge, pending: false, error: describeWriteError(error) };
         this._render();
       }
+      return false;
     }
   }
 
@@ -937,12 +1048,12 @@ class HtbwPanel extends HTMLElement {
   async _submitUnmerge() {
     const merge = this._merge;
     if (!merge || merge.mode !== "unmerge" || merge.pending || !merge.plan || merge.plan.status !== "ready") {
-      return;
+      return false;
     }
     if (!unmergeReady(merge.plan.data, merge.destinations)) {
       this._merge = { ...merge, error: "missing" };
       this._render();
-      return;
+      return false;
     }
     const key = this._data.key;
     this._merge = { ...merge, pending: true, error: null };
@@ -950,16 +1061,18 @@ class HtbwPanel extends HTMLElement {
     try {
       await unmergePlace(this._hass, { mergedId: merge.selected, destinations: merge.destinations });
       if (this._data.key !== key) {
-        return;
+        return true;
       }
       this._merge = null;
       this._notice = { kind: "unmerged", name: merge.plan.data.name };
       await this._loadData();
+      return true;
     } catch (error) {
       if (this._data.key === key && this._merge) {
         this._merge = { ...this._merge, pending: false, error: describeWriteError(error) };
         this._render();
       }
+      return false;
     }
   }
 
@@ -1002,6 +1115,7 @@ class HtbwPanel extends HTMLElement {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style>${markup}`;
     }
     this._rendered = true;
+    this._guard.sync();
     this._syncMenuButton();
     this._syncEntityIcons();
     if (focusMain) {
@@ -1053,6 +1167,10 @@ class HtbwPanel extends HTMLElement {
       this._areaDialog = document.createElement(AREA_DIALOG_TAG);
       this._areaDialog.addEventListener("htbw-area-saved", (event) => this._areaSaved(event.detail));
       this._areaDialog.addEventListener("htbw-area-dialog-closed", () => this._areaDialogClosed());
+      // Closing the modal with unsaved input asks through the same shared dialog, and the
+      // browser's warning covers it too (DL-223).
+      this._areaDialog.leaveGuard = this._guard;
+      this._guard.register(this._areaDialog.leaveSource);
       this.shadowRoot.append(this._areaDialog);
     }
     this._areaOpener = mode === "create" ? '[data-action="add-place"]' : '[data-action="edit-area"]';
@@ -1212,14 +1330,66 @@ class HtbwPanel extends HTMLElement {
     }
     event.preventDefault();
     const href = link.getAttribute("href");
-    // Leaving for another Home Assistant page never silently discards unsaved Room Setup
-    // input: the household is asked first.
-    if (!href.startsWith(this._panelPrefix()) && workspaceDirty(this._data.state.data, this._form)) {
-      if (typeof window.confirm === "function" && !window.confirm(STRINGS.places.leaveUnsaved)) {
-        return;
-      }
+    // Tabs, breadcrumbs, Place cards and every other panel link: a departure that would
+    // leave unsaved input asks first (DL-223 clauses 4 and 5); otherwise it goes at once.
+    this._guard.leave(() => navigate(href), { sources: this._departing(this._routePathOf(href)), returnFocus: link });
+  }
+
+  // The panel route path of a link (null when it leaves the panel).
+  _routePathOf(href) {
+    const prefix = this._route?.prefix ?? "/htbw";
+    if (href === prefix) {
+      return "";
     }
-    navigate(href);
+    return href.startsWith(`${prefix}/`) ? href.slice(prefix.length) : null;
+  }
+
+  // The surfaces a move to `path` (a panel route path, or null for outside the panel)
+  // would leave. Room Setup is left unless the move stays on the same Place's Setup tab;
+  // the Merge and Unmerge forms unless it stays on the Places list. The same page is no
+  // departure. The Area modal stays open over any panel view, so only leaving the panel
+  // leaves it.
+  _departing(path) {
+    if (path !== null && this._route && path === this._route.path) {
+      return [];
+    }
+    const target = path === null ? null : parseRoute(path);
+    const places = Boolean(target?.valid) && target.destination === "places";
+    const sources = [];
+    const staysInSetup =
+      places && this._form && target.subjectId === this._form.areaId && currentPerspective(target)?.key === "setup";
+    if (!staysInSetup) {
+      sources.push(this._setupSource);
+    }
+    if (!(places && target.subjectId === null)) {
+      sources.push(this._mergeSource);
+    }
+    if (path === null && this._areaDialog?.leaveSource) {
+      sources.push(this._areaDialog.leaveSource);
+    }
+    return sources;
+  }
+
+  // Browser Back and Forward, and any other route change Home Assistant hands the panel:
+  // the URL has already changed. If the move would leave unsaved input, the previous URL is
+  // put back (Home Assistant's own navigation convention: the History API and
+  // location-changed) and the household is asked; the move is then made only after Save
+  // and leave succeeds or after Discard changes.
+  _holdRoute(route) {
+    if (!route || !this._route || this._routeKey === null || this._route.prefix !== route.prefix) {
+      return false;
+    }
+    const sources = this._departing(route.path);
+    if (this._guard.dirtySources(sources).length === 0) {
+      return false;
+    }
+    const target = `${route.prefix}${route.path}`;
+    if (typeof history.replaceState === "function") {
+      history.replaceState(null, "", `${this._route.prefix}${this._route.path}`);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+    }
+    this._guard.leave(() => navigate(target), { sources });
+    return true;
   }
 
   _onChange(event) {
@@ -1416,14 +1586,19 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
-  _panelPrefix() {
-    return `${this._route?.prefix ?? "/htbw"}/`;
-  }
-
   _onInput(event) {
     const target = event.target;
     if (target instanceof Element && target.matches("input[data-group-name]")) {
       this._syncGroupSave(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-merged-name]")) {
+      this._syncMergedName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("input[data-merge-name]") && this._merge && !this._merge.pending) {
+      this._merge = { ...this._merge, name: target.value };
+      this._guard.sync();
       return;
     }
     if (!(target instanceof Element) || !target.matches("[data-combo-input]")) {
@@ -1540,6 +1715,7 @@ class HtbwPanel extends HTMLElement {
     if (element) {
       element.focus();
     }
+    return element ?? null;
   }
 
   _onKeydown(event) {

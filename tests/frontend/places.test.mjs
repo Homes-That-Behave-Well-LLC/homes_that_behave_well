@@ -1643,16 +1643,21 @@ test("the last legacy buttons use Home Assistant's button styling in every state
   env.purposes.temperature.candidates.push({ ...source("sensor.den_presence_temperature", "Den presence temperature"), settable: true });
   const environment = section(renderPlaceFoundation(ready({ ...SETUP_DEN, environment: env }), { isAdmin: true, form: workspace({ environment: { temperature: "sensor.den_presence_temperature" } }) }).value, "environment-title");
   assert.deepEqual(buttons(environment).filter((b) => b.action === "save-environment").map((b) => b.cls), ["button accent"]);
-  // Rename: outlined in every state; validation and its message unchanged.
+  // Rename: outlined when clean (Owner, 2026-12-11); DL-223 clause 7 (BW-REQ-2280) makes it
+  // blue while the name differs from the saved name, while saving and after a failed save.
+  // Label, validation and its message unchanged.
   const form = { ...WORKSPACE, areaId: "merged~1" };
   const rename = (extra) => {
     const view = renderPlaceFoundation(ready(MERGED_PLACE), { isAdmin: true, form: { ...form, ...extra } }).value;
     return { view, button: buttons(view.match(/<form class="inline-form merged-name"[\s\S]*?<\/form>/)[0]).filter((b) => b.type === "submit") };
   };
   assert.deepEqual(rename({}).button, [{ type: "submit", cls: "button outlined", action: null, disabled: false, label: "Rename" }]);
-  assert.deepEqual(rename({ pending: "name" }).button, [{ type: "submit", cls: "button outlined", action: null, disabled: true, label: "Saving…" }]);
-  const refused = rename({ error: { card: "name", code: "name_taken" } });
-  assert.deepEqual(refused.button.map((b) => b.cls), ["button outlined"]);
+  assert.deepEqual(rename({ name: "Family Room" }).button, [{ type: "submit", cls: "button accent", action: null, disabled: false, label: "Rename" }]);
+  assert.deepEqual(rename({ name: "Great Room " }).button.map((b) => b.cls), ["button outlined"], "the saved name again: clean");
+  assert.match(rename({ name: "Family Room", pending: "name" }).view, /<button type="submit" class="button accent" data-rename disabled aria-busy="true">Saving…<\/button>/);
+  const refused = rename({ name: "Family Room", error: { card: "name", code: "name_taken" } });
+  assert.deepEqual(refused.button.map((b) => b.cls), ["button accent"], "a failed save stays blue with the name kept");
+  assert.match(refused.view, /data-merged-name value="Family Room"/);
   assert.match(refused.view, /id="name-feedback" tabindex="-1">Another Merged Place already has this name/);
   // The refresh Retry: plain, inside the alert, same action.
   const kept = renderPlaceFoundation(Object.freeze({ status: "error", data: SETUP_DEN, error: { kind: "connection" } }), { isAdmin: true, form: workspace() }).value;
