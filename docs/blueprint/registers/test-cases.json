@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 873,
-  "cited": 46,
-  "file_level_only": 827
+  "cases": 875,
+  "cited": 47,
+  "file_level_only": 828
  },
  "entries": [
   {
@@ -6197,19 +6197,23 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_people.py::test_edit_and_delete_a_person_are_native",
+   "id": "tests/components/htbw/test_people.py::test_edit_is_native_and_home_assistant_keeps_person_deletion",
    "file": "tests/components/htbw/test_people.py",
    "runner": "pytest",
-   "behaviour": "Editing and deleting a Person are Home Assistant's own person/update and /delete.",
-   "cites": [],
+   "behaviour": "Editing is Home Assistant's own person/update; Home Assistant owns the record.",
+   "cites": [
+    "DL-228"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2291"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -6253,7 +6257,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-1857"
+    "BW-REQ-1857",
+    "BW-REQ-2299"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -15741,19 +15746,21 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::a deleted Person returns to the People cards with a notice",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2291: the panel has no Person deletion path",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "a deleted Person returns to the People cards with a notice",
+   "behaviour": "BW-REQ-2291: the panel has no Person deletion path",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2291"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -15874,19 +15881,22 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::Guest's pages show readiness only: no permissions, defaults or behaviour are invented",
+   "id": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "Guest's pages show readiness only: no permissions, defaults or behaviour are invented",
+   "behaviour": "BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2289",
+    "BW-REQ-2290"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -15912,10 +15922,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::loading, a failed load, and a deleted Person's notice",
+   "id": "tests/frontend/people.test.mjs::loading and a failed load",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "loading, a failed load, and a deleted Person's notice",
+   "behaviour": "loading and a failed load",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -16058,6 +16068,27 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people.test.mjs::BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists",
+   "file": "tests/frontend/people.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2297"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -16349,19 +16380,42 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-dialog.test.mjs::Delete: confirmed in the dialog, Home Assistant's person/delete, the user kept",
+   "id": "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no native Delete Person in Core; the dialog hands deletion to Home Assistant",
    "file": "tests/frontend/person-dialog.test.mjs",
    "runner": "node:test",
-   "behaviour": "Delete: confirmed in the dialog, Home Assistant's person/delete, the user kept",
+   "behaviour": "BW-REQ-2291: no native Delete Person in Core; the dialog hands deletion to Home Assistant",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2291"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no Core module can send person/delete",
+   "file": "tests/frontend/person-dialog.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2291: no Core module can send person/delete",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2291"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -16465,10 +16519,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-dialog.test.mjs::the delete view and every label are escaped markup",
+   "id": "tests/frontend/person-dialog.test.mjs::the dialog has no delete view",
    "file": "tests/frontend/person-dialog.test.mjs",
    "runner": "node:test",
-   "behaviour": "the delete view and every label are escaped markup",
+   "behaviour": "the dialog has no delete view",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -20557,7 +20611,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 167,
-  "UNRESOLVED": 76
+  "REQUIREMENT": 173,
+  "UNRESOLVED": 72
  }
 }

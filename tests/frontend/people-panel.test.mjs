@@ -200,15 +200,9 @@ test("an edited Person is read again on the same page", async () => {
   assert.match(html(), /Saved Samantha\./);
 });
 
-test("a deleted Person returns to the People cards with a notice", async () => {
-  const { ha, panel, html } = await openAt("/people/sam");
-  ha.people.splice(1, 1);
-  await panel._personDeleted({ personId: "sam", name: "Sam" });
-  assert.equal(lastPath, "/htbw/people");
-  panel.route = { prefix: "/htbw", path: "/people" };
-  await settle();
-  assert.match(html(), /Sam was deleted from Home Assistant&#39;s People\./);
-  assert.ok(!html().includes("/htbw/people/sam"));
+test("BW-REQ-2291: the panel has no Person deletion path", async () => {
+  const { panel } = await openAt("/people/sam");
+  assert.equal(typeof panel._personDeleted, "undefined");
 });
 
 test("Guest is a household setting: its page reads nothing from Home Assistant", async () => {

@@ -2,8 +2,8 @@
 //
 // The pure logic and markup are tested directly; the element is driven with minimal
 // browser stand-ins and a scripted Home Assistant connection, so every command it sends
-// is checked: Home Assistant's own person/create, person/update, person/delete and
-// person/update_own_profile, and Allow login's config/auth/create and
+// is checked: Home Assistant's own person/create, person/update and
+// person/update_own_profile (never person/delete: Home Assistant owns the Person record, DL-228), and Allow login's config/auth/create and
 // config/auth_provider/homeassistant/create, in that order. A password goes only to Home
 // Assistant's sign-in command, never to BehavesWell, and does not outlive the dialog.
 // Synthetic data only.
@@ -198,7 +198,8 @@ test("Add person: Home Assistant's fields, Allow login off, Cancel and a disable
   assert.match(markup, /data-field="allowLogin"/);
   assert.ok(!markup.includes('type="password"'), "no password fields until Allow login");
   assert.match(markup, /data-dlg="submit" disabled/);
-  assert.ok(!markup.includes('data-dlg="delete"'), "nothing to delete yet");
+  assert.ok(!markup.includes('data-dlg="delete'));
+  assert.ok(!markup.includes("data-delete-handoff"), "nothing to hand off for a new Person");
 });
 
 test("Create: one native Person with name, picture and trackers; nothing else is sent", async () => {
@@ -330,18 +331,30 @@ test("Edit person: prefilled, the sign-in shown, Save disabled until a change, t
   assert.ok(!("user_id" in writes(ha)[0]), "the linked user is left as it is");
 });
 
-test("Delete: confirmed in the dialog, Home Assistant's person/delete, the user kept", async () => {
+test("BW-REQ-2291: no native Delete Person in Core; the dialog hands deletion to Home Assistant", async () => {
   const { ha, dialog } = await opened("update", "sam");
-  dialog._openDelete();
-  assert.match(dialog.markup(), /Delete Sam\? This removes the Person from Home Assistant\./);
-  assert.match(dialog.markup(), /Their Home Assistant user is kept\./);
-  dialog._backFromDelete();
-  assert.deepEqual(writes(ha), [], "Cancel deletes nothing");
-  dialog._openDelete();
-  await dialog._confirmDelete();
-  assert.deepEqual(writes(ha), [{ type: "person/delete", person_id: "sam" }]);
-  assert.deepEqual(dialog.events.find((e) => e.type === "htbw-person-deleted").detail, { personId: "sam", name: "Sam" });
-  assert.equal(dialog.state.open, false);
+  const markup = dialog.markup();
+  assert.ok(!markup.includes('data-dlg="delete'), "no Delete control of any kind");
+  assert.ok(!/>Delete</.test(markup));
+  assert.match(markup, /<p class="field-hint" data-delete-handoff>To delete this Person, use Settings &gt; People in Home Assistant\./);
+  assert.equal(typeof dialog._openDelete, "undefined");
+  assert.equal(typeof dialog._confirmDelete, "undefined");
+  dialog.setField("name", "Samantha");
+  await dialog._submit();
+  assert.deepEqual(ha.calls.map((c) => c.type).filter((t) => t !== "person/list" && t !== "config/auth/list"), ["person/update"]);
+  assert.ok(!ha.calls.some((c) => c.type === "person/delete"));
+  assert.ok(!dialog.events.some((e) => e.type === "htbw-person-deleted"));
+});
+
+test("BW-REQ-2291: no Core module can send person/delete", async () => {
+  const api = await import(new URL("../../custom_components/htbw/frontend/api.js", import.meta.url).href);
+  assert.equal(api.deletePerson, undefined);
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = new URL("../../custom_components/htbw/frontend/", import.meta.url);
+  for (const name of readdirSync(dir).filter((n) => n.endsWith(".js"))) {
+    const source = readFileSync(new URL(name, dir), "utf8");
+    assert.ok(!/type:\s*["']person\/delete["']/.test(source), `${name} sends no person/delete`);
+  }
 });
 
 test("self: a household member's own name and picture through person/update_own_profile only", async () => {
@@ -350,7 +363,7 @@ test("self: a household member's own name and picture through person/update_own_
   const markup = dialog.markup();
   assert.ok(!markup.includes("data-tracker"), "device trackers are an administrator's");
   assert.ok(!markup.includes('data-field="allowLogin"'), "sign-in is an administrator's");
-  assert.ok(!markup.includes('data-dlg="delete"'));
+  assert.ok(!markup.includes('data-dlg="delete'));
   dialog.setField("name", "Alexander");
   await dialog._submit();
   assert.deepEqual(writes(ha), [{ type: "person/update_own_profile", name: "Alexander" }]);
@@ -416,7 +429,6 @@ test("unreadable People show an error and allow no write", async () => {
   assert.deepEqual(writes(ha), []);
 });
 
-test("the delete view and every label are escaped markup", () => {
-  const state = { view: "delete", pending: null, error: null, entry: { name: "<b>X</b>" }, account: { linked: false } };
-  assert.ok(!view.renderDeleteView(state).value.includes("<b>X</b>"));
+test("the dialog has no delete view", () => {
+  assert.equal(view.renderDeleteView, undefined);
 });

@@ -4,7 +4,7 @@
 // Home Assistant owns People and Users (DL-31, DL-166 clause 5). The dialog reads Home
 // Assistant's own Person list and writes only through Home Assistant's own commands, with
 // the household's own session (DL-149 Tier 1), which Home Assistant authorizes (DL-227):
-//   person/create, person/update, person/delete (administrators);
+//   person/create, person/update (administrators; Core never deletes a Person, DL-228);
 //   person/update_own_profile (a household member's own name and picture);
 //   config/auth/create and config/auth_provider/homeassistant/create (Allow login,
 //   administrators).

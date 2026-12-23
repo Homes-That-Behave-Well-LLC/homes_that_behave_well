@@ -1,8 +1,10 @@
 """People for the BehavesWell Core panel (WP-20, CAP-020; Issue #267).
 
-Home Assistant owns People and Users: the panel adds, edits and deletes a Person, and adds
-a sign-in, through Home Assistant's own commands, and BehavesWell Core reads every Person
-live, storing nothing. Home Assistant's own permissions decide who may do what (DL-227).
+Home Assistant owns People and Users: the panel adds and edits a Person, and adds a
+sign-in, through Home Assistant's own commands, and BehavesWell Core reads every Person
+live, storing nothing. Deleting a Person stays Home Assistant's own administrative
+operation; Core never sends it (DL-228). Home Assistant's own permissions decide who may
+do what (DL-227, DL-228).
 Synthetic users and Persons only.
 """
 
@@ -242,12 +244,17 @@ async def test_add_person_is_native_and_the_new_person_opens_at_once(
     assert person_id not in str({k: v for k, v in hass_storage.items() if k.startswith("htbw")})
 
 
-async def test_edit_and_delete_a_person_are_native(
+async def test_edit_is_native_and_home_assistant_keeps_person_deletion(
     hass: HomeAssistant,
     setup_integration: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
 ) -> None:
-    """Editing and deleting a Person are Home Assistant's own person/update and /delete."""
+    """Editing is Home Assistant's own person/update; Home Assistant owns the record.
+
+    Core never deletes a Person (DL-228 clause 3): when Home Assistant's own People
+    settings delete one, Core reads that live and the Person is gone from BehavesWell.
+    Verifies BW-REQ-2291.
+    """
     assert await async_setup_component(hass, "person", {})
     client = await hass_ws_client(hass)
     person_id = (await _call(client, {"type": "person/create", "name": "Robin"}))["result"]["id"]
@@ -262,6 +269,7 @@ async def test_edit_and_delete_a_person_are_native(
     opened = await _call(client, {"type": COMMAND_PEOPLE_GET, "person_id": person_id})
     assert opened["result"]["name"] == "Robin Q"
 
+    # Home Assistant's own Settings > People deletion, not BehavesWell Core.
     deleted = await _call(client, {"type": "person/delete", "person_id": person_id})
     assert deleted["success"], deleted
     await hass.async_block_till_done()
@@ -346,7 +354,8 @@ async def test_native_administration_stays_with_home_assistant_permissions(
     Hiding a control is never the security (DL-166 clause 5, DL-227): Home Assistant
     itself refuses Person, User and Area administration to a non-administrator, and
     BehavesWell Core has no command of its own that could do it for them. Verifies
-    BW-REQ-1857 (backend enforcement; never a privileged proxy).
+    BW-REQ-1857 (backend enforcement; never a privileged proxy) and BW-REQ-2299 (the
+    native administration standard).
     """
     assert await async_setup_component(hass, "person", {})
     assert await async_setup_component(hass, "config", {})

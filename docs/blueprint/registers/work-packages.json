@@ -1395,7 +1395,7 @@
     "B. Save": [
      "save succeeds",
      "save fails safely (form stays dirty, values kept, meaningful error, never shown as Saved)",
-     "Saving… is shown",
+     "Saving\u2026 is shown",
      "duplicate saves are prevented",
      "successful persistence clears the dirty state"
     ],
@@ -1421,7 +1421,7 @@
     "F. Merged Place": [
      "the rename operation remains functional",
      "the blue dirty-state indication appears",
-     "Saving… remains functional",
+     "Saving\u2026 remains functional",
      "the Saved confirmation is accurate",
      "unsaved navigation is protected"
     ]
@@ -1443,7 +1443,7 @@
    "ha_dev_validation": "Owner observation on HA-DEV, synthetic data only, together with the remaining MA-1 items",
    "definition_of_done": "Owner runtime acceptance on HA-DEV against criteria A to F",
    "blocking_decisions": [],
-   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD — ACTIVE TASK WP-19A — Core-Wide Unsaved Changes Protection\" (2026-12-23, #266): \"The Owner explicitly authorizes full implementation of WP-19A.\" Not authorized: Production; restarting Home Assistant; new People or Assets screens to demonstrate the standard; renaming Rename; Owner acceptance.",
+   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD \u2014 ACTIVE TASK WP-19A \u2014 Core-Wide Unsaved Changes Protection\" (2026-12-23, #266): \"The Owner explicitly authorizes full implementation of WP-19A.\" Not authorized: Production; restarting Home Assistant; new People or Assets screens to demonstrate the standard; renaming Rename; Owner acceptance.",
    "adopting_packages": {
     "WP-20": "Person discovery and Add Person, where Core owns an explicit-save surface",
     "WP-21": "Person Setup and consent records",
@@ -1519,10 +1519,12 @@
     "WP-15"
    ],
    "decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
-   "scope": "#226 scope item 3, corrected and extended by DL-227 (#267): People cards, Guest, Person Overview and Setup tabs, native Person administration (Add Person dialog, edit, delete, Allow login), native administration authorization",
-   "tests": "People, Person dialog and People panel tests; non-admin refusal of native writes",
+   "scope": "#226 scope item 3, corrected and extended by DL-227 and DL-228 (#267): People cards, Guest, Person Overview and Setup tabs, native Person administration (Add Person dialog, edit, Allow login; no native Person deletion, DL-228), native administration authorization, and the Person Setup reset contract allocated to later packages",
+   "tests": "People, Person dialog and People panel tests; no person/delete from Core; non-admin refusal of native writes",
    "acceptance": "Owner runtime",
    "issues": [
     "#226",
@@ -1530,7 +1532,7 @@
    ],
    "status": "IN_PROGRESS",
    "track": "T2",
-   "objective": "People Slice 3: native Person discovery as Places-style cards, the household Guest card, Person Overview and Setup tabs, and native Person administration through Home Assistant's own commands (DL-227).",
+   "objective": "People Slice 3: native Person discovery as Places-style cards, the household Guest card, Person Overview and Setup tabs, and native Person creation and editing through Home Assistant's own commands (DL-227); Home Assistant keeps native Person deletion (DL-228).",
    "deliverables": [
     "People subject pages",
     "Person partition records"
@@ -1539,16 +1541,16 @@
    "definition_of_done": "Owner runtime acceptance",
    "blocking_decisions": [],
    "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
-   "authorization": "Owner directive \"WP-20 — People Experience Alignment, Native Home Assistant Administration and Core UI Consistency\" (2026-12-23, #267; recorded by DL-227): \"a bounded correction of WP-20\", to implement, test, commit, push, verify CI and deploy to HA-DEV. Not authorized: \"Do not close Issue #267. Do not mark WP-20 Owner Accepted. Do not begin WP-21.\"; Production; restarting Home Assistant; an HA-DEV reset. Earlier: the MA-1 directive (2026-12-23, DL-226) that started WP-20.",
-   "requirements": "BW-REQ-1776, BW-REQ-1857, BW-REQ-1858 (CAP-020) and BW-REQ-2282 to BW-REQ-2288 (DL-227 clauses 1 to 7: People cards, Guest, Person page, native Person management and Add Person, Allow login, native administration authorization, shared UI and deferred capabilities); the Unsaved Changes standard BW-REQ-2274 to BW-REQ-2279 on the Person dialog (DL-224 clause 1, gate G-L)",
-   "native_first": "People are read live from Home Assistant's own person entities by their native identifier (DL-31, DL-166 clause 5). Every native write is Home Assistant's own websocket command sent from the panel with the household's own session (DL-149 Tier 1), the same commands Home Assistant's own People and Users pages use: person/create, person/update, person/delete, person/update_own_profile, config/auth/create, config/auth_provider/homeassistant/create and config/auth/delete. Home Assistant enforces their authorization (DL-227 clause 6); Core has no People write command and acts as no privileged proxy (BW-REQ-1857). Named hand-off to Home Assistant's Users page for changing an existing sign-in. No deviation.",
+   "authorization": "Owner directive \"WP-20 \u2014 People Experience Alignment, Native Home Assistant Administration and Core UI Consistency\" (2026-12-23, #267; recorded by DL-227): \"a bounded correction of WP-20\", to implement, test, commit, push, verify CI and deploy to HA-DEV. Not authorized: \"Do not close Issue #267. Do not mark WP-20 Owner Accepted. Do not begin WP-21.\"; Production; restarting Home Assistant; an HA-DEV reset. Earlier: the MA-1 directive (2026-12-23, DL-226) that started WP-20. Correction: Owner directive \"WP-20 \u2014 People Lifecycle and Guest Alignment, Native Person Ownership and BehavesWell Setup Reset\" (2026-12-23, #267; recorded by DL-228): to record the decisions, correct the WP-20 UI, establish the Person Setup reset contract and deploy to HA-DEV. Not authorized: implementing future Person Setup capabilities; closing #267; Owner acceptance; WP-21.",
+   "requirements": "BW-REQ-1776, BW-REQ-1857, BW-REQ-1858 (CAP-020) and BW-REQ-2282 to BW-REQ-2288 (DL-227 clauses 1 to 7: People cards, Guest, Person page, native Person management and Add Person, Allow login, native administration authorization, shared UI and deferred capabilities); the Unsaved Changes standard BW-REQ-2274 to BW-REQ-2279 on the Person dialog (DL-224 clause 1, gate G-L); BW-REQ-2289 to BW-REQ-2299 (DL-228 clauses 1 to 11: Guest semantics and Activity wording, native Person ownership with no Core deletion, the Remove BehavesWell Setup reset contract, its confirmation and activation boundary, delivery allocation, native administration standard). DL-228 supersedes BW-REQ-2285 and BW-REQ-2287 only in so far as they include deleting a Person through Core",
+   "native_first": "People are read live from Home Assistant's own person entities by their native identifier (DL-31, DL-166 clause 5). Every native write is Home Assistant's own websocket command sent from the panel with the household's own session (DL-149 Tier 1), the same commands Home Assistant's own People and Users pages use: person/create, person/update, person/update_own_profile, config/auth/create, config/auth_provider/homeassistant/create and config/auth/delete. Home Assistant enforces their authorization (DL-227 clause 6); Core has no People write command and acts as no privileged proxy (BW-REQ-1857). Named hand-off to Home Assistant's Users page for changing an existing sign-in. Core never sends person/delete: native Person deletion stays in Home Assistant's People settings, named in the dialog (DL-228 clause 3). No deviation.",
    "implementation": {
-    "commit": "Recorded in the #267 progress checkpoint (WP-20 alignment, Core 0.8.0); earlier b724bba, edef6ac (Core 0.7.0)",
+    "commit": "Recorded in the #267 progress checkpoints (DL-228 correction, Core 0.8.1; WP-20 alignment 31bf0a3, Core 0.8.0); earlier b724bba, edef6ac (Core 0.7.0)",
     "backend": "custom_components/htbw/people.py: list_people (cards: name, picture, device tracker count, editable, is_self; can_sign_in for administrators only; no user identifier) and get_person (presence, device trackers, Voice Identity status scoped to the Person (L-6); the linked sign-in for administrators only, read from Home Assistant's auth store, never a credential); websocket.py htbw/people/list and htbw/people/get (household users; system users refused)",
-    "frontend": "people.js (People cards in the Places grid, Guest card and pages, Person Overview and Setup), built from places.js overviewCard, statusRow and activityColumn; person-form.js, person-dialog-view.js and person-dialog.js (the Add Person and Edit Person dialog, modelled on the Area dialog); api.js native People and User commands; navigation.js People Overview and Setup tabs (the Identity link opens Overview); views.js; htbw-panel.js dialog wiring, notices and the Guest route",
+    "frontend": "people.js (People cards in the Places grid, Guest card and pages, Person Overview and Setup), built from places.js overviewCard, statusRow and activityColumn; person-form.js, person-dialog-view.js and person-dialog.js (the Add Person and Edit Person dialog, modelled on the Area dialog); api.js native People and User commands (no person/delete); navigation.js People Overview and Setup tabs (the Identity link opens Overview); views.js; htbw-panel.js dialog wiring, notices and the Guest route; the Person dialog has no Delete action and names Home Assistant's People settings for deletion (DL-228)",
     "unsaved_changes": "The Person dialog registers its own source on the shared guard (unsaved-changes.js), as the Area dialog does: closing with unsaved input asks (Save and leave saves through the dialog's own Create or Save; Discard changes; Keep editing); a failed save keeps every value; the inline Add Person form and its source are removed",
     "failure": "A refused write keeps the dialog open with every value and Home Assistant's reason; a refused sign-in after the Person was created removes the unfinished user, keeps the Person and continues as Edit Person, so a retry creates no duplicate",
-    "tests": "tests/components/htbw/test_people.py (official HA harness: cards, privacy, native create, edit and delete, Allow login sequence, no password in responses or htbw storage, non-admin refusal of Person, User and Area registry writes, own-profile edit); tests/frontend/people.test.mjs, people-panel.test.mjs, person-dialog.test.mjs, navigation.test.mjs and views.test.mjs (Node, CI)",
+    "tests": "tests/components/htbw/test_people.py (official HA harness: cards, privacy, native create and edit, Home Assistant's own refusal of person/delete for a non-administrator, Allow login sequence, no password in responses or htbw storage, non-admin refusal of Person, User and Area registry writes, own-profile edit); tests/frontend/people.test.mjs, people-panel.test.mjs, person-dialog.test.mjs, navigation.test.mjs and views.test.mjs (Node, CI); the frontend tests verify the approved Guest wording and that no Core module sends person/delete (DL-228)",
     "verification": "Recorded in the #267 progress checkpoint. Automated verification is not runtime acceptance."
    },
    "deviations": [
@@ -1559,22 +1561,24 @@
     {
      "deliverable": "People subject pages",
      "disposition": "Overview and Setup tabs are built (DL-227); their later sections (Person Setup, consent, permissions, preferences, richer Activity) show readiness only and stay with WP-21 to WP-25 and WP-62 (core-object-experience-standard.md sections 12 and 13)."
+    },
+    {
+     "deliverable": "Remove BehavesWell Setup",
+     "disposition": "Not shown: no Person has removable BehavesWell configuration before WP-21, and no placeholder destructive action is substituted (DL-228 clause 9). The reset contract is allocated as inherited obligations on WP-21, WP-22, WP-24, WP-25, WP-30D, WP-61, WP-62, WP-71, WP-72 and WP-83."
     }
    ],
    "owner_retest": [
     "Restart HA-DEV and refresh the browser",
-    "People cards: each Home Assistant Person as a card with picture or People icon, name, You on your own, BehavesWell setup status and device trackers; no user identifiers",
-    "Guest card: after the People, dashed, 'Household setting, not a Person'; its page shows Overview and Setup with readiness only; nothing appears in Home Assistant Settings > People",
-    "Person Overview: Person Status and Identity & Evidence on the left, Activity & Evidence on the right with no invented activity",
-    "Person Setup: Home Assistant Person (with Sign-in for administrators), Person Setup, Voice Identity, Permissions",
-    "Activity & Evidence: the same column and wording style as Places",
-    "Native editing: the pencil or Edit opens Edit person; change name, picture or device trackers; Save; the change appears in Home Assistant Settings > People; Delete removes the Person and keeps their user",
-    "Add Person dialog: name, picture, device trackers; same name asks for confirmation; Create opens the new Person's page and the card appears",
-    "Allow login: with Allow login, username, password and confirmation, Local only and Administrator; the new user appears in Home Assistant Settings > People > Users linked to the Person and can sign in",
-    "Admin-only operations: Add Person, Edit and Delete for administrators; Add Place and the Place pencil unchanged for administrators",
-    "Non-admin view: no Add Person or Add Place; no pencil on other People; your own Person offers 'Edit your name and picture' only; no sign-in details",
-    "Unsaved Changes: with changes in the dialog, Cancel or Escape asks; Keep editing, Discard changes and Save and leave behave as in the Area dialog",
-    "Places nonregression: Places cards, Add Place and Area editing work as before"
+    "Guest Status: the Guest Overview reads exactly 'Guest is a household setting, not a Person. It describes how the Home treats someone who hasn't been identified as a known Person. It doesn't create a Home Assistant Person or User, and it never assumes a named Person's permissions.'",
+    "Guest Activity & Evidence: the note says activity handled under the Guest profile isn't attributed to a named Person unless sufficient identity evidence establishes that association",
+    "Native Delete Person absent: Edit person has no Delete button and says to delete a Person in Home Assistant Settings > People",
+    "Add Person: the dialog still creates a Person (with Allow login when chosen) and opens its page",
+    "Edit Person: name, picture and device trackers still save and appear in Home Assistant Settings > People",
+    "Native attributes unchanged: a Person edited only in Home Assistant shows the same name, picture, trackers and sign-in in BehavesWell",
+    "No Remove BehavesWell Setup action appears anywhere on People",
+    "People cards, Person Overview and Setup, and the Guest card work as before",
+    "Unsaved Changes: with changes in the dialog, Cancel or Escape still asks",
+    "Administrator boundaries: as a non-administrator, no Add Person and no Edit on other People"
    ]
   },
   {
@@ -1612,7 +1616,24 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner runtime acceptance",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: initialize Person Setup with its accepted initial state; reset the Person Setup and consent configuration this package owns; the first active Remove BehavesWell Setup action, with the approved confirmation (Reset BehavesWell Setup for {person_name}?, Keep Setup, Reset Setup) and Unsaved Changes Protection, shown only when removable configuration exists",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295",
+      "BW-REQ-2296",
+      "BW-REQ-2297"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#225"
+    }
+   ]
   },
   {
    "id": "WP-22",
@@ -1664,6 +1685,19 @@
      "from": "WP-13 (obligation G; exercised at IC-2 with no enrolled Voiceprints, DL-202)",
      "decision": "DL-206",
      "status": "NOT ACCEPTED",
+     "tracked_in": "#163"
+    },
+    {
+     "obligation": "Person Setup reset: Voice Identity enrollment configuration and Voiceprint associations return to their initial state; Voiceprints and retained enrollment recordings are removed only through the Voice Evidence App's governed Person-bound deletion (BW-REQ-0744, BW-REQ-0752), never bypassed",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
      "tracked_in": "#163"
     }
    ]
@@ -1740,7 +1774,23 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: BehavesWell-specific permissions and Operational Trust Person configuration return to their accepted initial state, with no invented default permissions; Guest authorization defaults are decided here, not before",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295",
+      "BW-REQ-2289"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#251"
+    }
+   ]
   },
   {
    "id": "WP-25",
@@ -1773,7 +1823,22 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: Person-specific service assignments, connected-service configuration and authorized credentials are cleaned up through their accepted removal contract, with incomplete external cleanup recorded safely",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#248"
+    }
+   ]
   },
   {
    "id": "WP-26",
@@ -1996,7 +2061,22 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; restore drill",
    "definition_of_done": "Owner acceptance of the restore drill",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: evidence affected by a reset follows the retention and erasure rules; evidence the applicable contract requires is preserved",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#236"
+    }
+   ]
   },
   {
    "id": "WP-31",
@@ -2413,7 +2493,22 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; multi-surface run",
    "definition_of_done": "Owner multi-surface run",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: messaging preferences return to their initial state",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#256"
+    }
+   ]
   },
   {
    "id": "WP-62",
@@ -2449,7 +2544,22 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: Person preferences, interaction preferences and Person-specific Continuity settings return to their initial state, never touching household or Room configuration or another Person's information",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#257"
+    }
+   ]
   },
   {
    "id": "WP-70",
@@ -2524,7 +2634,22 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: retention, recovery evidence and preservation holds are respected by a reset (Preservation Holds remain the deferred decision OD-36)",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#244"
+    }
+   ]
   },
   {
    "id": "WP-72",
@@ -2560,7 +2685,23 @@
    ],
    "ha_dev_validation": "Owner removal run on HA-DEV",
    "definition_of_done": "Owner removal run accepted",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: the complete cross-package reset, verified end to end: affected data identified, cleanup obligations determined, holds respected, incomplete operations recorded, and the Person not reported fully reset until required cleanup completes; native Person and User never touched",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295",
+      "BW-REQ-2291"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#240"
+    }
+   ]
   },
   {
    "id": "WP-73",
@@ -2783,7 +2924,22 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Person Setup reset: General Reasoning provider configuration and General Questions authorization return to their initial state (dependent on this package's unresolved authorization model)",
+     "requirements": [
+      "BW-REQ-2292",
+      "BW-REQ-2293",
+      "BW-REQ-2294",
+      "BW-REQ-2295"
+     ],
+     "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
+     "decision": "DL-228",
+     "status": "NOT BUILT",
+     "tracked_in": "#261"
+    }
+   ]
   },
   {
    "id": "WP-84",

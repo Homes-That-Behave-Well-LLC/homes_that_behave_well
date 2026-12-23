@@ -872,6 +872,42 @@
     "BW-REQ-1581"
    ],
    "basis": "Test body checked against the requirement statement (2026-12-22, WP-16 reconciliation, DL-221)"
+  },
+  {
+   "test": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
+   "requirements": [
+    "BW-REQ-2289",
+    "BW-REQ-2290"
+   ],
+   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+  },
+  {
+   "test": "tests/frontend/people.test.mjs::BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists",
+   "requirements": [
+    "BW-REQ-2297"
+   ],
+   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+  },
+  {
+   "test": "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no native Delete Person in Core; the dialog hands deletion to Home Assistant",
+   "requirements": [
+    "BW-REQ-2291"
+   ],
+   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+  },
+  {
+   "test": "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no Core module can send person/delete",
+   "requirements": [
+    "BW-REQ-2291"
+   ],
+   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::BW-REQ-2291: the panel has no Person deletion path",
+   "requirements": [
+    "BW-REQ-2291"
+   ],
+   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
   }
  ]
 }

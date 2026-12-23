@@ -364,7 +364,7 @@ no unsupported frontend hook may be added to protect it. Every other route above
 | Merge and Unmerge forms | Explicit *Create Merged Place* / *Unmerge* | Merge source |
 | Create/Update Area dialog | Explicit *Create* / *Save* | Area dialog source; replaces the browser `confirm` |
 | Integration and Household Settings | Home Assistant options flow | Home Assistant's own; preserved |
-| Add Person and Edit Person dialog (WP-20, DL-227, Issue #267) | Explicit *Create* / *Save*; Home Assistant's own `person/*`, `config/auth/create` and `config/auth_provider/homeassistant/create` | Person dialog source, as the Area dialog; replaces the inline Add Person form |
+| Add Person and Edit Person dialog (WP-20, DL-227, DL-228, Issue #267) | Explicit *Create* / *Save*; Home Assistant's own `person/create`, `person/update`, `person/update_own_profile` (never `person/delete`, DL-228), `config/auth/create` and `config/auth_provider/homeassistant/create` | Person dialog source, as the Area dialog; replaces the inline Add Person form |
 | Later People, Assets and configuration screens | Not built | Adopt the shared mechanism when built (WP-21, WP-24, WP-25, WP-26, WP-50, WP-52, WP-62; gate G-L) |
 
 ---
@@ -953,6 +953,14 @@ The people path must use Home Assistant person entities as the starting point.
 > goes only to Home Assistant's sign-in command and is never kept by BehavesWell. Changing an existing
 > sign-in stays on Home Assistant's own Users page, a named hand-off. Guest is a household setting
 > with its own card, never a Person or a user.
+>
+> *DL-228 (2026-12-23; implemented in WP-20, Issue #267).* Home Assistant owns the native Person
+> record, so Edit person has no Delete: the dialog names Settings > People in Home Assistant as where a
+> Person is deleted, and BehavesWell never sends `person/delete`. The Person-level destructive action is
+> *Remove BehavesWell Setup*, which resets only BehavesWell's own configuration for the Person, with the
+> confirmation "Reset BehavesWell Setup for {person_name}?" and the actions *Keep Setup* and *Reset
+> Setup*; it is not shown until the governed reset is built (WP-21 onward). The Guest Overview uses the
+> Owner-approved Guest Status wording.
 
 People setup configures:
 

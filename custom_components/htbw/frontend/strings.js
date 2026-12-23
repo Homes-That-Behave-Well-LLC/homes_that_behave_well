@@ -459,7 +459,6 @@ export const STRINGS = Object.freeze({
       `${name} was added to Home Assistant's People, but the sign-in was not created. Edit ` +
       `${name} to try again.`,
     saved: (name) => `Saved ${name}.`,
-    deleted: (name) => `${name} was deleted from Home Assistant's People.`,
     personGone: "This Person does not exist in Home Assistant.",
     backToPeople: "Back to People",
     card: Object.freeze({
@@ -536,10 +535,11 @@ export const STRINGS = Object.freeze({
       name: "Guest",
       cardMeta: "Household setting, not a Person",
       status: "Not available yet",
+      // Owner-approved wording (DL-228).
       intro:
-        "Guest is a household setting, not a Person. It describes how the home will treat " +
-        "someone who is not a member of the household. It never creates a Home Assistant " +
-        "Person or user, and never takes on a named Person's permissions.",
+        "Guest is a household setting, not a Person. It describes how the Home treats someone " +
+        "who hasn't been identified as a known Person. It doesn't create a Home Assistant " +
+        "Person or User, and it never assumes a named Person's permissions.",
       statusTitle: "Guest Status",
       kind: "Kind",
       kindValue: "Household setting",
@@ -557,8 +557,9 @@ export const STRINGS = Object.freeze({
         "updates; nothing is assumed until then.",
       activityEmpty: "No activity to show for guests yet.",
       activityEmptyNote:
-        "BehavesWell Core does not record guest activity yet. Guest activity will never be " +
-        "attributed to a named Person.",
+        "BehavesWell Core does not record guest activity yet. Activity handled under the Guest " +
+        "profile isn't attributed to a named Person unless sufficient identity evidence " +
+        "establishes that association.",
     }),
     voiceIdentity: Object.freeze({
       title: "Voice Identity",
@@ -605,8 +606,6 @@ export const STRINGS = Object.freeze({
     creating: "Creating…",
     save: "Save",
     saving: "Saving…",
-    delete: "Delete",
-    deleting: "Deleting…",
     loading: "Loading…",
     loadFailed: "Home Assistant's People could not be read. Close this and try again.",
     notFound:
@@ -653,11 +652,10 @@ export const STRINGS = Object.freeze({
     selfNote:
       "You can change your own name and picture. An administrator manages device trackers and " +
       "sign-in.",
-    deleteTitle: "Delete person",
-    deleteConfirm: (name) => `Delete ${name}? This removes the Person from Home Assistant.`,
-    deleteKeepsAccount:
-      "Their Home Assistant user is kept. Delete it under Settings > People > Users if it is " +
-      "no longer needed.",
+    // Home Assistant owns the Person record; BehavesWell never deletes it (DL-228).
+    deleteHandoff:
+      "To delete this Person, use Settings > People in Home Assistant. Home Assistant owns " +
+      "the Person record; BehavesWell Core doesn't delete it.",
     problems: Object.freeze({
       name_required: "Enter a name.",
       same_name: "Confirm that you want another Person with this name, or change the name.",

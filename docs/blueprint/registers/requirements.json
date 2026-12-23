@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2289,
+ "next_number": 2300,
  "counts": {
-  "active": 2288,
+  "active": 2299,
   "superseded": 0,
   "by_release": {
-   "1.0": 2251,
+   "1.0": 2262,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,34 +33,34 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2234
+   "PRODUCT": 2245
   },
   "by_source_kind": {
    "contract bullet": 686,
    "contract para": 182,
    "contract row": 551,
-   "decision clause": 236,
+   "decision clause": 247,
    "decision sentence": 572,
    "feature-level placeholder": 7,
    "quality rule": 54
   },
   "definition_gaps": 106,
-  "compound": 71,
+  "compound": 75,
   "by_extraction_confidence": {
    "HIGH": 1473,
    "LOW": 572,
-   "MEDIUM": 236,
+   "MEDIUM": 247,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 109,
+  "with_requirement_level_tests": 114,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1568,
-   "REQUIREMENT-LEVEL": 109
+   "NONE": 1574,
+   "REQUIREMENT-LEVEL": 114
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 702,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 713,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
    "NOT APPLICABLE (not implemented)": 1466,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
@@ -76,8 +76,8 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 32,
-   "IMPLEMENTED": 485,
+   "AUTOMATED VERIFIED": 37,
+   "IMPLEMENTED": 491,
    "NOT STARTED": 1429,
    "OWNER ACCEPTED": 90,
    "OWNER RUNTIME VERIFIED": 30,
@@ -85,12 +85,12 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1531,
-   "REQUIREMENT-LEVEL": 109
+   "NONE": 1537,
+   "REQUIREMENT-LEVEL": 114
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 32,
-   "IMPLEMENTED": 485,
+   "AUTOMATED VERIFIED": 37,
+   "IMPLEMENTED": 491,
    "NOT STARTED": 1466,
    "OWNER ACCEPTED": 90,
    "OWNER RUNTIME VERIFIED": 30,
@@ -98,29 +98,29 @@
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 850,
-    "CONFIRMED REQUIREMENT": 625,
+    "ARCHITECTURAL CONSTRAINT": 855,
+    "CONFIRMED REQUIREMENT": 627,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
     "QUALITY OBLIGATION": 54,
-    "SOURCE REQUIRING REVIEW": 637
+    "SOURCE REQUIRING REVIEW": 641
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2130,
+    "HOME": 2141,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2130,
+    "HOME": 2141,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
    "by_responsibility": {
-    "FR-01": 93,
+    "FR-01": 104,
     "FR-02": 63,
     "FR-03": 284,
     "FR-04": 128,
@@ -118357,7 +118357,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124278,7 +124280,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -124355,7 +124359,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
@@ -154233,7 +154239,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -154301,7 +154309,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -154369,7 +154379,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -154437,7 +154449,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -154505,7 +154519,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -154573,7 +154589,9 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -154641,7 +154659,793 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08"
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "1. Guest semantics. Guest represents the default configuration used when someone has not been identified as a known Person: the governed default when Person identity has not been sufficiently established, including unknown or insufficient identity evidence. Guest is not a Home Assistant Person or User; none is created for it, and it never infers or assumes a named Person's permissions. The Guest Overview uses the Owner-approved Guest Status wording exactly: \"Guest is a household setting, not a Person. It describes how the Home treats someone who hasn't been identified as a known Person. It doesn't create a Home Assistant Person or User, and it never assumes a named Person's permissions.\" Guest is never described as a non-household member, a visitor, an unregistered household member or a particular category of person. Guest authorization defaults are not implemented before the applicable Operational Trust work package.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 1",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "f4e23f15a7a89a88",
+   "id": "BW-REQ-2289",
+   "status": "ACTIVE",
+   "title": "1.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "2. Guest Activity & Evidence. The Guest Activity & Evidence panel does not claim that Guest activity will never be attributed to a named Person; it says that activity handled under the Guest profile isn't attributed to a named Person unless sufficient identity evidence establishes that association. The accepted evidence and attribution contracts are preserved unchanged, no attribution logic is implemented in WP-20, no Guest activity is fabricated, and the panel may keep its empty state until its governing capability is implemented.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 2",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "2c544f6da056a712",
+   "id": "BW-REQ-2290",
+   "status": "ACTIVE",
+   "title": "2.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "3. Native Person ownership. Home Assistant owns the native Person record: its identifier, name, picture, associated device trackers, linked User account, login permissions, administrator status and other native attributes. BehavesWell Core may create and edit the supported native Person attributes through Home Assistant's authorized interfaces, but must not delete the native Person through its People UI and never invokes Home Assistant's person/delete operation, directly or through a replacement control. Native Person deletion remains a Home Assistant administrative operation (Home Assistant, Settings, People, the Person, Delete), and the Person dialog gives a clear native hand-off to it. No duplicate Person registry is created, and native Person records are never modified as a side effect of removing BehavesWell Setup. This supersedes DL-227 only so far as DL-227 clauses 4 and 6 and its recording note 8 include deleting a Person through BehavesWell Core; every other part of DL-227 stands, and it restores conformance with the Foundation contract's rule that Core never removes native Persons.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 3",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "482bbf21c6889022",
+   "id": "BW-REQ-2291",
+   "status": "ACTIVE",
+   "title": "3.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-227",
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_people.py::test_edit_is_native_and_home_assistant_keeps_person_deletion",
+    "tests/frontend/people-panel.test.mjs::BW-REQ-2291: the panel has no Person deletion path",
+    "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no Core module can send person/delete",
+    "tests/frontend/person-dialog.test.mjs::BW-REQ-2291: no native Delete Person in Core; the dialog hands deletion to Home Assistant"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "4. Remove BehavesWell Setup. The household-facing action \"Remove BehavesWell Setup\" means returning the Person's BehavesWell-owned extended configuration to its initial, unconfigured state. It is a reset: not native Person deletion, not removal of the Person from the People list, and not deletion of the Home Assistant User account. After a successful reset the native Person, the Person card, the native Person attributes, the associated device trackers and the native User account all remain unchanged; BehavesWell Person Setup returns to its initial state, the card shows Not Set Up, and commissioning may begin again.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 4",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "3a0680db01bc8853",
+   "id": "BW-REQ-2292",
+   "status": "ACTIVE",
+   "title": "4.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "5. What a reset preserves. A reset never modifies or deletes the Home Assistant Person ID, native Person name, native picture, native device trackers, native User association, Home Assistant authentication, native administrator privileges, native account settings or unrelated Home Assistant configuration; Home Assistant remains their authority.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 5",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "ba04ea69953e62d7",
+   "id": "BW-REQ-2293",
+   "status": "ACTIVE",
+   "title": "5.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "6. What a reset returns to its initial state. When the applicable capabilities exist, a reset returns each BehavesWell-owned Person field to its accepted initial state: Person Setup, Person preferences, interaction preferences, Person-specific service assignments, messaging preferences, General Reasoning provider configuration, General Questions authorization, BehavesWell-specific permissions, Operational Trust Person configuration, Voice Identity enrollment and consent configuration, Voiceprint associations, Person-specific Continuity settings and other extended Person configuration, following the accepted ownership and removal contracts. It never resets unrelated household or Room configuration, never erases another Person's information, and never invents default permissions or preferences.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 6",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "6b9eb06472a32974",
+   "id": "BW-REQ-2294",
+   "status": "ACTIVE",
+   "title": "6.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "7. External evidence and cleanup. A reset that affects separately governed evidence or external capabilities (Voice Evidence App Voiceprints, retained enrollment recordings, Person-linked service connections, authorized credentials, recovery evidence, retention and preservation holds, pending operations) follows the accepted lifecycle contracts: it identifies all affected BehavesWell-owned Person data, determines the cleanup obligations, respects retention and preservation holds, performs only authorized external cleanup, preserves the evidence the applicable contract requires, records incomplete operations safely, does not report the Person as fully reset until required cleanup has completed, and never silently deletes external data outside the accepted removal contract. No speculative cleanup mechanism is implemented, and the Voice Evidence App's ownership of Voiceprints and retained enrollment recordings is never bypassed.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 7",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "1d5b518510a71d9f",
+   "id": "BW-REQ-2295",
+   "status": "ACTIVE",
+   "title": "7.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "8. Reset confirmation. When the governed reset is implemented, the action is \"Remove BehavesWell Setup\"; the title is \"Reset BehavesWell Setup for {person_name}?\"; the description is \"This returns the Person's BehavesWell configuration to its initial, unconfigured state, including preferences, permissions, Voice Identity settings and connected services. Their Home Assistant Person, User account, picture and device trackers will remain unchanged. Associated evidence and external information will be handled according to the applicable removal and retention rules. This action cannot be undone.\"; and the actions are \"Keep Setup\" and \"Reset Setup\". It uses the established destructive-action confirmation and accessibility patterns and the Core-wide Unsaved Changes Protection, and never silently discards unsaved edits.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 8",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "34b87267651587e7",
+   "id": "BW-REQ-2296",
+   "status": "ACTIVE",
+   "title": "8.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "9. Activation boundary. No active Remove BehavesWell Setup action is shown until the Person has actual removable BehavesWell configuration and the governed reset behaviour is implemented, and no placeholder destructive action is substituted. WP-20 implements none of full Person Setup, Voice Identity enrollment, Voiceprint deletion, Person-specific authorization, connected-service cleanup, Person preferences, Continuity cleanup or reset orchestration.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 9",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "c3960e1562bd859b",
+   "id": "BW-REQ-2297",
+   "status": "ACTIVE",
+   "title": "9.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/people.test.mjs::BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "CONFIRMED REQUIREMENT",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "10. Delivery allocation. Each reset obligation stays with the existing work package that owns the configuration, with no new work package: Person Setup initialization and the reset of the configuration it owns, with the first active Remove BehavesWell Setup action, in WP-21; Voice Identity enrollment, Voiceprint associations and Voice Evidence cleanup in WP-22; Person authorization, BehavesWell-specific permissions and Operational Trust Person configuration in WP-24; connected-service configuration and cleanup in WP-25; messaging preferences in WP-61; Person preferences, interaction preferences and Continuity reset in WP-62; General Reasoning provider configuration and General Questions authorization in WP-83, which stays unresolved; retention, recovery evidence and preservation holds in WP-71 and WP-30D; and the complete cross-package reset, with incomplete-operation recording and Owner verification, in WP-72. No Release 2.0 capability moves into Release 1.0.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 10",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "8b1734bb4940b8df",
+   "id": "BW-REQ-2298",
+   "status": "ACTIVE",
+   "title": "10.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [],
+   "test_coverage": "NONE",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "IMPLEMENTED",
+    "basis": "feature implemented; not verified per requirement",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-01",
+    "responsibilities": [
+     "FR-01",
+     "FR-04",
+     "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "11. Native administration standard. BehavesWell Core adopts Home Assistant's native administrative authorization boundaries for native Home Assistant objects: Add Person, editing a native Person, Add Area, editing a native Area and native User administration. The required permission follows the actual supported Home Assistant operation; unauthorized controls do not appear, unauthorized direct operations are refused by Home Assistant, no parallel administrator role is invented, and native Home Assistant administration is never confused with BehavesWell Operational Trust.",
+   "feature": "CAP-020",
+   "type": "PRODUCT",
+   "assignment_basis": "sole feature governed by DL-228",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-228 clause 11",
+    "line": 425,
+    "existing_id": "DL-228",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "35e8d365bfe159d2",
+   "id": "BW-REQ-2299",
+   "status": "ACTIVE",
+   "title": "11.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-FOUNDATION",
+   "release": "1.0",
+   "component": "CMP-APP",
+   "decisions": [
+    "DL-228"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    226,
+    267
+   ],
+   "work_packages": [
+    "WP-20"
+   ],
+   "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_people.py::test_native_administration_stays_with_home_assistant_permissions"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-227",
+    "DL-228"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {

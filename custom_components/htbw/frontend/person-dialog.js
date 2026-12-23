@@ -4,8 +4,9 @@
 //
 //   create - an administrator adds a Person: person/create, then, with Allow login,
 //            Home Assistant's own new user and sign-in, linked to the Person.
-//   update - an administrator edits a Person (person/update), adds a sign-in, or deletes
-//            the Person (person/delete).
+//   update - an administrator edits a Person (person/update) or adds a sign-in. Home
+//            Assistant owns the Person record: deleting it stays in Home Assistant's own
+//            People settings, and BehavesWell Core never calls person/delete (DL-228).
 //   self   - a household member edits their own name and picture
 //            (person/update_own_profile), which Home Assistant permits without an
 //            administrator.
@@ -24,7 +25,6 @@ import {
   createPerson,
   createSignIn,
   createUser,
-  deletePerson,
   deleteUser,
   listPersonRegistry,
   listUsers,
@@ -33,7 +33,7 @@ import {
   uploadPicture,
 } from "./api.js";
 import { DIALOG_STYLE } from "./area-dialog-view.js";
-import { PERSON_DIALOG_STYLE, renderDeleteView, renderPersonView } from "./person-dialog-view.js";
+import { PERSON_DIALOG_STYLE, renderPersonView } from "./person-dialog-view.js";
 import {
   createPayload,
   describePersonError,
@@ -188,7 +188,7 @@ export class HtbwPersonDialog extends HTMLElement {
   // Cancel, the close button and Escape: closes at once when nothing was entered;
   // otherwise asks through the shared Unsaved changes dialog. Nothing is written by closing.
   requestClose() {
-    if (this._state.pending === "save" || this._state.pending === "delete") {
+    if (this._state.pending === "save") {
       return false;
     }
     this._readFields();
@@ -212,10 +212,6 @@ export class HtbwPersonDialog extends HTMLElement {
   // Save and leave: this dialog's own Create or Save. True only after Home Assistant
   // confirmed everything (the dialog has then closed).
   async save() {
-    if (this._state.view !== "person") {
-      this._state = { ...this._state, view: "person", error: null };
-      this._render();
-    }
     await this._submit();
     return !this._state.open;
   }
@@ -347,47 +343,6 @@ export class HtbwPersonDialog extends HTMLElement {
     this._close("saved", detail);
   }
 
-  _openDelete() {
-    if (this._state.mode !== "update" || this._state.pending) {
-      return;
-    }
-    this._readFields();
-    this._state = { ...this._state, view: "delete", error: null };
-    this._render({ focus: '[data-dlg="delete-back"]' });
-  }
-
-  _backFromDelete() {
-    if (this._state.pending) {
-      return;
-    }
-    this._state = { ...this._state, view: "person", error: null };
-    this._render({ focus: '[data-dlg="delete"]' });
-  }
-
-  async _confirmDelete() {
-    const state = this._state;
-    if (state.view !== "delete" || state.pending) {
-      return;
-    }
-    const token = this._token;
-    this._state = { ...state, pending: "delete", error: null };
-    this._render();
-    try {
-      await deletePerson(this._hass, state.personId);
-    } catch (error) {
-      if (token === this._token) {
-        this._fail(error);
-      }
-      return;
-    }
-    if (token !== this._token) {
-      return;
-    }
-    const detail = { personId: state.personId, name: state.entry?.name ?? "" };
-    this.dispatchEvent(new CustomEvent("htbw-person-deleted", { detail }));
-    this._close("deleted", detail);
-  }
-
   // Uploads at once, as Home Assistant's own dialog does; the Person keeps the picture
   // only when the household then selects Create or Save.
   async _uploadPicture(file) {
@@ -459,11 +414,7 @@ export class HtbwPersonDialog extends HTMLElement {
     this._dialog.setAttribute("aria-labelledby", "dialog-title");
     this._dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
-      if (this._state.view === "delete") {
-        this._backFromDelete();
-      } else {
-        this.requestClose();
-      }
+      this.requestClose();
     });
     this.shadowRoot.append(style, this._dialog);
   }
@@ -475,7 +426,7 @@ export class HtbwPersonDialog extends HTMLElement {
   }
 
   markup() {
-    return (this._state.view === "delete" ? renderDeleteView(this._state) : renderPersonView(this._state)).value;
+    return renderPersonView(this._state).value;
   }
 
   _render({ focus = null } = {}) {
@@ -512,12 +463,6 @@ export class HtbwPersonDialog extends HTMLElement {
       this.requestClose();
     } else if (kind === "submit") {
       this._submit();
-    } else if (kind === "delete") {
-      this._openDelete();
-    } else if (kind === "delete-back") {
-      this._backFromDelete();
-    } else if (kind === "delete-confirm") {
-      this._confirmDelete();
     } else if (kind === "pick-picture") {
       this._dialog?.querySelector?.("[data-picture-file]")?.click();
     } else if (kind === "clear-picture") {

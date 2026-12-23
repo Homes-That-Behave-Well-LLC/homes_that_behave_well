@@ -93,7 +93,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 <!-- generated:responsibilities -->
 | ID | Responsibility | Checklist | Owns | Placement | Features | Requirements (R1) | Status |
 |---|---|---|---|---|---|---|---|
-| FR-01 | Native subject reference and provisioning | A C D | Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013). | none (native registries) | CAP-001 CAP-002 CAP-011 CAP-013 CAP-020 | 93 (93) | **IMPLEMENTED** — Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17. |
+| FR-01 | Native subject reference and provisioning | A C D | Nothing native. Owns the reference rules (DL-31, DL-104) and the Foundation object model (CAP-013). | none (native registries) | CAP-001 CAP-002 CAP-011 CAP-013 CAP-020 | 104 (104) | **IMPLEMENTED** — Places discovery and Add Place IMPLEMENTED and Slice 1 OWNER ACCEPTED; Add Person not begun (Slice 3 not authorized); CAP-013 conformance is WP-17. |
 | FR-02 | Core configuration persistence and the household entry | B S V | Storage layout, schema versions, migrations, initialization markers, write verification and corruption handling for Core configuration. | Config entry: installation and provider-connection settings and Store initialization markers. Configuration Stores htbw.household (private, with the Person partition) and htbw.trust (private); recovery evidence in the existing Store htbw.merged_place_recovery. | CAP-112 | 63 (63) | **PROPOSED** — Today Room and Merged Room configuration are config subentries (IMPLEMENTED); the Store layout is the DEC-03 recommendation. |
 | FR-03 | Places commissioning | C E F G H | Room Configuration, Merged Place overlays (DL-159), commissioned relationships (DL-171), vocabulary groups (DL-163), interaction function assignments, Primary Authority per Environmental Purpose, Delivery Surface declarations keyed by entity_id. | htbw.household | CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-008 CAP-012 | 284 (284) | **IMPLEMENTED** — Slice 2 PARTIAL OWNER RUNTIME PASS; overall acceptance pending; environmental authority DEC-13 approved (DL-217), implemented by WP-12 in Core 0.6.0 and Owner accepted (DL-219). |
 | FR-04 | People and Person extensions | D | Person extension configuration. | Person partition of htbw.household (private=True); authority records in htbw.trust | CAP-021 CAP-022 CAP-023 CAP-024 | 128 (128) | **APPROVED BUT NOT BUILT** — Placement in governed storage is DEC-08 (recommended with DEC-03). |
@@ -605,24 +605,24 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 <!-- generated:coverage -->
 | Requirement class (section 4) | Requirements |
 |---|---|
-| ARCHITECTURAL CONSTRAINT | 850 |
-| CONFIRMED REQUIREMENT | 625 |
+| ARCHITECTURAL CONSTRAINT | 855 |
+| CONFIRMED REQUIREMENT | 627 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |
 | QUALITY OBLIGATION | 54 |
-| SOURCE REQUIRING REVIEW | 637 |
+| SOURCE REQUIRING REVIEW | 641 |
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2130 |
+| HOME | 2141 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2130 |
+| HOME | 2141 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 106 |
@@ -690,7 +690,7 @@ decision's full record; DEC-24 is new.
 ### DEC-08 — People boundary: Person configuration in htbw.household, authority in htbw.trust
 
 - **Status:** OWNER APPROVED (not Owner-approved)
-- **Governing requirements:** 138 requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); first IDs BW-REQ-0327, BW-REQ-0328, BW-REQ-0329, BW-REQ-0330, BW-REQ-0331, BW-REQ-0332, BW-REQ-0333, BW-REQ-0334 (full list: requirements.json, filter by feature)
+- **Governing requirements:** 149 requirements of CAP-020 (People: native Person discovery and Add Person (Slice 3)), CAP-021 (Person Setup and consent records (DL-56)), CAP-022 (Person-to-external-resource associations (email, calendar, personal sources, General Questions)), CAP-023 (Person interaction preferences (Continuity)), CAP-024 (Person Environmental Requirements (governed replacement for 'People Health')); first IDs BW-REQ-0327, BW-REQ-0328, BW-REQ-0329, BW-REQ-0330, BW-REQ-0331, BW-REQ-0332, BW-REQ-0333, BW-REQ-0334 (full list: requirements.json, filter by feature)
 - **Native Home Assistant mechanism:** Person and User by reference; Store helper.
 - **Alternatives considered:**
   - Person partition of htbw.household plus htbw.trust: Recommended: no duplicate authority; erasure is one commit plus idempotent follow-ups.

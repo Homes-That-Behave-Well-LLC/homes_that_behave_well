@@ -262,7 +262,7 @@ function renderPeople(route, appState, context) {
   const isAdmin = Boolean(appState.data && appState.data.is_admin);
   const notice = context.notice ?? null;
   if (route.subjectId === null) {
-    return renderPeopleList(data, { isAdmin, notice });
+    return renderPeopleList(data, { isAdmin });
   }
   const tab = currentPerspective(route);
   const setup = Boolean(tab && tab.key === "setup");

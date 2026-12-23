@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -202,6 +202,20 @@ picture, device trackers, and sign-in for administrators), then Person Setup, Vo
 Permissions, each saying what arrives later. The household's Guest has its own card and pages, as a
 household setting with readiness only (DL-33, DL-227 clause 2).
 
+*People lifecycle (DL-228, WP-20, Core 0.8.1).* Guest is the governed default when Person identity has
+not been sufficiently established; its Overview uses the Owner-approved Guest Status wording, and its
+Activity & Evidence note says activity handled under the Guest profile isn't attributed to a named
+Person unless sufficient identity evidence establishes that association. Home Assistant owns the native
+Person record: BehavesWell creates and edits it through Home Assistant's own commands but never deletes
+it; the Person dialog names Home Assistant's Settings > People as where a Person is deleted. The
+Person-level destructive action is **Remove BehavesWell Setup**, a reset of the Person's BehavesWell-owned
+configuration to its initial, unconfigured state that leaves the native Person, its card, its picture,
+its device trackers and its User unchanged and returns the card to Not Set Up. Its confirmation is
+titled "Reset BehavesWell Setup for {person_name}?" with *Keep Setup* and *Reset Setup*, uses the
+destructive-action confirmation and Unsaved Changes patterns, and is shown only once the Person has
+removable configuration and the governed reset is built (WP-21 onward; DL-228 clauses 4 to 10). No
+placeholder destructive action is shown before then.
+
 **People Overview: left column.**
 
 | Section | Content | Authoritative source |
@@ -334,7 +348,7 @@ link to it, but never hold a second copy.
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
 | People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **superseded** in Core 0.8.0 by the row below |
-| **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Delete and Allow login, through Home Assistant's own commands and authorization | Implemented in Core 0.8.0; **Owner acceptance pending** |
+| **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Allow login, through Home Assistant's own commands and authorization; no native Person deletion from Core and the approved Guest wording (DL-228, Core 0.8.1) | Implemented in Core 0.8.1; **Owner acceptance pending** |
 | People Overview and Setup, later sections: Person Setup, consent and enrollment, permissions, preferences, relationships, experience continuity, Person activity | **Not implemented**; each shows readiness only (WP-21 to WP-25, WP-62; section 13) |
 
 ## 13. Implementation dependencies and unresolved details (L)

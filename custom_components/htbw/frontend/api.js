@@ -40,9 +40,6 @@ export function updatePerson(hass, personId, fields) {
   return hass.callWS({ type: "person/update", person_id: personId, ...fields });
 }
 
-export function deletePerson(hass, personId) {
-  return hass.callWS({ type: "person/delete", person_id: personId });
-}
 
 // The caller's own name and picture (no administrator needed).
 export function updateOwnProfile(hass, changes) {

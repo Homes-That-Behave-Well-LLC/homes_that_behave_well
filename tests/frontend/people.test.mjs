@@ -81,10 +81,24 @@ test("Guest: its own card, drawn apart, a household setting and never a Person",
   assert.equal(isGuest("guest"), false, "a Person with the id guest is a Person");
 });
 
-test("Guest's pages show readiness only: no permissions, defaults or behaviour are invented", () => {
+test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented", () => {
   const overview = renderGuestOverview().value;
-  assert.match(overview, /Guest is a household setting, not a Person\./);
-  assert.match(overview, /never takes on a named Person&#39;s permissions/);
+  assert.ok(
+    overview.includes(
+      "Guest is a household setting, not a Person. It describes how the Home treats someone who " +
+        "hasn&#39;t been identified as a known Person. It doesn&#39;t create a Home Assistant Person " +
+        "or User, and it never assumes a named Person&#39;s permissions.",
+    ),
+    "the Owner-approved Guest Status wording (DL-228)",
+  );
+  assert.ok(
+    overview.includes(
+      "Activity handled under the Guest profile isn&#39;t attributed to a named Person unless " +
+        "sufficient identity evidence establishes that association.",
+    ),
+    "the corrected Activity & Evidence wording (DL-228)",
+  );
+  assert.ok(!/will never be attributed|visitor|non-household|not a member of the household/i.test(overview));
   assert.match(overview, /Nothing about guests can be configured yet\./);
   assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);
   const setup = renderGuestSetup().value;
@@ -100,13 +114,11 @@ test("only an administrator is offered Add Person, which opens a dialog", () => 
   assert.ok(!admin.includes("<form"), "not an inline form");
 });
 
-test("loading, a failed load, and a deleted Person's notice", () => {
+test("loading and a failed load", () => {
   assert.match(renderPeopleList({ status: "loading", data: null, error: null }, { isAdmin: true }).value, /role="status">Loading…/);
   const failed = renderPeopleList({ status: "error", data: null, error: { kind: "connection" } }, { isAdmin: true }).value;
   assert.match(failed, /role="alert">The connection to Home Assistant was lost/);
   assert.match(failed, /data-action="reload-data"/);
-  const deleted = renderPeopleList(READY({ people: [] }), { isAdmin: true, notice: { kind: "person-deleted", name: "Sam" } }).value;
-  assert.match(deleted, /class="success" role="status">Sam was deleted from Home Assistant&#39;s People\./);
 });
 
 test("Overview: Person Status and Identity & Evidence beside Activity & Evidence, nothing fabricated", () => {
@@ -211,4 +223,12 @@ test("People routes: cards, a Person's Overview and Setup tabs, Guest, and a rem
   }).value;
   assert.match(missing, /This Person does not exist in Home Assistant\./);
   assert.match(missing, /href="\/htbw\/people" data-nav>Back to People/);
+});
+
+test("BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists", () => {
+  for (const isAdmin of [true, false]) {
+    const pages = renderPersonSetup(PERSON(), { isAdmin }).value + renderPersonOverview(PERSON()).value;
+    assert.ok(!/Remove BehavesWell Setup|Reset Setup|Reset BehavesWell Setup/.test(pages), "no reset control or placeholder");
+    assert.ok(!/data-action="(remove|reset|delete)/.test(pages));
+  }
 });

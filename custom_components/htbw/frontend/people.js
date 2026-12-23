@@ -88,7 +88,7 @@ function toolbar() {
 
 // The People list: a card for every Home Assistant Person, then the household's Guest.
 // Only an administrator sees Add Person; Home Assistant enforces it.
-export function renderPeopleList(state, { isAdmin, notice = null }) {
+export function renderPeopleList(state, { isAdmin }) {
   const ready = state.status === "ready";
   const heading = html`${subjectIcon("people", 32)}<h1 id="main-heading" tabindex="-1">${STRINGS.destinations.people}</h1>`;
   const title = html`<div class="title-row">${heading}${isAdmin && ready ? toolbar() : ""}</div>
@@ -100,11 +100,10 @@ export function renderPeopleList(state, { isAdmin, notice = null }) {
     return html`${title}${loading()}`;
   }
   const people = state.data.people ?? [];
-  const message = notice && notice.kind === "person-deleted" ? P.deleted(notice.name) : null;
   const empty = people.length
     ? ""
     : html`<p class="notice">${P.empty}${isAdmin ? html` ${P.emptyAdmin}` : ""}</p>`;
-  return html`${title}${message ? html`<p class="success" role="status">${message}</p>` : ""}${empty}
+  return html`${title}${empty}
 <ul class="place-grid people-grid">${people.map((person) => personCard(person))}${guestCard()}</ul>`;
 }
 

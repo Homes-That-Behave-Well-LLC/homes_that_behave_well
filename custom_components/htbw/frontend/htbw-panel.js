@@ -1236,7 +1236,6 @@ class HtbwPanel extends HTMLElement {
     if (!this._personDialog) {
       this._personDialog = document.createElement(PERSON_DIALOG_TAG);
       this._personDialog.addEventListener("htbw-person-saved", (event) => this._personSaved(event.detail));
-      this._personDialog.addEventListener("htbw-person-deleted", (event) => this._personDeleted(event.detail));
       this._personDialog.addEventListener("htbw-person-dialog-closed", () => this._personDialogClosed());
       this._personDialog.leaveGuard = this._guard;
       this._guard.register(this._personDialog.leaveSource);
@@ -1261,16 +1260,6 @@ class HtbwPanel extends HTMLElement {
       this._notice = { kind: "person-saved", key: `person:${personId}` };
     }
     return this._loadData();
-  }
-
-  _personDeleted({ name }) {
-    this._personOpener = null;
-    this._notice = { kind: "person-deleted", name, key: "people" };
-    if (this._data.key === "people") {
-      return this._loadData();
-    }
-    navigate(personPath(null));
-    return Promise.resolve();
   }
 
   _personDialogClosed() {

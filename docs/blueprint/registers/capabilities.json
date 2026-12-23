@@ -848,7 +848,8 @@
     "DL-149",
     "#226",
     "DL-166",
-    "DL-227"
+    "DL-227",
+    "DL-228"
    ],
    "release": "R1-FOUNDATION",
    "data": [
@@ -861,12 +862,12 @@
    "depends_on": [
     "CAP-110"
    ],
-   "authorization": "Read household; native Person and User writes follow Home Assistant's own administrator authorization, enforced by Home Assistant (DL-227 clause 6); a household member edits only their own name and picture; same-name confirmation",
+   "authorization": "Read household; native Person and User writes follow Home Assistant's own administrator authorization, enforced by Home Assistant (DL-227 clause 6, DL-228 clause 11); BehavesWell Core never deletes a native Person (DL-228 clause 3); a household member edits only their own name and picture; same-name confirmation",
    "evidence": "n/a",
    "explainability": "n/a",
    "automation_exposure": "None",
    "recovery": "Native record kept on extension failure",
-   "removal": "Native People preserved",
+   "removal": "Native People preserved: Core never deletes a native Person, which stays Home Assistant's administrative operation (DL-228 clause 3); Remove BehavesWell Setup resets only BehavesWell-owned Person configuration (DL-228 clauses 4 to 9), allocated to WP-21 onward",
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",

@@ -1,7 +1,8 @@
 // Markup for the Add Person and Edit Person dialog (WP-20; Issue #267): pure functions from
 // the dialog's state to escaped markup. Laid out as Home Assistant's own Person dialog:
 // title and close button, the picture, Name, Device trackers, then Allow login with Home
-// Assistant's own user fields, and a footer with Delete, Cancel and the primary action.
+// Assistant's own user fields, and a footer with Cancel and the primary action. Deleting a Person stays in Home
+// Assistant's own People settings (DL-228); the dialog only says where.
 // It shares the Area dialog's look (DIALOG_STYLE, DL-172, DL-173): plain HTML styled to
 // Home Assistant's Design System.
 
@@ -112,7 +113,7 @@ export function renderPersonView(state) {
   const ready = personSaveReady(state.mode, state.entry, form, context);
   const saving = state.pending === "save";
   const primary = state.mode === "create" ? (saving ? S.creating : S.create) : saving ? S.saving : S.save;
-  const deletable = state.mode === "update" && state.entry;
+  const handoff = state.mode === "update" && state.entry ? html`<p class="field-hint" data-delete-handoff>${S.deleteHandoff}</p>` : "";
   const login = state.mode === "self" ? "" : loginBlock(state, shown, disabled);
   return html`${header(title)}
 <form class="dialog-content" data-person-form novalidate>
@@ -124,19 +125,12 @@ ${same
     : ""}
 ${state.mode === "self" ? html`<p class="field-hint">${S.selfNote}</p>` : trackerChoices(state, disabled)}
 ${login}
+${handoff}
 </form>
-<footer class="dialog-footer">${deletable ? html`<button type="button" class="button plain danger footer-start" data-dlg="delete" ${disabled}>${S.delete}</button>` : ""}<button type="button" class="button plain" data-dlg="close" ${saving ? html`disabled` : ""}>${S.cancel}</button><button type="button" class="button accent" data-dlg="submit" ${ready && !state.pending ? "" : html`disabled`}${saving ? html` aria-busy="true"` : ""}>${primary}</button></footer>`;
+<footer class="dialog-footer"><button type="button" class="button plain" data-dlg="close" ${saving ? html`disabled` : ""}>${S.cancel}</button><button type="button" class="button accent" data-dlg="submit" ${ready && !state.pending ? "" : html`disabled`}${saving ? html` aria-busy="true"` : ""}>${primary}</button></footer>`;
 }
 
-// Delete, inside the same dialog: Home Assistant's own confirmation wording.
-export function renderDeleteView(state) {
-  const deleting = state.pending === "delete";
-  return html`${header(S.deleteTitle)}
-<div class="dialog-content">${errorBox(state.error)}<p>${S.deleteConfirm(state.entry?.name ?? "")}</p>${state.account?.linked ? html`<p class="field-hint">${S.deleteKeepsAccount}</p>` : ""}</div>
-<footer class="dialog-footer"><button type="button" class="button plain" data-dlg="delete-back" ${deleting ? html`disabled` : ""}>${S.cancel}</button><button type="button" class="button accent danger-fill" data-dlg="delete-confirm" ${deleting ? html`disabled aria-busy="true"` : ""}>${deleting ? S.deleting : S.delete}</button></footer>`;
-}
-
-// Dialog additions to the shared Area dialog style: check lists and the Delete action.
+// Dialog additions to the shared Area dialog style: check lists.
 export const PERSON_DIALOG_STYLE = `
 .checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 label.check { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; cursor: pointer; }
@@ -145,6 +139,4 @@ label.check .option-secondary { display: block; }
 fieldset.field { border: none; margin: 0; padding: 0; min-width: 0; }
 .login .field-label { margin: 0 0 4px; }
 .login-fields { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.dialog-footer .footer-start { margin-right: auto; }
-.button.danger-fill { background: var(--error-color, #db4437); color: var(--text-primary-color, #fff); }
 `;
