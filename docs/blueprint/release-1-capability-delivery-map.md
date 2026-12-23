@@ -14,7 +14,7 @@
 > requirement to its milestone. Version 0.4.0, 2026-12-23 (WP-19A built: Core-wide Unsaved Changes
 > Protection, awaiting Owner acceptance; DL-224: the standard is integration-wide, with a completion gate
 > for configuration work; 0.3.0: DL-222, DL-223; 0.2.0: DL-221). Baseline: Core 0.6.0 at `f5d5d6d`;
-> WP-19A changes the panel frontend only (Issue #266).
+> WP-19A changes the panel frontend only and ships as Core 0.6.1 (Issue #266).
 
 ## 1. How delivery and acceptance work from here
 

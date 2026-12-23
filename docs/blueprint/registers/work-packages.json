@@ -1383,7 +1383,8 @@
     "limitations": [
      "Navigation through Home Assistant's sidebar (or any Home Assistant navigation that leaves the panel) cannot be held through a supported interface: Home Assistant removes the panel without consulting it. Strongest supported protection: the browser's own warning covers refresh, closing the tab and leaving the site; every panel link, tab, breadcrumb and in-panel Back or Forward asks. Escalated to the Owner (only this route); regression coverage: the guard's beforeunload tests and the panel route tests."
     ],
-    "tests": "tests/frontend/unsaved-changes.test.mjs (15), room-setup-panel.test.mjs (14 new; M and N updated for DL-223 clause 5), area-dialog.test.mjs (3 new; the confirm test replaced), places.test.mjs (Rename states, amending the 2026-12-11 outlined-in-every-state check for the unsaved states only); CI Node runner 253 passed (221 before); WSL official HA pytest 549 passed"
+    "tests": "tests/frontend/unsaved-changes.test.mjs (15), room-setup-panel.test.mjs (14 new; M and N updated for DL-223 clause 5), area-dialog.test.mjs (3 new; the confirm test replaced), places.test.mjs (Rename states, amending the 2026-12-11 outlined-in-every-state check for the unsaved states only); CI Node runner 253 passed (221 before); WSL official HA pytest 549 passed",
+    "release": "Core 0.6.1 (manifest version; panel frontend only, no data, schema or backend change)"
    },
    "owner_retest": [
     "Restart HA-DEV and refresh the browser",
