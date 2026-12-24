@@ -668,23 +668,40 @@ class StoreSet:
             await store.async_retry_write()
             unresolved = 0
             for operation in store.pending_operations:
-                handler = PENDING_HANDLERS.get(operation["kind"])
-                done = False
-                if handler is not None:
-                    try:
-                        done = await handler(self.hass, self, operation)
-                    except Exception:
-                        _LOGGER.exception(
-                            "BehavesWell Core could not complete a pending %s operation",
-                            operation["kind"],
-                        )
-                if done:
-                    done = await store.async_complete_operation(operation["id"])
-                if not done:
+                if not await self._async_run(store, operation):
                     unresolved += 1
             self._unresolved[key] = unresolved
         self._remember_blocked()
         self.project_issues()
+
+    async def async_resume(self, key: str, operation_id: str) -> bool:
+        """Run one pending follow-up now, right after the commit that created it (CR-4).
+
+        An operation that does not complete stays pending, is retried at every setup and
+        is reported in Repairs like any other unresolved follow-up.
+        """
+        store = self.stores[key]
+        operation = next((op for op in store.pending_operations if op["id"] == operation_id), None)
+        done = operation is None or await self._async_run(store, operation)
+        self._unresolved[key] = len(store.pending_operations)
+        self._remember_blocked()
+        self.project_issues()
+        return done
+
+    async def _async_run(self, store: GovernedStore, operation: Mapping[str, Any]) -> bool:
+        handler = PENDING_HANDLERS.get(operation["kind"])
+        done = False
+        if handler is not None:
+            try:
+                done = await handler(self.hass, self, operation)
+            except Exception:
+                _LOGGER.exception(
+                    "BehavesWell Core could not complete a pending %s operation",
+                    operation["kind"],
+                )
+        if done:
+            done = await store.async_complete_operation(operation["id"])
+        return done
 
     # -- Diagnostics ---------------------------------------------------------------------
 

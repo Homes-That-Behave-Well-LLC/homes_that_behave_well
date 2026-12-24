@@ -275,6 +275,20 @@
      "new_result": "MA-2 scenario"
     },
     {
+     "criterion": "DL-56 Voice Identity consent: the Person's own record, withdrawal and Remove my voice profile through Contract D, Person deletion trigger (WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built in Core 0.9.0 with automated tests against the simulated App; not yet HA-DEV runtime verified",
+     "requirements": "BW-REQ-0530, BW-REQ-0627, BW-REQ-1215 (self only), BW-REQ-1217, BW-REQ-1218, BW-REQ-2116, BW-REQ-2127",
+     "new_result": "E-1 Owner check before WP-22"
+    },
+    {
+     "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
+     "classification": "BLOCKED",
+     "evidence": "WP-22 waits for the E-1 consent check and GAP-43 (minors) and the PROPOSED recording-retention consent wording; WP-24 waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",
+     "requirements": "CAP-022, CAP-030, CAP-031, CAP-033, CAP-041, CAP-125",
+     "new_result": "MA-2 scenario"
+    },
+    {
      "criterion": "Everything else in MS-2",
      "classification": "MISSING",
      "evidence": "Not built",

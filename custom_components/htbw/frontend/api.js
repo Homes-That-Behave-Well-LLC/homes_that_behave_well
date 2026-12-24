@@ -20,6 +20,20 @@ export function getPerson(hass, personId) {
   return hass.callWS({ type: "htbw/people/get", person_id: personId });
 }
 
+// The caller's own Voice Identity consent and voice data (WP-21, DL-56). Each resolves with
+// the Person again; the backend refuses anyone but the Person themselves.
+export function decideVoiceConsent(hass, personId, decision) {
+  return hass.callWS({ type: "htbw/people/voice_identity/consent", person_id: personId, decision });
+}
+
+export function removeVoiceprint(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_identity/remove_voiceprint", person_id: personId });
+}
+
+export function retryVoiceDeletion(hass, personId) {
+  return hass.callWS({ type: "htbw/people/voice_identity/retry_deletion", person_id: personId });
+}
+
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------
 // Home Assistant's own commands, with the household's own session. Home Assistant decides
 // who may use each: person/list is open to any signed-in user; person/update_own_profile

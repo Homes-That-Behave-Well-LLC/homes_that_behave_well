@@ -166,9 +166,11 @@ async def test_a_person_page_reads_home_assistant_attributes_and_voice_identity(
         {"entity_id": "device_tracker.alex_phone", "name": "Alex phone"}
     ]
     # The test household has no Connected Storage: the first household prerequisite.
-    assert result["voice_identity"] == {
-        "blocker": EnrollmentBlocker.EXTERNAL_STORAGE_NOT_CONFIGURED.value
-    }
+    assert result["voice_identity"]["blocker"] == (
+        EnrollmentBlocker.EXTERNAL_STORAGE_NOT_CONFIGURED.value
+    )
+    # Alex is the caller's own Person: their consent shows (WP-21), none given yet.
+    assert result["voice_identity"]["consent"]["state"] == "not_given"
     # Administrators see the sign-in, as Home Assistant's own user list shows it.
     assert result["account"]["linked"] is True
     assert result["account"]["administrator"] is True

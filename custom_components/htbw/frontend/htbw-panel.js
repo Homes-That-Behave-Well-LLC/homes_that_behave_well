@@ -9,11 +9,14 @@
 
 import {
   createMergedPlace,
+  decideVoiceConsent,
   getPerson,
   getPlace,
   getUnmergePlan,
   listPeople,
   listPlaces,
+  removeVoiceprint,
+  retryVoiceDeletion,
   saveMergedPlace,
   saveRoom,
   unmergePlace,
@@ -23,6 +26,7 @@ import {
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
 import { AREA_DIALOG_TAG, defineAreaDialog } from "./area-dialog.js";
+import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
@@ -195,6 +199,7 @@ dl.functions dt { font-weight: 500; }
 dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .references { margin: 0; padding-left: 18px; }
 .title-row .toolbar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -533,6 +538,9 @@ class HtbwPanel extends HTMLElement {
     this._areaOpener = null;
     this._personDialog = null;
     this._personOpener = null;
+    // The Person's own Voice Identity choice in progress, or its error (WP-21).
+    this._voice = null;
+    this._confirm = domConfirm(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
     this._guard = new UnsavedChangesGuard({
@@ -1129,6 +1137,7 @@ class HtbwPanel extends HTMLElement {
       form: this._form,
       merge: this._merge,
       notice: this._notice,
+      voice: this._voice,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
     };
@@ -1262,6 +1271,45 @@ class HtbwPanel extends HTMLElement {
     return this._loadData();
   }
 
+  // --- Voice Identity consent (WP-21, DL-56) ----------------------------------------------
+  //
+  // The Person's own decisions. Withdrawing and removing the voice profile delete voice
+  // data, so they ask first; the safe choice is focused. The backend decides who may act
+  // and answers with the Person again, which replaces the page's data.
+  async _voiceAction(kind, personId, decision) {
+    if (!personId || (this._voice && this._voice.pending)) {
+      return;
+    }
+    const C = STRINGS.people.voiceIdentity.consent;
+    const confirmation =
+      kind === "voice-remove" ? C.confirmRemove : decision === "withdraw" ? C.confirmWithdraw : null;
+    const opener = `[data-action="${kind}"]${decision ? `[data-decision="${decision}"]` : ""}`;
+    if (confirmation && !(await this._confirm.ask(confirmation))) {
+      this._focus(opener);
+      return;
+    }
+    const request =
+      kind === "voice-remove"
+        ? () => removeVoiceprint(this._hass, personId)
+        : kind === "voice-retry"
+          ? () => retryVoiceDeletion(this._hass, personId)
+          : () => decideVoiceConsent(this._hass, personId, decision);
+    const key = `person:${personId}`;
+    this._voice = { personId, pending: true, error: null };
+    this._render();
+    try {
+      const person = await request();
+      this._voice = null;
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      this._voice = { personId, pending: false, error: (err && err.code) || "unknown" };
+    }
+    this._render();
+    this._focusQuietly(opener, ".consent-actions button");
+  }
+
   _personDialogClosed() {
     const opener = this._personOpener;
     this._personOpener = null;
@@ -1361,6 +1409,12 @@ class HtbwPanel extends HTMLElement {
             : { mode: "unmerge", selected: null, plan: null, destinations: {}, pending: false, error: null };
         this._render();
         this._focus(".merge-form h2");
+      } else if (
+        action.dataset.action === "voice-consent" ||
+        action.dataset.action === "voice-remove" ||
+        action.dataset.action === "voice-retry"
+      ) {
+        this._voiceAction(action.dataset.action, action.dataset.personId, action.dataset.decision ?? null);
       } else if (action.dataset.action === "add-person") {
         this._openPersonDialog("create");
       } else if (action.dataset.action === "edit-person") {

@@ -936,8 +936,8 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
@@ -968,7 +968,8 @@
      "resolution": "Not a release deferral: the snapshot classifies capability maturity for Season 1 episodes, states that the ledger prevails, and no ledger entry adopts its tiers as releases. Recorded for Owner confirmation in DEC-01."
     }
    ],
-   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 consent gate)"
+   "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 consent gate)",
+   "readiness_note": "Partial: WP-21 built the DL-56 Voice Identity consent record, its lifecycle coordinator and Contract D cleanup (Core 0.9.0), with automated tests. Not built: Person Setup fields, proxy consent (no DL-57 grant), restore reconciliation, Remove BehavesWell Setup. Nothing in this feature is HA-DEV runtime verified or Owner accepted yet. DL-187 and DL-228 apply through WP-21 and are not mined into this feature here: whether DL-187 becomes CAP-021 requirements is a traceability decision for the Owner."
   },
   {
    "id": "CAP-022",

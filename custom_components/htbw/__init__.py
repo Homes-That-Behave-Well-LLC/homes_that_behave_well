@@ -51,6 +51,7 @@ from .external_storage import async_setup_external_storage
 from .household import async_adopt_installation_settings, async_refresh_runtime
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
+from .person_lifecycle import async_reconcile_removed_people, async_track_removed_people
 from .recovery import async_get_recovery, async_remove_recovery
 from .repairs_support import async_check_assignment_health
 from .stores import StoreSet, async_remove_stores
@@ -177,6 +178,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
         await recovery.async_reconcile(entry)
     # Reconciliation skeleton (CR-7): retry blocked writes, resume pending follow-ups.
     await stores.async_reconcile()
+    # The Person lifecycle (WP-21, #225): a Person Home Assistant deleted while this entry
+    # was not loaded has its granted Voice Identity consent withdrawn and Contract D
+    # started; later deletions are followed from the entity registry.
+    await async_reconcile_removed_people(hass, entry)
+    async_track_removed_people(hass, entry)
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],

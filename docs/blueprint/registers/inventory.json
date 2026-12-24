@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 6,
+   "ORPHANED": 9,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 11,
+   "ORPHANED": 12,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -4829,6 +4829,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/consent.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/const.py",
    "status": "present",
    "classification": "MAPPED"
@@ -4902,6 +4908,12 @@
   {
    "type": "source",
    "id": "custom_components/htbw/people.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/person_lifecycle.py",
    "status": "present",
    "classification": "ORPHANED"
   },
@@ -5012,6 +5024,12 @@
    "id": "custom_components/htbw/frontend/combobox.js",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/confirm-dialog.js",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5352,6 +5370,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_people.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_person_setup.py",
    "status": "present",
    "classification": "ORPHANED"
   },

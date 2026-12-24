@@ -39,7 +39,7 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 833,
+   "value": 891,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1265,
+   "value": 1208,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -2128,7 +2128,7 @@
   {
    "id": "CAP-021",
    "name": "Person Setup and consent records (DL-56)",
-   "implemented": "no",
+   "implemented": "partial",
    "owner_accepted": "no",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
@@ -14453,11 +14453,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14474,11 +14474,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14495,11 +14495,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14516,11 +14516,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14537,11 +14537,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14558,11 +14558,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -14579,11 +14579,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-21"
    ],
@@ -14600,11 +14600,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16472,11 +16472,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16493,11 +16493,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16514,11 +16514,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16535,11 +16535,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16556,11 +16556,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16577,11 +16577,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16598,11 +16598,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16619,11 +16619,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-21"
    ],
@@ -16640,11 +16640,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -16661,11 +16661,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29335,11 +29335,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29356,11 +29356,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29377,11 +29377,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29398,11 +29398,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29419,11 +29419,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-21"
    ],
@@ -29440,11 +29440,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29461,11 +29461,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-21"
    ],
@@ -29482,11 +29482,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-21"
    ],
@@ -29503,11 +29503,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -29524,11 +29524,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41186,11 +41186,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41207,11 +41207,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41228,11 +41228,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41249,11 +41249,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41270,11 +41270,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41291,11 +41291,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41312,11 +41312,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41333,11 +41333,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41354,11 +41354,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -41375,11 +41375,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49296,11 +49296,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49317,11 +49317,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49338,11 +49338,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49359,11 +49359,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49380,11 +49380,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49401,11 +49401,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49422,11 +49422,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49443,11 +49443,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49464,11 +49464,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49485,11 +49485,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49506,11 +49506,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49533,7 +49533,7 @@
     "OD-100"
    ],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49550,11 +49550,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49571,11 +49571,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49592,11 +49592,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49613,11 +49613,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49634,11 +49634,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49655,11 +49655,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49676,11 +49676,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],
@@ -49697,11 +49697,11 @@
    "issues": [
     "#225"
    ],
-   "delivery": "NOT YET IMPLEMENTED",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "NOT STARTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-21"
    ],

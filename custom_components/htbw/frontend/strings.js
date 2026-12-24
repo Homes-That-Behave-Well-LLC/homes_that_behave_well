@@ -486,8 +486,7 @@ export const STRINGS = Object.freeze({
       setup: "BehavesWell Setup",
       setupUnavailable: "Not available yet",
       setupNote:
-        "Person Setup, consent, permissions and preferences arrive in later updates of " +
-        "BehavesWell Core.",
+        "Person Setup, permissions and preferences arrive in later updates of BehavesWell Core.",
       identityTitle: "Identity & Evidence",
       activityEmpty: "No activity to show for this Person yet.",
       activityEmptyNote:
@@ -523,8 +522,8 @@ export const STRINGS = Object.freeze({
         "here.",
       personSetupTitle: "Person Setup",
       personSetupNote:
-        "BehavesWell's own setup for this Person, including consent and voice enrollment, " +
-        "arrives in a later update.",
+        "BehavesWell's own setup for this Person, including preferences and voice enrollment, " +
+        "arrives in a later update. Voice Identity consent is below.",
       permissionsTitle: "Permissions",
       permissionsNote:
         "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
@@ -586,12 +585,76 @@ export const STRINGS = Object.freeze({
         model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         consent_not_granted:
-          "Not available yet: this Person has not given consent for Voice Identity. Consent is " +
-          "part of Person Setup, which arrives in a later update.",
+          "Not available yet: this Person has not given consent for Voice Identity. Only they " +
+          "can give it, on their own Person Setup.",
+        deletion_pending:
+          "Not available yet: removing this Person's voice data hasn't been confirmed by the " +
+          "Voice Evidence app.",
         voiceprint_exists: "This Person's voice is already enrolled.",
         private:
           "The rest of this Person's Voice Identity steps are shown only to them.",
         unknown: "Voice Identity's status could not be determined.",
+      }),
+      // The Person's own consent (WP-21, DL-56). Shown only to them; nobody, an
+      // administrator included, decides it for someone else (DL-187).
+      consent: Object.freeze({
+        label: "Your consent",
+        states: Object.freeze({
+          not_given: "You haven't decided yet.",
+          declined: "You declined.",
+          granted: "You gave consent.",
+          withdrawn: "You withdrew your consent.",
+          unknown: "Your consent can't be read right now, so Voice Identity stays off for you.",
+        }),
+        decidedAt: (when) => `Recorded ${when}.`,
+        disclosure:
+          "If you give consent, the Voice Evidence app can create a voice profile from recordings " +
+          "of your voice, and BehavesWell Core can use it to recognize when you are speaking. " +
+          "The voice profile is kept by the Voice Evidence app, never by BehavesWell Core. You can " +
+          "remove it, or withdraw your consent, at any time; withdrawing deletes your voice data.",
+        recordings: Object.freeze({
+          retain:
+            "This household keeps enrollment recordings after your voice profile is created, so " +
+            "it can be rebuilt after an update. They are deleted with your voice profile.",
+          delete: "This household deletes enrollment recordings once your voice profile is created.",
+        }),
+        grant: "Give consent",
+        decline: "Decline",
+        withdraw: "Withdraw consent",
+        removeVoiceprint: "Remove my voice profile",
+        retry: "Try again",
+        working: "Saving…",
+        deletion: Object.freeze({
+          pending: "Deleting your voice data…",
+          deleted: "Your voice data was deleted.",
+          failed:
+            "Your voice data hasn't been deleted yet. BehavesWell Core keeps trying, and Home " +
+            "Assistant's Repairs shows it until it's done.",
+          not_required: "There was no voice data to delete: the Voice Evidence app isn't set up.",
+        }),
+        confirmWithdraw: Object.freeze({
+          title: "Withdraw your consent?",
+          message:
+            "Voice Identity stops recognizing you straight away, and your voice profile and any " +
+            "enrollment recordings are deleted. You can give consent again later and enroll again.",
+          cancel: "Keep consent",
+          confirm: "Withdraw consent",
+        }),
+        confirmRemove: Object.freeze({
+          title: "Remove your voice profile?",
+          message:
+            "Your voice profile and any enrollment recordings are deleted. Your consent stays, so " +
+            "you can enroll again once the deletion is confirmed.",
+          cancel: "Keep voice profile",
+          confirm: "Remove voice profile",
+        }),
+        errors: Object.freeze({
+          proxy_not_established: "Only this Person can make this choice.",
+          trust_unavailable: "Your consent can't be saved right now. Home Assistant's Repairs says why.",
+          deletion_outstanding: "Wait until deleting your voice data has been confirmed.",
+          not_saved: "Your choice couldn't be saved. Nothing changed.",
+          unknown: "Your choice couldn't be saved. Try again.",
+        }),
       }),
     }),
   }),

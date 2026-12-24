@@ -232,3 +232,81 @@ test("BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset 
     assert.ok(!/data-action="(remove|reset|delete)/.test(pages));
   }
 });
+
+// --- Voice Identity consent (WP-21, DL-56; Issue #225) ----------------------------------------
+const CONSENT = (extra = {}) => ({
+  state: "not_given",
+  decided_at: null,
+  deletion: null,
+  actions: ["grant", "decline"],
+  recordings: "delete",
+  ...extra,
+});
+const OWN = (consent, blocker = "consent_not_granted") => PERSON({ voice_identity: { blocker, consent } });
+
+test("BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice", () => {
+  const view = renderPersonSetup(OWN(CONSENT()), { isAdmin: false }).value;
+  assert.match(view, /data-consent="not_given">You haven&#39;t decided yet\./);
+  assert.match(view, /data-consent-disclosure>If you give consent, the Voice Evidence app can create a voice profile/);
+  assert.match(view, /never by BehavesWell Core/);
+  assert.match(view, /data-consent-recordings="delete">This household deletes enrollment recordings/);
+  assert.match(view, /data-action="voice-consent" data-decision="grant" data-person-id="alex">Give consent/);
+  assert.match(view, /data-action="voice-consent" data-decision="decline" data-person-id="alex">Decline/);
+  assert.ok(view.indexOf("data-consent-disclosure") < view.indexOf('data-decision="grant"'), "disclosure first");
+  const kept = renderPersonSetup(OWN(CONSENT({ recordings: "retain" })), { isAdmin: false }).value;
+  assert.match(kept, /keeps enrollment recordings after your voice profile is created/);
+  assert.ok(!view.includes("Person Setup, which arrives"), "consent is no longer a later update");
+});
+
+test("granted consent offers Withdraw and, with a voice profile, Remove my voice profile; no disclosure", () => {
+  const view = renderPersonSetup(
+    OWN(CONSENT({ state: "granted", decided_at: "2026-01-02T03:04:05+00:00", actions: ["withdraw", "remove_voiceprint"] }), "voiceprint_exists"),
+    { isAdmin: false },
+  ).value;
+  assert.match(view, /data-consent="granted">You gave consent\./);
+  assert.match(view, /Recorded [^<]+\./);
+  assert.match(view, /class="button plain danger" data-action="voice-consent" data-decision="withdraw"/);
+  assert.match(view, /class="button plain danger" data-action="voice-remove" data-person-id="alex">Remove my voice profile/);
+  assert.ok(!view.includes("data-consent-disclosure"));
+  assert.ok(!view.includes('data-decision="grant"'));
+});
+
+test("a deletion not yet confirmed is never shown as done, and can be tried again", () => {
+  const failed = renderPersonSetup(
+    OWN(CONSENT({ state: "withdrawn", deletion: { status: "failed", reason: "storage_error", trigger: "withdrawal" }, actions: ["retry_deletion"] }), "consent_not_granted"),
+    { isAdmin: false },
+  ).value;
+  assert.match(failed, /class="notice warning-box" data-deletion="failed">Your voice data hasn&#39;t been deleted yet/);
+  assert.match(failed, /data-action="voice-retry" data-person-id="alex">Try again/);
+  assert.ok(!failed.includes("was deleted"));
+  const done = renderPersonSetup(OWN(CONSENT({ state: "withdrawn", deletion: { status: "deleted" }, actions: ["grant"] })), { isAdmin: false }).value;
+  assert.match(done, /data-deletion="deleted">Your voice data was deleted\./);
+  const none = renderPersonSetup(OWN(CONSENT({ state: "withdrawn", deletion: { status: "not_required" }, actions: ["grant"] })), { isAdmin: false }).value;
+  assert.match(none, /There was no voice data to delete/);
+  const pending = renderPersonSetup(OWN(CONSENT({ deletion: null }), "deletion_pending"), { isAdmin: false }).value;
+  assert.match(pending, /data-voice-identity="deletion_pending">Not available yet: removing this Person&#39;s voice data/);
+});
+
+test("unreadable consent is unknown and offers nothing; a choice in progress or refused says so", () => {
+  const unknown = renderPersonSetup(OWN(CONSENT({ state: "unknown", actions: [] })), { isAdmin: false }).value;
+  assert.match(unknown, /data-consent="unknown">Your consent can&#39;t be read right now/);
+  assert.ok(!unknown.includes("data-action=\"voice-"));
+  const busy = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "alex", pending: true, error: null } }).value;
+  assert.match(busy, /role="status" class="subject-meta">Saving…/);
+  assert.match(busy, /data-decision="grant" data-person-id="alex" disabled/);
+  const refused = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "alex", pending: false, error: "proxy_not_established" } }).value;
+  assert.match(refused, /role="alert" data-consent-error>Only this Person can make this choice\./);
+  const elsewhere = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "sam", pending: true, error: null } }).value;
+  assert.ok(!elsewhere.includes("Saving…"), "another Person's state is not shown here");
+});
+
+test("BW-REQ-1215: without the Person's own consent data there is no consent block or button", () => {
+  for (const blocker of ["private", "consent_not_granted"]) {
+    const view = renderPersonSetup(PERSON({ voice_identity: { blocker } }), { isAdmin: true }).value;
+    assert.ok(!view.includes("data-consent"));
+    assert.ok(!view.includes("voice-consent"));
+  }
+  const overview = renderPersonOverview(OWN(CONSENT({ state: "granted", actions: ["withdraw"] }))).value;
+  assert.match(overview, /Your consent<\/span><\/dt><dd><span class="setup-value" data-consent="granted">You gave consent\./);
+  assert.ok(!overview.includes("voice-consent"), "decisions are made on Setup, not the Overview");
+});

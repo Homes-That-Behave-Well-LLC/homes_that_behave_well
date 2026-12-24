@@ -49,6 +49,7 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
+from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
@@ -57,6 +58,7 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .people import get_person, list_people
+from .person_lifecycle import async_decide, async_remove_voiceprint, async_retry_deletion
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import get_place, household_entry, list_places
@@ -76,6 +78,9 @@ COMMAND_INVENTORY = "htbw/capabilities/inventory"
 COMMAND_ENVIRONMENT_UPDATE = "htbw/places/environment/update"
 COMMAND_PEOPLE_LIST = "htbw/people/list"
 COMMAND_PEOPLE_GET = "htbw/people/get"
+COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
+COMMAND_VOICE_REMOVE = "htbw/people/voice_identity/remove_voiceprint"
+COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -114,6 +119,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_environment_update,
         ws_people_list,
         ws_people_get,
+        ws_voice_consent,
+        ws_voiceprint_removal,
+        ws_voice_retry,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -204,6 +212,89 @@ async def ws_people_get(
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Person")
         return
     connection.send_result(msg["id"], person)
+
+
+async def _async_person_change(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    change: Any,
+) -> None:
+    """Run one of the Person's own Voice Identity changes, then return the Person.
+
+    Self only (DL-187 clause 3), enforced in ``person_lifecycle``; not administrator-gated,
+    because these are the Person's own decisions and an administrator is never their proxy.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await change(entry)
+    except ConsentError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    person = await get_person(hass, entry, connection.user, msg["person_id"])
+    if person is None:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Person")
+        return
+    connection.send_result(msg["id"], person)
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_VOICE_CONSENT,
+        probatio.Required("person_id"): str,
+        probatio.Required("decision"): probatio.In([d.value for d in ConsentDecision]),
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_voice_consent(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The Person's own Voice Identity consent decision (DL-56; WP-21)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_decide(
+            hass, entry, connection.user, msg["person_id"], ConsentDecision(msg["decision"])
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_VOICE_REMOVE, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_voiceprint_removal(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The Person's own Remove my Voiceprint (Contract D; WP-21)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_remove_voiceprint(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_VOICE_RETRY, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_voice_retry(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Try the Person's outstanding voice data deletion again (Contract D; WP-21)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_retry_deletion(hass, entry, connection.user, msg["person_id"]),
+    )
 
 
 def _validated(

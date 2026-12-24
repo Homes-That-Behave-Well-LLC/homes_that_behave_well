@@ -908,6 +908,34 @@
     "BW-REQ-2291"
    ],
    "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+  },
+  {
+   "test": "tests/frontend/people.test.mjs::BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice",
+   "requirements": [
+    "BW-REQ-0530"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/people.test.mjs::BW-REQ-1215: without the Person's own consent data there is no consent block or button",
+   "requirements": [
+    "BW-REQ-1215"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::BW-REQ-0530: giving consent is the Person's own click and is read back from the backend",
+   "requirements": [
+    "BW-REQ-0530"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::BW-REQ-1215: another Person's page offers no consent choice, an administrator included",
+   "requirements": [
+    "BW-REQ-1215"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   }
  ]
 }

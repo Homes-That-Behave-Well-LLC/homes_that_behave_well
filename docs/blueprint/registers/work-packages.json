@@ -1624,14 +1624,20 @@
    "prerequisites": [
     "WP-20"
    ],
-   "decisions": [],
+   "decisions": [
+    "DEC-08",
+    "DL-56",
+    "DL-187",
+    "DL-228",
+    "DL-229"
+   ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
    "acceptance": "Owner runtime",
    "issues": [
     "#225"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "track": "T3",
    "objective": "Person Setup and DL-56 consent records in htbw.trust; replaces the consent stub in voice_enrollment.py.",
    "deliverables": [
@@ -1658,6 +1664,43 @@
      "status": "NOT BUILT",
      "tracked_in": "#225"
     }
+   ],
+   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (2026-12-24, #267; recorded by DL-229): \"Continue implementation of the Release 1.0 People, Identity and Trust capability.\" \"The next expected implementation area is WP-21 Person Setup.\" Not authorized: \"Do not expose an executable reset action until the required cleanup responsibilities and failure handling are implemented.\"; \"Do not enroll real household voices without the required authorization and Owner validation.\"; Production; restarting Home Assistant.",
+   "requirements": "BW-REQ-0530, BW-REQ-0627, BW-REQ-1215 (self consent; proxy fails closed), BW-REQ-1217, BW-REQ-1218, BW-REQ-2111, BW-REQ-2116 and BW-REQ-2127 (CAP-021); Contract D and I1/I3 of identity-contract.md. Not built: BW-REQ-2292 to BW-REQ-2296 (Remove BehavesWell Setup, DL-228), BW-REQ-2040 and BW-REQ-2041 (restore and renewed confirmation, CAP-031).",
+   "native_first": "Consent and its history are BehavesWell-owned Trust records with no Home Assistant equivalent (DEC-08: htbw.trust, a Home Assistant Store with verified writes). Who the Person is comes from Home Assistant: the authenticated websocket user and its native Person link (authorization.subject_relationship). A deleted Person is recognized from Home Assistant's own entity registry removal event. Failures surface in Home Assistant Repairs (store_pending_unresolved_trust).",
+   "implementation": {
+    "commit": "Recorded in the #225 progress checkpoint (Core 0.9.0)",
+    "backend": "custom_components/htbw/consent.py (DL-56 record in htbw.trust: per Person and purpose, states, allowed transitions, opaque version per change, append-only history, DL-47 floor, deletion status; no biometric content); custom_components/htbw/person_lifecycle.py (the one governed Person lifecycle coordinator: self-only decisions, Contract D follow-up committed with the withdrawal and run at once through VoiceEvidenceManager.async_delete_enrollment, retried at setup and on request, Person deletion trigger from the entity registry); stores.StoreSet.async_resume; voice_enrollment reads the record (fail closed) and adds the deletion_pending blocker; people.get_person returns the caller's own consent, deletion status, actions and the household recording retention; websocket htbw/people/voice_identity/consent, remove_voiceprint, retry_deletion (self only, never administrator proxy).",
+    "frontend": "Person Setup Voice Identity card: consent state, disclosure before the choice, household recording retention, Give consent, Decline, Withdraw consent and Remove my voice profile (both confirmed in confirm-dialog.js, safe choice focused), Try again for an unconfirmed deletion; Overview shows the consent state. Consent choices are single confirmed actions, not explicit-save forms, so Unsaved Changes Protection has no draft to guard here.",
+    "tests": "tests/components/htbw/test_person_setup.py (23, real VoiceEvidenceManager against the simulated App); tests/frontend/people.test.mjs and people-panel.test.mjs (consent card and panel actions)"
+   },
+   "deviations": [
+    {
+     "deliverable": "Person Setup",
+     "disposition": "Only Voice Identity consent is built. Person Setup fields (setup status, household role, display choices) have no defined values yet, so the card status stays Not Set Up and nothing is invented."
+    },
+    {
+     "deliverable": "Remove BehavesWell Setup entry point (inherited, DL-228)",
+     "disposition": "Not exposed. The coordinator is the single place it will run, but the other cleanup owners (WP-22, WP-24, WP-25, WP-61, WP-62, WP-83, WP-30D/WP-71) and GAP-49 and GAP-50 are not ready (DL-228 clause 11)."
+    },
+    {
+     "deliverable": "Consent records with history (never recovered)",
+     "disposition": "Built. Restore reconciliation (DEC-05 G-1, WP-13) and renewed confirmation before a new Voiceprint (G-2 part b, BW-REQ-2041) are not built; enrollment does not exist yet (WP-22)."
+    },
+    {
+     "deliverable": "Separate purposes (DL-187 clause 11)",
+     "disposition": "Only voice enrollment and use is recorded. Recording retention consent wording is PROPOSED (reconciliation section 12) and is disclosed, not separately recorded; device evidence and historical attribution wait for GAP-41 and their packages."
+    }
+   ],
+   "owner_retest": [
+    "Restart HA-DEV and refresh the browser",
+    "Signed in as a household user linked to a Person: People > your Person > Setup shows Voice Identity with \"You haven't decided yet.\", the disclosure, the household recording-retention line, Give consent and Decline",
+    "Give consent: the card says \"You gave consent.\" with the date, and offers Withdraw consent; the Overview shows the same consent state",
+    "Withdraw consent: a confirmation asks first; Keep consent changes nothing; Withdraw consent records it and says whether voice data was deleted, or that there was none to delete if the Voice Evidence app is not set up",
+    "Decline, then Give consent: both are recorded; Decline is offered only before any decision",
+    "Another Person's Setup, also as an administrator: no consent state and no consent buttons, only that the steps are private",
+    "If the Voice Evidence app is set up and unreachable when you withdraw: the card says the data has not been deleted yet, offers Try again, and Home Assistant Repairs shows unfinished follow-up work until it succeeds",
+    "No Remove BehavesWell Setup action appears anywhere"
    ]
   },
   {

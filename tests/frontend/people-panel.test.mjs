@@ -237,3 +237,82 @@ test("opening a Person from the cards does not ask about unsaved changes", async
   assert.equal(asked.length, 0);
   assert.equal(lastPath, "/htbw/people/alex");
 });
+
+// --- Voice Identity consent (WP-21, DL-56; Issue #225) ----------------------------------------
+// The backend's Voice Identity commands, scripted; the confirmation answers as told.
+async function withConsent(path, { fail = null, answer = true } = {}) {
+  const opened = await openAt(path);
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  ha.consent = { state: "not_given", decided_at: null, deletion: null, actions: ["grant", "decline"], recordings: "delete" };
+  const withOwn = (person) =>
+    person.is_self ? { ...person, voice_identity: { blocker: "consent_not_granted", consent: structuredClone(ha.consent) } } : person;
+  ha.hass.callWS = async (msg) => {
+    if (msg.type.startsWith("htbw/people/voice_identity/")) {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      if (msg.decision === "grant") {
+        ha.consent = { ...ha.consent, state: "granted", actions: ["withdraw"] };
+      } else if (msg.decision === "withdraw") {
+        ha.consent = { ...ha.consent, state: "withdrawn", deletion: { status: "deleted" }, actions: ["grant"] };
+      }
+      return withOwn(await original({ type: "htbw/people/get", person_id: msg.person_id }));
+    }
+    const result = await original(msg);
+    return msg.type === "htbw/people/get" ? withOwn(result) : result;
+  };
+  opened.asked = [];
+  panel._confirm = { ask: async (content) => (opened.asked.push(content.title), answer) };
+  await panel._loadData();
+  await settle();
+  return opened;
+}
+const voiceCalls = (ha) => ha.calls.filter((c) => c.type.startsWith("htbw/people/voice_identity/"));
+
+test("BW-REQ-0530: giving consent is the Person's own click and is read back from the backend", async () => {
+  const { ha, panel, html, asked } = await withConsent("/people/alex/setup");
+  assert.match(html(), /data-consent-disclosure>/);
+  click(panel, { tag: "button", "data-action": "voice-consent", "data-decision": "grant", "data-person-id": "alex" });
+  await settle();
+  assert.deepEqual(voiceCalls(ha), [{ type: "htbw/people/voice_identity/consent", person_id: "alex", decision: "grant" }]);
+  assert.deepEqual(asked, [], "giving consent deletes nothing, so nothing is asked");
+  assert.match(html(), /data-consent="granted">You gave consent\./);
+  assert.equal(writes(ha).length, 0, "nothing native is written");
+});
+
+test("withdrawing asks first: keeping consent changes nothing; confirming deletes and says so", async () => {
+  const kept = await withConsent("/people/alex/setup", { answer: false });
+  kept.ha.consent = { ...kept.ha.consent, state: "granted", actions: ["withdraw"] };
+  await kept.panel._loadData();
+  await settle();
+  click(kept.panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "alex" });
+  await settle();
+  assert.deepEqual(kept.asked, ["Withdraw your consent?"]);
+  assert.equal(voiceCalls(kept.ha).length, 0);
+
+  const done = await withConsent("/people/alex/setup");
+  done.ha.consent = { ...done.ha.consent, state: "granted", actions: ["withdraw"] };
+  await done.panel._loadData();
+  await settle();
+  click(done.panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "alex" });
+  await settle();
+  assert.equal(voiceCalls(done.ha)[0].decision, "withdraw");
+  assert.match(done.html(), /data-deletion="deleted">Your voice data was deleted\./);
+});
+
+test("Remove my voice profile asks first; a refusal from the backend is shown, not hidden", async () => {
+  const { ha, panel, html, asked } = await withConsent("/people/alex/setup", { fail: "deletion_outstanding" });
+  click(panel, { tag: "button", "data-action": "voice-remove", "data-person-id": "alex" });
+  await settle();
+  assert.deepEqual(asked, ["Remove your voice profile?"]);
+  assert.deepEqual(voiceCalls(ha), [{ type: "htbw/people/voice_identity/remove_voiceprint", person_id: "alex" }]);
+  assert.match(html(), /role="alert" data-consent-error>Wait until deleting your voice data has been confirmed\./);
+});
+
+test("BW-REQ-1215: another Person's page offers no consent choice, an administrator included", async () => {
+  const { html } = await withConsent("/people/sam/setup");
+  assert.ok(!html().includes("voice-consent"));
+  assert.ok(!html().includes("data-consent"));
+});

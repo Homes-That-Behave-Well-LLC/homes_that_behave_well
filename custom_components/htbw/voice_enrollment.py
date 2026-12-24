@@ -10,15 +10,15 @@ accepted order (#209 "Voice Identity capability provisioning and lifecycle"):
 4. The App is ready: its Voice Identity storage is attached, and its model and encoder
    are ready.
 5. The Person's Voice Identity consent is granted (DL-56; I3).
-6. No Voiceprint exists for that Person (DL-144; I1).
+6. No deletion of the Person's voice data is still outstanding (Contract D; I1).
+7. No Voiceprint exists for that Person (DL-144; I1).
 
 The first unmet prerequisite is the single, named reason enrollment is unavailable;
 reasons are never collapsed into one generic failure (DL-41).
 
-**Consent fails closed.** The canonical DL-56 consent record and Person Setup are not
-implemented in this integration yet (Issue #225). Until they are, consent
-is always :attr:`ConsentState.NOT_GIVEN`: an absent record is never authorization,
-so enrollment can never be available. That matches the first-real-enrollment gate.
+**Consent fails closed.** Consent is read from the Person's DL-56 record in
+``htbw.trust`` (``consent.py``, WP-21, Issue #225). An absent record, or a trust Store
+that cannot be read, is :attr:`ConsentState.NOT_GIVEN`: never authorization.
 
 This module decides availability only. It runs no enrollment, captures nothing, and
 sends nothing to the App; the enrollment experience is #163's.
@@ -30,18 +30,13 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from .consent import ConsentState, current_state
 from .const import ExternalStorageOutcome, VoiceEvidenceOutcome
 from .models import HTBWConfigEntry
+from .person_lifecycle import read_consent
 from .voice_evidence import voice_identity_enabled
 
-
-class ConsentState(StrEnum):
-    """DL-56 consent states (person-and-identity.md, *The canonical consent record*)."""
-
-    NOT_GIVEN = "not_given"
-    DECLINED = "declined"
-    GRANTED = "granted"
-    WITHDRAWN = "withdrawn"
+__all__ = ["ConsentState", "EnrollmentBlocker", "EnrollmentReadiness"]
 
 
 class EnrollmentBlocker(StrEnum):
@@ -59,6 +54,7 @@ class EnrollmentBlocker(StrEnum):
     MODEL_UNAVAILABLE = "model_unavailable"
     ENCODER_UNAVAILABLE = "encoder_unavailable"
     CONSENT_NOT_GRANTED = "consent_not_granted"
+    DELETION_PENDING = "deletion_pending"
     VOICEPRINT_EXISTS = "voiceprint_exists"
 
 
@@ -112,6 +108,7 @@ def evaluate_enrollment_readiness(
     voice_evidence: VoiceEvidenceOutcome,
     consent: ConsentState,
     voiceprint_exists: bool | None,
+    deletion_outstanding: bool = False,
 ) -> EnrollmentReadiness:
     """Apply the full prerequisite chain. Pure: no I/O and no side effects.
 
@@ -128,6 +125,9 @@ def evaluate_enrollment_readiness(
         return EnrollmentReadiness(blocker)
     if consent is not ConsentState.GRANTED:
         return EnrollmentReadiness(EnrollmentBlocker.CONSENT_NOT_GRANTED)
+    if deletion_outstanding:
+        # Re-enrollment only after deletion is confirmed (Contract D; I1).
+        return EnrollmentReadiness(EnrollmentBlocker.DELETION_PENDING)
     if voiceprint_exists is not False:
         return EnrollmentReadiness(EnrollmentBlocker.VOICEPRINT_EXISTS)
     return EnrollmentReadiness(None)
@@ -136,12 +136,11 @@ def evaluate_enrollment_readiness(
 def voice_identity_consent(entry: HTBWConfigEntry, person_id: str) -> ConsentState:
     """Return the Person's DL-56 Voice Identity consent state. Fails closed.
 
-    No canonical consent record exists in this integration yet (DL-56 / Person
-    Setup is unimplemented; Issue #225), so there is no evidence of consent
-    and the answer is always NOT_GIVEN. Nothing here may be read as authorization.
+    Read from the Person's record in ``htbw.trust``. No record, or a trust Store that
+    cannot be read, is NOT_GIVEN: nothing here may be read as authorization.
     """
-    del entry, person_id
-    return ConsentState.NOT_GIVEN
+    available, record = read_consent(entry, person_id)
+    return current_state(record) if available else ConsentState.NOT_GIVEN
 
 
 def _runtime_outcomes(
@@ -176,10 +175,12 @@ def household_enrollment_blocker(entry: HTBWConfigEntry) -> EnrollmentBlocker | 
 def enrollment_readiness(entry: HTBWConfigEntry, person_id: str) -> EnrollmentReadiness:
     """Evaluate Enroll Voice availability for ``person_id`` from current runtime state."""
     storage_outcome, evidence_outcome, evidence = _runtime_outcomes(entry)
+    available, record = read_consent(entry, person_id)
     return evaluate_enrollment_readiness(
         external_storage=storage_outcome,
         voice_identity_enabled=_voice_identity_usable(entry),
         voice_evidence=evidence_outcome,
-        consent=voice_identity_consent(entry, person_id),
+        consent=current_state(record) if available else ConsentState.NOT_GIVEN,
         voiceprint_exists=(evidence.voiceprint_exists(person_id) if evidence is not None else None),
+        deletion_outstanding=record is not None and record.deletion_outstanding,
     )

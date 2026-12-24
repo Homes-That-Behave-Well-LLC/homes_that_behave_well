@@ -10,8 +10,8 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.25.1,
-> 2026-12-24 (DL-229: Core 0.8.1 WP-20 retest Owner accepted at 528afb9, eight CAP-020 requirements accepted, WP-20 IN PROGRESS; 0.25.0, 2026-12-23: DL-228: WP-20 People lifecycle and Guest alignment, no native Person deletion from Core, the Person Setup reset contract allocated to existing packages, Core 0.8.1, WP-20 IN PROGRESS, Issue #267; 0.24.0: DL-227: WP-20 People alignment and native Person administration, Core 0.8.0, WP-20 IN PROGRESS, Issue #267; 0.23.0: WP-20 IN PROGRESS, Issue #267, Core 0.7.0; 0.22.0: DL-226: MA-1 Owner accepted; resource selector PASS; DEC-06 OWNER APPROVED, Keep; WP-17
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.26.0,
+> 2026-12-24 (WP-21 IN PROGRESS: DL-56 Voice Identity consent in htbw.trust, the Person lifecycle coordinator and Contract D cleanup, Core 0.9.0, Issue #225; CAP-021 implemented and automated verified partial; 0.25.1, 2026-12-24 (DL-229: Core 0.8.1 WP-20 retest Owner accepted at 528afb9, eight CAP-020 requirements accepted, WP-20 IN PROGRESS; 0.25.0, 2026-12-23: DL-228: WP-20 People lifecycle and Guest alignment, no native Person deletion from Core, the Person Setup reset contract allocated to existing packages, Core 0.8.1, WP-20 IN PROGRESS, Issue #267; 0.24.0: DL-227: WP-20 People alignment and native Person administration, Core 0.8.0, WP-20 IN PROGRESS, Issue #267; 0.23.0: WP-20 IN PROGRESS, Issue #267, Core 0.7.0; 0.22.0: DL-226: MA-1 Owner accepted; resource selector PASS; DEC-06 OWNER APPROVED, Keep; WP-17
 > evidence accepted with 12 CAP-013 requirements; BW-REQ-1581 accepted; WP-10, WP-15, WP-16, WP-17 COMPLETED;
 > Issues #238 and #241 closed; CAP-112 reconciled, 8 carried, none accepted; WP-20 dependency-ready); 0.21.0,
 > 2026-12-23 (DL-225: WP-19A COMPLETED and Owner accepted on Core 0.6.1 at `d4b10c5`, BW-REQ-2274 to
@@ -121,9 +121,9 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 |---|---|---|---|---|
 | 1 | Total active requirements | 2299 | requirements.json | status ACTIVE |
 | 2 | Release 1.0 requirements | 2262 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 833 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 891 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1265 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1208 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 683 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
@@ -150,14 +150,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 286 | 286 |
-| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 131 | 131 |
-| NOT YET IMPLEMENTED | 1265 | 0 |
-| BLOCKED BY DECISION OR DEFINITION | 121 | 4 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 291 | 291 |
+| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 183 | 183 |
+| NOT YET IMPLEMENTED | 1208 | 0 |
+| BLOCKED BY DECISION OR DEFINITION | 121 | 5 |
 | VERIFICATION ONLY | 63 | 60 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 83 | 83 |
-| **Total (metric 2)** | 2262 | 833 |
+| **Total (metric 2)** | 2262 | 891 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -241,7 +241,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-012 | Home identity and Home-owned resource associations (Home mailbox and calendar) | no | no | NOT YET IMPLEMENTED | WP-26 | 12 |
 | CAP-013 | Foundation object model and stable identity | partial | partial | NOT YET IMPLEMENTED | WP-17 | 45 |
 | CAP-020 | People: native Person discovery and Add Person (Slice 3) | partial | partial | NOT YET IMPLEMENTED | WP-20 | 21 |
-| CAP-021 | Person Setup and consent records (DL-56) | no | no | NOT YET IMPLEMENTED | WP-21 | 58 |
+| CAP-021 | Person Setup and consent records (DL-56) | partial | no | NOT YET IMPLEMENTED | WP-21 | 58 |
 | CAP-022 | Person-to-external-resource associations (email, calendar, personal sources, General Questions) | no | no | NOT YET IMPLEMENTED | WP-25 | 5 |
 | CAP-023 | Person interaction preferences (Continuity) | no | no | NOT YET IMPLEMENTED | WP-62 | 58 |
 | CAP-024 | Person Environmental Requirements (governed replacement for 'People Health') | no | no | NOT YET IMPLEMENTED | WP-52 | 7 |

@@ -53,16 +53,16 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 74,
-  "with_requirement_level_tests": 114,
+  "with_requirement_level_tests": 119,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1574,
-   "REQUIREMENT-LEVEL": 114
+   "NONE": 1569,
+   "REQUIREMENT-LEVEL": 119
   },
   "by_runtime_verification": {
-   "AWAITING HA-DEV RUNTIME VERIFICATION": 705,
+   "AWAITING HA-DEV RUNTIME VERIFICATION": 763,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
-   "NOT APPLICABLE (not implemented)": 1466,
+   "NOT APPLICABLE (not implemented)": 1408,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))": 8,
@@ -77,25 +77,25 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 33,
+   "AUTOMATED VERIFIED": 38,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1429,
+   "NOT STARTED": 1371,
    "OWNER ACCEPTED": 98,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 195
+   "PARTIAL": 248
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1537,
-   "REQUIREMENT-LEVEL": 114
+   "NONE": 1532,
+   "REQUIREMENT-LEVEL": 119
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 33,
+   "AUTOMATED VERIFIED": 38,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1466,
+   "NOT STARTED": 1408,
    "OWNER ACCEPTED": 98,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 195
+   "PARTIAL": 248
   },
   "architecture": {
    "by_requirement_class": {
@@ -34356,15 +34356,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34420,15 +34426,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34484,15 +34496,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34548,15 +34566,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34612,15 +34636,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34676,15 +34706,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34738,17 +34774,28 @@
     "WP-21"
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_person_setup.py::test_a_person_gives_and_declines_their_own_consent",
+    "tests/components/htbw/test_person_setup.py::test_consent_decisions_follow_the_dl56_states",
+    "tests/frontend/people-panel.test.mjs::BW-REQ-0530: giving consent is the Person's own click and is read back from the backend",
+    "tests/frontend/people.test.mjs::BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -34806,15 +34853,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40032,15 +40085,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40096,15 +40155,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40160,15 +40225,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40224,15 +40295,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40288,15 +40365,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40352,15 +40435,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "DUPLICATE STATEMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40416,15 +40505,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40478,17 +40573,25 @@
     "WP-21"
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_person_setup.py::test_withdrawal_runs_contract_d_and_records_the_app_confirmation"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40544,15 +40647,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -40612,15 +40721,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -80426,15 +80541,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80493,15 +80614,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80560,15 +80687,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80628,15 +80761,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80694,17 +80833,28 @@
     "WP-21"
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_person_setup.py::test_a_person_gives_and_declines_their_own_consent",
+    "tests/components/htbw/test_person_setup.py::test_no_one_decides_for_another_person_not_even_an_administrator",
+    "tests/frontend/people-panel.test.mjs::BW-REQ-1215: another Person's page offers no consent choice, an administrator included",
+    "tests/frontend/people.test.mjs::BW-REQ-1215: without the Person's own consent data there is no consent block or button"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80764,15 +80914,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80831,17 +80987,26 @@
     "WP-21"
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_person_setup.py::test_consent_decisions_follow_the_dl56_states",
+    "tests/components/htbw/test_person_setup.py::test_withdrawal_keeps_the_structural_floor_and_no_biometric_content"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80898,17 +81063,25 @@
     "WP-21"
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "tests": [
+    "tests/components/htbw/test_person_setup.py::test_withdrawal_keeps_the_structural_floor_and_no_biometric_content"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -80967,15 +81140,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -81035,15 +81214,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117520,15 +117705,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117588,15 +117779,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117656,15 +117853,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117725,15 +117928,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117792,15 +118001,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117859,15 +118074,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117928,15 +118149,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -117999,15 +118226,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -118066,15 +118299,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -118133,15 +118372,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-04",
@@ -142645,15 +142890,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -142711,15 +142962,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -142777,15 +143034,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -142843,15 +143106,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -142909,15 +143178,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -142975,15 +143250,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143041,15 +143322,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143107,15 +143394,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143174,15 +143467,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143240,15 +143539,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143306,15 +143611,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143374,15 +143685,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
     "responsibility": "FR-04",
@@ -143440,15 +143757,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143506,15 +143829,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143572,15 +143901,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143638,15 +143973,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143704,15 +144045,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143770,15 +144117,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143838,15 +144191,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
     "responsibility": "FR-04",
@@ -143908,15 +144267,21 @@
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [],
    "test_coverage": "NONE",
-   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "feature not implemented",
+    "status": "PARTIAL",
+    "basis": "feature partially implemented; not verified per requirement",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-56"
+   ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-04",

@@ -6,8 +6,8 @@ copied or stored (foundation contract, *People boundary*: "Core stores person_id
 reads the name live"). Creating, editing and deleting a Person, and adding a sign-in, are
 Home Assistant's own commands, sent by the panel with the household's own session
 (DL-149 Tier 1); Home Assistant enforces who may use each one (DL-227). BehavesWell Core
-writes no Person record here: Person Setup and consent (WP-21, #225) are the first Person
-partition records.
+writes no Person record here. The Person's own Voice Identity consent (DL-56, WP-21, #225)
+is held in ``htbw.trust`` and changed only through ``person_lifecycle``.
 
 Results are minimized (Owner decision O3): no Home Assistant user identifier is ever
 returned, only whether a Person is the caller's own. Sign-in details (whether a Person has
@@ -15,10 +15,11 @@ a Home Assistant account, its username, administrator and local-only settings) a
 returned only to administrators, as Home Assistant's own user list (``config/auth/list``)
 is administrator-only. A Person's Voice Identity readiness names the first unmet
 prerequisite (``voice_enrollment``). The Person-specific steps (consent, an existing
-Voiceprint) are shown only to that Person: which other viewers may see a Person's
-information waits for policy and disclosure evaluation (WP-24) and is never inferred from
-administrator status alone (core-object-experience-standard.md section 8, L-6). Everyone
-else sees only the household-wide prerequisites.
+Voiceprint, consent and when it was decided, deletion status and the actions offered) are shown
+only to that Person: which other viewers may see a Person's information waits for policy
+and disclosure evaluation (WP-24) and is never inferred from administrator status alone
+(core-object-experience-standard.md section 8, L-6). Everyone else sees only the
+household-wide prerequisites.
 """
 
 from __future__ import annotations
@@ -35,7 +36,11 @@ from .authorization import (
     SubjectRelationship,
     subject_relationship,
 )
+from .consent import ConsentState, summary
+from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .models import HTBWConfigEntry
+from .person_lifecycle import read_consent
+from .storage import household_setting
 from .voice_enrollment import enrollment_readiness, household_enrollment_blocker
 
 # Shown in place of a Person-specific Voice Identity step to anyone but that Person.
@@ -116,14 +121,47 @@ async def _account(hass: HomeAssistant, state: State) -> dict[str, Any]:
     }
 
 
+def _own_consent(entry: HTBWConfigEntry, person_id: str) -> dict[str, Any]:
+    """The Person's own consent, deletion status and the decisions open to them now."""
+    available, record = read_consent(entry, person_id)
+    if not available:
+        # The trust Store cannot be read: unknown, and nothing can be decided (C3).
+        return {"state": "unknown", "decided_at": None, "deletion": None, "actions": []}
+    result = summary(record)
+    state = ConsentState(result["state"])
+    outstanding = record is not None and record.deletion_outstanding
+    actions: list[str] = []
+    if state is not ConsentState.GRANTED and not outstanding:
+        actions.append("grant")
+    if state is ConsentState.NOT_GIVEN:
+        actions.append("decline")
+    if state is ConsentState.GRANTED:
+        actions.append("withdraw")
+    evidence = getattr(getattr(entry, "runtime_data", None), "voice_evidence", None)
+    has_voiceprint = evidence.voiceprint_exists(person_id) if evidence is not None else None
+    if state is ConsentState.GRANTED and not outstanding and has_voiceprint is True:
+        actions.append("remove_voiceprint")
+    if outstanding:
+        actions.append("retry_deletion")
+    result["actions"] = actions
+    # Consent discloses the household's recording retention (DL-145 SS3; identity
+    # contract, *Consent and retention at handoff*).
+    retained = household_setting(entry, CONF_RETAIN_ENROLLMENT_RECORDINGS) == RETENTION_RETAIN
+    result["recordings"] = "retain" if retained else "delete"
+    return result
+
+
 def _voice_identity(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
-) -> str | None:
+) -> dict[str, Any]:
     if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
         readiness = enrollment_readiness(entry, person_id)
-        return readiness.blocker.value if readiness.blocker is not None else None
+        return {
+            "blocker": readiness.blocker.value if readiness.blocker is not None else None,
+            "consent": _own_consent(entry, person_id),
+        }
     household = household_enrollment_blocker(entry)
-    return household.value if household is not None else VOICE_IDENTITY_PRIVATE
+    return {"blocker": household.value if household is not None else VOICE_IDENTITY_PRIVATE}
 
 
 async def get_person(
@@ -146,7 +184,7 @@ async def get_person(
         # as every Home Assistant user already sees it.
         "presence": state.state,
         "device_trackers": trackers,
-        "voice_identity": {"blocker": _voice_identity(hass, entry, user, person_id)},
+        "voice_identity": _voice_identity(hass, entry, user, person_id),
     }
     if user.is_admin:
         person["account"] = await _account(hass, state)

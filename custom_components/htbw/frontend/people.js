@@ -164,13 +164,57 @@ function notReady(state) {
   return state.status === "ready" ? null : loading();
 }
 
-function voiceIdentityCard(person, id) {
-  const blocker = person.voice_identity ? person.voice_identity.blocker : null;
+function consentStateText(consent) {
+  return P.voiceIdentity.consent.states[consent.state] ?? P.voiceIdentity.consent.states.unknown;
+}
+
+function decidedAtText(consent) {
+  const when = consent.decided_at ? new Date(consent.decided_at) : null;
+  if (!when || Number.isNaN(when.getTime())) {
+    return "";
+  }
+  return P.voiceIdentity.consent.decidedAt(when.toLocaleDateString(undefined, { dateStyle: "medium" }));
+}
+
+const CONSENT_BUTTONS = Object.freeze({
+  grant: (C) => ({ label: C.grant, cls: "button accent", action: "voice-consent", decision: "grant" }),
+  decline: (C) => ({ label: C.decline, cls: "button outlined", action: "voice-consent", decision: "decline" }),
+  withdraw: (C) => ({ label: C.withdraw, cls: "button plain danger", action: "voice-consent", decision: "withdraw" }),
+  remove_voiceprint: (C) => ({ label: C.removeVoiceprint, cls: "button plain danger", action: "voice-remove", decision: null }),
+  retry_deletion: (C) => ({ label: C.retry, cls: "button outlined", action: "voice-retry", decision: null }),
+});
+
+// The Person's own consent (WP-21, DL-56): only present in their own data, so no one else,
+// an administrator included, ever sees it or its buttons (L-6, DL-187). The disclosure is
+// shown whenever consent can be given, before the choice is made.
+function consentBlock(consent, person, voice) {
+  const C = P.voiceIdentity.consent;
+  const busy = Boolean(voice && voice.pending);
+  const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
+  const disclosure = consent.actions.includes("grant")
+    ? html`<p class="subject-meta" data-consent-disclosure>${C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${C.recordings[consent.recordings]}</p>` : ""}`
+    : "";
+  const buttons = consent.actions
+    .filter((action) => CONSENT_BUTTONS[action])
+    .map((action) => {
+      const b = CONSENT_BUTTONS[action](C);
+      const decision = b.decision ? html` data-decision="${b.decision}"` : "";
+      return html`<button type="button" class="${b.cls}" data-action="${b.action}"${decision} data-person-id="${person.person_id}"${busy ? html` disabled` : ""}>${b.label}</button>`;
+    });
+  const error = voice && voice.error ? html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>` : "";
+  return html`<dl class="setup-rows">${statusRow(C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
+${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
+}
+
+function voiceIdentityCard(person, id, voice = null) {
+  const identity = person.voice_identity ?? {};
+  const blocker = identity.blocker ?? null;
+  const consent = identity.consent ? consentBlock(identity.consent, person, voice) : "";
   return overviewCard(
     id,
     P.voiceIdentity.title,
     P.voiceIdentity.intro,
-    html`<p class="notice" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</p>`,
+    html`${consent}<p class="notice" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</p>`,
   );
 }
 
@@ -209,12 +253,14 @@ export function renderPersonOverview(state, { notice = null } = {}) {
     ),
   ];
   const blocker = person.voice_identity ? person.voice_identity.blocker : null;
-  const identity = overviewCard(
-    "person-identity-title",
-    O.identityTitle,
-    "",
-    html`<dl class="setup-rows">${statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</span>`)}</dl>`,
-  );
+  const consent = person.voice_identity ? person.voice_identity.consent : null;
+  const identityRows = [
+    statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</span>`),
+  ];
+  if (consent) {
+    identityRows.push(statusRow(P.voiceIdentity.consent.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
+  }
+  const identity = overviewCard("person-identity-title", O.identityTitle, "", html`<dl class="setup-rows">${identityRows}</dl>`);
   const main = html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}
 ${identity}`;
   return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: O.activityEmpty, note: O.activityEmptyNote })}</div></section>`;
@@ -233,7 +279,7 @@ function signInText(account) {
 // A Person's Setup tab: Home Assistant's own Person (edited in the Person dialog), then
 // BehavesWell's Person Setup, Voice Identity and Permissions, each saying what is not
 // available yet. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -260,7 +306,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null }) {
   );
   return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${native}
 ${overviewCard("person-setup-title", S.personSetupTitle, "", html`<p class="subject-meta">${S.personSetupNote}</p>`)}
-${voiceIdentityCard(person, "person-voice-title")}
+${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}
 ${overviewCard("person-permissions-title", S.permissionsTitle, "", html`<p class="subject-meta">${S.permissionsNote}</p>`)}</section>`;
 }
 
