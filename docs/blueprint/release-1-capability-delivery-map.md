@@ -11,7 +11,9 @@
 > [registers/delivery-milestones.json](registers/delivery-milestones.json); every table between
 > `generated` markers is rebuilt by `python scripts/blueprint/blueprint.py inventory` into
 > [registers/release-1-delivery-map.json](registers/release-1-delivery-map.json), which maps every
-> requirement to its milestone. Version 0.8.0, 2026-12-23 (DL-228: Core never deletes a native Person; Guest wording
+> requirement to its milestone. Version 0.8.1, 2026-12-24 (DL-229: the Core 0.8.1 WP-20 retest Owner accepted at 528afb9;
+> eight CAP-020 requirements accepted; WP-20 stays IN PROGRESS with BW-REQ-2285 and BW-REQ-2286 carried into MA-2; MS-2
+> implementation authorized within its conditions; 0.8.0, 2026-12-23: DL-228: Core never deletes a native Person; Guest wording
 > corrected; the Person Setup reset contract allocated as inherited obligations on WP-21, WP-22, WP-24, WP-25, WP-30D,
 > WP-61, WP-62, WP-71, WP-72 and WP-83, no new work package, nothing moved between releases; Core 0.8.1, WP-20 still IN
 > PROGRESS, Issue #267; 0.7.0: DL-227: WP-20 People experience alignment and native Person
@@ -41,7 +43,7 @@
 | Seq | Milestone | Household experience | Requirements: accepted / verified / implemented / not implemented / blocked | Packages done / open | Depends on | Owner acceptance | Authorization |
 |---|---|---|---|---|---|---|---|
 | 1 | **MS-1 Places and Foundation** | An administrator commissions every Place (Physical and Merged, by Floor) through native Areas, Devices & Capabilities, vocabulary, Room Interaction and Room Environment; the household sees each Place's Overview; configuration persists, recovers and refuses unauthorized change. | 89 / 39 / 298 / 0 / 2 | 11 / 0 | — | MA-1 Places complete | DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled |
-| 2 | **MS-2 People, Identity and Trust** | An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result. | 1 / 13 / 260 / 380 / 2 | 0 / 8 | MS-1 | MA-2 People and trust (exceptions E-1) | Not authorized (WP-20 to WP-25, WP-91, WP-76) |
+| 2 | **MS-2 People, Identity and Trust** | An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result. | 9 / 9 / 256 / 380 / 2 | 0 / 8 | MS-1 | MA-2 People and trust (exceptions E-1) | Owner directive 2026-12-24 (DL-229, #267): implementation within the Release 1.0 People, Identity and Trust capability is authorized only where architecture, requirements and contracts are approved, dependencies are satisfied and no unresolved Owner decision controls the behaviour; one consolidated HA-DEV deployment and Owner acceptance (MA-2) |
 | 3 | **MS-5 Explainability and Evidence** | Every decision is captured with its correlation identity; a household member asks 'why' through Assist and receives a governed explanation; evidence packages, backup, retention, portability and erasure behave as contracted, with or without the optional App. | 0 / 0 / 4 / 194 / 0 | 0 / 10 | MS-1 | MA-5 Explainability | Not authorized |
 | 4 | **MS-3 Home Awareness: Truth, Environment, Assets and Stewardship** | BehavesWell turns commissioned sources into current and historical Facts per Place and Person, evaluates Asset environmental risk and stewardship obligations, adopts Asset Intelligence records once, and exposes governed entities and events for native automations. | 0 / 0 / 0 / 368 / 21 | 0 / 7 | MS-1, MS-2 | MA-3 Home awareness (exceptions E-2) | Not authorized |
 | 5 | **MS-4 Voice, Concierge, Communication and Continuity** | A household member asks by voice in a Place; Concierge resolves the request against the Room Capability Model and the Person's authority, delivers messages across surfaces, restores experiences and follows the Person, and routes general questions through governed reasoning. | 0 / 1 / 4 / 370 / 0 | 0 / 6 | MS-1, MS-2, MS-3 | MA-4 Voice and Concierge | Not authorized |
@@ -112,7 +114,10 @@ Provenance (version, commit, date, authority) is in the cited ledger entries.
 | Criterion | Class | Existing evidence | Requirements | Owner result | New result required |
 |---|---|---|---|---|---|
 | Voice Evidence App runtime, Core connection and household Voice Identity settings | SATISFIED | IC-2 DL-202, IC-3 DL-204, X-1 DL-208 (Core 0.3.2 to 0.3.3); unchanged since | CAP-032 accepted set; CAP-112 Voice Identity settings | — | none (reused) |
-| Everything else in MS-2 | BLOCKED | Not built | MS-2 capabilities | — | MA-2 scenario |
+| People cards, Person pages, native Person ownership, Guest Activity wording, no reset action, native administration authorization | SATISFIED | Core 0.8.1 retest PASS at 528afb9 (DL-229, #267) | BW-REQ-2282, BW-REQ-2284, BW-REQ-2287, BW-REQ-2288, BW-REQ-2290, BW-REQ-2291, BW-REQ-2297, BW-REQ-2299 | — | none (reused) |
+| Add Person failure path and same-name confirmation; Allow login Local only and Administrator options | PARTIAL | Built in Core 0.8.0 and 0.8.1; automated tests only for these paths | BW-REQ-2285, BW-REQ-2286 | — | MA-2 checklist |
+| Guest as the household's default treatment | BLOCKED | Needs identity resolution (WP-23) and Operational Trust Guest defaults (WP-24) | BW-REQ-2283, BW-REQ-2289 | — | MA-2 scenario |
+| Everything else in MS-2 | MISSING | Not built | MS-2 capabilities | — | MA-2 scenario |
 
 **MS-5 — MA-5 Explainability.** Held with MA-4 where ready: ask 'why' for MA-4 decisions, with and without the App; export and erase a synthetic Person's records.
 
@@ -325,9 +330,9 @@ its reason (DL-221). It is counted in the milestone that delivers it.
 
 | State | Requirements |
 |---|---|
-| OWNER ACCEPTED | BW-REQ-0691 |
-| VERIFIED | BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-1776, BW-REQ-1857, BW-REQ-2056, BW-REQ-2249, BW-REQ-2289 to BW-REQ-2291, BW-REQ-2297, BW-REQ-2299 |
-| IMPLEMENTED | BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248, BW-REQ-2282 to BW-REQ-2288, BW-REQ-2292 to BW-REQ-2296, BW-REQ-2298 |
+| OWNER ACCEPTED | BW-REQ-0691, BW-REQ-2282, BW-REQ-2284, BW-REQ-2287 to BW-REQ-2288, BW-REQ-2290 to BW-REQ-2291, BW-REQ-2297, BW-REQ-2299 |
+| VERIFIED | BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-1776, BW-REQ-1857, BW-REQ-2056, BW-REQ-2249, BW-REQ-2289 |
+| IMPLEMENTED | BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248, BW-REQ-2283, BW-REQ-2285 to BW-REQ-2286, BW-REQ-2292 to BW-REQ-2296, BW-REQ-2298 |
 | NOT IMPLEMENTED | BW-REQ-0479 to BW-REQ-0602, BW-REQ-0613 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1366, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-1703 to BW-REQ-1706, BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1773, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2108 to BW-REQ-2118, BW-REQ-2120 to BW-REQ-2127 |
 | BLOCKED | BW-REQ-1858, BW-REQ-2119 |
 

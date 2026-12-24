@@ -50,7 +50,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-03 Places | CAP-002 Add Place and Create/Update Area through native Area registry | 1.0 | 17 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-003 Room Configuration (Physical Place commissioning) | 1.0 | 77 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-004 Merged Places | 1.0 | 21 | 0 | yes | Not accepted | #226 |
-| BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 21 | 1 | yes | Not accepted | #226 #267 |
+| BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 21 | 1 | partial | Not accepted | #226 #267 |
 | BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 58 | 1 | no | Not accepted | #225 |
 | BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 5 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 58 | 0 | no | Not accepted | — |
@@ -115,12 +115,12 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 37 |
-| IMPLEMENTED | 491 |
+| AUTOMATED VERIFIED | 33 |
+| IMPLEMENTED | 477 |
 | NOT STARTED | 1429 |
-| OWNER ACCEPTED | 90 |
+| OWNER ACCEPTED | 98 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 185 |
+| PARTIAL | 195 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
@@ -130,11 +130,12 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 713 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 705 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
 | NOT APPLICABLE (not implemented) | 1466 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)) | 9 |
+| OWNER RUNTIME VERIFIED (Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart)) | 8 |
 | OWNER RUNTIME VERIFIED (IC-1 (HA-DEV, Owner runtime validation)) | 28 |
 | OWNER RUNTIME VERIFIED (IC-2 (HA-DEV, Owner runtime validation)) | 3 |
 | OWNER RUNTIME VERIFIED (IC-3 (HA-DEV, Owner runtime validation)) | 1 |
@@ -145,7 +146,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | OWNER RUNTIME VERIFIED (WP-19A targeted runtime acceptance (HA-DEV, Owner runtime validation after an Owner restart)) | 7 |
 | OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation)) | 1 |
 
-**Owner-accepted requirements: 90**, all through feature-level acceptance: CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-032, CAP-110, CAP-112, CAP-115.
+**Owner-accepted requirements: 98**, all through feature-level acceptance: CAP-008, CAP-009, CAP-010, CAP-011, CAP-013, CAP-020, CAP-032, CAP-110, CAP-112, CAP-115.
 
 ## 5. Release 2.0 and its Release 1.0 Foundation dependencies (views C, J)
 

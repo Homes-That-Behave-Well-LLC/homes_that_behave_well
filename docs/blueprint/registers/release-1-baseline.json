@@ -2116,8 +2116,8 @@
   {
    "id": "CAP-020",
    "name": "People: native Person discovery and Add Person (Slice 3)",
-   "implemented": "yes",
-   "owner_accepted": "no",
+   "implemented": "partial",
+   "owner_accepted": "partial",
    "classification": "NOT YET IMPLEMENTED",
    "modules": [],
    "work_packages": [
@@ -43318,7 +43318,7 @@
     "OD-100"
    ],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53264,15 +53264,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2283",
@@ -53286,11 +53286,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53308,15 +53308,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2285",
@@ -53330,11 +53330,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53352,11 +53352,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53374,15 +53374,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2288",
@@ -53396,15 +53396,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2289",
@@ -53440,15 +53440,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2291",
@@ -53462,15 +53462,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2292",
@@ -53484,11 +53484,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53506,11 +53506,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53528,11 +53528,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53550,11 +53550,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53572,11 +53572,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53594,15 +53594,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   },
   {
    "id": "BW-REQ-2298",
@@ -53616,11 +53616,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "NONE",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "verification": [
     "WP-20"
    ],
@@ -53638,15 +53638,15 @@
     "#226",
     "#267"
    ],
-   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "delivery": "OWNER ACCEPTED (REQUIREMENT LEVEL)",
    "cross_cutting": false,
    "blocking": [],
    "existing_tests": "REQUIREMENT-LEVEL",
-   "implementation": "AUTOMATED VERIFIED",
+   "implementation": "OWNER ACCEPTED",
    "verification": [
     "WP-20"
    ],
-   "owner_acceptance": "NOT ACCEPTED"
+   "owner_acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))"
   }
  ]
 }

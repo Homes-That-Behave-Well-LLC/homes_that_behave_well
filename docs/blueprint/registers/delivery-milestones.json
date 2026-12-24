@@ -65,7 +65,7 @@
      "owner_result": null
     },
     {
-     "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; §59 decisions",
+     "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; \u00a759 decisions",
      "classification": "SATISFIED",
      "evidence": "DL-216 to DL-219: WP-12 Owner accepted, Core 0.6.0, f5d5d6d",
      "requirements": "BW-REQ-2264 to BW-REQ-2270, BW-REQ-2272",
@@ -137,9 +137,9 @@
      "owner_result": "PASS through the duplicate-name refusal (DL-222): the modal kept its values"
     },
     {
-     "criterion": "Five native buttons (§162)",
+     "criterion": "Five native buttons (\u00a7162)",
      "classification": "SATISFIED",
-     "evidence": "§162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
+     "evidence": "\u00a7162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
      "requirements": "DL-172; BW-REQ-2280 (Rename dirty state, DL-223)",
      "new_result": null,
      "owner_result": "Rename: FUNCTIONAL PASS (DL-222) and dirty state (blue when edited, clean when reverted) PASS with WP-19A (DL-225); the three Try again buttons rest on automated evidence"
@@ -172,7 +172,7 @@
      "criterion": "WP-15 K: P-06 and P-07",
      "classification": "BLOCKED",
      "evidence": "Owner decisions outstanding",
-     "requirements": "§27, §118",
+     "requirements": "\u00a727, \u00a7118",
      "new_result": "None in MA-1 unless decided",
      "owner_result": "Not decided; deferred beyond MS-1 by the approved Delivery Map (DL-221); open Owner decisions (DL-226)"
     },
@@ -187,7 +187,7 @@
     {
      "criterion": "DEC-06: keep the Add hub (review D6)",
      "classification": "SATISFIED",
-     "evidence": "Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
+     "evidence": "Review \u00a7163 and \u00a7185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
      "requirements": "DEC-06 (CAP-110)",
      "new_result": null,
      "owner_result": "OWNER APPROVED (DL-226): Keep Home Assistant's native Add hub; no custom hiding"
@@ -254,14 +254,35 @@
      "new_result": null
     },
     {
-     "criterion": "Everything else in MS-2",
+     "criterion": "People cards, Person pages, native Person ownership, Guest Activity wording, no reset action, native administration authorization",
+     "classification": "SATISFIED",
+     "evidence": "Core 0.8.1 retest PASS at 528afb9 (DL-229, #267)",
+     "requirements": "BW-REQ-2282, BW-REQ-2284, BW-REQ-2287, BW-REQ-2288, BW-REQ-2290, BW-REQ-2291, BW-REQ-2297, BW-REQ-2299",
+     "new_result": null
+    },
+    {
+     "criterion": "Add Person failure path and same-name confirmation; Allow login Local only and Administrator options",
+     "classification": "PARTIAL",
+     "evidence": "Built in Core 0.8.0 and 0.8.1; automated tests only for these paths",
+     "requirements": "BW-REQ-2285, BW-REQ-2286",
+     "new_result": "MA-2 checklist"
+    },
+    {
+     "criterion": "Guest as the household's default treatment",
      "classification": "BLOCKED",
+     "evidence": "Needs identity resolution (WP-23) and Operational Trust Guest defaults (WP-24)",
+     "requirements": "BW-REQ-2283, BW-REQ-2289",
+     "new_result": "MA-2 scenario"
+    },
+    {
+     "criterion": "Everything else in MS-2",
+     "classification": "MISSING",
      "evidence": "Not built",
      "requirements": "MS-2 capabilities",
      "new_result": "MA-2 scenario"
     }
    ],
-   "authorization": "Not authorized (WP-20 to WP-25, WP-91, WP-76)"
+   "authorization": "Owner directive 2026-12-24 (DL-229, #267): implementation within the Release 1.0 People, Identity and Trust capability is authorized only where architecture, requirements and contracts are approved, dependencies are satisfied and no unresolved Owner decision controls the behaviour; one consolidated HA-DEV deployment and Owner acceptance (MA-2)"
   },
   {
    "id": "MS-3",

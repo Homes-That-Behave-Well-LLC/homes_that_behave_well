@@ -115,18 +115,18 @@
     "MS-1"
    ],
    "states": {
-    "OWNER ACCEPTED": 1,
-    "VERIFIED": 13,
-    "IMPLEMENTED": 260,
+    "OWNER ACCEPTED": 9,
+    "VERIFIED": 9,
+    "IMPLEMENTED": 256,
     "NOT IMPLEMENTED": 380,
     "BLOCKED": 2,
     "DEFERRED": 0
    },
    "feature_level_accepted": 0,
    "requirement_ranges": {
-    "OWNER ACCEPTED": "BW-REQ-0691",
-    "VERIFIED": "BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-1776, BW-REQ-1857, BW-REQ-2056, BW-REQ-2249, BW-REQ-2289 to BW-REQ-2291, BW-REQ-2297, BW-REQ-2299",
-    "IMPLEMENTED": "BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248, BW-REQ-2282 to BW-REQ-2288, BW-REQ-2292 to BW-REQ-2296, BW-REQ-2298",
+    "OWNER ACCEPTED": "BW-REQ-0691, BW-REQ-2282, BW-REQ-2284, BW-REQ-2287 to BW-REQ-2288, BW-REQ-2290 to BW-REQ-2291, BW-REQ-2297, BW-REQ-2299",
+    "VERIFIED": "BW-REQ-0695, BW-REQ-0698, BW-REQ-0744, BW-REQ-0752, BW-REQ-1776, BW-REQ-1857, BW-REQ-2056, BW-REQ-2249, BW-REQ-2289",
+    "IMPLEMENTED": "BW-REQ-0641 to BW-REQ-0690, BW-REQ-0692 to BW-REQ-0694, BW-REQ-0696 to BW-REQ-0697, BW-REQ-0699 to BW-REQ-0743, BW-REQ-0745 to BW-REQ-0751, BW-REQ-0753 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1554, BW-REQ-1577 to BW-REQ-1578, BW-REQ-1722, BW-REQ-1724, BW-REQ-1726 to BW-REQ-1727, BW-REQ-1729, BW-REQ-1731 to BW-REQ-1750, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2038 to BW-REQ-2042, BW-REQ-2052 to BW-REQ-2053, BW-REQ-2243, BW-REQ-2246, BW-REQ-2248, BW-REQ-2283, BW-REQ-2285 to BW-REQ-2286, BW-REQ-2292 to BW-REQ-2296, BW-REQ-2298",
     "NOT IMPLEMENTED": "BW-REQ-0479 to BW-REQ-0602, BW-REQ-0613 to BW-REQ-0640, BW-REQ-0818 to BW-REQ-0920, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1366, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-1703 to BW-REQ-1706, BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1773, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2108 to BW-REQ-2118, BW-REQ-2120 to BW-REQ-2127",
     "BLOCKED": "BW-REQ-1858, BW-REQ-2119"
    },
@@ -134,7 +134,7 @@
    "exceptions": [
     "E-1"
    ],
-   "authorization": "Not authorized (WP-20 to WP-25, WP-91, WP-76)"
+   "authorization": "Owner directive 2026-12-24 (DL-229, #267): implementation within the Release 1.0 People, Identity and Trust capability is authorized only where architecture, requirements and contracts are approved, dependencies are satisfied and no unresolved Owner decision controls the behaviour; one consolidated HA-DEV deployment and Owner acceptance (MA-2)"
   },
   {
    "id": "MS-5",
@@ -26929,7 +26929,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "BLOCKED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33166,10 +33166,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 0,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33181,7 +33181,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33194,10 +33194,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 0,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33209,7 +33209,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33223,7 +33223,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33236,10 +33236,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 0,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33250,10 +33250,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 0,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33278,10 +33278,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "VERIFIED",
-   "implementation": "AUTOMATED VERIFIED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33292,10 +33292,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "VERIFIED",
-   "implementation": "AUTOMATED VERIFIED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 4,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33307,7 +33307,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33321,7 +33321,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33335,7 +33335,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33349,7 +33349,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33363,7 +33363,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33376,10 +33376,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "VERIFIED",
-   "implementation": "AUTOMATED VERIFIED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]
@@ -33391,7 +33391,7 @@
    "carried_from": null,
    "carried_reason": null,
    "state": "IMPLEMENTED",
-   "implementation": "IMPLEMENTED",
+   "implementation": "PARTIAL",
    "tests": 0,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
@@ -33404,10 +33404,10 @@
    "milestone": "MS-2",
    "carried_from": null,
    "carried_reason": null,
-   "state": "VERIFIED",
-   "implementation": "AUTOMATED VERIFIED",
+   "state": "OWNER ACCEPTED",
+   "implementation": "OWNER ACCEPTED",
    "tests": 1,
-   "acceptance": "NOT ACCEPTED",
+   "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
    ]

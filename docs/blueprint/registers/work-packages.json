@@ -1579,7 +1579,32 @@
     "People cards, Person Overview and Setup, and the Guest card work as before",
     "Unsaved Changes: with changes in the dialog, Cancel or Escape still asks",
     "Administrator boundaries: as a non-administrator, no Add Person and no Edit on other People"
-   ]
+   ],
+   "interim_acceptances": [
+    {
+     "decision": "DL-229",
+     "disposition": "OWNER RUNTIME ACCEPTANCE: PASS",
+     "date": "2026-12-24",
+     "commit": "528afb97f85ee4e8ded90c7a691c7aaff6bfdb26",
+     "version": "0.8.1",
+     "checkpoint": "Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart)",
+     "issue": "#267",
+     "evidence": "Owner: \"CORE 0.8.1 OWNER RUNTIME TESTS: PASS.\" \"All ten Owner retest items from the Core 0.8.1 correction report passed in HA-DEV.\" Tests: 1 Guest wording; 2 Guest Activity & Evidence qualification; 3 Delete Person removal; 4 native deletion guidance; 5 Add Person; 6 Person editing and synchronization with Home Assistant; 7 changes made in Home Assistant appearing in BehavesWell Core; 8 no Remove BehavesWell Setup action; 9 People cards and navigation; 10 Unsaved Changes protection and administrator authorization. Reused: the MA-1 non-administrator Places session (DL-226) for the Area controls of BW-REQ-2287 and BW-REQ-2299. Automated (as reported, not acceptance): 559 WSL Home Assistant tests, 298 frontend tests, Ruff, format, strict mypy, blueprint validate --strict, CI, App and Validate on 528afb9; HA-DEV deployment verified 65 runtime files.",
+     "accepted_requirements": [
+      "BW-REQ-2282",
+      "BW-REQ-2284",
+      "BW-REQ-2287",
+      "BW-REQ-2288",
+      "BW-REQ-2290",
+      "BW-REQ-2291",
+      "BW-REQ-2297",
+      "BW-REQ-2299"
+     ],
+     "exercised_not_accepted": "BW-REQ-2285 (Add Person: failure path and same-name confirmation not in the retest), BW-REQ-2286 (Allow login: Local only and Administrator options not in the retest), BW-REQ-2289 (Guest wording accepted by the Owner; Guest as the default treatment needs WP-23 and WP-24)",
+     "not_covered": "BW-REQ-2283 (Guest configuration and treatment, WP-24), BW-REQ-2292 to BW-REQ-2296 (Remove BehavesWell Setup, WP-21 onward), BW-REQ-2298 (delivery allocation, a register record), BW-REQ-1776, BW-REQ-1857, BW-REQ-1858"
+    }
+   ],
+   "remaining_acceptance": "Carried into MA-2 (consolidated People acceptance; DL-229): BW-REQ-2285 Add Person failure path and same-name confirmation; BW-REQ-2286 Allow login Local only and Administrator options. Not retested where accepted by DL-229."
   },
   {
    "id": "WP-21",

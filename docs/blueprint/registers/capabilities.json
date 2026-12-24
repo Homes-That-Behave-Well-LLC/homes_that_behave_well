@@ -871,10 +871,10 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "yes",
-    "automated_verified": "yes",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [
@@ -903,7 +903,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "1.0 FOUNDATION (proposed)"
+   "superseded_release_candidate": "1.0 FOUNDATION (proposed)",
+   "readiness_note": "Partial since DL-228 added the Remove BehavesWell Setup reset requirements (BW-REQ-2292 to BW-REQ-2296), which are built by WP-21 onward. Eight requirements are Owner accepted at requirement level (DL-229, Core 0.8.1 at 528afb9); no other requirement is accepted through this feature."
   },
   {
    "id": "CAP-021",
