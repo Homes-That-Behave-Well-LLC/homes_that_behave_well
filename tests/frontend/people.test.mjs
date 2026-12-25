@@ -295,7 +295,7 @@ test("unreadable consent is unknown and offers nothing; a choice in progress or 
   assert.match(busy, /role="status" class="subject-meta">Saving…/);
   assert.match(busy, /data-decision="grant" data-person-id="alex" disabled/);
   const refused = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "alex", pending: false, error: "proxy_not_established" } }).value;
-  assert.match(refused, /role="alert" data-consent-error>Only this Person can make this choice\./);
+  assert.match(refused, /role="alert" data-consent-error>You can&#39;t make this choice for this Person now\./);
   const elsewhere = renderPersonSetup(OWN(CONSENT()), { isAdmin: false, voice: { personId: "sam", pending: true, error: null } }).value;
   assert.ok(!elsewhere.includes("Saving…"), "another Person's state is not shown here");
 });

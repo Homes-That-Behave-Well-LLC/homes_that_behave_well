@@ -9,6 +9,12 @@ obligation, Contract D with the Voice Evidence App (identity-contract.md):
 - **Consent decisions** are the Person's own (DL-187 clause 3): give, decline, withdraw.
   Withdrawal makes voice evidence ineligible at once, because the consent gate reads the
   record (I3), and commits a Contract D follow-up with the same verified write (CR-4).
+- **A caretaker's consent decision** (DL-232 clauses 3 and 4) goes through the same
+  Person-scoped lifecycle, recorded as the caretaker's. Authority is evaluated on the
+  server for every action, against the actor's current relationship, the Household
+  role, the Voice Identity scope and a current DL-57 grant (``delegated_authority``);
+  administrator status is never consulted. No grant mechanism exists yet (WP-24), so
+  today every such action is refused.
 - **Remove my Voiceprint** is the Person's own Contract D request; consent is unchanged.
 - **A Person deleted in Home Assistant** (its entity registry entry removed: Home
   Assistant's own, confirmed administrator action) withdraws a granted consent with the
@@ -33,6 +39,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.auth.models import User
@@ -44,9 +51,13 @@ from .authorization import (
     ATTR_PERSON_ID,
     PERSON_DOMAIN,
     SubjectRelationship,
+    is_household_user,
+    linked_person_id,
     subject_relationship,
+    voice_identity_grant,
 )
 from .consent import (
+    BASIS_CARETAKER,
     BASIS_PERSON_REMOVED,
     SURFACE_HOME_ASSISTANT_PEOPLE,
     ConsentDecision,
@@ -66,11 +77,15 @@ from .person_setup import (
     BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
 )
 from .person_setup import (
+    NO_SETUP,
+    SCOPE_VOICE_IDENTITY,
     PersonSetupError,
     apply_assignment,
     apply_revocation,
     apply_setup,
     household_content,
+    inactive_reason,
+    people_setup,
     read_setup,
     relationships,
 )
@@ -89,6 +104,54 @@ ERR_NO_DELETION = "no_deletion_outstanding"
 ERR_CARETAKER_REQUIRED = "caretaker_required"
 ERR_NOT_ADMIN = "not_authorized"
 ERR_NO_PERSON = "no_such_person"
+
+# Why a delegated consent action was refused (DL-232 clause 4). The client sees one code,
+# proxy_not_established, whatever the reason; the reason is kept for the record and tests.
+REFUSED_NOT_HOUSEHOLD_USER = "not_household_user"
+REFUSED_NO_LINKED_PERSON = "no_linked_person"
+REFUSED_NO_PERSON = "no_such_person"
+REFUSED_SETUP_UNREADABLE = "setup_unreadable"
+REFUSED_SELF_MANAGED = "self_managed"
+REFUSED_NOT_CURRENT_CARETAKER = "not_current_caretaker"
+REFUSED_NO_STANDING = "no_standing"
+REFUSED_SCOPE = "scope_not_assigned"
+REFUSED_NO_GRANT = "grant_not_established"
+
+# The DL-231 clause 5 Voice Identity permissions a DL-57 grant would name.
+OPERATION_PROVIDE_CONSENT = "provide_consent"
+OPERATION_WITHDRAW_CONSENT = "withdraw_consent"
+_OPERATIONS = {
+    ConsentDecision.GRANT: OPERATION_PROVIDE_CONSENT,
+    # Declining answers the consent offer: the same permission as providing consent.
+    ConsentDecision.DECLINE: OPERATION_PROVIDE_CONSENT,
+    ConsentDecision.WITHDRAW: OPERATION_WITHDRAW_CONSENT,
+}
+
+
+class DelegationRefused(ConsentError):
+    """A caretaker consent action the actor has no current authority for."""
+
+    def __init__(self, reason: str) -> None:
+        """Refuse as proxy_not_established; keep the specific reason."""
+        super().__init__(ERR_PROXY_NOT_ESTABLISHED)
+        self.reason = reason
+
+
+@dataclass(frozen=True, slots=True)
+class DelegatedAuthority:
+    """The current authority a caretaker acts under, recorded with their decision."""
+
+    relationship_id: str
+    caretaker_id: str
+    grant_id: str
+
+    def record(self) -> dict[str, str]:
+        """The authority as the consent event stores it."""
+        return {
+            "relationship": self.relationship_id,
+            "caretaker": self.caretaker_id,
+            "grant": self.grant_id,
+        }
 
 
 def _stores(entry: HTBWConfigEntry) -> StoreSet | None:
@@ -180,6 +243,55 @@ async def _async_commit_with_deletion(
     return keys[0], result.operation_ids[0] if result.operation_ids else None
 
 
+def delegated_authority(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    decision: ConsentDecision,
+) -> DelegatedAuthority:
+    """The actor's current authority to make ``decision`` for another Person, or refuse.
+
+    Evaluated now, from the records as they stand, never from what a page showed
+    (DL-232 clause 4): the actor is a household user linked to a Person; the subject
+    exists and requires a caretaker; the actor holds an active caretaker relationship to
+    the subject with standing now (the Household role, DL-231 clause 3) and the Voice
+    Identity scope; and a current DL-57 grant names the operation (BW-REQ-1221, 2305).
+    Administrator status is never consulted. A former caretaker has no active
+    relationship, so they are refused, whatever they did before.
+    """
+    if not is_household_user(user):
+        raise DelegationRefused(REFUSED_NOT_HOUSEHOLD_USER)
+    actor = linked_person_id(hass, user)
+    if actor is None or actor == person_id:
+        raise DelegationRefused(REFUSED_NO_LINKED_PERSON)
+    if not person_exists(hass, person_id):
+        raise DelegationRefused(REFUSED_NO_PERSON)
+    content = household_content(entry) or {}
+    try:
+        setups = people_setup(content)
+        current = [
+            r
+            for r in relationships(content)
+            if r.active and r.for_person and r.subject_id == person_id and r.caretaker_id == actor
+        ]
+    except ValueError as err:
+        raise DelegationRefused(REFUSED_SETUP_UNREADABLE) from err
+    if not setups.get(person_id, NO_SETUP).caretaker_required:
+        raise DelegationRefused(REFUSED_SELF_MANAGED)
+    if not current:
+        raise DelegationRefused(REFUSED_NOT_CURRENT_CARETAKER)
+    relationship = current[0]
+    if inactive_reason(relationship, setups, lambda pid: person_exists(hass, pid)) is not None:
+        raise DelegationRefused(REFUSED_NO_STANDING)
+    if SCOPE_VOICE_IDENTITY not in relationship.scopes:
+        raise DelegationRefused(REFUSED_SCOPE)
+    grant = voice_identity_grant(hass, actor, person_id, _OPERATIONS[decision])
+    if grant is None:
+        raise DelegationRefused(REFUSED_NO_GRANT)
+    return DelegatedAuthority(relationship.key, actor, grant)
+
+
 async def async_decide(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -187,20 +299,40 @@ async def async_decide(
     person_id: str,
     decision: ConsentDecision,
 ) -> None:
-    """Record the Person's own consent decision; withdrawal starts Contract D at once.
+    """Record a consent decision for the Person; withdrawal starts Contract D at once.
 
-    A Person who requires a caretaker (DL-231) may not give or decline consent alone;
-    an unreadable Person Setup counts as requiring one (fail closed). Their own
-    withdrawal is still accepted, because it only ever stops processing.
+    The Person's own decision, or a currently authorized caretaker's (DL-232): both use
+    this one Person-scoped lifecycle and record. A Person who requires a caretaker
+    (DL-231) may not give or decline consent alone; an unreadable Person Setup counts as
+    requiring one (fail closed). Their own withdrawal is still accepted, because it only
+    ever stops processing.
     """
-    _require_self(hass, user, person_id)
-    if decision is not ConsentDecision.WITHDRAW and self_consent_blocked(entry, person_id):
-        raise ConsentError(ERR_CARETAKER_REQUIRED)
+    authority: DelegatedAuthority | None = None
+    if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
+        if decision is not ConsentDecision.WITHDRAW and self_consent_blocked(entry, person_id):
+            raise ConsentError(ERR_CARETAKER_REQUIRED)
+    else:
+        authority = delegated_authority(hass, entry, user, person_id, decision)
     stores = _require_stores(entry)
     at = _now()
 
     def _change(content: dict[str, Any]) -> str:
-        return apply_decision(content, person_id=person_id, decision=decision, actor=user.id, at=at)
+        if authority is None:
+            return apply_decision(
+                content, person_id=person_id, decision=decision, actor=user.id, at=at
+            )
+        # Checked again inside the write, under the Store's lock: authority revoked while
+        # the write waited is never used (DL-232 clause 4). A refusal writes nothing.
+        current = delegated_authority(hass, entry, user, person_id, decision)
+        return apply_decision(
+            content,
+            person_id=person_id,
+            decision=decision,
+            actor=user.id,
+            at=at,
+            basis=BASIS_CARETAKER,
+            authority=current.record(),
+        )
 
     if decision is ConsentDecision.WITHDRAW:
         _, operation_id = await _async_commit_with_deletion(stores, person_id, _change)

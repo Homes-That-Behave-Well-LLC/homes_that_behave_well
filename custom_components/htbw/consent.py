@@ -13,16 +13,22 @@ a Voiceprint for the Person and BehavesWell may use it as eligible identity evid
         "person_id": <native person id>, "participation": "voice",
         "purpose": "voice_enrollment", "state": "granted" | "declined" | "withdrawn",
         "version": <opaque hex, new for every change (DL-104)>,
-        "history": [{"event", "at", "actor", "basis", "surface", "version"}, ...],
+        "history": [{"event", "at", "actor", "basis", "surface", "version",
+                     "acting", "authority"}, ...],
         "deletion": null | {"status": "pending" | "deleted" | "failed" | "not_required",
                             "requested_at", "completed_at", "reason", "trigger"}}}}
 
 Rules this module enforces (pure; ``person_lifecycle.py`` commits them):
 
 - An absent record is **consent not given**: never authorization (BW-REQ-0530).
-- Self only. The actor is the authenticated user whose native Person is the subject
-  (DL-187 clause 3). Proxy consent needs a DL-57 grant, which does not exist, so it
-  fails closed and an administrator flag is never proxy authority (BW-REQ-1215).
+- **The consent belongs to the subject Person** (DL-232 clause 3): one record per Person
+  and purpose, whoever acted. The actor is the authenticated user whose native Person is
+  the subject (``acting: "self"``, DL-187 clause 3) or a caretaker acting under current
+  delegated authority (``acting: "caretaker"``, with the relationship, the caretaker's
+  Person and the DL-57 grant it rested on in ``authority``). A caretaker's action is
+  never recorded as the Person's own (BW-REQ-1215), and the caretaker never owns the
+  record: changing caretakers changes who may act, never the consent. Older events have
+  no ``acting`` field and were all the Person's own.
 - Every change appends a history event and a new opaque version; nothing is rewritten.
   Withdrawal keeps the DL-47 structural floor: that consent existed, its scope, who
   recorded it and when it ended, and that deletion was triggered (BW-REQ-1217). No
@@ -45,6 +51,10 @@ CONSENT_ID_PREFIX = "consent~"
 PARTICIPATION_VOICE = "voice"
 PURPOSE_VOICE_ENROLLMENT = "voice_enrollment"
 BASIS_SELF = "self"
+# A currently authorized caretaker acted for the Person (DL-232 clauses 3 and 4).
+BASIS_CARETAKER = "caretaker"
+ACTING_SELF = "self"
+ACTING_CARETAKER = "caretaker"
 BASIS_PERSON_REMOVED = "person_removed"
 SURFACE_PERSON_SETUP = "person_setup"
 SURFACE_HOME_ASSISTANT_PEOPLE = "home_assistant_people"
@@ -134,6 +144,21 @@ class ConsentRecord:
         """When the current state was recorded."""
         return str(self.history[-1].get("at")) if self.history else None
 
+    @property
+    def decided_by(self) -> Mapping[str, Any]:
+        """Who recorded the current state: the Person, a caretaker (and which), or neither.
+
+        Events written before DL-232 carry no ``acting`` field: they were all the Person's
+        own, or Home Assistant's for a Person deleted there.
+        """
+        last = self.history[-1] if self.history else {}
+        acting = last.get("acting")
+        if acting is None:
+            acting = ACTING_SELF if last.get("basis", BASIS_SELF) == BASIS_SELF else last["basis"]
+        authority = last.get("authority")
+        caretaker = authority.get("caretaker") if isinstance(authority, Mapping) else None
+        return {"acting": acting, "caretaker": caretaker}
+
 
 def _record(key: Any, raw: Any) -> ConsentRecord:
     if not (isinstance(key, str) and key.startswith(CONSENT_ID_PREFIX) and isinstance(raw, dict)):
@@ -195,13 +220,19 @@ def apply_decision(
     basis: str = BASIS_SELF,
     surface: str = SURFACE_PERSON_SETUP,
     purpose: str = PURPOSE_VOICE_ENROLLMENT,
+    authority: Mapping[str, str] | None = None,
 ) -> str:
     """Apply one decision to a content copy; returns the record key.
+
+    ``authority`` is given exactly when a caretaker acts (basis ``caretaker``): the
+    relationship, the caretaker's Person and the grant, as they stood at the time.
 
     Refuses (``ConsentError``) a transition that is not allowed, and a new grant while
     a deletion requested by an earlier withdrawal is not yet confirmed: the Person's voice
     data must be gone before Voice Identity can start again (I1, BW-REQ-0627).
     """
+    if (basis == BASIS_CARETAKER) != (authority is not None):
+        raise ConsentError("authority_mismatch")
     existing = find(content, person_id, purpose)
     target = next_state(current_state(existing), decision)
     if decision is ConsentDecision.GRANT and existing is not None and existing.deletion_outstanding:
@@ -214,7 +245,12 @@ def apply_decision(
         "basis": basis,
         "surface": surface,
         "version": version,
+        "acting": ACTING_CARETAKER if authority is not None else ACTING_SELF,
+        "authority": dict(authority) if authority is not None else None,
     }
+    if basis not in (BASIS_SELF, BASIS_CARETAKER):
+        # Home Assistant acted (a Person deleted there): neither the Person nor a caretaker.
+        event["acting"] = basis
     section = content.setdefault(SECTION_CONSENT, {})
     if existing is None:
         key = f"{CONSENT_ID_PREFIX}{uuid.uuid4().hex}"
@@ -240,7 +276,7 @@ def apply_decision(
             "requested_at": at,
             "completed_at": None,
             "reason": None,
-            "trigger": "withdrawal" if basis == BASIS_SELF else basis,
+            "trigger": "withdrawal" if basis in (BASIS_SELF, BASIS_CARETAKER) else basis,
         }
     return existing.key
 
@@ -289,6 +325,7 @@ def summary(record: ConsentRecord | None) -> dict[str, Any]:
     return {
         "state": current_state(record).value,
         "decided_at": record.decided_at if record is not None else None,
+        "decided_by": dict(record.decided_by) if record is not None else None,
         "deletion": (
             {
                 "status": deletion.get("status"),

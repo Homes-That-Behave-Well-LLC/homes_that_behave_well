@@ -961,9 +961,10 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/components/htbw/test_person_care.py::test_a_caretaker_who_requires_care_and_a_duplicate_are_refused",
+   "test": "tests/components/htbw/test_person_care.py::test_a_person_who_receives_care_may_also_provide_it_and_duplicates_are_refused",
    "requirements": [
-    "BW-REQ-2303"
+    "BW-REQ-2303",
+    "BW-REQ-2310"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
@@ -1077,6 +1078,76 @@
    "test": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
    "requirements": [
     "BW-REQ-2303"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_caretaker_status_is_derived_from_active_assignments_only",
+   "requirements": [
+    "BW-REQ-2309"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_a_caretakers_decision_is_theirs_on_the_persons_one_record",
+   "requirements": [
+    "BW-REQ-1215",
+    "BW-REQ-2306",
+    "BW-REQ-2311"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_changing_caretakers_changes_authority_never_the_consent",
+   "requirements": [
+    "BW-REQ-2307",
+    "BW-REQ-2311",
+    "BW-REQ-2312",
+    "BW-REQ-2313"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_without_a_grant_no_caretaker_can_manage_consent_in_core",
+   "requirements": [
+    "BW-REQ-1221",
+    "BW-REQ-2305"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::a Person who receives care may also be a caretaker, of a Person, an animal or an asset",
+   "requirements": [
+    "BW-REQ-2309",
+    "BW-REQ-2310"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::a caretaker's earlier choice is attributed to them on the Person's own page",
+   "requirements": [
+    "BW-REQ-2311"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::a currently authorized caretaker sees the Person's consent as theirs to manage, nothing more",
+   "requirements": [
+    "BW-REQ-2313"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::a caretaker's withdrawal names the Person and asks first; the backend decides again",
+   "requirements": [
+    "BW-REQ-2313"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_authority_is_checked_again_inside_the_write",
+   "requirements": [
+    "BW-REQ-2312"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   }

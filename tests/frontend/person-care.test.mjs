@@ -140,3 +140,70 @@ test("a Person who needs a caretaker is not offered consent choices alone", () =
   assert.ok(!view.includes('data-decision="decline"'));
   assert.match(view, /data-decision="withdraw"/);
 });
+
+// DL-232: caretaker is a relationship, not a flag; consent belongs to the Person, and a
+// caretaker's choice is shown as theirs, never as the Person's own.
+test("a Person who receives care may also be a caretaker, of a Person, an animal or an asset", () => {
+  const care = CARE({
+    setup: SETUP({ minor: true, caretaker_required: true }),
+    is_caretaker: true,
+    caretaker_of: [
+      CARETAKER({ person_id: "dog~1", name: null, kind: "animal", scopes: [] }),
+      CARETAKER({ person_id: "sam2", name: "Sam's brother", kind: "person" }),
+    ],
+  });
+  const view = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false }).value;
+  assert.match(view, /data-caretaker-of="dog~1" data-kind="animal"><span class="setup-value">Animal/);
+  assert.match(view, /data-kind="person"><span class="setup-value">Sam&#39;s brother/);
+  const overview = renderPersonOverview(PERSON(care), { isAdmin: true }).value;
+  assert.match(overview, /data-care-summary>Minor · 0 caretakers · Caretaker/);
+  const plain = renderPersonOverview(PERSON(CARE()), { isAdmin: true }).value;
+  assert.match(plain, /data-care-summary>No designations/);
+});
+
+test("a caretaker's earlier choice is attributed to them on the Person's own page", () => {
+  const consent = {
+    state: "granted",
+    decided_at: "2026-01-02T00:00:00+00:00",
+    deletion: null,
+    actions: ["withdraw"],
+    caretaker_required: true,
+    decided_by: { acting: "caretaker", caretaker: "dad", name: "Dad" },
+  };
+  const view = renderPersonSetup(
+    PERSON(CARE({ setup: SETUP({ minor: true, caretaker_required: true }) }), {
+      is_self: true,
+      voice_identity: { blocker: "caretaker_required", consent },
+    }),
+    { isAdmin: false },
+  ).value;
+  assert.match(view, /Recorded by Dad, as caretaker, /);
+  assert.ok(!view.includes("data-consent-delegated"), "the Person's own page is not a caretaker's");
+  const formerPerson = renderPersonSetup(
+    PERSON(CARE(), { is_self: true, voice_identity: { blocker: null, consent: { ...consent, decided_by: { acting: "caretaker", caretaker: "gone", name: null } } } }),
+    { isAdmin: false },
+  ).value;
+  assert.match(formerPerson, /Recorded by a former Person, as caretaker/);
+});
+
+test("a currently authorized caretaker sees the Person's consent as theirs to manage, nothing more", () => {
+  const consent = {
+    state: "not_given",
+    decided_at: null,
+    deletion: null,
+    actions: ["grant", "decline"],
+    recordings: "delete",
+    delegated: true,
+    decided_by: null,
+  };
+  const view = renderPersonSetup(PERSON(null, { voice_identity: { blocker: null, consent } }), { isAdmin: false }).value;
+  assert.match(view, /data-consent-delegated>You&#39;re making this choice for Sam &lt;b&gt;, as their caretaker\. It&#39;s recorded as your choice, not theirs\./);
+  assert.match(view, /Sam &lt;b&gt;&#39;s consent/);
+  assert.match(view, /data-consent="not_given">Not decided yet\./);
+  assert.match(view, /recordings of Sam &lt;b&gt;&#39;s voice/);
+  assert.match(view, /data-decision="grant" data-person-id="sam" data-for-name="Sam &lt;b&gt;"/);
+  assert.ok(!view.includes("voice-remove"), "no other Voice Identity operation is offered");
+  // Without the backend's delegated consent there is nothing: no state and no buttons.
+  const none = renderPersonSetup(PERSON(null), { isAdmin: false }).value;
+  assert.ok(!none.includes("data-consent"));
+});

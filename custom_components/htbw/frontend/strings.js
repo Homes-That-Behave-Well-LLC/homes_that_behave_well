@@ -564,7 +564,6 @@ export const STRINGS = Object.freeze({
         person_missing: "No longer a Person in Home Assistant",
         care_not_required: "Not needed: this Person no longer needs a caretaker",
         caretaker_not_household: "Not in effect: no Household role",
-        caretaker_requires_care: "Not in effect: needs a caretaker themself",
       }),
       revokedOn: (when) => `Removed ${when}`,
       earlier: "Earlier caretakers",
@@ -575,12 +574,14 @@ export const STRINGS = Object.freeze({
       add: "Add caretaker",
       choose: "Choose a Person",
       noCandidates:
-        "No one can be added yet. A caretaker is another Person with the Household role who " +
-        "doesn't need a caretaker themself.",
+        "No one can be added yet. A caretaker is another Person with the Household role.",
       needsCare: "Caretakers can be added once this Person is a minor or needs a caretaker.",
       remove: "Remove",
       removeLabel: (name) => `Remove ${name} as a caretaker`,
       caretakerOf: "Caretaker of",
+      // Caretaker is a relationship, not a setting (DL-232): shown from active assignments.
+      kinds: Object.freeze({ animal: "Animal", asset: "Asset" }),
+      summaryCaretaker: "Caretaker",
       summaryNone: "No designations",
       summaryMinor: "Minor",
       summaryRequires: "Needs a caretaker",
@@ -602,7 +603,6 @@ export const STRINGS = Object.freeze({
         self_assignment: "A Person can't be their own caretaker.",
         care_not_required: "This Person doesn't need a caretaker.",
         caretaker_not_household: "A caretaker needs the Household role.",
-        caretaker_requires_care: "A Person who needs a caretaker can't be one.",
         already_assigned: "That Person is already a caretaker here.",
         no_relationship: "That caretaker was already removed.",
         invalid_setup: "That change isn't valid.",
@@ -691,6 +691,38 @@ export const STRINGS = Object.freeze({
           unknown: "Your consent can't be read right now, so Voice Identity stays off for you.",
         }),
         decidedAt: (when) => `Recorded ${when}.`,
+        // Who recorded the current state, when a caretaker did (DL-232): never shown as
+        // the Person's own choice.
+        decidedByCaretaker: (name, when) =>
+          `Recorded by ${name ?? "a former Person"}, as caretaker${when ? `, ${when}` : ""}.`,
+        // A currently authorized caretaker managing another Person's consent (DL-232).
+        delegated: Object.freeze({
+          label: (name) => `${name}'s consent`,
+          intro: (name) =>
+            `You're making this choice for ${name}, as their caretaker. It's recorded as your ` +
+            "choice, not theirs.",
+          states: Object.freeze({
+            not_given: "Not decided yet.",
+            declined: "Declined.",
+            granted: "Consent given.",
+            withdrawn: "Consent withdrawn.",
+          }),
+          disclosure: (name) =>
+            `If you give consent, the Voice Evidence app can create a voice profile from ` +
+            `recordings of ${name}'s voice, and BehavesWell Core can use it to recognize when ` +
+            `${name} is speaking. The voice profile is kept by the Voice Evidence app, never by ` +
+            "BehavesWell Core. Consent can be withdrawn at any time; withdrawing deletes their " +
+            "voice data.",
+          confirmWithdraw: (name) =>
+            Object.freeze({
+              title: `Withdraw consent for ${name}?`,
+              message:
+                `Voice Identity stops recognizing ${name} straight away, and their voice ` +
+                "profile and any enrollment recordings are deleted.",
+              cancel: "Keep consent",
+              confirm: "Withdraw consent",
+            }),
+        }),
         caretakerRequired:
           "You're set up as needing a caretaker, so giving or declining consent for you is done " +
           "by an assigned caretaker. That arrives in a later update. You can still withdraw " +
@@ -737,7 +769,7 @@ export const STRINGS = Object.freeze({
           confirm: "Remove voice profile",
         }),
         errors: Object.freeze({
-          proxy_not_established: "Only this Person can make this choice.",
+          proxy_not_established: "You can't make this choice for this Person now.",
           trust_unavailable: "Your consent can't be saved right now. Home Assistant's Repairs says why.",
           deletion_outstanding: "Wait until deleting your voice data has been confirmed.",
           caretaker_required: "An assigned caretaker makes this choice for you.",

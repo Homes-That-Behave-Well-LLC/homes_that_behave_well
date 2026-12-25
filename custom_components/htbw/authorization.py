@@ -70,6 +70,20 @@ def subject_relationship(hass: HomeAssistant, user: User, person_id: str) -> Sub
     return SubjectRelationship.NONE
 
 
+def voice_identity_grant(
+    hass: HomeAssistant, caretaker_id: str, subject_id: str, operation: str
+) -> str | None:
+    """The DL-57 Delegated Access Grant for one Voice Identity operation, if one is current.
+
+    Returns the grant's identifier, or None. A grant names its subject, grantee, specific
+    operations, scope, grant basis and effective and revocation time (BW-REQ-1222), and
+    who may establish one for a Person who requires a caretaker is WP-24's to define. No
+    grant mechanism exists yet, so there is never a current grant: every delegated
+    consent action fails closed here, whoever asks (BW-REQ-1221, BW-REQ-2305).
+    """
+    return None
+
+
 def proxy_authority(hass: HomeAssistant, user: User, person_id: str) -> SubjectRelationship:
     """Delegated authority over another Person: never established (fails closed).
 

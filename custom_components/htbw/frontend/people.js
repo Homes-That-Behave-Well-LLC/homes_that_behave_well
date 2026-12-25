@@ -165,15 +165,22 @@ function notReady(state) {
 }
 
 function consentStateText(consent) {
-  return P.voiceIdentity.consent.states[consent.state] ?? P.voiceIdentity.consent.states.unknown;
+  const C = P.voiceIdentity.consent;
+  const states = consent.delegated ? C.delegated.states : C.states;
+  return states[consent.state] ?? C.states.unknown;
 }
 
+// When, and by whom if a caretaker recorded it (DL-232): a caretaker's choice is never
+// shown as the Person's own.
 function decidedAtText(consent) {
+  const C = P.voiceIdentity.consent;
   const when = consent.decided_at ? new Date(consent.decided_at) : null;
-  if (!when || Number.isNaN(when.getTime())) {
-    return "";
+  const date = when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
+  const by = consent.decided_by;
+  if (by && by.acting === "caretaker") {
+    return C.decidedByCaretaker(by.name ?? null, date);
   }
-  return P.voiceIdentity.consent.decidedAt(when.toLocaleDateString(undefined, { dateStyle: "medium" }));
+  return date ? C.decidedAt(date) : "";
 }
 
 const CONSENT_BUTTONS = Object.freeze({
@@ -185,24 +192,30 @@ const CONSENT_BUTTONS = Object.freeze({
 });
 
 // The Person's own consent (WP-21, DL-56): only present in their own data, so no one else,
-// an administrator included, ever sees it or its buttons (L-6, DL-187). The disclosure is
-// shown whenever consent can be given, before the choice is made.
+// an administrator included, ever sees it or its buttons (L-6, DL-187). A currently
+// authorized caretaker gets it too, marked delegated (DL-232), only when the backend found
+// their current authority. The disclosure is shown whenever consent can be given, before
+// the choice is made.
 function consentBlock(consent, person, voice) {
   const C = P.voiceIdentity.consent;
+  const D = C.delegated;
+  const delegated = Boolean(consent.delegated);
   const busy = Boolean(voice && voice.pending);
   const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
   const disclosure = consent.actions.includes("grant")
-    ? html`<p class="subject-meta" data-consent-disclosure>${C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${C.recordings[consent.recordings]}</p>` : ""}`
+    ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${C.recordings[consent.recordings]}</p>` : ""}`
     : "";
+  const forName = delegated ? html` data-for-name="${person.name}"` : "";
   const buttons = consent.actions
     .filter((action) => CONSENT_BUTTONS[action])
     .map((action) => {
       const b = CONSENT_BUTTONS[action](C);
       const decision = b.decision ? html` data-decision="${b.decision}"` : "";
-      return html`<button type="button" class="${b.cls}" data-action="${b.action}"${decision} data-person-id="${person.person_id}"${busy ? html` disabled` : ""}>${b.label}</button>`;
+      return html`<button type="button" class="${b.cls}" data-action="${b.action}"${decision} data-person-id="${person.person_id}"${forName}${busy ? html` disabled` : ""}>${b.label}</button>`;
     });
   const error = voice && voice.error ? html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>` : "";
-  return html`<dl class="setup-rows">${statusRow(C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
+  const intro = delegated ? html`<p class="notice" data-consent-delegated>${D.intro(person.name)}</p>` : "";
+  return html`${intro}<dl class="setup-rows">${statusRow(delegated ? D.label(person.name) : C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
 ${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${consent.caretaker_required ? html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
 }
 
@@ -229,6 +242,9 @@ function careSummary(care) {
   }
   if (setup.caretaker_required) {
     parts.push(K.summaryCaretakers(care.caretakers.filter((c) => c.status === "active").length));
+  }
+  if (care.is_caretaker) {
+    parts.push(K.summaryCaretaker);
   }
   return parts.length ? parts.join(" · ") : K.summaryNone;
 }
@@ -300,7 +316,7 @@ function careCard(person, isAdmin, careState) {
     ? html`<h3 class="care-heading">${K.earlier}</h3><ul class="care-list">${earlier.map((c) => html`<li data-caretaker-earlier="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${K.revokedOn(dateText(c.revoked_at))}</span></li>`)}</ul>`
     : "";
   const caretakerOf = care.caretaker_of.length
-    ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c)}</span></li>`)}</ul>`
+    ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}" data-kind="${c.kind ?? "person"}"><span class="setup-value">${K.kinds[c.kind] ?? c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c)}</span></li>`)}</ul>`
     : "";
   const error = careState && careState.error ? html`<p class="notice warning-box" role="alert" data-care-error>${K.errors[careState.error] ?? K.errors.unknown}</p>` : "";
   return overviewCard(
@@ -351,7 +367,8 @@ export function renderPersonOverview(state, { notice = null } = {}) {
     statusRow(P.voiceIdentity.title, html`<span class="setup-value" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</span>`),
   ];
   if (consent) {
-    identityRows.push(statusRow(P.voiceIdentity.consent.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
+    const label = consent.delegated ? P.voiceIdentity.consent.delegated.label(person.name) : P.voiceIdentity.consent.label;
+    identityRows.push(statusRow(label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
   }
   if (person.care && person.care.available) {
     rows.push(statusRow(P.care.title, html`<span class="setup-value" data-care-summary>${careSummary(person.care)}</span>`));

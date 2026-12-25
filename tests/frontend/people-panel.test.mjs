@@ -317,6 +317,28 @@ test("BW-REQ-1215: another Person's page offers no consent choice, an administra
   assert.ok(!html().includes("data-consent"));
 });
 
+test("a caretaker's withdrawal names the Person and asks first; the backend decides again", async () => {
+  const { ha, panel, html, asked } = await withConsent("/people/sam/setup", { answer: false });
+  const scripted = ha.hass.callWS;
+  // The backend found current caretaker authority for Sam (DL-232): only then is it sent.
+  const delegated = { state: "granted", decided_at: null, deletion: null, actions: ["withdraw"], delegated: true,
+    decided_by: { acting: "caretaker", caretaker: "dad", name: "Dad" } };
+  ha.hass.callWS = async (msg) => {
+    const result = await scripted(msg);
+    return msg.type === "htbw/people/get" && msg.person_id === "sam"
+      ? { ...result, voice_identity: { blocker: null, consent: structuredClone(delegated) } }
+      : result;
+  };
+  await panel._loadData();
+  await settle();
+  assert.match(html(), /data-consent-delegated>You&#39;re making this choice for Sam, as their caretaker/);
+  assert.match(html(), /Recorded by Dad, as caretaker\./);
+  click(panel, { tag: "button", "data-action": "voice-consent", "data-decision": "withdraw", "data-person-id": "sam", "data-for-name": "Sam" });
+  await settle();
+  assert.deepEqual(asked, ["Withdraw consent for Sam?"]);
+  assert.equal(voiceCalls(ha).length, 0, "keeping consent sends nothing");
+});
+
 // Care and responsibility (WP-21, DL-231): administrator actions through the panel.
 async function withCare(path, { fail = null, answer = true } = {}) {
   const opened = await openAt(path);

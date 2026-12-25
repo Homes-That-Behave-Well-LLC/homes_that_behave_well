@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 921,
-  "cited": 51,
-  "file_level_only": 870
+  "cases": 930,
+  "cited": 57,
+  "file_level_only": 873
  },
  "entries": [
   {
@@ -6352,11 +6352,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_person_care.py::test_a_caretaker_who_requires_care_and_a_duplicate_are_refused",
+   "id": "tests/components/htbw/test_person_care.py::test_a_person_who_receives_care_may_also_provide_it_and_duplicates_are_refused",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "test_a_caretaker_who_requires_care_and_a_duplicate_are_refused",
-   "cites": [],
+   "behaviour": "DL-232 clause 2: Requires Caretaker never bars a Person's own responsibilities.",
+   "cites": [
+    "DL-232"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -6365,7 +6367,31 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2303"
+    "BW-REQ-2303",
+    "BW-REQ-2310"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_caretaker_status_is_derived_from_active_assignments_only",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-232 clause 1: no caretaker flag; it starts and ends with active assignments.",
+   "cites": [
+    "DL-232"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2309"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -6430,6 +6456,31 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2300"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_caretakers_decision_is_theirs_on_the_persons_one_record",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-232 clause 3, BW-REQ-1215: the consent is the Person's, the action the caretaker's.",
+   "cites": [
+    "DL-232"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1215",
+    "BW-REQ-2306",
+    "BW-REQ-2311"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -6538,6 +6589,80 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_changing_caretakers_changes_authority_never_the_consent",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-232 clauses 3 to 5: the authoritative Dad-to-Mom scenario, checked on the server.",
+   "cites": [
+    "DL-232"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2305",
+    "BW-REQ-2307",
+    "BW-REQ-2311",
+    "BW-REQ-2312",
+    "BW-REQ-2313"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_without_a_grant_no_caretaker_can_manage_consent_in_core",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "In Core today no DL-57 grant exists (WP-24): every delegated action is refused.",
+   "cites": [
+    "DL-57"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1221",
+    "BW-REQ-2305"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_authority_is_checked_again_inside_the_write",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-232 clause 4: authority that ends while the write waits is never used.",
+   "cites": [
+    "DL-232"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2312"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -16487,6 +16612,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::a caretaker's withdrawal names the Person and asks first; the backend decides again",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a caretaker's withdrawal names the Person and asks first; the backend decides again",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2313"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -17039,6 +17185,70 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a Person who receives care may also be a caretaker, of a Person, an animal or an asset",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a Person who receives care may also be a caretaker, of a Person, an animal or an asset",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2309",
+    "BW-REQ-2310"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a caretaker's earlier choice is attributed to them on the Person's own page",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a caretaker's earlier choice is attributed to them on the Person's own page",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2311"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a currently authorized caretaker sees the Person's consent as theirs to manage, nothing more",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a currently authorized caretaker sees the Person's consent as theirs to manage, nothing more",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2313"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -21562,7 +21772,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 201,
+  "REQUIREMENT": 210,
   "UNRESOLVED": 90
  }
 }

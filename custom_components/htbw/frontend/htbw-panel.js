@@ -1284,16 +1284,23 @@ class HtbwPanel extends HTMLElement {
 
   // --- Voice Identity consent (WP-21, DL-56) ----------------------------------------------
   //
-  // The Person's own decisions. Withdrawing and removing the voice profile delete voice
-  // data, so they ask first; the safe choice is focused. The backend decides who may act
-  // and answers with the Person again, which replaces the page's data.
-  async _voiceAction(kind, personId, decision) {
+  // The Person's own decisions, or a currently authorized caretaker's (DL-232; the button
+  // then names the Person). Withdrawing and removing the voice profile delete voice data,
+  // so they ask first; the safe choice is focused. The backend decides who may act, every
+  // time, and answers with the Person again, which replaces the page's data.
+  async _voiceAction(kind, personId, decision, forName = null) {
     if (!personId || (this._voice && this._voice.pending)) {
       return;
     }
     const C = STRINGS.people.voiceIdentity.consent;
     const confirmation =
-      kind === "voice-remove" ? C.confirmRemove : decision === "withdraw" ? C.confirmWithdraw : null;
+      kind === "voice-remove"
+        ? C.confirmRemove
+        : decision === "withdraw"
+          ? forName
+            ? C.delegated.confirmWithdraw(forName)
+            : C.confirmWithdraw
+          : null;
     const opener = `[data-action="${kind}"]${decision ? `[data-decision="${decision}"]` : ""}`;
     if (confirmation && !(await this._confirm.ask(confirmation))) {
       this._focus(opener);
@@ -1477,7 +1484,12 @@ class HtbwPanel extends HTMLElement {
         action.dataset.action === "voice-remove" ||
         action.dataset.action === "voice-retry"
       ) {
-        this._voiceAction(action.dataset.action, action.dataset.personId, action.dataset.decision ?? null);
+        this._voiceAction(
+          action.dataset.action,
+          action.dataset.personId,
+          action.dataset.decision ?? null,
+          action.dataset.forName ?? null,
+        );
       } else if (
         action.dataset.action === "care-setup" ||
         action.dataset.action === "care-assign" ||

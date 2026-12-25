@@ -727,8 +727,8 @@
         "CMP-OPT",
         "CMP-IDN"
       ],
-      "release_consequence": "Release 1.0: feature-level decision before delegated consent is enabled (WP-24, WP-22)",
-      "resolution": "Candidate for Owner review, not approved: withdrawal takes precedence; recognition stops at once; deletion begins; another caretaker cannot silently restore the previous consent; new enrollment requires a new explicit consent lifecycle. Owner decision required.",
+      "release_consequence": "Release 1.0: resolved; no conflict-resolution mechanism is built. Delegated consent still waits for the WP-24 DL-57 grant.",
+      "resolution": "RESOLVED by Owner decision, DL-232 (2026-12-24): \"There is one Person-scoped Voice Identity consent state.\" \"All authorized consent changes use the existing lifecycle.\" \"The current caretaker relationship determines who may perform delegated consent actions.\" \"Changing caretaker assignments does not revoke existing consent.\" \"No separate conflict-resolution mechanism is required.\" Superseded candidate policy (DL-231 clause 9 (e), kept as history): withdrawal takes precedence; recognition stops at once; deletion begins; another caretaker cannot silently restore the previous consent; new enrollment requires a new explicit consent lifecycle.",
       "decision": null
     }
   ]

@@ -291,14 +291,14 @@
     {
      "criterion": "Person Setup designations and caretaker relationships (DL-231, WP-21)",
      "classification": "PARTIAL",
-     "evidence": "Built with automated tests; delegated actions closed until WP-24 and GAP-51",
-     "requirements": "BW-REQ-2300 to BW-REQ-2308",
+     "evidence": "Built with automated tests (Core 0.10.0); corrected by DL-232: caretaker derived from assignments, a Person may receive and provide care, consent one Person-scoped record that caretaker changes never change, current authority checked on the server; delegated actions refused until the WP-24 DL-57 grant; not Owner accepted",
+     "requirements": "BW-REQ-2300 to BW-REQ-2313, BW-REQ-2116",
      "new_result": "Owner check of the WP-21 owner_retest items"
     },
     {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
-     "evidence": "WP-22 waits for WP-24 caretaker grants, GAP-51, real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231); WP-24 waits for GAP-44, GAP-49 and GAP-51; WP-23 and WP-91 follow WP-22",
+     "evidence": "WP-22 waits for WP-24 caretaker grants, real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231); WP-24 waits for GAP-44, GAP-49 and the Owner decision on who may establish a caretaker's grant (GAP-51 resolved by DL-232); WP-23 and WP-91 follow WP-22",
      "requirements": "CAP-022, CAP-030, CAP-031, CAP-033, CAP-041, CAP-125",
      "new_result": "MA-2 scenario"
     },

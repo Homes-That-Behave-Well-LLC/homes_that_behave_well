@@ -1,10 +1,18 @@
-"""WP-21 Person Setup: Minor, Requires Caretaker and caretaker relationships (DL-231; #225).
+"""WP-21 Person Setup: designations, caretaker relationships and consent (DL-231, DL-232).
 
 Person Setup attributes and ``caretaker_of`` relationships are held in the Person partition
 of ``htbw.household``; only a Home Assistant administrator changes them. A relationship
-records accountability and scope, never authority: delegated consent still needs a DL-57
-grant (WP-24), so it stays closed, and a Person who requires a caretaker does not give or
-decline consent alone. Synthetic data only.
+records accountability and scope, never authority: delegated consent also needs a DL-57
+grant (WP-24), so in Core it stays closed, and a Person who requires a caretaker does not
+give or decline consent alone. Caretaker is derived from active assignments, never a flag,
+and a Person may receive care and provide it (DL-232 clauses 1 and 2). Consent belongs to
+the Person: a caretaker's decision is recorded as theirs on the Person's one record, and
+changing caretakers changes who may act, never the consent (clauses 3 and 4).
+
+The delegated-consent tests stand a test double in for the DL-57 grant lookup, which
+WP-24 builds and which in Core always answers "no grant": they exercise every other check
+of the server-side authority chain and the lifecycle, never the grant itself.
+Synthetic data only.
 """
 
 from __future__ import annotations
@@ -15,12 +23,25 @@ from typing import Any
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant.common import MockConfigEntry, MockUser
+from pytest_homeassistant.common import CLIENT_ID, MockConfigEntry, MockUser
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import STORE_HOUSEHOLD
-from custom_components.htbw.person_lifecycle import async_reconcile_removed_people
+from custom_components.htbw import person_lifecycle
+from custom_components.htbw.consent import (
+    ConsentDecision,
+    ConsentError,
+    ConsentState,
+    apply_decision,
+    find,
+    records,
+)
+from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
+from custom_components.htbw.person_lifecycle import (
+    DelegationRefused,
+    async_decide,
+    async_reconcile_removed_people,
+)
 from custom_components.htbw.person_setup import (
     CareInactiveReason,
     PersonSetup,
@@ -28,7 +49,9 @@ from custom_components.htbw.person_setup import (
     apply_assignment,
     apply_revocation,
     apply_setup,
+    caretaker_assignments,
     inactive_reason,
+    is_caretaker,
     people_setup,
     relationships,
 )
@@ -43,6 +66,7 @@ from custom_components.htbw.websocket import (
     COMMAND_PEOPLE_GET,
     COMMAND_SETUP_UPDATE,
     COMMAND_VOICE_CONSENT,
+    COMMAND_VOICE_RETRY,
 )
 
 from .test_contract_d import DELETE_URL, FakeApp
@@ -132,18 +156,68 @@ def test_invalid_assignments_are_refused(subject: str, caretaker: str, code: str
     assert repr(content) == before
 
 
-def test_a_caretaker_who_requires_care_and_a_duplicate_are_refused() -> None:
+def _responsible_for(content: dict[str, Any], kind: str, subject: str, caretaker: str) -> str:
+    """An animal or asset assignment, as Stewardship would record it (no Core command)."""
+    key = f"relationship~{kind}{subject}{caretaker}"
+    content.setdefault("relationships", {})[key] = {
+        "type": "caretaker_of",
+        "subject": {"kind": kind, "id": subject},
+        "caretaker": caretaker,
+        "caretaker_role": None,
+        "scopes": [],
+        "status": "active",
+        "assigned": {"at": AT, "actor": ACTOR},
+        "revoked": None,
+    }
+    return key
+
+
+def test_a_person_who_receives_care_may_also_provide_it_and_duplicates_are_refused() -> None:
+    """DL-232 clause 2: Requires Caretaker never bars a Person's own responsibilities."""
     content = _family()
     _assign(content, OTHER, SELF)
     with pytest.raises(PersonSetupError, match="already_assigned"):
         _assign(content, OTHER, SELF)
+    # THIRD receives care and is also assigned as a caretaker: both are valid.
     _set(content, THIRD, requires_caretaker=True)
-    with pytest.raises(PersonSetupError, match="caretaker_requires_care"):
-        _assign(content, OTHER, THIRD)
+    _assign(content, THIRD, SELF)
+    key = _assign(content, OTHER, THIRD)
+    record = next(r for r in relationships(content) if r.key == key)
+    assert inactive_reason(record, people_setup(content), {SELF, OTHER, THIRD}.__contains__) is None
+    # The minor (OTHER) is responsible for the household dog and an asset.
+    _responsible_for(content, "animal", "synthetic_dog", OTHER)
+    _responsible_for(content, "asset", "synthetic_bike", OTHER)
+    assert {r.subject_kind for r in caretaker_assignments(relationships(content), OTHER)} == {
+        "animal",
+        "asset",
+    }
     with pytest.raises(PersonSetupError, match="invalid_setup"):
         apply_assignment(
             content, subject_id=OTHER, caretaker_id=SELF, scopes=["finance"], actor=ACTOR, at=AT
         )
+
+
+def test_caretaker_status_is_derived_from_active_assignments_only() -> None:
+    """DL-232 clause 1: no caretaker flag; it starts and ends with active assignments."""
+    content = _family()
+    # Neither the Household role nor any designation makes a caretaker, and no flag exists.
+    assert not is_caretaker(relationships(content), SELF)
+    with pytest.raises(PersonSetupError, match="invalid_setup"):
+        _set(content, SELF, is_caretaker=True)
+    key = _assign(content, OTHER, SELF)
+    assert is_caretaker(relationships(content), SELF)
+    assert not is_caretaker(relationships(content), OTHER)
+    apply_revocation(content, key=key, actor=ACTOR, at=AT)
+    assert not is_caretaker(relationships(content), SELF)
+    # Responsibility for an animal alone makes a caretaker too; the record stays valid.
+    dog = _responsible_for(content, "animal", "synthetic_dog", OTHER)
+    assert is_caretaker(relationships(content), OTHER)
+    apply_revocation(content, key=dog, actor=ACTOR, at=AT)
+    assert not is_caretaker(relationships(content), OTHER)
+    # An animal assignment never carries a Household role or a Voice Identity scope.
+    bad = {**content["relationships"][dog], "scopes": ["voice_identity"]}
+    with pytest.raises(ValueError, match="caretaker relationship"):
+        relationships({"relationships": {dog: bad}})
 
 
 def test_revoking_one_caretaker_leaves_the_others_and_keeps_the_evidence() -> None:
@@ -201,6 +275,60 @@ def test_the_household_store_reads_the_person_partition_whole_or_not_at_all() ->
     }
     with pytest.raises(ValueError, match="caretaker relationship"):
         records_from_content(self_care)
+
+
+def _caretaker_decision(
+    content: dict[str, Any], decision: ConsentDecision, caretaker: str, at: str = AT
+) -> str:
+    return apply_decision(
+        content,
+        person_id=OTHER,
+        decision=decision,
+        actor=f"user-of-{caretaker}",
+        at=at,
+        basis="caretaker",
+        authority={
+            "relationship": f"relationship~{caretaker}",
+            "caretaker": caretaker,
+            "grant": f"grant~{caretaker}",
+        },
+    )
+
+
+def test_a_caretakers_decision_is_theirs_on_the_persons_one_record() -> None:
+    """DL-232 clause 3, BW-REQ-1215: the consent is the Person's, the action the caretaker's."""
+    content: dict[str, Any] = {}
+    key = _caretaker_decision(content, ConsentDecision.GRANT, SELF)
+    record = find(content, OTHER)
+    assert record is not None and record.state is ConsentState.GRANTED
+    assert record.person_id == OTHER
+    granted = record.history[-1]
+    assert granted["acting"] == "caretaker" and granted["basis"] == "caretaker"
+    assert granted["authority"] == {
+        "relationship": f"relationship~{SELF}",
+        "caretaker": SELF,
+        "grant": f"grant~{SELF}",
+    }
+    assert record.decided_by == {"acting": "caretaker", "caretaker": SELF}
+    # Another caretaker acts on the same record, through the same lifecycle.
+    assert _caretaker_decision(content, ConsentDecision.WITHDRAW, THIRD, "later") == key
+    assert len(records(content)) == 1
+    record = find(content, OTHER)
+    assert record is not None and record.state is ConsentState.WITHDRAWN
+    assert [e["authority"]["caretaker"] for e in record.history] == [SELF, THIRD]
+    assert record.deletion is not None and record.deletion["trigger"] == "withdrawal"
+    # A caretaker's action always names its authority, and the Person's own never does.
+    with pytest.raises(ConsentError, match="authority_mismatch"):
+        apply_decision(
+            content,
+            person_id=OTHER,
+            decision=ConsentDecision.GRANT,
+            actor="x",
+            at=AT,
+            basis="caretaker",
+        )
+    own = apply_decision({}, person_id=SELF, decision=ConsentDecision.GRANT, actor="x", at=AT)
+    assert own.startswith("consent~")
 
 
 def test_a_person_who_requires_a_caretaker_is_never_enrolled_on_their_own_consent() -> None:
@@ -410,3 +538,212 @@ async def test_a_person_deleted_in_home_assistant_ends_their_caretaker_relations
     assert records[THIRD].revoked["basis"] == "person_removed"
     assert records[THIRD].revoked["actor"] == "home_assistant"
     assert records[SELF].active
+
+
+# Caretaker-managed consent (DL-232) -----------------------------------------------------
+DAD = "synthetic_dad"
+MOM = "synthetic_mom"
+UNCLE = "synthetic_uncle"
+
+
+async def _member(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, person_id: str
+) -> tuple[MockUser, Any]:
+    """A non-administrator household user linked to their own Person, and their client."""
+    user = MockUser(name=person_id).add_to_hass(hass)
+    _person(hass, person_id, user.id)
+    refresh = await hass.auth.async_create_refresh_token(user, CLIENT_ID)
+    return user, await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+
+
+@pytest.fixture
+def grants(monkeypatch: pytest.MonkeyPatch) -> set[tuple[str, str]]:
+    """(caretaker, operation) pairs a DL-57 grant covers: a test double for WP-24's lookup."""
+    held: set[tuple[str, str]] = set()
+
+    def _grant(hass: HomeAssistant, caretaker: str, subject: str, operation: str) -> str | None:
+        return f"grant~{caretaker}~{operation}" if (caretaker, operation) in held else None
+
+    monkeypatch.setattr(person_lifecycle, "voice_identity_grant", _grant)
+    return held
+
+
+def _consent_record(entry: MockConfigEntry) -> Any:
+    return find(entry.runtime_data.stores.stores[STORE_TRUST].document["content"], OTHER)
+
+
+async def _refusal(
+    hass: HomeAssistant, entry: MockConfigEntry, user: MockUser, decision: ConsentDecision
+) -> str:
+    with pytest.raises(DelegationRefused) as refused:
+        await async_decide(hass, entry, user, OTHER, decision)
+    return refused.value.reason
+
+
+async def test_changing_caretakers_changes_authority_never_the_consent(
+    hass: HomeAssistant,
+    app: FakeApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+    grants: set[tuple[str, str]],
+) -> None:
+    """DL-232 clauses 3 to 5: the authoritative Dad-to-Mom scenario, checked on the server."""
+    entry = await _family_household(hass, tmp_path, hass_admin_user)
+    admin = await hass_ws_client(hass)
+    dad_user, dad = await _member(hass, hass_ws_client, DAD)
+    mom_user, mom = await _member(hass, hass_ws_client, MOM)
+    uncle_user, uncle = await _member(hass, hass_ws_client, UNCLE)
+    await _setup_update(admin, OTHER, minor=True)
+    for member in (DAD, MOM, UNCLE, SELF):
+        await _setup_update(admin, member, household_role="household")
+    assigned = await _ws(
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD}
+    )
+    dad_relationship = assigned["result"]["care"]["caretakers"][0]["relationship_id"]
+
+    # A current relationship without a grant is not authority (BW-REQ-2305).
+    assert await _refusal(hass, entry, dad_user, ConsentDecision.GRANT) == "grant_not_established"
+    assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
+    grants.update({(DAD, "provide_consent"), (DAD, "withdraw_consent")})
+
+    # Dad, the current caretaker with a grant, sees the controls and gives consent.
+    voice = (await _get(dad, OTHER))["voice_identity"]
+    assert voice["consent"]["delegated"] is True
+    assert voice["consent"]["actions"] == ["grant", "decline"]
+    granted = await _ws(
+        dad, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"}
+    )
+    assert granted["success"], granted
+    decided_by = granted["result"]["voice_identity"]["consent"]["decided_by"]
+    assert decided_by == {"acting": "caretaker", "caretaker": DAD, "name": DAD}
+    record = _consent_record(entry)
+    assert record.state is ConsentState.GRANTED
+    assert record.history[-1]["actor"] == dad_user.id
+    assert record.history[-1]["authority"]["relationship"] == dad_relationship
+
+    # Nobody else may act: an unrelated Household member, Mom (not yet assigned), the
+    # administrator by that flag alone, and the minor through caretaker authority.
+    assert await _refusal(hass, entry, uncle_user, ConsentDecision.WITHDRAW) == (
+        "not_current_caretaker"
+    )
+    assert await _refusal(hass, entry, mom_user, ConsentDecision.WITHDRAW) == (
+        "not_current_caretaker"
+    )
+    for client in (uncle, mom, admin):
+        assert "consent" not in (await _get(client, OTHER))["voice_identity"]
+    refused = await _ws(
+        admin, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "withdraw"}
+    )
+    assert refused["error"]["code"] == "proxy_not_established"
+
+    # The caretaker changes: Dad's assignment ends and Mom's begins.
+    await _ws(
+        admin,
+        {"type": COMMAND_CARETAKER_REVOKE, "person_id": OTHER, "relationship_id": dad_relationship},
+    )
+    await _ws(admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": MOM})
+    # The consent is unchanged: still granted, Dad's action kept, no deletion started.
+    after = _consent_record(entry)
+    assert after.state is ConsentState.GRANTED
+    assert after.history == record.history and after.version == record.version
+    assert after.deletion is None and app.deletes == []
+    # Dad keeps no authority, even with his grant still in place.
+    assert await _refusal(hass, entry, dad_user, ConsentDecision.WITHDRAW) == (
+        "not_current_caretaker"
+    )
+    assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
+    # Mom gains only what her own authority covers: nothing until she holds a grant.
+    assert await _refusal(hass, entry, mom_user, ConsentDecision.WITHDRAW) == (
+        "grant_not_established"
+    )
+    grants.add((MOM, "withdraw_consent"))
+    voice = (await _get(mom, OTHER))["voice_identity"]
+    assert voice["consent"]["actions"] == ["withdraw"]
+    assert voice["consent"]["decided_by"]["caretaker"] == DAD
+
+    # Mom withdraws through the existing lifecycle; the App fails to delete, so the
+    # deletion stays outstanding and is never shown as done.
+    app.behaviour[OTHER] = "fail"
+    withdrawn = await _ws(
+        mom, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "withdraw"}
+    )
+    assert withdrawn["success"], withdrawn
+    record = _consent_record(entry)
+    assert record.state is ConsentState.WITHDRAWN
+    assert record.deletion["status"] == "failed" and record.deletion["trigger"] == "withdrawal"
+    assert app.deletes == [OTHER]
+    assert [e["authority"]["caretaker"] for e in record.history] == [DAD, MOM]
+    assert len(records(entry.runtime_data.stores.stores[STORE_TRUST].document["content"])) == 1
+    # Consent is never silently reactivated: a new grant waits for confirmed deletion,
+    # and Dad's old grant gives him nothing.
+    grants.add((MOM, "provide_consent"))
+    with pytest.raises(ConsentError, match="deletion_outstanding"):
+        await async_decide(hass, entry, mom_user, OTHER, ConsentDecision.GRANT)
+    assert await _refusal(hass, entry, dad_user, ConsentDecision.GRANT) == "not_current_caretaker"
+
+    # Retrying the deletion stays the Person's own; a caretaker cannot.
+    retried = await _ws(mom, {"type": COMMAND_VOICE_RETRY, "person_id": OTHER})
+    assert not retried["success"]
+
+    # Mom's authority ends with its basis: without the Household role she is refused.
+    await _setup_update(admin, MOM, household_role=None)
+    assert await _refusal(hass, entry, mom_user, ConsentDecision.GRANT) == "no_standing"
+    # The minor still cannot give consent alone, and is never their own caretaker.
+    child_user = MockUser(name="child").add_to_hass(hass)
+    _person(hass, OTHER, child_user.id)
+    with pytest.raises(ConsentError, match="caretaker_required"):
+        await async_decide(hass, entry, child_user, OTHER, ConsentDecision.GRANT)
+
+
+async def test_without_a_grant_no_caretaker_can_manage_consent_in_core(
+    hass: HomeAssistant,
+    app: FakeApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """In Core today no DL-57 grant exists (WP-24): every delegated action is refused."""
+    entry = await _family_household(hass, tmp_path, hass_admin_user)
+    admin = await hass_ws_client(hass)
+    dad_user, dad = await _member(hass, hass_ws_client, DAD)
+    await _setup_update(admin, OTHER, minor=True)
+    await _setup_update(admin, DAD, household_role="household")
+    await _ws(admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD})
+    for decision in ConsentDecision:
+        assert await _refusal(hass, entry, dad_user, decision) == "grant_not_established"
+    assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
+    response = await _ws(
+        dad, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"}
+    )
+    assert response["error"]["code"] == "proxy_not_established"
+    assert _consent_record(entry) is None
+
+
+async def test_authority_is_checked_again_inside_the_write(
+    hass: HomeAssistant,
+    app: FakeApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DL-232 clause 4: authority that ends while the write waits is never used."""
+    entry = await _family_household(hass, tmp_path, hass_admin_user)
+    admin = await hass_ws_client(hass)
+    dad_user, _ = await _member(hass, hass_ws_client, DAD)
+    await _setup_update(admin, OTHER, minor=True)
+    await _setup_update(admin, DAD, household_role="household")
+    await _ws(admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD})
+    calls: list[str] = []
+
+    def _ends_during_write(hass: HomeAssistant, who: str, subject: str, op: str) -> str | None:
+        calls.append(op)
+        return "grant~synthetic" if len(calls) == 1 else None
+
+    monkeypatch.setattr(person_lifecycle, "voice_identity_grant", _ends_during_write)
+    with pytest.raises(DelegationRefused) as refused:
+        await async_decide(hass, entry, dad_user, OTHER, ConsentDecision.GRANT)
+    assert refused.value.reason == "grant_not_established"
+    assert calls == ["provide_consent", "provide_consent"]
+    assert _consent_record(entry) is None

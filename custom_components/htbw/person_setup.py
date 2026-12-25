@@ -1,4 +1,4 @@
-"""Person Setup attributes and caretaker relationships (WP-21, CAP-021; DL-231; Issue #225).
+"""Person Setup attributes and caretaker relationships (WP-21, CAP-021; DL-231, DL-232; #225).
 
 BehavesWell's extended Person configuration, held in the Person partition of
 ``htbw.household`` (foundation-contract.md, *People boundary*: "Person Setup | Household
@@ -11,12 +11,14 @@ record here is keyed by the native ``person_id`` only, and names are always read
         "household_role": "household" | null, "minor": bool, "requires_caretaker": bool,
         "changed": {"at", "actor"}}},
      "relationships": {"relationship~<hex>": {
-        "type": "caretaker_of", "subject": {"kind": "person", "id": "<person_id>"},
-        "caretaker": "<person_id>", "caretaker_role": "household",
-        "scopes": ["voice_identity"], "status": "active" | "revoked",
+        "type": "caretaker_of",
+        "subject": {"kind": "person" | "animal" | "asset", "id": "<subject id>"},
+        "caretaker": "<person_id>", "caretaker_role": "household" | null,
+        "scopes": ["voice_identity"] | [], "status": "active" | "revoked",
         "assigned": {"at", "actor"}, "revoked": null | {"at", "actor", "basis"}}}}
 
-Rules this module enforces (pure; ``person_lifecycle.py`` commits them, DL-231):
+Rules this module enforces (pure; ``person_lifecycle.py`` commits them, DL-231 as corrected
+by DL-232):
 
 - **Explicit designations only.** Household role, Minor and Requires Caretaker are set by
   an administrator and never inferred from a name, a date of birth, a voice, identity
@@ -28,11 +30,21 @@ Rules this module enforces (pure; ``person_lifecycle.py`` commits them, DL-231):
   revocation evidence. It grants nothing: acting for the subject also needs a current
   DL-57 Delegated Access Grant (``htbw.trust``, WP-24), which does not exist yet, so
   delegated actions stay closed.
+- **Caretaker is a relationship, not a flag** (DL-232 clause 1). A Person is a caretaker
+  exactly while they hold at least one active assignment for a Person, an animal or an
+  asset (``caretaker_assignments``); nothing else records it, and it ends with their last
+  active assignment.
+- **Receiving and providing care** (DL-232 clause 2). Minor and Requires Caretaker never
+  bar a Person from caretaker assignments of their own and never imply incapacity. Only an
+  assignment for a Person, with the Voice Identity scope, ever bears on that Person's
+  consent; responsibility for an animal or an asset never does.
 - **Many caretakers, revoked one at a time.** No single-caretaker limit (DL-71); a
-  revocation ends that relationship's future authority only and keeps its record.
-- **Valid references only.** Stable Person identifiers, never display names; a Person is
-  never their own caretaker; a caretaker holds the Household role and does not themself
-  require a caretaker.
+  revocation ends that relationship's future authority only and keeps its record. It
+  never changes the subject's consent (DL-232 clause 3).
+- **Valid references only.** Stable identifiers, never display names; a Person is never
+  their own caretaker; a caretaker of a Person holds the Household role (DL-231 clause 3).
+  Animal and asset assignments are owned by Stewardship (BW-REQ-0413): this record format
+  carries them, but nothing in Core creates them yet.
 
 These records are household configuration, not access-granting records, so they live in
 ``htbw.household``; the Place recovery copies do not carry them, so a lost Store never
@@ -57,6 +69,9 @@ HOUSEHOLD_ROLES = (HOUSEHOLD_ROLE,)
 RELATIONSHIP_ID_PREFIX = "relationship~"
 TYPE_CARETAKER_OF = "caretaker_of"
 SUBJECT_PERSON = "person"
+SUBJECT_ANIMAL = "animal"
+SUBJECT_ASSET = "asset"
+SUBJECT_KINDS = (SUBJECT_PERSON, SUBJECT_ANIMAL, SUBJECT_ASSET)
 # The capabilities a caretaker relationship may govern. Each capability defines its own
 # authorization (DL-231 clause 7); only Voice Identity exists in Release 1.0.
 SCOPE_VOICE_IDENTITY = "voice_identity"
@@ -92,7 +107,6 @@ class CareInactiveReason(StrEnum):
     PERSON_MISSING = "person_missing"
     CARE_NOT_REQUIRED = "care_not_required"
     CARETAKER_NOT_HOUSEHOLD = "caretaker_not_household"
-    CARETAKER_REQUIRES_CARE = "caretaker_requires_care"
 
 
 class PersonSetupError(Exception):
@@ -108,7 +122,6 @@ ERR_INVALID = "invalid_setup"
 ERR_SELF_ASSIGNMENT = "self_assignment"
 ERR_CARE_NOT_REQUIRED = "care_not_required"
 ERR_CARETAKER_NOT_HOUSEHOLD = "caretaker_not_household"
-ERR_CARETAKER_REQUIRES_CARE = "caretaker_requires_care"
 ERR_ALREADY_ASSIGNED = "already_assigned"
 ERR_NO_RELATIONSHIP = "no_relationship"
 
@@ -142,16 +155,22 @@ class CaretakerRelationship:
     key: str
     subject_id: str
     caretaker_id: str
-    caretaker_role: str
+    caretaker_role: str | None
     scopes: tuple[str, ...]
     status: RelationshipStatus
     assigned: Mapping[str, Any]
     revoked: Mapping[str, Any] | None
+    subject_kind: str = SUBJECT_PERSON
 
     @property
     def active(self) -> bool:
         """Whether the relationship has not been revoked."""
         return self.status is RelationshipStatus.ACTIVE
+
+    @property
+    def for_person(self) -> bool:
+        """Whether the subject is a Person (only these bear on a Person's consent)."""
+        return self.subject_kind == SUBJECT_PERSON
 
 
 def _evidence(raw: Any, fields: Iterable[str]) -> bool:
@@ -203,23 +222,28 @@ def _relationship(key: Any, raw: Any) -> CaretakerRelationship:
     if (
         not isinstance(subject, dict)
         or set(subject) != {"kind", "id"}
-        or subject["kind"] != SUBJECT_PERSON
+        or subject["kind"] not in SUBJECT_KINDS
         or not isinstance(subject["id"], str)
         or not subject["id"]
     ):
         raise ValueError("Malformed caretaker relationship subject")
     caretaker = raw["caretaker"]
     scopes = raw["scopes"]
+    for_person = subject["kind"] == SUBJECT_PERSON
     if (
         not isinstance(caretaker, str)
         or not caretaker
-        or caretaker == subject["id"]
-        or raw["caretaker_role"] not in HOUSEHOLD_ROLES
+        or (for_person and caretaker == subject["id"])
         or not isinstance(scopes, list)
-        or not scopes
         or not all(scope in CARETAKER_SCOPES for scope in scopes)
         or len(set(scopes)) != len(scopes)
     ):
+        raise ValueError("Malformed caretaker relationship")
+    # A caretaker of a Person holds the Household role and a capability scope (DL-231);
+    # an animal or asset assignment carries neither until Stewardship defines them.
+    if for_person and (raw["caretaker_role"] not in HOUSEHOLD_ROLES or not scopes):
+        raise ValueError("Malformed caretaker relationship")
+    if not for_person and (raw["caretaker_role"] is not None or scopes):
         raise ValueError("Malformed caretaker relationship")
     status = RelationshipStatus(raw["status"])
     if not _evidence(raw["assigned"], ("at", "actor")):
@@ -240,6 +264,7 @@ def _relationship(key: Any, raw: Any) -> CaretakerRelationship:
         status=status,
         assigned=dict(raw["assigned"]),
         revoked=dict(revoked) if revoked is not None else None,
+        subject_kind=subject["kind"],
     )
 
 
@@ -249,7 +274,7 @@ def relationships(content: Mapping[str, Any]) -> list[CaretakerRelationship]:
     if not isinstance(stored, dict):
         raise ValueError(f"{SECTION_RELATIONSHIPS} must be a mapping")
     result = [_relationship(key, raw) for key, raw in stored.items()]
-    pairs = [(r.subject_id, r.caretaker_id) for r in result if r.active]
+    pairs = [(r.subject_kind, r.subject_id, r.caretaker_id) for r in result if r.active]
     if len(pairs) != len(set(pairs)):
         raise ValueError("Two active relationships for the same caretaker and subject")
     return sorted(result, key=lambda r: (str(r.assigned["at"]), r.key))
@@ -266,6 +291,22 @@ def setup_for(content: Mapping[str, Any], person_id: str) -> PersonSetup:
     return people_setup(content).get(person_id, NO_SETUP)
 
 
+def caretaker_assignments(
+    records: Iterable[CaretakerRelationship], person_id: str
+) -> list[CaretakerRelationship]:
+    """The Person's active caretaker assignments; they are a caretaker while any exist.
+
+    Derived from the relationship records alone (DL-232 clause 1): there is no stored
+    caretaker flag, and Household membership or a designation never makes one.
+    """
+    return [r for r in records if r.active and r.caretaker_id == person_id]
+
+
+def is_caretaker(records: Iterable[CaretakerRelationship], person_id: str) -> bool:
+    """Whether the Person holds at least one active caretaker assignment now."""
+    return bool(caretaker_assignments(records, person_id))
+
+
 def inactive_reason(
     relationship: CaretakerRelationship,
     setups: Mapping[str, PersonSetup],
@@ -273,18 +314,21 @@ def inactive_reason(
 ) -> CareInactiveReason | None:
     """Why an active relationship gives no caretaker standing now; None if it does.
 
-    Checked live (DL-231 clause 5): a basis that is no longer valid is never preserved.
-    ``exists(person_id)`` answers whether Home Assistant still has the Person.
+    Checked live (DL-231 clause 7): a basis that is no longer valid is never preserved.
+    ``exists(person_id)`` answers whether Home Assistant still has the Person. Whether the
+    caretaker themself receives care does not matter (DL-232 clause 2). For an animal or
+    asset subject, only the caretaker is checked here; Stewardship owns the rest.
     """
-    if not exists(relationship.subject_id) or not exists(relationship.caretaker_id):
+    if not exists(relationship.caretaker_id) or (
+        relationship.for_person and not exists(relationship.subject_id)
+    ):
         return CareInactiveReason.PERSON_MISSING
+    if not relationship.for_person:
+        return None
     if not setups.get(relationship.subject_id, NO_SETUP).caretaker_required:
         return CareInactiveReason.CARE_NOT_REQUIRED
-    caretaker = setups.get(relationship.caretaker_id, NO_SETUP)
-    if not caretaker.has_household_role:
+    if not setups.get(relationship.caretaker_id, NO_SETUP).has_household_role:
         return CareInactiveReason.CARETAKER_NOT_HOUSEHOLD
-    if caretaker.caretaker_required:
-        return CareInactiveReason.CARETAKER_REQUIRES_CARE
     return None
 
 
@@ -327,8 +371,9 @@ def apply_assignment(
     """Assign a caretaker to a Person; returns the new relationship's key.
 
     The subject must require a caretaker; the caretaker must be another Person who holds
-    the Household role and does not themself require a caretaker. Existence of both
-    Persons in Home Assistant is checked by the caller, which reads them live.
+    the Household role. Whether the caretaker themself receives care does not matter
+    (DL-232 clause 2). Existence of both Persons in Home Assistant is checked by the
+    caller, which reads them live.
     """
     chosen = list(dict.fromkeys(scopes))
     if not chosen or not all(scope in CARETAKER_SCOPES for scope in chosen):
@@ -338,13 +383,10 @@ def apply_assignment(
     setups = people_setup(content)
     if not setups.get(subject_id, NO_SETUP).caretaker_required:
         raise PersonSetupError(ERR_CARE_NOT_REQUIRED)
-    caretaker = setups.get(caretaker_id, NO_SETUP)
-    if not caretaker.has_household_role:
+    if not setups.get(caretaker_id, NO_SETUP).has_household_role:
         raise PersonSetupError(ERR_CARETAKER_NOT_HOUSEHOLD)
-    if caretaker.caretaker_required:
-        raise PersonSetupError(ERR_CARETAKER_REQUIRES_CARE)
     if any(
-        r.active and r.subject_id == subject_id and r.caretaker_id == caretaker_id
+        r.active and r.for_person and r.subject_id == subject_id and r.caretaker_id == caretaker_id
         for r in relationships(content)
     ):
         raise PersonSetupError(ERR_ALREADY_ASSIGNED)
