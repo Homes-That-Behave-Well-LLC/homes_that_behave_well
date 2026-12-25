@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 900,
+  "cases": 921,
   "cited": 51,
-  "file_level_only": 849
+  "file_level_only": 870
  },
  "entries": [
   {
@@ -6281,6 +6281,264 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_designations_are_explicit_and_minor_implies_the_caretaker_requirement",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "Minor and Requires Caretaker are separate; nothing is designated by default.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2301",
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_person_may_have_several_caretakers_each_explicitly_assigned",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_may_have_several_caretakers_each_explicitly_assigned",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2303",
+    "BW-REQ-2304"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_invalid_assignments_are_refused",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_invalid_assignments_are_refused",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2303"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_caretaker_who_requires_care_and_a_duplicate_are_refused",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_a_caretaker_who_requires_care_and_a_duplicate_are_refused",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2303"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_revoking_one_caretaker_leaves_the_others_and_keeps_the_evidence",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_revoking_one_caretaker_leaves_the_others_and_keeps_the_evidence",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2304",
+    "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_standing_is_checked_live_and_never_preserved_without_its_basis",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_standing_is_checked_live_and_never_preserved_without_its_basis",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_the_household_store_reads_the_person_partition_whole_or_not_at_all",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_the_household_store_reads_the_person_partition_whole_or_not_at_all",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2300"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_person_who_requires_a_caretaker_is_never_enrolled_on_their_own_consent",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_who_requires_a_caretaker_is_never_enrolled_on_their_own_consent",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_an_administrator_designates_and_assigns_caretakers",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_an_administrator_designates_and_assigns_caretakers",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2301",
+    "BW-REQ-2303",
+    "BW-REQ-2304"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_person_who_requires_a_caretaker_does_not_consent_alone",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_who_requires_a_caretaker_does_not_consent_alone",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_only_an_administrator_changes_person_setup_and_others_see_nothing",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_only_an_administrator_changes_person_setup_and_others_see_nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2300",
+    "BW-REQ-2303"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_a_person_deleted_in_home_assistant_ends_their_caretaker_relationships",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_deleted_in_home_assistant_ends_their_caretaker_relationships",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2307"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -16229,6 +16487,71 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a designation is one saved action and the page is read back from the backend",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2301",
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2304",
+    "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2303"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people.test.mjs::People cards: picture or the People icon, name, setup status, trackers; each opens its page",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
@@ -16592,6 +16915,130 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-1215"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::an administrator sets the designations, each as its own explicit action",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an administrator sets the designations, each as its own explicit action",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2301",
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: removal per caretaker, never shown as authority",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a minor with two caretakers: removal per caretaker, never shown as authority",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2304",
+    "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a caretaker without standing says why, and losing every caretaker is a visible gap",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a caretaker without standing says why, and losing every caretaker is a visible gap",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2307"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::the Person sees their own care read only; another viewer sees no card at all",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Person sees their own care read only; another viewer sees no card at all",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::the Overview summarizes care; a busy or refused change says so",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Overview summarizes care; a busy or refused change says so",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a Person who needs a caretaker is not offered consent choices alone",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a Person who needs a caretaker is not offered consent choices alone",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2302"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -21115,7 +21562,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 182,
-  "UNRESOLVED": 88
+  "REQUIREMENT": 201,
+  "UNRESOLVED": 90
  }
 }

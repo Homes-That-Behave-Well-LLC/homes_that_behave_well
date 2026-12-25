@@ -262,6 +262,7 @@ function renderPeople(route, appState, context) {
   const isAdmin = Boolean(appState.data && appState.data.is_admin);
   const notice = context.notice ?? null;
   const voice = context.voice ?? null;
+  const care = context.care ?? null;
   if (route.subjectId === null) {
     return renderPeopleList(data, { isAdmin });
   }
@@ -277,7 +278,7 @@ function renderPeople(route, appState, context) {
     subjectName: personName(data),
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
-    content: setup ? renderPersonSetup(data, { isAdmin, notice, voice }) : renderPersonOverview(data, { notice }),
+    content: setup ? renderPersonSetup(data, { isAdmin, notice, voice, care }) : renderPersonOverview(data, { notice }),
   });
 }
 

@@ -404,7 +404,8 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 |---|---|---|---|---|
 | Native Person | Native | Home Assistant person registry | Household through Home Assistant's own person API | Core stores person_id only and reads the name live. |
 | Native User | Native | Home Assistant auth | Household through Home Assistant | Core reads is_admin; never writes users or privileges. |
-| Person Setup | Household (Person partition) | FR-04 | Admin; the Person for self-service fields | Setup status, household role, display choices. |
+| Person Setup | Household (Person partition) | FR-04 | Admin; the Person for self-service fields | Setup status, household role, display choices; the explicit Minor and Requires Caretaker designations (DL-231), set by an administrator and never inferred. |
+| Caretaker relationships | Household (Person partition) | FR-04 (DL-231) | Admin | One `caretaker_of` record per subject and caretaker, by native person_id: Household role, capability scope, active status, assignment and revocation evidence and actor. Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57). Not carried by Place recovery copies. |
 | Consent | Trust | FR-08 (DL-56) | The Person, or an admin where policy allows | Governed record with history; never recovered. |
 | Preferences | Household (Person partition) | FR-04 | The Person; admin | Interaction and Continuity preferences; learned Continuity records stay in htbw.truth. |
 | External-resource associations | Trust | FR-08 | The Person with consent | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |

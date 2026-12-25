@@ -39,7 +39,15 @@ from .authorization import (
 from .consent import ConsentState, summary
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .models import HTBWConfigEntry
-from .person_lifecycle import read_consent
+from .person_lifecycle import person_exists, read_consent, self_consent_blocked
+from .person_setup import (
+    NO_SETUP,
+    PersonSetup,
+    household_content,
+    inactive_reason,
+    people_setup,
+    relationships,
+)
 from .storage import household_setting
 from .voice_enrollment import enrollment_readiness, household_enrollment_blocker
 
@@ -130,10 +138,13 @@ def _own_consent(entry: HTBWConfigEntry, person_id: str) -> dict[str, Any]:
     result = summary(record)
     state = ConsentState(result["state"])
     outstanding = record is not None and record.deletion_outstanding
+    # A Person who requires a caretaker does not give or decline consent alone (DL-231).
+    caretaker = self_consent_blocked(entry, person_id)
+    result["caretaker_required"] = caretaker
     actions: list[str] = []
-    if state is not ConsentState.GRANTED and not outstanding:
+    if state is not ConsentState.GRANTED and not outstanding and not caretaker:
         actions.append("grant")
-    if state is ConsentState.NOT_GIVEN:
+    if state is ConsentState.NOT_GIVEN and not caretaker:
         actions.append("decline")
     if state is ConsentState.GRANTED:
         actions.append("withdraw")
@@ -164,6 +175,82 @@ def _voice_identity(
     return {"blocker": household.value if household is not None else VOICE_IDENTITY_PRIVATE}
 
 
+def _setup_view(setup: PersonSetup) -> dict[str, Any]:
+    return {
+        "household_role": setup.household_role,
+        "minor": setup.minor,
+        "requires_caretaker": setup.requires_caretaker,
+        "caretaker_required": setup.caretaker_required,
+    }
+
+
+def _care(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> dict[str, Any]:
+    """Person Setup and caretaker relationships (DL-231), for an administrator or the Person.
+
+    Both projections, the Person's caretakers and whom the Person cares for, read the
+    one relationship record set (DL-71). Names are read live; no user identifier is
+    returned. Every relationship says whether it gives caretaker standing now and, if
+    not, why; delegated actions also need a DL-57 grant, which does not exist yet.
+    """
+    content = household_content(entry)
+    try:
+        setups = people_setup(content) if content is not None else {}
+        records = relationships(content) if content is not None else []
+    except ValueError:
+        return {"available": False}
+    names: dict[str, str] = {}
+    for state in _people(hass):
+        if (pid := _person_id(state)) is not None:
+            names[pid] = state.name
+
+    def _exists(pid: str) -> bool:
+        return person_exists(hass, pid)
+
+    def _view(record: Any, other: str) -> dict[str, Any]:
+        reason = inactive_reason(record, setups, _exists) if record.active else None
+        view: dict[str, Any] = {
+            "relationship_id": record.key,
+            "person_id": other,
+            "name": names.get(other),
+            "scopes": list(record.scopes),
+            "status": record.status.value,
+            "standing": record.active and reason is None,
+            "inactive_reason": reason.value if reason is not None else None,
+            "assigned_at": record.assigned["at"],
+            "revoked_at": record.revoked["at"] if record.revoked else None,
+            "revoked_basis": record.revoked["basis"] if record.revoked else None,
+            # Acting for the Person needs a DL-57 grant (WP-24): never established yet.
+            "delegated_authority": "not_established",
+        }
+        return view
+
+    setup = setups.get(person_id, NO_SETUP)
+    care: dict[str, Any] = {
+        "available": True,
+        "setup": _setup_view(setup),
+        "caretakers": [_view(r, r.caretaker_id) for r in records if r.subject_id == person_id],
+        "caretaker_of": [
+            _view(r, r.subject_id) for r in records if r.caretaker_id == person_id and r.active
+        ],
+    }
+    if user.is_admin and setup.caretaker_required:
+        assigned = {r.caretaker_id for r in records if r.active and r.subject_id == person_id}
+        care["candidates"] = sorted(
+            (
+                {"person_id": pid, "name": name}
+                for pid, name in names.items()
+                if pid != person_id
+                and pid not in assigned
+                and setups.get(pid, NO_SETUP).has_household_role
+                and not setups.get(pid, NO_SETUP).caretaker_required
+            ),
+            key=lambda c: (str(c["name"]).casefold(), c["person_id"]),
+        )
+    return care
+
+
 async def get_person(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any] | None:
@@ -186,6 +273,8 @@ async def get_person(
         "device_trackers": trackers,
         "voice_identity": _voice_identity(hass, entry, user, person_id),
     }
+    if user.is_admin or subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
+        person["care"] = _care(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)
     return person

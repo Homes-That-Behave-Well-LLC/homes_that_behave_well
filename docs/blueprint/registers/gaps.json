@@ -501,7 +501,7 @@
       "id": "GAP-35",
       "kind": "defect",
       "title": "Requirements extraction dropped the scope label of peer-column table rows",
-      "evidence": "continuity-contract.md Scope rules is a two-column table of peer lists (Person-scoped | Room-scoped). row_statement() treated the first column as a row key, so BW-REQ-0327 to BW-REQ-0333 read '<Person-scoped item> — Room-scoped: <Room-scoped item>' (verified 2026-12-19 against the source). The source contract is correct. Two identity-contract tables with the same peer-column shape ('HTBW Integration (acting for Identity) owns | The App owns ...', 'The provider returns | The provider never returns'; 16 rows) showed the same pattern; corrected 2026-12-19 under the Owner direction of DL-184 (clause 13), verified against identity-contract.md lines 109 to 114 and 164 to 173.",
+      "evidence": "continuity-contract.md Scope rules is a two-column table of peer lists (Person-scoped | Room-scoped). row_statement() treated the first column as a row key, so BW-REQ-0327 to BW-REQ-0333 read '<Person-scoped item> \u2014 Room-scoped: <Room-scoped item>' (verified 2026-12-19 against the source). The source contract is correct. Two identity-contract tables with the same peer-column shape ('HTBW Integration (acting for Identity) owns | The App owns ...', 'The provider returns | The provider never returns'; 16 rows) showed the same pattern; corrected 2026-12-19 under the Owner direction of DL-184 (clause 13), verified against identity-contract.md lines 109 to 114 and 164 to 173.",
       "impact": "Read literally, the register presented Person-scoped preferences as Room-scoped, contrary to DL-100 and DL-112 clause 7.",
       "components": [
         "CMP-CNT"
@@ -619,7 +619,7 @@
         "CMP-OPT"
       ],
       "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); needs qualified legal review",
-      "resolution": "Recommended: no biometric enrollment of minors or represented persons in Release 1.0 (identity-evidence-privacy-reconciliation.md section 14). Owner decision required.",
+      "resolution": "Recommended: no biometric enrollment of minors or represented persons in Release 1.0 (identity-evidence-privacy-reconciliation.md section 14). Owner decision required. Decided in direction by DL-231 (2026-12-24): minors and adults who cannot independently consent are designated explicitly (never by age inference) and represented only by assigned caretakers who hold the Household role and an applicable capability-scoped grant. Real enrollment, its qualified legal review and the consent wording for retaining recordings stay open.",
       "decision": null
     },
     {
@@ -715,6 +715,20 @@
       ],
       "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); decided with OD-36",
       "resolution": "Recommended: holds never suspend Voiceprint or recording deletion, pending qualified legal review. Owner decision required.",
+      "decision": null
+    },
+    {
+      "id": "GAP-51",
+      "kind": "missing-decision",
+      "title": "Competing caretaker decisions on delegated Voice Identity consent",
+      "evidence": "DL-231 (multiple caretakers; clause 9 (e)); DL-56 withdrawal and deletion; DL-57 grants.",
+      "impact": "What happens when one authorized caretaker withdraws consent another caretaker granted. Conflicting delegated consent actions stay disabled until decided.",
+      "components": [
+        "CMP-OPT",
+        "CMP-IDN"
+      ],
+      "release_consequence": "Release 1.0: feature-level decision before delegated consent is enabled (WP-24, WP-22)",
+      "resolution": "Candidate for Owner review, not approved: withdrawal takes precedence; recognition stops at once; deletion begins; another caretaker cannot silently restore the previous consent; new enrollment requires a new explicit consent lifecycle. Owner decision required.",
       "decision": null
     }
   ]

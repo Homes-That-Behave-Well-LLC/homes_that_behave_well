@@ -522,12 +522,93 @@ export const STRINGS = Object.freeze({
         "here.",
       personSetupTitle: "Person Setup",
       personSetupNote:
-        "BehavesWell's own setup for this Person, including preferences and voice enrollment, " +
-        "arrives in a later update. Voice Identity consent is below.",
+        "Preferences and voice enrollment arrive in later updates. Care and responsibility and " +
+        "Voice Identity consent are below.",
       permissionsTitle: "Permissions",
       permissionsNote:
         "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
         "later update.",
+    }),
+    // Care and responsibility (WP-21, DL-231): explicit designations and caretaker
+    // relationships, set by an administrator. A relationship is never authority.
+    care: Object.freeze({
+      title: "Care and responsibility",
+      intro:
+        "Whether this Person is a minor or needs a caretaker, and who their caretakers are. " +
+        "These are household settings set by an administrator, not legal determinations.",
+      ownIntro:
+        "Whether you're set up as a minor or as needing a caretaker, and who your caretakers " +
+        "are. An administrator sets these.",
+      unavailable: "Care and responsibility can't be read right now.",
+      householdRole: "Household role",
+      household: "Household",
+      noRole: "Not assigned",
+      minor: "Minor",
+      requiresCaretaker: "Needs a caretaker",
+      yes: "Yes",
+      no: "No",
+      minorImplies: "Yes, as a minor",
+      setRole: "Assign Household role",
+      clearRole: "Remove Household role",
+      setMinor: "Mark as a minor",
+      clearMinor: "Not a minor",
+      setRequires: "Needs a caretaker",
+      clearRequires: "Doesn't need a caretaker",
+      caretakers: "Caretakers",
+      noCaretakers: "No caretakers are assigned.",
+      lostAll:
+        "No one can act for this Person until a caretaker is assigned and given permission.",
+      scope: Object.freeze({ voice_identity: "Voice Identity" }),
+      standing: "Caretaker",
+      inactive: Object.freeze({
+        person_missing: "No longer a Person in Home Assistant",
+        care_not_required: "Not needed: this Person no longer needs a caretaker",
+        caretaker_not_household: "Not in effect: no Household role",
+        caretaker_requires_care: "Not in effect: needs a caretaker themself",
+      }),
+      revokedOn: (when) => `Removed ${when}`,
+      earlier: "Earlier caretakers",
+      notYetAuthorized:
+        "A caretaker can't act for this Person yet: acting on someone's behalf needs a " +
+        "permission that arrives with Operational Trust in a later update.",
+      addLabel: "Add a caretaker",
+      add: "Add caretaker",
+      choose: "Choose a Person",
+      noCandidates:
+        "No one can be added yet. A caretaker is another Person with the Household role who " +
+        "doesn't need a caretaker themself.",
+      needsCare: "Caretakers can be added once this Person is a minor or needs a caretaker.",
+      remove: "Remove",
+      removeLabel: (name) => `Remove ${name} as a caretaker`,
+      caretakerOf: "Caretaker of",
+      summaryNone: "No designations",
+      summaryMinor: "Minor",
+      summaryRequires: "Needs a caretaker",
+      summaryCaretakers: (n) => (n === 1 ? "1 caretaker" : `${n} caretakers`),
+      working: "Saving…",
+      confirmRemove: (name, person) =>
+        Object.freeze({
+          title: `Remove ${name} as a caretaker?`,
+          message:
+            `${name} will no longer be a caretaker for ${person}. Other caretakers aren't ` +
+            "affected, and the record of this relationship is kept.",
+          cancel: "Keep caretaker",
+          confirm: "Remove caretaker",
+        }),
+      errors: Object.freeze({
+        not_authorized: "Only an administrator can change this.",
+        unauthorized: "Only an administrator can change this.",
+        no_such_person: "That Person no longer exists in Home Assistant.",
+        self_assignment: "A Person can't be their own caretaker.",
+        care_not_required: "This Person doesn't need a caretaker.",
+        caretaker_not_household: "A caretaker needs the Household role.",
+        caretaker_requires_care: "A Person who needs a caretaker can't be one.",
+        already_assigned: "That Person is already a caretaker here.",
+        no_relationship: "That caretaker was already removed.",
+        invalid_setup: "That change isn't valid.",
+        not_saved: "The change couldn't be saved. Nothing changed.",
+        unknown: "The change couldn't be saved. Try again.",
+      }),
     }),
     // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
     guest: Object.freeze({
@@ -584,6 +665,9 @@ export const STRINGS = Object.freeze({
         app_not_ready: "Not available yet: the Voice Evidence app is still starting.",
         model_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
         encoder_unavailable: "Not available right now: the Voice Evidence app's voice model is not ready.",
+        caretaker_required:
+          "Not available: this Person needs a caretaker, and enrolling them needs a caretaker's " +
+          "permission, which arrives with Operational Trust in a later update.",
         consent_not_granted:
           "Not available yet: this Person has not given consent for Voice Identity. Only they " +
           "can give it, on their own Person Setup.",
@@ -607,6 +691,10 @@ export const STRINGS = Object.freeze({
           unknown: "Your consent can't be read right now, so Voice Identity stays off for you.",
         }),
         decidedAt: (when) => `Recorded ${when}.`,
+        caretakerRequired:
+          "You're set up as needing a caretaker, so giving or declining consent for you is done " +
+          "by an assigned caretaker. That arrives in a later update. You can still withdraw " +
+          "consent you gave before.",
         disclosure:
           "If you give consent, the Voice Evidence app can create a voice profile from recordings " +
           "of your voice, and BehavesWell Core can use it to recognize when you are speaking. " +
@@ -652,6 +740,7 @@ export const STRINGS = Object.freeze({
           proxy_not_established: "Only this Person can make this choice.",
           trust_unavailable: "Your consent can't be saved right now. Home Assistant's Repairs says why.",
           deletion_outstanding: "Wait until deleting your voice data has been confirmed.",
+          caretaker_required: "An assigned caretaker makes this choice for you.",
           not_saved: "Your choice couldn't be saved. Nothing changed.",
           unknown: "Your choice couldn't be saved. Try again.",
         }),

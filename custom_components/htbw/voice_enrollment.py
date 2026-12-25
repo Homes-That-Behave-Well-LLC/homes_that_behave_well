@@ -33,7 +33,7 @@ from typing import Any
 from .consent import ConsentState, current_state
 from .const import ExternalStorageOutcome, VoiceEvidenceOutcome
 from .models import HTBWConfigEntry
-from .person_lifecycle import read_consent
+from .person_lifecycle import read_consent, self_consent_blocked
 from .voice_evidence import voice_identity_enabled
 
 __all__ = ["ConsentState", "EnrollmentBlocker", "EnrollmentReadiness"]
@@ -53,6 +53,7 @@ class EnrollmentBlocker(StrEnum):
     APP_NOT_READY = "app_not_ready"
     MODEL_UNAVAILABLE = "model_unavailable"
     ENCODER_UNAVAILABLE = "encoder_unavailable"
+    CARETAKER_REQUIRED = "caretaker_required"
     CONSENT_NOT_GRANTED = "consent_not_granted"
     DELETION_PENDING = "deletion_pending"
     VOICEPRINT_EXISTS = "voiceprint_exists"
@@ -109,6 +110,7 @@ def evaluate_enrollment_readiness(
     consent: ConsentState,
     voiceprint_exists: bool | None,
     deletion_outstanding: bool = False,
+    caretaker_required: bool = False,
 ) -> EnrollmentReadiness:
     """Apply the full prerequisite chain. Pure: no I/O and no side effects.
 
@@ -123,6 +125,11 @@ def evaluate_enrollment_readiness(
     )
     if blocker is not None:
         return EnrollmentReadiness(blocker)
+    if caretaker_required:
+        # A Person who requires a caretaker is enrolled only with a caretaker's
+        # authorization (DL-231), which needs a DL-57 grant that does not exist yet:
+        # their own consent alone never opens enrollment.
+        return EnrollmentReadiness(EnrollmentBlocker.CARETAKER_REQUIRED)
     if consent is not ConsentState.GRANTED:
         return EnrollmentReadiness(EnrollmentBlocker.CONSENT_NOT_GRANTED)
     if deletion_outstanding:
@@ -183,4 +190,5 @@ def enrollment_readiness(entry: HTBWConfigEntry, person_id: str) -> EnrollmentRe
         consent=current_state(record) if available else ConsentState.NOT_GIVEN,
         voiceprint_exists=(evidence.voiceprint_exists(person_id) if evidence is not None else None),
         deletion_outstanding=record is not None and record.deletion_outstanding,
+        caretaker_required=self_consent_blocked(entry, person_id),
     )

@@ -60,8 +60,20 @@ from .consent import (
     records,
     request_voiceprint_removal,
 )
-from .const import STORE_TRUST
+from .const import STORE_HOUSEHOLD, STORE_TRUST, StoreCondition
 from .models import HTBWConfigEntry
+from .person_setup import (
+    BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
+)
+from .person_setup import (
+    PersonSetupError,
+    apply_assignment,
+    apply_revocation,
+    apply_setup,
+    household_content,
+    read_setup,
+    relationships,
+)
 from .stores import PENDING_HANDLERS, StoreSet
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,6 +85,10 @@ ERR_PROXY_NOT_ESTABLISHED = "proxy_not_established"
 ERR_TRUST_UNAVAILABLE = "trust_unavailable"
 ERR_NOT_SAVED = "not_saved"
 ERR_NO_DELETION = "no_deletion_outstanding"
+# A Person who requires a caretaker does not give or decline consent alone (DL-231).
+ERR_CARETAKER_REQUIRED = "caretaker_required"
+ERR_NOT_ADMIN = "not_authorized"
+ERR_NO_PERSON = "no_such_person"
 
 
 def _stores(entry: HTBWConfigEntry) -> StoreSet | None:
@@ -102,6 +118,12 @@ def read_consent(entry: HTBWConfigEntry, person_id: str) -> tuple[bool, ConsentR
 
 def _now() -> str:
     return dt_util.utcnow().isoformat()
+
+
+def self_consent_blocked(entry: HTBWConfigEntry, person_id: str) -> bool:
+    """Whether the Person may not give or decline consent alone (DL-231; fails closed)."""
+    setup = read_setup(entry, person_id)
+    return setup is None or setup.caretaker_required
 
 
 def _require_self(hass: HomeAssistant, user: User, person_id: str) -> None:
@@ -165,8 +187,15 @@ async def async_decide(
     person_id: str,
     decision: ConsentDecision,
 ) -> None:
-    """Record the Person's own consent decision; withdrawal starts Contract D at once."""
+    """Record the Person's own consent decision; withdrawal starts Contract D at once.
+
+    A Person who requires a caretaker (DL-231) may not give or decline consent alone;
+    an unreadable Person Setup counts as requiring one (fail closed). Their own
+    withdrawal is still accepted, because it only ever stops processing.
+    """
     _require_self(hass, user, person_id)
+    if decision is not ConsentDecision.WITHDRAW and self_consent_blocked(entry, person_id):
+        raise ConsentError(ERR_CARETAKER_REQUIRED)
     stores = _require_stores(entry)
     at = _now()
 
@@ -266,12 +295,170 @@ def _person_exists(hass: HomeAssistant, registry: er.EntityRegistry, person_id: 
     )
 
 
-async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Withdraw granted consent of Persons Home Assistant deleted, and start Contract D.
+def person_exists(hass: HomeAssistant, person_id: str) -> bool:
+    """Whether Home Assistant has this Person now (registry entry or live state)."""
+    return _person_exists(hass, er.async_get(hass), person_id)
 
-    Only a Person with neither an entity registry entry nor a live state counts as
-    deleted, so a Person whose integration has not loaded yet is never affected.
+
+def _require_admin(user: User) -> None:
+    """Person Setup and caretaker assignment are administrative (DL-231 clauses 1 and 3).
+
+    Home Assistant's native administrator, as for every other administrative change
+    (DL-227); never a parallel BehavesWell role.
     """
+    if not (user.is_active and not user.system_generated and user.is_admin):
+        raise PersonSetupError(ERR_NOT_ADMIN)
+
+
+def _require_person(hass: HomeAssistant, person_id: str) -> None:
+    if not any(
+        state.attributes.get(ATTR_PERSON_ID) == person_id
+        for state in hass.states.async_all(PERSON_DOMAIN)
+    ):
+        raise PersonSetupError(ERR_NO_PERSON)
+
+
+async def _async_commit_household(hass: HomeAssistant, entry: HTBWConfigEntry, change: Any) -> Any:
+    """One verified write to ``htbw.household`` (CR-2); returns what ``change`` returned.
+
+    Raises ``PersonSetupError(not_saved)`` when the Store is not ready or the write
+    could not be verified: nothing changed then.
+    """
+    # Imported here: recovery imports modules that import this one.
+    from .recovery import recovery_for  # noqa: PLC0415
+
+    stores = _stores(entry)
+    if stores is None or stores.household.condition is not StoreCondition.READY:
+        raise PersonSetupError(ERR_NOT_SAVED)
+    outcome: list[Any] = []
+
+    def _apply(content: dict[str, Any]) -> None:
+        outcome.append(change(content))
+
+    async with stores.configuration_lock:
+        result = await stores.async_commit(STORE_HOUSEHOLD, _apply)
+        if not result.verified:
+            raise PersonSetupError(ERR_NOT_SAVED)
+        recovery = recovery_for(hass, entry.entry_id)
+        if recovery is not None:
+            await recovery.async_reconcile(entry)
+    return outcome[0] if outcome else None
+
+
+async def async_update_setup(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    changes: Mapping[str, Any],
+) -> None:
+    """Set a Person's Household role, Minor or Requires Caretaker (administrators only).
+
+    Explicit designations only, never inferred (DL-231 clauses 1 and 2). A caretaker
+    relationship whose basis this change ends stays recorded but gives no standing.
+    """
+    _require_admin(user)
+    _require_person(hass, person_id)
+    at = _now()
+    await _async_commit_household(
+        hass,
+        entry,
+        lambda content: apply_setup(
+            content, person_id=person_id, changes=changes, actor=user.id, at=at
+        ),
+    )
+
+
+async def async_assign_caretaker(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    caretaker_id: str,
+    scopes: list[str],
+) -> str:
+    """Assign a caretaker to a Person (administrators only); returns the relationship key.
+
+    Records accountability and scope only: acting for the Person also needs a DL-57
+    grant (WP-24), which does not exist yet, so no delegated action opens here.
+    """
+    _require_admin(user)
+    _require_person(hass, person_id)
+    _require_person(hass, caretaker_id)
+    at = _now()
+    key: str = await _async_commit_household(
+        hass,
+        entry,
+        lambda content: apply_assignment(
+            content,
+            subject_id=person_id,
+            caretaker_id=caretaker_id,
+            scopes=scopes,
+            actor=user.id,
+            at=at,
+        ),
+    )
+    return key
+
+
+async def async_revoke_caretaker(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, relationship_id: str
+) -> None:
+    """Revoke one caretaker relationship (administrators only); the others are untouched."""
+    _require_admin(user)
+    at = _now()
+    await _async_commit_household(
+        hass,
+        entry,
+        lambda content: apply_revocation(content, key=relationship_id, actor=user.id, at=at),
+    )
+
+
+async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Revoke every active caretaker relationship whose subject or caretaker was deleted."""
+    content = household_content(entry)
+    if content is None:
+        return
+    try:
+        active = [r for r in relationships(content) if r.active]
+    except ValueError:
+        return
+    registry = er.async_get(hass)
+    gone = [
+        r.key
+        for r in active
+        if not _person_exists(hass, registry, r.subject_id)
+        or not _person_exists(hass, registry, r.caretaker_id)
+    ]
+    if not gone:
+        return
+    at = _now()
+
+    def _revoke(content: dict[str, Any]) -> None:
+        for key in gone:
+            apply_revocation(
+                content,
+                key=key,
+                actor=ACTOR_HOME_ASSISTANT,
+                at=at,
+                basis=RELATIONSHIP_PERSON_REMOVED,
+            )
+
+    try:
+        await _async_commit_household(hass, entry, _revoke)
+    except PersonSetupError:
+        _LOGGER.warning("BehavesWell Core could not record a deleted Person's caretaker change")
+
+
+async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
+    """Act on Persons Home Assistant deleted: consent, Contract D and caretaker records.
+
+    A granted consent is withdrawn and Contract D starts; every caretaker relationship
+    naming the Person, as subject or caretaker, is revoked (DL-231 clause 5). Only a
+    Person with neither an entity registry entry nor a live state counts as deleted, so
+    a Person whose integration has not loaded yet is never affected.
+    """
+    await _async_revoke_for_removed_people(hass, entry)
     stores = _stores(entry)
     content = _trust_content(stores)
     if stores is None or content is None:

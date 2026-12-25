@@ -913,7 +913,8 @@
    "component": "CMP-FND",
    "governing": [
     "DL-56",
-    "DL-148"
+    "DL-148",
+    "DL-231"
    ],
    "release": "R1-COMMITTED",
    "data": [
@@ -938,8 +939,8 @@
     "owner_approved": "yes",
     "implemented": "partial",
     "automated_verified": "partial",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [
@@ -969,7 +970,7 @@
     }
    ],
    "superseded_release_candidate": "1.0 REQUIRED (proposed; Day-1 consent gate)",
-   "readiness_note": "Partial: WP-21 built the DL-56 Voice Identity consent record, its lifecycle coordinator and Contract D cleanup (Core 0.9.0), with automated tests. Not built: Person Setup fields, proxy consent (no DL-57 grant), restore reconciliation, Remove BehavesWell Setup. Nothing in this feature is HA-DEV runtime verified or Owner accepted yet. DL-187 and DL-228 apply through WP-21 and are not mined into this feature here: whether DL-187 becomes CAP-021 requirements is a traceability decision for the Owner."
+   "readiness_note": "Partial: WP-21 built the DL-56 Voice Identity consent record, its lifecycle coordinator and Contract D cleanup (Core 0.9.0), and the DL-231 Person Setup designations (Household role, Minor, Requires Caretaker) and caretaker relationship records, with automated tests. The Core 0.9.0 consent check is Owner accepted (DL-230); BW-REQ-1217 is accepted at requirement level and no other requirement of this feature is. Not built: delegated consent (DL-57 grant, WP-24; GAP-51), restore reconciliation, Remove BehavesWell Setup. DL-231 clauses 1 to 8 are mined into this feature; DL-187 and DL-228 apply through WP-21 and are not mined here: whether DL-187 becomes CAP-021 requirements is a traceability decision for the Owner."
   },
   {
    "id": "CAP-022",

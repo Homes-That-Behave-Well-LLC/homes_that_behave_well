@@ -316,3 +316,78 @@ test("BW-REQ-1215: another Person's page offers no consent choice, an administra
   assert.ok(!html().includes("voice-consent"));
   assert.ok(!html().includes("data-consent"));
 });
+
+// Care and responsibility (WP-21, DL-231): administrator actions through the panel.
+async function withCare(path, { fail = null, answer = true } = {}) {
+  const opened = await openAt(path);
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  ha.care = {
+    available: true,
+    setup: { household_role: null, minor: true, requires_caretaker: false, caretaker_required: true },
+    caretakers: [
+      { relationship_id: "relationship~1", person_id: "alex", name: "Alex", scopes: ["voice_identity"], status: "active", standing: true, inactive_reason: null, assigned_at: null, revoked_at: null, revoked_basis: null, delegated_authority: "not_established" },
+    ],
+    caretaker_of: [],
+    candidates: [],
+  };
+  const withCareData = (person) => (person.person_id === "sam" ? { ...person, care: structuredClone(ha.care) } : person);
+  ha.hass.callWS = async (msg) => {
+    if (msg.type.startsWith("htbw/people/setup/") || msg.type.startsWith("htbw/people/caretakers/")) {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      if (msg.type === "htbw/people/caretakers/revoke") {
+        ha.care.caretakers = ha.care.caretakers.map((c) => ({ ...c, status: "revoked", standing: false }));
+      } else if (msg.type === "htbw/people/setup/update" && "minor" in msg) {
+        ha.care.setup = { ...ha.care.setup, minor: msg.minor, caretaker_required: msg.minor };
+      }
+      return withCareData(await original({ type: "htbw/people/get", person_id: msg.person_id }));
+    }
+    const result = await original(msg);
+    return msg.type === "htbw/people/get" ? withCareData(result) : result;
+  };
+  opened.asked = [];
+  panel._confirm = { ask: async (content) => (opened.asked.push(content.title), answer) };
+  await panel._loadData();
+  await settle();
+  return opened;
+}
+const careCalls = (ha) =>
+  ha.calls.filter((c) => c.type.startsWith("htbw/people/setup/") || c.type.startsWith("htbw/people/caretakers/"));
+
+test("a designation is one saved action and the page is read back from the backend", async () => {
+  const { ha, panel, html, asked } = await withCare("/people/sam/setup");
+  assert.match(html(), /data-care-minor="true">Yes/);
+  click(panel, { tag: "button", "data-action": "care-setup", "data-person-id": "sam", "data-field": "minor", "data-value": "false" });
+  await settle();
+  assert.deepEqual(careCalls(ha), [{ type: "htbw/people/setup/update", person_id: "sam", minor: false }]);
+  assert.deepEqual(asked, [], "a designation deletes nothing, so nothing is asked");
+  assert.match(html(), /data-care-minor="false">No/);
+  assert.equal(writes(ha).length, 0, "nothing native is written");
+});
+
+test("removing a caretaker asks first; keeping changes nothing, confirming removes only that one", async () => {
+  const kept = await withCare("/people/sam/setup", { answer: false });
+  const revoke = { tag: "button", "data-action": "care-revoke", "data-person-id": "sam", "data-relationship-id": "relationship~1", "data-name": "Alex" };
+  click(kept.panel, revoke);
+  await settle();
+  assert.deepEqual(kept.asked, ["Remove Alex as a caretaker?"]);
+  assert.equal(careCalls(kept.ha).length, 0);
+
+  const done = await withCare("/people/sam/setup");
+  click(done.panel, revoke);
+  await settle();
+  assert.deepEqual(careCalls(done.ha), [{ type: "htbw/people/caretakers/revoke", person_id: "sam", relationship_id: "relationship~1" }]);
+  assert.match(done.html(), /Earlier caretakers/);
+});
+
+test("adding a caretaker sends the chosen Person; a refusal is shown, not hidden", async () => {
+  const { ha, panel, html } = await withCare("/people/sam/setup", { fail: "caretaker_not_household" });
+  panel.shadowRoot.querySelector = (selector) => (selector === "[data-care-candidate]" ? { value: "alex", focus() {} } : null);
+  click(panel, { tag: "button", "data-action": "care-assign", "data-person-id": "sam" });
+  await settle();
+  assert.deepEqual(careCalls(ha), [{ type: "htbw/people/caretakers/assign", person_id: "sam", caretaker_id: "alex" }]);
+  assert.match(html(), /role="alert" data-care-error>A caretaker needs the Household role\./);
+});

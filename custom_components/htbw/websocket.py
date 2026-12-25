@@ -58,7 +58,15 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .people import get_person, list_people
-from .person_lifecycle import async_decide, async_remove_voiceprint, async_retry_deletion
+from .person_lifecycle import (
+    async_assign_caretaker,
+    async_decide,
+    async_remove_voiceprint,
+    async_retry_deletion,
+    async_revoke_caretaker,
+    async_update_setup,
+)
+from .person_setup import CARETAKER_SCOPES, HOUSEHOLD_ROLES, PersonSetupError
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import get_place, household_entry, list_places
@@ -81,6 +89,9 @@ COMMAND_PEOPLE_GET = "htbw/people/get"
 COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_VOICE_REMOVE = "htbw/people/voice_identity/remove_voiceprint"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
+COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
+COMMAND_CARETAKER_ASSIGN = "htbw/people/caretakers/assign"
+COMMAND_CARETAKER_REVOKE = "htbw/people/caretakers/revoke"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -122,6 +133,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_voice_consent,
         ws_voiceprint_removal,
         ws_voice_retry,
+        ws_setup_update,
+        ws_caretaker_assign,
+        ws_caretaker_revoke,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -220,17 +234,19 @@ async def _async_person_change(
     msg: dict[str, Any],
     change: Any,
 ) -> None:
-    """Run one of the Person's own Voice Identity changes, then return the Person.
+    """Run one Person change through ``person_lifecycle``, then return the Person.
 
-    Self only (DL-187 clause 3), enforced in ``person_lifecycle``; not administrator-gated,
-    because these are the Person's own decisions and an administrator is never their proxy.
+    Voice Identity changes are self only (DL-187 clause 3), not administrator-gated,
+    because they are the Person's own decisions and an administrator is never their
+    proxy. Person Setup and caretaker changes are administrative (DL-231) and enforced
+    again in ``person_lifecycle``.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
         await change(entry)
-    except ConsentError as err:
+    except (ConsentError, PersonSetupError) as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     person = await get_person(hass, entry, connection.user, msg["person_id"])
@@ -294,6 +310,82 @@ async def ws_voice_retry(
         connection,
         msg,
         lambda entry: async_retry_deletion(hass, entry, connection.user, msg["person_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_SETUP_UPDATE,
+        probatio.Required("person_id"): str,
+        probatio.Optional("household_role"): probatio.Any(None, probatio.In(HOUSEHOLD_ROLES)),
+        probatio.Optional("minor"): bool,
+        probatio.Optional("requires_caretaker"): bool,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_setup_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Set a Person's Household role, Minor or Requires Caretaker (DL-231; WP-21)."""
+    changes: dict[str, Any] = {
+        key: msg[key] for key in ("household_role", "minor", "requires_caretaker") if key in msg
+    }
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_update_setup(hass, entry, connection.user, msg["person_id"], changes),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CARETAKER_ASSIGN,
+        probatio.Required("person_id"): str,
+        probatio.Required("caretaker_id"): str,
+        probatio.Optional("scopes", default=list(CARETAKER_SCOPES)): [
+            probatio.In(CARETAKER_SCOPES)
+        ],
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_caretaker_assign(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Assign a caretaker to a Person: accountability and scope, no authority (DL-231)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_assign_caretaker(
+            hass, entry, connection.user, msg["person_id"], msg["caretaker_id"], msg["scopes"]
+        ),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CARETAKER_REVOKE,
+        probatio.Required("person_id"): str,
+        probatio.Required("relationship_id"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_caretaker_revoke(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Revoke one caretaker relationship; the others are untouched (DL-231)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_revoke_caretaker(hass, entry, connection.user, msg["relationship_id"]),
     )
 
 

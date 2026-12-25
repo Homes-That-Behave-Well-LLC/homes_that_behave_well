@@ -8,6 +8,7 @@
 // Node's built-in test runner (tests/frontend/).
 
 import {
+  assignCaretaker,
   createMergedPlace,
   decideVoiceConsent,
   getPerson,
@@ -17,11 +18,13 @@ import {
   listPlaces,
   removeVoiceprint,
   retryVoiceDeletion,
+  revokeCaretaker,
   saveMergedPlace,
   saveRoom,
   unmergePlace,
   updateAreaEnvironment,
   updateEnvironmentAuthority,
+  updatePersonSetup,
 } from "./api.js";
 import { NATIVE_ICON_STYLE, watchNativeRenderer } from "./area-icon.js";
 import { ENTITY_ICON_STYLE, hydrateEntityIcons, watchEntityIconRenderer, whenEntityIconRenderer } from "./entity-icon.js";
@@ -200,6 +203,11 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .references { margin: 0; padding-left: 18px; }
 .title-row .toolbar { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.care-actions { margin: 4px 0 0; }
+.care-heading { font-size: 1em; font-weight: 500; margin: 16px 0 4px; }
+.care-list { list-style: none; margin: 0; padding: 0; }
+.care-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; }
+.care-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -540,6 +548,8 @@ class HtbwPanel extends HTMLElement {
     this._personOpener = null;
     // The Person's own Voice Identity choice in progress, or its error (WP-21).
     this._voice = null;
+    // A Care and responsibility change in progress, or its error (WP-21, DL-231).
+    this._care = null;
     this._confirm = domConfirm(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
@@ -1138,6 +1148,7 @@ class HtbwPanel extends HTMLElement {
       merge: this._merge,
       notice: this._notice,
       voice: this._voice,
+      care: this._care,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
     };
@@ -1310,6 +1321,58 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(opener, ".consent-actions button");
   }
 
+  // Care and responsibility (WP-21, DL-231): each change is one saved action, sent only by
+  // an administrator; the backend enforces that again. Removing a caretaker asks first,
+  // with the safe choice focused. The answer is the Person again, which replaces the page.
+  async _careAction(action) {
+    const personId = action.dataset.personId;
+    if (!personId || (this._care && this._care.pending)) {
+      return;
+    }
+    const K = STRINGS.people.care;
+    let request;
+    let opener;
+    if (action.dataset.action === "care-setup") {
+      const field = action.dataset.field;
+      const raw = action.dataset.value;
+      const value = field === "household_role" ? raw || null : raw === "true";
+      request = () => updatePersonSetup(this._hass, personId, { [field]: value });
+      opener = `[data-action="care-setup"][data-field="${field}"]`;
+    } else if (action.dataset.action === "care-assign") {
+      const select = this.shadowRoot.querySelector("[data-care-candidate]");
+      const caretakerId = select ? select.value : "";
+      if (!caretakerId) {
+        select?.focus();
+        return;
+      }
+      request = () => assignCaretaker(this._hass, personId, caretakerId);
+      opener = "[data-care-candidate]";
+    } else {
+      const relationshipId = action.dataset.relationshipId;
+      const person = this._data.state && this._data.state.data ? this._data.state.data.name : "";
+      opener = `[data-action="care-revoke"][data-relationship-id="${relationshipId}"]`;
+      if (!(await this._confirm.ask(K.confirmRemove(action.dataset.name || "", person)))) {
+        this._focus(opener);
+        return;
+      }
+      request = () => revokeCaretaker(this._hass, personId, relationshipId);
+    }
+    const key = `person:${personId}`;
+    this._care = { personId, pending: true, error: null };
+    this._render();
+    try {
+      const person = await request();
+      this._care = null;
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      this._care = { personId, pending: false, error: (err && err.code) || "unknown" };
+    }
+    this._render();
+    this._focusQuietly(opener, "#person-care-title");
+  }
+
   _personDialogClosed() {
     const opener = this._personOpener;
     this._personOpener = null;
@@ -1415,6 +1478,12 @@ class HtbwPanel extends HTMLElement {
         action.dataset.action === "voice-retry"
       ) {
         this._voiceAction(action.dataset.action, action.dataset.personId, action.dataset.decision ?? null);
+      } else if (
+        action.dataset.action === "care-setup" ||
+        action.dataset.action === "care-assign" ||
+        action.dataset.action === "care-revoke"
+      ) {
+        this._careAction(action);
       } else if (action.dataset.action === "add-person") {
         this._openPersonDialog("create");
       } else if (action.dataset.action === "edit-person") {

@@ -203,7 +203,7 @@ function consentBlock(consent, person, voice) {
     });
   const error = voice && voice.error ? html`<p class="notice warning-box" role="alert" data-consent-error>${C.errors[voice.error] ?? C.errors.unknown}</p>` : "";
   return html`<dl class="setup-rows">${statusRow(C.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>${decidedAtText(consent) ? html`<p class="role-status subject-meta">${decidedAtText(consent)}</p>` : ""}`)}</dl>
-${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
+${deletion ? html`<p class="${consent.deletion.status === "failed" ? "notice warning-box" : "subject-meta"}" data-deletion="${consent.deletion.status}">${deletion}</p>` : ""}${consent.caretaker_required ? html`<p class="notice" data-consent-caretaker>${C.caretakerRequired}</p>` : ""}${disclosure}${error}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}${buttons.length ? html`<p class="consent-actions">${buttons}</p>` : ""}`;
 }
 
 function voiceIdentityCard(person, id, voice = null) {
@@ -215,6 +215,99 @@ function voiceIdentityCard(person, id, voice = null) {
     P.voiceIdentity.title,
     P.voiceIdentity.intro,
     html`${consent}<p class="notice" data-voice-identity="${blocker ?? "ready"}">${voiceIdentityText(blocker)}</p>`,
+  );
+}
+
+function careSummary(care) {
+  const K = P.care;
+  const setup = care.setup;
+  const parts = [];
+  if (setup.minor) {
+    parts.push(K.summaryMinor);
+  } else if (setup.requires_caretaker) {
+    parts.push(K.summaryRequires);
+  }
+  if (setup.caretaker_required) {
+    parts.push(K.summaryCaretakers(care.caretakers.filter((c) => c.status === "active").length));
+  }
+  return parts.length ? parts.join(" · ") : K.summaryNone;
+}
+
+function dateText(value) {
+  const when = value ? new Date(value) : null;
+  return when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
+}
+
+function careButton(person, field, value, label, busy) {
+  return html`<button type="button" class="button outlined" data-action="care-setup" data-person-id="${person.person_id}" data-field="${field}" data-value="${value}"${busy ? html` disabled` : ""}>${label}</button>`;
+}
+
+function caretakerStanding(caretaker) {
+  const K = P.care;
+  if (caretaker.standing) {
+    return caretaker.scopes.map((scope) => K.scope[scope] ?? scope).join(", ");
+  }
+  return K.inactive[caretaker.inactive_reason] ?? K.inactive.person_missing;
+}
+
+// Care and responsibility (WP-21, DL-231): an administrator sets the Household role, Minor
+// and Needs a caretaker, and assigns or removes caretakers, each as one saved action. The
+// Person sees their own, read only; nobody else sees it. A caretaker relationship is never
+// authority: acting for the Person needs an Operational Trust permission (DL-57, WP-24).
+function careCard(person, isAdmin, careState) {
+  const K = P.care;
+  const care = person.care;
+  if (!care) {
+    return "";
+  }
+  const intro = isAdmin ? K.intro : K.ownIntro;
+  if (!care.available) {
+    return overviewCard("person-care-title", K.title, intro, html`<p class="notice">${K.unavailable}</p>`);
+  }
+  const busy = Boolean(careState && careState.pending);
+  const setup = care.setup;
+  const role = setup.household_role === "household";
+  const requires = setup.requires_caretaker ? K.yes : setup.minor ? K.minorImplies : K.no;
+  const rows = [
+    statusRow(K.householdRole, html`<span class="setup-value" data-care-role>${role ? K.household : K.noRole}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "household_role", role ? "" : "household", role ? K.clearRole : K.setRole, busy)}</p>` : ""}`),
+    statusRow(K.minor, html`<span class="setup-value" data-care-minor="${String(setup.minor)}">${setup.minor ? K.yes : K.no}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "minor", setup.minor ? "false" : "true", setup.minor ? K.clearMinor : K.setMinor, busy)}</p>` : ""}`),
+    statusRow(K.requiresCaretaker, html`<span class="setup-value" data-care-requires="${String(setup.caretaker_required)}">${requires}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "requires_caretaker", setup.requires_caretaker ? "false" : "true", setup.requires_caretaker ? K.clearRequires : K.setRequires, busy)}</p>` : ""}`),
+  ];
+  const active = care.caretakers.filter((c) => c.status === "active");
+  const earlier = care.caretakers.filter((c) => c.status !== "active");
+  const items = active.map((c) => {
+    const name = c.name ?? K.inactive.person_missing;
+    const remove = isAdmin
+      ? html` <button type="button" class="button plain danger" data-action="care-revoke" data-person-id="${person.person_id}" data-relationship-id="${c.relationship_id}" data-name="${name}" aria-label="${K.removeLabel(name)}"${busy ? html` disabled` : ""}>${K.remove}</button>`
+      : "";
+    return html`<li data-caretaker="${c.person_id}" data-standing="${String(c.standing)}"><span class="setup-value">${name}</span> <span class="subject-meta">${caretakerStanding(c)}</span>${remove}</li>`;
+  });
+  const effective = active.some((c) => c.standing);
+  let list = "";
+  if (setup.caretaker_required || active.length) {
+    list = html`<h3 class="care-heading">${K.caretakers}</h3>${items.length ? html`<ul class="care-list">${items}</ul>` : html`<p class="subject-meta">${K.noCaretakers}</p>`}${setup.caretaker_required && !effective ? html`<p class="notice warning-box" data-care-gap>${K.lostAll}</p>` : ""}${active.length ? html`<p class="subject-meta">${K.notYetAuthorized}</p>` : ""}`;
+  }
+  let add = "";
+  if (isAdmin && setup.caretaker_required) {
+    const candidates = care.candidates ?? [];
+    add = candidates.length
+      ? html`<p class="care-add"><label for="care-candidate">${K.addLabel}</label> <select id="care-candidate" data-care-candidate><option value="">${K.choose}</option>${candidates.map((c) => html`<option value="${c.person_id}">${c.name}</option>`)}</select> <button type="button" class="button outlined" data-action="care-assign" data-person-id="${person.person_id}"${busy ? html` disabled` : ""}>${K.add}</button></p>`
+      : html`<p class="subject-meta" data-care-no-candidates>${K.noCandidates}</p>`;
+  } else if (isAdmin) {
+    add = html`<p class="subject-meta">${K.needsCare}</p>`;
+  }
+  const history = earlier.length
+    ? html`<h3 class="care-heading">${K.earlier}</h3><ul class="care-list">${earlier.map((c) => html`<li data-caretaker-earlier="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${K.revokedOn(dateText(c.revoked_at))}</span></li>`)}</ul>`
+    : "";
+  const caretakerOf = care.caretaker_of.length
+    ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c)}</span></li>`)}</ul>`
+    : "";
+  const error = careState && careState.error ? html`<p class="notice warning-box" role="alert" data-care-error>${K.errors[careState.error] ?? K.errors.unknown}</p>` : "";
+  return overviewCard(
+    "person-care-title",
+    K.title,
+    intro,
+    html`<dl class="setup-rows">${rows}</dl>${list}${add}${history}${caretakerOf}${error}${busy ? html`<p role="status" class="subject-meta">${K.working}</p>` : ""}`,
   );
 }
 
@@ -260,6 +353,9 @@ export function renderPersonOverview(state, { notice = null } = {}) {
   if (consent) {
     identityRows.push(statusRow(P.voiceIdentity.consent.label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
   }
+  if (person.care && person.care.available) {
+    rows.push(statusRow(P.care.title, html`<span class="setup-value" data-care-summary>${careSummary(person.care)}</span>`));
+  }
   const identity = overviewCard("person-identity-title", O.identityTitle, "", html`<dl class="setup-rows">${identityRows}</dl>`);
   const main = html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}
 ${identity}`;
@@ -279,7 +375,7 @@ function signInText(account) {
 // A Person's Setup tab: Home Assistant's own Person (edited in the Person dialog), then
 // BehavesWell's Person Setup, Voice Identity and Permissions, each saying what is not
 // available yet. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -306,6 +402,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null 
   );
   return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${native}
 ${overviewCard("person-setup-title", S.personSetupTitle, "", html`<p class="subject-meta">${S.personSetupNote}</p>`)}
+${careCard(person, isAdmin, care && care.personId === person.person_id ? care : null)}
 ${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}
 ${overviewCard("person-permissions-title", S.permissionsTitle, "", html`<p class="subject-meta">${S.permissionsNote}</p>`)}</section>`;
 }

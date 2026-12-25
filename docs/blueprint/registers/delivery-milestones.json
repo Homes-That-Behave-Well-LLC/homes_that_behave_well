@@ -282,9 +282,23 @@
      "new_result": "E-1 Owner check before WP-22"
     },
     {
+     "criterion": "WP-21 consent (Core 0.9.0)",
+     "classification": "SATISFIED",
+     "evidence": "DL-230: Owner PASS on HA-DEV at cb071af, observations A to K; BW-REQ-1217 accepted at requirement level; other WP-21 requirements keep their automated evidence",
+     "requirements": "BW-REQ-1217",
+     "new_result": "None: not retested"
+    },
+    {
+     "criterion": "Person Setup designations and caretaker relationships (DL-231, WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests; delegated actions closed until WP-24 and GAP-51",
+     "requirements": "BW-REQ-2300 to BW-REQ-2308",
+     "new_result": "Owner check of the WP-21 owner_retest items"
+    },
+    {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
-     "evidence": "WP-22 waits for the E-1 consent check and GAP-43 (minors) and the PROPOSED recording-retention consent wording; WP-24 waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",
+     "evidence": "WP-22 waits for WP-24 caretaker grants, GAP-51, real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231); WP-24 waits for GAP-44, GAP-49 and GAP-51; WP-23 and WP-91 follow WP-22",
      "requirements": "CAP-022, CAP-030, CAP-031, CAP-033, CAP-041, CAP-125",
      "new_result": "MA-2 scenario"
     },

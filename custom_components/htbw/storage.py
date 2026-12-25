@@ -22,6 +22,9 @@ Voice Identity household enablement and the enrollment-recording retention polic
 External Storage Path and the Voice Evidence App connection are provider-connection settings
 and stay in the config entry. The native options flow is the surface for all of them.
 
+``people`` and ``relationships`` are the Person partition (DL-231): Person Setup attributes
+and caretaker relationships, described and validated by ``person_setup.py``.
+
 Nothing here writes: ``household.py`` commits a change with one verified write (CR-2).
 This module reads records and applies a list of changes to a content copy, refusing any
 change whose record no longer matches what the caller read (no lost update).
@@ -47,6 +50,8 @@ from .const import (
     RETENTION_RETAIN,
 )
 from .models import RoomInteractionFunctionAssignment
+from .person_setup import SECTIONS as PERSON_SECTIONS
+from .person_setup import validate_content as validate_person_content
 
 SECTION_PLACES = "places"
 SECTION_MERGED = "merged"
@@ -181,10 +186,12 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     (fail closed, room-configuration-contract.md: configuration is unreadable). The data
     inside a record is parsed by its consumers, which report an unreadable Place alone.
     """
-    unknown = set(content) - set(_SECTIONS.values()) - {SECTION_SETTINGS}
+    unknown = set(content) - set(_SECTIONS.values()) - {SECTION_SETTINGS} - set(PERSON_SECTIONS)
     if unknown:
         raise ValueError(f"Unknown household sections: {sorted(unknown)}")
     settings_from_content(content)
+    # The Person partition (DL-231): Person Setup and caretaker relationships.
+    validate_person_content(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

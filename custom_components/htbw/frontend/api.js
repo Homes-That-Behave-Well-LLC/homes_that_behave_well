@@ -34,6 +34,20 @@ export function retryVoiceDeletion(hass, personId) {
   return hass.callWS({ type: "htbw/people/voice_identity/retry_deletion", person_id: personId });
 }
 
+// Person Setup designations and caretaker relationships (WP-21, DL-231). Administrators
+// only; each resolves with the Person again. A relationship is never authority.
+export function updatePersonSetup(hass, personId, changes) {
+  return hass.callWS({ type: "htbw/people/setup/update", person_id: personId, ...changes });
+}
+
+export function assignCaretaker(hass, personId, caretakerId) {
+  return hass.callWS({ type: "htbw/people/caretakers/assign", person_id: personId, caretaker_id: caretakerId });
+}
+
+export function revokeCaretaker(hass, personId, relationshipId) {
+  return hass.callWS({ type: "htbw/people/caretakers/revoke", person_id: personId, relationship_id: relationshipId });
+}
+
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------
 // Home Assistant's own commands, with the household's own session. Home Assistant decides
 // who may use each: person/list is open to any signed-in user; person/update_own_profile
