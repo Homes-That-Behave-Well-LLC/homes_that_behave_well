@@ -65,7 +65,7 @@
      "owner_result": null
     },
     {
-     "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; \u00a759 decisions",
+     "criterion": "WP-15 B, C, J: environmental authority, several sources and Merged Places; §59 decisions",
      "classification": "SATISFIED",
      "evidence": "DL-216 to DL-219: WP-12 Owner accepted, Core 0.6.0, f5d5d6d",
      "requirements": "BW-REQ-2264 to BW-REQ-2270, BW-REQ-2272",
@@ -137,9 +137,9 @@
      "owner_result": "PASS through the duplicate-name refusal (DL-222): the modal kept its values"
     },
     {
-     "criterion": "Five native buttons (\u00a7162)",
+     "criterion": "Five native buttons (§162)",
      "classification": "SATISFIED",
-     "evidence": "\u00a7162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
+     "evidence": "§162: a Node test checks variant, label, action and disabled state of each control in every state; headless rendering matched the Area modal's values (9999px radius, 40px height, 16px padding, 14px/500 type) in light, dark and 390px narrow. Save selections was used in the WP-12 acceptance (DL-219) and the Setup presentation accepted (DL-220)",
      "requirements": "DL-172; BW-REQ-2280 (Rename dirty state, DL-223)",
      "new_result": null,
      "owner_result": "Rename: FUNCTIONAL PASS (DL-222) and dirty state (blue when edited, clean when reverted) PASS with WP-19A (DL-225); the three Try again buttons rest on automated evidence"
@@ -172,7 +172,7 @@
      "criterion": "WP-15 K: P-06 and P-07",
      "classification": "BLOCKED",
      "evidence": "Owner decisions outstanding",
-     "requirements": "\u00a727, \u00a7118",
+     "requirements": "§27, §118",
      "new_result": "None in MA-1 unless decided",
      "owner_result": "Not decided; deferred beyond MS-1 by the approved Delivery Map (DL-221); open Owner decisions (DL-226)"
     },
@@ -187,7 +187,7 @@
     {
      "criterion": "DEC-06: keep the Add hub (review D6)",
      "classification": "SATISFIED",
-     "evidence": "Review \u00a7163 and \u00a7185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
+     "evidence": "Review §163 and §185: Add hub is Home Assistant's own add-entry action for a hub integration; the second flow aborts already_configured (test_config_flow.py test_second_household_entry_is_refused); the only supported way to hide it (single_config_entry) would abort the Voice Evidence App's hassio rediscovery",
      "requirements": "DEC-06 (CAP-110)",
      "new_result": null,
      "owner_result": "OWNER APPROVED (DL-226): Keep Home Assistant's native Add hub; no custom hiding"
@@ -296,9 +296,16 @@
      "new_result": "Owner check of the WP-21 owner_retest items"
     },
     {
+     "criterion": "Caretaker grants: one administrator workflow, explicit operations, delegated consent under a current grant (DL-233, WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests (Core 0.11.0); provide and withdraw consent grantable, enrollment and Voiceprint-removal operations wait for WP-22; not Owner accepted",
+     "requirements": "BW-REQ-1222, BW-REQ-2123, BW-REQ-2305, BW-REQ-2312, BW-REQ-2314 to BW-REQ-2317",
+     "new_result": "Owner check of the WP-21 owner_retest items"
+    },
+    {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
-     "evidence": "WP-22 waits for WP-24 caretaker grants, real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231); WP-24 waits for GAP-44, GAP-49 and the Owner decision on who may establish a caretaker's grant (GAP-51 resolved by DL-232); WP-23 and WP-91 follow WP-22",
+     "evidence": "WP-22 waits for real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231; the caretaker grant is built by DL-233); WP-24 policy evaluation waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",
      "requirements": "CAP-022, CAP-030, CAP-031, CAP-033, CAP-041, CAP-125",
      "new_result": "MA-2 scenario"
     },

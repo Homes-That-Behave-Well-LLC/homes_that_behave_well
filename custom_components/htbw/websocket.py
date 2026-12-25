@@ -51,6 +51,7 @@ from .commissioning import (
 )
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
+from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
 from .household import async_commit
@@ -64,6 +65,7 @@ from .person_lifecycle import (
     async_remove_voiceprint,
     async_retry_deletion,
     async_revoke_caretaker,
+    async_set_caretaker_operations,
     async_update_setup,
 )
 from .person_setup import CARETAKER_SCOPES, HOUSEHOLD_ROLES, PersonSetupError
@@ -92,6 +94,7 @@ COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_CARETAKER_ASSIGN = "htbw/people/caretakers/assign"
 COMMAND_CARETAKER_REVOKE = "htbw/people/caretakers/revoke"
+COMMAND_CARETAKER_PERMISSIONS = "htbw/people/caretakers/permissions"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -136,6 +139,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_setup_update,
         ws_caretaker_assign,
         ws_caretaker_revoke,
+        ws_caretaker_permissions,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -348,6 +352,7 @@ async def ws_setup_update(
         probatio.Optional("scopes", default=list(CARETAKER_SCOPES)): [
             probatio.In(CARETAKER_SCOPES)
         ],
+        probatio.Optional("operations", default=list): [probatio.In(GRANTABLE_OPERATIONS)],
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -356,13 +361,19 @@ async def ws_setup_update(
 async def ws_caretaker_assign(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Assign a caretaker to a Person: accountability and scope, no authority (DL-231)."""
+    """Assign a caretaker with only the operations selected (DL-231, DL-233)."""
     await _async_person_change(
         hass,
         connection,
         msg,
         lambda entry: async_assign_caretaker(
-            hass, entry, connection.user, msg["person_id"], msg["caretaker_id"], msg["scopes"]
+            hass,
+            entry,
+            connection.user,
+            msg["person_id"],
+            msg["caretaker_id"],
+            msg["scopes"],
+            msg["operations"],
         ),
     )
 
@@ -386,6 +397,36 @@ async def ws_caretaker_revoke(
         connection,
         msg,
         lambda entry: async_revoke_caretaker(hass, entry, connection.user, msg["relationship_id"]),
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CARETAKER_PERMISSIONS,
+        probatio.Required("person_id"): str,
+        probatio.Required("relationship_id"): str,
+        probatio.Required("operations"): [probatio.In(GRANTABLE_OPERATIONS)],
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_caretaker_permissions(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Set the operations one caretaker holds for the Person; none revokes (DL-233)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_set_caretaker_operations(
+            hass,
+            entry,
+            connection.user,
+            msg["person_id"],
+            msg["relationship_id"],
+            msg["operations"],
+        ),
     )
 
 

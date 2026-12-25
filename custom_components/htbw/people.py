@@ -17,8 +17,8 @@ is administrator-only. A Person's Voice Identity readiness names the first unmet
 prerequisite (``voice_enrollment``). The Person-specific steps (consent, an existing
 Voiceprint, consent and when it was decided, deletion status and the actions offered) are shown
 only to that Person, and to a caretaker only while the server finds current delegated
-authority for them (DL-232 clauses 4 and 5; ``person_lifecycle.delegated_authority``),
-which needs a DL-57 grant that WP-24 has not built, so no caretaker sees them yet. Who
+authority for them (DL-232 clauses 4 and 5; ``person_lifecycle.delegated_authority``): an
+active relationship with standing and a DL-57 grant naming the operation (DL-233). Who
 else may see a Person's information waits for policy and disclosure evaluation (WP-24)
 and is never inferred from administrator status alone (core-object-experience-standard.md
 section 8, L-6). Everyone else sees only the household-wide prerequisites.
@@ -40,11 +40,13 @@ from .authorization import (
 )
 from .consent import ConsentDecision, ConsentError, ConsentState, summary
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
+from .delegated_access import GRANTABLE_OPERATIONS
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
     delegated_authority,
     person_exists,
     read_consent,
+    read_grants,
     self_consent_blocked,
 )
 from .person_setup import (
@@ -264,9 +266,10 @@ def _care(
     Both projections, the Person's caretakers and whom the Person cares for, read the
     one relationship record set (DL-71). Names are read live; no user identifier is
     returned. Every relationship says whether it gives caretaker standing now and, if
-    not, why; delegated actions also need a DL-57 grant, which does not exist yet.
-    Whether the Person is a caretaker is derived from their active assignments, never
-    stored (DL-232 clause 1), and receiving care never bars it (clause 2).
+    not, why, and which operations its DL-57 grant names (DL-233); its authority is in
+    effect only with both. Whether the Person is a caretaker is derived from their active
+    assignments, never stored (DL-232 clause 1), and receiving care never bars it
+    (clause 2). An unreadable ``htbw.trust`` shows no operations (``grants_available``).
     """
     content = household_content(entry)
     try:
@@ -275,6 +278,8 @@ def _care(
     except ValueError:
         return {"available": False}
     names = _names(hass)
+    held = read_grants(entry)
+    in_force = {g.relationship_id: g for g in held or [] if g.active}
 
     def _exists(pid: str) -> bool:
         return person_exists(hass, pid)
@@ -293,9 +298,14 @@ def _care(
             "assigned_at": record.assigned["at"],
             "revoked_at": record.revoked["at"] if record.revoked else None,
             "revoked_basis": record.revoked["basis"] if record.revoked else None,
-            # Acting for the Person needs a DL-57 grant (WP-24): never established yet.
-            "delegated_authority": "not_established",
         }
+        grant = in_force.get(record.key) if record.active and record.for_person else None
+        view["operations"] = list(grant.operations) if grant is not None else []
+        view["permissions_changed_at"] = grant.changed_at if grant is not None else None
+        # Authority is in effect only with standing and a grant naming an operation.
+        view["delegated_authority"] = (
+            "established" if view["standing"] and view["operations"] else "not_established"
+        )
         return view
 
     setup = setups.get(person_id, NO_SETUP)
@@ -309,6 +319,7 @@ def _care(
             _view(r, r.subject_id) for r in records if r.caretaker_id == person_id and r.active
         ],
         "is_caretaker": is_caretaker(records, person_id),
+        "grants_available": held is not None,
     }
     if user.is_admin and setup.caretaker_required:
         assigned = {
@@ -326,6 +337,8 @@ def _care(
             ),
             key=lambda c: (str(c["name"]).casefold(), c["person_id"]),
         )
+        # Only operations Core can carry out are offered (DL-233 clause 4).
+        care["grantable_operations"] = list(GRANTABLE_OPERATIONS)
     return care
 
 

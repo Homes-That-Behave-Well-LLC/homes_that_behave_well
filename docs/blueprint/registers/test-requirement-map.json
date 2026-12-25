@@ -1037,14 +1037,6 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: removal per caretaker, never shown as authority",
-   "requirements": [
-    "BW-REQ-2304",
-    "BW-REQ-2307"
-   ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
-  },
-  {
    "test": "tests/frontend/person-care.test.mjs::a caretaker without standing says why, and losing every caretaker is a visible gap",
    "requirements": [
     "BW-REQ-2307"
@@ -1075,11 +1067,11 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
+   "test": "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
    "requirements": [
     "BW-REQ-2303"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   },
   {
    "test": "tests/components/htbw/test_person_care.py::test_caretaker_status_is_derived_from_active_assignments_only",
@@ -1103,7 +1095,8 @@
     "BW-REQ-2307",
     "BW-REQ-2311",
     "BW-REQ-2312",
-    "BW-REQ-2313"
+    "BW-REQ-2313",
+    "BW-REQ-2315"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
@@ -1147,9 +1140,147 @@
   {
    "test": "tests/components/htbw/test_person_care.py::test_authority_is_checked_again_inside_the_write",
    "requirements": [
-    "BW-REQ-2312"
+    "BW-REQ-2312",
+    "BW-REQ-2315"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_grant_names_each_operation_and_keeps_every_change",
+   "requirements": [
+    "BW-REQ-1222",
+    "BW-REQ-2315",
+    "BW-REQ-2317"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_only_implemented_operations_can_be_granted",
+   "requirements": [
+    "BW-REQ-2314"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_person_is_never_granted_authority_over_themself",
+   "requirements": [
+    "BW-REQ-2315"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_grant_permits_only_its_relationship_grantee_subject_and_operations",
+   "requirements": [
+    "BW-REQ-2305",
+    "BW-REQ-2315"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_ending_a_relationship_revokes_only_its_own_grant",
+   "requirements": [
+    "BW-REQ-2317"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_the_grant_records_are_read_whole_or_not_at_all",
+   "requirements": [
+    "BW-REQ-2315"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected",
+   "requirements": [
+    "BW-REQ-2314",
+    "BW-REQ-2315",
+    "BW-REQ-2123"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_changing_and_removing_permissions_take_effect_at_once",
+   "requirements": [
+    "BW-REQ-2317",
+    "BW-REQ-2312"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_removing_a_caretaker_ends_their_grant_and_keeps_the_others",
+   "requirements": [
+    "BW-REQ-2317",
+    "BW-REQ-2311"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_save_that_stops_half_way_leaves_no_effective_grant",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_trust_store_that_cannot_be_read_refuses_before_anything_is_written",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_removal_whose_grant_record_cannot_be_written_still_ends_authority",
+   "requirements": [
+    "BW-REQ-2316",
+    "BW-REQ-2317"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_permissions_need_a_caretaker_with_standing_and_an_administrator",
+   "requirements": [
+    "BW-REQ-2314",
+    "BW-REQ-2315"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_a_person_deleted_in_home_assistant_ends_the_grants_resting_on_them",
+   "requirements": [
+    "BW-REQ-2317"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly",
+   "requirements": [
+    "BW-REQ-2314",
+    "BW-REQ-2304",
+    "BW-REQ-2307"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::unsaved permission choices are shown as unsaved and compared with the grant",
+   "requirements": [
+    "BW-REQ-2314"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person with only the permissions chosen",
+   "requirements": [
+    "BW-REQ-2314"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   }
  ]
 }

@@ -1153,7 +1153,8 @@
    "description": "Grants one person explicit, scoped authority to act for another (delegated access, proxy).",
    "component": "CMP-OPT",
    "governing": [
-    "DL-57"
+    "DL-57",
+    "DL-233"
    ],
    "release": "R1-COMMITTED",
    "data": [
@@ -1174,8 +1175,8 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
     "ha_dev_runtime_verified": "no",
     "owner_accepted": "no",
     "release_ready": "no"
@@ -1183,6 +1184,7 @@
    "issues": [],
    "open_decisions": [],
    "work_packages": [
+    "WP-21",
     "WP-24"
    ],
    "release_evidence": [
@@ -1198,7 +1200,8 @@
     }
    ],
    "release_conflicts": [],
-   "superseded_release_candidate": "UNRESOLVED"
+   "superseded_release_candidate": "UNRESOLVED",
+   "readiness_note": "Partial: WP-21 built the DL-233 caretaker grant (DL-57) in htbw.trust: one administrator workflow in Person Setup's Care and responsibility card issues, changes and revokes a caretaker's Voice Identity grant (provide and withdraw consent), bound to the caretaker relationship; removing the relationship makes the grant ineffective at once; delegated consent is checked server-side against the current relationship, Household role and grant, rechecked inside the write; automated tests only, not Owner accepted. Not built: enrollment and Voiceprint-removal operations (WP-22), policy evaluation, GAP-44 explanation visibility and GAP-49 emergency revocation (WP-24)."
   },
   {
    "id": "CAP-030",

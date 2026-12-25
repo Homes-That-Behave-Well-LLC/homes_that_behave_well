@@ -7,7 +7,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { renderPersonOverview, renderPersonSetup } from "../../custom_components/htbw/frontend/people.js";
+import {
+  careDirty,
+  emptyCareDraft,
+  renderPersonOverview,
+  renderPersonSetup,
+} from "../../custom_components/htbw/frontend/people.js";
 
 const READY = (data) => ({ status: "ready", data, error: null });
 const SETUP = (extra = {}) => ({
@@ -29,9 +34,19 @@ const CARETAKER = (extra = {}) => ({
   revoked_at: null,
   revoked_basis: null,
   delegated_authority: "not_established",
+  operations: [],
+  permissions_changed_at: null,
   ...extra,
 });
-const CARE = (extra = {}) => ({ available: true, setup: SETUP(), caretakers: [], caretaker_of: [], ...extra });
+const CARE = (extra = {}) => ({
+  available: true,
+  setup: SETUP(),
+  caretakers: [],
+  caretaker_of: [],
+  grants_available: true,
+  ...extra,
+});
+const GRANTABLE = ["provide_consent", "withdraw_consent"];
 const PERSON = (care, extra = {}) =>
   READY({
     person_id: "sam",
@@ -58,22 +73,94 @@ test("an administrator sets the designations, each as its own explicit action", 
   assert.ok(!view.includes("care-assign"), "no caretaker can be added for a Person who needs none");
 });
 
-test("a minor with two caretakers: removal per caretaker, never shown as authority", () => {
+test("a minor with two caretakers: each has their own permissions, chosen explicitly", () => {
   const care = CARE({
     setup: SETUP({ minor: true, caretaker_required: true }),
-    caretakers: [CARETAKER(), CARETAKER({ relationship_id: "relationship~2", person_id: "robin", name: "Robin" })],
+    caretakers: [
+      CARETAKER({ operations: ["withdraw_consent"], delegated_authority: "established" }),
+      CARETAKER({ relationship_id: "relationship~2", person_id: "robin", name: "Robin" }),
+    ],
     candidates: [{ person_id: "kim", name: "Kim" }],
+    grantable_operations: GRANTABLE,
   });
   const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
   assert.match(view, /data-care-minor="true">Yes/);
   assert.match(view, /data-care-requires="true">Yes, as a minor/);
-  assert.match(view, /data-caretaker="alex" data-standing="true"><span class="setup-value">Alex<\/span> <span class="subject-meta">Voice Identity<\/span>/);
+  assert.match(view, /data-caretaker="alex" data-standing="true" data-authority="established"><span class="setup-value">Alex<\/span> <span class="subject-meta">Can act within the permissions below<\/span>/);
+  assert.match(view, /data-caretaker="robin" data-standing="true" data-authority="not_established"><span class="setup-value">Robin<\/span> <span class="subject-meta">Can&#39;t act: no permissions given<\/span>/);
+  // Alex holds withdrawal only; Robin holds nothing. Each box is the grant as it stands.
+  assert.match(view, /<legend>What Alex can do<\/legend>/);
+  assert.match(view, /id="care-op-relationship~1-withdraw_consent" data-care-op="withdraw_consent" data-relationship-id="relationship~1" data-person-id="sam" checked> Withdraw Voice Identity consent/);
+  assert.match(view, /id="care-op-relationship~1-provide_consent" data-care-op="provide_consent" data-relationship-id="relationship~1" data-person-id="sam"> Give or decline Voice Identity consent/);
+  assert.ok(!/data-relationship-id="relationship~2" data-person-id="sam" checked/.test(view), "Robin holds nothing");
+  assert.match(view, /class="button outlined" data-action="care-permissions" data-person-id="sam" data-relationship-id="relationship~1" aria-label="Save permissions for Alex">Save permissions/);
   assert.match(view, /data-action="care-revoke" data-person-id="sam" data-relationship-id="relationship~1" data-name="Alex" aria-label="Remove Alex as a caretaker"/);
-  assert.match(view, /data-relationship-id="relationship~2"/);
-  assert.match(view, /A caretaker can&#39;t act for this Person yet/);
+  // Unbuilt operations are never offered as working permissions.
+  assert.ok(!view.includes('data-care-op="manage_enrollment"'));
+  assert.ok(!view.includes('data-care-op="request_voiceprint_removal"'));
+  assert.match(view, /data-care-later>Managing voice enrollment and asking to remove a Voiceprint can&#39;t be given yet/);
+  // Adding: a caretaker and the permissions to give, saved together; nothing preselected.
   assert.match(view, /<select id="care-candidate" data-care-candidate><option value="">Choose a Person<\/option><option value="kim">Kim<\/option>/);
-  assert.match(view, /data-action="care-assign" data-person-id="sam">Add caretaker/);
-  assert.ok(!view.includes("data-care-gap"), "a caretaker in effect is not a gap");
+  assert.match(view, /id="care-add-op-provide_consent" data-care-add-op="provide_consent" data-person-id="sam"> Give/);
+  assert.ok(!/data-care-add-op="[a-z_]+" data-person-id="sam" checked/.test(view), "nothing preselected");
+  assert.match(view, /A caretaker can do only what you select\. Being a caretaker gives no permission by itself\./);
+  assert.match(view, /class="button outlined" data-action="care-assign" data-person-id="sam">Add caretaker/);
+  assert.ok(!view.includes("data-care-gap"), "a caretaker who can act is not a gap");
+});
+
+test("unsaved permission choices are shown as unsaved and compared with the grant", () => {
+  const care = CARE({
+    setup: SETUP({ minor: true, caretaker_required: true }),
+    caretakers: [CARETAKER({ operations: ["withdraw_consent"], delegated_authority: "established" })],
+    candidates: [{ person_id: "kim", name: "Kim" }],
+    grantable_operations: GRANTABLE,
+  });
+  const draft = { rows: { "relationship~1": ["withdraw_consent", "provide_consent"] }, add: { caretaker: "kim", operations: [] } };
+  assert.deepEqual(careDirty(care, draft), ["row:relationship~1", "add"]);
+  const view = renderPersonSetup(PERSON(care), { isAdmin: true, care: { personId: "sam", pending: false, error: null, draft } }).value;
+  assert.match(view, /data-care-op="provide_consent" data-relationship-id="relationship~1" data-person-id="sam" checked>/);
+  assert.match(view, /class="button accent" data-action="care-permissions"/);
+  assert.match(view, /<option value="kim" selected>Kim<\/option>/);
+  assert.match(view, /class="button accent" data-action="care-assign"/);
+  // The grant's own set is not a change, whatever the order chosen.
+  assert.deepEqual(careDirty(care, { rows: { "relationship~1": ["withdraw_consent"] }, add: { caretaker: "", operations: [] } }), []);
+  assert.deepEqual(careDirty(care, emptyCareDraft()), []);
+});
+
+test("a caretaker without a grant is a visible gap: being assigned is not being able to act", () => {
+  const care = CARE({
+    setup: SETUP({ minor: true, caretaker_required: true }),
+    caretakers: [CARETAKER()],
+    candidates: [],
+    grantable_operations: GRANTABLE,
+  });
+  const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
+  assert.match(view, /data-care-gap>No one can act for this Person until a caretaker is assigned and given permission\./);
+});
+
+test("the Person sees their caretakers' permissions read only, and what they may do for others", () => {
+  const care = CARE({
+    setup: SETUP({ minor: true, caretaker_required: true }),
+    caretakers: [CARETAKER({ operations: ["provide_consent", "withdraw_consent"], delegated_authority: "established" })],
+    caretaker_of: [CARETAKER({ relationship_id: "relationship~9", person_id: "kim", name: "Kim", operations: ["withdraw_consent"], kind: "person" })],
+  });
+  const view = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false }).value;
+  assert.ok(!view.includes('data-care-op="'), "no permission can be changed by the Person");
+  assert.ok(!view.includes("care-revoke"));
+  assert.match(view, /data-care-operations="provide_consent withdraw_consent">Give or decline Voice Identity consent, Withdraw Voice Identity consent/);
+  assert.match(view, /data-caretaker-of="kim" data-kind="person">.*data-care-operations="withdraw_consent">Withdraw Voice Identity consent/);
+});
+
+test("unreadable permissions are said, never shown as none", () => {
+  const care = CARE({
+    setup: SETUP({ minor: true, caretaker_required: true }),
+    caretakers: [CARETAKER()],
+    grants_available: false,
+    grantable_operations: GRANTABLE,
+  });
+  const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
+  assert.match(view, /Permissions can&#39;t be read right now\./);
+  assert.ok(!view.includes("data-care-op"));
 });
 
 test("a caretaker without standing says why, and losing every caretaker is a visible gap", () => {
@@ -86,7 +173,7 @@ test("a caretaker without standing says why, and losing every caretaker is a vis
     candidates: [],
   });
   const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
-  assert.match(view, /data-standing="false"><span class="setup-value">Alex<\/span> <span class="subject-meta">Not in effect: no Household role/);
+  assert.match(view, /data-standing="false" data-authority="not_established"><span class="setup-value">Alex<\/span> <span class="subject-meta">Not in effect: no Household role/);
   assert.match(view, /data-care-gap>No one can act for this Person until a caretaker is assigned/);
   assert.match(view, /Earlier caretakers.*data-caretaker-earlier="robin"><span class="setup-value">Robin<\/span> <span class="subject-meta">Removed /s);
   assert.match(view, /data-care-no-candidates>No one can be added yet/);

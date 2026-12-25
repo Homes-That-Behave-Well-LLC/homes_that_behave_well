@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 930,
-  "cited": 57,
-  "file_level_only": 873
+  "cases": 951,
+  "cited": 58,
+  "file_level_only": 893
  },
  "entries": [
   {
@@ -725,6 +725,313 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_grant_names_each_operation_and_keeps_every_change",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-1222: subject, grantee, operations, basis, issuance; changes append.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1222",
+    "BW-REQ-2315",
+    "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_only_implemented_operations_can_be_granted",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "DL-233 clause 4: enrollment and removal requests are not granted as if they worked.",
+   "cites": [
+    "DL-233"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2314"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_person_is_never_granted_authority_over_themself",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_is_never_granted_authority_over_themself",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_grant_permits_only_its_relationship_grantee_subject_and_operations",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_a_grant_permits_only_its_relationship_grantee_subject_and_operations",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2305",
+    "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_ending_a_relationship_revokes_only_its_own_grant",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_ending_a_relationship_revokes_only_its_own_grant",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_the_grant_records_are_read_whole_or_not_at_all",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_the_grant_records_are_read_whole_or_not_at_all",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "A, B, C, D, E: explicit selection, no automatic grant, independent caretakers.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2123",
+    "BW-REQ-2314",
+    "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_changing_and_removing_permissions_take_effect_at_once",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "G, H, I: a caretaker acts only within the grant as it stands now.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2312",
+    "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_removing_a_caretaker_ends_their_grant_and_keeps_the_others",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "J: the relationship ends, its grant ends with it, other caretakers are unchanged.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2311",
+    "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_save_that_stops_half_way_leaves_no_effective_grant",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "K: the relationship is saved first; a failed grant write reports and grants nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_trust_store_that_cannot_be_read_refuses_before_anything_is_written",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_a_trust_store_that_cannot_be_read_refuses_before_anything_is_written",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_removal_whose_grant_record_cannot_be_written_still_ends_authority",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "The relationship ends first; reconciliation records the grant's revocation later.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2316",
+    "BW-REQ-2317"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_permissions_need_a_caretaker_with_standing_and_an_administrator",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "Household eligibility and native administrator authority (DL-233 clauses 1, 3).",
+   "cites": [
+    "DL-233"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2314",
+    "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_a_person_deleted_in_home_assistant_ends_the_grants_resting_on_them",
+   "file": "tests/components/htbw/test_caretaker_grants.py",
+   "runner": "pytest",
+   "behaviour": "test_a_person_deleted_in_home_assistant_ends_the_grants_resting_on_them",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2317"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -6599,9 +6906,10 @@
    "id": "tests/components/htbw/test_person_care.py::test_changing_caretakers_changes_authority_never_the_consent",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "DL-232 clauses 3 to 5: the authoritative Dad-to-Mom scenario, checked on the server.",
+   "behaviour": "DL-232 clauses 3 to 5 with DL-233 grants: the Dad-to-Mom scenario, on the server.",
    "cites": [
-    "DL-232"
+    "DL-232",
+    "DL-233"
    ],
    "components": [],
    "capabilities": [],
@@ -6615,7 +6923,8 @@
     "BW-REQ-2307",
     "BW-REQ-2311",
     "BW-REQ-2312",
-    "BW-REQ-2313"
+    "BW-REQ-2313",
+    "BW-REQ-2315"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -6626,10 +6935,8 @@
    "id": "tests/components/htbw/test_person_care.py::test_without_a_grant_no_caretaker_can_manage_consent_in_core",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "In Core today no DL-57 grant exists (WP-24): every delegated action is refused.",
-   "cites": [
-    "DL-57"
-   ],
+   "behaviour": "A caretaker assigned with no operation selected holds no grant: all refused.",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -6650,9 +6957,10 @@
    "id": "tests/components/htbw/test_person_care.py::test_authority_is_checked_again_inside_the_write",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "DL-232 clause 4: authority that ends while the write waits is never used.",
+   "behaviour": "DL-232 clause 4: a grant revoked while the write waits is never used (DL-233).",
    "cites": [
-    "DL-232"
+    "DL-232",
+    "DL-233"
    ],
    "components": [],
    "capabilities": [],
@@ -6662,7 +6970,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2312"
+    "BW-REQ-2312",
+    "BW-REQ-2315"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -16677,10 +16986,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
+   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person with only the permissions chosen",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "adding a caretaker sends the chosen Person; a refusal is shown, not hidden",
+   "behaviour": "adding a caretaker sends the chosen Person with only the permissions chosen",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -16690,8 +16999,67 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2303"
+    "BW-REQ-2314"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker with nobody chosen asks for one and sends nothing",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "adding a caretaker with nobody chosen asks for one and sends nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a refused save is shown, keeps the choice, and the page is read again",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::leaving with unsaved caretaker permissions asks first, and discarding drops them",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "leaving with unsaved caretaker permissions asks first, and discarding drops them",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17090,10 +17458,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: removal per caretaker, never shown as authority",
+   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "a minor with two caretakers: removal per caretaker, never shown as authority",
+   "behaviour": "a minor with two caretakers: each has their own permissions, chosen explicitly",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17104,8 +17472,87 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2304",
-    "BW-REQ-2307"
+    "BW-REQ-2307",
+    "BW-REQ-2314"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::unsaved permission choices are shown as unsaved and compared with the grant",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "unsaved permission choices are shown as unsaved and compared with the grant",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2314"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a caretaker without a grant is a visible gap: being assigned is not being able to act",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a caretaker without a grant is a visible gap: being assigned is not being able to act",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::the Person sees their caretakers' permissions read only, and what they may do for others",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the Person sees their caretakers' permissions read only, and what they may do for others",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::unreadable permissions are said, never shown as none",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "unreadable permissions are said, never shown as none",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -21772,7 +22219,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 210,
-  "UNRESOLVED": 90
+  "REQUIREMENT": 226,
+  "UNRESOLVED": 95
  }
 }

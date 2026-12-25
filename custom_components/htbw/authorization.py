@@ -9,9 +9,11 @@ experience mechanism Owner direction (#226)*, item 4).
   Websocket commands enforce this with Home Assistant's own
   ``ws_require_user(allow_system_user=False)``.
 - The relationship between a user and a Person is ``self`` only when the Person is
-  linked to that user. Proxy authority needs a DL-57 Delegated Access Grant, and no
-  grant mechanism exists, so it is never established: it fails closed, and
-  administrator status never establishes it.
+  linked to that user. Acting for another Person needs a DL-57 Delegated Access Grant
+  for one capability and operation, held in ``htbw.trust`` (``delegated_access.py``) and
+  evaluated with the caretaker relationship it rests on by
+  ``person_lifecycle.delegated_authority`` (DL-233). There is no general proxy status,
+  and administrator status never establishes authority.
 
 Home Assistant People stay authoritative (DL-31): Persons are read from their native
 ``person`` entities and never copied.
@@ -70,24 +72,11 @@ def subject_relationship(hass: HomeAssistant, user: User, person_id: str) -> Sub
     return SubjectRelationship.NONE
 
 
-def voice_identity_grant(
-    hass: HomeAssistant, caretaker_id: str, subject_id: str, operation: str
-) -> str | None:
-    """The DL-57 Delegated Access Grant for one Voice Identity operation, if one is current.
-
-    Returns the grant's identifier, or None. A grant names its subject, grantee, specific
-    operations, scope, grant basis and effective and revocation time (BW-REQ-1222), and
-    who may establish one for a Person who requires a caretaker is WP-24's to define. No
-    grant mechanism exists yet, so there is never a current grant: every delegated
-    consent action fails closed here, whoever asks (BW-REQ-1221, BW-REQ-2305).
-    """
-    return None
-
-
 def proxy_authority(hass: HomeAssistant, user: User, person_id: str) -> SubjectRelationship:
-    """Delegated authority over another Person: never established (fails closed).
+    """General proxy authority over another Person: never established (fails closed).
 
-    DL-57 requires a Delegated Access Grant, a Stewardship-owned record that does not
-    exist yet. Until it does, no user, administrator or not, holds proxy authority.
+    DL-57 authority exists only per capability and operation, through a Delegated Access
+    Grant (DL-233; ``person_lifecycle.delegated_authority``). Nothing holds authority over
+    a Person in general, and no user, administrator or not, is a proxy by status.
     """
     return SubjectRelationship.PROXY_NOT_ESTABLISHED

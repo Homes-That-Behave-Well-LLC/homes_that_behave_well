@@ -21,6 +21,7 @@ import {
   revokeCaretaker,
   saveMergedPlace,
   saveRoom,
+  setCaretakerPermissions,
   unmergePlace,
   updateAreaEnvironment,
   updateEnvironmentAuthority,
@@ -64,7 +65,7 @@ import {
   vocabularyWithout,
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
-import { GUEST_ID, personPath } from "./people.js";
+import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath } from "./people.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -207,7 +208,11 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-heading { font-size: 1em; font-weight: 500; margin: 16px 0 4px; }
 .care-list { list-style: none; margin: 0; padding: 0; }
 .care-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; }
-.care-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.care-add { margin: 12px 0 0; }
+.care-add p { margin: 4px 0; }
+.care-permissions { border: 0; margin: 4px 0 0; padding: 0; flex-basis: 100%; }
+.care-permissions legend { padding: 0; color: var(--secondary-text-color); }
+.care-permission { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -573,8 +578,16 @@ class HtbwPanel extends HTMLElement {
       },
       afterFailure: () => this._focus('.merge-form [role="alert"]') ?? this._focus(".merge-form h2"),
     };
+    // Caretaker permissions being chosen on a Person's Setup page (DL-233).
+    this._careSource = {
+      isDirty: () => this._careDirty().length > 0,
+      save: () => this._saveCareDraft(),
+      discard: () => this._discardCareDraft(),
+      afterFailure: () => this._focus("[data-care-error]") ?? this._focus("#person-care-title"),
+    };
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
+    this._guard.register(this._careSource);
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -1328,32 +1341,183 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(opener, ".consent-actions button");
   }
 
-  // Care and responsibility (WP-21, DL-231): each change is one saved action, sent only by
-  // an administrator; the backend enforces that again. Removing a caretaker asks first,
-  // with the safe choice focused. The answer is the Person again, which replaces the page.
+  // Care and responsibility (WP-21, DL-231, DL-233). Designations are one saved action each.
+  // Caretakers and their permissions are one workflow: the administrator chooses a caretaker
+  // and the permissions to give, or changes a caretaker's permissions, and saves; the choice
+  // is held as unsaved input (Unsaved Changes Protection, DL-223) until then. Removing a
+  // caretaker asks first, with the safe choice focused. Only an administrator sends these;
+  // the backend enforces that again. The answer is the Person again, which replaces the page.
+  _careDraft(personId) {
+    const care = this._care && this._care.personId === personId ? this._care : null;
+    return care && care.draft ? care.draft : emptyCareDraft();
+  }
+
+  _careState(personId, changes) {
+    const current = this._care && this._care.personId === personId ? this._care : { personId, pending: false, error: null };
+    this._care = { draft: this._careDraft(personId), ...current, ...changes };
+  }
+
+  _currentPerson() {
+    const data = this._data.state && this._data.state.data;
+    return data && this._data.key === `person:${data.person_id}` ? data : null;
+  }
+
+  // A permission box or the caretaker choice changed: kept as unsaved input only.
+  _onCareChange(target) {
+    const personId = target.dataset.personId ?? this._currentPerson()?.person_id;
+    if (!personId || (this._care && this._care.pending)) {
+      return false;
+    }
+    const draft = this._careDraft(personId);
+    let focus;
+    if (target.matches("input[data-care-op]")) {
+      const relationship = target.dataset.relationshipId;
+      const person = this._currentPerson();
+      const caretaker = person?.care?.caretakers.find((c) => c.relationship_id === relationship);
+      if (!caretaker) {
+        return true;
+      }
+      const chosen = new Set(draftOperations(caretaker, draft));
+      target.checked ? chosen.add(target.dataset.careOp) : chosen.delete(target.dataset.careOp);
+      draft.rows = { ...draft.rows, [relationship]: [...chosen] };
+      focus = `input[data-care-op="${target.dataset.careOp}"][data-relationship-id="${relationship}"]`;
+    } else if (target.matches("input[data-care-add-op]")) {
+      const chosen = new Set(draft.add.operations);
+      target.checked ? chosen.add(target.dataset.careAddOp) : chosen.delete(target.dataset.careAddOp);
+      draft.add = { ...draft.add, operations: [...chosen] };
+      focus = `input[data-care-add-op="${target.dataset.careAddOp}"]`;
+    } else if (target.matches("select[data-care-candidate]")) {
+      draft.add = { ...draft.add, caretaker: target.value };
+      focus = "[data-care-candidate]";
+    } else {
+      return false;
+    }
+    this._careState(personId, { draft, error: null });
+    this._render();
+    this._focus(focus);
+    return true;
+  }
+
+  _careDirty() {
+    const person = this._currentPerson();
+    return person ? careDirty(person.care, this._careDraft(person.person_id)) : [];
+  }
+
+  // Save every unsaved care choice, one at a time; stops at the first failure.
+  async _saveCareDraft() {
+    const person = this._currentPerson();
+    if (!person) {
+      return true;
+    }
+    for (const unit of careDirty(person.care, this._careDraft(person.person_id))) {
+      const ok = unit === "add"
+        ? await this._careSave(person.person_id, "add")
+        : await this._careSave(person.person_id, unit.slice("row:".length));
+      if (!ok) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  _discardCareDraft() {
+    if (this._care) {
+      this._care = { ...this._care, draft: emptyCareDraft(), error: null };
+    }
+    this._render();
+  }
+
+  // One Save: the new caretaker with the permissions chosen, or one caretaker's permissions.
+  async _careSave(personId, unit) {
+    const draft = this._careDraft(personId);
+    let request;
+    if (unit === "add") {
+      if (!draft.add.caretaker) {
+        this._careState(personId, { error: "choose_caretaker" });
+        this._render();
+        this._focus("[data-care-candidate]");
+        return false;
+      }
+      request = () => assignCaretaker(this._hass, personId, draft.add.caretaker, draft.add.operations);
+    } else {
+      const caretaker = this._currentPerson()?.care?.caretakers.find((c) => c.relationship_id === unit);
+      if (!caretaker) {
+        return false;
+      }
+      request = () => setCaretakerPermissions(this._hass, personId, unit, draftOperations(caretaker, draft));
+    }
+    return this._careRequest(personId, request, (saved) => {
+      if (unit === "add") {
+        saved.add = emptyCareDraft().add;
+      } else {
+        const rows = { ...saved.rows };
+        delete rows[unit];
+        saved.rows = rows;
+      }
+    });
+  }
+
+  // Send one care change. On success the Person replaces the page and ``settle`` clears the
+  // saved part of the draft. On failure the draft is kept and the error shown; the Person is
+  // read again, so the page shows what is actually in effect (a half-saved caretaker holds
+  // no permission).
+  async _careRequest(personId, request, settle = null) {
+    const key = `person:${personId}`;
+    this._careState(personId, { pending: true, error: null });
+    this._render();
+    let ok = true;
+    try {
+      const person = await request();
+      const draft = this._careDraft(personId);
+      if (settle) {
+        settle(draft);
+      }
+      this._care = { personId, pending: false, error: null, draft };
+      if (this._data.key === key) {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+      }
+    } catch (err) {
+      ok = false;
+      this._careState(personId, { pending: false, error: (err && err.code) || "unknown" });
+      try {
+        const person = await getPerson(this._hass, personId);
+        if (this._data.key === key) {
+          this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
+        }
+      } catch (_reload) {
+        // The page keeps what it had; the error says the change was not saved.
+      }
+    }
+    this._render();
+    return ok;
+  }
+
   async _careAction(action) {
     const personId = action.dataset.personId;
     if (!personId || (this._care && this._care.pending)) {
       return;
     }
     const K = STRINGS.people.care;
+    if (action.dataset.action === "care-assign") {
+      await this._careSave(personId, "add");
+      this._focusQuietly(this._care && this._care.error ? '[data-care-error]' : "[data-care-candidate]", "#person-care-title");
+      return;
+    }
+    if (action.dataset.action === "care-permissions") {
+      const relationship = action.dataset.relationshipId;
+      await this._careSave(personId, relationship);
+      this._focusQuietly(`[data-action="care-permissions"][data-relationship-id="${relationship}"]`, "#person-care-title");
+      return;
+    }
     let request;
     let opener;
+    let settle = null;
     if (action.dataset.action === "care-setup") {
       const field = action.dataset.field;
       const raw = action.dataset.value;
       const value = field === "household_role" ? raw || null : raw === "true";
       request = () => updatePersonSetup(this._hass, personId, { [field]: value });
       opener = `[data-action="care-setup"][data-field="${field}"]`;
-    } else if (action.dataset.action === "care-assign") {
-      const select = this.shadowRoot.querySelector("[data-care-candidate]");
-      const caretakerId = select ? select.value : "";
-      if (!caretakerId) {
-        select?.focus();
-        return;
-      }
-      request = () => assignCaretaker(this._hass, personId, caretakerId);
-      opener = "[data-care-candidate]";
     } else {
       const relationshipId = action.dataset.relationshipId;
       const person = this._data.state && this._data.state.data ? this._data.state.data.name : "";
@@ -1363,20 +1527,13 @@ class HtbwPanel extends HTMLElement {
         return;
       }
       request = () => revokeCaretaker(this._hass, personId, relationshipId);
+      settle = (draft) => {
+        const rows = { ...draft.rows };
+        delete rows[relationshipId];
+        draft.rows = rows;
+      };
     }
-    const key = `person:${personId}`;
-    this._care = { personId, pending: true, error: null };
-    this._render();
-    try {
-      const person = await request();
-      this._care = null;
-      if (this._data.key === key) {
-        this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
-      }
-    } catch (err) {
-      this._care = { personId, pending: false, error: (err && err.code) || "unknown" };
-    }
-    this._render();
+    await this._careRequest(personId, request, settle);
     this._focusQuietly(opener, "#person-care-title");
   }
 
@@ -1493,6 +1650,7 @@ class HtbwPanel extends HTMLElement {
       } else if (
         action.dataset.action === "care-setup" ||
         action.dataset.action === "care-assign" ||
+        action.dataset.action === "care-permissions" ||
         action.dataset.action === "care-revoke"
       ) {
         this._careAction(action);
@@ -1561,7 +1719,8 @@ class HtbwPanel extends HTMLElement {
 
   // The surfaces a move to `path` (a panel route path, or null for outside the panel)
   // would leave. Room Setup is left unless the move stays on the same Place's Setup tab;
-  // the Merge and Unmerge forms unless it stays on the Places list. The same page is no
+  // the Merge and Unmerge forms unless it stays on the Places list; caretaker permissions
+  // being chosen unless it stays on the same Person. The same page is no
   // departure. The Area and Person dialogs stay open over any panel view, so only leaving
   // the panel leaves them.
   _departing(path) {
@@ -1578,6 +1737,12 @@ class HtbwPanel extends HTMLElement {
     }
     if (!(places && target.subjectId === null)) {
       sources.push(this._mergeSource);
+    }
+    // Caretaker permissions being chosen (DL-233) stay while the same Person is shown.
+    const person = this._currentPerson();
+    const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
+    if (!samePerson) {
+      sources.push(this._careSource);
     }
     if (path === null && this._areaDialog?.leaveSource) {
       sources.push(this._areaDialog.leaveSource);
@@ -1616,6 +1781,9 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._merge && !this._merge.pending && this._onMergeChange(target)) {
+      return;
+    }
+    if (this._onCareChange(target)) {
       return;
     }
     if (!this._form || this._form.pending) {

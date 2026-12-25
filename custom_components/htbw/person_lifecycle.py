@@ -13,8 +13,15 @@ obligation, Contract D with the Voice Evidence App (identity-contract.md):
   Person-scoped lifecycle, recorded as the caretaker's. Authority is evaluated on the
   server for every action, against the actor's current relationship, the Household
   role, the Voice Identity scope and a current DL-57 grant (``delegated_authority``);
-  administrator status is never consulted. No grant mechanism exists yet (WP-24), so
-  today every such action is refused.
+  administrator status is never consulted.
+- **Caretaker relationships and their grants** (DL-233) are managed by an administrator in
+  one workflow: assign a caretaker with explicitly selected operations, change those
+  operations, remove the caretaker. The relationship is written to ``htbw.household``
+  first and its grant to ``htbw.trust`` second, so a save that stops half way leaves a
+  relationship that grants nothing, never a grant without its relationship; removal ends
+  the relationship first, which makes its grant ineffective at once, then records the
+  grant's revocation. A grant whose relationship is no longer active is revoked by
+  reconciliation at every setup.
 - **Remove my Voiceprint** is the Person's own Contract D request; consent is unchanged.
 - **A Person deleted in Home Assistant** (its entity registry entry removed: Home
   Assistant's own, confirmed administrator action) withdraws a granted consent with the
@@ -54,7 +61,6 @@ from .authorization import (
     is_household_user,
     linked_person_id,
     subject_relationship,
-    voice_identity_grant,
 )
 from .consent import (
     BASIS_CARETAKER,
@@ -72,6 +78,19 @@ from .consent import (
     request_voiceprint_removal,
 )
 from .const import STORE_HOUSEHOLD, STORE_TRUST, StoreCondition
+from .delegated_access import (
+    GRANTABLE_OPERATIONS,
+    OPERATION_PROVIDE_CONSENT,
+    OPERATION_WITHDRAW_CONSENT,
+    REVOKED_PERSON_REMOVED,
+    REVOKED_RELATIONSHIP_ENDED,
+    DelegatedAccessGrant,
+    GrantError,
+    apply_operations,
+    apply_relationship_ended,
+    current_grant,
+    grants,
+)
 from .models import HTBWConfigEntry
 from .person_setup import (
     BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
@@ -104,6 +123,15 @@ ERR_NO_DELETION = "no_deletion_outstanding"
 ERR_CARETAKER_REQUIRED = "caretaker_required"
 ERR_NOT_ADMIN = "not_authorized"
 ERR_NO_PERSON = "no_such_person"
+# The caretaker workflow (DL-233): what an administrator is told when a save stops.
+ERR_INVALID = "invalid_setup"
+ERR_NO_RELATIONSHIP = "no_relationship"
+ERR_NOT_ELIGIBLE = "caretaker_not_eligible"
+# The relationship was saved but its operations were not: it grants nothing.
+ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
+# The caretaker was removed and can no longer act; the grant's own revocation record is
+# written by reconciliation.
+ERR_REVOCATION_PENDING = "permissions_revocation_pending"
 
 # Why a delegated consent action was refused (DL-232 clause 4). The client sees one code,
 # proxy_not_established, whatever the reason; the reason is kept for the record and tests.
@@ -116,10 +144,9 @@ REFUSED_NOT_CURRENT_CARETAKER = "not_current_caretaker"
 REFUSED_NO_STANDING = "no_standing"
 REFUSED_SCOPE = "scope_not_assigned"
 REFUSED_NO_GRANT = "grant_not_established"
+REFUSED_TRUST_UNAVAILABLE = "trust_unavailable"
 
-# The DL-231 clause 5 Voice Identity permissions a DL-57 grant would name.
-OPERATION_PROVIDE_CONSENT = "provide_consent"
-OPERATION_WITHDRAW_CONSENT = "withdraw_consent"
+# The DL-231 clause 5 Voice Identity permission each consent decision needs.
 _OPERATIONS = {
     ConsentDecision.GRANT: OPERATION_PROVIDE_CONSENT,
     # Declining answers the consent offer: the same permission as providing consent.
@@ -144,13 +171,15 @@ class DelegatedAuthority:
     relationship_id: str
     caretaker_id: str
     grant_id: str
+    grant_version: str
 
     def record(self) -> dict[str, str]:
-        """The authority as the consent event stores it."""
+        """The authority as the consent event stores it, with the grant's version then."""
         return {
             "relationship": self.relationship_id,
             "caretaker": self.caretaker_id,
             "grant": self.grant_id,
+            "grant_version": self.grant_version,
         }
 
 
@@ -177,6 +206,18 @@ def read_consent(entry: HTBWConfigEntry, person_id: str) -> tuple[bool, ConsentR
     except ValueError:
         _LOGGER.error("BehavesWell Core consent records do not have the expected shape")
         return False, None
+
+
+def read_grants(entry: HTBWConfigEntry) -> list[DelegatedAccessGrant] | None:
+    """Every caretaker grant, or None when ``htbw.trust`` cannot be read (fail closed)."""
+    content = _trust_content(_stores(entry))
+    if content is None:
+        return None
+    try:
+        return grants(content)
+    except ValueError:
+        _LOGGER.error("BehavesWell Core caretaker grants do not have the expected shape")
+        return None
 
 
 def _now() -> str:
@@ -249,6 +290,7 @@ def delegated_authority(
     user: User,
     person_id: str,
     decision: ConsentDecision,
+    trust_content: Mapping[str, Any] | None = None,
 ) -> DelegatedAuthority:
     """The actor's current authority to make ``decision`` for another Person, or refuse.
 
@@ -256,9 +298,12 @@ def delegated_authority(
     (DL-232 clause 4): the actor is a household user linked to a Person; the subject
     exists and requires a caretaker; the actor holds an active caretaker relationship to
     the subject with standing now (the Household role, DL-231 clause 3) and the Voice
-    Identity scope; and a current DL-57 grant names the operation (BW-REQ-1221, 2305).
-    Administrator status is never consulted. A former caretaker has no active
-    relationship, so they are refused, whatever they did before.
+    Identity scope; and a current DL-57 grant in ``htbw.trust``, resting on that
+    relationship, names the operation (BW-REQ-1221, 2305; DL-233). ``trust_content`` is
+    the content being written when this runs inside a trust write; otherwise the loaded
+    Store is read, and an unreadable one refuses (fail closed, C3). Administrator status
+    is never consulted: managing grants is not holding one. A former caretaker has no
+    active relationship, so they are refused, whatever they did before.
     """
     if not is_household_user(user):
         raise DelegationRefused(REFUSED_NOT_HOUSEHOLD_USER)
@@ -286,10 +331,22 @@ def delegated_authority(
         raise DelegationRefused(REFUSED_NO_STANDING)
     if SCOPE_VOICE_IDENTITY not in relationship.scopes:
         raise DelegationRefused(REFUSED_SCOPE)
-    grant = voice_identity_grant(hass, actor, person_id, _OPERATIONS[decision])
+    trust = trust_content if trust_content is not None else _trust_content(_stores(entry))
+    if trust is None:
+        raise DelegationRefused(REFUSED_TRUST_UNAVAILABLE)
+    try:
+        grant = current_grant(
+            trust,
+            relationship_id=relationship.key,
+            subject_id=person_id,
+            grantee_id=actor,
+            operation=_OPERATIONS[decision],
+        )
+    except ValueError as err:
+        raise DelegationRefused(REFUSED_TRUST_UNAVAILABLE) from err
     if grant is None:
         raise DelegationRefused(REFUSED_NO_GRANT)
-    return DelegatedAuthority(relationship.key, actor, grant)
+    return DelegatedAuthority(relationship.key, actor, grant.key, grant.version)
 
 
 async def async_decide(
@@ -323,7 +380,7 @@ async def async_decide(
             )
         # Checked again inside the write, under the Store's lock: authority revoked while
         # the write waited is never used (DL-232 clause 4). A refusal writes nothing.
-        current = delegated_authority(hass, entry, user, person_id, decision)
+        current = delegated_authority(hass, entry, user, person_id, decision, content)
         return apply_decision(
             content,
             person_id=person_id,
@@ -501,6 +558,66 @@ async def async_update_setup(
     )
 
 
+def _operations_chosen(operations: list[str]) -> list[str]:
+    """The operations an administrator selected; only grantable ones (DL-233 clause 4)."""
+    chosen = list(dict.fromkeys(operations))
+    if not all(op in GRANTABLE_OPERATIONS for op in chosen):
+        raise PersonSetupError(ERR_INVALID)
+    return chosen
+
+
+def _relationship_for(
+    entry: HTBWConfigEntry, person_id: str, relationship_id: str
+) -> tuple[Any, Any]:
+    """The Person's active caretaker relationship ``relationship_id`` and every Setup."""
+    content = household_content(entry) or {}
+    try:
+        setups = people_setup(content)
+        found = next((r for r in relationships(content) if r.key == relationship_id), None)
+    except ValueError as err:
+        raise PersonSetupError(ERR_NOT_SAVED) from err
+    if found is None or not found.active or not found.for_person or found.subject_id != person_id:
+        raise PersonSetupError(ERR_NO_RELATIONSHIP)
+    return found, setups
+
+
+async def _async_write_operations(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    *,
+    relationship: Any,
+    operations: list[str],
+    actor: str,
+    at: str,
+) -> None:
+    """Write the relationship's grant to ``htbw.trust`` (one verified write, CR-2).
+
+    Raises ``PersonSetupError(permissions_not_saved)`` when the trust Store cannot take
+    the write: nothing in ``htbw.trust`` changed then.
+    """
+    stores = _stores(entry)
+    if stores is None or _trust_content(stores) is None:
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
+
+    def _change(content: dict[str, Any]) -> None:
+        apply_operations(
+            content,
+            relationship_id=relationship.key,
+            subject_id=relationship.subject_id,
+            grantee_id=relationship.caretaker_id,
+            operations=operations,
+            actor=actor,
+            at=at,
+        )
+
+    try:
+        result = await stores.async_commit(STORE_TRUST, _change)
+    except (GrantError, ValueError) as err:
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED) from err
+    if not result.verified:
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
+
+
 async def async_assign_caretaker(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -508,15 +625,24 @@ async def async_assign_caretaker(
     person_id: str,
     caretaker_id: str,
     scopes: list[str],
+    operations: list[str] | None = None,
 ) -> str:
-    """Assign a caretaker to a Person (administrators only); returns the relationship key.
+    """Assign a caretaker with the operations an administrator selected (DL-233).
 
-    Records accountability and scope only: acting for the Person also needs a DL-57
-    grant (WP-24), which does not exist yet, so no delegated action opens here.
+    Administrators only. The relationship records accountability only; the selected
+    operations become its DL-57 grant, and none are granted unless selected. The
+    relationship is saved first: if the grant cannot then be saved, the caretaker stays
+    assigned with no permissions and ``permissions_not_saved`` is raised, so no grant
+    ever exists without its relationship. Returns the relationship key.
     """
     _require_admin(user)
     _require_person(hass, person_id)
     _require_person(hass, caretaker_id)
+    chosen = _operations_chosen(operations or [])
+    stores = _stores(entry)
+    if chosen and (stores is None or _trust_content(stores) is None):
+        # Refused before anything is written: the caretaker is not half saved.
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
     at = _now()
     key: str = await _async_commit_household(
         hass,
@@ -530,13 +656,94 @@ async def async_assign_caretaker(
             at=at,
         ),
     )
+    if chosen:
+        relationship, _ = _relationship_for(entry, person_id, key)
+        await _async_write_operations(
+            hass, entry, relationship=relationship, operations=chosen, actor=user.id, at=at
+        )
     return key
+
+
+async def async_set_caretaker_operations(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    relationship_id: str,
+    operations: list[str],
+) -> None:
+    """Change the operations a caretaker holds for the Person (administrators only).
+
+    Removing an operation takes effect at once; removing every operation revokes the
+    grant. Adding one needs a relationship that gives standing now (the caretaker holds
+    the Household role and the Person still requires a caretaker, DL-233 clause 3).
+    """
+    _require_admin(user)
+    chosen = _operations_chosen(operations)
+    relationship, setups = _relationship_for(entry, person_id, relationship_id)
+    stores = _stores(entry)
+    content = _trust_content(stores)
+    if content is None:
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
+    try:
+        held = {
+            op
+            for g in grants(content)
+            if g.active and g.relationship_id == relationship.key
+            for op in g.operations
+        }
+    except ValueError as err:
+        raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED) from err
+    if set(chosen) - held and (
+        inactive_reason(relationship, setups, lambda pid: person_exists(hass, pid)) is not None
+    ):
+        raise PersonSetupError(ERR_NOT_ELIGIBLE)
+    await _async_write_operations(
+        hass, entry, relationship=relationship, operations=chosen, actor=user.id, at=_now()
+    )
+
+
+async def _async_end_grants(
+    entry: HTBWConfigEntry, relationship_ids: list[str], actor: str, basis: str
+) -> bool:
+    """Record the revocation of every grant resting on these relationships.
+
+    True when nothing was left in force or the revocation was saved. The relationships
+    have already ended, so these grants were already ineffective.
+    """
+    stores = _stores(entry)
+    content = _trust_content(stores)
+    if stores is None or content is None:
+        return False
+    try:
+        outstanding = [
+            g for g in grants(content) if g.active and g.relationship_id in set(relationship_ids)
+        ]
+    except ValueError:
+        return False
+    if not outstanding:
+        return True
+    at = _now()
+
+    def _change(content: dict[str, Any]) -> None:
+        apply_relationship_ended(
+            content, relationship_ids=relationship_ids, actor=actor, at=at, basis=basis
+        )
+
+    result = await stores.async_commit(STORE_TRUST, _change)
+    return result.verified
 
 
 async def async_revoke_caretaker(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, relationship_id: str
 ) -> None:
-    """Revoke one caretaker relationship (administrators only); the others are untouched."""
+    """Remove one caretaker (administrators only); every other caretaker is untouched.
+
+    The relationship ends first, which ends its grant's effect at once; then the grant's
+    revocation is recorded. If that second write fails, the caretaker still cannot act,
+    ``permissions_revocation_pending`` is raised, and reconciliation records it later.
+    The Person's consent is never changed (DL-232 clause 3).
+    """
     _require_admin(user)
     at = _now()
     await _async_commit_household(
@@ -544,6 +751,40 @@ async def async_revoke_caretaker(
         entry,
         lambda content: apply_revocation(content, key=relationship_id, actor=user.id, at=at),
     )
+    if not await _async_end_grants(entry, [relationship_id], user.id, REVOKED_RELATIONSHIP_ENDED):
+        raise PersonSetupError(ERR_REVOCATION_PENDING)
+
+
+async def async_reconcile_grants(entry: HTBWConfigEntry) -> None:
+    """Revoke every grant in force whose relationship is no longer active (at setup).
+
+    Such a grant is already ineffective, because authority needs an active relationship;
+    this records it, with the basis the relationship ended on.
+    """
+    content = household_content(entry)
+    trust = _trust_content(_stores(entry))
+    if content is None or trust is None:
+        return
+    try:
+        by_key = {r.key: r for r in relationships(content)}
+        in_force = [g for g in grants(trust) if g.active]
+    except ValueError:
+        return
+    ended: dict[str, list[str]] = {}
+    for grant in in_force:
+        relationship = by_key.get(grant.relationship_id)
+        if relationship is not None and relationship.active:
+            continue
+        removed = (
+            relationship is not None
+            and relationship.revoked is not None
+            and relationship.revoked.get("basis") == RELATIONSHIP_PERSON_REMOVED
+        )
+        basis = REVOKED_PERSON_REMOVED if removed else REVOKED_RELATIONSHIP_ENDED
+        ended.setdefault(basis, []).append(grant.relationship_id)
+    for basis, keys in ended.items():
+        if not await _async_end_grants(entry, keys, ACTOR_HOME_ASSISTANT, basis):
+            _LOGGER.warning("BehavesWell Core could not record an ended caretaker grant")
 
 
 async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
@@ -580,17 +821,22 @@ async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfi
         await _async_commit_household(hass, entry, _revoke)
     except PersonSetupError:
         _LOGGER.warning("BehavesWell Core could not record a deleted Person's caretaker change")
+        return
+    if not await _async_end_grants(entry, gone, ACTOR_HOME_ASSISTANT, REVOKED_PERSON_REMOVED):
+        _LOGGER.warning("BehavesWell Core could not record a deleted Person's ended grant")
 
 
 async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
     """Act on Persons Home Assistant deleted: consent, Contract D and caretaker records.
 
     A granted consent is withdrawn and Contract D starts; every caretaker relationship
-    naming the Person, as subject or caretaker, is revoked (DL-231 clause 5). Only a
+    naming the Person, as subject or caretaker, is revoked (DL-231 clause 5), and so is
+    every grant resting on one (DL-233). Only a
     Person with neither an entity registry entry nor a live state counts as deleted, so
     a Person whose integration has not loaded yet is never affected.
     """
     await _async_revoke_for_removed_people(hass, entry)
+    await async_reconcile_grants(entry)
     stores = _stores(entry)
     content = _trust_content(stores)
     if stores is None or content is None:

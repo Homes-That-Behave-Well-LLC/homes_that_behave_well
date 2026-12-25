@@ -34,14 +34,29 @@ export function retryVoiceDeletion(hass, personId) {
   return hass.callWS({ type: "htbw/people/voice_identity/retry_deletion", person_id: personId });
 }
 
-// Person Setup designations and caretaker relationships (WP-21, DL-231). Administrators
-// only; each resolves with the Person again. A relationship is never authority.
+// Person Setup designations, caretaker relationships and their permissions (WP-21, DL-231,
+// DL-233). Administrators only; each resolves with the Person again. A relationship is never
+// authority: only the operations selected for a caretaker are granted.
 export function updatePersonSetup(hass, personId, changes) {
   return hass.callWS({ type: "htbw/people/setup/update", person_id: personId, ...changes });
 }
 
-export function assignCaretaker(hass, personId, caretakerId) {
-  return hass.callWS({ type: "htbw/people/caretakers/assign", person_id: personId, caretaker_id: caretakerId });
+export function assignCaretaker(hass, personId, caretakerId, operations = []) {
+  return hass.callWS({
+    type: "htbw/people/caretakers/assign",
+    person_id: personId,
+    caretaker_id: caretakerId,
+    operations,
+  });
+}
+
+export function setCaretakerPermissions(hass, personId, relationshipId, operations) {
+  return hass.callWS({
+    type: "htbw/people/caretakers/permissions",
+    person_id: personId,
+    relationship_id: relationshipId,
+    operations,
+  });
 }
 
 export function revokeCaretaker(hass, personId, relationshipId) {

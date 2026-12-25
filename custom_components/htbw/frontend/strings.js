@@ -567,10 +567,28 @@ export const STRINGS = Object.freeze({
       }),
       revokedOn: (when) => `Removed ${when}`,
       earlier: "Earlier caretakers",
-      notYetAuthorized:
-        "A caretaker can't act for this Person yet: acting on someone's behalf needs a " +
-        "permission that arrives with Operational Trust in a later update.",
+      // Caretaker permissions (DL-233): explicit, per caretaker, Voice Identity only.
+      operations: Object.freeze({
+        provide_consent: "Give or decline Voice Identity consent",
+        withdraw_consent: "Withdraw Voice Identity consent",
+        manage_enrollment: "Manage voice enrollment",
+        request_voiceprint_removal: "Ask to remove the Voiceprint",
+      }),
+      permissionsFor: (name) => `What ${name} can do`,
+      newCaretaker: "the new caretaker",
+      noPermissions: "No permissions given",
+      canAct: "Can act within the permissions below",
+      cannotAct: "Can't act: no permissions given",
+      permissionsUnavailable: "Permissions can't be read right now.",
+      savePermissions: "Save permissions",
+      savePermissionsLabel: (name) => `Save permissions for ${name}`,
+      nothingUnlessSelected:
+        "A caretaker can do only what you select. Being a caretaker gives no permission by itself.",
+      notYetGrantable:
+        "Managing voice enrollment and asking to remove a Voiceprint can't be given yet. " +
+        "They arrive with voice enrollment.",
       addLabel: "Add a caretaker",
+      caretakerLabel: "Caretaker",
       add: "Add caretaker",
       choose: "Choose a Person",
       noCandidates:
@@ -606,6 +624,17 @@ export const STRINGS = Object.freeze({
         already_assigned: "That Person is already a caretaker here.",
         no_relationship: "That caretaker was already removed.",
         invalid_setup: "That change isn't valid.",
+        invalid_format: "That change isn't valid.",
+        caretaker_not_eligible:
+          "This caretaker can't be given more permissions now. They need the Household role, " +
+          "and this Person needs to be a minor or need a caretaker.",
+        permissions_not_saved:
+          "The permissions weren't saved, so nothing was granted. What's shown is what's in " +
+          "effect. Try again.",
+        permissions_revocation_pending:
+          "The caretaker was removed and can no longer act. The record of their permissions " +
+          "will be updated automatically.",
+        choose_caretaker: "Choose a caretaker first.",
         not_saved: "The change couldn't be saved. Nothing changed.",
         unknown: "The change couldn't be saved. Try again.",
       }),
