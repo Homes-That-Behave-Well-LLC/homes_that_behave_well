@@ -303,6 +303,13 @@
      "new_result": "Owner check of the WP-21 owner_retest items"
     },
     {
+     "criterion": "Care and responsibility as Role, Minor and Caretaker with one Save; caretaker-managed consent derived; no Minor caretaker of a Person (DL-234, WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests (Core 0.12.0); Role offers only the approved Household value, further Role values wait for an Owner decision; not Owner accepted",
+     "requirements": "BW-REQ-2115, BW-REQ-2300, BW-REQ-2302, BW-REQ-2304, BW-REQ-2314, BW-REQ-2316",
+     "new_result": "Owner check of the WP-21 owner_retest items"
+    },
+    {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
      "evidence": "WP-22 waits for real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231; the caretaker grant is built by DL-233); WP-24 policy evaluation waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",

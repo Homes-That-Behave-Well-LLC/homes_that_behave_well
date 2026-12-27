@@ -96,16 +96,15 @@ from .person_setup import (
     BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
 )
 from .person_setup import (
-    NO_SETUP,
     SCOPE_VOICE_IDENTITY,
     PersonSetupError,
     apply_assignment,
     apply_revocation,
     apply_setup,
+    caretaker_managed,
     household_content,
     inactive_reason,
     people_setup,
-    read_setup,
     relationships,
 )
 from .stores import PENDING_HANDLERS, StoreSet
@@ -225,9 +224,18 @@ def _now() -> str:
 
 
 def self_consent_blocked(entry: HTBWConfigEntry, person_id: str) -> bool:
-    """Whether the Person may not give or decline consent alone (DL-231; fails closed)."""
-    setup = read_setup(entry, person_id)
-    return setup is None or setup.caretaker_required
+    """Whether the Person may not give or decline consent alone (DL-231; fails closed).
+
+    True while their consent is caretaker-managed: a Minor, a Person with an active
+    caretaker assignment, or the earlier stored mark (DL-234).
+    """
+    content = household_content(entry)
+    if content is None:
+        return False
+    try:
+        return caretaker_managed(people_setup(content), relationships(content), person_id)
+    except ValueError:
+        return True
 
 
 def _require_self(hass: HomeAssistant, user: User, person_id: str) -> None:
@@ -296,8 +304,9 @@ def delegated_authority(
 
     Evaluated now, from the records as they stand, never from what a page showed
     (DL-232 clause 4): the actor is a household user linked to a Person; the subject
-    exists and requires a caretaker; the actor holds an active caretaker relationship to
-    the subject with standing now (the Household role, DL-231 clause 3) and the Voice
+    exists and their consent is caretaker-managed (DL-234); the actor holds an active
+    caretaker relationship to the subject with standing now (the Household role and not a
+    Minor, DL-231 clause 3, DL-234) and the Voice
     Identity scope; and a current DL-57 grant in ``htbw.trust``, resting on that
     relationship, names the operation (BW-REQ-1221, 2305; DL-233). ``trust_content`` is
     the content being written when this runs inside a trust write; otherwise the loaded
@@ -315,14 +324,15 @@ def delegated_authority(
     content = household_content(entry) or {}
     try:
         setups = people_setup(content)
-        current = [
-            r
-            for r in relationships(content)
-            if r.active and r.for_person and r.subject_id == person_id and r.caretaker_id == actor
-        ]
+        records = relationships(content)
     except ValueError as err:
         raise DelegationRefused(REFUSED_SETUP_UNREADABLE) from err
-    if not setups.get(person_id, NO_SETUP).caretaker_required:
+    current = [
+        r
+        for r in records
+        if r.active and r.for_person and r.subject_id == person_id and r.caretaker_id == actor
+    ]
+    if not caretaker_managed(setups, records, person_id):
         raise DelegationRefused(REFUSED_SELF_MANAGED)
     if not current:
         raise DelegationRefused(REFUSED_NOT_CURRENT_CARETAKER)
@@ -541,10 +551,12 @@ async def async_update_setup(
     person_id: str,
     changes: Mapping[str, Any],
 ) -> None:
-    """Set a Person's Household role, Minor or Requires Caretaker (administrators only).
+    """Set a Person's Role or Minor, or clear the earlier Needs a Caretaker mark (admins).
 
-    Explicit designations only, never inferred (DL-231 clauses 1 and 2). A caretaker
-    relationship whose basis this change ends stays recorded but gives no standing.
+    Explicit designations only, never inferred (DL-231 clauses 1 and 2; DL-234). A
+    caretaker relationship whose basis this change ends (the caretaker loses the Household
+    role or becomes a Minor) stays recorded but gives no standing, and its grant has no
+    effect; the subject's consent is never changed.
     """
     _require_admin(user)
     _require_person(hass, person_id)
@@ -676,7 +688,7 @@ async def async_set_caretaker_operations(
 
     Removing an operation takes effect at once; removing every operation revokes the
     grant. Adding one needs a relationship that gives standing now (the caretaker holds
-    the Household role and the Person still requires a caretaker, DL-233 clause 3).
+    the Household role and is not a Minor, DL-233 clause 3, DL-234).
     """
     _require_admin(user)
     chosen = _operations_chosen(operations)

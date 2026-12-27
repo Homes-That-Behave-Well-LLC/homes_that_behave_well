@@ -1,10 +1,12 @@
-"""WP-21 Person Setup: designations, caretaker relationships and consent (DL-231, DL-232).
+"""WP-21 Person Setup: Role, Minor, caretakers and consent (DL-231 to DL-234).
 
 Person Setup attributes and ``caretaker_of`` relationships are held in the Person partition
 of ``htbw.household``; only a Home Assistant administrator changes them. A relationship
 records accountability and scope, never authority: delegated consent also needs a DL-57
 grant naming the operation, which an administrator issues in the same workflow (DL-233),
-and a Person who requires a caretaker does not give or decline consent alone. Caretaker
+and a Person whose consent is caretaker-managed (a Minor, or a Person with an active
+caretaker, DL-234) does not give or decline consent alone. A Minor is never a caretaker of
+another Person (DL-234). Caretaker
 is derived from active assignments, never a flag, and a Person may receive care and
 provide it (DL-232 clauses 1 and 2). Consent belongs to the Person: a caretaker's
 decision is recorded as theirs on the Person's one record, and changing caretakers
@@ -50,6 +52,7 @@ from custom_components.htbw.person_setup import (
     apply_revocation,
     apply_setup,
     caretaker_assignments,
+    caretaker_managed,
     inactive_reason,
     is_caretaker,
     people_setup,
@@ -107,20 +110,50 @@ def _family() -> dict[str, Any]:
 
 
 def test_designations_are_explicit_and_minor_implies_the_caretaker_requirement() -> None:
-    """Minor and Requires Caretaker are separate; nothing is designated by default."""
+    """Role and Minor are explicit; nothing is designated by default (DL-231, DL-234)."""
     content: dict[str, Any] = {}
     assert people_setup(content) == {}
     minor = _set(content, OTHER, minor=True)
     assert minor.caretaker_required and not minor.requires_caretaker
-    adult = _set(content, THIRD, requires_caretaker=True)
-    assert adult.caretaker_required and not adult.minor
     # Who changed it, and when, is recorded with the designation.
     assert content["people"][OTHER]["changed"] == {"at": AT, "actor": ACTOR}
     # Leaving Minor status ends the requirement; nothing else is changed.
     assert not _set(content, OTHER, minor=False).caretaker_required
+    # Only approved Role values; no invented one, and no inferred field.
     for invalid in ({"household_role": "owner"}, {"minor": "yes"}, {"date_of_birth": "x"}, {}):
         with pytest.raises(PersonSetupError, match="invalid_setup"):
             _set(content, OTHER, **invalid)
+    # No separate Needs a Caretaker step: the earlier mark can never be set again.
+    with pytest.raises(PersonSetupError, match="invalid_setup"):
+        _set(content, THIRD, requires_caretaker=True)
+    assert THIRD not in people_setup(content)
+
+
+def test_having_a_caretaker_is_what_makes_consent_caretaker_managed() -> None:
+    """DL-234: a Minor, an active caretaker assignment, or the earlier stored mark."""
+    content = _family()
+    setups = people_setup(content)
+    assert caretaker_managed(setups, relationships(content), OTHER), "a Minor"
+    assert not caretaker_managed(setups, relationships(content), THIRD)
+    # An adult with no designation is given a caretaker: assigning is enough.
+    key = _assign(content, THIRD, SELF)
+    assert caretaker_managed(people_setup(content), relationships(content), THIRD)
+    # Responsibility for an animal never makes the animal's carer caretaker-managed.
+    _responsible_for(content, "animal", "synthetic_dog", SELF)
+    assert not caretaker_managed(people_setup(content), relationships(content), SELF)
+    # Removing the last caretaker ends it; the record is kept.
+    apply_revocation(content, key=key, actor=ACTOR, at=AT)
+    assert not caretaker_managed(people_setup(content), relationships(content), THIRD)
+    # The earlier stored mark is still honoured, so nothing loosens by itself, until an
+    # administrator clears it.
+    content["people"][THIRD] = {
+        "household_role": "household",
+        "minor": False,
+        "requires_caretaker": True,
+    }
+    assert caretaker_managed(people_setup(content), relationships(content), THIRD)
+    _set(content, THIRD, requires_caretaker=False)
+    assert not caretaker_managed(people_setup(content), relationships(content), THIRD)
 
 
 def test_a_person_may_have_several_caretakers_each_explicitly_assigned() -> None:
@@ -145,12 +178,15 @@ def test_a_person_may_have_several_caretakers_each_explicitly_assigned() -> None
     ("subject", "caretaker", "code"),
     [
         (OTHER, OTHER, "self_assignment"),
-        (SELF, THIRD, "care_not_required"),
         (OTHER, "synthetic_d", "caretaker_not_household"),
+        (SELF, OTHER, "caretaker_not_household"),
+        (SELF, "synthetic_minor", "caretaker_minor"),
     ],
 )
 def test_invalid_assignments_are_refused(subject: str, caretaker: str, code: str) -> None:
     content = _family()
+    # A Minor with the Household role is still not a caretaker of a Person (DL-234).
+    _set(content, "synthetic_minor", household_role="household", minor=True)
     before = repr(content)
     with pytest.raises(PersonSetupError, match=code):
         _assign(content, subject, caretaker)
@@ -180,7 +216,6 @@ def test_a_person_who_receives_care_may_also_provide_it_and_duplicates_are_refus
     with pytest.raises(PersonSetupError, match="already_assigned"):
         _assign(content, OTHER, SELF)
     # THIRD receives care and is also assigned as a caretaker: both are valid.
-    _set(content, THIRD, requires_caretaker=True)
     _assign(content, THIRD, SELF)
     key = _assign(content, OTHER, THIRD)
     record = next(r for r in relationships(content) if r.key == key)
@@ -255,9 +290,13 @@ def test_standing_is_checked_live_and_never_preserved_without_its_basis() -> Non
     _set(content, SELF, household_role=None)
     assert reason() is CareInactiveReason.CARETAKER_NOT_HOUSEHOLD
     _set(content, SELF, household_role="household")
+    # The relationship itself says OTHER has a caretaker, Minor or not (DL-234).
     _set(content, OTHER, minor=False)
-    assert reason() is CareInactiveReason.CARE_NOT_REQUIRED
-    _set(content, OTHER, minor=True)
+    assert reason() is None
+    # A caretaker who becomes a Minor has no standing for a Person (DL-234).
+    _set(content, SELF, minor=True)
+    assert reason() is CareInactiveReason.CARETAKER_MINOR
+    _set(content, SELF, minor=False)
     present.discard(SELF)
     assert reason() is CareInactiveReason.PERSON_MISSING
 
@@ -385,7 +424,9 @@ async def test_an_administrator_designates_and_assigns_caretakers(
         "requires_caretaker": False,
         "caretaker_required": False,
     }
-    assert "candidates" not in person["care"]
+    # The Role values come from the backend: only the approved ones (DL-234).
+    assert person["care"]["roles"] == ["household"]
+    assert person["care"]["candidates"] == []
 
     for subject, changes in ((OTHER, {"minor": True}), (SELF, {"household_role": "household"})):
         response = await _setup_update(client, subject, **changes)
@@ -393,6 +434,14 @@ async def test_an_administrator_designates_and_assigns_caretakers(
     await _setup_update(client, THIRD, household_role="household")
     person = await _get(client, OTHER)
     assert [c["person_id"] for c in person["care"]["candidates"]] == [SELF, THIRD]
+    # A Minor is never offered, nor accepted, as a caretaker of a Person (DL-234).
+    await _setup_update(client, THIRD, minor=True)
+    assert [c["person_id"] for c in (await _get(client, OTHER))["care"]["candidates"]] == [SELF]
+    refused = await _ws(
+        client, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": THIRD}
+    )
+    assert refused["error"]["code"] == "caretaker_minor"
+    await _setup_update(client, THIRD, minor=False)
 
     for caretaker in (SELF, THIRD):
         assigned = await _ws(
@@ -442,15 +491,26 @@ async def test_a_person_who_requires_a_caretaker_does_not_consent_alone(
     hass_ws_client: WebSocketGenerator,
     hass_admin_user: MockUser,
 ) -> None:
-    await _family_household(hass, tmp_path, hass_admin_user)
+    """DL-234: having a caretaker is what makes an adult's consent caretaker-managed."""
+    entry = await _family_household(hass, tmp_path, hass_admin_user)
     client = await hass_ws_client(hass)
     granted = await _ws(
         client, {"type": COMMAND_VOICE_CONSENT, "person_id": SELF, "decision": "grant"}
     )
     assert granted["success"], granted
 
+    # The earlier Needs a Caretaker step is gone: it can't be set.
     marked = await _setup_update(client, SELF, requires_caretaker=True)
-    voice = marked["result"]["voice_identity"]
+    assert marked["error"]["code"] == "invalid_setup"
+    # An adult with no designation is given a caretaker; nothing else is needed first.
+    await _setup_update(client, THIRD, household_role="household")
+    assigned = await _ws(
+        client, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": SELF, "caretaker_id": THIRD}
+    )
+    assert assigned["success"], assigned
+    relationship = assigned["result"]["care"]["caretakers"][0]["relationship_id"]
+    assert assigned["result"]["care"]["setup"]["caretaker_required"] is True
+    voice = assigned["result"]["voice_identity"]
     # Their earlier consent is kept as recorded, but it no longer opens enrollment, and
     # only withdrawal (which only stops processing) is offered.
     assert voice["consent"]["state"] == "granted"
@@ -467,7 +527,28 @@ async def test_a_person_who_requires_a_caretaker_does_not_consent_alone(
     )
     assert refused["error"]["code"] == "caretaker_required"
 
-    # Leaving the designation restores self-managed consent.
+    # Removing the last caretaker restores self-managed consent; the consent itself is
+    # whatever the Person's record says.
+    removed = await _ws(
+        client,
+        {"type": COMMAND_CARETAKER_REVOKE, "person_id": SELF, "relationship_id": relationship},
+    )
+    assert removed["result"]["voice_identity"]["consent"]["actions"] == ["grant"]
+
+    # The earlier stored mark (written before DL-234) is still honoured until an
+    # administrator clears it.
+    def _earlier_mark(content: dict[str, Any]) -> None:
+        content.setdefault("people", {})[SELF] = {
+            "household_role": None,
+            "minor": False,
+            "requires_caretaker": True,
+        }
+
+    stored = await entry.runtime_data.stores.stores[STORE_HOUSEHOLD].async_commit(_earlier_mark)
+    assert stored.verified
+    person = await _get(client, SELF)
+    assert person["care"]["setup"]["requires_caretaker"] is True
+    assert person["voice_identity"]["consent"]["actions"] == []
     cleared = await _setup_update(client, SELF, requires_caretaker=False)
     assert cleared["result"]["voice_identity"]["consent"]["actions"] == ["grant"]
 
@@ -711,6 +792,10 @@ async def test_changing_caretakers_changes_authority_never_the_consent(
     # Mom's authority ends with its basis: without the Household role she is refused.
     await _setup_update(admin, MOM, household_role=None)
     assert await _refusal(hass, entry, mom_user, ConsentDecision.GRANT) == "no_standing"
+    # Nor as a Minor (DL-234); the Person's consent is never changed by either.
+    await _setup_update(admin, MOM, household_role="household", minor=True)
+    assert await _refusal(hass, entry, mom_user, ConsentDecision.WITHDRAW) == "no_standing"
+    assert _consent_record(entry).state is ConsentState.WITHDRAWN
     # The minor still cannot give consent alone, and is never their own caretaker.
     child_user = MockUser(name="child").add_to_hass(hass)
     _person(hass, OTHER, child_user.id)

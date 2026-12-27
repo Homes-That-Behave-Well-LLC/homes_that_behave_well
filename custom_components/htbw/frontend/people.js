@@ -254,19 +254,49 @@ function dateText(value) {
   return when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
 }
 
-function careButton(person, field, value, label, busy) {
-  return html`<button type="button" class="button outlined" data-action="care-setup" data-person-id="${person.person_id}" data-field="${field}" data-value="${value}"${busy ? html` disabled` : ""}>${label}</button>`;
-}
-
-// The caretaker permissions an administrator is choosing (DL-233), kept by the panel until
-// saved: one entry per caretaker whose selection was changed, and the Add a caretaker
-// choice. Nothing here is saved; the panel saves it through the backend, which checks again.
+// What an administrator is changing on the Care and responsibility card (DL-233, DL-234),
+// kept by the panel until saved: the Role and Minor choices, which People are ticked as
+// caretakers, and the permissions chosen for each. Nothing here is saved; the panel saves
+// it through the backend, which checks every part again.
 export function emptyCareDraft() {
-  return { rows: {}, add: { caretaker: "", operations: [] } };
+  return { setup: {}, selected: {}, rows: {}, adds: {} };
 }
 
 function sameOperations(a, b) {
   return a.length === b.length && a.every((op) => b.includes(op));
+}
+
+function activeCaretakers(care) {
+  return (care?.caretakers ?? []).filter((c) => c.status === "active");
+}
+
+// The Role, Minor and earlier-mark values shown: the unsaved choice, else what is saved.
+export function draftSetup(setup, draft) {
+  const chosen = draft && draft.setup ? draft.setup : {};
+  return {
+    household_role: "household_role" in chosen ? chosen.household_role : setup.household_role ?? null,
+    minor: "minor" in chosen ? chosen.minor : Boolean(setup.minor),
+    requires_caretaker: "requires_caretaker" in chosen ? chosen.requires_caretaker : Boolean(setup.requires_caretaker),
+  };
+}
+
+// The Person Setup fields whose choice differs from what is saved.
+export function setupChanges(care, draft) {
+  const saved = draftSetup(care.setup, null);
+  const shown = draftSetup(care.setup, draft);
+  const changes = {};
+  for (const field of ["household_role", "minor", "requires_caretaker"]) {
+    if (shown[field] !== saved[field]) {
+      changes[field] = shown[field];
+    }
+  }
+  return changes;
+}
+
+// Whether a Person is ticked as a caretaker: the unsaved choice, else whether they are one.
+export function isSelected(care, draft, personId) {
+  const chosen = draft && draft.selected ? draft.selected[personId] : undefined;
+  return chosen ?? activeCaretakers(care).some((c) => c.person_id === personId);
 }
 
 // The operations shown for one caretaker: the unsaved choice if there is one, else the grant.
@@ -275,21 +305,39 @@ export function draftOperations(caretaker, draft) {
   return chosen ?? caretaker.operations ?? [];
 }
 
-// Which parts of the care card hold unsaved input: "row:<relationship>" for a caretaker whose
-// selection differs from their grant, and "add" for a started Add a caretaker choice.
+// The operations chosen for a Person newly ticked as a caretaker; none until selected.
+export function addOperations(draft, personId) {
+  return (draft && draft.adds ? draft.adds[personId] : undefined) ?? [];
+}
+
+// Which parts of the card hold unsaved input, in the order they are saved: "setup" (Role,
+// Minor or clearing the earlier mark), "remove:<relationship>" for a caretaker unticked,
+// "add:<person>" for a Person newly ticked, and "row:<relationship>" for a caretaker whose
+// permissions changed.
 export function careDirty(care, draft) {
   if (!care || !care.available || !draft) {
     return [];
   }
   const dirty = [];
-  for (const caretaker of care.caretakers.filter((c) => c.status === "active")) {
-    const chosen = draft.rows ? draft.rows[caretaker.relationship_id] : undefined;
-    if (chosen && !sameOperations(chosen, caretaker.operations ?? [])) {
-      dirty.push(`row:${caretaker.relationship_id}`);
+  if (Object.keys(setupChanges(care, draft)).length) {
+    dirty.push("setup");
+  }
+  const active = activeCaretakers(care);
+  for (const caretaker of active) {
+    if (!isSelected(care, draft, caretaker.person_id)) {
+      dirty.push(`remove:${caretaker.relationship_id}`);
     }
   }
-  if (draft.add && (draft.add.caretaker || draft.add.operations.length)) {
-    dirty.push("add");
+  for (const candidate of care.candidates ?? []) {
+    if (!active.some((c) => c.person_id === candidate.person_id) && isSelected(care, draft, candidate.person_id)) {
+      dirty.push(`add:${candidate.person_id}`);
+    }
+  }
+  for (const caretaker of active) {
+    const chosen = draft.rows ? draft.rows[caretaker.relationship_id] : undefined;
+    if (isSelected(care, draft, caretaker.person_id) && chosen && !sameOperations(chosen, caretaker.operations ?? [])) {
+      dirty.push(`row:${caretaker.relationship_id}`);
+    }
   }
   return dirty;
 }
@@ -299,13 +347,13 @@ function operationsText(operations) {
   return operations.length ? operations.map((op) => K.operations[op] ?? op).join(", ") : K.noPermissions;
 }
 
-function permissionBoxes(person, operations, chosen, { relationship = null, name, busy }) {
+function permissionBoxes(person, operations, chosen, { relationship = null, caretakerId = null, name, busy }) {
   const K = P.care;
   const boxes = operations.map((op) => {
-    const id = relationship ? `care-op-${relationship}-${op}` : `care-add-op-${op}`;
+    const id = relationship ? `care-op-${relationship}-${op}` : `care-add-op-${caretakerId}-${op}`;
     const which = relationship
       ? html`data-care-op="${op}" data-relationship-id="${relationship}"`
-      : html`data-care-add-op="${op}"`;
+      : html`data-care-add-op="${op}" data-caretaker-id="${caretakerId}"`;
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" ${which} data-person-id="${person.person_id}"${chosen.includes(op) ? html` checked` : ""}${busy ? html` disabled` : ""}> ${K.operations[op] ?? op}</label>`;
   });
   return html`<fieldset class="care-permissions"><legend>${K.permissionsFor(name)}</legend>${boxes}</fieldset>`;
@@ -319,12 +367,90 @@ function caretakerStanding(caretaker) {
   return K.inactive[caretaker.inactive_reason] ?? K.inactive.person_missing;
 }
 
-// Care and responsibility (WP-21, DL-231, DL-233): an administrator sets the Household
-// role, Minor and Needs a caretaker, each as one saved action, and manages caretakers and
-// their permissions in one place: choose a caretaker and the permissions to give, change a
-// caretaker's permissions, remove a caretaker. Nothing is granted unless selected, and only
-// permissions Core can carry out are offered. The Person sees their own, read only; nobody
-// else sees it. A caretaker can act only with standing and a permission (DL-57).
+function roleText(role) {
+  const K = P.care;
+  return role ? K.roles[role] ?? role : K.noRole;
+}
+
+// Role: one dropdown of the approved values the backend sends (DL-234), never a list of
+// its own. A saved value the backend no longer offers is still shown, so it is not lost.
+function roleControl(person, care, shown, busy) {
+  const K = P.care;
+  const values = [...(care.roles ?? [])];
+  if (shown.household_role && !values.includes(shown.household_role)) {
+    values.push(shown.household_role);
+  }
+  const options = [null, ...values].map(
+    (value) => html`<option value="${value ?? ""}"${(shown.household_role ?? null) === value ? html` selected` : ""}>${roleText(value)}</option>`,
+  );
+  return html`<select id="care-role" class="care-select" data-care-role-select data-person-id="${person.person_id}" aria-label="${K.role}"${busy ? html` disabled` : ""}>${options}</select>`;
+}
+
+// Minor: Yes or No radio buttons showing the current choice (DL-234).
+function minorControl(person, shown, busy) {
+  const K = P.care;
+  const radio = (value, label) =>
+    html`<label class="care-permission" for="care-minor-${value}"><input type="radio" id="care-minor-${value}" name="care-minor" value="${value}" data-care-minor data-person-id="${person.person_id}"${shown.minor === (value === "yes") ? html` checked` : ""}${busy ? html` disabled` : ""}> ${label}</label>`;
+  return html`<fieldset class="care-radios" aria-label="${K.minor}">${radio("yes", K.yes)}${radio("no", K.no)}</fieldset>`;
+}
+
+// Caretaker: one multi-select of People (DL-234). Every current caretaker is listed, and
+// every other Person who may be chosen: another Person with the Household role who isn't a
+// minor. Ticking a Person shows the permissions to give them; nothing is granted unless
+// selected (DL-233). Unticking a caretaker removes them when saved, after asking.
+function caretakerControl(person, care, draft, { busy, readable, grantable }) {
+  const K = P.care;
+  const active = activeCaretakers(care);
+  const choices = [
+    ...active.map((c) => ({ person_id: c.person_id, name: c.name ?? K.inactive.person_missing, current: c })),
+    ...(care.candidates ?? [])
+      .filter((c) => !active.some((a) => a.person_id === c.person_id))
+      .map((c) => ({ person_id: c.person_id, name: c.name, current: null })),
+  ];
+  if (!choices.length) {
+    return html`<p class="subject-meta" data-care-no-candidates>${K.noCandidates}</p>`;
+  }
+  const items = choices.map((choice) => {
+    const selected = isSelected(care, draft, choice.person_id);
+    const id = `care-select-${choice.person_id}`;
+    const c = choice.current;
+    let meta = "";
+    if (c) {
+      meta = c.standing ? (c.delegated_authority === "established" ? K.canAct : K.cannotAct) : caretakerStanding(c);
+    } else if (selected) {
+      meta = K.newSelection;
+    }
+    let permissions = "";
+    if (selected && !readable && c) {
+      permissions = html`<p class="subject-meta">${K.permissionsUnavailable}</p>`;
+    } else if (selected && grantable.length) {
+      permissions = c
+        ? permissionBoxes(person, grantable, draftOperations(c, draft), { relationship: c.relationship_id, name: choice.name, busy })
+        : permissionBoxes(person, grantable, addOperations(draft, choice.person_id), { caretakerId: choice.person_id, name: choice.name, busy });
+    }
+    const data = c
+      ? html` data-caretaker="${c.person_id}" data-standing="${String(c.standing)}" data-authority="${c.delegated_authority}"`
+      : html` data-candidate="${choice.person_id}"`;
+    return html`<li${data}><label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-care-select="${choice.person_id}" data-person-id="${person.person_id}"${selected ? html` checked` : ""}${busy ? html` disabled` : ""}> <span class="setup-value">${choice.name}</span></label>${meta ? html` <span class="subject-meta">${meta}</span>` : ""}${permissions}</li>`;
+  });
+  return html`<fieldset class="care-choices"><legend class="visually-hidden">${K.caretakerChoices(person.name)}</legend><ul class="care-list">${items}</ul></fieldset>`;
+}
+
+// A caretaker as the Person sees their own care: read only, with what they may do.
+function caretakerReadOnly(c, readable) {
+  const K = P.care;
+  const name = c.name ?? K.inactive.person_missing;
+  const meta = c.standing ? (c.delegated_authority === "established" ? K.canAct : K.cannotAct) : caretakerStanding(c);
+  return html`<li data-caretaker="${c.person_id}" data-standing="${String(c.standing)}" data-authority="${c.delegated_authority}"><span class="setup-value">${name}</span> <span class="subject-meta">${meta}</span><p class="subject-meta" data-care-operations="${(c.operations ?? []).join(" ")}">${readable ? operationsText(c.operations ?? []) : K.permissionsUnavailable}</p></li>`;
+}
+
+// Care and responsibility (WP-21, DL-231 to DL-234): three direct controls, Role, Minor and
+// Caretaker, and one Save. An administrator chooses the Role from the approved values,
+// answers Minor Yes or No, and ticks the People who are this Person's caretakers, with
+// the permissions each may use; the card holds those choices as unsaved input (Unsaved
+// Changes Protection, DL-223) until Save. Having a caretaker is what says the Person has
+// one: there is no separate Needs a caretaker step. The Person sees their own, read only;
+// nobody else sees it. A caretaker can act only with standing and a permission (DL-57).
 function careCard(person, isAdmin, careState) {
   const K = P.care;
   const care = person.care;
@@ -336,54 +462,42 @@ function careCard(person, isAdmin, careState) {
     return overviewCard("person-care-title", K.title, intro, html`<p class="notice">${K.unavailable}</p>`);
   }
   const busy = Boolean(careState && careState.pending);
-  const setup = care.setup;
-  const role = setup.household_role === "household";
-  const requires = setup.requires_caretaker ? K.yes : setup.minor ? K.minorImplies : K.no;
-  const rows = [
-    statusRow(K.householdRole, html`<span class="setup-value" data-care-role>${role ? K.household : K.noRole}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "household_role", role ? "" : "household", role ? K.clearRole : K.setRole, busy)}</p>` : ""}`),
-    statusRow(K.minor, html`<span class="setup-value" data-care-minor="${String(setup.minor)}">${setup.minor ? K.yes : K.no}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "minor", setup.minor ? "false" : "true", setup.minor ? K.clearMinor : K.setMinor, busy)}</p>` : ""}`),
-    statusRow(K.requiresCaretaker, html`<span class="setup-value" data-care-requires="${String(setup.caretaker_required)}">${requires}</span>${isAdmin ? html`<p class="care-actions">${careButton(person, "requires_caretaker", setup.requires_caretaker ? "false" : "true", setup.requires_caretaker ? K.clearRequires : K.setRequires, busy)}</p>` : ""}`),
-  ];
-  const active = care.caretakers.filter((c) => c.status === "active");
-  const earlier = care.caretakers.filter((c) => c.status !== "active");
   const draft = careState && careState.draft ? careState.draft : emptyCareDraft();
-  const dirty = new Set(careDirty(care, draft));
+  const shown = isAdmin ? draftSetup(care.setup, draft) : draftSetup(care.setup, null);
   const grantable = care.grantable_operations ?? [];
   const readable = care.grants_available !== false;
-  const items = active.map((c) => {
-    const name = c.name ?? K.inactive.person_missing;
-    const remove = isAdmin
-      ? html` <button type="button" class="button plain danger" data-action="care-revoke" data-person-id="${person.person_id}" data-relationship-id="${c.relationship_id}" data-name="${name}" aria-label="${K.removeLabel(name)}"${busy ? html` disabled` : ""}>${K.remove}</button>`
+  const active = activeCaretakers(care);
+  const earlier = care.caretakers.filter((c) => c.status !== "active");
+  let rows;
+  if (isAdmin) {
+    rows = [
+      statusRow(K.role, roleControl(person, care, shown, busy)),
+      statusRow(K.minor, minorControl(person, shown, busy)),
+      statusRow(K.caretaker, caretakerControl(person, care, draft, { busy, readable, grantable })),
+    ];
+  } else {
+    rows = [
+      statusRow(K.role, html`<span class="setup-value" data-care-role>${roleText(shown.household_role)}</span>`),
+      statusRow(K.minor, html`<span class="setup-value" data-care-minor="${String(shown.minor)}">${shown.minor ? K.yes : K.no}</span>`),
+      statusRow(
+        K.caretaker,
+        active.length ? html`<ul class="care-list">${active.map((c) => caretakerReadOnly(c, readable))}</ul>` : html`<span class="subject-meta">${K.noCaretakers}</span>`,
+      ),
+    ];
+  }
+  const legacy =
+    care.setup.requires_caretaker
+      ? html`<p class="notice" data-care-legacy>${K.legacyMark}</p>${isAdmin ? html`<p><label class="care-permission" for="care-clear-mark"><input type="checkbox" id="care-clear-mark" data-care-clear-mark data-person-id="${person.person_id}"${shown.requires_caretaker ? "" : html` checked`}${busy ? html` disabled` : ""}> ${K.clearMark}</label></p>` : ""}`
       : "";
-    let permissions;
-    if (!readable) {
-      permissions = html`<p class="subject-meta">${K.permissionsUnavailable}</p>`;
-    } else if (isAdmin && grantable.length) {
-      const rowDirty = dirty.has(`row:${c.relationship_id}`);
-      const save = html`<button type="button" class="${rowDirty ? "button accent" : "button outlined"}" data-action="care-permissions" data-person-id="${person.person_id}" data-relationship-id="${c.relationship_id}" aria-label="${K.savePermissionsLabel(name)}"${busy ? html` disabled` : ""}>${K.savePermissions}</button>`;
-      permissions = html`${permissionBoxes(person, grantable, draftOperations(c, draft), { relationship: c.relationship_id, name, busy })}<p class="care-actions">${save}${remove}</p>`;
-    } else {
-      permissions = html`<p class="subject-meta" data-care-operations="${(c.operations ?? []).join(" ")}">${operationsText(c.operations ?? [])}</p>`;
-    }
-    const meta = c.standing ? (c.delegated_authority === "established" ? K.canAct : K.cannotAct) : caretakerStanding(c);
-    return html`<li data-caretaker="${c.person_id}" data-standing="${String(c.standing)}" data-authority="${c.delegated_authority}"><span class="setup-value">${name}</span> <span class="subject-meta">${meta}</span>${permissions}${isAdmin && !(readable && grantable.length) ? remove : ""}</li>`;
-  });
   const effective = active.some((c) => c.delegated_authority === "established");
-  let list = "";
-  if (setup.caretaker_required || active.length) {
-    list = html`<h3 class="care-heading">${K.caretakers}</h3>${items.length ? html`<ul class="care-list">${items}</ul>` : html`<p class="subject-meta">${K.noCaretakers}</p>`}${setup.caretaker_required && !effective ? html`<p class="notice warning-box" data-care-gap>${K.lostAll}</p>` : ""}`;
-  }
-  let add = "";
-  if (isAdmin && setup.caretaker_required) {
-    const candidates = care.candidates ?? [];
-    const addDirty = dirty.has("add");
-    add = candidates.length
-      ? html`<div class="care-add"><h3 class="care-heading">${K.addLabel}</h3><p><label for="care-candidate">${K.caretakerLabel}</label> <select id="care-candidate" data-care-candidate${busy ? html` disabled` : ""}><option value="">${K.choose}</option>${candidates.map((c) => html`<option value="${c.person_id}"${draft.add.caretaker === c.person_id ? html` selected` : ""}>${c.name}</option>`)}</select></p>${readable && grantable.length ? permissionBoxes(person, grantable, draft.add.operations, { name: K.newCaretaker, busy }) : ""}<p class="subject-meta">${K.nothingUnlessSelected}</p><p class="care-actions"><button type="button" class="${addDirty ? "button accent" : "button outlined"}" data-action="care-assign" data-person-id="${person.person_id}"${busy ? html` disabled` : ""}>${K.add}</button></p></div>`
-      : html`<p class="subject-meta" data-care-no-candidates>${K.noCandidates}</p>`;
-  } else if (isAdmin) {
-    add = html`<p class="subject-meta">${K.needsCare}</p>`;
-  }
-  const later = isAdmin && setup.caretaker_required ? html`<p class="subject-meta" data-care-later>${K.notYetGrantable}</p>` : "";
+  const gap = care.setup.caretaker_required && !effective ? html`<p class="notice warning-box" data-care-gap>${K.lostAll}</p>` : "";
+  const dirty = isAdmin ? careDirty(care, draft) : [];
+  const guidance = isAdmin
+    ? html`<p class="subject-meta">${K.nothingUnlessSelected}</p><p class="subject-meta" data-care-later>${K.notYetGrantable}</p>`
+    : "";
+  const save = isAdmin
+    ? html`<p class="care-actions"><button type="button" class="${dirty.length ? "button accent" : "button outlined"}" data-action="care-save" data-person-id="${person.person_id}" aria-label="${K.saveLabel(person.name)}"${busy || !dirty.length ? html` disabled` : ""}>${K.save}</button></p>`
+    : "";
   const history = earlier.length
     ? html`<h3 class="care-heading">${K.earlier}</h3><ul class="care-list">${earlier.map((c) => html`<li data-caretaker-earlier="${c.person_id}"><span class="setup-value">${c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${K.revokedOn(dateText(c.revoked_at))}</span></li>`)}</ul>`
     : "";
@@ -395,7 +509,7 @@ function careCard(person, isAdmin, careState) {
     "person-care-title",
     K.title,
     intro,
-    html`<dl class="setup-rows">${rows}</dl>${list}${add}${later}${history}${caretakerOf}${error}${busy ? html`<p role="status" class="subject-meta">${K.working}</p>` : ""}`,
+    html`<dl class="setup-rows">${rows}</dl>${legacy}${gap}${guidance}${error}${busy ? html`<p role="status" class="subject-meta">${K.working}</p>` : ""}${save}${history}${caretakerOf}`,
   );
 }
 

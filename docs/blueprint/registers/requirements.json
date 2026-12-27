@@ -34554,6 +34554,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -34628,6 +34629,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34702,6 +34704,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34776,6 +34779,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34850,6 +34854,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34924,6 +34929,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -35003,6 +35009,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -35079,6 +35086,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -40599,6 +40607,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -40673,6 +40682,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -40747,6 +40757,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -40821,6 +40832,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -40895,6 +40907,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -40969,6 +40982,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -41043,6 +41057,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -41119,6 +41134,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -41193,6 +41209,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -41271,6 +41288,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -81629,6 +81647,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -81706,6 +81725,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -81783,6 +81803,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -81861,6 +81882,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -81945,6 +81967,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82023,6 +82046,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82105,6 +82129,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82184,6 +82209,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82261,6 +82287,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82339,6 +82366,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82423,6 +82451,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82498,6 +82527,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82640,6 +82670,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82714,6 +82745,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82787,6 +82819,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119187,6 +119220,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119265,6 +119299,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119343,6 +119378,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119422,6 +119458,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119499,6 +119536,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119576,6 +119614,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119655,6 +119694,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119736,6 +119776,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119813,6 +119854,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119890,6 +119932,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -144666,6 +144709,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -144742,6 +144786,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -144818,6 +144863,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -144894,6 +144940,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -144970,6 +145017,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145046,6 +145094,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145122,6 +145171,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145143,7 +145193,7 @@
    }
   },
   {
-   "statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role, display choices; the explicit Minor and Requires Caretaker designations (DL-231), set by an administrator and never inferred.",
+   "statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role (Role: approved values only, DL-234), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234).",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
@@ -145158,11 +145208,15 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "c9c3bec3950aea80",
+   "key": "b8820933e7aafe85",
    "id": "BW-REQ-2115",
    "amendments": [
     {
      "previous_statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role, display choices.",
+     "similarity": 0.75
+    },
+    {
+     "previous_statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role, display choices; the explicit Minor and Requires Caretaker designations (DL-231), set by an administrator and never inferred.",
      "similarity": 0.75
     }
    ],
@@ -145175,7 +145229,8 @@
    "component": "CMP-FND",
    "decisions": [
     "DL-193",
-    "DL-231"
+    "DL-231",
+    "DL-234"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -145205,6 +145260,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145289,6 +145345,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145365,6 +145422,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145441,6 +145499,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145519,6 +145578,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "DEFINITION GAP",
@@ -145595,6 +145655,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145671,6 +145732,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145747,6 +145809,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145832,6 +145895,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145908,6 +145972,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145984,6 +146049,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146062,6 +146128,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146142,6 +146209,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -157692,7 +157760,7 @@
    }
   },
   {
-   "statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
+   "statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232, DL-234); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, whose caretaker is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
@@ -157707,7 +157775,7 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "ed3d58da98152f6d",
+   "key": "9c06d0d2712326af",
    "id": "BW-REQ-2300",
    "amendments": [
     {
@@ -157717,6 +157785,10 @@
     {
      "previous_statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57). Not carried by Place recovery copies.",
      "similarity": 0.94
+    },
+    {
+     "previous_statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
+     "similarity": 0.96
     }
    ],
    "status": "ACTIVE",
@@ -157731,7 +157803,8 @@
     "DL-193",
     "DL-231",
     "DL-232",
-    "DL-233"
+    "DL-233",
+    "DL-234"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -157764,6 +157837,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -157825,8 +157899,8 @@
    "tests": [
     "tests/components/htbw/test_person_care.py::test_an_administrator_designates_and_assigns_caretakers",
     "tests/components/htbw/test_person_care.py::test_designations_are_explicit_and_minor_implies_the_caretaker_requirement",
-    "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
-    "tests/frontend/person-care.test.mjs::an administrator sets the designations, each as its own explicit action"
+    "tests/frontend/people-panel.test.mjs::Role and Minor are unsaved until Save, then sent once and read back from the backend",
+    "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -157846,6 +157920,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -157908,9 +157983,10 @@
     "tests/components/htbw/test_person_care.py::test_a_person_who_requires_a_caretaker_does_not_consent_alone",
     "tests/components/htbw/test_person_care.py::test_a_person_who_requires_a_caretaker_is_never_enrolled_on_their_own_consent",
     "tests/components/htbw/test_person_care.py::test_designations_are_explicit_and_minor_implies_the_caretaker_requirement",
-    "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
+    "tests/components/htbw/test_person_care.py::test_having_a_caretaker_is_what_makes_consent_caretaker_managed",
+    "tests/frontend/people-panel.test.mjs::Role and Minor are unsaved until Save, then sent once and read back from the backend",
     "tests/frontend/person-care.test.mjs::a Person who needs a caretaker is not offered consent choices alone",
-    "tests/frontend/person-care.test.mjs::an administrator sets the designations, each as its own explicit action"
+    "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -157930,6 +158006,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158013,6 +158090,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158075,8 +158153,9 @@
     "tests/components/htbw/test_person_care.py::test_a_person_may_have_several_caretakers_each_explicitly_assigned",
     "tests/components/htbw/test_person_care.py::test_an_administrator_designates_and_assigns_caretakers",
     "tests/components/htbw/test_person_care.py::test_revoking_one_caretaker_leaves_the_others_and_keeps_the_evidence",
-    "tests/frontend/people-panel.test.mjs::removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
-    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly"
+    "tests/frontend/people-panel.test.mjs::unticking a caretaker asks first; keeping changes nothing, confirming removes only that one",
+    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+    "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -158096,6 +158175,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158177,6 +158257,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158256,6 +158337,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158319,9 +158401,9 @@
     "tests/components/htbw/test_person_care.py::test_changing_caretakers_changes_authority_never_the_consent",
     "tests/components/htbw/test_person_care.py::test_revoking_one_caretaker_leaves_the_others_and_keeps_the_evidence",
     "tests/components/htbw/test_person_care.py::test_standing_is_checked_live_and_never_preserved_without_its_basis",
-    "tests/frontend/people-panel.test.mjs::removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
+    "tests/frontend/people-panel.test.mjs::unticking a caretaker asks first; keeping changes nothing, confirming removes only that one",
     "tests/frontend/person-care.test.mjs::a caretaker without standing says why, and losing every caretaker is a visible gap",
-    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly"
+    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -158341,6 +158423,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158418,6 +158501,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158498,6 +158582,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158578,6 +158663,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158660,6 +158746,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158741,6 +158828,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158822,6 +158910,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158883,9 +158972,10 @@
     "tests/components/htbw/test_caretaker_grants.py::test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected",
     "tests/components/htbw/test_caretaker_grants.py::test_only_implemented_operations_can_be_granted",
     "tests/components/htbw/test_caretaker_grants.py::test_permissions_need_a_caretaker_with_standing_and_an_administrator",
-    "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person with only the permissions chosen",
-    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly",
-    "tests/frontend/person-care.test.mjs::unsaved permission choices are shown as unsaved and compared with the grant"
+    "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
+    "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+    "tests/frontend/person-care.test.mjs::changed permissions are compared with the grant, whatever the order chosen",
+    "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -158905,6 +158995,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158988,6 +159079,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -159046,7 +159138,8 @@
     "tests/components/htbw/test_caretaker_grants.py::test_a_removal_whose_grant_record_cannot_be_written_still_ends_authority",
     "tests/components/htbw/test_caretaker_grants.py::test_a_save_that_stops_half_way_leaves_no_effective_grant",
     "tests/components/htbw/test_caretaker_grants.py::test_a_trust_store_that_cannot_be_read_refuses_before_anything_is_written",
-    "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again"
+    "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
+    "tests/frontend/people-panel.test.mjs::a save that stops part way keeps what was not saved, and says why"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -159066,6 +159159,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159146,6 +159240,7 @@
     "DL-231",
     "DL-232",
     "DL-233",
+    "DL-234",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",

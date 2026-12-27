@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 951,
-  "cited": 58,
-  "file_level_only": 893
+  "cases": 957,
+  "cited": 61,
+  "file_level_only": 896
  },
  "entries": [
   {
@@ -6597,8 +6597,11 @@
    "id": "tests/components/htbw/test_person_care.py::test_designations_are_explicit_and_minor_implies_the_caretaker_requirement",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "Minor and Requires Caretaker are separate; nothing is designated by default.",
-   "cites": [],
+   "behaviour": "Role and Minor are explicit; nothing is designated by default (DL-231, DL-234).",
+   "cites": [
+    "DL-231",
+    "DL-234"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -6608,6 +6611,29 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2301",
+    "BW-REQ-2302"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_having_a_caretaker_is_what_makes_consent_caretaker_managed",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-234: a Minor, an active caretaker assignment, or the earlier stored mark.",
+   "cites": [
+    "DL-234"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
     "BW-REQ-2302"
    ],
    "purpose_flag": null,
@@ -6842,8 +6868,10 @@
    "id": "tests/components/htbw/test_person_care.py::test_a_person_who_requires_a_caretaker_does_not_consent_alone",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "test_a_person_who_requires_a_caretaker_does_not_consent_alone",
-   "cites": [],
+   "behaviour": "DL-234: having a caretaker is what makes an adult's consent caretaker-managed.",
+   "cites": [
+    "DL-234"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -16942,10 +16970,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
+   "id": "tests/frontend/people-panel.test.mjs::Role and Minor are unsaved until Save, then sent once and read back from the backend",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "a designation is one saved action and the page is read back from the backend",
+   "behaviour": "Role and Minor are unsaved until Save, then sent once and read back from the backend",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -16964,32 +16992,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
+   "id": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
-   "cites": [],
-   "components": [],
-   "capabilities": [],
-   "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-2304",
-    "BW-REQ-2307"
-   ],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "frontend unit (Node)"
-  },
-  {
-   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person with only the permissions chosen",
-   "file": "tests/frontend/people-panel.test.mjs",
-   "runner": "node:test",
-   "behaviour": "adding a caretaker sends the chosen Person with only the permissions chosen",
+   "behaviour": "one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17007,19 +17013,22 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::adding a caretaker with nobody chosen asks for one and sends nothing",
+   "id": "tests/frontend/people-panel.test.mjs::unticking a caretaker asks first; keeping changes nothing, confirming removes only that one",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "adding a caretaker with nobody chosen asks for one and sends nothing",
+   "behaviour": "unticking a caretaker asks first; keeping changes nothing, confirming removes only that one",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2304",
+    "BW-REQ-2307"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17041,6 +17050,46 @@
    "requirements": [
     "BW-REQ-2316"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::a save that stops part way keeps what was not saved, and says why",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a save that stops part way keeps what was not saved, and says why",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::switching between Overview and Setup keeps unsaved care choices",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "switching between Overview and Setup keeps unsaved care choices",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17436,10 +17485,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::an administrator sets the designations, each as its own explicit action",
+   "id": "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "an administrator sets the designations, each as its own explicit action",
+   "behaviour": "three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17458,10 +17507,48 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly",
+   "id": "tests/frontend/person-care.test.mjs::the Role list is the backend's, never the panel's; a saved value no longer offered is kept",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "a minor with two caretakers: each has their own permissions, chosen explicitly",
+   "behaviour": "the Role list is the backend's, never the panel's; a saved value no longer offered is kept",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::Role and Minor choices are unsaved input until Save, which becomes active",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Role and Minor choices are unsaved input until Save, which becomes active",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17481,10 +17568,32 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::unsaved permission choices are shown as unsaved and compared with the grant",
+   "id": "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "unsaved permission choices are shown as unsaved and compared with the grant",
+   "behaviour": "ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2304",
+    "BW-REQ-2314"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::changed permissions are compared with the grant, whatever the order chosen",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "changed permissions are compared with the grant, whatever the order chosen",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17506,6 +17615,25 @@
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
    "behaviour": "a caretaker without a grant is a visible gap: being assigned is not being able to act",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::the earlier Needs a caretaker mark is shown and can only be cleared, as an unsaved choice",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the earlier Needs a caretaker mark is shown and can only be cleared, as an unsaved choice",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -22219,7 +22347,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 226,
-  "UNRESOLVED": 95
+  "REQUIREMENT": 229,
+  "UNRESOLVED": 98
  }
 }

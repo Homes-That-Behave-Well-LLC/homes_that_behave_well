@@ -529,41 +529,42 @@ export const STRINGS = Object.freeze({
         "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
         "later update.",
     }),
-    // Care and responsibility (WP-21, DL-231): explicit designations and caretaker
-    // relationships, set by an administrator. A relationship is never authority.
+    // Care and responsibility (WP-21, DL-231 to DL-234): three direct controls, Role, Minor
+    // and Caretaker, set by an administrator and saved together. A relationship is never
+    // authority: a caretaker can do only what is selected for them.
     care: Object.freeze({
       title: "Care and responsibility",
       intro:
-        "Whether this Person is a minor or needs a caretaker, and who their caretakers are. " +
-        "These are household settings set by an administrator, not legal determinations.",
+        "This Person's role, whether they're a minor, and who their caretakers are. These are " +
+        "household settings set by an administrator, not legal determinations.",
       ownIntro:
-        "Whether you're set up as a minor or as needing a caretaker, and who your caretakers " +
-        "are. An administrator sets these.",
+        "Your role, whether you're set up as a minor, and who your caretakers are. An " +
+        "administrator sets these.",
       unavailable: "Care and responsibility can't be read right now.",
-      householdRole: "Household role",
-      household: "Household",
-      noRole: "Not assigned",
+      role: "Role",
+      // The approved Role values (DL-234); only Household exists so far.
+      roles: Object.freeze({ household: "Household" }),
+      noRole: "Not set",
       minor: "Minor",
-      requiresCaretaker: "Needs a caretaker",
       yes: "Yes",
       no: "No",
-      minorImplies: "Yes, as a minor",
-      setRole: "Assign Household role",
-      clearRole: "Remove Household role",
-      setMinor: "Mark as a minor",
-      clearMinor: "Not a minor",
-      setRequires: "Needs a caretaker",
-      clearRequires: "Doesn't need a caretaker",
-      caretakers: "Caretakers",
+      caretaker: "Caretaker",
+      caretakerChoices: (name) => `Caretakers for ${name}`,
       noCaretakers: "No caretakers are assigned.",
       lostAll:
         "No one can act for this Person until a caretaker is assigned and given permission.",
+      // The earlier Needs a caretaker mark (DL-234): kept until an administrator clears it.
+      legacyMark:
+        "This Person was marked earlier as needing a caretaker, so they don't give or decline " +
+        "consent alone. Choosing a caretaker now says this by itself.",
+      clearMark: "Clear the earlier mark",
       scope: Object.freeze({ voice_identity: "Voice Identity" }),
       standing: "Caretaker",
       inactive: Object.freeze({
         person_missing: "No longer a Person in Home Assistant",
         care_not_required: "Not needed: this Person no longer needs a caretaker",
         caretaker_not_household: "Not in effect: no Household role",
+        caretaker_minor: "Not in effect: a minor can't be a caretaker of a Person",
       }),
       revokedOn: (when) => `Removed ${when}`,
       earlier: "Earlier caretakers",
@@ -575,27 +576,21 @@ export const STRINGS = Object.freeze({
         request_voiceprint_removal: "Ask to remove the Voiceprint",
       }),
       permissionsFor: (name) => `What ${name} can do`,
-      newCaretaker: "the new caretaker",
       noPermissions: "No permissions given",
       canAct: "Can act within the permissions below",
       cannotAct: "Can't act: no permissions given",
+      newSelection: "Not saved yet",
       permissionsUnavailable: "Permissions can't be read right now.",
-      savePermissions: "Save permissions",
-      savePermissionsLabel: (name) => `Save permissions for ${name}`,
       nothingUnlessSelected:
         "A caretaker can do only what you select. Being a caretaker gives no permission by itself.",
       notYetGrantable:
         "Managing voice enrollment and asking to remove a Voiceprint can't be given yet. " +
         "They arrive with voice enrollment.",
-      addLabel: "Add a caretaker",
-      caretakerLabel: "Caretaker",
-      add: "Add caretaker",
-      choose: "Choose a Person",
       noCandidates:
-        "No one can be added yet. A caretaker is another Person with the Household role.",
-      needsCare: "Caretakers can be added once this Person is a minor or needs a caretaker.",
-      remove: "Remove",
-      removeLabel: (name) => `Remove ${name} as a caretaker`,
+        "No one else can be chosen. A caretaker is another Person with the Household role who " +
+        "isn't a minor.",
+      save: "Save",
+      saveLabel: (name) => `Save care and responsibility for ${name}`,
       caretakerOf: "Caretaker of",
       // Caretaker is a relationship, not a setting (DL-232): shown from active assignments.
       kinds: Object.freeze({ animal: "Animal", asset: "Asset" }),
@@ -605,14 +600,18 @@ export const STRINGS = Object.freeze({
       summaryRequires: "Needs a caretaker",
       summaryCaretakers: (n) => (n === 1 ? "1 caretaker" : `${n} caretakers`),
       working: "Saving…",
-      confirmRemove: (name, person) =>
+      confirmRemove: (names, person) =>
         Object.freeze({
-          title: `Remove ${name} as a caretaker?`,
+          title:
+            names.length === 1
+              ? `Remove ${names[0]} as a caretaker?`
+              : `Remove ${names.length} caretakers?`,
           message:
-            `${name} will no longer be a caretaker for ${person}. Other caretakers aren't ` +
-            "affected, and the record of this relationship is kept.",
-          cancel: "Keep caretaker",
-          confirm: "Remove caretaker",
+            `${names.join(", ")} will no longer be ${names.length === 1 ? "a caretaker" : "caretakers"} ` +
+            `for ${person}, and can't act for them. Other caretakers and ${person}'s consent ` +
+            "aren't affected, and the record of each relationship is kept.",
+          cancel: "Keep caretakers",
+          confirm: names.length === 1 ? "Remove caretaker" : "Remove caretakers",
         }),
       errors: Object.freeze({
         not_authorized: "Only an administrator can change this.",
@@ -621,20 +620,20 @@ export const STRINGS = Object.freeze({
         self_assignment: "A Person can't be their own caretaker.",
         care_not_required: "This Person doesn't need a caretaker.",
         caretaker_not_household: "A caretaker needs the Household role.",
+        caretaker_minor: "A minor can't be a caretaker of a Person.",
         already_assigned: "That Person is already a caretaker here.",
         no_relationship: "That caretaker was already removed.",
         invalid_setup: "That change isn't valid.",
         invalid_format: "That change isn't valid.",
         caretaker_not_eligible:
-          "This caretaker can't be given more permissions now. They need the Household role, " +
-          "and this Person needs to be a minor or need a caretaker.",
+          "This caretaker can't be given more permissions now. They need the Household role " +
+          "and can't be a minor.",
         permissions_not_saved:
           "The permissions weren't saved, so nothing was granted. What's shown is what's in " +
           "effect. Try again.",
         permissions_revocation_pending:
           "The caretaker was removed and can no longer act. The record of their permissions " +
           "will be updated automatically.",
-        choose_caretaker: "Choose a caretaker first.",
         not_saved: "The change couldn't be saved. Nothing changed.",
         unknown: "The change couldn't be saved. Try again.",
       }),

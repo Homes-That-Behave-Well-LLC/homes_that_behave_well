@@ -51,7 +51,10 @@ from .person_lifecycle import (
 )
 from .person_setup import (
     NO_SETUP,
+    ROLES,
+    CaretakerRelationship,
     PersonSetup,
+    caretaker_managed,
     household_content,
     inactive_reason,
     is_caretaker,
@@ -249,12 +252,17 @@ def _voice_identity(
     return {"blocker": household.value if household is not None else VOICE_IDENTITY_PRIVATE}
 
 
-def _setup_view(setup: PersonSetup) -> dict[str, Any]:
+def _setup_view(
+    setups: dict[str, PersonSetup], records: list[CaretakerRelationship], person_id: str
+) -> dict[str, Any]:
+    setup = setups.get(person_id, NO_SETUP)
     return {
         "household_role": setup.household_role,
         "minor": setup.minor,
+        # The earlier stored Needs a Caretaker mark: shown so it can be cleared (DL-234).
         "requires_caretaker": setup.requires_caretaker,
-        "caretaker_required": setup.caretaker_required,
+        # Derived: a Minor, an active caretaker assignment, or that mark (DL-234).
+        "caretaker_required": caretaker_managed(setups, records, person_id),
     }
 
 
@@ -308,10 +316,9 @@ def _care(
         )
         return view
 
-    setup = setups.get(person_id, NO_SETUP)
     care: dict[str, Any] = {
         "available": True,
-        "setup": _setup_view(setup),
+        "setup": _setup_view(setups, records, person_id),
         "caretakers": [
             _view(r, r.caretaker_id) for r in records if r.for_person and r.subject_id == person_id
         ],
@@ -321,7 +328,11 @@ def _care(
         "is_caretaker": is_caretaker(records, person_id),
         "grants_available": held is not None,
     }
-    if user.is_admin and setup.caretaker_required:
+    if user.is_admin:
+        # The Role values that may be chosen: only those approved and built (DL-234).
+        care["roles"] = list(ROLES)
+        # Choosing a caretaker is what says the Person has one (DL-234). A caretaker of a
+        # Person is another Person with the Household role who is not a Minor.
         assigned = {
             r.caretaker_id
             for r in records
@@ -334,6 +345,7 @@ def _care(
                 if pid != person_id
                 and pid not in assigned
                 and setups.get(pid, NO_SETUP).has_household_role
+                and not setups.get(pid, NO_SETUP).minor
             ),
             key=lambda c: (str(c["name"]).casefold(), c["person_id"]),
         )

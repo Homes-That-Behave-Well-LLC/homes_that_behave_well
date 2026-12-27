@@ -33453,7 +33453,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 6,
+   "tests": 7,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-21"
@@ -33481,7 +33481,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 5,
+   "tests": 6,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-21"
@@ -33621,7 +33621,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 6,
+   "tests": 7,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-21",
@@ -33651,7 +33651,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 4,
+   "tests": 5,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-21",

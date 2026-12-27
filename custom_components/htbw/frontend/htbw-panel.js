@@ -65,7 +65,7 @@ import {
   vocabularyWithout,
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
-import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath } from "./people.js";
+import { GUEST_ID, addOperations, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -213,6 +213,9 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-permissions { border: 0; margin: 4px 0 0; padding: 0; flex-basis: 100%; }
 .care-permissions legend { padding: 0; color: var(--secondary-text-color); }
 .care-permission { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.care-radios, .care-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+.care-choices { display: block; }
+.care-select { min-height: 36px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; padding: 0 8px; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -1341,12 +1344,11 @@ class HtbwPanel extends HTMLElement {
     this._focusQuietly(opener, ".consent-actions button");
   }
 
-  // Care and responsibility (WP-21, DL-231, DL-233). Designations are one saved action each.
-  // Caretakers and their permissions are one workflow: the administrator chooses a caretaker
-  // and the permissions to give, or changes a caretaker's permissions, and saves; the choice
-  // is held as unsaved input (Unsaved Changes Protection, DL-223) until then. Removing a
-  // caretaker asks first, with the safe choice focused. Only an administrator sends these;
-  // the backend enforces that again. The answer is the Person again, which replaces the page.
+  // Care and responsibility (WP-21, DL-231 to DL-234): Role, Minor and Caretaker, with each
+  // caretaker's permissions, are one workflow with one Save. Every choice is held as unsaved
+  // input (Unsaved Changes Protection, DL-223) until saved; removing a caretaker asks first,
+  // with the safe choice focused. Only an administrator sends these; the backend enforces
+  // that and every eligibility rule again. Each answer is the Person, which replaces the page.
   _careDraft(personId) {
     const care = this._care && this._care.personId === personId ? this._care : null;
     return care && care.draft ? care.draft : emptyCareDraft();
@@ -1362,18 +1364,31 @@ class HtbwPanel extends HTMLElement {
     return data && this._data.key === `person:${data.person_id}` ? data : null;
   }
 
-  // A permission box or the caretaker choice changed: kept as unsaved input only.
+  // A Role, Minor, caretaker or permission choice changed: kept as unsaved input only.
   _onCareChange(target) {
     const personId = target.dataset.personId ?? this._currentPerson()?.person_id;
     if (!personId || (this._care && this._care.pending)) {
       return false;
     }
+    const person = this._currentPerson();
+    const care = person && person.person_id === personId ? person.care : null;
     const draft = this._careDraft(personId);
     let focus;
-    if (target.matches("input[data-care-op]")) {
+    if (target.matches("select[data-care-role-select]")) {
+      draft.setup = { ...draft.setup, household_role: target.value || null };
+      focus = "[data-care-role-select]";
+    } else if (target.matches("input[data-care-minor]")) {
+      draft.setup = { ...draft.setup, minor: target.value === "yes" };
+      focus = `#care-minor-${target.value}`;
+    } else if (target.matches("input[data-care-clear-mark]")) {
+      draft.setup = { ...draft.setup, requires_caretaker: !target.checked };
+      focus = "[data-care-clear-mark]";
+    } else if (target.matches("input[data-care-select]")) {
+      draft.selected = { ...draft.selected, [target.dataset.careSelect]: target.checked };
+      focus = `input[data-care-select="${target.dataset.careSelect}"]`;
+    } else if (target.matches("input[data-care-op]")) {
       const relationship = target.dataset.relationshipId;
-      const person = this._currentPerson();
-      const caretaker = person?.care?.caretakers.find((c) => c.relationship_id === relationship);
+      const caretaker = care?.caretakers.find((c) => c.relationship_id === relationship);
       if (!caretaker) {
         return true;
       }
@@ -1382,13 +1397,11 @@ class HtbwPanel extends HTMLElement {
       draft.rows = { ...draft.rows, [relationship]: [...chosen] };
       focus = `input[data-care-op="${target.dataset.careOp}"][data-relationship-id="${relationship}"]`;
     } else if (target.matches("input[data-care-add-op]")) {
-      const chosen = new Set(draft.add.operations);
+      const caretakerId = target.dataset.caretakerId;
+      const chosen = new Set(addOperations(draft, caretakerId));
       target.checked ? chosen.add(target.dataset.careAddOp) : chosen.delete(target.dataset.careAddOp);
-      draft.add = { ...draft.add, operations: [...chosen] };
-      focus = `input[data-care-add-op="${target.dataset.careAddOp}"]`;
-    } else if (target.matches("select[data-care-candidate]")) {
-      draft.add = { ...draft.add, caretaker: target.value };
-      focus = "[data-care-candidate]";
+      draft.adds = { ...draft.adds, [caretakerId]: [...chosen] };
+      focus = `input[data-care-add-op="${target.dataset.careAddOp}"][data-caretaker-id="${caretakerId}"]`;
     } else {
       return false;
     }
@@ -1403,17 +1416,15 @@ class HtbwPanel extends HTMLElement {
     return person ? careDirty(person.care, this._careDraft(person.person_id)) : [];
   }
 
-  // Save every unsaved care choice, one at a time; stops at the first failure.
+  // Save every unsaved care choice, in order (Role and Minor, removals, new caretakers,
+  // changed permissions), one at a time; stops at the first failure and keeps the rest.
   async _saveCareDraft() {
     const person = this._currentPerson();
     if (!person) {
       return true;
     }
     for (const unit of careDirty(person.care, this._careDraft(person.person_id))) {
-      const ok = unit === "add"
-        ? await this._careSave(person.person_id, "add")
-        : await this._careSave(person.person_id, unit.slice("row:".length));
-      if (!ok) {
+      if (!(await this._careSave(person.person_id, unit))) {
         return false;
       }
     }
@@ -1427,34 +1438,54 @@ class HtbwPanel extends HTMLElement {
     this._render();
   }
 
-  // One Save: the new caretaker with the permissions chosen, or one caretaker's permissions.
+  // Save one part of the card, and clear that part of the draft once it is saved.
   async _careSave(personId, unit) {
+    const person = this._currentPerson();
+    const care = person && person.person_id === personId ? person.care : null;
+    if (!care) {
+      return false;
+    }
     const draft = this._careDraft(personId);
+    const [kind, id] = unit === "setup" ? ["setup", null] : [unit.slice(0, unit.indexOf(":")), unit.slice(unit.indexOf(":") + 1)];
     let request;
-    if (unit === "add") {
-      if (!draft.add.caretaker) {
-        this._careState(personId, { error: "choose_caretaker" });
-        this._render();
-        this._focus("[data-care-candidate]");
-        return false;
-      }
-      request = () => assignCaretaker(this._hass, personId, draft.add.caretaker, draft.add.operations);
+    let settle;
+    if (kind === "setup") {
+      const changes = setupChanges(care, draft);
+      request = () => updatePersonSetup(this._hass, personId, changes);
+      settle = (saved) => {
+        saved.setup = {};
+      };
+    } else if (kind === "add") {
+      request = () => assignCaretaker(this._hass, personId, id, addOperations(draft, id));
+      settle = (saved) => {
+        const selected = { ...saved.selected };
+        const adds = { ...saved.adds };
+        delete selected[id];
+        delete adds[id];
+        saved.selected = selected;
+        saved.adds = adds;
+      };
     } else {
-      const caretaker = this._currentPerson()?.care?.caretakers.find((c) => c.relationship_id === unit);
+      const caretaker = care.caretakers.find((c) => c.relationship_id === id);
       if (!caretaker) {
         return false;
       }
-      request = () => setCaretakerPermissions(this._hass, personId, unit, draftOperations(caretaker, draft));
-    }
-    return this._careRequest(personId, request, (saved) => {
-      if (unit === "add") {
-        saved.add = emptyCareDraft().add;
-      } else {
+      request =
+        kind === "remove"
+          ? () => revokeCaretaker(this._hass, personId, id)
+          : () => setCaretakerPermissions(this._hass, personId, id, draftOperations(caretaker, draft));
+      settle = (saved) => {
         const rows = { ...saved.rows };
-        delete rows[unit];
+        delete rows[id];
         saved.rows = rows;
-      }
-    });
+        if (kind === "remove") {
+          const selected = { ...saved.selected };
+          delete selected[caretaker.person_id];
+          saved.selected = selected;
+        }
+      };
+    }
+    return this._careRequest(personId, request, settle);
   }
 
   // Send one care change. On success the Person replaces the page and ``settle`` clears the
@@ -1492,49 +1523,26 @@ class HtbwPanel extends HTMLElement {
     return ok;
   }
 
+  // The card's Save: asks first when it removes a caretaker, then saves every change.
   async _careAction(action) {
     const personId = action.dataset.personId;
-    if (!personId || (this._care && this._care.pending)) {
+    const person = this._currentPerson();
+    if (!personId || !person || person.person_id !== personId || (this._care && this._care.pending)) {
       return;
     }
-    const K = STRINGS.people.care;
-    if (action.dataset.action === "care-assign") {
-      await this._careSave(personId, "add");
-      this._focusQuietly(this._care && this._care.error ? '[data-care-error]' : "[data-care-candidate]", "#person-care-title");
+    const opener = '[data-action="care-save"]';
+    const dirty = careDirty(person.care, this._careDraft(personId));
+    const removing = dirty
+      .filter((unit) => unit.startsWith("remove:"))
+      .map((unit) => person.care.caretakers.find((c) => c.relationship_id === unit.slice("remove:".length)))
+      .filter(Boolean)
+      .map((c) => c.name ?? STRINGS.people.care.inactive.person_missing);
+    if (removing.length && !(await this._confirm.ask(STRINGS.people.care.confirmRemove(removing, person.name)))) {
+      this._focus(opener);
       return;
     }
-    if (action.dataset.action === "care-permissions") {
-      const relationship = action.dataset.relationshipId;
-      await this._careSave(personId, relationship);
-      this._focusQuietly(`[data-action="care-permissions"][data-relationship-id="${relationship}"]`, "#person-care-title");
-      return;
-    }
-    let request;
-    let opener;
-    let settle = null;
-    if (action.dataset.action === "care-setup") {
-      const field = action.dataset.field;
-      const raw = action.dataset.value;
-      const value = field === "household_role" ? raw || null : raw === "true";
-      request = () => updatePersonSetup(this._hass, personId, { [field]: value });
-      opener = `[data-action="care-setup"][data-field="${field}"]`;
-    } else {
-      const relationshipId = action.dataset.relationshipId;
-      const person = this._data.state && this._data.state.data ? this._data.state.data.name : "";
-      opener = `[data-action="care-revoke"][data-relationship-id="${relationshipId}"]`;
-      if (!(await this._confirm.ask(K.confirmRemove(action.dataset.name || "", person)))) {
-        this._focus(opener);
-        return;
-      }
-      request = () => revokeCaretaker(this._hass, personId, relationshipId);
-      settle = (draft) => {
-        const rows = { ...draft.rows };
-        delete rows[relationshipId];
-        draft.rows = rows;
-      };
-    }
-    await this._careRequest(personId, request, settle);
-    this._focusQuietly(opener, "#person-care-title");
+    await this._saveCareDraft();
+    this._focusQuietly(this._care && this._care.error ? "[data-care-error]" : opener, "#person-care-title");
   }
 
   _personDialogClosed() {
@@ -1648,10 +1656,7 @@ class HtbwPanel extends HTMLElement {
           action.dataset.forName ?? null,
         );
       } else if (
-        action.dataset.action === "care-setup" ||
-        action.dataset.action === "care-assign" ||
-        action.dataset.action === "care-permissions" ||
-        action.dataset.action === "care-revoke"
+        action.dataset.action === "care-save"
       ) {
         this._careAction(action);
       } else if (action.dataset.action === "add-person") {

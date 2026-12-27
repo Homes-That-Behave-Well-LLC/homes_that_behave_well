@@ -339,7 +339,8 @@ test("a caretaker's withdrawal names the Person and asks first; the backend deci
   assert.equal(voiceCalls(ha).length, 0, "keeping consent sends nothing");
 });
 
-// Care and responsibility (WP-21, DL-231): administrator actions through the panel.
+// Care and responsibility (WP-21, DL-231 to DL-234): administrator actions through the
+// panel. Role, Minor and Caretaker are one workflow with one Save.
 async function withCare(path, { fail = null, answer = true } = {}) {
   const opened = await openAt(path);
   const { ha, panel } = opened;
@@ -351,6 +352,7 @@ async function withCare(path, { fail = null, answer = true } = {}) {
       { relationship_id: "relationship~1", person_id: "alex", name: "Alex", scopes: ["voice_identity"], status: "active", standing: true, inactive_reason: null, assigned_at: null, revoked_at: null, revoked_basis: null, delegated_authority: "not_established", operations: [], permissions_changed_at: null },
     ],
     caretaker_of: [],
+    roles: ["household"],
     candidates: [{ person_id: "kim", name: "Kim" }],
     grants_available: true,
     grantable_operations: ["provide_consent", "withdraw_consent"],
@@ -359,13 +361,17 @@ async function withCare(path, { fail = null, answer = true } = {}) {
   ha.hass.callWS = async (msg) => {
     if (msg.type.startsWith("htbw/people/setup/") || msg.type.startsWith("htbw/people/caretakers/")) {
       ha.calls.push(msg);
-      if (fail) {
-        throw { code: fail };
+      if (fail && (fail.type === undefined || fail.type === msg.type)) {
+        throw { code: fail.code };
       }
       if (msg.type === "htbw/people/caretakers/revoke") {
-        ha.care.caretakers = ha.care.caretakers.map((c) => ({ ...c, status: "revoked", standing: false }));
-      } else if (msg.type === "htbw/people/setup/update" && "minor" in msg) {
-        ha.care.setup = { ...ha.care.setup, minor: msg.minor, caretaker_required: msg.minor };
+        ha.care.caretakers = ha.care.caretakers.map((c) => (c.relationship_id === msg.relationship_id ? { ...c, status: "revoked", standing: false } : c));
+      } else if (msg.type === "htbw/people/caretakers/assign") {
+        const name = ha.care.candidates.find((c) => c.person_id === msg.caretaker_id)?.name ?? null;
+        ha.care.caretakers = [...ha.care.caretakers, { relationship_id: `relationship~${msg.caretaker_id}`, person_id: msg.caretaker_id, name, scopes: ["voice_identity"], status: "active", standing: true, inactive_reason: null, assigned_at: null, revoked_at: null, revoked_basis: null, delegated_authority: msg.operations.length ? "established" : "not_established", operations: msg.operations, permissions_changed_at: null }];
+      } else if (msg.type === "htbw/people/setup/update") {
+        const { type: _t, id: _i, person_id: _p, ...changes } = msg;
+        ha.care.setup = { ...ha.care.setup, ...changes };
       }
       return withCareData(await original({ type: "htbw/people/get", person_id: msg.person_id }));
     }
@@ -380,63 +386,71 @@ async function withCare(path, { fail = null, answer = true } = {}) {
 }
 const careCalls = (ha) =>
   ha.calls.filter((c) => c.type.startsWith("htbw/people/setup/") || c.type.startsWith("htbw/people/caretakers/"));
+const change = (panel, attributes) => panel._onChange({ target: Object.assign(new Element(attributes), attributes.value === undefined ? {} : { value: attributes.value }, { checked: attributes.checked ?? false }) });
+const SAVE = { tag: "button", "data-action": "care-save", "data-person-id": "sam" };
 
-test("a designation is one saved action and the page is read back from the backend", async () => {
+test("Role and Minor are unsaved until Save, then sent once and read back from the backend", async () => {
   const { ha, panel, html, asked } = await withCare("/people/sam/setup");
-  assert.match(html(), /data-care-minor="true">Yes/);
-  click(panel, { tag: "button", "data-action": "care-setup", "data-person-id": "sam", "data-field": "minor", "data-value": "false" });
+  assert.match(html(), /id="care-minor-yes"[^>]*checked> Yes/);
+  change(panel, { tag: "select", "data-care-role-select": "", "data-person-id": "sam", value: "household" });
+  change(panel, { tag: "input", "data-care-minor": "", "data-person-id": "sam", value: "no", checked: true });
+  assert.equal(careCalls(ha).length, 0, "choosing sends nothing");
+  assert.equal(panel._careSource.isDirty(), true);
+  assert.match(html(), /class="button accent" data-action="care-save"/);
+  click(panel, SAVE);
   await settle();
-  assert.deepEqual(careCalls(ha), [{ type: "htbw/people/setup/update", person_id: "sam", minor: false }]);
-  assert.deepEqual(asked, [], "a designation deletes nothing, so nothing is asked");
-  assert.match(html(), /data-care-minor="false">No/);
+  assert.deepEqual(careCalls(ha), [{ type: "htbw/people/setup/update", person_id: "sam", household_role: "household", minor: false }]);
+  assert.deepEqual(asked, [], "nothing is removed, so nothing is asked");
+  assert.match(html(), /<option value="household" selected>Household<\/option>/);
+  assert.match(html(), /id="care-minor-no"[^>]*checked> No/);
+  assert.equal(panel._careSource.isDirty(), false);
   assert.equal(writes(ha).length, 0, "nothing native is written");
 });
 
-test("removing a caretaker asks first; keeping changes nothing, confirming removes only that one", async () => {
-  const kept = await withCare("/people/sam/setup", { answer: false });
-  const revoke = { tag: "button", "data-action": "care-revoke", "data-person-id": "sam", "data-relationship-id": "relationship~1", "data-name": "Alex" };
-  click(kept.panel, revoke);
-  await settle();
-  assert.deepEqual(kept.asked, ["Remove Alex as a caretaker?"]);
-  assert.equal(careCalls(kept.ha).length, 0);
-
-  const done = await withCare("/people/sam/setup");
-  click(done.panel, revoke);
-  await settle();
-  assert.deepEqual(careCalls(done.ha), [{ type: "htbw/people/caretakers/revoke", person_id: "sam", relationship_id: "relationship~1" }]);
-  assert.match(done.html(), /Earlier caretakers/);
-});
-
-const change = (panel, attributes) => panel._onChange({ target: Object.assign(new Element(attributes), attributes.value === undefined ? {} : { value: attributes.value }, { checked: attributes.checked ?? false }) });
-
-test("adding a caretaker sends the chosen Person with only the permissions chosen", async () => {
+test("one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected", async () => {
   const { ha, panel, html } = await withCare("/people/sam/setup");
-  change(panel, { tag: "select", "data-care-candidate": "", "data-person-id": "sam", value: "kim" });
-  change(panel, { tag: "input", "data-care-add-op": "withdraw_consent", "data-person-id": "sam", checked: true });
-  // Unsaved until Add caretaker: the Save action turns blue and leaving would ask first.
-  assert.match(html(), /class="button accent" data-action="care-assign"/);
+  change(panel, { tag: "input", "data-care-select": "kim", "data-person-id": "sam", checked: true });
+  assert.match(html(), /data-care-add-op="withdraw_consent" data-caretaker-id="kim" data-person-id="sam">/);
+  change(panel, { tag: "input", "data-care-add-op": "withdraw_consent", "data-caretaker-id": "kim", "data-person-id": "sam", checked: true });
   assert.equal(careCalls(ha).length, 0, "choosing sends nothing");
-  assert.equal(panel._careSource.isDirty(), true);
-  click(panel, { tag: "button", "data-action": "care-assign", "data-person-id": "sam" });
+  click(panel, SAVE);
   await settle();
   assert.deepEqual(careCalls(ha), [
     { type: "htbw/people/caretakers/assign", person_id: "sam", caretaker_id: "kim", operations: ["withdraw_consent"] },
   ]);
   assert.equal(panel._careSource.isDirty(), false, "a saved choice is no longer unsaved");
+  assert.match(html(), /data-caretaker="kim"/);
 });
 
-test("adding a caretaker with nobody chosen asks for one and sends nothing", async () => {
-  const { ha, panel, html } = await withCare("/people/sam/setup");
-  click(panel, { tag: "button", "data-action": "care-assign", "data-person-id": "sam" });
+test("unticking a caretaker asks first; keeping changes nothing, confirming removes only that one", async () => {
+  const kept = await withCare("/people/sam/setup", { answer: false });
+  change(kept.panel, { tag: "input", "data-care-select": "alex", "data-person-id": "sam", checked: false });
+  click(kept.panel, SAVE);
   await settle();
-  assert.equal(careCalls(ha).length, 0);
-  assert.match(html(), /role="alert" data-care-error>Choose a caretaker first\./);
+  assert.deepEqual(kept.asked, ["Remove Alex as a caretaker?"]);
+  assert.equal(careCalls(kept.ha).length, 0);
+  assert.equal(kept.panel._careSource.isDirty(), true, "the choice is kept, not lost");
+
+  const done = await withCare("/people/sam/setup");
+  change(done.panel, { tag: "input", "data-care-select": "kim", "data-person-id": "sam", checked: true });
+  change(done.panel, { tag: "input", "data-care-select": "alex", "data-person-id": "sam", checked: false });
+  change(done.panel, { tag: "input", "data-care-minor": "", "data-person-id": "sam", value: "no", checked: true });
+  click(done.panel, SAVE);
+  await settle();
+  // In order: Person Setup, the removal, then the new caretaker, with nothing granted.
+  assert.deepEqual(careCalls(done.ha), [
+    { type: "htbw/people/setup/update", person_id: "sam", minor: false },
+    { type: "htbw/people/caretakers/revoke", person_id: "sam", relationship_id: "relationship~1" },
+    { type: "htbw/people/caretakers/assign", person_id: "sam", caretaker_id: "kim", operations: [] },
+  ]);
+  assert.match(done.html(), /Earlier caretakers/);
+  assert.equal(done.panel._careSource.isDirty(), false);
 });
 
 test("a refused save is shown, keeps the choice, and the page is read again", async () => {
-  const { ha, panel, html } = await withCare("/people/sam/setup", { fail: "permissions_not_saved" });
+  const { ha, panel, html } = await withCare("/people/sam/setup", { fail: { code: "permissions_not_saved" } });
   change(panel, { tag: "input", "data-care-op": "provide_consent", "data-relationship-id": "relationship~1", "data-person-id": "sam", checked: true });
-  click(panel, { tag: "button", "data-action": "care-permissions", "data-person-id": "sam", "data-relationship-id": "relationship~1" });
+  click(panel, SAVE);
   await settle();
   assert.deepEqual(careCalls(ha), [
     { type: "htbw/people/caretakers/permissions", person_id: "sam", relationship_id: "relationship~1", operations: ["provide_consent"] },
@@ -444,6 +458,29 @@ test("a refused save is shown, keeps the choice, and the page is read again", as
   assert.match(html(), /role="alert" data-care-error>The permissions weren&#39;t saved, so nothing was granted\./);
   assert.equal(panel._careSource.isDirty(), true, "the unsaved choice is kept");
   assert.ok(ha.calls.filter((c) => c.type === "htbw/people/get" && c.person_id === "sam").length >= 2, "read again");
+});
+
+test("a save that stops part way keeps what was not saved, and says why", async () => {
+  const { ha, panel, html } = await withCare("/people/sam/setup", { fail: { type: "htbw/people/caretakers/assign", code: "caretaker_minor" } });
+  change(panel, { tag: "input", "data-care-minor": "", "data-person-id": "sam", value: "no", checked: true });
+  change(panel, { tag: "input", "data-care-select": "kim", "data-person-id": "sam", checked: true });
+  click(panel, SAVE);
+  await settle();
+  assert.deepEqual(careCalls(ha).map((c) => c.type), ["htbw/people/setup/update", "htbw/people/caretakers/assign"]);
+  assert.match(html(), /role="alert" data-care-error>A minor can&#39;t be a caretaker of a Person\./);
+  assert.deepEqual(panel._careDirty(), ["add:kim"], "the saved part is no longer unsaved; the refused part is kept");
+});
+
+test("switching between Overview and Setup keeps unsaved care choices", async () => {
+  const { ha, panel, html } = await withCare("/people/sam/setup");
+  change(panel, { tag: "input", "data-care-minor": "", "data-person-id": "sam", value: "no", checked: true });
+  click(panel, { tag: "a", href: "/htbw/people/sam", "data-nav": "" });
+  await settle();
+  click(panel, { tag: "a", href: "/htbw/people/sam/setup", "data-nav": "" });
+  await settle();
+  assert.equal(panel._careSource.isDirty(), true, "not discarded by switching tabs");
+  assert.match(html(), /id="care-minor-no"[^>]*checked> No/);
+  assert.equal(careCalls(ha).length, 0);
 });
 
 test("leaving with unsaved caretaker permissions asks first, and discarding drops them", async () => {

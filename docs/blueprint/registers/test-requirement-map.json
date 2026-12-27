@@ -1029,12 +1029,12 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::an administrator sets the designations, each as its own explicit action",
+   "test": "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
    "requirements": [
     "BW-REQ-2301",
     "BW-REQ-2302"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
    "test": "tests/frontend/person-care.test.mjs::a caretaker without standing says why, and losing every caretaker is a visible gap",
@@ -1051,20 +1051,20 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::a designation is one saved action and the page is read back from the backend",
+   "test": "tests/frontend/people-panel.test.mjs::Role and Minor are unsaved until Save, then sent once and read back from the backend",
    "requirements": [
     "BW-REQ-2301",
     "BW-REQ-2302"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::removing a caretaker asks first; keeping changes nothing, confirming removes only that one",
+   "test": "tests/frontend/people-panel.test.mjs::unticking a caretaker asks first; keeping changes nothing, confirming removes only that one",
    "requirements": [
     "BW-REQ-2304",
     "BW-REQ-2307"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
    "test": "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
@@ -1253,27 +1253,27 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each has their own permissions, chosen explicitly",
+   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
    "requirements": [
     "BW-REQ-2314",
     "BW-REQ-2304",
     "BW-REQ-2307"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::unsaved permission choices are shown as unsaved and compared with the grant",
+   "test": "tests/frontend/person-care.test.mjs::changed permissions are compared with the grant, whatever the order chosen",
    "requirements": [
     "BW-REQ-2314"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::adding a caretaker sends the chosen Person with only the permissions chosen",
+   "test": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
    "requirements": [
     "BW-REQ-2314"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
    "test": "tests/frontend/people-panel.test.mjs::a refused save is shown, keeps the choice, and the page is read again",
@@ -1281,6 +1281,28 @@
     "BW-REQ-2316"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+  },
+  {
+   "test": "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
+   "requirements": [
+    "BW-REQ-2314",
+    "BW-REQ-2304"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::a save that stops part way keeps what was not saved, and says why",
+   "requirements": [
+    "BW-REQ-2316"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_having_a_caretaker_is_what_makes_consent_caretaker_managed",
+   "requirements": [
+    "BW-REQ-2302"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   }
  ]
 }
