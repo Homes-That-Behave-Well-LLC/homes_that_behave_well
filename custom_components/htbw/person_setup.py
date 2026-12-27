@@ -23,9 +23,10 @@ by DL-232):
 - **Explicit designations only.** Role and Minor are set by an administrator and never
   inferred from a name, a date of birth, a voice, identity evidence or Home Assistant
   permissions. A designation is household configuration, never a legal determination
-  (DL-57). The Role values are ``ROLES``: only Household is approved (DL-231); the
-  household-configured Role/Authority Class taxonomy (DL-71) is not decided yet, so no
-  other value is accepted (DL-234).
+  (DL-57). A Person holds at most one role, chosen from the household's own Role
+  registry (``household_roles.py``, DL-235): any active role, referenced by its stable
+  identifier. The seeded Household role (``household``) keeps its meaning for caretaker
+  eligibility whatever the household calls it.
 - **Caretaker-managed consent is derived** (DL-234). A Person's Voice Identity consent is
   caretaker-managed while they are a Minor or have at least one active caretaker
   assignment (``caretaker_managed``): the assignment itself says the Person has a
@@ -34,9 +35,10 @@ by DL-232):
   only be cleared, never set again.
 - **Relationship is not authority.** A ``caretaker_of`` record names the subject, the
   caretaker, the caretaker's Household role, the capability scopes and its assignment and
-  revocation evidence. It grants nothing: acting for the subject also needs a current
-  DL-57 Delegated Access Grant (``htbw.trust``, WP-24), which does not exist yet, so
-  delegated actions stay closed.
+  revocation evidence. It grants nothing by itself: acting for the subject also needs a
+  current DL-57 Delegated Access Grant (``htbw.trust``). Assigning a Person's caretaker
+  issues that grant for the Voice Identity consent operations at the same time (DL-235),
+  so the assignment is what makes the caretaker responsible for the Person's consent.
 - **Caretaker is a relationship, not a flag** (DL-232 clause 1). A Person is a caretaker
   exactly while they hold at least one active assignment for a Person, an animal or an
   asset (``caretaker_assignments``); nothing else records it, and it ends with their last
@@ -70,14 +72,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from .household_roles import HOUSEHOLD_ROLE, SECTION_ROLES, role_registry
+
 SECTION_PEOPLE = "people"
 SECTION_RELATIONSHIPS = "relationships"
-SECTIONS = (SECTION_PEOPLE, SECTION_RELATIONSHIPS)
-
-HOUSEHOLD_ROLE = "household"
-HOUSEHOLD_ROLES = (HOUSEHOLD_ROLE,)
-# The Role values an administrator may choose (DL-234): only those approved and built.
-ROLES = HOUSEHOLD_ROLES
+# The household's Role registry is validated with the Person partition it serves (DL-235).
+SECTIONS = (SECTION_PEOPLE, SECTION_RELATIONSHIPS, SECTION_ROLES)
 RELATIONSHIP_ID_PREFIX = "relationship~"
 TYPE_CARETAKER_OF = "caretaker_of"
 SUBJECT_PERSON = "person"
@@ -197,13 +197,13 @@ def _evidence(raw: Any, fields: Iterable[str]) -> bool:
     )
 
 
-def _setup(raw: Any) -> PersonSetup:
+def _setup(raw: Any, roles: Iterable[str]) -> PersonSetup:
     if not isinstance(raw, dict) or not set(raw) <= _SETUP_FIELDS:
         raise ValueError("Malformed Person Setup")
     role = raw.get("household_role")
     minor = raw.get("minor", False)
     requires = raw.get("requires_caretaker", False)
-    if role is not None and role not in HOUSEHOLD_ROLES:
+    if role is not None and role not in roles:
         raise ValueError("Unknown household role")
     if not isinstance(minor, bool) or not isinstance(requires, bool):
         raise ValueError("Malformed Person Setup designation")
@@ -217,11 +217,14 @@ def people_setup(content: Mapping[str, Any]) -> dict[str, PersonSetup]:
     stored = content.get(SECTION_PEOPLE, {})
     if not isinstance(stored, dict):
         raise ValueError(f"{SECTION_PEOPLE} must be a mapping")
+    # A Person holds a role of the household's registry (DL-235): never a retired one,
+    # because a role is retired only while nobody holds it.
+    roles = {r.role_id for r in role_registry(content).values() if r.active}
     result: dict[str, PersonSetup] = {}
     for person_id, raw in stored.items():
         if not isinstance(person_id, str) or not person_id:
             raise ValueError("Malformed Person identifier")
-        result[person_id] = _setup(raw)
+        result[person_id] = _setup(raw, roles)
     return result
 
 
@@ -257,7 +260,7 @@ def _relationship(key: Any, raw: Any) -> CaretakerRelationship:
         raise ValueError("Malformed caretaker relationship")
     # A caretaker of a Person holds the Household role and a capability scope (DL-231);
     # an animal or asset assignment carries neither until Stewardship defines them.
-    if for_person and (raw["caretaker_role"] not in HOUSEHOLD_ROLES or not scopes):
+    if for_person and (raw["caretaker_role"] != HOUSEHOLD_ROLE or not scopes):
         raise ValueError("Malformed caretaker relationship")
     if not for_person and (raw["caretaker_role"] is not None or scopes):
         raise ValueError("Malformed caretaker relationship")
@@ -297,7 +300,8 @@ def relationships(content: Mapping[str, Any]) -> list[CaretakerRelationship]:
 
 
 def validate_content(content: Mapping[str, Any]) -> None:
-    """Check the Person partition in full (fail closed, as for every household section)."""
+    """Check the Person partition and the Role registry in full (fail closed)."""
+    role_registry(content)
     people_setup(content)
     relationships(content)
 
@@ -392,8 +396,9 @@ def apply_setup(
         "requires_caretaker": current.requires_caretaker,
         **changes,
     }
+    roles = {r.role_id for r in role_registry(content).values() if r.active}
     try:
-        updated = _setup(merged)
+        updated = _setup(merged, roles)
     except ValueError as err:
         raise PersonSetupError(ERR_INVALID) from err
     section = content.setdefault(SECTION_PEOPLE, {})

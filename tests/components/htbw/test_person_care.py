@@ -424,8 +424,12 @@ async def test_an_administrator_designates_and_assigns_caretakers(
         "requires_caretaker": False,
         "caretaker_required": False,
     }
-    # The Role values come from the backend: only the approved ones (DL-234).
-    assert person["care"]["roles"] == ["household"]
+    # The Role values come from the household's Role registry (DL-235): the seeded
+    # Household and Guest roles, by stable identifier, with no name of their own yet.
+    assert person["care"]["roles"] == [
+        {"role_id": "household", "name": None},
+        {"role_id": "guest", "name": None},
+    ]
     assert person["care"]["candidates"] == []
 
     for subject, changes in ((OTHER, {"minor": True}), (SELF, {"household_role": "household"})):
@@ -454,8 +458,10 @@ async def test_an_administrator_designates_and_assigns_caretakers(
     for caretaker in care["caretakers"]:
         assert caretaker["standing"] is True
         assert caretaker["scopes"] == ["voice_identity"]
-        # A relationship is never authority: acting for OTHER needs a DL-57 grant.
-        assert caretaker["delegated_authority"] == "not_established"
+        # The assignment is the consent responsibility (DL-235): its DL-57 grant for the
+        # consent operations was issued in the same save.
+        assert caretaker["consent_responsibility"] is True
+        assert caretaker["delegated_authority"] == "established"
     assert care["candidates"] == []
     # The caretaker's own page shows whom they care for (one record set, DL-71).
     mine = (await _get(client, SELF))["care"]["caretaker_of"]
@@ -477,7 +483,7 @@ async def test_an_administrator_designates_and_assigns_caretakers(
     assert caretakers[SELF]["revoked_basis"] == "revoked"
     assert caretakers[THIRD]["status"] == "active" and caretakers[THIRD]["standing"] is True
 
-    # Delegated consent stays closed for every caretaker, an administrator included.
+    # The administrator's own Person (SELF) is no longer a caretaker: refused.
     proxy = await _ws(
         client, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"}
     )
@@ -691,11 +697,10 @@ async def test_changing_caretakers_changes_authority_never_the_consent(
     )
     dad_relationship = assigned["result"]["care"]["caretakers"][0]["relationship_id"]
 
-    # A current relationship without a grant is not authority (BW-REQ-2305).
-    assert await _refusal(hass, entry, dad_user, ConsentDecision.GRANT) == "grant_not_established"
-    assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
-    await _permit(admin, dad_relationship, "provide_consent", "withdraw_consent")
+    # Assigning Dad made him responsible for the consent (DL-235): his grant exists.
     (dad_grant,) = grant_records(_trust(entry))
+    assert dad_grant.grantee_id == DAD
+    assert set(dad_grant.operations) == {"provide_consent", "withdraw_consent"}
 
     # Dad, the current caretaker with a grant, sees the controls and gives consent.
     voice = (await _get(dad, OTHER))["voice_identity"]
@@ -751,10 +756,8 @@ async def test_changing_caretakers_changes_authority_never_the_consent(
         "not_current_caretaker"
     )
     assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
-    # Mom gains only what her own authority covers: nothing until she holds a grant.
-    assert await _refusal(hass, entry, mom_user, ConsentDecision.WITHDRAW) == (
-        "grant_not_established"
-    )
+    # Mom gains only what her own authority covers: her own new grant, which an
+    # administrator narrows here to withdrawal alone (DL-233).
     mom_relationship = next(
         r.key
         for r in relationships(_household_content(entry))
@@ -810,13 +813,19 @@ async def test_without_a_grant_no_caretaker_can_manage_consent_in_core(
     hass_ws_client: WebSocketGenerator,
     hass_admin_user: MockUser,
 ) -> None:
-    """A caretaker assigned with no operation selected holds no grant: all refused."""
+    """BW-REQ-2305: a current relationship whose grant was revoked is not authority."""
     entry = await _family_household(hass, tmp_path, hass_admin_user)
     admin = await hass_ws_client(hass)
     dad_user, dad = await _member(hass, hass_ws_client, DAD)
     await _setup_update(admin, OTHER, minor=True)
     await _setup_update(admin, DAD, household_role="household")
-    await _ws(admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD})
+    assigned = await _ws(
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD}
+    )
+    relationship = assigned["result"]["care"]["caretakers"][0]["relationship_id"]
+    # An administrator removes every operation: the relationship stays, the grant ends.
+    narrowed = await _permit(admin, relationship)
+    assert narrowed["care"]["caretakers"][0]["consent_responsibility"] is False
     for decision in ConsentDecision:
         assert await _refusal(hass, entry, dad_user, decision) == "grant_not_established"
     assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
@@ -842,13 +851,7 @@ async def test_authority_is_checked_again_inside_the_write(
     await _setup_update(admin, OTHER, minor=True)
     await _setup_update(admin, DAD, household_role="household")
     assigned = await _ws(
-        admin,
-        {
-            "type": COMMAND_CARETAKER_ASSIGN,
-            "person_id": OTHER,
-            "caretaker_id": DAD,
-            "operations": ["provide_consent"],
-        },
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD}
     )
     relationship = assigned["result"]["care"]["caretakers"][0]["relationship_id"]
     stores = entry.runtime_data.stores

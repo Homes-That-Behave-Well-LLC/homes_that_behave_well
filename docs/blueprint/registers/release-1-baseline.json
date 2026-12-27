@@ -25,21 +25,21 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2317,
+   "value": 2322,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2280,
+   "value": 2285,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 914,
+   "value": 919,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -67,7 +67,7 @@
   {
    "n": 7,
    "metric": "Cross-cutting or shared requirements",
-   "value": 692,
+   "value": 695,
    "source": "this register",
    "rule": "mapped to more than one Release 1.0 work package"
   },
@@ -1166,8 +1166,8 @@
     "CAP-021"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 81,
-   "requirement_ids": "BW-REQ-0524 to BW-REQ-0531, BW-REQ-0620 to BW-REQ-0629, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1764 to BW-REQ-1773, BW-REQ-2108 to BW-REQ-2127, BW-REQ-2300 to BW-REQ-2317",
+   "requirements": 86,
+   "requirement_ids": "BW-REQ-0524 to BW-REQ-0531, BW-REQ-0620 to BW-REQ-0629, BW-REQ-1211 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1764 to BW-REQ-1773, BW-REQ-2108 to BW-REQ-2127, BW-REQ-2300 to BW-REQ-2322",
    "contracts": [
     "docs/contracts/foundation-contract.md",
     "docs/contracts/identity-contract.md",
@@ -1548,8 +1548,8 @@
     "CAP-125"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 184,
-   "requirement_ids": "BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317",
+   "requirements": 187,
+   "requirement_ids": "BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317, BW-REQ-2320 to BW-REQ-2322",
    "contracts": [
     "docs/contracts/operational-trust-contract.md"
    ],
@@ -2135,7 +2135,7 @@
    "work_packages": [
     "WP-21"
    ],
-   "requirements": 72
+   "requirements": 74
   },
   {
    "id": "CAP-022",
@@ -2184,7 +2184,7 @@
     "WP-21",
     "WP-24"
    ],
-   "requirements": 9
+   "requirements": 12
   },
   {
    "id": "CAP-030",
@@ -54032,6 +54032,120 @@
   },
   {
    "id": "BW-REQ-2317",
+   "feature": "CAP-025",
+   "component": "CMP-OPT",
+   "contract": null,
+   "work_packages": [
+    "WP-21",
+    "WP-24"
+   ],
+   "issues": [
+    "#225",
+    "#251"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-21",
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2318",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2319",
+   "feature": "CAP-021",
+   "component": "CMP-FND",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-21"
+   ],
+   "issues": [
+    "#225"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-21"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2320",
+   "feature": "CAP-025",
+   "component": "CMP-OPT",
+   "contract": null,
+   "work_packages": [
+    "WP-21",
+    "WP-24"
+   ],
+   "issues": [
+    "#225",
+    "#251"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-21",
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2321",
+   "feature": "CAP-025",
+   "component": "CMP-OPT",
+   "contract": null,
+   "work_packages": [
+    "WP-21",
+    "WP-24"
+   ],
+   "issues": [
+    "#225",
+    "#251"
+   ],
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
+   "cross_cutting": true,
+   "blocking": [],
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
+   "verification": [
+    "WP-21",
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2322",
    "feature": "CAP-025",
    "component": "CMP-OPT",
    "contract": null,

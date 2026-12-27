@@ -33,6 +33,7 @@ import {
   renderPersonSetup,
 } from "./people.js";
 import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
+import { renderSettings } from "./settings.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
 
@@ -217,6 +218,10 @@ export function renderMain(route, appState, context = {}) {
   if (route.destination === "people") {
     return renderPeople(route, appState, context);
   }
+  if (route.destination === "settings") {
+    const isAdmin = Boolean(appState.data && appState.data.is_admin);
+    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null })}`;
+  }
   if (route.subjectId !== null) {
     return renderSubject(route);
   }
@@ -271,7 +276,7 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup() : renderGuestOverview(),
+      content: setup ? renderGuestSetup({ isAdmin }) : renderGuestOverview({ isAdmin }),
     });
   }
   return renderSubject(route, {

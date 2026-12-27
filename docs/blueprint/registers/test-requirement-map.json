@@ -877,9 +877,10 @@
    "test": "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented",
    "requirements": [
     "BW-REQ-2289",
-    "BW-REQ-2290"
+    "BW-REQ-2290",
+    "BW-REQ-2321"
    ],
-   "basis": "Test name and assertions checked against the DL-228 requirement statement (2026-12-23)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
    "test": "tests/frontend/people.test.mjs::BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists",
@@ -1029,7 +1030,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-24)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
+   "test": "tests/frontend/person-care.test.mjs::three direct controls: Role from the household's roles, Minor Yes or No, Caretaker",
    "requirements": [
     "BW-REQ-2301",
     "BW-REQ-2302"
@@ -1191,13 +1192,14 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   },
   {
-   "test": "tests/components/htbw/test_caretaker_grants.py::test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected",
+   "test": "tests/components/htbw/test_caretaker_grants.py::test_assigning_a_caretaker_gives_exactly_the_consent_responsibility",
    "requirements": [
     "BW-REQ-2314",
     "BW-REQ-2315",
-    "BW-REQ-2123"
+    "BW-REQ-2123",
+    "BW-REQ-2322"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
    "test": "tests/components/htbw/test_caretaker_grants.py::test_changing_and_removing_permissions_take_effect_at_once",
@@ -1253,11 +1255,12 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+   "test": "tests/frontend/person-care.test.mjs::a minor with two caretakers: choosing a caretaker is what gives consent responsibility, and nothing else",
    "requirements": [
     "BW-REQ-2314",
     "BW-REQ-2304",
-    "BW-REQ-2307"
+    "BW-REQ-2307",
+    "BW-REQ-2322"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
@@ -1269,9 +1272,10 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
+   "test": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person as a caretaker; the panel sends no permissions of its own",
    "requirements": [
-    "BW-REQ-2314"
+    "BW-REQ-2314",
+    "BW-REQ-2322"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
@@ -1283,7 +1287,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-25)"
   },
   {
-   "test": "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
+   "test": "tests/frontend/person-care.test.mjs::ticking a Person adds them as a caretaker once saved; unticking a caretaker removes them",
    "requirements": [
     "BW-REQ-2314",
     "BW-REQ-2304"
@@ -1301,6 +1305,125 @@
    "test": "tests/components/htbw/test_person_care.py::test_having_a_caretaker_is_what_makes_consent_caretaker_managed",
    "requirements": [
     "BW-REQ-2302"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_the_registry_is_seeded_with_the_governed_roles_only",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_roles_are_added_renamed_and_retired_by_stable_identifier",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_the_registry_is_read_whole_or_not_at_all",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_each_function_names_many_roles_and_operations_are_never_collapsed",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_new_and_unavailable_functions_permit_nobody",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_a_role_change_and_a_retired_role_take_effect_at_once",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_the_guest_role_is_used_only_without_a_resolved_person",
+   "requirements": [
+    "BW-REQ-2321"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_core_settings_manages_roles_and_function_permissions",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_only_an_administrator_reads_or_changes_core_settings",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2319"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_household_roles.py::test_a_save_that_stops_half_way_leaves_no_unintended_permission",
+   "requirements": [
+    "BW-REQ-2319"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::roles: the household's own, with stable ids, where each is used, and which can be removed",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::function first: each function lists every role, for viewing and for controlling",
+   "requirements": [
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::only real changes are sent: names, removals and the roles chosen for a function",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: removing a role asks first, from Save and from Save and leave alike",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "requirements": [
+    "BW-REQ-2320"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Save and leave asks before removing a caretaker, exactly as the card's Save does",
+   "requirements": [
+    "BW-REQ-2322"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   }

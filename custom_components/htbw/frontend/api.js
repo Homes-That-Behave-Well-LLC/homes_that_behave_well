@@ -35,19 +35,14 @@ export function retryVoiceDeletion(hass, personId) {
 }
 
 // Person Setup designations, caretaker relationships and their permissions (WP-21, DL-231,
-// DL-233). Administrators only; each resolves with the Person again. A relationship is never
-// authority: only the operations selected for a caretaker are granted.
+// DL-233, DL-235). Administrators only; each resolves with the Person again. Assigning a
+// caretaker makes them responsible for the Person's consent, and gives nothing else.
 export function updatePersonSetup(hass, personId, changes) {
   return hass.callWS({ type: "htbw/people/setup/update", person_id: personId, ...changes });
 }
 
-export function assignCaretaker(hass, personId, caretakerId, operations = []) {
-  return hass.callWS({
-    type: "htbw/people/caretakers/assign",
-    person_id: personId,
-    caretaker_id: caretakerId,
-    operations,
-  });
+export function assignCaretaker(hass, personId, caretakerId) {
+  return hass.callWS({ type: "htbw/people/caretakers/assign", person_id: personId, caretaker_id: caretakerId });
 }
 
 export function setCaretakerPermissions(hass, personId, relationshipId, operations) {
@@ -61,6 +56,16 @@ export function setCaretakerPermissions(hass, personId, relationshipId, operatio
 
 export function revokeCaretaker(hass, personId, relationshipId) {
   return hass.callWS({ type: "htbw/people/caretakers/revoke", person_id: personId, relationship_id: relationshipId });
+}
+
+// --- Core Settings: household roles and function permissions (DL-235) --------------------
+// Administrators only, enforced by the backend. The save resolves with the settings again.
+export function getSettings(hass) {
+  return hass.callWS({ type: "htbw/settings/roles/get" });
+}
+
+export function saveSettings(hass, { adds, renames, retires, permissions }) {
+  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions });
 }
 
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------

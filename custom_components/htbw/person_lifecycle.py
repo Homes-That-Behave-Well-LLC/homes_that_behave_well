@@ -79,6 +79,7 @@ from .consent import (
 )
 from .const import STORE_HOUSEHOLD, STORE_TRUST, StoreCondition
 from .delegated_access import (
+    CONSENT_OPERATIONS,
     GRANTABLE_OPERATIONS,
     OPERATION_PROVIDE_CONSENT,
     OPERATION_WITHDRAW_CONSENT,
@@ -185,6 +186,11 @@ class DelegatedAuthority:
 def _stores(entry: HTBWConfigEntry) -> StoreSet | None:
     stores = getattr(getattr(entry, "runtime_data", None), "stores", None)
     return stores if isinstance(stores, StoreSet) else None
+
+
+def trust_content(stores: StoreSet | None) -> dict[str, Any] | None:
+    """The last verified ``htbw.trust`` content, or None when it cannot be read."""
+    return _trust_content(stores)
 
 
 def _trust_content(stores: StoreSet | None) -> dict[str, Any] | None:
@@ -517,7 +523,7 @@ def _require_person(hass: HomeAssistant, person_id: str) -> None:
         raise PersonSetupError(ERR_NO_PERSON)
 
 
-async def _async_commit_household(hass: HomeAssistant, entry: HTBWConfigEntry, change: Any) -> Any:
+async def async_commit_household(hass: HomeAssistant, entry: HTBWConfigEntry, change: Any) -> Any:
     """One verified write to ``htbw.household`` (CR-2); returns what ``change`` returned.
 
     Raises ``PersonSetupError(not_saved)`` when the Store is not ready or the write
@@ -561,7 +567,7 @@ async def async_update_setup(
     _require_admin(user)
     _require_person(hass, person_id)
     at = _now()
-    await _async_commit_household(
+    await async_commit_household(
         hass,
         entry,
         lambda content: apply_setup(
@@ -637,26 +643,27 @@ async def async_assign_caretaker(
     person_id: str,
     caretaker_id: str,
     scopes: list[str],
-    operations: list[str] | None = None,
 ) -> str:
-    """Assign a caretaker with the operations an administrator selected (DL-233).
+    """Assign a Person's caretaker, responsible for the Person's consent (DL-235).
 
-    Administrators only. The relationship records accountability only; the selected
-    operations become its DL-57 grant, and none are granted unless selected. The
-    relationship is saved first: if the grant cannot then be saved, the caretaker stays
-    assigned with no permissions and ``permissions_not_saved`` is raised, so no grant
-    ever exists without its relationship. Returns the relationship key.
+    Administrators only. The relationship records accountability; with the Voice Identity
+    scope, the same save issues its DL-57 grant for exactly the consent operations
+    (``CONSENT_OPERATIONS``), attributed to this administrator. Nothing else is granted.
+    The relationship is saved first: if the grant cannot then be saved, the caretaker
+    stays assigned with no permissions and ``permissions_not_saved`` is raised, so no
+    grant ever exists without its relationship and the card offers to give it again.
+    Returns the relationship key.
     """
     _require_admin(user)
     _require_person(hass, person_id)
     _require_person(hass, caretaker_id)
-    chosen = _operations_chosen(operations or [])
+    chosen = list(CONSENT_OPERATIONS) if SCOPE_VOICE_IDENTITY in scopes else []
     stores = _stores(entry)
     if chosen and (stores is None or _trust_content(stores) is None):
         # Refused before anything is written: the caretaker is not half saved.
         raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
     at = _now()
-    key: str = await _async_commit_household(
+    key: str = await async_commit_household(
         hass,
         entry,
         lambda content: apply_assignment(
@@ -758,7 +765,7 @@ async def async_revoke_caretaker(
     """
     _require_admin(user)
     at = _now()
-    await _async_commit_household(
+    await async_commit_household(
         hass,
         entry,
         lambda content: apply_revocation(content, key=relationship_id, actor=user.id, at=at),
@@ -830,7 +837,7 @@ async def _async_revoke_for_removed_people(hass: HomeAssistant, entry: HTBWConfi
             )
 
     try:
-        await _async_commit_household(hass, entry, _revoke)
+        await async_commit_household(hass, entry, _revoke)
     except PersonSetupError:
         _LOGGER.warning("BehavesWell Core could not record a deleted Person's caretaker change")
         return

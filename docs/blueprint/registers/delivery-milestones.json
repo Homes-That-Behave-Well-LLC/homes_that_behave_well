@@ -310,6 +310,13 @@
      "new_result": "Owner check of the WP-21 owner_retest items"
     },
     {
+     "criterion": "Household roles and function-first permissions in Core Settings; the Guest role profile; a chosen caretaker manages consent; Save and leave asks before removing a caretaker (DL-235, WP-24, WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests (Core 0.13.0); the function-permission evaluator has no Core interaction-path caller yet (WP-24, WP-83); not Owner accepted",
+     "requirements": "BW-REQ-2115, BW-REQ-2123, BW-REQ-2318 to BW-REQ-2322",
+     "new_result": "Owner check of the WP-21 and WP-24 owner_retest items"
+    },
+    {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
      "evidence": "WP-22 waits for real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231; the caretaker grant is built by DL-233); WP-24 policy evaluation waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",

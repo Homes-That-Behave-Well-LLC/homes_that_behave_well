@@ -20,10 +20,12 @@ so the grants live there, beside the consent records, and nowhere else.
 
 Rules this module enforces (pure; ``person_lifecycle.py`` commits them, DL-233):
 
-- **Explicit operations only.** Assigning a caretaker grants nothing; an administrator
-  selects each operation, and only operations Core implements can be granted
-  (``GRANTABLE_OPERATIONS``). Operations are never collapsed (DL-36): each is checked
-  on its own.
+- **Consent responsibility comes with the assignment** (DL-235, narrowing DL-233 clause
+  1). Assigning a Person's caretaker issues a grant for exactly the Voice Identity
+  consent operations (``CONSENT_OPERATIONS``: provide and withdraw consent), recorded as
+  issued by the administrator who assigned them. Nothing else is granted by assignment,
+  and only operations Core implements can be granted (``GRANTABLE_OPERATIONS``).
+  Operations are never collapsed (DL-36): each is checked on its own.
 - **One grant per relationship and capability.** The grant names the caretaker
   relationship it rests on. It is effective only while that relationship is active and
   gives standing (checked by the caller, live), so ending the relationship ends the grant
@@ -66,6 +68,9 @@ VOICE_IDENTITY_OPERATIONS = (
 # caretaker's Voiceprint removal request are not built, so they are never granted as if
 # they worked (DL-233 clause 4).
 GRANTABLE_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
+# A Person's caretaker's ordinary consent responsibility (DL-235): assigning the caretaker
+# grants exactly these, and nothing else. Enrollment and Voiceprint removal are not here.
+CONSENT_OPERATIONS = (OPERATION_PROVIDE_CONSENT, OPERATION_WITHDRAW_CONSENT)
 
 REVOKED_BY_ADMINISTRATOR = "revoked"
 REVOKED_RELATIONSHIP_ENDED = "relationship_ended"

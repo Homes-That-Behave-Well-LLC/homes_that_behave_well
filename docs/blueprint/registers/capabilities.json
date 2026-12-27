@@ -1154,7 +1154,8 @@
    "component": "CMP-OPT",
    "governing": [
     "DL-57",
-    "DL-233"
+    "DL-233",
+    "DL-235"
    ],
    "release": "R1-COMMITTED",
    "data": [
@@ -1597,7 +1598,8 @@
     "DL-148",
     "DL-72",
     "DL-76",
-    "DL-77"
+    "DL-77",
+    "DL-235"
    ],
    "release": "R1-COMMITTED",
    "data": [

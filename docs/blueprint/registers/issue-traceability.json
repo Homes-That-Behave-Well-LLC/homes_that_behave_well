@@ -4473,7 +4473,9 @@
     "BW-REQ-2310",
     "BW-REQ-2311",
     "BW-REQ-2312",
-    "BW-REQ-2313"
+    "BW-REQ-2313",
+    "BW-REQ-2318",
+    "BW-REQ-2319"
    ],
    "work_packages": [
     "WP-21",

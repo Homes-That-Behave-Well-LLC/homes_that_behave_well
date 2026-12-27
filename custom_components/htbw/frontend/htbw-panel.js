@@ -13,6 +13,7 @@ import {
   decideVoiceConsent,
   getPerson,
   getPlace,
+  getSettings,
   getUnmergePlan,
   listPeople,
   listPlaces,
@@ -21,6 +22,7 @@ import {
   revokeCaretaker,
   saveMergedPlace,
   saveRoom,
+  saveSettings,
   setCaretakerPermissions,
   unmergePlace,
   updateAreaEnvironment,
@@ -65,7 +67,8 @@ import {
   vocabularyWithout,
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
-import { GUEST_ID, addOperations, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
+import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
+import { addRole, emptySettingsDraft, retiringNames, settingsDirty, settingsPayload, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -216,6 +219,9 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-radios, .care-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
 .care-choices { display: block; }
 .care-select { min-height: 36px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; padding: 0 8px; }
+.settings-role, .settings-function { margin: 0 0 16px; }
+.settings-operation { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0 0 8px; }
+.settings-operation legend { font-weight: 500; padding: 0; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -512,6 +518,9 @@ function dataKeyFor(route) {
     }
     return route.subjectId === null ? "people" : `person:${route.subjectId}`;
   }
+  if (route.destination === "settings") {
+    return "settings";
+  }
   return null;
 }
 
@@ -558,6 +567,8 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
+    // Core Settings input and its save state (DL-235).
+    this._settings = null;
     this._confirm = domConfirm(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
@@ -581,16 +592,29 @@ class HtbwPanel extends HTMLElement {
       },
       afterFailure: () => this._focus('.merge-form [role="alert"]') ?? this._focus(".merge-form h2"),
     };
-    // Caretaker permissions being chosen on a Person's Setup page (DL-233).
+    // Care and responsibility choices on a Person's Setup page (DL-233 to DL-235). Saving
+    // when leaving takes the same path as the card's Save, asking first before removing a
+    // caretaker (DL-235 clause 18).
     this._careSource = {
       isDirty: () => this._careDirty().length > 0,
-      save: () => this._saveCareDraft(),
+      save: () => this._saveCareConfirmed(),
       discard: () => this._discardCareDraft(),
       afterFailure: () => this._focus("[data-care-error]") ?? this._focus("#person-care-title"),
     };
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
+    // Core Settings (DL-235): one save path, asking first before removing a role.
+    this._settingsSource = {
+      isDirty: () => this._settingsDirty(),
+      save: () => this._saveSettingsConfirmed(),
+      discard: () => {
+        this._settings = { ...(this._settings ?? {}), draft: emptySettingsDraft(), error: null, pending: false };
+        this._render();
+      },
+      afterFailure: () => this._focus("[data-settings-error]") ?? this._focus('[data-action="settings-save"]'),
+    };
+    this._guard.register(this._settingsSource);
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -612,7 +636,7 @@ class HtbwPanel extends HTMLElement {
     this._syncMenuButton();
     this._syncEntityIcons();
     if (first) {
-      this._load();
+      this._appInfoLoaded = this._load();
       this._syncData();
       this._subscribeRegistries();
     }
@@ -729,6 +753,9 @@ class HtbwPanel extends HTMLElement {
   _syncData({ render = true } = {}) {
     const key = dataKeyFor(this._currentRoute());
     if (key !== this._data.key) {
+      if (key !== "settings") {
+        this._settings = null;
+      }
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
       this._form = keepForm ? this._form : null;
@@ -758,6 +785,9 @@ class HtbwPanel extends HTMLElement {
           ? () => listPeople(this._hass)
           : key === "guest"
             ? () => Promise.resolve({ guest: true })
+          : key === "settings"
+            ? // Only an administrator's panel reads Settings, so wait to know who is viewing.
+              () => Promise.resolve(this._appInfoLoaded).then(() => (this._isAdmin() ? getSettings(this._hass) : { available: false }))
           : key.startsWith("person:")
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
@@ -1165,6 +1195,7 @@ class HtbwPanel extends HTMLElement {
       notice: this._notice,
       voice: this._voice,
       care: this._care,
+      settings: this._settings,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
     };
@@ -1386,22 +1417,6 @@ class HtbwPanel extends HTMLElement {
     } else if (target.matches("input[data-care-select]")) {
       draft.selected = { ...draft.selected, [target.dataset.careSelect]: target.checked };
       focus = `input[data-care-select="${target.dataset.careSelect}"]`;
-    } else if (target.matches("input[data-care-op]")) {
-      const relationship = target.dataset.relationshipId;
-      const caretaker = care?.caretakers.find((c) => c.relationship_id === relationship);
-      if (!caretaker) {
-        return true;
-      }
-      const chosen = new Set(draftOperations(caretaker, draft));
-      target.checked ? chosen.add(target.dataset.careOp) : chosen.delete(target.dataset.careOp);
-      draft.rows = { ...draft.rows, [relationship]: [...chosen] };
-      focus = `input[data-care-op="${target.dataset.careOp}"][data-relationship-id="${relationship}"]`;
-    } else if (target.matches("input[data-care-add-op]")) {
-      const caretakerId = target.dataset.caretakerId;
-      const chosen = new Set(addOperations(draft, caretakerId));
-      target.checked ? chosen.add(target.dataset.careAddOp) : chosen.delete(target.dataset.careAddOp);
-      draft.adds = { ...draft.adds, [caretakerId]: [...chosen] };
-      focus = `input[data-care-add-op="${target.dataset.careAddOp}"][data-caretaker-id="${caretakerId}"]`;
     } else {
       return false;
     }
@@ -1456,14 +1471,11 @@ class HtbwPanel extends HTMLElement {
         saved.setup = {};
       };
     } else if (kind === "add") {
-      request = () => assignCaretaker(this._hass, personId, id, addOperations(draft, id));
+      request = () => assignCaretaker(this._hass, personId, id);
       settle = (saved) => {
         const selected = { ...saved.selected };
-        const adds = { ...saved.adds };
         delete selected[id];
-        delete adds[id];
         saved.selected = selected;
-        saved.adds = adds;
       };
     } else {
       const caretaker = care.caretakers.find((c) => c.relationship_id === id);
@@ -1523,7 +1535,7 @@ class HtbwPanel extends HTMLElement {
     return ok;
   }
 
-  // The card's Save: asks first when it removes a caretaker, then saves every change.
+  // The card's Save: the one save path, shared with Save when leaving the page.
   async _careAction(action) {
     const personId = action.dataset.personId;
     const person = this._currentPerson();
@@ -1531,18 +1543,200 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     const opener = '[data-action="care-save"]';
-    const dirty = careDirty(person.care, this._careDraft(personId));
+    if (!(await this._saveCareConfirmed())) {
+      this._focusQuietly(this._care && this._care.error ? "[data-care-error]" : opener, "#person-care-title");
+      return;
+    }
+    this._focusQuietly(opener, "#person-care-title");
+  }
+
+  // Save every care choice, asking first when it removes a caretaker, whether Save was
+  // pressed on the card or chosen when leaving (DL-235 clause 18). Keeping the caretakers
+  // saves nothing and resolves false, so the page stays with every choice kept.
+  async _saveCareConfirmed() {
+    const person = this._currentPerson();
+    if (!person) {
+      return true;
+    }
+    const dirty = careDirty(person.care, this._careDraft(person.person_id));
     const removing = dirty
       .filter((unit) => unit.startsWith("remove:"))
       .map((unit) => person.care.caretakers.find((c) => c.relationship_id === unit.slice("remove:".length)))
       .filter(Boolean)
       .map((c) => c.name ?? STRINGS.people.care.inactive.person_missing);
     if (removing.length && !(await this._confirm.ask(STRINGS.people.care.confirmRemove(removing, person.name)))) {
-      this._focus(opener);
+      return false;
+    }
+    return this._saveCareDraft();
+  }
+
+  // A caretaker assigned before DL-235, or whose grant could not be saved: give them the
+  // consent responsibility their assignment now carries, as unsaved input until Save.
+  _careGrant(action) {
+    const person = this._currentPerson();
+    const relationship = action.dataset.relationshipId;
+    if (!person || !relationship || (this._care && this._care.pending)) {
       return;
     }
-    await this._saveCareDraft();
-    this._focusQuietly(this._care && this._care.error ? "[data-care-error]" : opener, "#person-care-title");
+    const draft = this._careDraft(person.person_id);
+    draft.rows = { ...draft.rows, [relationship]: [...(person.care.consent_operations ?? [])] };
+    this._careState(person.person_id, { draft, error: null });
+    this._render();
+    this._focus(`input[data-care-select="${person.care.caretakers.find((c) => c.relationship_id === relationship)?.person_id}"]`);
+  }
+
+  // --- Core Settings (DL-235) ---------------------------------------------------------------
+  //
+  // Roles and function permissions, held as unsaved input until the one Save. The backend
+  // checks every part again and answers with the settings, which replace the page.
+  _settingsView() {
+    return this._data.key === "settings" && this._data.state.status === "ready" ? this._data.state.data : null;
+  }
+
+  _settingsDraft() {
+    return this._settings && this._settings.draft ? this._settings.draft : emptySettingsDraft();
+  }
+
+  _settingsDirty() {
+    const view = this._settingsView();
+    return Boolean(view) && settingsDirty(view, this._settingsDraft());
+  }
+
+  _setSettingsDraft(draft) {
+    this._settings = { pending: false, ...(this._settings ?? {}), draft, error: null };
+  }
+
+  // Rerender, keeping focus on the same control.
+  _renderKeepingFocus() {
+    const active = this.shadowRoot.activeElement;
+    const id = active && active.id ? active.id : null;
+    this._render();
+    if (id) {
+      this._focus(`#${CSS.escape(id)}`);
+    }
+  }
+
+  _settingsAction(action) {
+    if (this._settings && this._settings.pending) {
+      return;
+    }
+    const draft = this._settingsDraft();
+    const kind = action.dataset.action;
+    if (kind === "settings-save") {
+      this._saveSettingsConfirmed().then(() =>
+        this._focusQuietly(this._settings && this._settings.error ? "[data-settings-error]" : '[data-action="settings-save"]', "#settings-roles-title"),
+      );
+      return;
+    }
+    if (kind === "settings-add-role") {
+      const added = addRole(draft);
+      this._setSettingsDraft(added.draft);
+      this._render();
+      this._focus(`input[data-settings-new="${added.key}"]`);
+      return;
+    }
+    const roleId = action.dataset.roleId;
+    if (kind === "settings-retire" && roleId) {
+      this._setSettingsDraft({ ...draft, retires: { ...draft.retires, [roleId]: true } });
+      this._render();
+      this._focus(`[data-action="settings-keep"][data-role-id="${roleId}"]`);
+    } else if (kind === "settings-keep" && roleId) {
+      const retires = { ...draft.retires };
+      delete retires[roleId];
+      this._setSettingsDraft({ ...draft, retires });
+      this._render();
+      this._focus(`[data-action="settings-retire"][data-role-id="${roleId}"]`);
+    } else if (kind === "settings-discard-new" && action.dataset.roleKey) {
+      const key = action.dataset.roleKey;
+      const permissions = {};
+      for (const [fn, ops] of Object.entries(draft.permissions)) {
+        permissions[fn] = Object.fromEntries(Object.entries(ops).map(([op, roles]) => [op, roles.filter((r) => r !== key)]));
+      }
+      this._setSettingsDraft({ ...draft, adds: draft.adds.filter((a) => a.key !== key), permissions });
+      this._render();
+      this._focus('[data-action="settings-add-role"]');
+    }
+  }
+
+  // A permission ticked or unticked, or a name changed (on change): unsaved input.
+  _onSettingsChange(target) {
+    if (!target.matches("input[data-settings-permission]")) {
+      if (target.matches("input[data-settings-rename], input[data-settings-new]")) {
+        this._renderKeepingFocus();
+        return true;
+      }
+      return false;
+    }
+    const view = this._settingsView();
+    if (!view || (this._settings && this._settings.pending)) {
+      return true;
+    }
+    const draft = this._settingsDraft();
+    const fn = target.dataset.settingsPermission;
+    const op = target.dataset.operation;
+    const chosen = new Set(shownPermission(view, draft, fn, op));
+    target.checked ? chosen.add(target.dataset.roleId) : chosen.delete(target.dataset.roleId);
+    const permissions = { ...draft.permissions, [fn]: { ...(draft.permissions[fn] ?? {}), [op]: [...chosen] } };
+    this._setSettingsDraft({ ...draft, permissions });
+    this._renderKeepingFocus();
+    return true;
+  }
+
+  // A name being typed: kept as unsaved input without redrawing, so typing is not
+  // interrupted; Save follows at once.
+  _settingsName(target) {
+    const draft = this._settingsDraft();
+    if (target.dataset.settingsRename) {
+      this._setSettingsDraft({ ...draft, renames: { ...draft.renames, [target.dataset.settingsRename]: target.value } });
+    } else {
+      const key = target.dataset.settingsNew;
+      this._setSettingsDraft({ ...draft, adds: draft.adds.map((a) => (a.key === key ? { ...a, name: target.value } : a)) });
+    }
+    const save = this.shadowRoot.querySelector('[data-action="settings-save"]');
+    const dirty = this._settingsDirty();
+    if (save) {
+      save.disabled = !dirty;
+      save.className = dirty ? "button accent" : "button outlined";
+    }
+    this._guard.sync();
+  }
+
+  // The one Settings save path, for the Save button and Save when leaving: asks first when
+  // it removes a role, then saves every change. True only when everything was saved.
+  async _saveSettingsConfirmed() {
+    const view = this._settingsView();
+    const draft = this._settingsDraft();
+    if (!view || !settingsDirty(view, draft)) {
+      return true;
+    }
+    const removing = retiringNames(view, draft);
+    if (removing.length && !(await this._confirm.ask(STRINGS.settings.confirmRemove(removing)))) {
+      return false;
+    }
+    this._settings = { ...(this._settings ?? {}), draft, pending: true, error: null };
+    this._render();
+    try {
+      const saved = await saveSettings(this._hass, settingsPayload(view, draft));
+      this._settings = { draft: emptySettingsDraft(), pending: false, error: null };
+      if (this._data.key === "settings") {
+        this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: saved } };
+      }
+      this._render();
+      return true;
+    } catch (err) {
+      this._settings = { draft, pending: false, error: (err && err.code) || "unknown" };
+      // Read again, so the page shows what is in effect; the input is kept to try again.
+      try {
+        const current = await getSettings(this._hass);
+        if (this._data.key === "settings") {
+          this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: current } };
+        }
+      } catch (_reload) {
+        // The page keeps what it had; the error says the change was not saved.
+      }
+      this._render();
+      return false;
+    }
   }
 
   _personDialogClosed() {
@@ -1622,7 +1816,7 @@ class HtbwPanel extends HTMLElement {
       if (action.dataset.action === "toggle-menu") {
         this._setMenuOpen(action.getAttribute("aria-expanded") !== "true");
       } else if (action.dataset.action === "retry") {
-        this._load();
+        this._appInfoLoaded = this._load();
       } else if (action.dataset.action === "reload-data") {
         this._loadData();
       } else if (action.dataset.action === "add-place") {
@@ -1655,10 +1849,12 @@ class HtbwPanel extends HTMLElement {
           action.dataset.decision ?? null,
           action.dataset.forName ?? null,
         );
-      } else if (
-        action.dataset.action === "care-save"
-      ) {
+      } else if (action.dataset.action === "care-save") {
         this._careAction(action);
+      } else if (action.dataset.action === "care-grant") {
+        this._careGrant(action);
+      } else if (action.dataset.action.startsWith("settings-")) {
+        this._settingsAction(action);
       } else if (action.dataset.action === "add-person") {
         this._openPersonDialog("create");
       } else if (action.dataset.action === "edit-person") {
@@ -1749,6 +1945,9 @@ class HtbwPanel extends HTMLElement {
     if (!samePerson) {
       sources.push(this._careSource);
     }
+    if (!(Boolean(target?.valid) && target.destination === "settings")) {
+      sources.push(this._settingsSource);
+    }
     if (path === null && this._areaDialog?.leaveSource) {
       sources.push(this._areaDialog.leaveSource);
     }
@@ -1789,6 +1988,9 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._onCareChange(target)) {
+      return;
+    }
+    if (this._onSettingsChange(target)) {
       return;
     }
     if (!this._form || this._form.pending) {
@@ -1979,6 +2181,10 @@ class HtbwPanel extends HTMLElement {
 
   _onInput(event) {
     const target = event.target;
+    if (target instanceof Element && target.matches("input[data-settings-rename], input[data-settings-new]")) {
+      this._settingsName(target);
+      return;
+    }
     if (target instanceof Element && target.matches("input[data-group-name]")) {
       this._syncGroupSave(target);
       return;

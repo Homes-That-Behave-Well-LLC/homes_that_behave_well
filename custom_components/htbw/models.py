@@ -115,6 +115,9 @@ class HTBWRuntimeData:
     stores: Any = None
     # Cancels the state tracking of the referenced entities; replaced on every refresh.
     unsubscribe_states: Any = None
+    # The household functions Home Assistant has now (``function_permissions``, DL-235),
+    # rebuilt when the entity registry changes; None until it is first built.
+    functions: frozenset[str] | None = None
 
 
 # Typed alias for this integration's config entries, per current Home

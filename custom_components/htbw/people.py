@@ -40,7 +40,8 @@ from .authorization import (
 )
 from .consent import ConsentDecision, ConsentError, ConsentState, summary
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
-from .delegated_access import GRANTABLE_OPERATIONS
+from .delegated_access import CONSENT_OPERATIONS
+from .household_roles import active_roles
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
     delegated_authority,
@@ -51,7 +52,6 @@ from .person_lifecycle import (
 )
 from .person_setup import (
     NO_SETUP,
-    ROLES,
     CaretakerRelationship,
     PersonSetup,
     caretaker_managed,
@@ -142,7 +142,7 @@ async def _account(hass: HomeAssistant, state: State) -> dict[str, Any]:
     }
 
 
-def _names(hass: HomeAssistant) -> dict[str, str]:
+def person_names(hass: HomeAssistant) -> dict[str, str]:
     names: dict[str, str] = {}
     for state in _people(hass):
         if (pid := _person_id(state)) is not None:
@@ -154,7 +154,7 @@ def _attribute(hass: HomeAssistant, result: dict[str, Any]) -> None:
     """Name the caretaker who recorded the current state, read live (never stored)."""
     decided_by = result.get("decided_by")
     if isinstance(decided_by, dict) and decided_by.get("caretaker"):
-        decided_by["name"] = _names(hass).get(decided_by["caretaker"])
+        decided_by["name"] = person_names(hass).get(decided_by["caretaker"])
 
 
 def _own_consent(
@@ -285,7 +285,7 @@ def _care(
         records = relationships(content) if content is not None else []
     except ValueError:
         return {"available": False}
-    names = _names(hass)
+    names = person_names(hass)
     held = read_grants(entry)
     in_force = {g.relationship_id: g for g in held or [] if g.active}
 
@@ -310,6 +310,10 @@ def _care(
         grant = in_force.get(record.key) if record.active and record.for_person else None
         view["operations"] = list(grant.operations) if grant is not None else []
         view["permissions_changed_at"] = grant.changed_at if grant is not None else None
+        # Assigning a Person's caretaker gives them the Voice Identity consent operations
+        # (DL-235). False for a caretaker assigned before that, or whose grant could not
+        # be saved: the administrator can give it from the same card.
+        view["consent_responsibility"] = set(CONSENT_OPERATIONS) <= set(view["operations"])
         # Authority is in effect only with standing and a grant naming an operation.
         view["delegated_authority"] = (
             "established" if view["standing"] and view["operations"] else "not_established"
@@ -328,9 +332,20 @@ def _care(
         "is_caretaker": is_caretaker(records, person_id),
         "grants_available": held is not None,
     }
+    # The household's own roles, from Core Settings (DL-235): stable identifiers, with the
+    # household's name for each (None: a seeded role's default name). Shown to whoever sees
+    # this card, so a renamed role reads the same everywhere.
+    try:
+        care["roles"] = [
+            {"role_id": r.role_id, "name": r.name}
+            for r in active_roles(content if content is not None else {})
+        ]
+    except ValueError:
+        return {"available": False}
     if user.is_admin:
-        # The Role values that may be chosen: only those approved and built (DL-234).
-        care["roles"] = list(ROLES)
+        # Exactly what assigning a caretaker gives (DL-235), so the card can say so and
+        # give it to a caretaker assigned before.
+        care["consent_operations"] = list(CONSENT_OPERATIONS)
         # Choosing a caretaker is what says the Person has one (DL-234). A caretaker of a
         # Person is another Person with the Household role who is not a Minor.
         assigned = {
@@ -349,8 +364,6 @@ def _care(
             ),
             key=lambda c: (str(c["name"]).casefold(), c["person_id"]),
         )
-        # Only operations Core can carry out are offered (DL-233 clause 4).
-        care["grantable_operations"] = list(GRANTABLE_OPERATIONS)
     return care
 
 

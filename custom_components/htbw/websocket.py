@@ -54,6 +54,8 @@ from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
+from .function_permissions import FUNCTION_DOMAINS
+from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
@@ -68,7 +70,8 @@ from .person_lifecycle import (
     async_set_caretaker_operations,
     async_update_setup,
 )
-from .person_setup import CARETAKER_SCOPES, HOUSEHOLD_ROLES, PersonSetupError
+from .person_setup import CARETAKER_SCOPES, PersonSetupError
+from .role_settings import SettingsError, async_save_settings, settings_view
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import get_place, household_entry, list_places
@@ -95,6 +98,8 @@ COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
 COMMAND_CARETAKER_ASSIGN = "htbw/people/caretakers/assign"
 COMMAND_CARETAKER_REVOKE = "htbw/people/caretakers/revoke"
 COMMAND_CARETAKER_PERMISSIONS = "htbw/people/caretakers/permissions"
+COMMAND_SETTINGS_ROLES_GET = "htbw/settings/roles/get"
+COMMAND_SETTINGS_ROLES_SAVE = "htbw/settings/roles/save"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -140,6 +145,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_caretaker_assign,
         ws_caretaker_revoke,
         ws_caretaker_permissions,
+        ws_settings_roles_get,
+        ws_settings_roles_save,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -321,7 +328,7 @@ async def ws_voice_retry(
     {
         probatio.Required("type"): COMMAND_SETUP_UPDATE,
         probatio.Required("person_id"): str,
-        probatio.Optional("household_role"): probatio.Any(None, probatio.In(HOUSEHOLD_ROLES)),
+        probatio.Optional("household_role"): probatio.Any(None, str),
         probatio.Optional("minor"): bool,
         probatio.Optional("requires_caretaker"): bool,
     }
@@ -352,7 +359,6 @@ async def ws_setup_update(
         probatio.Optional("scopes", default=list(CARETAKER_SCOPES)): [
             probatio.In(CARETAKER_SCOPES)
         ],
-        probatio.Optional("operations", default=list): [probatio.In(GRANTABLE_OPERATIONS)],
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -361,7 +367,7 @@ async def ws_setup_update(
 async def ws_caretaker_assign(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Assign a caretaker with only the operations selected (DL-231, DL-233)."""
+    """Assign a caretaker, responsible for the Person's consent (DL-231, DL-235)."""
     await _async_person_change(
         hass,
         connection,
@@ -373,7 +379,6 @@ async def ws_caretaker_assign(
             msg["person_id"],
             msg["caretaker_id"],
             msg["scopes"],
-            msg["operations"],
         ),
     )
 
@@ -867,3 +872,57 @@ async def ws_environment_update(
         _send_commissioning_error(connection, msg, err)
         return
     connection.send_result(msg["id"], {"place_id": place_id, "recovery_protected": protected})
+
+
+@websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_ROLES_GET})
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_roles_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Core Settings: household roles and function permissions (administrators; DL-235)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(msg["id"], settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_SETTINGS_ROLES_SAVE,
+        probatio.Optional("adds", default=dict): {str: str},
+        probatio.Optional("renames", default=dict): {str: str},
+        probatio.Optional("retires", default=list): [str],
+        probatio.Optional("permissions", default=dict): {
+            probatio.In(FUNCTION_DOMAINS): {probatio.In(FUNCTION_OPERATIONS): [str]}
+        },
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_roles_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save role and function permission changes in one save; returns the settings again.
+
+    Administrators only, enforced again in ``role_settings`` (DL-235).
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_save_settings(
+            hass,
+            entry,
+            connection.user,
+            adds=msg["adds"],
+            renames=msg["renames"],
+            retires=msg["retires"],
+            permissions=msg["permissions"],
+        )
+    except SettingsError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], settings_view(hass, entry))

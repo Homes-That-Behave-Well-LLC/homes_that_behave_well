@@ -1,7 +1,8 @@
 """Caretaker relationships and their DL-57 grants in one administrator workflow (DL-233).
 
-An administrator assigns a caretaker and explicitly selects the Voice Identity operations
-that caretaker may exercise; nothing is granted by assignment alone. The relationship
+Assigning a Person's caretaker gives them exactly the Voice Identity consent operations
+(DL-235, narrowing DL-233 clause 1): the assignment is the consent responsibility, and
+nothing else is granted by it. An administrator may still narrow or revoke a grant. The relationship
 lives in ``htbw.household`` and its Delegated Access Grant in ``htbw.trust``, the one
 Store the foundation contract names for access-granting records. Changing operations
 takes effect at once; removing the caretaker ends the grant at once, even before its own
@@ -25,6 +26,7 @@ from pytest_homeassistant.typing import WebSocketGenerator
 from custom_components.htbw.consent import ConsentDecision, find
 from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
 from custom_components.htbw.delegated_access import (
+    CONSENT_OPERATIONS,
     GRANTABLE_OPERATIONS,
     GrantError,
     active_grant,
@@ -220,15 +222,14 @@ async def _family(
 
 
 async def _assign(client: Any, caretaker: str, *operations: str) -> dict[str, Any]:
+    """Assign a caretaker (DL-235: with the consent operations); then, if ``operations``
+    name a narrower set, an administrator narrows the grant to it (DL-233)."""
     response = await _ws(
-        client,
-        {
-            "type": COMMAND_CARETAKER_ASSIGN,
-            "person_id": CHILD,
-            "caretaker_id": caretaker,
-            "operations": list(operations),
-        },
+        client, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": CHILD, "caretaker_id": caretaker}
     )
+    if response["success"] and operations and set(operations) != set(CONSENT_OPERATIONS):
+        relationship = _caretakers(response["result"])[caretaker]["relationship_id"]
+        response = await _permit(client, relationship, *operations)
     return response
 
 
@@ -276,58 +277,64 @@ def _fail_trust_writes(entry: MockConfigEntry, monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(store, "_async_write_verified", _unverified)
 
 
-async def test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected(
+async def test_assigning_a_caretaker_gives_exactly_the_consent_responsibility(
     hass: HomeAssistant,
     tmp_path: Path,
     hass_ws_client: WebSocketGenerator,
     hass_admin_user: MockUser,
 ) -> None:
-    """A, B, C, D, E: explicit selection, no automatic grant, independent caretakers."""
+    """A to E (DL-235): the assignment is the consent responsibility, and nothing more.
+
+    Assigning a Person's caretaker issues a DL-57 grant for exactly the consent
+    operations, attributed to the administrator; no separate permission step exists, no
+    other operation is granted, and each caretaker's grant is independent.
+    """
     entry, admin, members = await _family(hass, tmp_path, hass_ws_client, hass_admin_user)
     alex_user, alex = members[ALEX]
     robin_user, _ = members[ROBIN]
 
-    # Assigned with nothing selected: a caretaker, with no permission at all.
+    # Nothing is selected: the command takes no operations at all.
+    chosen = await _ws(
+        admin,
+        {
+            "type": COMMAND_CARETAKER_ASSIGN,
+            "person_id": CHILD,
+            "caretaker_id": ALEX,
+            "operations": ["provide_consent"],
+        },
+    )
+    assert chosen["error"]["code"] == "invalid_format"
     response = await _assign(admin, ALEX)
     assert response["success"], response
     view = _caretakers(response["result"])[ALEX]
-    assert view["operations"] == [] and view["delegated_authority"] == "not_established"
-    assert response["result"]["care"]["grantable_operations"] == [
-        "provide_consent",
-        "withdraw_consent",
-    ]
-    assert grants(_trust(entry)) == []
-    for decision in ConsentDecision:
-        assert await _refusal(hass, entry, alex_user, decision) == "grant_not_established"
-
-    # A second caretaker, assigned with one operation selected in the same Save.
-    response = await _assign(admin, ROBIN, "withdraw_consent")
-    assert response["success"], response
-    robin_view = _caretakers(response["result"])[ROBIN]
-    assert robin_view["operations"] == ["withdraw_consent"]
-    assert robin_view["delegated_authority"] == "established"
+    assert view["operations"] == list(CONSENT_OPERATIONS)
+    assert view["consent_responsibility"] is True
+    assert view["delegated_authority"] == "established"
+    assert "grantable_operations" not in response["result"]["care"]
     (grant,) = grants(_trust(entry))
-    relationship = _relationship(entry, ROBIN)
+    relationship = _relationship(entry, ALEX)
     assert (grant.subject_id, grant.grantee_id, grant.relationship_id) == (
         CHILD,
-        ROBIN,
+        ALEX,
         relationship.key,
     )
+    assert grant.operations == CONSENT_OPERATIONS
     assert grant.issued["actor"] == hass_admin_user.id
+    # Enrollment and Voiceprint removal are never part of it.
+    assert not {"manage_enrollment", "request_voiceprint_removal"} & set(grant.operations)
+
+    # A second caretaker gets their own grant; Alex's is untouched.
+    response = await _assign(admin, ROBIN)
+    assert response["success"], response
+    by_grantee = {g.grantee_id: g for g in grants(_trust(entry))}
+    assert by_grantee[ROBIN].relationship_id == _relationship(entry, ROBIN).key
+    assert by_grantee[ALEX].version == grant.version
+    # A caretaker narrowed by an administrator acts only within what is left (DL-233).
+    assert (await _permit(admin, _relationship(entry, ROBIN).key, "withdraw_consent"))["success"]
     assert await _refusal(hass, entry, robin_user, ConsentDecision.GRANT) == (
         "grant_not_established"
     )
-
-    # Granting Alex an operation leaves Robin's grant exactly as it was.
-    alex_relationship = _relationship(entry, ALEX).key
-    response = await _permit(admin, alex_relationship, "provide_consent")
-    assert response["success"], response
-    views = _caretakers(response["result"])
-    assert views[ALEX]["operations"] == ["provide_consent"]
-    assert views[ROBIN]["operations"] == ["withdraw_consent"]
-    robin_grant = next(g for g in grants(_trust(entry)) if g.grantee_id == ROBIN)
-    assert robin_grant.version == grant.version
-    # Alex now sees the delegated controls for what Alex holds, and gives consent.
+    # Alex sees the delegated controls and gives consent, recorded as Alex's.
     voice = (await _ws(alex, {"type": COMMAND_PEOPLE_GET, "person_id": CHILD}))["result"][
         "voice_identity"
     ]
@@ -336,6 +343,9 @@ async def test_one_workflow_assigns_a_caretaker_with_only_the_operations_selecte
         alex, {"type": COMMAND_VOICE_CONSENT, "person_id": CHILD, "decision": "grant"}
     )
     assert granted["success"], granted
+    record = find(_trust(entry), CHILD)
+    assert record is not None and record.state.value == "granted"
+    assert alex_user.id != hass_admin_user.id
 
 
 async def test_changing_and_removing_permissions_take_effect_at_once(
@@ -507,13 +517,7 @@ async def test_permissions_need_a_caretaker_with_standing_and_an_administrator(
     refused = await _permit(robin, relationship, "withdraw_consent")
     assert refused["error"]["code"] == "unauthorized"
     refused = await _ws(
-        robin,
-        {
-            "type": COMMAND_CARETAKER_ASSIGN,
-            "person_id": CHILD,
-            "caretaker_id": ROBIN,
-            "operations": ["provide_consent"],
-        },
+        robin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": CHILD, "caretaker_id": ROBIN}
     )
     assert refused["error"]["code"] == "unauthorized"
     # Without the Household role, Alex cannot be granted more; removing stays possible.

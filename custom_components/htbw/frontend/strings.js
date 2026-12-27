@@ -443,6 +443,94 @@ export const STRINGS = Object.freeze({
   }),
   // People (WP-20, CAP-020): Home Assistant's own People, read live (DL-31, DL-166), laid
   // out as Places are (DL-227), and the household's Guest setting.
+  // Core Settings (DL-235): the household's roles and, function by function, which roles may
+  // view and control each function Home Assistant has. Administrators only.
+  settings: Object.freeze({
+    title: "Settings",
+    intro: "Household settings for BehavesWell Core. Integration setup stays in Home Assistant.",
+    adminOnly: "Only a Home Assistant administrator can change these settings.",
+    unavailable: "These settings can't be read right now.",
+    rolesTitle: "Roles",
+    rolesIntro:
+      "The household's own roles. Person Setup gives each Person one. Renaming a role keeps " +
+      "every Person and permission that uses it.",
+    roleName: "Role name",
+    roleNameFor: (name) => `Name of the ${name} role`,
+    newRoleName: "New role name",
+    usedBy: (names) => `Assigned to ${names.join(", ")}`,
+    notAssigned: "Not assigned to anyone",
+    guestRole: "Used when the Home hasn't recognized who's there",
+    caretakerRole: "Caretakers are chosen from People with this role",
+    cantRemoveAssigned: "Can't be removed while it's assigned",
+    removeRole: "Remove",
+    removeRoleLabel: (name) => `Remove the ${name} role`,
+    removing: "Will be removed when saved",
+    keepRole: "Keep",
+    keepRoleLabel: (name) => `Keep the ${name} role`,
+    newRole: "Not saved yet",
+    discardNew: "Discard",
+    discardNewLabel: (name) => `Discard the new role ${name}`,
+    addRole: "Add role",
+    unnamed: "New role",
+    functionsTitle: "Function permissions",
+    functionsIntro:
+      "For each function Home Assistant has, choose the roles that may view it and control " +
+      "it. A function no role is chosen for can't be used. These choices never skip the " +
+      "identity checks and confirmations a function needs.",
+    noFunctions: "Home Assistant has no functions to set up yet.",
+    permissionsUnavailable: "Function permissions can't be read right now, so none are in effect.",
+    unavailableFunction: "Not in Home Assistant now: kept, but not in effect",
+    view: "Can view",
+    control: "Can control",
+    operationFor: (op, fn) => `${op}: ${fn}`,
+    // Home Assistant's own names for its entity domains.
+    functions: Object.freeze({
+      alarm_control_panel: "Alarm control panel",
+      camera: "Camera",
+      climate: "Climate",
+      cover: "Cover",
+      fan: "Fan",
+      humidifier: "Humidifier",
+      lawn_mower: "Lawn mower",
+      light: "Light",
+      lock: "Lock",
+      media_player: "Media player",
+      remote: "Remote",
+      siren: "Siren",
+      switch: "Switch",
+      vacuum: "Vacuum",
+      valve: "Valve",
+      water_heater: "Water heater",
+    }),
+    save: "Save",
+    saveLabel: "Save roles and function permissions",
+    working: "Saving…",
+    confirmRemove: (names) =>
+      Object.freeze({
+        title: names.length === 1 ? `Remove the ${names[0]} role?` : `Remove ${names.length} roles?`,
+        message:
+          `${names.join(", ")} will no longer be offered in Person Setup or listed under any ` +
+          "function. The record of each role is kept.",
+        cancel: names.length === 1 ? "Keep role" : "Keep roles",
+        confirm: names.length === 1 ? "Remove role" : "Remove roles",
+      }),
+    errors: Object.freeze({
+      not_authorized: "Only an administrator can change these settings.",
+      unauthorized: "Only an administrator can change these settings.",
+      role_name_taken: "Two roles can't have the same name.",
+      role_in_use: "A role that's assigned to someone can't be removed.",
+      role_required: "This role can't be removed.",
+      no_such_role: "That role no longer exists. The settings were read again.",
+      invalid_settings: "Every role needs a name of up to 64 characters.",
+      invalid_format: "Every role needs a name of up to 64 characters.",
+      settings_unavailable: "These settings can't be read right now. Nothing changed.",
+      permissions_not_saved: "The function permissions couldn't be saved. Nothing changed.",
+      roles_not_saved:
+        "The function permissions were saved, but the role changes weren't. A new role has " +
+        "no permissions in effect until it's saved. Save again to finish.",
+      unknown: "The settings couldn't be saved. Try again.",
+    }),
+  }),
   people: Object.freeze({
     intro:
       "Everyone Home Assistant knows as a Person, and how the home treats a guest. Names, " +
@@ -529,9 +617,9 @@ export const STRINGS = Object.freeze({
         "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
         "later update.",
     }),
-    // Care and responsibility (WP-21, DL-231 to DL-234): three direct controls, Role, Minor
-    // and Caretaker, set by an administrator and saved together. A relationship is never
-    // authority: a caretaker can do only what is selected for them.
+    // Care and responsibility (WP-21, DL-231 to DL-235): three direct controls, Role, Minor
+    // and Caretaker, set by an administrator and saved together. Choosing a caretaker makes
+    // them responsible for the Person's Voice Identity consent, and gives nothing else.
     care: Object.freeze({
       title: "Care and responsibility",
       intro:
@@ -542,8 +630,8 @@ export const STRINGS = Object.freeze({
         "administrator sets these.",
       unavailable: "Care and responsibility can't be read right now.",
       role: "Role",
-      // The approved Role values (DL-234); only Household exists so far.
-      roles: Object.freeze({ household: "Household" }),
+      // Default names of the two seeded roles (DL-235); the household may rename them.
+      roles: Object.freeze({ household: "Household", guest: "Guest" }),
       noRole: "Not set",
       minor: "Minor",
       yes: "Yes",
@@ -551,8 +639,7 @@ export const STRINGS = Object.freeze({
       caretaker: "Caretaker",
       caretakerChoices: (name) => `Caretakers for ${name}`,
       noCaretakers: "No caretakers are assigned.",
-      lostAll:
-        "No one can act for this Person until a caretaker is assigned and given permission.",
+      lostAll: "No one can manage this Person's consent until a caretaker is assigned.",
       // The earlier Needs a caretaker mark (DL-234): kept until an administrator clears it.
       legacyMark:
         "This Person was marked earlier as needing a caretaker, so they don't give or decline " +
@@ -563,7 +650,7 @@ export const STRINGS = Object.freeze({
       inactive: Object.freeze({
         person_missing: "No longer a Person in Home Assistant",
         care_not_required: "Not needed: this Person no longer needs a caretaker",
-        caretaker_not_household: "Not in effect: no Household role",
+        caretaker_not_household: (role) => `Not in effect: doesn't have the ${role} role`,
         caretaker_minor: "Not in effect: a minor can't be a caretaker of a Person",
       }),
       revokedOn: (when) => `Removed ${when}`,
@@ -577,17 +664,21 @@ export const STRINGS = Object.freeze({
       }),
       permissionsFor: (name) => `What ${name} can do`,
       noPermissions: "No permissions given",
-      canAct: "Can act within the permissions below",
-      cannotAct: "Can't act: no permissions given",
-      newSelection: "Not saved yet",
+      canAct: "Manages Voice Identity consent",
+      cannotAct: "Doesn't manage consent yet",
+      newSelection: "Will manage Voice Identity consent once saved",
+      giveResponsibility: "Give consent responsibility",
+      giveLabel: (name) => `Give ${name} responsibility for Voice Identity consent`,
+      responsibilityPending: "Will manage Voice Identity consent once saved",
       permissionsUnavailable: "Permissions can't be read right now.",
-      nothingUnlessSelected:
-        "A caretaker can do only what you select. Being a caretaker gives no permission by itself.",
+      assignmentNote:
+        "A caretaker you choose manages this Person's Voice Identity consent: giving, " +
+        "declining and withdrawing it. Being a caretaker gives nothing else.",
       notYetGrantable:
-        "Managing voice enrollment and asking to remove a Voiceprint can't be given yet. " +
+        "Managing voice enrollment and asking to remove a Voiceprint aren't part of it yet. " +
         "They arrive with voice enrollment.",
-      noCandidates:
-        "No one else can be chosen. A caretaker is another Person with the Household role who " +
+      noCandidates: (role) =>
+        `No one else can be chosen. A caretaker is another Person with the ${role} role who ` +
         "isn't a minor.",
       save: "Save",
       saveLabel: (name) => `Save care and responsibility for ${name}`,
@@ -619,18 +710,18 @@ export const STRINGS = Object.freeze({
         no_such_person: "That Person no longer exists in Home Assistant.",
         self_assignment: "A Person can't be their own caretaker.",
         care_not_required: "This Person doesn't need a caretaker.",
-        caretaker_not_household: "A caretaker needs the Household role.",
+        caretaker_not_household: (role) => `A caretaker needs the ${role} role.`,
         caretaker_minor: "A minor can't be a caretaker of a Person.",
         already_assigned: "That Person is already a caretaker here.",
         no_relationship: "That caretaker was already removed.",
         invalid_setup: "That change isn't valid.",
         invalid_format: "That change isn't valid.",
-        caretaker_not_eligible:
-          "This caretaker can't be given more permissions now. They need the Household role " +
-          "and can't be a minor.",
+        caretaker_not_eligible: (role) =>
+          `This caretaker can't be given consent responsibility now. They need the ${role} ` +
+          "role and can't be a minor.",
         permissions_not_saved:
-          "The permissions weren't saved, so nothing was granted. What's shown is what's in " +
-          "effect. Try again.",
+          "The caretaker's consent responsibility wasn't saved, so they can't manage consent. " +
+          "What's shown is what's in effect. Try again.",
         permissions_revocation_pending:
           "The caretaker was removed and can no longer act. The record of their permissions " +
           "will be updated automatically.",
@@ -652,17 +743,19 @@ export const STRINGS = Object.freeze({
       kind: "Kind",
       kindValue: "Household setting",
       treatment: "Guest treatment",
+      treatmentValue: "Uses the Guest role",
       treatmentNote:
-        "What a guest may do is decided by Operational Trust, which arrives in a later update. " +
-        "Nothing about guests can be configured yet.",
+        "What the Guest role may use is chosen in Settings, function by function. A function " +
+        "nobody chose for it can't be used, and identity checks and confirmations still apply.",
+      openSettings: "Open Settings",
       experience: "Guest experience",
       experienceNote:
         "How a guest's experience is restored, without anyone's personal preferences, is part " +
         "of Continuity, which arrives in a later update.",
       setupTitle: "Guest Configuration",
       setupIntro:
-        "Guest treatment and guest capabilities will be configured here. They arrive in later " +
-        "updates; nothing is assumed until then.",
+        "Guest uses the Guest role. Its guest experience arrives in a later update; nothing is " +
+        "assumed until then.",
       activityEmpty: "No activity to show for guests yet.",
       activityEmptyNote:
         "BehavesWell Core does not record guest activity yet. Activity handled under the Guest " +

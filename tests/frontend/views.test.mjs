@@ -159,10 +159,11 @@ test("Home rows keep their existing canon icons", () => {
 test("unbuilt destinations say so rather than presenting future functionality", () => {
   // Places is built in Slice 2 (places.test.mjs) and People in Slice 3 (people.test.mjs,
   // WP-20); the rest are not yet.
-  for (const path of ["/assets", "/readiness", "/settings", "/help"]) {
+  for (const path of ["/assets", "/readiness", "/help"]) {
     assert.match(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
-  for (const path of ["/people", "/people/alex"]) {
+  // Settings is built for roles and function permissions (DL-235, settings.test.mjs).
+  for (const path of ["/people", "/people/alex", "/settings"]) {
     assert.doesNotMatch(renderMain(parseRoute(path), READY).value, /not available yet/, path);
   }
 });

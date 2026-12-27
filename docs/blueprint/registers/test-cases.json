@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 957,
-  "cited": 61,
-  "file_level_only": 896
+  "cases": 978,
+  "cited": 64,
+  "file_level_only": 914
  },
  "entries": [
   {
@@ -862,11 +862,14 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_caretaker_grants.py::test_one_workflow_assigns_a_caretaker_with_only_the_operations_selected",
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_assigning_a_caretaker_gives_exactly_the_consent_responsibility",
    "file": "tests/components/htbw/test_caretaker_grants.py",
    "runner": "pytest",
-   "behaviour": "A, B, C, D, E: explicit selection, no automatic grant, independent caretakers.",
-   "cites": [],
+   "behaviour": "A to E (DL-235): the assignment is the consent responsibility, and nothing more.",
+   "cites": [
+    "DL-235",
+    "DL-57"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -877,7 +880,8 @@
    "requirements": [
     "BW-REQ-2123",
     "BW-REQ-2314",
-    "BW-REQ-2315"
+    "BW-REQ-2315",
+    "BW-REQ-2322"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -4207,6 +4211,228 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_household_roles.py::test_the_registry_is_seeded_with_the_governed_roles_only",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "Household (DL-231) and Guest (DL-228, DL-235); nothing invented, nothing stored yet.",
+   "cites": [
+    "DL-228",
+    "DL-231",
+    "DL-235"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_roles_are_added_renamed_and_retired_by_stable_identifier",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "A, B, C: identifiers never change; names are unique; retirement is governed.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_the_registry_is_read_whole_or_not_at_all",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "test_the_registry_is_read_whole_or_not_at_all",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_each_function_names_many_roles_and_operations_are_never_collapsed",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "D, E: one function, many roles; View and Control are separate (DL-36).",
+   "cites": [
+    "DL-36"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_new_and_unavailable_functions_permit_nobody",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "F, G: default deny; an unavailable function keeps its roles and permits nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_a_role_change_and_a_retired_role_take_effect_at_once",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "H: evaluation reads the role now; nothing is kept from the role before.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_the_guest_role_is_used_only_without_a_resolved_person",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "I, J: Guest is a profile, never a Person; it never overrides a Person's denial.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2321"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_core_settings_manages_roles_and_function_permissions",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "A to E, K, L, T through the panel, with the catalog from Home Assistant.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2319",
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_only_an_administrator_reads_or_changes_core_settings",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "Q: Home Assistant's native administrator boundary, enforced by the server.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2319"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_roles.py::test_a_save_that_stops_half_way_leaves_no_unintended_permission",
+   "file": "tests/components/htbw/test_household_roles.py",
+   "runner": "pytest",
+   "behaviour": "S: permissions first, then roles; each failure is reported and fails closed.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2319"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_household_settings.py::test_settings_in_the_entry_move_into_the_household_store_at_setup",
    "file": "tests/components/htbw/test_household_settings.py",
    "runner": "pytest",
@@ -6947,7 +7173,6 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2305",
     "BW-REQ-2307",
     "BW-REQ-2311",
     "BW-REQ-2312",
@@ -6963,7 +7188,7 @@
    "id": "tests/components/htbw/test_person_care.py::test_without_a_grant_no_caretaker_can_manage_consent_in_core",
    "file": "tests/components/htbw/test_person_care.py",
    "runner": "pytest",
-   "behaviour": "A caretaker assigned with no operation selected holds no grant: all refused.",
+   "behaviour": "BW-REQ-2305: a current relationship whose grant was revoked is not authority.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -16992,10 +17217,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
+   "id": "tests/frontend/people-panel.test.mjs::one Save adds the ticked Person as a caretaker; the panel sends no permissions of its own",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "one Save adds the ticked Person with only the permissions chosen; nothing is granted unless selected",
+   "behaviour": "one Save adds the ticked Person as a caretaker; the panel sends no permissions of its own",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17005,8 +17230,28 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2314"
+    "BW-REQ-2314",
+    "BW-REQ-2322"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::an earlier caretaker is given consent responsibility as an unsaved choice, saved once",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "an earlier caretaker is given consent responsibility as an unsaved choice, saved once",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -17096,10 +17341,111 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::leaving with unsaved caretaker permissions asks first, and discarding drops them",
+   "id": "tests/frontend/people-panel.test.mjs::leaving with an unsaved caretaker choice asks first, and discarding drops it",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "leaving with unsaved caretaker permissions asks first, and discarding drops them",
+   "behaviour": "leaving with an unsaved caretaker choice asks first, and discarding drops it",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Save and leave asks before removing a caretaker, exactly as the card's Save does",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Save and leave asks before removing a caretaker, exactly as the card's Save does",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2322"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: removing a role asks first, from Save and from Save and leave alike",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: removing a role asks first, from Save and from Save and leave alike",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: a refused save is shown, keeps the choices, and the page is read again",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: a refused save is shown, keeps the choices, and the page is read again",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: an administrator only; another household member is offered nothing",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: an administrator only; another household member is offered nothing",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17186,7 +17532,8 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2289",
-    "BW-REQ-2290"
+    "BW-REQ-2290",
+    "BW-REQ-2321"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -17485,10 +17832,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
+   "id": "tests/frontend/person-care.test.mjs::three direct controls: Role from the household's roles, Minor Yes or No, Caretaker",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "three direct controls: Role from the approved values, Minor Yes or No, Caretaker",
+   "behaviour": "three direct controls: Role from the household's roles, Minor Yes or No, Caretaker",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17545,10 +17892,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+   "id": "tests/frontend/person-care.test.mjs::a minor with two caretakers: choosing a caretaker is what gives consent responsibility, and nothing else",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "a minor with two caretakers: each is ticked, with their own permissions, chosen explicitly",
+   "behaviour": "a minor with two caretakers: choosing a caretaker is what gives consent responsibility, and nothing else",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17560,7 +17907,8 @@
    "requirements": [
     "BW-REQ-2304",
     "BW-REQ-2307",
-    "BW-REQ-2314"
+    "BW-REQ-2314",
+    "BW-REQ-2322"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -17568,10 +17916,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/person-care.test.mjs::ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
+   "id": "tests/frontend/person-care.test.mjs::ticking a Person adds them as a caretaker once saved; unticking a caretaker removes them",
    "file": "tests/frontend/person-care.test.mjs",
    "runner": "node:test",
-   "behaviour": "ticking a Person adds them with nothing preselected; unticking a caretaker removes them",
+   "behaviour": "ticking a Person adds them as a caretaker once saved; unticking a caretaker removes them",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -21521,6 +21869,108 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/settings.test.mjs::only an administrator sees the settings; anyone else is told so and offered nothing",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "only an administrator sees the settings; anyone else is told so and offered nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::roles: the household's own, with stable ids, where each is used, and which can be removed",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "roles: the household's own, with stable ids, where each is used, and which can be removed",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::function first: each function lists every role, for viewing and for controlling",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "function first: each function lists every role, for viewing and for controlling",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::only real changes are sent: names, removals and the roles chosen for a function",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "only real changes are sent: names, removals and the roles chosen for a function",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2318",
+    "BW-REQ-2320"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::a refused or partly done save says so, and controls wait while saving",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a refused or partly done save says so, and controls wait while saving",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/unsaved-changes.test.mjs::the five save states, from the surface's own facts",
    "file": "tests/frontend/unsaved-changes.test.mjs",
    "runner": "node:test",
@@ -22347,7 +22797,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 229,
-  "UNRESOLVED": 98
+  "REQUIREMENT": 245,
+  "UNRESOLVED": 103
  }
 }
