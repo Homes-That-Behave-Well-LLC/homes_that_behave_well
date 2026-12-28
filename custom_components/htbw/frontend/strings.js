@@ -294,7 +294,11 @@ export const STRINGS = Object.freeze({
     // Room Posture (DL-236): the current posture, and changing it for permitted roles.
     posture: "Room Posture",
     postureNotEstablished: "Not established",
-    postureNotEstablishedNote: "No posture has been chosen for this Place since BehavesWell Core started.",
+    postureNotEstablishedNote: "No posture has been chosen for this Place yet.",
+    postureNotRestored:
+      "The posture saved for this Place is no longer available, so none is assumed. Choose one.",
+    postureMembersDiffer: "The Areas of this Merged Place hold different postures. Choose one for all of them.",
+    postureUnavailable: "The current posture can't be read right now. Check Repairs in Home Assistant.",
     postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
     postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Function permissions.",
     postureChange: "Change Room Posture",
@@ -306,6 +310,9 @@ export const STRINGS = Object.freeze({
       not_authorized: "Your role isn't permitted to change this Place's Room Posture. Nothing changed.",
       posture_not_participating: "This Place no longer uses Room Postures. Nothing changed.",
       no_such_posture: "That posture is no longer available. Nothing changed.",
+      posture_merged_member: "This Area is part of a Merged Place. Change its posture there. Nothing changed.",
+      posture_unavailable: "The current posture can't be saved right now. Check Repairs in Home Assistant. Nothing changed.",
+      not_saved: "The posture couldn't be saved. Nothing changed. Try again.",
       unknown: "The Room Posture couldn't be changed. Try again.",
     }),
     openSettings: "Open Settings",
@@ -1116,8 +1123,17 @@ export const STRINGS = Object.freeze({
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",
-    posture_not_supported:
-      "Room Postures aren't available for a Merged Place or its Areas yet. Nothing was changed.",
+    posture_not_supported: "Room Postures aren't available for this Place. Nothing was changed.",
+    posture_merged_member:
+      "This Area is part of a Merged Place. Room Postures are set there. Nothing was changed.",
+    posture_choice_required:
+      "The Areas hold different postures. Choose the one they share, then save. Nothing was changed.",
+    posture_unavailable:
+      "The current postures can't be saved right now. Check Repairs in Home Assistant. Nothing was changed.",
+    no_such_posture: "That posture is no longer available. Nothing was changed.",
+    posture_not_authorized:
+      "Your role isn't permitted to change Room Postures, so the shared posture can't be chosen. " +
+      "Nothing was changed.",
   }),
   // Place Setup: whether this Place uses the household's Room Postures (DL-236).
   postureSetup: Object.freeze({
@@ -1128,5 +1144,14 @@ export const STRINGS = Object.freeze({
     use: "Use Room Postures",
     enabled: "Enabled",
     unreadable: "This Place's Room Posture choice can't be read.",
+    mergedIntro:
+      "Whether this Merged Place uses the household's Room Postures. It decides for all of its " +
+      "Areas, which then share one posture, changed here on the Overview. When the Areas are " +
+      "unmerged, each keeps the posture it has.",
+    membersNow: "Each Area's posture now:",
+    memberNone: "Not established",
+    choiceNeeded: "The Areas hold different postures. Choose the one they will share.",
+    choiceLabel: "Shared posture",
+    choose: "Choose a posture",
   }),
 });

@@ -300,7 +300,7 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   const seen = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: true, can_control: false, current: { posture_id: "night", name: "Night" }, options: [{ posture_id: "night", name: "Night" }] } };
   assert.match(status(seen, USER), /data-posture-current="night">Night<\/span>/);
   assert.ok(!status(seen, USER).includes("data-posture-select"), "no control without Control");
-  // No posture chosen since Core started: not established, never assumed.
+  // No posture chosen yet: not established, never assumed.
   const none = { ...STUDY, posture: { ...seen.posture, current: null } };
   assert.match(status(none, USER), /data-posture-current="">Not established<\/span><p class="role-status subject-meta">No posture has been chosen/);
   // Permitted to change, with nothing to choose from: said so.
@@ -309,4 +309,16 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   // Permitted to change: the choices, the current one selected.
   const control = { ...STUDY, posture: { ...seen.posture, can_control: true } };
   assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select><option value="night" selected>Night<\/option><\/select>/);
+});
+
+// DL-238 (GAP-52, GAP-53): a saved posture that can't be used now, Areas of a Merged Place
+// that differ, and operational records that can't be read: none is assumed.
+test("Room Posture: a posture that is not restored is said so, never substituted", () => {
+  const status = (place) => section(view("/places/study", USER, place), "overview-status-title");
+  const base = { supported: true, readable: true, enabled: true, can_view: true, can_control: false, current: null, options: [{ posture_id: "night", name: "Night" }] };
+  assert.match(status({ ...STUDY, posture: { ...base, not_restored: true } }), /The posture saved for this Place is no longer available, so none is assumed\./);
+  assert.match(status({ ...STUDY, posture: { ...base, merged: true, members_agree: false } }), /The Areas of this Merged Place hold different postures\./);
+  const unavailable = status({ ...STUDY, posture: { ...base, available: false } });
+  assert.match(unavailable, /The current posture can&#39;t be read right now\./);
+  assert.ok(!unavailable.includes("data-posture-select"));
 });

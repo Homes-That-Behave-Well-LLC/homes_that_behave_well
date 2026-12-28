@@ -741,8 +741,8 @@
         "CMP-FND",
         "CMP-CON"
       ],
-      "release_consequence": "Release 1.0: open. Decide with htbw.truth (WP-40) or the Concierge posture behaviour (WP-60).",
-      "resolution": null,
+      "release_consequence": "Release 1.0: resolved; the current Room Posture is kept in htbw.truth (its minimum portion, Room Posture current state) and restored at a restart without replay (Core 0.16.0).",
+      "resolution": "RESOLVED by Owner decision, DL-238 (2026-12-28): \"A Place's current valid Room Posture shall survive a normal Home Assistant restart.\" \"Restoring state must not automatically replay the original posture-change action.\" \"If the persisted posture is invalid or unavailable, report Not established and preserve appropriate recovery evidence.\" Superseded: DL-236 clause 5 (d), the current Posture held in memory and Not established after a restart.",
       "decision": null
     },
     {
@@ -754,8 +754,8 @@
       "components": [
         "CMP-FND"
       ],
-      "release_consequence": "Release 1.0: open; Merged Places have no Room Posture until decided.",
-      "resolution": null,
+      "release_consequence": "Release 1.0: resolved; a Merged Place and its Areas share one Room Posture while merged, and each Area keeps its posture at Unmerge (Core 0.16.0).",
+      "resolution": "RESOLVED by Owner decision, DL-238 (2026-12-28): \"A Merged Place and its constituent Physical Places shall remain synchronized to one effective Room Posture while the Merge is active.\" \"Changing the Merged Place posture shall cascade the new posture to every constituent Physical Place.\" \"A device shall evaluate the effective posture of its Physical Place.\" \"When the Merge ends, every constituent Physical Place retains its current posture.\" \"After Unmerge, each Physical Place may change posture independently.\" \"When merging Places with different current postures, the system shall not arbitrarily select one.\" Superseded: DL-236 clause 5 (e), Merged Places and their members not offered Room Postures.",
       "decision": null
     }
   ]

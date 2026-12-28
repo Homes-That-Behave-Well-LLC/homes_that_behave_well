@@ -79,8 +79,13 @@ export function savePostureSettings(hass, { adds, renames, retires }) {
 }
 
 // Place Setup: whether a Room uses Room Postures (administrators; DL-236).
-export function setPostureParticipation(hass, areaId, enabled) {
-  return hass.callWS({ type: "htbw/places/postures/setup", area_id: areaId, enabled });
+export function setPostureParticipation(hass, areaId, enabled, postureId = null) {
+  const message = { type: "htbw/places/postures/setup", area_id: areaId, enabled };
+  if (postureId) {
+    // A Merged Place whose Areas differ: the posture they will share (DL-238).
+    message.posture_id = postureId;
+  }
+  return hass.callWS(message);
 }
 
 // Place Overview: change the current Room Posture. The backend decides from the signed-in

@@ -1,8 +1,13 @@
-"""Room Posture at a Place: participation (Place Setup) and current posture (Overview; DL-236).
+"""Room Posture at a Place: participation (Place Setup) and current posture (Overview).
+
+DL-236 established the three owners; DL-238 (the Owner's GAP-52 and GAP-53 resolutions)
+makes the current posture survive a restart and keeps a Merged Place and its Areas on one
+posture.
 
 **Place Setup** records whether a Place uses Room Postures, as ``room_postures`` in the
 Place's own record in ``htbw.household``; only a native Home Assistant administrator
-changes it (DL-227), through the one verified commit every Place change uses (CR-2).
+changes it (DL-227), through the one verified commit every Place change uses (CR-2). A
+Merged Place has the same flag in its own record and decides for all of its Areas.
 
 **Place Overview** shows the current posture and changes it. Changing it is the **Room
 Posture** function's Control operation (function-first permissions, DL-235): the signed-in
@@ -12,18 +17,36 @@ permitted (no Guest fallback for a signed-in change). Seeing it needs View or Co
 Changing the current posture changes operational state only: never Place Setup, the
 vocabulary or any default, and it creates no behaviour (Concierge owns that, WP-60).
 
-The current posture is held in memory for the running Core (``room_postures``): no
-approved contract defines its persistence or restart behaviour, so after a restart it is
-again *not established*. Turning participation off ends the Place's current posture.
+**Current posture is operational state** (DL-238, GAP-52). It is kept in ``htbw.truth``,
+the approved operational-records Store (Foundation contract, FR-05; its minimum portion,
+Room Posture current state only), never in configuration. Only Physical Places hold a
+posture; a Merged Place's posture is its Areas' common posture. At every read the record
+is checked: the Place exists, takes part, and the posture is still active; otherwise the
+Place's posture is *not established* and the stored record is kept as evidence. A restart
+restores the record by reading it; nothing is replayed and no behaviour runs. If the
+Store cannot be read, the posture is unavailable and every change is refused (fail
+closed, C5); the rest of BehavesWell Core continues.
 
-**Merged Places:** no approved contract says whether a Merged Place takes part in Room
-Posture apart from its constituent Rooms, so neither a Merged Place nor a member Area of
-one is offered Room Posture; a member's stored choice is kept unchanged (DL-236 clause 12).
+.. code-block:: text
+
+    htbw.truth: {"room_postures": {"<area_id>": {
+        "posture": "<posture id>" | null, "at": "<iso>", "actor": "<person id>" | null,
+        "user": "<user id>", "via": "<merged id>" | null,
+        "history": [{"posture", "at", "actor", "user", "via"}, ...]}}}
+
+**Merged Places** (DL-238, GAP-53). While a Merge is active its Areas take part as the
+Merged Place does, and share one effective posture: a change on the Merged Place is
+written to every Area in one verified commit; an Area of an active Merge is changed only
+through its Merged Place (it is shown through it already). Turning Room Postures on for a
+Merged Place turns it on for its Areas in the same change; where the Areas' postures
+differ the household chooses the posture then, and none is picked for it. Unmerge changes
+nothing here: each Area keeps the posture it had and changes on its own afterwards.
 """
 
 from __future__ import annotations
 
-from dataclasses import replace
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -38,8 +61,15 @@ from .capability_catalog import (
     live_catalog,
     stored_catalog,
 )
-from .commissioning import CommissioningError, merged_by_area, place_record_for, place_records
-from .const import MERGED_ID_PREFIX
+from .commissioning import (
+    CommissioningError,
+    MergedPlace,
+    merged_by_area,
+    merged_places,
+    place_record_for,
+    place_records,
+)
+from .const import MERGED_ID_PREFIX, STORE_TRUTH, StoreCondition
 from .function_permissions import (
     OPERATION_CONTROL,
     OPERATION_VIEW,
@@ -56,7 +86,12 @@ from .room_postures import (
     active_postures,
     participates,
 )
-from .storage import PlaceRecord, put
+from .storage import PlaceRecord, RecordChange, put
+
+SECTION_ROOM_POSTURES = "room_postures"
+HISTORY_LIMIT = 20
+_RECORD_FIELDS = {"posture", "at", "actor", "user", "via", "history"}
+_EVENT_FIELDS = _RECORD_FIELDS - {"history"}
 
 ERR_NOT_AUTHORIZED = "not_authorized"
 ERR_NOT_FOUND = "not_found"
@@ -65,6 +100,9 @@ ERR_NOT_PARTICIPATING = "posture_not_participating"
 ERR_NO_POSTURE = "no_such_posture"
 ERR_UNREADABLE = "unreadable_room"
 ERR_NOT_SAVED = "not_saved"
+ERR_MERGED_MEMBER = "posture_merged_member"
+ERR_CHOICE_REQUIRED = "posture_choice_required"
+ERR_UNAVAILABLE = "posture_unavailable"
 
 
 class PostureControlError(Exception):
@@ -76,15 +114,138 @@ class PostureControlError(Exception):
         self.code = code
 
 
-def participating_places(entry: HTBWConfigEntry) -> dict[str, PlaceRecord]:
-    """Every Place that uses Room Postures now, by area_id (Merged Place members excluded).
+# --- Stored current posture (htbw.truth) -----------------------------------------------
 
-    A Place whose stored choice cannot be read does not take part (fail closed).
+
+@dataclass(frozen=True, slots=True)
+class StoredPosture:
+    """A Physical Place's stored current posture (None: ended or never chosen)."""
+
+    posture_id: str | None
+    at: str
+    actor_person_id: str | None
+    via: str | None
+
+
+def _valid_event(raw: Any) -> bool:
+    return (
+        isinstance(raw, dict)
+        and set(raw) >= _EVENT_FIELDS
+        and (raw["posture"] is None or isinstance(raw["posture"], str))
+        and isinstance(raw["at"], str)
+        and (raw["actor"] is None or isinstance(raw["actor"], str))
+        and isinstance(raw["user"], str)
+        and (raw["via"] is None or isinstance(raw["via"], str))
+    )
+
+
+def _parse_record(raw: Any) -> StoredPosture:
+    if not (
+        _valid_event(raw)
+        and set(raw) == _RECORD_FIELDS
+        and isinstance(raw["history"], list)
+        and all(_valid_event(e) and set(e) == _EVENT_FIELDS for e in raw["history"])
+    ):
+        raise ValueError("Malformed Room Posture record")
+    return StoredPosture(raw["posture"], raw["at"], raw["actor"], raw["via"])
+
+
+def _truth_store(entry: HTBWConfigEntry) -> Any:
+    stores = entry.runtime_data.stores
+    return None if stores is None else stores.stores.get(STORE_TRUTH)
+
+
+def truth_readable(entry: HTBWConfigEntry) -> bool:
+    """Whether the stored current postures can be read now."""
+    store = _truth_store(entry)
+    return store is not None and store.readable
+
+
+def truth_writable(entry: HTBWConfigEntry) -> bool:
+    """Whether a posture change can be written now (the Store accepts commits)."""
+    store = _truth_store(entry)
+    return store is not None and store.condition is StoreCondition.READY
+
+
+def stored_postures(entry: HTBWConfigEntry) -> dict[str, StoredPosture] | None:
+    """Every readable stored record by area_id; None if ``htbw.truth`` cannot be read.
+
+    A malformed record is left out (that Place's posture is not established); it stays
+    stored as evidence.
+    """
+    store = _truth_store(entry)
+    if store is None or not store.readable or store.document is None:
+        return None
+    section = store.document["content"].get(SECTION_ROOM_POSTURES, {})
+    if not isinstance(section, dict):
+        return {}
+    result: dict[str, StoredPosture] = {}
+    for area_id, raw in section.items():
+        try:
+            result[area_id] = _parse_record(raw)
+        except ValueError:
+            continue
+    return result
+
+
+def write_postures(
+    content: dict[str, Any],
+    area_ids: list[str],
+    posture_id: str | None,
+    *,
+    at: str,
+    actor: str | None,
+    user: str,
+    via: str | None,
+) -> None:
+    """Record one posture for these Places, keeping each one's earlier records as history."""
+    section = content.setdefault(SECTION_ROOM_POSTURES, {})
+    if not isinstance(section, dict):
+        raise ValueError(f"{SECTION_ROOM_POSTURES} must be a mapping")
+    for area_id in area_ids:
+        previous = section.get(area_id)
+        history: list[dict[str, Any]] = []
+        try:
+            _parse_record(previous)
+        except ValueError:
+            # Nothing stored, or a record that cannot be read: a new choice starts afresh.
+            previous = None
+        if isinstance(previous, dict):
+            history = [dict(e) for e in previous["history"]]
+            history.append({k: previous[k] for k in sorted(_EVENT_FIELDS)})
+        section[area_id] = {
+            "posture": posture_id,
+            "at": at,
+            "actor": actor,
+            "user": user,
+            "via": via,
+            "history": history[-HISTORY_LIMIT:],
+        }
+
+
+# --- Participation ----------------------------------------------------------------------
+
+
+def _merged_participates(merged: MergedPlace) -> bool:
+    try:
+        return participates(merged.record.data)
+    except ValueError:
+        return False
+
+
+def participating_places(entry: HTBWConfigEntry) -> dict[str, PlaceRecord]:
+    """Every Physical Place that uses Room Postures now, by area_id.
+
+    An Area of an active Merge takes part as its Merged Place does (DL-238). A Place whose
+    stored choice cannot be read does not take part (fail closed).
     """
     members = merged_by_area(entry)
     result: dict[str, PlaceRecord] = {}
     for record in place_records(entry):
-        if record.key in members:
+        merged = members.get(record.key)
+        if merged is not None:
+            if _merged_participates(merged):
+                result[record.key] = record
             continue
         try:
             if participates(record.data):
@@ -94,14 +255,23 @@ def participating_places(entry: HTBWConfigEntry) -> dict[str, PlaceRecord]:
     return result
 
 
-def live_capabilities(entry: HTBWConfigEntry) -> dict[str, CatalogEntry]:
-    """The live capability view: Home Assistant's now, and Room Posture while a Place uses it."""
+def live_capabilities(
+    entry: HTBWConfigEntry, *, room_postures: bool = False
+) -> dict[str, CatalogEntry]:
+    """The live capability view: Home Assistant's now, and Room Posture while a Place uses it.
+
+    ``room_postures`` counts Room Posture as in use already: a Merged Place being turned on
+    is checked as it will be once its change is saved.
+    """
     return live_catalog(
-        entry.runtime_data.capabilities, room_postures=bool(participating_places(entry))
+        entry.runtime_data.capabilities,
+        room_postures=room_postures or bool(participating_places(entry)),
     )
 
 
-def household_catalog(entry: HTBWConfigEntry) -> dict[str, frozenset[str]]:
+def household_catalog(
+    entry: HTBWConfigEntry, *, room_postures: bool = False
+) -> dict[str, frozenset[str]]:
     """Each function available now, with the operations it supports (DL-237).
 
     What the administrator's last Refresh recorded and Home Assistant still has; a record
@@ -111,16 +281,50 @@ def household_catalog(entry: HTBWConfigEntry) -> dict[str, frozenset[str]]:
         _refreshed, stored = stored_catalog(household_content(entry) or {})
     except ValueError:
         stored = {}
-    return effective_operations(stored, live_capabilities(entry))
+    return effective_operations(stored, live_capabilities(entry, room_postures=room_postures))
+
+
+def _active_ids(entry: HTBWConfigEntry) -> dict[str, str] | None:
+    try:
+        return {p.posture_id: p.shown_name for p in active_postures(household_content(entry) or {})}
+    except ValueError:
+        return None
 
 
 def current_postures(entry: HTBWConfigEntry) -> dict[str, CurrentPosture]:
-    """Each participating Place's current posture; a Place that stopped taking part has none."""
+    """Each Physical Place's effective current posture, checked as it is read (DL-238).
+
+    A Place has one only if it takes part, its stored posture is still active, and, in an
+    active Merge, every Area of the Merge holds the same posture. Anything else is not
+    established. A Merged Place holds none of its own: see ``merged_current``.
+    """
+    stored = stored_postures(entry)
+    active = _active_ids(entry)
+    if stored is None or active is None:
+        return {}
     places = participating_places(entry)
-    held: dict[str, CurrentPosture] = entry.runtime_data.postures
-    for area_id in [a for a in held if a not in places]:
-        del held[area_id]
-    return dict(held)
+    members = merged_by_area(entry)
+    result: dict[str, CurrentPosture] = {}
+    for area_id in places:
+        held = stored.get(area_id)
+        if held is None or held.posture_id is None or held.posture_id not in active:
+            continue
+        merged = members.get(area_id)
+        if merged is not None and not _agree(merged, stored):
+            continue
+        result[area_id] = CurrentPosture(held.posture_id, held.at, held.actor_person_id or "")
+    return result
+
+
+def _agree(merged: MergedPlace, stored: Mapping[str, StoredPosture]) -> bool:
+    values = {(stored[a].posture_id if a in stored else None) for a in merged.area_ids}
+    return len(values) == 1
+
+
+def effective_posture(entry: HTBWConfigEntry, area_id: str) -> str | None:
+    """The posture a device in this Physical Place evaluates (DL-238 decision 4)."""
+    current = current_postures(entry).get(area_id)
+    return current.posture_id if current is not None else None
 
 
 def postures_in_use(entry: HTBWConfigEntry) -> dict[str, list[str]]:
@@ -131,8 +335,28 @@ def postures_in_use(entry: HTBWConfigEntry) -> dict[str, list[str]]:
     return in_use
 
 
+def _member_values(
+    merged: MergedPlace, stored: Mapping[str, StoredPosture], active: Mapping[str, str]
+) -> dict[str, str | None]:
+    """Each Area's own established posture before it shares the Merged Place's."""
+    values: dict[str, str | None] = {}
+    for area_id in merged.area_ids:
+        held = stored.get(area_id)
+        posture = held.posture_id if held is not None else None
+        values[area_id] = posture if posture in active else None
+    return values
+
+
+# --- Authorization ----------------------------------------------------------------------
+
+
 def _decide(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, operation: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    operation: str,
+    *,
+    room_postures: bool = False,
 ) -> FunctionOutcome:
     """The user's linked Person's role decision for one Room Posture operation."""
     if not is_household_user(user):
@@ -144,7 +368,7 @@ def _decide(
     decision = evaluate_function(
         household_content(entry),
         trust_content(stores) if stores is not None else None,
-        household_catalog(entry),
+        household_catalog(entry, room_postures=room_postures),
         resolved_person_id=person_id,
         function=FUNCTION_ROOM_POSTURE,
         operation=operation,
@@ -152,14 +376,32 @@ def _decide(
     return decision.outcome
 
 
-def _supported(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord:
-    """The Place record of a Room that may use Room Postures; raises otherwise."""
-    if area_id.startswith(MERGED_ID_PREFIX) or area_id in merged_by_area(entry):
-        raise PostureControlError(ERR_NOT_SUPPORTED)
+def _merged(entry: HTBWConfigEntry, merged_id: str) -> MergedPlace:
+    for record, merged in merged_places(entry):
+        if record.key == merged_id:
+            if merged is None:
+                raise PostureControlError(ERR_UNREADABLE)
+            return merged
+    raise PostureControlError(ERR_NOT_FOUND)
+
+
+def _scope(entry: HTBWConfigEntry, area_id: str) -> tuple[PlaceRecord, MergedPlace | None]:
+    """The record a posture Place is configured in, and its Merge for a Merged Place.
+
+    An Area of an active Merge is reached only through its Merged Place.
+    """
+    if area_id.startswith(MERGED_ID_PREFIX):
+        merged = _merged(entry, area_id)
+        return merged.record, merged
+    if area_id in merged_by_area(entry):
+        raise PostureControlError(ERR_MERGED_MEMBER)
     record = place_record_for(entry, area_id)
     if record is None:
         raise PostureControlError(ERR_NOT_FOUND)
-    return record
+    return record, None
+
+
+# --- View -------------------------------------------------------------------------------
 
 
 def posture_view(
@@ -171,91 +413,264 @@ def posture_view(
     control the Room Posture function.
     """
     try:
-        record = _supported(entry, area_id)
+        record, merged = _scope(entry, area_id)
         enabled = participates(record.data)
-    except PostureControlError:
+    except PostureControlError as err:
+        if err.code == ERR_MERGED_MEMBER:
+            return {"supported": False, "merged_id": merged_by_area(entry)[area_id].merged_id}
+        if err.code == ERR_UNREADABLE:
+            return {"supported": True, "readable": False}
         return {"supported": False}
     except ValueError:
         return {"supported": True, "readable": False}
-    view: dict[str, Any] = {"supported": True, "readable": True, "enabled": enabled}
+    view: dict[str, Any] = {
+        "supported": True,
+        "readable": True,
+        "enabled": enabled,
+        "merged": merged is not None,
+    }
+    stored = stored_postures(entry)
+    active = _active_ids(entry)
+    view["available"] = stored is not None
+    if merged is not None:
+        areas = ar.async_get(hass)
+        values = _member_values(merged, stored or {}, active or {})
+        view["members"] = [
+            {
+                "area_id": a,
+                "name": area.name if (area := areas.async_get_area(a)) else a,
+                "posture_id": values.get(a),
+            }
+            for a in merged.area_ids
+        ]
+        view["members_agree"] = len(set(values.values())) <= 1
     if not enabled:
+        if merged is not None and active is not None:
+            view["setup_options"] = [{"posture_id": p, "name": n} for p, n in active.items()]
         return view
     can_view = _decide(hass, entry, user, OPERATION_VIEW) is FunctionOutcome.ROLE_PERMITS
     can_control = _decide(hass, entry, user, OPERATION_CONTROL) is FunctionOutcome.ROLE_PERMITS
-    view["can_control"] = can_control
+    view["can_control"] = can_control and truth_writable(entry)
     view["can_view"] = can_view or can_control
     if not view["can_view"]:
         return view
-    try:
-        postures = active_postures(household_content(entry) or {})
-    except ValueError:
+    if active is None:
         view["readable"] = False
         return view
-    names = {p.posture_id: p.shown_name for p in postures}
-    current = current_postures(entry).get(area_id)
+    current = _current_for(entry, area_id, merged)
     view["current"] = (
-        {"posture_id": current.posture_id, "name": names[current.posture_id], "at": current.at}
-        if current is not None and current.posture_id in names
+        {"posture_id": current.posture_id, "name": active[current.posture_id], "at": current.at}
+        if current is not None
         else None
     )
-    view["options"] = [{"posture_id": p.posture_id, "name": p.shown_name} for p in postures]
+    # A posture was stored but cannot be used now (retired, unreadable, or the Areas of a
+    # Merge disagree): the Place shows not established and the record stays as evidence.
+    held = (stored or {}).get(area_id)
+    view["not_restored"] = current is None and (
+        (merged is None and held is not None and held.posture_id is not None)
+        or (merged is not None and not view.get("members_agree", True))
+    )
+    view["options"] = [{"posture_id": p, "name": n} for p, n in active.items()]
     return view
 
 
-async def async_set_participation(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, area_id: str, enabled: bool
-) -> None:
-    """Record whether a Room uses Room Postures (administrators; Place Setup).
+def _current_for(
+    entry: HTBWConfigEntry, area_id: str, merged: MergedPlace | None
+) -> CurrentPosture | None:
+    current = current_postures(entry)
+    if merged is None:
+        return current.get(area_id)
+    found = [c for a in merged.area_ids if (c := current.get(a)) is not None]
+    if not found or len(found) != len(merged.area_ids):
+        return None
+    first = found[0]
+    return first if all(c.posture_id == first.posture_id for c in found) else None
 
-    Only the flag changes; the record is checked unchanged since it was read. Turning it
-    off ends the Place's current posture. Raises ``PostureControlError``.
-    """
-    if not (is_household_user(user) and user.is_admin):
-        raise PostureControlError(ERR_NOT_AUTHORIZED)
-    record = _supported(entry, area_id)
-    try:
-        participates(record.data)
-    except ValueError as err:
-        raise PostureControlError(ERR_UNREADABLE) from err
-    updated = replace(record, data={**record.data, CONF_ROOM_POSTURES: enabled})
+
+# --- Changes ----------------------------------------------------------------------------
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+async def _commit_truth(entry: HTBWConfigEntry, change: Callable[[dict[str, Any]], None]) -> None:
+    stores = entry.runtime_data.stores
+    if not truth_writable(entry) or stores is None:
+        raise PostureControlError(ERR_UNAVAILABLE)
+    result = await stores.async_commit(STORE_TRUTH, change)
+    if not result.verified:
+        raise PostureControlError(ERR_NOT_SAVED)
+
+
+async def _commit_household(
+    hass: HomeAssistant, entry: HTBWConfigEntry, changes: list[RecordChange]
+) -> None:
     # Imported here: household imports the modules that import this one.
     from .household import async_commit  # noqa: PLC0415
 
     try:
-        await async_commit(hass, entry, [put(updated, record)])
+        await async_commit(hass, entry, changes)
     except CommissioningError as err:
         raise PostureControlError(ERR_NOT_SAVED) from err
-    if not enabled:
-        entry.runtime_data.postures.pop(area_id, None)
 
 
-def set_posture(
+async def async_set_participation(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    area_id: str,
+    enabled: bool,
+    posture_id: str | None = None,
+) -> None:
+    """Record whether a Place uses Room Postures (administrators; Place Setup).
+
+    For a Room only its flag changes. For a Merged Place its flag and every Area's flag
+    change in one commit (DL-238); where the Areas' postures differ, turning it on needs
+    ``posture_id``, the household's choice, which is a Room Posture change (Control).
+    Turning it off ends the posture first, so a Place never keeps one it no longer uses.
+    Raises ``PostureControlError``.
+    """
+    if not (is_household_user(user) and user.is_admin):
+        raise PostureControlError(ERR_NOT_AUTHORIZED)
+    record, merged = _scope(entry, area_id)
+    try:
+        was = participates(record.data)
+    except ValueError as err:
+        raise PostureControlError(ERR_UNREADABLE) from err
+    targets = [record]
+    if merged is not None:
+        for member in merged.area_ids:
+            member_record = place_record_for(entry, member)
+            if member_record is None:
+                continue
+            try:
+                participates(member_record.data)
+            except ValueError as err:
+                raise PostureControlError(ERR_UNREADABLE) from err
+            targets.append(member_record)
+    if enabled and merged is not None and not was:
+        await _synchronize_on_enable(hass, entry, user, merged, posture_id)
+    if not enabled and was:
+        area_ids = list(merged.area_ids) if merged is not None else [area_id]
+        person = linked_person_id(hass, user)
+        at = _now()
+
+        def _end(content: dict[str, Any]) -> None:
+            write_postures(
+                content,
+                area_ids,
+                None,
+                at=at,
+                actor=person,
+                user=user.id,
+                via=merged.merged_id if merged is not None else None,
+            )
+
+        await _commit_truth(entry, _end)
+    changes = [
+        put(replace(r, data={**r.data, CONF_ROOM_POSTURES: enabled}), r)
+        for r in targets
+        if r.data.get(CONF_ROOM_POSTURES, False) is not enabled
+    ]
+    if changes:
+        await _commit_household(hass, entry, changes)
+
+
+async def _synchronize_on_enable(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    merged: MergedPlace,
+    posture_id: str | None,
+) -> None:
+    """Establish one posture for a Merge's Areas before it takes part (DL-238 decision 7).
+
+    Areas that already agree keep their posture and need no choice. Otherwise the
+    household chooses one from the vocabulary; none is picked for it.
+    """
+    stored = stored_postures(entry)
+    active = _active_ids(entry)
+    if stored is None:
+        raise PostureControlError(ERR_UNAVAILABLE)
+    if active is None:
+        raise PostureControlError(ERR_UNREADABLE)
+    values = _member_values(merged, stored, active)
+    if len(set(values.values())) <= 1 and posture_id is None:
+        return
+    if posture_id is None:
+        raise PostureControlError(ERR_CHOICE_REQUIRED)
+    permitted = _decide(hass, entry, user, OPERATION_CONTROL, room_postures=True)
+    if permitted is not FunctionOutcome.ROLE_PERMITS:
+        raise PostureControlError(ERR_NOT_AUTHORIZED)
+    if posture_id not in active:
+        raise PostureControlError(ERR_NO_POSTURE)
+    person = linked_person_id(hass, user)
+    at = _now()
+
+    def _apply(content: dict[str, Any]) -> None:
+        if posture_id not in (_active_ids(entry) or {}):
+            raise PostureControlError(ERR_NO_POSTURE)
+        write_postures(
+            content,
+            list(merged.area_ids),
+            posture_id,
+            at=at,
+            actor=person,
+            user=user.id,
+            via=merged.merged_id,
+        )
+
+    await _commit_truth(entry, _apply)
+
+
+async def async_set_posture(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, area_id: str, posture_id: str
 ) -> CurrentPosture:
-    """Change a participating Place's current posture (Room Posture Control; DL-235, DL-236).
+    """Change a participating Place's current posture (Room Posture Control; DL-235, DL-238).
 
-    Checked and applied in one step (nothing awaits in between), so a posture retired or a
-    permission removed meanwhile is never used. Raises ``PostureControlError``.
+    A Merged Place's change is written to every one of its Areas in one verified commit; an
+    Area of an active Merge is changed only through its Merged Place. Every check runs
+    again inside the commit, so a posture retired, a permission removed or a Merge changed
+    meanwhile is never used. Nothing is reported changed unless the write is verified.
+    Raises ``PostureControlError``.
     """
-    record = _supported(entry, area_id)
-    try:
-        enabled = participates(record.data)
-    except ValueError as err:
-        raise PostureControlError(ERR_UNREADABLE) from err
-    if not enabled:
-        raise PostureControlError(ERR_NOT_PARTICIPATING)
-    if _decide(hass, entry, user, OPERATION_CONTROL) is not FunctionOutcome.ROLE_PERMITS:
-        raise PostureControlError(ERR_NOT_AUTHORIZED)
     person_id = linked_person_id(hass, user)
-    try:
-        postures = {p.posture_id for p in active_postures(household_content(entry) or {})}
-    except ValueError as err:
-        raise PostureControlError(ERR_UNREADABLE) from err
-    if posture_id not in postures or person_id is None:
-        raise PostureControlError(ERR_NO_POSTURE)
-    current = CurrentPosture(posture_id, datetime.now(UTC).isoformat(), person_id)
-    entry.runtime_data.postures[area_id] = current
-    return current
+
+    def _check() -> list[str]:
+        record, merged = _scope(entry, area_id)
+        try:
+            enabled = participates(record.data)
+        except ValueError as err:
+            raise PostureControlError(ERR_UNREADABLE) from err
+        if not enabled:
+            raise PostureControlError(ERR_NOT_PARTICIPATING)
+        if _decide(hass, entry, user, OPERATION_CONTROL) is not FunctionOutcome.ROLE_PERMITS:
+            raise PostureControlError(ERR_NOT_AUTHORIZED)
+        active = _active_ids(entry)
+        if active is None:
+            raise PostureControlError(ERR_UNREADABLE)
+        if posture_id not in active or person_id is None:
+            raise PostureControlError(ERR_NO_POSTURE)
+        return list(merged.area_ids) if merged is not None else [area_id]
+
+    _check()
+    at = _now()
+
+    def _apply(content: dict[str, Any]) -> None:
+        area_ids = _check()
+        write_postures(
+            content,
+            area_ids,
+            posture_id,
+            at=at,
+            actor=person_id,
+            user=user.id,
+            via=area_id if area_id.startswith(MERGED_ID_PREFIX) else None,
+        )
+
+    await _commit_truth(entry, _apply)
+    return CurrentPosture(posture_id, at, person_id or "")
 
 
 def place_names(hass: HomeAssistant, area_ids: list[str]) -> list[str]:

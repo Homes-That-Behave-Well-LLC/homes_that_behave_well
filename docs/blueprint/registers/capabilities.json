@@ -169,7 +169,8 @@
     "DL-66",
     "DL-103",
     "DL-166",
-    "DL-236"
+    "DL-236",
+    "DL-238"
    ],
    "release": "R1-FOUNDATION",
    "data": [
@@ -202,9 +203,7 @@
    ],
    "open_decisions": [
     "GAP-08",
-    "GAP-09",
-    "GAP-52",
-    "GAP-53"
+    "GAP-09"
    ],
    "work_packages": [
     "WP-13",

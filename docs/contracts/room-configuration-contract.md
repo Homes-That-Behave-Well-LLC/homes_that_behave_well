@@ -10,6 +10,8 @@
 > Reconfigure Room explanation in *Room Interaction defaults* corrected without changing its meaning
 > (59.5; the flow was removed under DL-191).
 > Revised 2026-12-28 (DL-236): *Room Postures* added; no other change.
+> Revised 2026-12-28 (DL-238, the Owner's GAP-52 and GAP-53 resolutions): *Room Postures* now keeps
+> the current Posture across a restart and has Merged Places share one Posture; no other change.
 
 ---
 
@@ -198,6 +200,9 @@ Release 1.0 obligations (BW-REQ-0058, BW-REQ-1230).
 
 ### Room Postures (DL-236)
 
+Revised by DL-238 (GAP-52, GAP-53): the current Posture is kept across a restart, and a Merged
+Place and its members share one Posture.
+
 A Room Posture is the household's name for how a Room is currently being used, such as awake or night
 (room-awareness-contract, *Room Posture Rules*). Room Configuration holds whether a Place takes part;
 the current Posture is operational state, not configuration.
@@ -212,14 +217,26 @@ the current Posture is operational state, not configuration.
   current Posture.
 - **Current Posture.** A participating Place's Overview shows its current Posture, or *Not
   established*; no default Posture is assumed. A change applies at once and changes neither the
-  Place's configuration nor the vocabulary. It is held in memory until Truth's operational state
-  exists, so after a restart it is *Not established* (GAP-52).
+  Place's configuration nor the vocabulary. It is kept in Truth's operational state (`htbw.truth`),
+  so after a restart it is restored, never replayed (GAP-52, DL-238).
+- **Restoration.** Each read checks the stored Posture: the Place exists and takes part, and the
+  Posture is still active. Otherwise the Place shows *Not established*, no other Posture is
+  substituted, and the stored record stays as evidence. If the operational records cannot be read or
+  written, the Posture is unavailable and every change is refused; the rest of Core continues.
 - **Authorization.** A change is permitted only to a signed-in user whose linked Person's role may
   control the Room Posture function (DL-235 function permissions), evaluated on the server at the
   write. Administrator status alone permits nothing. Showing the current Posture needs that
   function's view or control permission.
-- **Merged Places.** Neither a Merged Place nor its member Places is offered Room Postures until a
-  decision says how they take part (GAP-53). A member's stored choice is kept, and nothing propagates.
+- **Merged Places.** A Merged Place and its member Places take part in Room Postures as one, as its
+  own Setup says (GAP-53, DL-238). A member's stored choice is kept, and a change propagates to every
+  member.
+- **Shared Posture.** Turning Room Postures on for a Merged Place turns them on for every member in
+  the same change. Members that hold the same Posture keep it; where they differ the household
+  chooses the shared Posture then, and none is picked for it; choosing it needs the Room Posture
+  control permission. A member is changed only through its Merged Place, and a device evaluates the
+  Posture of its own Physical Place.
+- **Unmerge.** At Unmerge each member keeps its current Posture, with no rollback, and changes on its
+  own afterwards. Turning a Merged Place's Room Postures off ends the Posture of every member.
 - **Behaviour.** No Concierge, lighting, music or announcement behaviour depends on the Posture yet;
   that stays with the Concierge posture behaviour (WP-60).
 

@@ -39,7 +39,12 @@ from custom_components.htbw.storage import HOUSEHOLD_SETTINGS, SECTION_SETTINGS,
 # The initialization markers a first setup records in the household entry (WP-13A, C1):
 # each Store's key and schema version. They are the entry's only data until a provider
 # connection is added.
-INITIALIZED_MARKERS = {"htbw.household": 1, "htbw.trust": 1, "htbw.merged_place_recovery": 1}
+INITIALIZED_MARKERS = {
+    "htbw.household": 1,
+    "htbw.trust": 1,
+    "htbw.truth": 1,
+    "htbw.merged_place_recovery": 1,
+}
 
 DEN_ROOM_ID = "area_den"
 DEN_PLACE_ID = "place~area_den"

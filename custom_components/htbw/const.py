@@ -265,6 +265,8 @@ EXTERNAL_STORAGE_FAILURE_OUTCOMES = frozenset(
 CONF_STORE_MARKERS = "store_markers"
 STORE_HOUSEHOLD = f"{DOMAIN}.household"
 STORE_TRUST = f"{DOMAIN}.trust"
+# Operational records (FR-05; DL-238): the minimum built so far is Room Posture current state.
+STORE_TRUTH = f"{DOMAIN}.truth"
 # Repeated unreadable loads before a Repairs issue is raised (C6).
 STORE_UNREADABLE_ISSUE_THRESHOLD = 3
 

@@ -52,6 +52,7 @@ import {
   sameAsSaved,
   storedSelections,
   postureChanged,
+  postureChoiceNeeded,
   workspaceDirty,
 } from "./places.js";
 import {
@@ -505,6 +506,8 @@ function newWorkspace(place) {
     environment: {},
     // Whether this Place uses Room Postures, as chosen and not saved yet (DL-236).
     postures: undefined,
+    // A Merged Place whose Areas differ: the posture they will share, once chosen (DL-238).
+    postureChoice: undefined,
     groups: null,
     name: undefined,
     showAll: {},
@@ -1004,8 +1007,10 @@ class HtbwPanel extends HTMLElement {
       return Promise.resolve(false);
     }
     const enabled = this._form.postures;
-    return this._saveCard("postures", (p) => setPostureParticipation(this._hass, p.area_id, enabled), {
-      onSaved: () => ({ postures: undefined }),
+    // A Merged Place whose Areas differ shares the posture the household chose (DL-238).
+    const choice = postureChoiceNeeded(place, this._form) ? this._form.postureChoice || null : null;
+    return this._saveCard("postures", (p) => setPostureParticipation(this._hass, p.area_id, enabled, choice), {
+      onSaved: () => ({ postures: undefined, postureChoice: undefined }),
     });
   }
 
@@ -2178,6 +2183,11 @@ class HtbwPanel extends HTMLElement {
     if (target.matches("input[data-posture-enabled]")) {
       this._editForm(() => ({ postures: target.checked, saved: null }));
       this._focus("#posture-enabled");
+      return;
+    }
+    if (target.matches("select[data-posture-choice]")) {
+      this._editForm(() => ({ postureChoice: target.value || undefined, saved: null }));
+      this._focus("#posture-choice");
       return;
     }
     if (target.matches("input[data-show-all]")) {

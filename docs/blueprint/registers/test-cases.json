@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1009,
-  "cited": 67,
-  "file_level_only": 942
+  "cases": 1014,
+  "cited": 69,
+  "file_level_only": 945
  },
  "entries": [
   {
@@ -9704,11 +9704,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_room_postures.py::test_current_posture_is_not_kept_across_a_restart",
+   "id": "tests/components/htbw/test_room_postures.py::test_the_current_posture_is_restored_after_a_restart_without_replay",
    "file": "tests/components/htbw/test_room_postures.py",
    "runner": "pytest",
-   "behaviour": "S: the vocabulary and participation persist; the current posture does not.",
-   "cites": [],
+   "behaviour": "BW-REQ-2325 (GAP-52, DL-238): kept in htbw.truth, restored by reading it, with its",
+   "cites": [
+    "DL-238"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -9725,10 +9727,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_members_are_not_offered_room_posture",
+   "id": "tests/components/htbw/test_room_postures.py::test_a_stored_posture_that_is_no_longer_valid_is_not_established",
    "file": "tests/components/htbw/test_room_postures.py",
    "runner": "pytest",
-   "behaviour": "M: no approved Merged Place rule, so nothing is propagated or offered.",
+   "behaviour": "BW-REQ-2325 (GAP-52): a retired posture, a malformed record or a Place that no longer",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -9738,7 +9740,78 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2327"
+    "BW-REQ-2325",
+    "BW-REQ-2336"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_a_posture_change_that_is_not_saved_changes_nothing",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2325 (GAP-52): no success is reported unless the write is verified; when the",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2336"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_areas_share_one_posture",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2327 (GAP-53, DL-238): the household chooses the shared posture when the Areas",
+   "cites": [
+    "DL-238"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2327",
+    "BW-REQ-2337",
+    "BW-REQ-2338"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_areas_that_agree_keep_their_posture_and_turning_off_ends_it_for_all",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2327 (GAP-53): no choice is needed when the Areas agree; the chooser needs the",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2327",
+    "BW-REQ-2337",
+    "BW-REQ-2338"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -19410,6 +19483,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/place-overview.test.mjs::Room Posture: a posture that is not restored is said so, never substituted",
+   "file": "tests/frontend/place-overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Posture: a posture that is not restored is said so, never substituted",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2336"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/places.test.mjs::the Places list shows Area cards grouped by native Floor, then Rooms whose Area was removed",
    "file": "tests/frontend/places.test.mjs",
    "runner": "node:test",
@@ -21191,6 +21285,32 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2324"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/places.test.mjs::Room Postures: a Merged Place whose Areas differ needs the shared posture chosen",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Postures: a Merged Place whose Areas differ needs the shared posture chosen",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2337"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -23491,7 +23611,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 278,
+  "REQUIREMENT": 283,
   "FEATURE-LEVEL ONLY": 630,
   "UNRESOLVED": 101
  }

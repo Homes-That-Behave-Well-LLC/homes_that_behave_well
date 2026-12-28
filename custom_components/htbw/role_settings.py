@@ -73,6 +73,7 @@ from .posture_control import (
     participating_places,
     place_names,
     postures_in_use,
+    truth_readable,
 )
 from .room_postures import (
     PostureError,
@@ -359,6 +360,9 @@ async def async_save_postures(
         raise SettingsError(ERR_UNAVAILABLE)
     new_postures = {new_posture_id(): name for name in adds.values()}
     retiring = list(dict.fromkeys(retires))
+    if retiring and not truth_readable(entry):
+        # Which Places use a posture cannot be read: nothing is retired (fail closed).
+        raise SettingsError(ERR_UNAVAILABLE)
     at = datetime.now(UTC).isoformat()
 
     def _apply(content: dict[str, Any]) -> None:

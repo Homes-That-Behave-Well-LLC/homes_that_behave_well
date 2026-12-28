@@ -203,8 +203,8 @@
     {
      "criterion": "Room Posture configuration and interaction: household vocabulary in Core Settings, per-Place Use Room Postures, current Posture in the Overview authorized by the Room Posture function; Settings cards save independently (DL-236, WP-24)",
      "classification": "PARTIAL",
-     "evidence": "Built with automated tests (Core 0.14.0); current Posture not kept across a restart (GAP-52); Merged Places not offered (GAP-53); no posture-dependent behaviour (WP-60); not Owner accepted",
-     "requirements": "BW-REQ-2323 to BW-REQ-2329",
+     "evidence": "Built with automated tests (Core 0.14.0); DL-238 (Core 0.16.0): the current Posture kept in htbw.truth and restored at a restart without replay (GAP-52 resolved), a Merged Place and its Areas share one Posture and Unmerge keeps each (GAP-53 resolved); no posture-dependent behaviour (WP-60); not Owner accepted",
+     "requirements": "BW-REQ-2323 to BW-REQ-2329; BW-REQ-2336 to BW-REQ-2338 (DL-238)",
      "new_result": "Owner check of the WP-24 owner_retest Room Posture and Settings items"
     }
    ],

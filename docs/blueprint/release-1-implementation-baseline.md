@@ -10,7 +10,8 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.33.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.34.0,
+> 2026-12-28 (DL-238: htbw.truth built in its minimum portion, each Physical Place's current Room Posture with history, restored at a restart without replay; Merged Place Room Posture synchronization and Unmerge preservation, BW-REQ-2336 to BW-REQ-2338, Core 0.16.0, WP-24 IN PROGRESS; 0.33.0,
 > 2026-12-28 (DL-237: the capability catalog snapshot in htbw.household written only by Refresh Capabilities, function permissions keyed by catalog identifier, Guest the default role, role-level caretaker eligibility, Core 0.15.0, WP-24 and WP-21 IN PROGRESS; 0.32.0,
 > 2026-12-28 (DL-236: Room Posture vocabulary and per-Place participation in htbw.household, the current Posture in runtime memory, the Room Posture BehavesWell function in the function-first permissions, independent Core Settings saves, BW-REQ-2323 to BW-REQ-2329, Core 0.14.0, WP-24 IN PROGRESS; 0.31.0,
 > 2026-12-27 (DL-235: household role registry in htbw.household and function permissions in htbw.trust managed in Core Settings, server-side evaluate_function with the Guest role profile, caretaker consent grant issued with the assignment, BW-REQ-2318 to BW-REQ-2322, Core 0.13.0, WP-21 and WP-24 IN PROGRESS; 0.30.0, 2026-12-27 (DL-234: Role, Minor and Caretaker as three direct controls with one Save, caretaker-managed consent derived from Minor or an active caretaker, Minor caretakers of a Person refused, Role values from the backend (Household only; taxonomy open), Core 0.12.0, WP-21 IN PROGRESS; 0.29.0, 2026-12-25 (DL-233: the DL-57 caretaker grant in htbw.trust managed through one administrator workflow, BW-REQ-2314 to BW-REQ-2317, delegated provide and withdraw consent under a current grant, Core 0.11.0, WP-21 IN PROGRESS; 0.28.0, 2026-12-24 (DL-232: caretaker correction, BW-REQ-2309 to BW-REQ-2313, GAP-51 resolved, delegated consent built behind the server-side authority chain and refused until the WP-24 grant, Core 0.10.1, WP-21 IN PROGRESS; 0.27.0, 2026-12-24 (DL-230: Core 0.9.0 WP-21 consent check Owner accepted at cb071af, BW-REQ-1217 accepted; DL-231: Minor and Requires Caretaker designations and caretaker relationships, BW-REQ-2300 to BW-REQ-2308, WP-21 IN PROGRESS; 0.26.0, 2026-12-24 (WP-21 IN PROGRESS: DL-56 Voice Identity consent in htbw.trust, the Person lifecycle coordinator and Contract D cleanup, Core 0.9.0, Issue #225; CAP-021 implemented and automated verified partial; 0.25.1, 2026-12-24 (DL-229: Core 0.8.1 WP-20 retest Owner accepted at 528afb9, eight CAP-020 requirements accepted, WP-20 IN PROGRESS; 0.25.0, 2026-12-23: DL-228: WP-20 People lifecycle and Guest alignment, no native Person deletion from Core, the Person Setup reset contract allocated to existing packages, Core 0.8.1, WP-20 IN PROGRESS, Issue #267; 0.24.0: DL-227: WP-20 People alignment and native Person administration, Core 0.8.0, WP-20 IN PROGRESS, Issue #267; 0.23.0: WP-20 IN PROGRESS, Issue #267, Core 0.7.0; 0.22.0: DL-226: MA-1 Owner accepted; resource selector PASS; DEC-06 OWNER APPROVED, Keep; WP-17
@@ -121,13 +122,13 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2335 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2298 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 926 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 1 | Total active requirements | 2338 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2301 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 929 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
 | 5 | Requirements not yet implemented | 1209 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
-| 7 | Cross-cutting or shared requirements | 700 | this register | mapped to more than one Release 1.0 work package |
+| 7 | Cross-cutting or shared requirements | 703 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
 | 9 | Requirements without governing issue coverage | 0 | this register | no issue on any of its work packages |
 | 10 | Requirements without a verification path | 0 | this register | no work package with defined tests |
@@ -152,14 +153,14 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 322 | 322 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 325 | 325 |
 | PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 186 | 186 |
 | NOT YET IMPLEMENTED | 1209 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 5 |
 | VERIFICATION ONLY | 63 | 60 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 84 | 84 |
-| **Total (metric 2)** | 2298 | 926 |
+| **Total (metric 2)** | 2301 | 929 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -231,7 +232,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 |---|---|---|---|---|---|---|
 | CAP-001 | Places: native Area discovery and subject page | yes | partial | REFACTOR | WP-15, WP-19 | 9 |
 | CAP-002 | Add Place and Create/Update Area through native Area registry | yes | partial | RETAIN | WP-10, WP-15 | 17 |
-| CAP-003 | Room Configuration (Physical Place commissioning) | yes | partial | REPLACE | WP-13, WP-15, WP-19 | 83 |
+| CAP-003 | Room Configuration (Physical Place commissioning) | yes | partial | REPLACE | WP-13, WP-15, WP-19 | 86 |
 | CAP-004 | Merged Places | yes | partial | REFACTOR | WP-13, WP-15, WP-19 | 21 |
 | CAP-005 | Devices & Capabilities commissioning and capability inventory | yes | partial | REFACTOR | WP-15, WP-19 | 42 |
 | CAP-006 | Household vocabulary (contextual vocabulary groups) | partial | partial | REFACTOR | WP-15 | 63 |
@@ -311,18 +312,18 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 7 | WP-13A (of WP-13) | Store persistence layer (no household-visible change) | T2 | — | #231 | 0 | — | — | COMPLETE (critical chain) | G-F, G-H |
 | 8 | WP-30A (of WP-30) | Explainability evaluation and benchmark | T2 | — | #233 | 0 | — | — | READY | G-G |
 | 9 | WP-73 | Product icons | T3 | CAP-170 | #227, #228 | 1 | — | — | READY | — |
-| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 185 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
+| 10 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | T1 | CAP-003, CAP-004, CAP-009, CAP-010, CAP-112 | #232, #262, #263 | 188 | WP-13A | — | COMPLETE (critical chain) | G-B, G-F |
 | 11 | WP-30B (of WP-30) | Core reconstruction, outbox and capture API | T2 | — | #234 | 0 | WP-30A, WP-13A | — | WAITING | G-H |
 | 12 | WP-12 | Environmental authority decisions and implementation | T1 | CAP-008 | #226 | 38 | WP-13 | — | COMPLETE (critical chain) | — |
 | 13 | WP-14 | Gold reconfiguration-flow evidence | T1 | CAP-140 | #226 | 61 | WP-13 | — | COMPLETE | G-C |
 | 14 | WP-16 | Floors as native targeting scope in Places | T2 | CAP-011 | #241 | 12 | WP-13 | — | COMPLETE | — |
 | 15 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | G | CAP-013 | #238 | 45 | WP-13 | — | COMPLETE | G-B |
 | 16 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | T1 | CAP-112, CAP-100 | #264 | 78 | WP-13 | — | COMPLETE | — |
-| 17 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 224 | WP-13 | — | COMPLETE | — |
+| 17 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | T1 | CAP-001, CAP-003, CAP-004, CAP-005, CAP-007, CAP-008 | #265 | 227 | WP-13 | — | COMPLETE | — |
 | 18 | WP-30C (of WP-30) | Optional Explainability App | T2 | — | #235 | 0 | WP-30B | — | WAITING | G-H |
 | 19 | WP-31 | Decision Trace capture library and correlation identity | T2 | CAP-090 | #239 | 49 | WP-30B | — | WAITING | — |
 | 20 | WP-72 | Complete removal contract | T2 | CAP-131 | #240 | 25 | WP-13, WP-30B | — | WAITING | G-F |
-| 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 271 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | COMPLETE (critical chain) | — |
+| 21 | WP-15 | Formal Slice 2 review | G | CAP-001, CAP-002, CAP-003, CAP-004, CAP-005, CAP-006, CAP-007, CAP-113 | #226 | 274 | WP-10, WP-11, WP-12, WP-13, WP-14 | — | COMPLETE (critical chain) | — |
 | 22 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | T1 | CAP-115 | #226, #266 | 9 | WP-19 | — | COMPLETE | G-L |
 | 23 | WP-30D (of WP-30) | Explainability backup consistency, retention and erasure | T2 | — | #236 | 0 | WP-30C | — | WAITING | G-F |
 | 24 | WP-20 | People Slice 3: Person discovery and Add Person | T2 | CAP-020 | #226, #267 | 21 | WP-15 | — | IN PROGRESS (critical chain) | — |
@@ -959,18 +960,18 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-13A | — | see WP-13 | 6 | __init__.py, diagnostics.py, models.py, recovery.py, repairs.py |
 | WP-30A | — | see WP-30 | 0 | — |
 | WP-73 | — | BW-REQ-1982 | 0 | — |
-| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328 | 21 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
+| WP-13 | foundation-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0075, BW-REQ-0091 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1821 to BW-REQ-1824, BW-REQ-1828, BW-REQ-1830 to BW-REQ-1833, BW-REQ-1835 to BW-REQ-1836, BW-REQ-1917 to BW-REQ-1921, BW-REQ-1976, BW-REQ-2044 to BW-REQ-2090, BW-REQ-2242 to BW-REQ-2263, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338 | 21 | __init__.py, commissioning.py, config_flow.py, diagnostics.py, foundation.py, models.py, recovery.py, repairs.py, room_config.py, storage.py, subjects.py, vocabulary.py, voice_evidence.py, websocket.py |
 | WP-30B | — | see WP-30 | 0 | — |
 | WP-12 | room-configuration-contract.md | BW-REQ-0124 to BW-REQ-0127, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1865 to BW-REQ-1874, BW-REQ-1893 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272 | 1 | — |
 | WP-14 | — | BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975 | 1 | config_flow.py |
 | WP-16 | — | BW-REQ-1574 to BW-REQ-1585 | 0 | — |
 | WP-17 | foundation-contract.md | BW-REQ-0001 to BW-REQ-0044, BW-REQ-2043 | 0 | — |
 | WP-18 | foundation-contract.md | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1917 to BW-REQ-1921, BW-REQ-2044 to BW-REQ-2076, BW-REQ-2242 to BW-REQ-2263 | 6 | config_flow.py |
-| WP-19 | room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328 | 19 | — |
+| WP-19 | room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0151, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1228 to BW-REQ-1234, BW-REQ-1243 to BW-REQ-1245, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1812 to BW-REQ-1814, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1894, BW-REQ-2264 to BW-REQ-2272, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338 | 19 | — |
 | WP-30C | — | see WP-30 | 0 | — |
 | WP-31 | concierge-contract.md, continuity-contract.md, foundation-contract.md, identity-contract.md, operational-trust-contract.md, room-configuration-contract.md, stewardship-contract.md, truth-contract.md | BW-REQ-0045 to BW-REQ-0048, BW-REQ-0145, BW-REQ-0320, BW-REQ-0395, BW-REQ-0478, BW-REQ-0612, BW-REQ-0921, BW-REQ-1034 to BW-REQ-1035, BW-REQ-1403, BW-REQ-1406 to BW-REQ-1409, BW-REQ-1412, BW-REQ-1587, BW-REQ-1589 to BW-REQ-1595, BW-REQ-1600 to BW-REQ-1603, BW-REQ-2158 to BW-REQ-2175, BW-REQ-2233 | 0 | — |
 | WP-72 | foundation-contract.md | BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-2091 to BW-REQ-2107 | 2 | __init__.py |
-| WP-15 | contextual-vocabulary-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328 | 35 | — |
+| WP-15 | contextual-vocabulary-contract.md, room-configuration-contract.md | BW-REQ-0049 to BW-REQ-0123, BW-REQ-0128 to BW-REQ-0137, BW-REQ-0144, BW-REQ-0146 to BW-REQ-0214, BW-REQ-1136 to BW-REQ-1137, BW-REQ-1141 to BW-REQ-1142, BW-REQ-1144 to BW-REQ-1146, BW-REQ-1254 to BW-REQ-1263, BW-REQ-1338 to BW-REQ-1344, BW-REQ-1348 to BW-REQ-1354, BW-REQ-1774 to BW-REQ-1775, BW-REQ-1777 to BW-REQ-1778, BW-REQ-1821 to BW-REQ-1856, BW-REQ-1859 to BW-REQ-1864, BW-REQ-1875 to BW-REQ-1892, BW-REQ-1902 to BW-REQ-1916, BW-REQ-2323 to BW-REQ-2328, BW-REQ-2336 to BW-REQ-2338 | 35 | — |
 | WP-19A | — | BW-REQ-2274 to BW-REQ-2281, BW-REQ-2329 | 0 | — |
 | WP-30D | — | see WP-30 | 0 | — |
 | WP-20 | — | BW-REQ-1776, BW-REQ-1857 to BW-REQ-1858, BW-REQ-2282 to BW-REQ-2299 | 0 | — |

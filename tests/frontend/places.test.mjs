@@ -1696,6 +1696,42 @@ test("Room Postures: Place Setup offers one choice, saved on its own card", asyn
   // Without administration: shown, not changeable.
   const user = section(foundation(ready({ ...place, posture: { ...place.posture, enabled: true } }), { isAdmin: false, form: null }).value, "postures-title");
   assert.match(user, /data-posture-enabled checked disabled> Enabled/);
-  // A Merged Place (or one of its Areas) is not offered Room Postures.
-  assert.ok(!foundation(ready({ ...place, posture: { supported: false } }), { isAdmin: true, form: workspace() }).value.includes("postures-title"));
+  // An Area of a Merged Place is not offered Room Postures: it is set through its Merged Place.
+  assert.ok(!foundation(ready({ ...place, posture: { supported: false, merged_id: "merged~1" } }), { isAdmin: true, form: workspace() }).value.includes("postures-title"));
+});
+
+// Room Postures for a Merged Place (DL-238, GAP-53): it decides for all of its Areas; where
+// their postures differ the household chooses the shared one before Save, and none is picked.
+test("Room Postures: a Merged Place whose Areas differ needs the shared posture chosen", async () => {
+  const { renderPlaceFoundation: foundation, postureChoiceNeeded } = await import("../../custom_components/htbw/frontend/places.js");
+  const posture = {
+    supported: true,
+    readable: true,
+    enabled: false,
+    merged: true,
+    members_agree: false,
+    members: [
+      { area_id: "den", name: "Den", posture_id: "night" },
+      { area_id: "study", name: "Study", posture_id: null },
+    ],
+    setup_options: [
+      { posture_id: "awake", name: "Awake" },
+      { posture_id: "night", name: "Night" },
+    ],
+  };
+  const place = { ...SETUP_DEN, posture };
+  const card = (form) => section(foundation(ready(place), { isAdmin: true, form }).value, "postures-title");
+  const off = card(workspace());
+  assert.match(off, /It decides for all of its Areas/);
+  assert.match(off, /<li>Den: Night<\/li><li>Study: Not established<\/li>/);
+  assert.ok(!off.includes("data-posture-choice"), "no choice until it is turned on");
+  const on = { ...workspace(), postures: true };
+  assert.equal(postureChoiceNeeded(place, on), true);
+  assert.match(card(on), /<label for="posture-choice">Shared posture<\/label><select id="posture-choice" class="care-select" data-posture-choice><option value="" selected disabled>Choose a posture<\/option>/);
+  assert.ok(!card(on).includes('data-action="save-postures"'), "no Save until the shared posture is chosen");
+  const chosen = { ...on, postureChoice: "awake" };
+  assert.match(card(chosen), /<option value="awake" selected>Awake<\/option>.*data-action="save-postures"/s);
+  // Areas that agree need no choice.
+  const agree = { ...place, posture: { ...posture, members_agree: true } };
+  assert.equal(postureChoiceNeeded(agree, on), false);
 });

@@ -74,8 +74,8 @@ from .person_setup import CARETAKER_SCOPES, PersonSetupError
 from .posture_control import (
     PostureControlError,
     async_set_participation,
+    async_set_posture,
     posture_view,
-    set_posture,
 )
 from .role_settings import (
     SettingsError,
@@ -1016,6 +1016,7 @@ async def ws_settings_capabilities_refresh(
         probatio.Required("type"): COMMAND_PLACE_POSTURES_SETUP,
         probatio.Required("area_id"): str,
         probatio.Required("enabled"): bool,
+        probatio.Optional("posture_id"): str,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1024,12 +1025,23 @@ async def ws_settings_capabilities_refresh(
 async def ws_place_postures_setup(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Place Setup: whether a Room uses Room Postures (administrators; DL-236)."""
+    """Place Setup: whether a Place uses Room Postures (administrators; DL-236, DL-238).
+
+    For a Merged Place whose Areas hold different postures, ``posture_id`` is the
+    household's choice of the one they share.
+    """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        await async_set_participation(hass, entry, connection.user, msg["area_id"], msg["enabled"])
+        await async_set_participation(
+            hass,
+            entry,
+            connection.user,
+            msg["area_id"],
+            msg["enabled"],
+            msg.get("posture_id"),
+        )
     except PostureControlError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
@@ -1044,11 +1056,13 @@ async def ws_place_postures_setup(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@callback
-def ws_place_posture_set(
+@websocket_api.async_response
+async def ws_place_posture_set(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Place Overview: change a Room's current posture (DL-236).
+    """Place Overview: change a Place's current posture (DL-236, DL-238).
+
+    A Merged Place's change reaches every one of its Areas.
 
     Any signed-in household user may ask; the server decides from the user's linked
     Person's role and the Room Posture function's Control permission (DL-235). Being an
@@ -1058,7 +1072,7 @@ def ws_place_posture_set(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        set_posture(hass, entry, connection.user, msg["area_id"], msg["posture_id"])
+        await async_set_posture(hass, entry, connection.user, msg["area_id"], msg["posture_id"])
     except PostureControlError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return

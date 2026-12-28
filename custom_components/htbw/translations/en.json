@@ -544,6 +544,27 @@
         }
       }
     },
+    "store_residual_governed": {
+      "title": "BehavesWell Core found {store} from an earlier installation",
+      "fix_flow": {
+        "step": {
+          "start_empty": {
+            "title": "{store} from an earlier installation",
+            "description": "BehavesWell Core found saved {store} that this installation did not create. They are never taken over: this function stays unavailable until you decide; everything else continues.\n\nIf you continue, the earlier file is replaced with empty {store}.",
+            "data": {
+              "confirm": "Replace them and start with empty {store}"
+            }
+          }
+        },
+        "error": {
+          "confirm_required": "Tick the confirmation to continue, or close this dialog to leave everything as it is."
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
     "store_residual_trust": {
       "title": "BehavesWell Core found trust records from an earlier installation",
       "fix_flow": {

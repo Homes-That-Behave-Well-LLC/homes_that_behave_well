@@ -1485,20 +1485,6 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
-   "test": "tests/components/htbw/test_room_postures.py::test_current_posture_is_not_kept_across_a_restart",
-   "requirements": [
-    "BW-REQ-2325"
-   ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
-  },
-  {
-   "test": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_members_are_not_offered_room_posture",
-   "requirements": [
-    "BW-REQ-2327"
-   ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
-  },
-  {
    "test": "tests/frontend/settings.test.mjs::Room Postures: the household's vocabulary, where it is current, and what can be removed",
    "requirements": [
     "BW-REQ-2323"
@@ -1668,6 +1654,59 @@
    "test": "tests/components/htbw/test_capability_catalog.py::test_the_live_view_comes_from_home_assistants_registry",
    "requirements": [
     "BW-REQ-2331"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_the_current_posture_is_restored_after_a_restart_without_replay",
+   "requirements": [
+    "BW-REQ-2325"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_a_stored_posture_that_is_no_longer_valid_is_not_established",
+   "requirements": [
+    "BW-REQ-2336"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_a_posture_change_that_is_not_saved_changes_nothing",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2336"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_areas_share_one_posture",
+   "requirements": [
+    "BW-REQ-2327",
+    "BW-REQ-2337",
+    "BW-REQ-2338"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_areas_that_agree_keep_their_posture_and_turning_off_ends_it_for_all",
+   "requirements": [
+    "BW-REQ-2337",
+    "BW-REQ-2338"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/places.test.mjs::Room Postures: a Merged Place whose Areas differ needs the shared posture chosen",
+   "requirements": [
+    "BW-REQ-2337"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/place-overview.test.mjs::Room Posture: a posture that is not restored is said so, never substituted",
+   "requirements": [
+    "BW-REQ-2336"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   }

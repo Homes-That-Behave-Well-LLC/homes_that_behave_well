@@ -3,10 +3,14 @@
 Core Settings keeps the household's Room Posture vocabulary (seeded Awake, Night and
 Disrupted, the vocabulary the Reference Home operates); Place Setup says whether a Room
 uses it; Place Overview shows the current posture and lets a Person whose role is permitted
-the Room Posture function change it. No default posture is invented, the current posture
-is operational state held for the running Core only, and adding a posture creates no
-behaviour. Each Settings card saves on its own. Verifies the DL-236 obligations listed in
-the test-requirement map. Synthetic data only.
+the Room Posture function change it. No default posture is invented and adding a posture
+creates no behaviour. Each Settings card saves on its own.
+
+DL-238 (GAP-52, GAP-53): the current posture is operational state kept in ``htbw.truth``,
+restored after a restart by reading it (never replayed) and checked as it is read; a
+Merged Place and its Areas share one posture while the Merge is active, and each Area
+keeps its posture at Unmerge. Verifies the DL-236 and DL-238 obligations listed in the
+test-requirement map. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -21,13 +25,19 @@ from homeassistant.helpers import floor_registry as fr
 from pytest_homeassistant.common import CLIENT_ID, MockConfigEntry, MockUser
 from pytest_homeassistant.typing import WebSocketGenerator
 
-from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
+from custom_components.htbw.const import (
+    STORE_HOUSEHOLD,
+    STORE_TRUST,
+    STORE_TRUTH,
+    StoreCondition,
+)
 from custom_components.htbw.function_permissions import (
     FUNCTIONS,
     FunctionOutcome,
     apply_function_permissions,
     evaluate_function,
 )
+from custom_components.htbw.posture_control import effective_posture
 from custom_components.htbw.room_postures import (
     CONF_ROOM_POSTURES,
     FUNCTION_ROOM_POSTURE,
@@ -231,7 +241,13 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
     """E, F, K, L: the flag is the only change; no default posture; off ends the posture."""
     entry, den = home["entry"], home["den"]
     client = await hass_ws_client(hass)
-    assert await _posture(client, den) == {"supported": True, "readable": True, "enabled": False}
+    assert await _posture(client, den) == {
+        "supported": True,
+        "readable": True,
+        "enabled": False,
+        "merged": False,
+        "available": True,
+    }
     before = copy.deepcopy(_record_data(entry, den))
     trust_before = copy.deepcopy(_content(entry, STORE_TRUST))
     response = await _participate(client, den, True)
@@ -296,7 +312,8 @@ async def test_only_a_permitted_role_changes_the_current_posture(
     assert response["success"], response
     current = response["result"]["current"]
     assert current["posture_id"] == "night" and current["name"] == "Night"
-    assert entry.runtime_data.postures[den].actor_person_id == MEMBER_PERSON
+    stored = _content(entry, STORE_TRUTH)["room_postures"][den]
+    assert (stored["posture"], stored["actor"], stored["via"]) == ("night", MEMBER_PERSON, None)
     assert (await _set(admin, den, "awake"))["error"]["code"] == "not_authorized"
     admin_view = await _posture(admin, den)
     assert admin_view["can_view"] is False and "current" not in admin_view
@@ -364,46 +381,251 @@ async def test_the_posture_vocabulary_saves_on_its_own_and_creates_no_behaviour(
     assert _content(entry)["postures"] == postures_before
 
 
-async def test_current_posture_is_not_kept_across_a_restart(
-    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
-) -> None:
-    """S: the vocabulary and participation persist; the current posture does not."""
-    entry, den = home["entry"], home["den"]
-    client = await hass_ws_client(hass)
-    assert (await _participate(client, den, True))["success"]
+async def _ready(hass: HomeAssistant, client: Any, *area_ids: str) -> None:
+    """Rooms take part and the administrator's Person may view and change postures."""
+    for area_id in area_ids:
+        assert (await _participate(client, area_id, True))["success"]
     await _give_role(client, ADMIN_PERSON)
     await _permit(client, view=["household"], control=["household"])
+
+
+def _truth(entry: MockConfigEntry) -> dict[str, Any]:
+    section: dict[str, Any] = _content(entry, STORE_TRUTH).get("room_postures", {})
+    return section
+
+
+async def test_the_current_posture_is_restored_after_a_restart_without_replay(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """BW-REQ-2325 (GAP-52, DL-238): kept in htbw.truth, restored by reading it, with its
+    attribution; nothing is written or run at the restart."""
+    entry, den = home["entry"], home["den"]
+    client = await hass_ws_client(hass)
+    await _ready(hass, client, den)
     assert (
         await _call(client, {"type": COMMAND_SETTINGS_POSTURES_SAVE, "adds": {"new:1": "Nap"}})
     )["success"]
     assert (await _set(client, den, "night"))["success"]
+    assert (await _set(client, den, "awake"))["success"]
+    before = copy.deepcopy(_truth(entry))
+    assert before[den]["posture"] == "awake"
+    assert [e["posture"] for e in before[den]["history"]] == ["night"]
+    # Configuration lives elsewhere: the household Store holds no current posture.
+    assert "room_postures" not in _content(entry)
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     posture = await _posture(client, den)
-    assert posture["enabled"] is True and posture["current"] is None
+    assert posture["enabled"] is True
+    assert posture["current"]["posture_id"] == "awake"
+    assert posture["current"]["at"] == before[den]["at"]
     assert "Nap" in {o["name"] for o in posture["options"]}
+    # Restoring wrote nothing: the record is exactly as it was saved.
+    assert _truth(entry) == before
+    assert effective_posture(entry, den) == "awake"
 
 
-async def test_a_merged_place_and_its_members_are_not_offered_room_posture(
+async def test_a_stored_posture_that_is_no_longer_valid_is_not_established(
+    hass: HomeAssistant,
+    hass_admin_user: MockUser,
+    hass_storage: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+) -> None:
+    """BW-REQ-2325 (GAP-52): a retired posture, a malformed record or a Place that no longer
+    takes part is never substituted; it is not established and the record stays."""
+    areas = ar.async_get(hass)
+    den = areas.async_create("Den").id
+    study = areas.async_create("Study").id
+    hall = areas.async_create("Hall").id
+    _person(hass, ADMIN_PERSON, hass_admin_user.id)
+    record = {"posture": "night", "at": AT, "actor": ADMIN_PERSON, "user": "u", "via": None}
+    hass_storage[STORE_TRUTH] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": STORE_TRUTH,
+        "data": {
+            "generation": 1,
+            "pending_operations": [],
+            "content": {
+                "room_postures": {
+                    den: {**record, "posture": "posture~gone", "history": []},
+                    study: {"posture": "night"},
+                    hall: {**record, "history": []},
+                }
+            },
+        },
+    }
+    entry = household_entry(
+        rooms=[
+            room_record(
+                den, "Den", [], data={"room_id": den, "assignments": [], "room_postures": True}
+            ),
+            room_record(
+                study,
+                "Study",
+                [],
+                data={"room_id": study, "assignments": [], "room_postures": True},
+            ),
+            room_record(hall, "Hall", []),
+        ],
+        data={"store_markers": {STORE_TRUTH: 1}},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await _give_role(client, ADMIN_PERSON)
+    await _permit(client, view=["household"], control=["household"])
+    den_view = await _posture(client, den)
+    assert den_view["current"] is None and den_view["not_restored"] is True
+    assert (await _posture(client, study))["current"] is None
+    assert (await _posture(client, hall))["enabled"] is False
+    assert effective_posture(entry, hall) is None
+    stored = _truth(entry)
+    assert stored[den]["posture"] == "posture~gone" and stored[study] == {"posture": "night"}
+    # A new choice keeps a readable record as history and starts an unreadable one afresh.
+    assert (await _set(client, den, "awake"))["success"]
+    assert (await _set(client, study, "night"))["success"]
+    stored = _truth(entry)
+    assert [e["posture"] for e in stored[den]["history"]] == ["posture~gone"]
+    assert stored[study]["history"] == []
+    assert (await _posture(client, study))["current"]["posture_id"] == "night"
+
+
+async def test_a_posture_change_that_is_not_saved_changes_nothing(
+    hass: HomeAssistant,
+    home: dict[str, Any],
+    hass_ws_client: WebSocketGenerator,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """BW-REQ-2325 (GAP-52): no success is reported unless the write is verified; when the
+    operational records cannot be written or read, changes are refused (fail closed) and
+    no posture is retired."""
+    entry, den = home["entry"], home["den"]
+    client = await hass_ws_client(hass)
+    await _ready(hass, client, den)
+    assert (await _set(client, den, "night"))["success"]
+    store = entry.runtime_data.stores.stores[STORE_TRUTH]
+
+    async def _unverified(document: Any) -> bool:
+        return False
+
+    monkeypatch.setattr(store, "_async_write_verified", _unverified)
+    assert (await _set(client, den, "awake"))["error"]["code"] == "not_saved"
+    posture = await _posture(client, den)
+    assert posture["current"]["posture_id"] == "night"
+    # The Store accepts no write until it is repaired: changes are refused, the posture
+    # that was saved still shows.
+    monkeypatch.setattr(store, "condition", StoreCondition.WRITE_BLOCKED)
+    assert (await _set(client, den, "awake"))["error"]["code"] == "posture_unavailable"
+    assert (await _posture(client, den))["can_control"] is False
+    # Unreadable: no posture is shown and nothing that depends on it is changed.
+    monkeypatch.setattr(store, "condition", StoreCondition.LOST)
+    posture = await _posture(client, den)
+    assert posture["available"] is False and posture["can_control"] is False
+    assert posture["current"] is None
+    assert (await _set(client, den, "awake"))["error"]["code"] == "posture_unavailable"
+    assert (await _participate(client, den, False))["error"]["code"] == "posture_unavailable"
+    assert (await _call(client, {"type": COMMAND_SETTINGS_POSTURES_SAVE, "retires": ["awake"]}))[
+        "error"
+    ]["code"] == "settings_unavailable"
+    assert _record_data(entry, den)[CONF_ROOM_POSTURES] is True
+
+
+async def test_a_merged_place_and_its_areas_share_one_posture(
     hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
 ) -> None:
-    """M: no approved Merged Place rule, so nothing is propagated or offered."""
+    """BW-REQ-2327 (GAP-53, DL-238): the household chooses the shared posture when the Areas
+    differ; a change reaches every Area; an Area is changed only through its Merged Place;
+    at Unmerge each Area keeps its posture and then changes on its own."""
     entry, den, study = home["entry"], home["den"], home["study"]
     client = await hass_ws_client(hass)
-    assert (await _participate(client, den, True))["success"]
+    await _ready(hass, client, den)
+    assert (await _set(client, den, "night"))["success"]
     merged = await _call(
         client,
         {"type": "htbw/merged_places/create", "area_ids": [den, study], "name": "Great Room"},
     )
     assert merged["success"], merged
     merged_id = merged["result"]["merged_id"]
-    # The member's own stored choice is kept, but neither member nor overlay takes part.
-    assert _record_data(entry, den)[CONF_ROOM_POSTURES] is True
-    assert (await _posture(client, merged_id)) == {"supported": False}
-    assert (await _participate(client, den, False))["error"]["code"] == "posture_not_supported"
-    assert (await _participate(client, merged_id, True))["error"]["code"] == (
-        "posture_not_supported"
+    # The Merged Place does not use Room Postures yet, so neither do its Areas; the Den's
+    # posture is kept as evidence and the Den is reached only through its Merged Place.
+    assert await _posture(client, den) == {"supported": False, "merged_id": merged_id}
+    assert (await _set(client, den, "awake"))["error"]["code"] == "posture_merged_member"
+    assert (await _participate(client, den, False))["error"]["code"] == "posture_merged_member"
+    assert _truth(entry)[den]["posture"] == "night"
+    view = await _posture(client, merged_id)
+    assert view["merged"] is True and view["enabled"] is False
+    assert {m["area_id"]: m["posture_id"] for m in view["members"]} == {den: "night", study: None}
+    assert view["members_agree"] is False
+    # The Areas differ: the household chooses; nothing is picked for it.
+    refused = await _participate(client, merged_id, True)
+    assert refused["error"]["code"] == "posture_choice_required"
+    merged_record = _content(entry)["merged"][merged_id]["data"]
+    assert CONF_ROOM_POSTURES not in merged_record
+    assert CONF_ROOM_POSTURES not in _record_data(entry, study)
+    chosen = await _call(
+        client,
+        {
+            "type": COMMAND_PLACE_POSTURES_SETUP,
+            "area_id": merged_id,
+            "enabled": True,
+            "posture_id": "awake",
+        },
     )
-    view = (await _call(client, {"type": COMMAND_SETTINGS_ROLES_GET}))["result"]
-    assert view["posture_places"] == []
-    assert FUNCTION_ROOM_POSTURE not in {f["function"] for f in view["functions"]}
+    assert chosen["success"], chosen
+    assert chosen["result"]["current"]["posture_id"] == "awake"
+    assert _content(entry)["merged"][merged_id]["data"][CONF_ROOM_POSTURES] is True
+    assert _record_data(entry, study)[CONF_ROOM_POSTURES] is True
+    assert {a: _truth(entry)[a]["via"] for a in (den, study)} == {den: merged_id, study: merged_id}
+    # A change on the Merged Place reaches every Area in one commit.
+    assert (await _set(client, merged_id, "disrupted"))["success"]
+    assert effective_posture(entry, den) == effective_posture(entry, study) == "disrupted"
+    # Unmerge changes no posture; afterwards each Area changes on its own.
+    done = await _call(client, {"type": "htbw/merged_places/unmerge", "merged_id": merged_id})
+    assert done["success"], done
+    assert (await _posture(client, den))["current"]["posture_id"] == "disrupted"
+    assert (await _posture(client, study))["current"]["posture_id"] == "disrupted"
+    assert (await _set(client, study, "night"))["success"]
+    assert effective_posture(entry, den) == "disrupted"
+    assert effective_posture(entry, study) == "night"
+
+
+async def test_areas_that_agree_keep_their_posture_and_turning_off_ends_it_for_all(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """BW-REQ-2327 (GAP-53): no choice is needed when the Areas agree; the chooser needs the
+    Room Posture permission; turning the Merged Place off ends the posture of every Area."""
+    entry, den, study = home["entry"], home["den"], home["study"]
+    client = await hass_ws_client(hass)
+    await _ready(hass, client, den, study)
+    assert (await _set(client, den, "night"))["success"]
+    assert (await _set(client, study, "night"))["success"]
+    merged = await _call(
+        client,
+        {"type": "htbw/merged_places/create", "area_ids": [den, study], "name": "Great Room"},
+    )
+    merged_id = merged["result"]["merged_id"]
+    before = copy.deepcopy(_truth(entry))
+    assert (await _participate(client, merged_id, True))["success"]
+    assert _truth(entry) == before
+    assert (await _posture(client, merged_id))["current"]["posture_id"] == "night"
+    # Off for the Merged Place: every Area's posture ends and none takes part.
+    assert (await _participate(client, merged_id, False))["success"]
+    assert {a: _truth(entry)[a]["posture"] for a in (den, study)} == {den: None, study: None}
+    assert _record_data(entry, den)[CONF_ROOM_POSTURES] is False
+    assert (await _set(client, merged_id, "awake"))["error"]["code"] == "posture_not_participating"
+    # Choosing a posture is a posture change: the chooser's role must be permitted.
+    await _permit(client, view=["household"], control=[])
+    chosen = await _call(
+        client,
+        {
+            "type": COMMAND_PLACE_POSTURES_SETUP,
+            "area_id": merged_id,
+            "enabled": True,
+            "posture_id": "awake",
+        },
+    )
+    assert chosen["error"]["code"] == "not_authorized"
+    assert (await _participate(client, merged_id, True))["success"]
+    assert (await _posture(client, merged_id))["current"] is None
+    assert (await _set(client, merged_id, "night"))["error"]["code"] == "not_authorized"

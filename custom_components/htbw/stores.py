@@ -56,6 +56,7 @@ from .const import (
     DOMAIN,
     STORE_HOUSEHOLD,
     STORE_TRUST,
+    STORE_TRUTH,
     STORE_UNREADABLE_ISSUE_THRESHOLD,
     StoreCondition,
 )
@@ -109,6 +110,7 @@ class StoreSpec:
 DEFAULT_SPECS = (
     StoreSpec(STORE_HOUSEHOLD, StoreRole.HOUSEHOLD, "household configuration"),
     StoreSpec(STORE_TRUST, StoreRole.TRUST, "trust records"),
+    StoreSpec(STORE_TRUTH, StoreRole.GOVERNED, "operational records"),
 )
 RECOVERY_LABEL = "Place recovery copies"
 

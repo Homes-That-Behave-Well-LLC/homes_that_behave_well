@@ -128,6 +128,11 @@ const WRITE_ERRORS = Object.freeze({
   interaction_no_default: "invalid",
   interaction_invalid: "invalid",
   posture_not_supported: "posture_not_supported",
+  posture_merged_member: "posture_merged_member",
+  posture_choice_required: "posture_choice_required",
+  posture_unavailable: "posture_unavailable",
+  no_such_posture: "no_such_posture",
+  not_authorized: "posture_not_authorized",
 });
 
 // Never shows Home Assistant's raw error message; only a known kind.
@@ -906,11 +911,36 @@ export function workspaceDirty(place, form) {
 // --- Room Postures (DL-236) ---------------------------------------------------------------
 //
 // Place Setup holds one choice: whether this Place uses the household's Room Postures. Its
-// card saves on its own. Merged Places and their Areas are not offered it (no approved rule).
+// card saves on its own. A Merged Place decides for all of its Areas (DL-238): turning it on
+// where the Areas hold different postures needs the household's choice of the shared one.
 
 export function postureChanged(place, form) {
   const posture = place && place.posture;
   return Boolean(form) && Boolean(posture && posture.supported && posture.readable !== false) && typeof form.postures === "boolean" && form.postures !== Boolean(posture.enabled);
+}
+
+// Turning a Merged Place's Room Postures on while its Areas disagree: the shared posture
+// must be chosen first.
+export function postureChoiceNeeded(place, form) {
+  const posture = place && place.posture;
+  return Boolean(posture && posture.merged && posture.members_agree === false && form && form.postures === true && !posture.enabled);
+}
+
+function mergedPostureMembers(posture, form, disabled) {
+  const S = STRINGS.postureSetup;
+  const names = new Map((posture.setup_options ?? []).map((o) => [o.posture_id, o.name]));
+  const rows = (posture.members ?? []).map(
+    (m) => html`<li>${m.name}: ${m.posture_id ? names.get(m.posture_id) ?? m.posture_id : S.memberNone}</li>`,
+  );
+  const list = html`<p class="subject-meta">${S.membersNow}</p><ul class="subject-meta">${rows}</ul>`;
+  if (!postureChoiceNeeded({ posture }, form)) {
+    return list;
+  }
+  const chosen = form.postureChoice ?? "";
+  const options = (posture.setup_options ?? []).map(
+    (o) => html`<option value="${o.posture_id}"${chosen === o.posture_id ? html` selected` : ""}>${o.name}</option>`,
+  );
+  return html`${list}<p class="notice">${S.choiceNeeded}</p><div class="field-row"><label for="posture-choice">${S.choiceLabel}</label><select id="posture-choice" class="care-select" data-posture-choice${disabled}><option value=""${chosen ? "" : html` selected`} disabled>${S.choose}</option>${options}</select></div>`;
 }
 
 function postureSetupCard(place, form, editable) {
@@ -925,11 +955,14 @@ function postureSetupCard(place, form, editable) {
   } else {
     const checked = form && typeof form.postures === "boolean" ? form.postures : Boolean(posture.enabled);
     const disabled = !editable || (form && form.pending) ? html` disabled` : "";
+    const members = posture.merged ? mergedPostureMembers(posture, form, disabled) : "";
+    const ready = postureChanged(place, form) && !(postureChoiceNeeded(place, form) && !form.postureChoice);
     body = html`<fieldset class="care-choices"><legend>${S.use}</legend><label class="care-permission" for="posture-enabled"><input type="checkbox" id="posture-enabled" data-posture-enabled${checked ? html` checked` : ""}${disabled}> ${S.enabled}</label></fieldset>
-${editable ? saveSelections(form, "postures", postureChanged(place, form)) : ""}${cardFeedback(form, "postures")}`;
+${members}${editable ? saveSelections(form, "postures", ready) : ""}${cardFeedback(form, "postures")}`;
   }
+  const intro = posture.merged ? S.mergedIntro : S.intro;
   return html`<section class="setup-card" aria-labelledby="postures-title"><h3 id="postures-title" class="card-title">${S.title}</h3>
-<p class="card-intro">${S.intro}</p>${body}</section>`;
+<p class="card-intro">${intro}</p>${body}</section>`;
 }
 
 // Room Status row: the current posture, and for a permitted role, the choice to change it.
@@ -947,10 +980,13 @@ function postureStatusRow(place, isAdmin, change) {
       : "";
     return statusRow(O.posture, html`<span class="subject-meta" data-posture-hidden>${O.postureHidden}</span>${admin}`);
   }
+  if (posture.available === false) {
+    return statusRow(O.posture, html`<span class="subject-meta" data-posture-current="">${O.postureUnavailable}</span>`);
+  }
   const current = posture.current;
   const value = current
     ? html`<span class="setup-value" data-posture-current="${current.posture_id}">${current.name}</span>`
-    : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span><p class="role-status subject-meta">${O.postureNotEstablishedNote}</p>`;
+    : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span><p class="role-status subject-meta">${posture.merged && posture.members_agree === false ? O.postureMembersDiffer : posture.not_restored ? O.postureNotRestored : O.postureNotEstablishedNote}</p>`;
   let control = "";
   const options = posture.options ?? [];
   if (posture.can_control && !options.length) {
