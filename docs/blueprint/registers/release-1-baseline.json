@@ -25,14 +25,14 @@
   {
    "n": 1,
    "metric": "Total active requirements",
-   "value": 2338,
+   "value": 2344,
    "source": "requirements.json",
    "rule": "status ACTIVE"
   },
   {
    "n": 2,
    "metric": "Release 1.0 requirements",
-   "value": 2301,
+   "value": 2307,
    "source": "requirements.json",
    "rule": "release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY)"
   },
@@ -53,7 +53,7 @@
   {
    "n": 5,
    "metric": "Requirements not yet implemented",
-   "value": 1209,
+   "value": 1215,
    "source": "this register",
    "rule": "delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency)"
   },
@@ -1548,9 +1548,10 @@
     "CAP-125"
    ],
    "release": "R1-COMMITTED",
-   "requirements": 192,
-   "requirement_ids": "BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317, BW-REQ-2320 to BW-REQ-2322, BW-REQ-2331 to BW-REQ-2335",
+   "requirements": 198,
+   "requirement_ids": "BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317, BW-REQ-2320 to BW-REQ-2322, BW-REQ-2331 to BW-REQ-2335, BW-REQ-2339 to BW-REQ-2344",
    "contracts": [
+    "docs/contracts/foundation-contract.md",
     "docs/contracts/operational-trust-contract.md"
    ],
    "issues": [
@@ -2284,7 +2285,7 @@
    "work_packages": [
     "WP-24"
    ],
-   "requirements": 155
+   "requirements": 161
   },
   {
    "id": "CAP-042",
@@ -54571,6 +54572,132 @@
     "WP-13",
     "WP-15",
     "WP-19"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2339",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2340",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2341",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2342",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2343",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
+   ],
+   "owner_acceptance": "NOT ACCEPTED"
+  },
+  {
+   "id": "BW-REQ-2344",
+   "feature": "CAP-041",
+   "component": "CMP-OPT",
+   "contract": "docs/contracts/foundation-contract.md",
+   "work_packages": [
+    "WP-24"
+   ],
+   "issues": [
+    "#251"
+   ],
+   "delivery": "NOT YET IMPLEMENTED",
+   "cross_cutting": false,
+   "blocking": [],
+   "existing_tests": "NONE",
+   "implementation": "NOT STARTED",
+   "verification": [
+    "WP-24"
    ],
    "owner_acceptance": "NOT ACCEPTED"
   }

@@ -357,6 +357,15 @@ state, such as a Place's current Room Posture in its Overview, applies the chang
 Assistant select entity, with status and refusal shown beside it; it has no Save and raises no
 unsaved-changes warning (BW-REQ-2274).
 
+**Collapsible Framework sections (DL-239).** Inside a Place's or Person's Overview and Setup, content is
+grouped into Framework sections, Concierge (Stage 6) at the top down to Foundation (Layer 0) at the
+bottom, each headed by its visual-canon icon, stage name and number with a +/- control beside the heading
+(a button with an accessible name and `aria-expanded`). Expanding or collapsing changes neither
+configuration nor unsaved state, so it never raises the unsaved-changes dialog and never discards an edit.
+A section with nothing built is absent. The placement of each section's content is set by
+[core-object-experience-standard.md](core-object-experience-standard.md) section 14; this is a future
+standard, not yet implemented.
+
 **Native-First (DL-175), WP-19A assessment.** Home Assistant's editors use `PreventUnsavedMixin`
 (`src/mixins/prevent-unsaved-mixin.ts`: a `beforeunload` listener calling `preventDefault()`, added
 only while dirty and connected) and an unsaved-changes guard consulted by `navigate()` and
@@ -1267,6 +1276,13 @@ actions — deletion, removing a relationship with downstream effects, reset, di
 changing privacy/authority behavior, or an action that makes another capability unavailable — and
 **explain the specific consequence**, never a generic "Are you sure?" Trivial actions never show a
 confirmation dialog.
+
+**Permission Change Impact Review (DL-239).** Before a change that removes authorization for an already
+configured capability is committed (a Person's role change in Person Setup, or a Function Permissions
+change in Core Settings), the confirmation names the People affected and the configured capabilities
+that lose access, explains the consequences, and requires the administrator's explicit confirmation. The
+change then follows the approved deactivation lifecycle, keeps historical evidence and never silently
+deletes a Person-private resource. Not yet implemented (WP-24).
 
 # 36. Search, Filtering, and Scale
 

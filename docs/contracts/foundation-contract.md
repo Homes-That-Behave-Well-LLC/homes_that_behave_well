@@ -23,6 +23,8 @@
 > default role, role-level caretaker eligibility; no other change.
 > Revised 2026-12-28 (DL-238): the htbw.truth row notes the minimum portion built, Room Posture
 > current state; no other change.
+> Revised 2026-12-28 (DL-239): adds *Household settings, capability eligibility and permission
+> changes*; no other change. Nothing in it is implemented.
 
 ---
 
@@ -250,6 +252,41 @@ BehavesWell Core UI applies the BehavesWell Framework. These are distinct respon
 - A save that changes settings held in both places commits `htbw.household` first, with one verified
   write, and then the entry (CR-2, CR-8). A refused or unverified household write changes neither.
   Disabling a capability completes its governed removal before either is written.
+
+### Household settings, capability eligibility and permission changes (DL-239)
+
+Owner-approved 2026-12-28. It records direction for the packages that implement it; nothing here is
+implemented yet, and it changes no Store.
+
+- Core Settings holds the household-wide BehavesWell choices: Household Roles, Function Permissions,
+  the Room Posture vocabulary, general household behaviour defaults that belong to no one Place or
+  Person, and the household's Explainability retention duration, evidence collection scope and
+  presentation preferences. Room vocabulary stays in Place Setup, Person configuration in Person Setup,
+  Asset configuration in Asset Setup, technical provisioning in Integration Settings, and native Home
+  Assistant configuration in Home Assistant.
+- The household-facing Explainability settings cover retention days, included event categories,
+  evidence collection scope, manual interaction events, whether Person attribution is attempted for a
+  physical interaction where evidence supports it, and presentation preferences. Permitting attribution
+  never establishes that a Person was identified, and Unknown stays a valid result. The retention model
+  of DL-137 (household default with Room override) is unchanged.
+- Capability availability and authorization stay separate: Home Assistant exposes configured
+  capabilities, the shared catalog lists them with the approved BehavesWell extensions, Place Setup
+  associates actual resources with a Place, Core Settings assigns the roles that may View or Take Action,
+  Person Setup assigns a Person's role, and Trust evaluates the whole request. A role permission never
+  makes a capability available in a Place, a configured capability never authorizes a Person, and no
+  role assignment is Place-specific.
+- Person Setup offers Person-specific configuration of a capability only when the Person's role
+  permits that capability. That eligibility never authorizes access to a specific Person-private
+  resource, which keeps its own consent and Trust checks.
+- A change that removes authorization for an already configured capability, whether a Person's role
+  change or a Function Permissions change, is committed only after BehavesWell has identified the
+  People and configured capabilities affected, explained the consequences and received the
+  administrator's explicit confirmation. It then follows the approved deactivation lifecycle, keeps
+  historical evidence and never silently deletes a Person-private resource.
+- AI Tasks, AI Conversation and AI Evaluation are provider-independent capability identities, available
+  only when Home Assistant exposes the corresponding configured capability; a provider is never a
+  capability identity. The General Reasoning authorization hierarchy (DL-93) is unchanged and is never
+  bypassed by a role permission.
 
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)
 

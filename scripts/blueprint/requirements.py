@@ -45,6 +45,9 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
         "CAP-013",
         [
             ("Configuration persistence and consistency", "CAP-112"),
+            # DL-239: household settings, capability eligibility and the Permission Change Impact
+            # Review are policy obligations of Operational Trust (WP-24), not configuration persistence.
+            ("Household settings, capability eligibility and permission changes", "CAP-041"),
             ("Recovery adaptation", "CAP-009"),
             ("Removal (DEC-04", "CAP-131"),
             ("People boundary (DEC-08", "CAP-021"),

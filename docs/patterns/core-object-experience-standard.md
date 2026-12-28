@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -67,7 +67,8 @@ A selected Place or Person has exactly **two primary tabs: Overview, then Setup*
    responsibility that owns them, for example Foundation: Room Interaction, Devices & Capabilities and
    Vocabulary. A responsibility with no established configuration for that subject is absent, never
    invented for symmetry. Overview and Setup replace the per-subject Framework "perspective" tabs as the
-   primary tabs; how responsibility is shown inside them is an unresolved detail (section 13, L-1).
+   primary tabs; inside them, responsibility is shown as collapsible Framework sections (section 14,
+   DL-239).
 6. Unauthorized content is omitted, not hidden behind a disabled control. An administrator may see
    candidates and native settings that others do not (the Owner decision O3 behaviour on Places today).
 
@@ -156,7 +157,7 @@ The Room Overview gives a unified operational picture of a Place (a Physical Pla
 A member Area of a Merged Place keeps today's behaviour: it points to its Merged Place, the one subject
 for the household.
 
-**Left column, planned sections:**
+**Left column, planned sections** (grouped by Framework responsibility as section 14 sets out, DL-239):
 
 | Section | Content | Authoritative source | Current versus default |
 |---|---|---|---|
@@ -216,7 +217,7 @@ destructive-action confirmation and Unsaved Changes patterns, and is shown only 
 removable configuration and the governed reset is built (WP-21 onward; DL-228 clauses 4 to 10). No
 placeholder destructive action is shown before then.
 
-**People Overview: left column.**
+**People Overview: left column** (grouped by Framework responsibility as section 14 sets out, DL-239).
 
 | Section | Content | Authoritative source |
 |---|---|---|
@@ -331,7 +332,7 @@ link to it, but never hold a second copy.
 | **Device** | Light restore brightness; restore state; colour temperature; device-specific defaults | Device-scoped Setup reached from the Place that commissions the device (L-7) | Native Home Assistant settings where they exist (Home Assistant First); otherwise a BehavesWell device-scoped record yet to be contracted. A Room never becomes a second device configuration authority |
 | **Person** | Music preferences; personal permissions; identity evidence; Person-specific experience settings | People Setup | Person partition of `htbw.household`; authority in `htbw.trust` (DEC-08) |
 | **Asset** | Health; condition; location; maintenance; documents; lifecycle | The Assets experience (section 10) | Asset Intelligence, absorbed under WP-50 and WP-51 |
-| **Household** | Shared policies; foundational configuration | Core UI Settings for BehavesWell Framework policies; Integration Settings only for foundational dependencies and platform extensions (PE-03, DL-211) | `htbw.household` Household Settings; config entry |
+| **Household** | Shared policies; foundational configuration; Household Roles, Function Permissions and the Room Posture vocabulary (DL-235 to DL-237); general household behaviour defaults that belong to no one Place or Person; Explainability retention duration, evidence collection scope and presentation preferences (DL-239) | Core Settings for BehavesWell Framework policies; Integration Settings only for foundational dependencies and platform extensions (PE-03, DL-211); native Home Assistant configuration stays in Home Assistant | `htbw.household` Household Settings; config entry |
 
 **Placement boundaries:**
 - No operational BehavesWell Framework configuration moves into Integration Settings.
@@ -348,7 +349,9 @@ link to it, but never hold a second copy.
 | Room Status: Room Posture, occupancy, resolved People, Asset Intelligence health; Audio & Media; device scope | **Not implemented** (WP-19 Phase 2, deferred by DL-215). Room health shows *Not available yet*: Asset Intelligence exposes no Room-health interface to Core |
 | Concierge helper inventory | Prepared (documentation only): [../reference-home/production-behavior-preservation/concierge-helper-inventory.md](../reference-home/production-behavior-preservation/concierge-helper-inventory.md). Nothing migrated |
 | People Slice 3 (WP-20, Issue #267): the People list, Add Person through Home Assistant's own `person/create`, and a Person page in the Identity perspective with a read-only Voice Identity entry point (Person-specific steps shown only to that Person, L-6) | Implemented in Core 0.7.0; **superseded** in Core 0.8.0 by the row below |
-| **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Allow login, through Home Assistant's own commands and authorization; no native Person deletion from Core and the approved Guest wording (DL-228, Core 0.8.1) | Implemented in Core 0.8.1; **Owner acceptance pending** |
+| **People alignment (WP-20, DL-227, Issue #267):** People cards in the Places grid (picture or icon, name, setup status, device trackers; sign-in status for administrators); the Guest card and pages (readiness only); Person Overview and Setup tabs built from the Places pieces; the Add Person and Edit Person dialog with Allow login, through Home Assistant's own commands and authorization; no native Person deletion from Core and the approved Guest wording (DL-228, Core 0.8.1) | Implemented in Core 0.8.1; **Owner accepted** (DL-229) |
+| **Framework-aligned section organization** (section 14, DL-239): collapsible Framework sections in Places and People Overview and Setup | **Not implemented**; a future UI standard applied as each owning capability is built |
+| Room Postures (DL-236 to DL-238, WP-24): Room Posture vocabulary in Core Settings, *Use Room Postures* in Place Setup, the current posture in Room Status, restored at a restart and shared by a Merged Place | Implemented in Core 0.16.0; **not accepted**. Owner-observed defect on HA-DEV: in the Den no posture selection appears while the current posture is *Not established* (GAP-54, DL-239 clause 10), carried into the next authorized defect correction |
 | People Overview and Setup, later sections: Person Setup, consent and enrollment, permissions, preferences, relationships, experience continuity, Person activity | **Not implemented**; each shows readiness only (WP-21 to WP-25, WP-62; section 13) |
 
 ## 13. Implementation dependencies and unresolved details (L)
@@ -367,7 +370,8 @@ link to it, but never hold a second copy.
 
 **Unresolved details** (engineering recommendations only; none is decided here):
 
-- **L-1:** How Framework responsibility appears inside Overview and Setup. Recommended: section grouping
+- **L-1:** *Resolved by DL-239: collapsible Framework sections, Concierge at the top and Foundation at
+  the bottom (section 14).* How Framework responsibility appears inside Overview and Setup. Recommended: section grouping
   with a Framework tag, as today's *Foundation* perspective tag, rather than a second row of tabs.
   *WP-19 applies it to Places:* every Place Setup section is Foundation, so Setup carries one
   *Foundation · Layer 0* tag; the earlier `/foundation` link opens Setup.
@@ -387,6 +391,87 @@ link to it, but never hold a second copy.
 - **L-8:** Requirement identifiers. This standard's obligations receive BW-REQ IDs when each
   implementing package writes its contract text. They are not minted from DL-214 through CAP-110,
   because CAP-110 carries feature-level Owner acceptance and would mark unbuilt UI as accepted.
+
+## 14. Framework-aligned section organization (DL-239)
+
+*Owner-approved 2026-12-28 as a future UI standard (DL-239). It changes no current runtime behaviour:
+it is applied when an authorized package next changes a page, and each section appears only when its
+owning capability is built.*
+
+**1. The Framework is the organizing model.** The BehavesWell Framework shown on the Core Home page
+organizes Places Overview, Places Setup, People Overview and People Setup. Overview and Setup stay the
+two primary tabs (section 2) and Activity & Evidence the right-hand column (section 5). No Framework
+navigation tabs are added.
+
+**2. Section order, top to bottom:**
+
+| Order | Section | Icon and label |
+|---|---|---|
+| 1 | Concierge | Stage 6 |
+| 2 | Continuity | Stage 5 |
+| 3 | Stewardship | Stage 4 |
+| 4 | Operational Trust | Stage 3 |
+| 5 | Identity | Stage 2 |
+| 6 | Truth | Stage 1 |
+| 7 | Foundation | Layer 0 |
+
+Each section uses the Framework icon, stage name and number already shown on the Core Home page (the
+visual canon, `icons.js`); no second Framework vocabulary is created.
+
+**3. Collapsible sections.**
+- The icon and stage heading sit at the top of the section, with a +/- control beside the heading:
+  plus expands, minus collapses, and the expanded or collapsed state is clear.
+- The control is keyboard and screen-reader operable (a button with an accessible name and
+  `aria-expanded`), uses Home Assistant Design System components and tokens, and needs no unsupported
+  custom element where a native pattern exists (DL-172, DL-175).
+- Expanding or collapsing never changes configuration and never discards unsaved changes (Unsaved
+  Changes Protection, WP-19A).
+
+**4. Places placement.**
+
+| Section | Overview | Setup |
+|---|---|---|
+| Concierge | **Room Status**: the household's operational summary, which may summarize facts owned by other sections; a summary is never a second configuration mechanism | Concierge behaviour settings, when built (WP-60) |
+| Continuity | Speaker music, announcement and duck volumes, resume state and learned or retained speaker values; each light's return-to brightness, learned stable brightness and restore state. Current, learned, configured default and historical values stay distinct (WP-62) | Their configured defaults (WP-62; L-5, L-7) |
+| Stewardship | The solar-exposure state of configured covers, when built | Each cover's solar-exposure configuration: window orientation; azimuth lower and upper bounds; solar elevation lower and upper bounds; Factor in Weather and Factor in Room light level, each offered only where that capability is configured and available. Orientation may be captured with a phone compass where the device and its permissions support it, with a manual entry alternative; a phone heading is never treated as true north and the capture records its reference (DL-168). No capability, work package or release assignment yet (GAP-56) |
+| Operational Trust | What the viewer may do in this Place, when built (WP-24) | Not Place-scoped: roles and permissions are household settings (Core Settings) |
+| Identity | Resolved People, where authorized (WP-23) | None |
+| Truth | **Room Environment**: current readings and each signal's source and status | Environmental source selection stays as DL-62, DL-157 and DL-217 place it; Truth never holds a second selection |
+| Foundation | **Room Interaction** and **Room Vocabulary** summaries | Room Interaction, Devices & Capabilities and Vocabulary: established once and referenced by every other section, which never recreates a device assignment |
+
+The Reference Home's exposure notes are kept for the future solar-exposure work, without a model: the
+southwest first-floor windows are shaded by an overhang, the southwest second-floor windows have
+different exposure, and the northeast windows share exposure behaviour where the architecture permits.
+
+**5. People placement.** Home Assistant stays the native Person authority and BehavesWell the extended
+Person configuration (DL-228).
+
+| Section | Content |
+|---|---|
+| Concierge | The household-facing operational status of the Person |
+| Continuity | Person preferences and experience continuity (WP-62) |
+| Stewardship | Caretaker relationships and care responsibilities (DL-232 to DL-237) |
+| Operational Trust | Consent, permissions, delegated access and privacy boundaries; for a configured mailbox, calendar or connected service, its required authorization, information access boundaries, delegated access, privacy scope, consent requirements and consequential-action restrictions (WP-24, WP-25). A configured resource never exposes private data by itself |
+| Identity | Identity evidence and Voice Identity relationships; only implemented, authorized information, never a confidence or recognition the evidence does not hold, and never inferred from role or caretaker status (WP-22, WP-23) |
+| Foundation | The Person's relationships and configured resource connections |
+
+These are placement directions, not implementation authorization.
+
+**6. Coverage and no premature UI.**
+- Every BehavesWell-managed capability and setting has a governed Core UI path when it is built, so no
+  BehavesWell setting requires the household to find and edit an undocumented helper.
+- Each Production helper's purpose is represented under its Framework responsibility when its
+  capability is built, never by recreating helpers one for one; native Home Assistant controls stay
+  authoritative where they are (section 9).
+- A section with nothing built is absent. No placeholder, inactive control or empty stage is shown to
+  fill the Framework, and no capability is built early to fill one.
+
+**7. Activity & Evidence** stays the supporting right-hand column and may present evidence from any
+section. It is never a configuration path. Section 5's rules (viewer filtering, Person privacy,
+retention, provenance, Unknown) are unchanged, and the event-detail dialog stays deferred (L-3).
+
+**8. Acceptance.** The layout is implemented incrementally as each owning capability is built, and
+accepted through the consolidated capability milestones; it creates no work package of its own.
 
 ## Related documents
 

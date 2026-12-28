@@ -757,6 +757,48 @@
       "release_consequence": "Release 1.0: resolved; a Merged Place and its Areas share one Room Posture while merged, and each Area keeps its posture at Unmerge (Core 0.16.0).",
       "resolution": "RESOLVED by Owner decision, DL-238 (2026-12-28): \"A Merged Place and its constituent Physical Places shall remain synchronized to one effective Room Posture while the Merge is active.\" \"Changing the Merged Place posture shall cascade the new posture to every constituent Physical Place.\" \"A device shall evaluate the effective posture of its Physical Place.\" \"When the Merge ends, every constituent Physical Place retains its current posture.\" \"After Unmerge, each Physical Place may change posture independently.\" \"When merging Places with different current postures, the system shall not arbitrarily select one.\" Superseded: DL-236 clause 5 (e), Merged Places and their members not offered Room Postures.",
       "decision": null
+    },
+    {
+      "id": "GAP-54",
+      "kind": "defect",
+      "title": "Room Posture: no posture selection while the current posture is Not established (Core 0.16.0)",
+      "evidence": "Owner observation on HA-DEV, recorded in DL-239 clause 10: in the Den, Room Postures enabled, the required function permission configured, current posture Not established, and no posture selection in the Place Overview; a browser refresh, a Home Assistant restart, and turning Room Postures off and on again did not change it. Result: FAIL. Engineering note, not a diagnosis: the Overview shows the selection only when the server reports that the signed-in user's linked Person's role may control Room Posture and that htbw.truth accepts writes (posture_control.posture_view, can_control); which condition failed is not established.",
+      "impact": "An authorized Person cannot choose an initial Room Posture, so the Room Posture capability cannot be accepted (DL-236 to DL-238). No default posture may be invented to work around it.",
+      "components": [
+        "CMP-FND",
+        "CMP-APP"
+      ],
+      "release_consequence": "Release 1.0: correct in the next authorized defect correction (WP-24); Room Posture stays not accepted until then.",
+      "resolution": "OPEN: recorded only (documentation-only directive, DL-239); not corrected.",
+      "decision": null
+    },
+    {
+      "id": "GAP-55",
+      "kind": "missing-decision",
+      "title": "Generic AI capability permissions and the General Reasoning authorization hierarchy",
+      "evidence": "DL-239 clause 9: AI Tasks, AI Conversation and AI Evaluation become provider-independent catalog identities, while DL-237 keeps General Reasoning outside the catalog and DL-93 keeps its authorization hierarchy. Today Core's inventory maps the conversation and ai_task domains to General Reasoning; no native Home Assistant capability corresponding to AI Evaluation was identified in this reconciliation.",
+      "impact": "Whether a role's AI Conversation or AI Tasks permission is a precondition of General Reasoning access, a separate permission, or both, and which Home Assistant capability AI Evaluation corresponds to.",
+      "components": [
+        "CMP-OPT",
+        "CMP-CORE"
+      ],
+      "release_consequence": "Release 1.0: decide before the AI catalog identities are implemented (WP-83 with the catalog of WP-24); not a blocker for other work.",
+      "resolution": "Owner decision required. No relationship is assumed: a role permission never bypasses the General Reasoning hierarchy (DL-239 clause 9).",
+      "decision": null
+    },
+    {
+      "id": "GAP-56",
+      "kind": "missing-decision",
+      "title": "Window and cover solar-exposure configuration: capability, work package and release",
+      "evidence": "DL-239 clause 2 places each cover's solar-exposure configuration under Stewardship; DL-166 to DL-168 approve windows and solar exposure in principle but leave window persistence, the compass reference and the solar geometry unresolved; no capability or work package in the registers carries it.",
+      "impact": "The solar-exposure configuration has a UI placement but no owning capability, work package or release assignment, so it cannot be scheduled.",
+      "components": [
+        "CMP-STW",
+        "CMP-FND"
+      ],
+      "release_consequence": "Unassigned: the Owner assigns a release before it enters the development plan (AGENTS.md DL-180 clause 4); nothing is moved into Release 1.0 by this record.",
+      "resolution": "Owner decision required: release assignment and owning package; the window persistence and solar geometry decisions of DL-168 remain open.",
+      "decision": null
     }
   ]
 }

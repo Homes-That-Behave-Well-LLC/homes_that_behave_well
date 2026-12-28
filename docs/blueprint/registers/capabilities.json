@@ -1605,7 +1605,8 @@
     "DL-77",
     "DL-235",
     "DL-236",
-    "DL-237"
+    "DL-237",
+    "DL-239"
    ],
    "release": "R1-COMMITTED",
    "data": [
@@ -1633,7 +1634,9 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [],
+   "open_decisions": [
+    "GAP-55"
+   ],
    "work_packages": [
     "WP-24"
    ],
