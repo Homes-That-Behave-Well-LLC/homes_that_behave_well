@@ -92,6 +92,7 @@ from .delegated_access import (
     current_grant,
     grants,
 )
+from .household_roles import caretaker_eligible_roles
 from .models import HTBWConfigEntry
 from .person_setup import (
     BASIS_PERSON_REMOVED as RELATIONSHIP_PERSON_REMOVED,
@@ -331,6 +332,7 @@ def delegated_authority(
     try:
         setups = people_setup(content)
         records = relationships(content)
+        eligible = caretaker_eligible_roles(content)
     except ValueError as err:
         raise DelegationRefused(REFUSED_SETUP_UNREADABLE) from err
     current = [
@@ -343,7 +345,10 @@ def delegated_authority(
     if not current:
         raise DelegationRefused(REFUSED_NOT_CURRENT_CARETAKER)
     relationship = current[0]
-    if inactive_reason(relationship, setups, lambda pid: person_exists(hass, pid)) is not None:
+    if (
+        inactive_reason(relationship, setups, lambda pid: person_exists(hass, pid), eligible)
+        is not None
+    ):
         raise DelegationRefused(REFUSED_NO_STANDING)
     if SCOPE_VOICE_IDENTITY not in relationship.scopes:
         raise DelegationRefused(REFUSED_SCOPE)
@@ -584,6 +589,14 @@ def _operations_chosen(operations: list[str]) -> list[str]:
     return chosen
 
 
+def _eligible_roles(entry: HTBWConfigEntry) -> frozenset[str]:
+    """The caretaker-eligible roles now (DL-237); none if the registry cannot be read."""
+    try:
+        return caretaker_eligible_roles(household_content(entry) or {})
+    except ValueError:
+        return frozenset()
+
+
 def _relationship_for(
     entry: HTBWConfigEntry, person_id: str, relationship_id: str
 ) -> tuple[Any, Any]:
@@ -714,7 +727,10 @@ async def async_set_caretaker_operations(
     except ValueError as err:
         raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED) from err
     if set(chosen) - held and (
-        inactive_reason(relationship, setups, lambda pid: person_exists(hass, pid)) is not None
+        inactive_reason(
+            relationship, setups, lambda pid: person_exists(hass, pid), _eligible_roles(entry)
+        )
+        is not None
     ):
         raise PersonSetupError(ERR_NOT_ELIGIBLE)
     await _async_write_operations(

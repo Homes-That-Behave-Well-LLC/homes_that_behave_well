@@ -1,4 +1,4 @@
-"""Core Settings: roles, function permissions and Room Postures, read and saved (DL-235, DL-236).
+"""Core Settings: roles, function permissions and Room Postures, read and saved (DL-235 to DL-237).
 
 Core Settings owns the household's role definitions, their lifecycle, the function
 catalog's presentation, the function-to-role permissions and the Guest profile's role
@@ -11,6 +11,12 @@ administrator changes these settings (DL-227: native administration boundaries).
 (and, for a role it retires, takes that role out of every function permission); the
 Function Permissions card's save changes permissions only; the Room Postures card's save
 changes the posture vocabulary only. Nothing one card holds is saved by another.
+
+**One capability catalog** (DL-237). The functions are the capabilities of the catalog
+Room Vocabulary uses (``vocabulary.CATALOG``), shown with what each supports: an operation
+a capability cannot perform is Not Applicable, never a checkbox. **Refresh Capabilities**
+is the administrator's intentional reconciliation with Home Assistant
+(``capability_catalog.apply_refresh``); it records what changed and grants nothing.
 
 **One save, both Stores, fail closed** (CR-2 for each Store; no second transaction
 mechanism). A save is checked in full first. Then the permissions are written to
@@ -34,6 +40,12 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
+from .capability_catalog import (
+    apply_refresh,
+    build_live,
+    differences,
+    stored_catalog,
+)
 from .const import STORE_TRUST
 from .function_permissions import (
     FUNCTIONS,
@@ -45,7 +57,6 @@ from .function_permissions import (
 )
 from .household_roles import (
     GUEST_ROLE,
-    HOUSEHOLD_ROLE,
     RoleError,
     active_roles,
     apply_role_changes,
@@ -55,9 +66,10 @@ from .household_roles import (
 from .models import HTBWConfigEntry
 from .people import person_names
 from .person_lifecycle import async_commit_household, trust_content
-from .person_setup import PersonSetupError, household_content, people_setup
+from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
 from .posture_control import (
     household_catalog,
+    live_capabilities,
     participating_places,
     place_names,
     postures_in_use,
@@ -68,6 +80,7 @@ from .room_postures import (
     apply_posture_changes,
     new_posture_id,
 )
+from .vocabulary import CATALOG
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_settings"
@@ -75,6 +88,7 @@ ERR_UNAVAILABLE = "settings_unavailable"
 ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
 ERR_ROLES_NOT_SAVED = "roles_not_saved"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
+ERR_CATALOG_NOT_SAVED = "catalog_not_saved"
 # A role or posture being added in this save is named by the panel with a key of its own.
 NEW_ROLE_KEY_PREFIX = "new:"
 NEW_POSTURE_KEY_PREFIX = "new:"
@@ -103,9 +117,10 @@ def _trust(entry: HTBWConfigEntry) -> Mapping[str, Any] | None:
 def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
     """Roles, where each is assigned, every function with its permitted roles, and postures.
 
-    Functions: every one available now (Home Assistant's, and Room Posture while a Place
-    uses it), then any no longer available that still has stored roles (shown as
-    unavailable, permitting nothing). Names are read live.
+    Functions, in the catalog's order: every capability the last Refresh recorded (an
+    unavailable one is shown unavailable and permits nothing), Room Posture while a Place
+    uses it, and any other capability that still has stored roles. Each says which
+    operations apply. Names are read live; a Person with no role is listed under Guest.
     """
     household = household_content(entry) or {}
     try:
@@ -113,8 +128,10 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         roles = active_roles(household)
         setups = people_setup(household)
         postures = active_postures(household)
+        refreshed, recorded = stored_catalog(household)
     except ValueError:
         return {"available": False}
+    live = live_capabilities(entry)
     trust = _trust(entry)
     try:
         stored = function_permissions(trust) if trust is not None else {}
@@ -123,16 +140,36 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         stored = {}
     names = person_names(hass)
     catalog = household_catalog(entry)
-    functions = sorted(catalog | {f for f, p in stored.items() if p.view or p.control})
+    shown = (
+        set(recorded)
+        | {c for c in live if CATALOG[c].behaveswell}
+        | {f for f, p in stored.items() if p.view or p.control}
+    )
+    functions = [c for c in CATALOG if c in shown]
     in_use = postures_in_use(entry)
     active = {r.role_id for r in roles}
+    pending = differences(
+        {c: s for c, s in recorded.items() if not CATALOG[c].behaveswell},
+        {c: e for c, e in live.items() if not CATALOG[c].behaveswell},
+    )
+
+    def _applies(function: str) -> dict[str, bool]:
+        # What the capability supports: as Home Assistant reported it at the last Refresh
+        # (or now, for a BehavesWell capability), else the catalog's own definition.
+        held = live[function] if CATALOG[function].behaveswell and function in live else None
+        if held is None and function in recorded:
+            held = recorded[function].entry
+        if held is not None:
+            return {"view": held.view, "control": held.control}
+        return {"view": CATALOG[function].view, "control": CATALOG[function].control}
 
     def _people(role_id: str) -> list[dict[str, Any]]:
+        # Everyone in Home Assistant, by the role they hold: none saved is Guest (DL-237).
         return sorted(
             (
-                {"person_id": pid, "name": names.get(pid)}
-                for pid, setup in setups.items()
-                if setup.household_role == role_id and pid in names
+                {"person_id": pid, "name": name}
+                for pid, name in names.items()
+                if setups.get(pid, NO_SETUP).effective_role == role_id
             ),
             key=lambda p: (str(p["name"]).casefold(), p["person_id"]),
         )
@@ -141,19 +178,27 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "available": True,
         "permissions_available": trust is not None,
         "guest_role": GUEST_ROLE,
-        "caretaker_role": HOUSEHOLD_ROLE,
         "roles": [
             {
                 "role_id": role.role_id,
                 "name": role.name,
                 "seeded": role.seeded,
+                "caretaker_eligible": role.caretaker_eligible,
                 "people": _people(role.role_id),
             }
             for role in roles
         ],
+        "catalog": {
+            "refreshed_at": refreshed["at"] if refreshed is not None else None,
+            # What a Refresh would change now (nothing is changed until one is chosen).
+            "refresh_suggested": refreshed is None
+            or bool(pending.new or pending.returned or pending.unavailable or pending.changed),
+        },
         "functions": [
             {
                 "function": function,
+                "category": CATALOG[function].category,
+                "applies": _applies(function),
                 "available": function in catalog,
                 **{
                     op: [
@@ -190,13 +235,16 @@ async def async_save_settings(
     renames: Mapping[str, str],
     retires: list[str],
     permissions: Mapping[str, Mapping[str, list[str]]],
+    eligibility: Mapping[str, bool] | None = None,
 ) -> None:
-    """Save role and function permission changes together (administrators only).
+    """Save role and function permission changes (administrators only).
 
-    ``adds`` maps the panel's key for each new role (``new:<n>``) to its name, and
-    ``permissions`` may name those keys. Raises ``SettingsError``.
+    ``adds`` maps the panel's key for each new role (``new:<n>``) to its name;
+    ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
+    keys. Raises ``SettingsError``.
     """
     _require_admin(user)
+    eligibility = dict(eligibility or {})
     if not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds) or not set(permissions) <= set(
         FUNCTIONS
     ):
@@ -224,6 +272,7 @@ async def async_save_settings(
         function: {op: [_role_id(r) for r in chosen] for op, chosen in operations.items()}
         for function, operations in permissions.items()
     }
+    eligible = {_role_id(ref): value for ref, value in eligibility.items()}
     retiring = list(dict.fromkeys(retires))
     allowed = {r.role_id for r in registry.values() if r.active and r.role_id not in retiring}
     allowed |= set(new_roles)
@@ -238,10 +287,11 @@ async def async_save_settings(
             assigned=assigned,
             actor=user.id,
             at=at,
+            eligibility=eligible,
         )
     except RoleError as err:
         raise SettingsError(err.code) from err
-    role_change = bool(new_roles or renames or retiring)
+    role_change = bool(new_roles or renames or retiring or eligible)
     if changes or retiring:
         trust = _trust(entry)
         if trust is None:
@@ -279,6 +329,7 @@ async def async_save_settings(
                     assigned=_assigned(content),
                     actor=user.id,
                     at=at,
+                    eligibility=eligible,
                 ),
             )
         except (PersonSetupError, RoleError) as err:
@@ -334,6 +385,43 @@ async def async_save_postures(
         raise SettingsError(err.code) from err
     except (PersonSetupError, ValueError) as err:
         raise SettingsError(ERR_POSTURES_NOT_SAVED) from err
+
+
+async def async_refresh_capabilities(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User
+) -> dict[str, list[str]]:
+    """Refresh Capabilities (administrators only; DL-237): reconcile the catalog's record.
+
+    Reads Home Assistant's entity registry now, records what is new, returned, no longer
+    available or changed, and returns those lists. Permissions are never touched, so a
+    capability new to the record permits no role. One verified write to
+    ``htbw.household``; raises ``SettingsError``.
+    """
+    _require_admin(user)
+    household = household_content(entry)
+    if entry.runtime_data.stores is None or household is None:
+        raise SettingsError(ERR_UNAVAILABLE)
+    entry.runtime_data.capabilities = build_live(hass)
+    live = {c: e for c, e in live_capabilities(entry).items() if not CATALOG[c].behaveswell}
+    at = datetime.now(UTC).isoformat()
+    try:
+        apply_refresh(_copy(household), live=live, actor=user.id, at=at)
+    except ValueError as err:
+        raise SettingsError(ERR_UNAVAILABLE) from err
+    try:
+        result = await async_commit_household(
+            hass,
+            entry,
+            lambda content: apply_refresh(content, live=live, actor=user.id, at=at),
+        )
+    except (PersonSetupError, ValueError) as err:
+        raise SettingsError(ERR_CATALOG_NOT_SAVED) from err
+    return {
+        "new": list(result.new),
+        "returned": list(result.returned),
+        "unavailable": list(result.unavailable),
+        "changed": list(result.changed),
+    }
 
 
 def _copy(content: Mapping[str, Any]) -> dict[str, Any]:

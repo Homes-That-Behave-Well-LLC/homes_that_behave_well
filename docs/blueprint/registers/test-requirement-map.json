@@ -1349,9 +1349,10 @@
    "test": "tests/components/htbw/test_household_roles.py::test_a_role_change_and_a_retired_role_take_effect_at_once",
    "requirements": [
     "BW-REQ-2318",
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2333"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
    "test": "tests/components/htbw/test_household_roles.py::test_the_guest_role_is_used_only_without_a_resolved_person",
@@ -1392,11 +1393,13 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/settings.test.mjs::function first: each function lists every role, for viewing and for controlling",
+   "test": "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function",
    "requirements": [
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2331",
+    "BW-REQ-2335"
    ],
-   "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
    "test": "tests/frontend/settings.test.mjs::only real changes are sent, each card's on its own: names, removals and permissions",
@@ -1564,6 +1567,107 @@
    "test": "tests/frontend/places.test.mjs::Room Postures: Place Setup offers one choice, saved on its own card",
    "requirements": [
     "BW-REQ-2324"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::caretaker eligibility is saved with the Roles card, and only when it changes",
+   "requirements": [
+    "BW-REQ-2334"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
+   "requirements": [
+    "BW-REQ-2329",
+    "BW-REQ-2334",
+    "BW-REQ-2335"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_person_care.py::test_the_role_decides_who_may_be_a_caretaker_and_losing_it_changes_no_consent",
+   "requirements": [
+    "BW-REQ-2334"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_one_catalog_with_one_identity_for_both_presentations",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_view_and_control_apply_only_where_the_capability_supports_them",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_the_native_feature_bits_are_home_assistants",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_a_refresh_records_what_changed_and_grants_nothing",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_changed_support_is_recorded_and_the_live_view_only_narrows_it",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_room_posture_follows_its_own_contract_and_needs_no_refresh",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_the_record_is_read_whole_or_not_at_all",
+   "requirements": [
+    "BW-REQ-2330"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_permissions_saved_under_a_domain_name_are_read_and_kept_under_the_catalog_id",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2332"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_capability_catalog.py::test_the_live_view_comes_from_home_assistants_registry",
+   "requirements": [
+    "BW-REQ-2331"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   }

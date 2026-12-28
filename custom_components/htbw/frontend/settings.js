@@ -1,5 +1,6 @@
-// Core Settings (DL-235, DL-236): the household's roles; function by function, the roles
-// that may view and control each available function; and the household's Room Postures.
+// Core Settings (DL-235 to DL-237): the household's roles, each saying whether its holders
+// may be caretakers; function by function, the roles that may view and control each
+// function of the one capability catalog; and the household's Room Postures.
 // Pure functions from state to escaped markup, so they are testable without a browser. Only
 // an administrator changes these, and the backend enforces that and every rule again.
 //
@@ -8,6 +9,9 @@
 // its own card. Under the Core-wide Unsaved Changes Protection (DL-223) each card is its own
 // source, so leaving with several cards changed saves (or discards) each of them. Removing a
 // role or a posture asks first, whether Save is pressed on the card or chosen when leaving.
+// Each card's Cancel discards only that card's input. Function permissions is one card: its
+// Can view and Can control lists save and cancel together (DL-237). Refresh Capabilities is
+// an administrator's intentional reconciliation with Home Assistant, and grants nothing.
 
 import { html } from "./html.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
@@ -19,7 +23,7 @@ const NEW_KEY = "new:";
 export const SETTINGS_CARDS = Object.freeze(["roles", "permissions", "postures"]);
 
 function emptyVocabularyDraft() {
-  return { adds: [], renames: {}, retires: {}, next: 1 };
+  return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
 }
 
 export function emptyCardDraft(card) {
@@ -44,8 +48,9 @@ export function postureName(posture) {
   return (posture && trimmed(posture.name)) || S.postureNames[posture.posture_id] || trimmed(posture.default_name) || S.unnamedPosture;
 }
 
+// A function's name: the catalog capability's name, the same one Room Vocabulary uses.
 export function functionName(fn) {
-  return S.functions[fn] ?? fn;
+  return STRINGS.capabilities[fn] ?? fn;
 }
 
 function sameSet(a, b) {
@@ -59,26 +64,42 @@ const VOCABULARIES = Object.freeze({
   postures: { list: (view) => view.postures ?? [], id: (p) => p.posture_id, name: postureName },
 });
 
+// Whether a role's holders may be caretakers: the unsaved choice, else what is saved.
+export function shownEligible(role, draft) {
+  const chosen = draft && draft.eligibility ? draft.eligibility[role.role_id] : undefined;
+  return chosen ?? Boolean(role.caretaker_eligible);
+}
+
 // What a card's Save would send: only real changes. A new item keeps its panel key, which
-// the backend turns into a stable identifier.
+// the backend turns into a stable identifier. The Roles card also sends caretaker
+// eligibility that changed, and a new role's when it is ticked (DL-237).
 export function vocabularyPayload(view, draft, card) {
-  const payload = { adds: {}, renames: {}, retires: [] };
+  const payload = card === "roles" ? { adds: {}, renames: {}, retires: [], eligibility: {} } : { adds: {}, renames: {}, retires: [] };
   if (!view || !view.available || !draft) {
     return payload;
   }
   const kind = VOCABULARIES[card];
+  const eligibility = draft.eligibility ?? {};
   for (const add of draft.adds) {
     payload.adds[add.key] = trimmed(add.name);
+    if (card === "roles" && eligibility[add.key]) {
+      payload.eligibility[add.key] = true;
+    }
   }
   for (const item of kind.list(view)) {
     const id = kind.id(item);
     if (draft.retires[id]) {
       payload.retires.push(id);
-    } else if (id in draft.renames) {
+      continue;
+    }
+    if (id in draft.renames) {
       const name = trimmed(draft.renames[id]);
       if (name !== kind.name(item)) {
         payload.renames[id] = name;
       }
+    }
+    if (card === "roles" && id in eligibility && eligibility[id] !== Boolean(item.caretaker_eligible)) {
+      payload.eligibility[id] = eligibility[id];
     }
   }
   return payload;
@@ -146,14 +167,21 @@ export function cardDirty(view, drafts, card) {
   if (card === "permissions") {
     return Object.keys(p.permissions).length > 0;
   }
-  return Object.keys(p.adds).length > 0 || Object.keys(p.renames).length > 0 || p.retires.length > 0;
+  return (
+    Object.keys(p.adds).length > 0 ||
+    Object.keys(p.renames).length > 0 ||
+    p.retires.length > 0 ||
+    Object.keys(p.eligibility ?? {}).length > 0
+  );
 }
 
 export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-// The card's own Save, its error and its saved confirmation.
+const CARD_TITLES = Object.freeze({ roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+
+// The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
   const dirty = cardDirty(view, drafts, card);
   const pending = settings && settings.pending === card;
@@ -163,7 +191,7 @@ function cardFooter(view, drafts, card, settings, label) {
       ? html`<p class="notice warning-box" role="alert" id="settings-${card}-error" data-settings-error="${card}">${S.errors[settings.error.code] ?? S.errors.unknown}</p>`
       : "";
   const saved = !dirty && settings && settings.saved === card ? html`<p class="success" role="status" data-settings-saved="${card}">${S.saved}</p>` : "";
-  return html`${error}${pending ? html`<p role="status" class="subject-meta">${S.working}</p>` : ""}${saved}<p class="care-actions"><button type="button" class="${dirty ? "button accent" : "button outlined"}" data-action="settings-save" data-card="${card}" aria-label="${label}"${busy || !dirty ? html` disabled` : ""}>${S.save}</button></p>`;
+  return html`${error}${pending ? html`<p role="status" class="subject-meta">${S.working}</p>` : ""}${saved}<p class="care-actions"><button type="button" class="${dirty ? "button accent" : "button outlined"}" data-action="settings-save" data-card="${card}" aria-label="${label}"${busy || !dirty ? html` disabled` : ""}>${S.save}</button> <button type="button" class="button outlined" data-action="settings-cancel" data-card="${card}" aria-label="${S.cancelLabel(CARD_TITLES[card])}"${busy || !dirty ? html` disabled` : ""}>${S.cancel}</button></p>`;
 }
 
 // --- Roles ----------------------------------------------------------------------------------
@@ -177,9 +205,6 @@ function roleRow(role, view, draft, busy) {
   if (role.role_id === view.guest_role) {
     notes.push(S.guestRole);
   }
-  if (role.role_id === view.caretaker_role) {
-    notes.push(S.caretakerRole);
-  }
   const people = role.people ?? [];
   notes.push(people.length ? S.usedBy(people.map((p) => p.name ?? p.person_id)) : S.notAssigned);
   let action = "";
@@ -190,21 +215,27 @@ function roleRow(role, view, draft, busy) {
   } else if (!role.seeded) {
     action = html`<button type="button" class="button outlined" data-action="settings-retire" data-card="roles" data-item-id="${role.role_id}" aria-label="${S.removeRoleLabel(shown)}"${busy ? html` disabled` : ""}>${S.removeRole}</button>`;
   }
-  return html`<li class="settings-role" data-role="${role.role_id}"><label class="visually-hidden" for="${id}">${S.roleNameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${role.role_id}" data-card="roles"${busy || removing ? html` disabled` : ""}> ${action}<p class="subject-meta">${notes.join(" · ")}</p></li>`;
+  return html`<li class="settings-role" data-role="${role.role_id}"><label class="visually-hidden" for="${id}">${S.roleNameFor(shown)}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${name}" data-settings-rename="${role.role_id}" data-card="roles"${busy || removing ? html` disabled` : ""}> ${action}${eligibleBox(role.role_id, shown, shownEligible(role, draft), busy || removing)}<p class="subject-meta">${notes.join(" · ")}</p></li>`;
 }
 
-function newRow(add, card, busy) {
+// Eligible as caretaker: a property of the role (DL-237), never of one Person.
+function eligibleBox(key, shown, checked, disabled) {
+  const id = `settings-eligible-${key.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+  return html`<label class="care-permission settings-eligible" for="${id}"><input type="checkbox" id="${id}" data-settings-eligible="${key}" data-card="roles" aria-label="${S.eligibleFor(shown)}"${checked ? html` checked` : ""}${disabled ? html` disabled` : ""}> ${S.eligible}</label>`;
+}
+
+function newRow(add, card, busy, draft) {
   const id = `settings-${card}-new-${add.key.slice(NEW_KEY.length)}`;
   const roles = card === "roles";
   const shown = trimmed(add.name) || (roles ? S.unnamed : S.unnamedPosture);
   const marker = roles ? html`data-role-new="${add.key}"` : html`data-posture-new="${add.key}"`;
-  return html`<li class="settings-role" ${marker}><label class="visually-hidden" for="${id}">${roles ? S.newRoleName : S.newPostureName}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${add.name}" data-settings-new="${add.key}" data-card="${card}"${busy ? html` disabled` : ""}> <span class="subject-meta">${roles ? S.newRole : S.newPosture}</span> <button type="button" class="button outlined" data-action="settings-discard-new" data-card="${card}" data-item-key="${add.key}" aria-label="${roles ? S.discardNewLabel(shown) : S.discardNewPostureLabel(shown)}"${busy ? html` disabled` : ""}>${S.discardNew}</button></li>`;
+  return html`<li class="settings-role" ${marker}><label class="visually-hidden" for="${id}">${roles ? S.newRoleName : S.newPostureName}</label><input type="text" id="${id}" class="care-select" maxlength="64" value="${add.name}" data-settings-new="${add.key}" data-card="${card}"${busy ? html` disabled` : ""}> <span class="subject-meta">${roles ? S.newRole : S.newPosture}</span> <button type="button" class="button outlined" data-action="settings-discard-new" data-card="${card}" data-item-key="${add.key}" aria-label="${roles ? S.discardNewLabel(shown) : S.discardNewPostureLabel(shown)}"${busy ? html` disabled` : ""}>${S.discardNew}</button>${roles ? eligibleBox(add.key, shown, Boolean(draft && draft.eligibility && draft.eligibility[add.key]), busy) : ""}</li>`;
 }
 
 function rolesCard(view, drafts, settings) {
   const draft = drafts.roles;
   const busy = Boolean(settings && settings.pending);
-  const rows = [...(view.roles ?? []).map((r) => roleRow(r, view, draft, busy)), ...draft.adds.map((a) => newRow(a, "roles", busy))];
+  const rows = [...(view.roles ?? []).map((r) => roleRow(r, view, draft, busy)), ...draft.adds.map((a) => newRow(a, "roles", busy, draft))];
   return overviewCard(
     "settings-roles-title",
     S.rolesTitle,
@@ -215,32 +246,86 @@ function rolesCard(view, drafts, settings) {
 
 // --- Function permissions ------------------------------------------------------------------
 
-// One function: its name, then the roles that may view it and those that may control it.
-function functionGroup(fn, view, draft, roles, busy, editable) {
-  const name = functionName(fn.function);
-  const groups = OPERATIONS.map((op) => {
-    const chosen = shownPermission(view, draft, fn.function, op);
-    const boxes = roles.map((role) => {
-      const id = `settings-${fn.function}-${op}-${role.role_id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
-      return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${settingsRoleName(role)}</label>`;
-    });
-    return html`<fieldset class="care-choices settings-operation"><legend>${S[op]}</legend>${boxes}</fieldset>`;
-  });
-  const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
-  return html`<li class="settings-function" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"><h4 class="care-heading">${name}</h4>${unavailable}${groups}</li>`;
+// What one operation applies to: the capability's own support, as the last Refresh found it.
+function applies(fn, op) {
+  return fn.applies ? Boolean(fn.applies[op]) : true;
 }
 
+// One function in one operation's list: its name, then the roles that may use it, or Not
+// applicable when the capability cannot do it. Every checkbox names the function, the role
+// and the operation for assistive technology.
+function functionEntry(fn, op, view, draft, roles, busy, editable) {
+  const name = functionName(fn.function);
+  const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
+  if (!applies(fn, op)) {
+    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p></li>`;
+  }
+  const chosen = shownPermission(view, draft, fn.function, op);
+  const boxes = roles.map((role) => {
+    const id = `settings-${fn.function}-${op}-${role.role_id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+    const roleShown = settingsRoleName(role);
+    return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
+  });
+  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${boxes}</fieldset>${unavailable}</li>`;
+}
+
+// One operation's inner card: every function, grouped by category, in the catalog's order,
+// so both cards list the same functions in the same order.
+function operationCard(op, functions, view, draft, roles, busy, editable) {
+  const groups = [];
+  for (const fn of functions) {
+    const category = fn.category ?? "devices";
+    let group = groups.find((g) => g.category === category);
+    if (!group) {
+      group = { category, items: [] };
+      groups.push(group);
+    }
+    group.items.push(functionEntry(fn, op, view, draft, roles, busy, editable));
+  }
+  const body = groups.map((g) => html`<h4 class="care-heading settings-category">${S.categories[g.category] ?? g.category}</h4><ul class="care-list settings-functions">${g.items}</ul>`);
+  return html`<section class="settings-operation-card" data-operation-card="${op}" aria-labelledby="settings-${op}-title"><h3 id="settings-${op}-title" class="care-heading">${S[op]}</h3>${body}</section>`;
+}
+
+// Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what
+// the last refresh found. Refreshing never grants a permission.
+function refreshBlock(view, settings, busy) {
+  const catalog = view.catalog ?? {};
+  const when = catalog.refreshed_at ? S.refreshedAt(new Date(catalog.refreshed_at).toLocaleString()) : S.neverRefreshed;
+  const suggested = catalog.refresh_suggested ? html`<p class="notice" data-refresh-suggested>${S.refreshSuggested}</p>` : "";
+  const refreshing = settings && settings.pending === "refresh" ? html`<p role="status" class="subject-meta">${S.refreshing}</p>` : "";
+  const result = settings && settings.refreshed ? refreshResult(settings.refreshed) : "";
+  return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${when} ${S.refreshNoGrant}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
+}
+
+function refreshResult(r) {
+  const lists = [
+    [S.refreshNew, r.new],
+    [S.refreshReturned, r.returned],
+    [S.refreshUnavailable, r.unavailable],
+    [S.refreshChanged, r.changed],
+  ]
+    .filter(([, names]) => names.length)
+    .map(([label, names]) => html`<li>${S.refreshResultNames(label, names.map(functionName))}</li>`);
+  return html`<div role="status" data-refresh-result><p class="success">${S.refreshResult(r)}</p>${lists.length ? html`<ul class="care-list">${lists}</ul>` : ""}</div>`;
+}
+
+// Function permissions: one card holding the Can view and Can control cards side by side
+// (stacked when narrow), with one Save and one Cancel for both (DL-237).
 function functionsCard(view, drafts, settings) {
   const functions = view.functions ?? [];
   const editable = view.permissions_available !== false;
   const busy = Boolean(settings && settings.pending);
   const roles = permissionRoles(view);
-  const body = !editable
-    ? html`<p class="notice warning-box" data-permissions-unavailable>${S.permissionsUnavailable}</p>`
-    : functions.length
-      ? html`<ul class="care-list settings-functions">${functions.map((fn) => functionGroup(fn, view, drafts.permissions, roles, busy, editable))}</ul><p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`
-      : html`<p class="subject-meta" data-no-functions>${S.noFunctions}</p>`;
-  return overviewCard("settings-functions-title", S.functionsTitle, S.functionsIntro, body);
+  let body;
+  if (!editable) {
+    body = html`<p class="notice warning-box" data-permissions-unavailable>${S.permissionsUnavailable}</p>`;
+  } else if (!functions.length) {
+    body = html`<p class="subject-meta" data-no-functions>${S.noFunctions}</p>`;
+  } else {
+    const cards = ["view", "control"].map((op) => operationCard(op, functions, view, drafts.permissions, roles, busy, editable));
+    body = html`<div class="settings-permission-grid">${cards}</div><p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
+  }
+  return overviewCard("settings-functions-title", S.functionsTitle, S.functionsIntro, html`${refreshBlock(view, settings, busy)}${body}`);
 }
 
 // --- Room Postures --------------------------------------------------------------------------
@@ -267,7 +352,7 @@ function posturesCard(view, drafts, settings) {
   const draft = drafts.postures;
   const busy = Boolean(settings && settings.pending);
   const places = view.posture_places ?? [];
-  const rows = [...(view.postures ?? []).map((p) => postureRow(p, draft, busy)), ...draft.adds.map((a) => newRow(a, "postures", busy))];
+  const rows = [...(view.postures ?? []).map((p) => postureRow(p, draft, busy)), ...draft.adds.map((a) => newRow(a, "postures", busy, draft))];
   return overviewCard(
     "settings-postures-title",
     S.posturesTitle,

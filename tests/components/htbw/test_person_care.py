@@ -38,6 +38,7 @@ from custom_components.htbw.consent import (
 )
 from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
 from custom_components.htbw.delegated_access import grants as grant_records
+from custom_components.htbw.household_roles import caretaker_eligible_roles
 from custom_components.htbw.person_lifecycle import (
     DelegationRefused,
     async_decide,
@@ -68,6 +69,7 @@ from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_PERMISSIONS,
     COMMAND_CARETAKER_REVOKE,
     COMMAND_PEOPLE_GET,
+    COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_UPDATE,
     COMMAND_VOICE_CONSENT,
     COMMAND_VOICE_RETRY,
@@ -82,6 +84,7 @@ OTHER = "synthetic_b"
 THIRD = "synthetic_c"
 AT = "2026-01-01T00:00:00+00:00"
 ACTOR = "synthetic-admin"
+ELIGIBLE = frozenset({"household"})
 
 
 # The records themselves (pure) ---------------------------------------------------------
@@ -178,8 +181,8 @@ def test_a_person_may_have_several_caretakers_each_explicitly_assigned() -> None
     ("subject", "caretaker", "code"),
     [
         (OTHER, OTHER, "self_assignment"),
-        (OTHER, "synthetic_d", "caretaker_not_household"),
-        (SELF, OTHER, "caretaker_not_household"),
+        (OTHER, "synthetic_d", "caretaker_role_not_eligible"),
+        (SELF, OTHER, "caretaker_role_not_eligible"),
         (SELF, "synthetic_minor", "caretaker_minor"),
     ],
 )
@@ -219,7 +222,8 @@ def test_a_person_who_receives_care_may_also_provide_it_and_duplicates_are_refus
     _assign(content, THIRD, SELF)
     key = _assign(content, OTHER, THIRD)
     record = next(r for r in relationships(content) if r.key == key)
-    assert inactive_reason(record, people_setup(content), {SELF, OTHER, THIRD}.__contains__) is None
+    present = {SELF, OTHER, THIRD}.__contains__
+    assert inactive_reason(record, people_setup(content), present, ELIGIBLE) is None
     # The minor (OTHER) is responsible for the household dog and an asset.
     _responsible_for(content, "animal", "synthetic_dog", OTHER)
     _responsible_for(content, "asset", "synthetic_bike", OTHER)
@@ -284,11 +288,14 @@ def test_standing_is_checked_live_and_never_preserved_without_its_basis() -> Non
     present = {SELF, OTHER, THIRD}
 
     def reason() -> CareInactiveReason | None:
-        return inactive_reason(record, people_setup(content), present.__contains__)
+        return inactive_reason(
+            record, people_setup(content), present.__contains__, caretaker_eligible_roles(content)
+        )
 
     assert reason() is None
+    # No role saved is the Guest role, which is not eligible by default (DL-237).
     _set(content, SELF, household_role=None)
-    assert reason() is CareInactiveReason.CARETAKER_NOT_HOUSEHOLD
+    assert reason() is CareInactiveReason.CARETAKER_ROLE_NOT_ELIGIBLE
     _set(content, SELF, household_role="household")
     # The relationship itself says OTHER has a caretaker, Minor or not (DL-234).
     _set(content, OTHER, minor=False)
@@ -427,9 +434,11 @@ async def test_an_administrator_designates_and_assigns_caretakers(
     # The Role values come from the household's Role registry (DL-235): the seeded
     # Household and Guest roles, by stable identifier, with no name of their own yet.
     assert person["care"]["roles"] == [
-        {"role_id": "household", "name": None},
-        {"role_id": "guest", "name": None},
+        {"role_id": "household", "name": None, "caretaker_eligible": True},
+        {"role_id": "guest", "name": None, "caretaker_eligible": False},
     ]
+    # No role saved is the Guest role (DL-237).
+    assert person["care"]["default_role"] == "guest"
     assert person["care"]["candidates"] == []
 
     for subject, changes in ((OTHER, {"minor": True}), (SELF, {"household_role": "household"})):
@@ -873,3 +882,83 @@ async def test_authority_is_checked_again_inside_the_write(
     assert refused.value.reason == "grant_not_established"
     assert revoked == [True]
     assert _consent_record(entry) is None
+
+
+async def test_the_role_decides_who_may_be_a_caretaker_and_losing_it_changes_no_consent(
+    hass: HomeAssistant,
+    app: FakeApp,
+    tmp_path: Path,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """DL-237 (K, L, M, N): caretaker eligibility is the role's, checked live, server-side.
+
+    A household-defined role can be made eligible; Household is not the only one. When a
+    role stops being eligible, its holders' assignments give no standing at once, the
+    record is kept, nothing transfers, and the subject Person's consent is unchanged.
+    """
+    entry = await _family_household(hass, tmp_path, hass_admin_user)
+    admin = await hass_ws_client(hass)
+    dad_user, dad = await _member(hass, hass_ws_client, DAD)
+    await _member(hass, hass_ws_client, MOM)
+    await _setup_update(admin, OTHER, minor=True)
+    # A Nanny role, eligible as caretaker, saved with the Roles card.
+    saved = await _ws(
+        admin,
+        {
+            "type": COMMAND_SETTINGS_ROLES_SAVE,
+            "adds": {"new:1": "Nanny"},
+            "eligibility": {"new:1": True},
+        },
+    )
+    assert saved["success"], saved
+    nanny = next(r for r in saved["result"]["roles"] if r["name"] == "Nanny")
+    assert nanny["caretaker_eligible"] is True
+    await _setup_update(admin, DAD, household_role=nanny["role_id"])
+    # MOM has no role: the Guest role, not eligible, so she is not offered (default).
+    candidates = [c["person_id"] for c in (await _get(admin, OTHER))["care"]["candidates"]]
+    assert DAD in candidates and MOM not in candidates
+    refused = await _ws(
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": MOM}
+    )
+    assert refused["error"]["code"] == "caretaker_role_not_eligible"
+    assigned = await _ws(
+        admin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": OTHER, "caretaker_id": DAD}
+    )
+    assert assigned["success"], assigned
+    (relationship,) = [r for r in relationships(_household_content(entry)) if r.active]
+    assert relationship.caretaker_role == nanny["role_id"]
+    granted = await _ws(
+        dad, {"type": COMMAND_VOICE_CONSENT, "person_id": OTHER, "decision": "grant"}
+    )
+    assert granted["success"], granted
+    record = _consent_record(entry)
+
+    # The Nanny role stops being eligible: Dad's assignment gives no standing at once.
+    saved = await _ws(
+        admin,
+        {"type": COMMAND_SETTINGS_ROLES_SAVE, "eligibility": {nanny["role_id"]: False}},
+    )
+    assert saved["success"], saved
+    care = (await _get(admin, OTHER))["care"]
+    (caretaker,) = care["caretakers"]
+    assert caretaker["status"] == "active" and caretaker["standing"] is False
+    assert caretaker["inactive_reason"] == "caretaker_role_not_eligible"
+    assert caretaker["delegated_authority"] == "not_established"
+    assert await _refusal(hass, entry, dad_user, ConsentDecision.WITHDRAW) == "no_standing"
+    assert "consent" not in (await _get(dad, OTHER))["voice_identity"]
+    # The consent and its history are unchanged; nothing is deleted or transferred.
+    after = _consent_record(entry)
+    assert after.state is ConsentState.GRANTED
+    assert after.history == record.history and after.version == record.version
+    assert after.deletion is None and app.deletes == []
+    assert [r.caretaker_id for r in relationships(_household_content(entry)) if r.active] == [DAD]
+
+    # Making Guest eligible makes a Person without a role eligible too (Guest default).
+    await _ws(admin, {"type": COMMAND_SETTINGS_ROLES_SAVE, "eligibility": {"guest": True}})
+    candidates = [c["person_id"] for c in (await _get(admin, OTHER))["care"]["candidates"]]
+    assert MOM in candidates
+    # Ticking Nanny again restores Dad's standing from his own assignment, checked live.
+    await _ws(admin, {"type": COMMAND_SETTINGS_ROLES_SAVE, "eligibility": {nanny["role_id"]: True}})
+    (caretaker,) = (await _get(admin, OTHER))["care"]["caretakers"]
+    assert caretaker["standing"] is True

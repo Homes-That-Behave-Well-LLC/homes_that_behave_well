@@ -32,6 +32,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 
 from .authorization import is_household_user, linked_person_id
+from .capability_catalog import (
+    CatalogEntry,
+    effective_operations,
+    live_catalog,
+    stored_catalog,
+)
 from .commissioning import CommissioningError, merged_by_area, place_record_for, place_records
 from .const import MERGED_ID_PREFIX
 from .function_permissions import (
@@ -88,12 +94,24 @@ def participating_places(entry: HTBWConfigEntry) -> dict[str, PlaceRecord]:
     return result
 
 
-def household_catalog(entry: HTBWConfigEntry) -> frozenset[str]:
-    """Every function available now: Home Assistant's, and Room Posture while a Place uses it."""
-    catalog = set(entry.runtime_data.functions or frozenset())
-    if participating_places(entry):
-        catalog.add(FUNCTION_ROOM_POSTURE)
-    return frozenset(catalog)
+def live_capabilities(entry: HTBWConfigEntry) -> dict[str, CatalogEntry]:
+    """The live capability view: Home Assistant's now, and Room Posture while a Place uses it."""
+    return live_catalog(
+        entry.runtime_data.capabilities, room_postures=bool(participating_places(entry))
+    )
+
+
+def household_catalog(entry: HTBWConfigEntry) -> dict[str, frozenset[str]]:
+    """Each function available now, with the operations it supports (DL-237).
+
+    What the administrator's last Refresh recorded and Home Assistant still has; a record
+    that cannot be read makes nothing available (fail closed).
+    """
+    try:
+        _refreshed, stored = stored_catalog(household_content(entry) or {})
+    except ValueError:
+        stored = {}
+    return effective_operations(stored, live_capabilities(entry))
 
 
 def current_postures(entry: HTBWConfigEntry) -> dict[str, CurrentPosture]:

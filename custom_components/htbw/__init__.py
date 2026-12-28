@@ -40,6 +40,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
+from .capability_catalog import async_track_capabilities
 from .const import (
     DOMAIN,
     HOUSEHOLD_ENTRY_VERSION,
@@ -48,7 +49,6 @@ from .const import (
     ReferenceType,
 )
 from .external_storage import async_setup_external_storage
-from .function_permissions import async_track_function_catalog
 from .household import async_adopt_installation_settings, async_refresh_runtime
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
@@ -184,8 +184,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # started; later deletions are followed from the entity registry.
     await async_reconcile_removed_people(hass, entry)
     async_track_removed_people(hass, entry)
-    # The function catalog Core Settings shows, kept current by the entity registry.
-    async_track_function_catalog(hass, entry)
+    # The live capability view (DL-237), kept current by the entity registry; only an
+    # administrator's Refresh Capabilities records what the household has.
+    async_track_capabilities(hass, entry)
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],

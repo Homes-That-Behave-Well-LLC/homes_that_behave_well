@@ -13,7 +13,7 @@ record here is keyed by the native ``person_id`` only, and names are always read
      "relationships": {"relationship~<hex>": {
         "type": "caretaker_of",
         "subject": {"kind": "person" | "animal" | "asset", "id": "<subject id>"},
-        "caretaker": "<person_id>", "caretaker_role": "household" | null,
+        "caretaker": "<person_id>", "caretaker_role": "<role id>" | null,
         "scopes": ["voice_identity"] | [], "status": "active" | "revoked",
         "assigned": {"at", "actor"}, "revoked": null | {"at", "actor", "basis"}}}}
 
@@ -25,8 +25,13 @@ by DL-232):
   permissions. A designation is household configuration, never a legal determination
   (DL-57). A Person holds at most one role, chosen from the household's own Role
   registry (``household_roles.py``, DL-235): any active role, referenced by its stable
-  identifier. The seeded Household role (``household``) keeps its meaning for caretaker
-  eligibility whatever the household calls it.
+  identifier. A Person with no role saved has the Guest role (DL-237).
+- **Caretaker eligibility is the role's** (DL-237). A caretaker of a Person holds a role
+  the household has made caretaker-eligible in Core Settings (``household_roles``), and
+  is not a Minor. It is checked live: when the role stops being eligible, or the Person's
+  role changes to one that is not, the assignment gives no standing at once, and nothing
+  is deleted, transferred or withdrawn. ``caretaker_role`` records the role held when the
+  assignment was made, as evidence.
 - **Caretaker-managed consent is derived** (DL-234). A Person's Voice Identity consent is
   caretaker-managed while they are a Minor or have at least one active caretaker
   assignment (``caretaker_managed``): the assignment itself says the Person has a
@@ -72,7 +77,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from .household_roles import HOUSEHOLD_ROLE, SECTION_ROLES, role_registry
+from .household_roles import (
+    GUEST_ROLE,
+    SECTION_ROLES,
+    caretaker_eligible_roles,
+    role_registry,
+)
 
 SECTION_PEOPLE = "people"
 SECTION_RELATIONSHIPS = "relationships"
@@ -117,7 +127,7 @@ class CareInactiveReason(StrEnum):
     """Why an active relationship gives no caretaker standing now (checked live)."""
 
     PERSON_MISSING = "person_missing"
-    CARETAKER_NOT_HOUSEHOLD = "caretaker_not_household"
+    CARETAKER_ROLE_NOT_ELIGIBLE = "caretaker_role_not_eligible"
     CARETAKER_MINOR = "caretaker_minor"
 
 
@@ -132,7 +142,7 @@ class PersonSetupError(Exception):
 
 ERR_INVALID = "invalid_setup"
 ERR_SELF_ASSIGNMENT = "self_assignment"
-ERR_CARETAKER_NOT_HOUSEHOLD = "caretaker_not_household"
+ERR_CARETAKER_ROLE_NOT_ELIGIBLE = "caretaker_role_not_eligible"
 ERR_CARETAKER_MINOR = "caretaker_minor"
 ERR_ALREADY_ASSIGNED = "already_assigned"
 ERR_NO_RELATIONSHIP = "no_relationship"
@@ -156,9 +166,9 @@ class PersonSetup:
         return self.minor or self.requires_caretaker
 
     @property
-    def has_household_role(self) -> bool:
-        """Whether the Person holds the Household role (assigned explicitly)."""
-        return self.household_role == HOUSEHOLD_ROLE
+    def effective_role(self) -> str:
+        """The role the Person holds: the saved one, or Guest when none is saved (DL-237)."""
+        return self.household_role or GUEST_ROLE
 
 
 NO_SETUP = PersonSetup()
@@ -258,9 +268,10 @@ def _relationship(key: Any, raw: Any) -> CaretakerRelationship:
         or len(set(scopes)) != len(scopes)
     ):
         raise ValueError("Malformed caretaker relationship")
-    # A caretaker of a Person holds the Household role and a capability scope (DL-231);
-    # an animal or asset assignment carries neither until Stewardship defines them.
-    if for_person and (raw["caretaker_role"] != HOUSEHOLD_ROLE or not scopes):
+    # A caretaker of a Person records the role they held and a capability scope (DL-231,
+    # DL-237); an animal or asset assignment carries neither until Stewardship defines them.
+    role = raw["caretaker_role"]
+    if for_person and (not isinstance(role, str) or not role or not scopes):
         raise ValueError("Malformed caretaker relationship")
     if not for_person and (raw["caretaker_role"] is not None or scopes):
         raise ValueError("Malformed caretaker relationship")
@@ -348,12 +359,14 @@ def inactive_reason(
     relationship: CaretakerRelationship,
     setups: Mapping[str, PersonSetup],
     exists: Any,
+    eligible_roles: frozenset[str],
 ) -> CareInactiveReason | None:
     """Why an active relationship gives no caretaker standing now; None if it does.
 
     Checked live (DL-231 clause 7): a basis that is no longer valid is never preserved.
-    ``exists(person_id)`` answers whether Home Assistant still has the Person. A caretaker
-    of a Person needs the Household role and must not be a Minor (DL-234); whether they
+    ``exists(person_id)`` answers whether Home Assistant still has the Person;
+    ``eligible_roles`` are the caretaker-eligible roles now (``caretaker_eligible_roles``).
+    A caretaker of a Person needs such a role and must not be a Minor (DL-234, DL-237); whether they
     otherwise receive care does not matter (DL-232 clause 2). The relationship itself
     says the subject has a caretaker (DL-234). For an animal or asset subject, only the
     caretaker's existence is checked here; Stewardship owns the rest.
@@ -365,8 +378,8 @@ def inactive_reason(
     if not relationship.for_person:
         return None
     caretaker = setups.get(relationship.caretaker_id, NO_SETUP)
-    if not caretaker.has_household_role:
-        return CareInactiveReason.CARETAKER_NOT_HOUSEHOLD
+    if caretaker.effective_role not in eligible_roles:
+        return CareInactiveReason.CARETAKER_ROLE_NOT_ELIGIBLE
     if caretaker.minor:
         return CareInactiveReason.CARETAKER_MINOR
     return None
@@ -418,10 +431,10 @@ def apply_assignment(
     """Assign a caretaker to a Person; returns the new relationship's key.
 
     Choosing the caretaker is what says the Person has one (DL-234): no separate
-    designation is needed first. The caretaker must be another Person who holds the
-    Household role and is not a Minor (DL-234); whether they otherwise receive care does
-    not matter (DL-232 clause 2). Existence of both Persons in Home Assistant is checked
-    by the caller, which reads them live.
+    designation is needed first. The caretaker must be another Person whose role is
+    caretaker-eligible and who is not a Minor (DL-234, DL-237); whether they otherwise
+    receive care does not matter (DL-232 clause 2). Existence of both Persons in Home
+    Assistant is checked by the caller, which reads them live.
     """
     chosen = list(dict.fromkeys(scopes))
     if not chosen or not all(scope in CARETAKER_SCOPES for scope in chosen):
@@ -429,8 +442,12 @@ def apply_assignment(
     if subject_id == caretaker_id:
         raise PersonSetupError(ERR_SELF_ASSIGNMENT)
     caretaker = people_setup(content).get(caretaker_id, NO_SETUP)
-    if not caretaker.has_household_role:
-        raise PersonSetupError(ERR_CARETAKER_NOT_HOUSEHOLD)
+    try:
+        eligible = caretaker_eligible_roles(content)
+    except ValueError as err:
+        raise PersonSetupError(ERR_INVALID) from err
+    if caretaker.effective_role not in eligible:
+        raise PersonSetupError(ERR_CARETAKER_ROLE_NOT_ELIGIBLE)
     if caretaker.minor:
         raise PersonSetupError(ERR_CARETAKER_MINOR)
     if any(
@@ -443,7 +460,7 @@ def apply_assignment(
         "type": TYPE_CARETAKER_OF,
         "subject": {"kind": SUBJECT_PERSON, "id": subject_id},
         "caretaker": caretaker_id,
-        "caretaker_role": HOUSEHOLD_ROLE,
+        "caretaker_role": caretaker.effective_role,
         "scopes": chosen,
         "status": RelationshipStatus.ACTIVE.value,
         "assigned": {"at": at, "actor": actor},

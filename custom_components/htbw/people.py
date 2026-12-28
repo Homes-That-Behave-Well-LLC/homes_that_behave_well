@@ -41,7 +41,7 @@ from .authorization import (
 from .consent import ConsentDecision, ConsentError, ConsentState, summary
 from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .delegated_access import CONSENT_OPERATIONS
-from .household_roles import active_roles
+from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
     delegated_authority,
@@ -283,6 +283,7 @@ def _care(
     try:
         setups = people_setup(content) if content is not None else {}
         records = relationships(content) if content is not None else []
+        eligible = caretaker_eligible_roles(content if content is not None else {})
     except ValueError:
         return {"available": False}
     names = person_names(hass)
@@ -293,7 +294,7 @@ def _care(
         return person_exists(hass, pid)
 
     def _view(record: Any, other: str) -> dict[str, Any]:
-        reason = inactive_reason(record, setups, _exists) if record.active else None
+        reason = inactive_reason(record, setups, _exists, eligible) if record.active else None
         view: dict[str, Any] = {
             "relationship_id": record.key,
             "kind": record.subject_kind if other == record.subject_id else "person",
@@ -337,9 +338,11 @@ def _care(
     # this card, so a renamed role reads the same everywhere.
     try:
         care["roles"] = [
-            {"role_id": r.role_id, "name": r.name}
+            {"role_id": r.role_id, "name": r.name, "caretaker_eligible": r.caretaker_eligible}
             for r in active_roles(content if content is not None else {})
         ]
+        # A Person with no role saved has the Guest role (DL-237).
+        care["default_role"] = GUEST_ROLE
     except ValueError:
         return {"available": False}
     if user.is_admin:
@@ -347,7 +350,8 @@ def _care(
         # give it to a caretaker assigned before.
         care["consent_operations"] = list(CONSENT_OPERATIONS)
         # Choosing a caretaker is what says the Person has one (DL-234). A caretaker of a
-        # Person is another Person with the Household role who is not a Minor.
+        # Person is another Person whose role is caretaker-eligible and who is not a Minor
+        # (DL-237).
         assigned = {
             r.caretaker_id
             for r in records
@@ -359,7 +363,7 @@ def _care(
                 for pid, name in names.items()
                 if pid != person_id
                 and pid not in assigned
-                and setups.get(pid, NO_SETUP).has_household_role
+                and setups.get(pid, NO_SETUP).effective_role in eligible
                 and not setups.get(pid, NO_SETUP).minor
             ),
             key=lambda c: (str(c["name"]).casefold(), c["person_id"]),

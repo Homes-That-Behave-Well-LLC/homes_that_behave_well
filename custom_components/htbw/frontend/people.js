@@ -262,24 +262,20 @@ export function emptyCareDraft() {
   return { setup: {}, selected: {}, rows: {} };
 }
 
-// A role's name: the household's own, else a seeded role's default name (DL-235).
+// The role a Person with none saved holds: Guest (DL-237).
+const DEFAULT_ROLE = "guest";
+
+// A role's name: the household's own, else a seeded role's default name (DL-235). No role
+// saved means the Guest role (DL-237).
 export function roleName(roleId, roles) {
   const K = P.care;
-  if (!roleId) {
-    return K.noRole;
-  }
-  const role = (roles ?? []).find((r) => r.role_id === roleId);
-  return (role && role.name) || K.roles[roleId] || roleId;
+  const id = roleId || DEFAULT_ROLE;
+  const role = (roles ?? []).find((r) => r.role_id === id);
+  return (role && role.name) || K.roles[id] || id;
 }
 
-// The name of the role a caretaker of a Person needs (the seeded Household role, DL-231).
-function caretakerRoleName(care) {
-  return roleName("household", care && care.roles);
-}
-
-// A message that may name the caretaker role.
-function withRole(value, care) {
-  return typeof value === "function" ? value(caretakerRoleName(care)) : value;
+function defaultRole(care) {
+  return (care && care.default_role) || DEFAULT_ROLE;
 }
 
 function sameOperations(a, b) {
@@ -305,10 +301,15 @@ export function setupChanges(care, draft) {
   const saved = draftSetup(care.setup, null);
   const shown = draftSetup(care.setup, draft);
   const changes = {};
-  for (const field of ["household_role", "minor", "requires_caretaker"]) {
+  for (const field of ["minor", "requires_caretaker"]) {
     if (shown[field] !== saved[field]) {
       changes[field] = shown[field];
     }
+  }
+  // No role saved is the Guest role (DL-237): choosing Guest then changes nothing.
+  const fallback = defaultRole(care);
+  if ((shown.household_role ?? fallback) !== (saved.household_role ?? fallback)) {
+    changes.household_role = shown.household_role;
   }
   return changes;
 }
@@ -367,19 +368,21 @@ function caretakerStanding(caretaker, care) {
   if (caretaker.standing) {
     return caretaker.scopes.map((scope) => K.scope[scope] ?? scope).join(", ");
   }
-  return withRole(K.inactive[caretaker.inactive_reason] ?? K.inactive.person_missing, care);
+  return K.inactive[caretaker.inactive_reason] ?? K.inactive.person_missing;
 }
 
 // Role: one dropdown of the household's roles from Core Settings (DL-235), never a list of
-// its own. A saved value the backend no longer offers is still shown, so it is not lost.
+// its own. A Person with no role saved shows the Guest role, by the household's name for it
+// (DL-237). A saved value the backend no longer offers is still shown, so it is not lost.
 function roleControl(person, care, shown, busy) {
   const K = P.care;
   const values = (care.roles ?? []).map((r) => r.role_id);
-  if (shown.household_role && !values.includes(shown.household_role)) {
-    values.push(shown.household_role);
+  const current = shown.household_role ?? defaultRole(care);
+  if (!values.includes(current)) {
+    values.push(current);
   }
-  const options = [null, ...values].map(
-    (value) => html`<option value="${value ?? ""}"${(shown.household_role ?? null) === value ? html` selected` : ""}>${roleName(value, care.roles)}</option>`,
+  const options = values.map(
+    (value) => html`<option value="${value}"${current === value ? html` selected` : ""}>${roleName(value, care.roles)}</option>`,
   );
   return html`<select id="care-role" class="care-select" data-care-role-select data-person-id="${person.person_id}" aria-label="${K.role}"${busy ? html` disabled` : ""}>${options}</select>`;
 }
@@ -393,8 +396,8 @@ function minorControl(person, shown, busy) {
 }
 
 // Caretaker: one multi-select of People (DL-234). Every current caretaker is listed, and
-// every other Person who may be chosen: another Person with the Household role who isn't a
-// minor. Choosing a Person makes them responsible for this Person's Voice Identity consent
+// every other Person who may be chosen: another Person whose role is eligible as caretaker
+// (Core Settings, DL-237) and who isn't a minor. Choosing a Person makes them responsible for this Person's Voice Identity consent
 // when saved, with no separate permission step (DL-235). A caretaker assigned before that
 // can be given it here. Unticking a caretaker removes them when saved, after asking.
 function caretakerControl(person, care, draft, { busy, readable }) {
@@ -407,7 +410,7 @@ function caretakerControl(person, care, draft, { busy, readable }) {
       .map((c) => ({ person_id: c.person_id, name: c.name, current: null })),
   ];
   if (!choices.length) {
-    return html`<p class="subject-meta" data-care-no-candidates>${K.noCandidates(caretakerRoleName(care))}</p>`;
+    return html`<p class="subject-meta" data-care-no-candidates>${K.noCandidates}</p>`;
   }
   const items = choices.map((choice) => {
     const selected = isSelected(care, draft, choice.person_id);
@@ -506,7 +509,7 @@ function careCard(person, isAdmin, careState) {
   const caretakerOf = care.caretaker_of.length
     ? html`<h3 class="care-heading">${K.caretakerOf}</h3><ul class="care-list">${care.caretaker_of.map((c) => html`<li data-caretaker-of="${c.person_id}" data-kind="${c.kind ?? "person"}"><span class="setup-value">${K.kinds[c.kind] ?? c.name ?? K.inactive.person_missing}</span> <span class="subject-meta">${caretakerStanding(c, care)}</span>${c.kind === "person" || !c.kind ? html` <span class="subject-meta" data-care-operations="${(c.operations ?? []).join(" ")}">${readable ? operationsText(c.operations ?? []) : K.permissionsUnavailable}</span>` : ""}</li>`)}</ul>`
     : "";
-  const error = careState && careState.error ? html`<p class="notice warning-box" role="alert" data-care-error>${withRole(K.errors[careState.error] ?? K.errors.unknown, care)}</p>` : "";
+  const error = careState && careState.error ? html`<p class="notice warning-box" role="alert" data-care-error>${K.errors[careState.error] ?? K.errors.unknown}</p>` : "";
   return overviewCard(
     "person-care-title",
     K.title,

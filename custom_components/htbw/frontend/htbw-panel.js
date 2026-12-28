@@ -23,6 +23,7 @@ import {
   saveMergedPlace,
   saveRoom,
   savePostureSettings,
+  refreshCapabilities,
   saveSettings,
   setCaretakerPermissions,
   setPlacePosture,
@@ -72,7 +73,7 @@ import {
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -226,6 +227,14 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .settings-role, .settings-function { margin: 0 0 16px; }
 .settings-operation { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0 0 8px; }
 .settings-operation legend { font-weight: 500; padding: 0; }
+/* Function permissions (DL-237): Can view and Can control side by side in one card, stacked
+   when the panel is narrow; never wider than the page. */
+.settings-permission-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.settings-operation-card { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; }
+.settings-operation-card h3 { margin: 0 0 8px; }
+.settings-category { margin: 12px 0 4px; color: var(--secondary-text-color); }
+.settings-eligible { display: inline-flex; margin-left: 8px; }
+.settings-refresh { margin: 0 0 16px; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -1689,6 +1698,18 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     const draft = this._settingsDrafts()[card];
+    if (kind === "settings-refresh") {
+      this._refreshCapabilities().then(() => this._focusQuietly('[data-action="settings-refresh"]', "#settings-functions-title"));
+      return;
+    }
+    if (kind === "settings-cancel") {
+      // Discards only this card's unsaved input (DL-237).
+      this._setSettingsDraft(card, emptyCardDraft(card));
+      this._render();
+      this._guard.sync();
+      this._focus(`[data-action="settings-save"][data-card="${card}"]`);
+      return;
+    }
     if (kind === "settings-save") {
       this._saveSettingsCard(card).then((saved) =>
         this._focusQuietly(saved ? `[data-settings-saved="${card}"]` : `[data-settings-error="${card}"]`, `[data-action="settings-save"][data-card="${card}"]`),
@@ -1723,6 +1744,22 @@ class HtbwPanel extends HTMLElement {
 
   // A permission ticked or unticked, or a name changed (on change): unsaved input.
   _onSettingsChange(target) {
+    if (target.matches("input[data-settings-eligible]")) {
+      const view = this._settingsView();
+      if (!view || (this._settings && this._settings.pending)) {
+        return true;
+      }
+      const draft = this._settingsDrafts().roles;
+      const key = target.dataset.settingsEligible;
+      const role = (view.roles ?? []).find((r) => r.role_id === key);
+      const eligibility = { ...(draft.eligibility ?? {}), [key]: target.checked };
+      if (role && target.checked === shownEligible(role, null)) {
+        delete eligibility[key];
+      }
+      this._setSettingsDraft("roles", { ...draft, eligibility });
+      this._renderKeepingFocus();
+      return true;
+    }
     if (!target.matches("input[data-settings-permission]")) {
       if (target.matches("input[data-settings-rename], input[data-settings-new]")) {
         this._renderKeepingFocus();
@@ -1765,6 +1802,24 @@ class HtbwPanel extends HTMLElement {
       save.className = dirty ? "button accent" : "button outlined";
     }
     this._guard.sync();
+  }
+
+  // Refresh Capabilities (DL-237): the administrator's intentional reconciliation. The page
+  // shows the settings it returns and what changed; every card keeps its unsaved input.
+  async _refreshCapabilities() {
+    this._settings = { ...(this._settings ?? {}), draft: this._settingsDrafts(), pending: "refresh", error: null, saved: null, refreshed: null };
+    this._render();
+    try {
+      const result = await refreshCapabilities(this._hass);
+      const { refresh, ...view } = result;
+      this._settings = { ...this._settings, pending: null, refreshed: refresh };
+      if (this._data.key === "settings") {
+        this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: view } };
+      }
+    } catch (err) {
+      this._settings = { ...this._settings, pending: null, error: { card: "permissions", code: (err && err.code) || "unknown" } };
+    }
+    this._render();
   }
 
   // One card's save path, for its Save button and for Save when leaving: asks first when it

@@ -64,8 +64,13 @@ export function getSettings(hass) {
   return hass.callWS({ type: "htbw/settings/roles/get" });
 }
 
-export function saveSettings(hass, { adds, renames, retires, permissions }) {
-  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions });
+export function saveSettings(hass, { adds, renames, retires, permissions, eligibility }) {
+  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {} });
+}
+
+// Refresh Capabilities (administrators; DL-237): resolves with what changed and the settings.
+export function refreshCapabilities(hass) {
+  return hass.callWS({ type: "htbw/settings/capabilities/refresh" });
 }
 
 // The Room Postures card's own save (DL-236); resolves with the settings again.

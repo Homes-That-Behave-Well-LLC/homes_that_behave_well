@@ -115,9 +115,10 @@ class HTBWRuntimeData:
     stores: Any = None
     # Cancels the state tracking of the referenced entities; replaced on every refresh.
     unsubscribe_states: Any = None
-    # The household functions Home Assistant has now (``function_permissions``, DL-235),
-    # rebuilt when the entity registry changes; None until it is first built.
-    functions: frozenset[str] | None = None
+    # The capabilities Home Assistant has now (``capability_catalog``, DL-237), rebuilt when
+    # the entity registry changes; None until it is first built. Only the administrator's
+    # Refresh records them; this live view can only narrow what that record makes available.
+    capabilities: dict[str, Any] | None = None
     # Each participating Place's current Room Posture (``room_postures``, DL-236): operational
     # state held for the running Core only, never configuration; keyed by area_id.
     postures: dict[str, Any] = field(default_factory=dict)

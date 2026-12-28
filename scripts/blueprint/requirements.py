@@ -508,6 +508,19 @@ def carried(feature: str, dl: str, covered: dict[str, set[str]]) -> bool:
     return dls is not None and ("ALL" in dls or dl in dls)
 
 
+# A decision clause whose feature the keyword match gets wrong, checked by hand: the clause's
+# subject decides, and the requirement keeps its identifier (DL-237 clause 6 (c)).
+CLAUSE_FEATURES: dict[tuple[str, str], str] = {
+    ("DL-235", "clause 2"): "CAP-041",
+    ("DL-235", "clause 4"): "CAP-041",
+    ("DL-237", "clause 1"): "CAP-041",
+    ("DL-237", "clause 2"): "CAP-041",
+    ("DL-237", "clause 3"): "CAP-041",
+    ("DL-237", "clause 4"): "CAP-025",
+    ("DL-237", "clause 5"): "CAP-041",
+}
+
+
 def ledger_candidates(
     caps: dict[str, dict[str, Any]], covered: dict[str, set[str]]
 ) -> list[dict[str, Any]]:
@@ -524,13 +537,17 @@ def ledger_candidates(
             continue
         line, cell = rows[dl]
         for label, text in dl_units(cell):
-            if len(candidates) == 1:
+            if (dl, label) in CLAUSE_FEATURES:
+                feature = CLAUSE_FEATURES[(dl, label)]
+                basis = f"assigned by hand among {', '.join(candidates)} (DL-237 clause 6 (c))"
+            elif len(candidates) == 1:
                 feature, basis = candidates[0], "sole feature governed by " + dl
             else:
                 scored = sorted(candidates, key=lambda c: -keyword_score(text, caps[c]))
                 feature = scored[0]
                 basis = f"keyword match among {', '.join(candidates)} (all governed by {dl})"
-            if carried(feature, dl, covered):
+            # A clause assigned by hand is its own obligation, never carried by the contract.
+            if (dl, label) not in CLAUSE_FEATURES and carried(feature, dl, covered):
                 CARRIED.append(f"{dl} {label} -> {feature}")
                 continue
             out.append(

@@ -73,8 +73,10 @@ test("three direct controls: Role from the household's roles, Minor Yes or No, C
   const view = renderPersonSetup(PERSON(ADMIN_CARE()), { isAdmin: true }).value;
   assert.match(view, /id="person-care-title"[^>]*>Care and responsibility/);
   assert.match(view, /not legal determinations/);
-  // Role: one dropdown, with exactly the household's roles the backend sent, and Not set.
-  assert.match(view, /<dt><span>Role<\/span><\/dt><dd><select id="care-role" class="care-select" data-care-role-select data-person-id="sam" aria-label="Role"><option value="" selected>Not set<\/option><option value="household">Household<\/option><option value="guest">Guest<\/option><\/select>/);
+  // Role: one dropdown, with exactly the household's roles the backend sent. No role saved is
+  // the Guest role, shown by its name (DL-237); there is no Not set.
+  assert.match(view, /<dt><span>Role<\/span><\/dt><dd><select id="care-role" class="care-select" data-care-role-select data-person-id="sam" aria-label="Role"><option value="household">Household<\/option><option value="guest" selected>Guest<\/option><\/select>/);
+  assert.ok(!view.includes("Not set"));
   // A renamed role shows its household name; the stored value stays its stable id.
   const renamed = renderPersonSetup(PERSON(ADMIN_CARE({ roles: [{ role_id: "household", name: "Family" }, { role_id: "role~ab", name: "Nanny" }] })), { isAdmin: true }).value;
   assert.match(renamed, /<option value="household">Family<\/option><option value="role~ab">Nanny<\/option>/);
@@ -92,7 +94,12 @@ test("three direct controls: Role from the household's roles, Minor Yes or No, C
 
 test("the Role list is the backend's, never the panel's; a saved value no longer offered is kept", () => {
   const none = renderPersonSetup(PERSON(ADMIN_CARE({ roles: [] })), { isAdmin: true }).value;
-  assert.match(none, /<select id="care-role"[^>]*><option value="" selected>Not set<\/option><\/select>/);
+  assert.match(none, /<select id="care-role"[^>]*><option value="guest" selected>Guest<\/option><\/select>/);
+  // The household's own name for the Guest role is shown; choosing it again changes nothing.
+  const visitor = ADMIN_CARE({ roles: [{ role_id: "household", name: null }, { role_id: "guest", name: "Visitor" }] });
+  assert.match(renderPersonSetup(PERSON(visitor), { isAdmin: true }).value, /<option value="guest" selected>Visitor<\/option>/);
+  assert.deepEqual(setupChanges(visitor, DRAFT({ setup: { household_role: "guest" } })), {});
+  assert.deepEqual(setupChanges(visitor, DRAFT({ setup: { household_role: "household" } })), { household_role: "household" });
   const kept = renderPersonSetup(PERSON(ADMIN_CARE({ roles: [], setup: SETUP({ household_role: "household" }) })), { isAdmin: true }).value;
   assert.match(kept, /<option value="household" selected>Household<\/option>/);
   assert.deepEqual(draftSetup(SETUP({ household_role: "household" }), null), { household_role: "household", minor: false, requires_caretaker: false });
@@ -209,19 +216,19 @@ test("a caretaker without standing says why, and losing every caretaker is a vis
   const care = ADMIN_CARE({
     setup: SETUP({ minor: true, caretaker_required: true }),
     caretakers: [
-      CARETAKER({ standing: false, inactive_reason: "caretaker_not_household" }),
+      CARETAKER({ standing: false, inactive_reason: "caretaker_role_not_eligible" }),
       CARETAKER({ relationship_id: "relationship~3", person_id: "jo", name: "Jo", standing: false, inactive_reason: "caretaker_minor" }),
       CARETAKER({ relationship_id: "relationship~0", person_id: "robin", name: "Robin", status: "revoked", standing: false, revoked_at: "2026-02-01T00:00:00+00:00", revoked_basis: "revoked" }),
     ],
   });
   const view = renderPersonSetup(PERSON(care), { isAdmin: true }).value;
-  assert.match(view, /data-standing="false" data-authority="not_established">.*Alex<\/span><\/label> <span class="subject-meta">Not in effect: doesn&#39;t have the Household role/);
+  assert.match(view, /data-standing="false" data-authority="not_established">.*Alex<\/span><\/label> <span class="subject-meta">Not in effect: their role isn&#39;t eligible as caretaker/);
   assert.match(view, /Jo<\/span><\/label> <span class="subject-meta">Not in effect: a minor can&#39;t be a caretaker of a Person/);
   assert.match(view, /data-care-gap>No one can manage this Person&#39;s consent until a caretaker is assigned/);
   assert.match(view, /Earlier caretakers.*data-caretaker-earlier="robin"><span class="setup-value">Robin<\/span> <span class="subject-meta">Removed /s);
   assert.ok(!view.includes('data-care-select="robin"'), "a removed caretaker is history, not a choice");
   const empty = renderPersonSetup(PERSON(ADMIN_CARE()), { isAdmin: true }).value;
-  assert.match(empty, /data-care-no-candidates>No one else can be chosen\. A caretaker is another Person with the Household role who isn&#39;t a minor\./);
+  assert.match(empty, /data-care-no-candidates>No one else can be chosen\. A caretaker is another Person whose role is eligible as caretaker in Settings, and who isn&#39;t a minor\./);
 });
 
 test("the Person sees their own care read only; another viewer sees no card at all", () => {

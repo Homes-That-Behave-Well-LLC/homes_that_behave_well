@@ -1,8 +1,10 @@
-// Core Settings (DL-235, DL-236; Issue #225): the household's roles; function first, the
-// roles that may view and control each available function; and the household's Room
-// Postures. Each card has its own Save. Pure views and the payload each card's Save sends;
-// the backend enforces every rule again (test_household_roles.py, test_room_postures.py).
-// Synthetic data only.
+// Core Settings (DL-235 to DL-237; Issue #225): the household's roles, each saying whether
+// its holders may be caretakers; function first, the roles that may view and control each
+// function of the one capability catalog, in a Can view card and a Can control card saved
+// together; Refresh Capabilities; and the household's Room Postures. Each card has its own
+// Save and Cancel. Pure views and the payload each card's Save sends; the backend enforces
+// every rule again (test_household_roles.py, test_room_postures.py,
+// test_capability_catalog.py). Synthetic data only.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -22,17 +24,18 @@ const VIEW = (extra = {}) => ({
   available: true,
   permissions_available: true,
   guest_role: "guest",
-  caretaker_role: "household",
   roles: [
-    { role_id: "household", name: null, seeded: true, people: [{ person_id: "alex", name: "Alex" }] },
-    { role_id: "guest", name: null, seeded: true, people: [] },
-    { role_id: "role~a1", name: "Nanny", seeded: false, people: [] },
-    { role_id: "role~b2", name: "Resident", seeded: false, people: [{ person_id: "sam", name: "Sam" }] },
+    { role_id: "household", name: null, seeded: true, caretaker_eligible: true, people: [{ person_id: "alex", name: "Alex" }] },
+    { role_id: "guest", name: null, seeded: true, caretaker_eligible: false, people: [] },
+    { role_id: "role~a1", name: "Nanny", seeded: false, caretaker_eligible: true, people: [] },
+    { role_id: "role~b2", name: "Resident", seeded: false, caretaker_eligible: false, people: [{ person_id: "sam", name: "Sam" }] },
   ],
+  catalog: { refreshed_at: null, refresh_suggested: true },
   functions: [
-    { function: "light", available: true, view: ["household", "role~a1"], control: ["household"] },
-    { function: "lock", available: true, view: [], control: [] },
-    { function: "camera", available: false, view: ["household"], control: [] },
+    { function: "lighting", category: "devices", applies: { view: true, control: true }, available: true, view: ["household", "role~a1"], control: ["household"] },
+    { function: "camera", category: "devices", applies: { view: true, control: false }, available: false, view: ["household"], control: [] },
+    { function: "lock", category: "devices", applies: { view: true, control: true }, available: true, view: [], control: [] },
+    { function: "temperature", category: "environment", applies: { view: true, control: false }, available: true, view: [], control: [] },
   ],
   retired: [],
   postures: [
@@ -59,8 +62,14 @@ test("roles: the household's own, with stable ids, where each is used, and which
   const view = render(VIEW());
   assert.match(view, /id="settings-roles-title"[^>]*>Roles/);
   assert.match(view, /data-role="household">.*value="Household" data-settings-rename="household" data-card="roles">/s);
-  assert.match(view, /Caretakers are chosen from People with this role · Assigned to Alex/);
-  assert.match(view, /data-role="guest">.*Used when the Home hasn&#39;t recognized who&#39;s there · Not assigned to anyone/s);
+  assert.match(view, /data-role="household">.*<p class="subject-meta">Assigned to Alex<\/p>/s);
+  assert.match(view, /data-role="guest">.*Used when the Home hasn&#39;t recognized who&#39;s there, and for anyone without another role · Not assigned to anyone/s);
+  // Caretaker eligibility is a checkbox on each role, never on a Person (DL-237): not only
+  // Household, and Guest can be ticked too.
+  assert.match(view, /data-settings-eligible="household" data-card="roles" aria-label="People with the Household role can be chosen as a caretaker" checked> Eligible as caretaker/);
+  assert.match(view, /data-settings-eligible="role~a1" data-card="roles" aria-label="People with the Nanny role can be chosen as a caretaker" checked>/);
+  assert.match(view, /data-settings-eligible="guest" data-card="roles" aria-label="People with the Guest role can be chosen as a caretaker">/);
+  assert.match(view, /data-settings-eligible="role~b2" data-card="roles"[^>]*"> Eligible as caretaker/);
   // The seeded roles are renamable and never removable; an assigned role can't be removed.
   assert.ok(!view.includes('data-item-id="household"'));
   assert.ok(!view.includes('data-item-id="guest"'));
@@ -70,27 +79,80 @@ test("roles: the household's own, with stable ids, where each is used, and which
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="roles" aria-label="Save roles" disabled>Save/);
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="permissions" aria-label="Save function permissions" disabled>Save/);
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="postures" aria-label="Save Room Postures" disabled>Save/);
+  // ...and its own Cancel, inactive too.
+  assert.match(view, /data-action="settings-cancel" data-card="roles" aria-label="Discard unsaved changes to Roles" disabled>Cancel/);
+  assert.match(view, /data-action="settings-cancel" data-card="permissions" aria-label="Discard unsaved changes to Function permissions" disabled>Cancel/);
+  assert.match(view, /data-action="settings-cancel" data-card="postures" aria-label="Discard unsaved changes to Room Postures" disabled>Cancel/);
 });
 
-test("function first: each function lists every role, for viewing and for controlling", () => {
+test("function first: a Can view card and a Can control card, each listing every function", () => {
   const view = render(VIEW());
   assert.match(view, /id="settings-functions-title"[^>]*>Function permissions/);
-  assert.match(view, /data-function="light" data-available="true"><h4 class="care-heading">Light<\/h4>/);
-  assert.match(view, /<legend>Can view<\/legend>/);
-  assert.match(view, /<legend>Can control<\/legend>/);
-  // Several roles may use one function; the stored choice is shown as it stands.
-  assert.match(view, /data-settings-permission="light" data-operation="view" data-role-id="household" checked> Household/);
-  assert.match(view, /data-settings-permission="light" data-operation="view" data-role-id="role~a1" checked> Nanny/);
-  assert.match(view, /data-settings-permission="light" data-operation="control" data-role-id="role~a1"> Nanny/);
+  // One outer card holds the two inner cards, side by side where there is room.
+  assert.match(view, /<div class="settings-permission-grid"><section class="settings-operation-card" data-operation-card="view" aria-labelledby="settings-view-title"><h3 id="settings-view-title" class="care-heading">Can view<\/h3>/);
+  assert.match(view, /<section class="settings-operation-card" data-operation-card="control" aria-labelledby="settings-control-title"><h3 id="settings-control-title" class="care-heading">Can control<\/h3>/);
+  // Both cards list the same functions in the same order, grouped by category, by the
+  // catalog's names (the ones Room Vocabulary uses).
+  const order = (op) => [...view.matchAll(new RegExp(`data-function="([^"]+)" data-operation="${op}"`, "g"))].map((m) => m[1]);
+  assert.deepEqual(order("view"), ["lighting", "camera", "lock", "temperature"]);
+  assert.deepEqual(order("control"), order("view"));
+  assert.match(view, /data-operation-card="view".*<h4 class="care-heading settings-category">Devices<\/h4>.*<legend>Lighting<\/legend>.*<h4 class="care-heading settings-category">Environment<\/h4>.*<legend>Temperature<\/legend>/s);
+  // Several roles may use one function; every checkbox names the function, role and operation.
+  assert.match(view, /data-settings-permission="lighting" data-operation="view" data-role-id="household" aria-label="Can view: Lighting, Household" checked> Household/);
+  assert.match(view, /data-settings-permission="lighting" data-operation="view" data-role-id="role~a1" aria-label="Can view: Lighting, Nanny" checked> Nanny/);
+  assert.match(view, /data-settings-permission="lighting" data-operation="control" data-role-id="role~a1" aria-label="Can control: Lighting, Nanny"> Nanny/);
+  // A read-only capability has no control checkbox: Not applicable instead.
+  assert.ok(!view.includes('data-settings-permission="temperature" data-operation="control"'));
+  assert.match(view, /data-function="temperature" data-operation="control" data-available="true"><h5 class="care-heading">Temperature<\/h5><p class="subject-meta" data-not-applicable aria-label="Can control doesn&#39;t apply to Temperature">Not applicable/);
+  assert.match(view, /data-settings-permission="temperature" data-operation="view"/);
   // A function nobody was chosen for has nothing ticked, the Guest role included.
   assert.ok(!/data-settings-permission="lock"[^>]*checked/.test(view), "a new function permits no role");
-  // A function Home Assistant no longer has is kept, said to be not in effect.
-  assert.match(view, /data-function="camera" data-available="false"><h4 class="care-heading">Camera<\/h4><p class="subject-meta" data-function-unavailable>Not in Home Assistant now: kept, but not in effect/);
+  // A function no longer available is kept, said to be not in effect.
+  assert.match(view, /data-function="camera" data-operation="view" data-available="false">.*?data-function-unavailable>Not available now: kept, but not in effect/s);
+  // One Save and one Cancel for both cards; no Save inside either.
+  assert.equal((view.match(/data-action="settings-save" data-card="permissions"/g) ?? []).length, 1);
+  assert.ok(!/data-operation-card="(view|control)"[^]*?data-action="settings-save"[^]*?<\/section><section class="settings-operation-card"/.test(view));
   const none = render(VIEW({ functions: [] }));
-  assert.match(none, /data-no-functions>Home Assistant has no functions to set up yet\./);
+  assert.match(none, /data-no-functions>No functions are recorded yet\. Choose Refresh Capabilities to find them\./);
   const unreadable = render(VIEW({ permissions_available: false }));
   assert.match(unreadable, /data-permissions-unavailable>Function permissions can&#39;t be read right now, so none are in effect\./);
   assert.ok(!unreadable.includes("data-settings-permission"));
+});
+
+test("Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing", () => {
+  const never = render(VIEW());
+  assert.match(never, /data-settings-refresh><p class="subject-meta">Capabilities haven&#39;t been refreshed yet\. Refreshing never gives a role a permission: anything new starts with no roles\.<\/p><p class="notice" data-refresh-suggested>/);
+  assert.match(never, /data-action="settings-refresh" data-card="permissions" aria-label="Refresh Capabilities from Home Assistant">Refresh Capabilities/);
+  const current = render(VIEW({ catalog: { refreshed_at: "2026-12-28T10:00:00+00:00", refresh_suggested: false } }));
+  assert.match(current, /Capabilities last refreshed /);
+  assert.ok(!current.includes("data-refresh-suggested"));
+  const busy = render(VIEW(), { pending: "refresh" });
+  assert.match(busy, /role="status" class="subject-meta">Refreshing…/);
+  assert.match(busy, /data-action="settings-refresh"[^>]*disabled>/);
+  const found = render(VIEW(), { refreshed: { new: ["lock"], returned: ["camera"], unavailable: ["fan"], changed: [] } });
+  assert.match(found, /role="status" data-refresh-result><p class="success">Refreshed: 1 new, 1 available again, 1 no longer available\.<\/p>/);
+  assert.match(found, /<li>New, with no roles yet: Lock<\/li><li>Available again, with no roles in effect until chosen again: Camera<\/li><li>No longer available: kept, not in effect: Fan<\/li>/);
+  assert.match(render(VIEW(), { refreshed: { new: [], returned: [], unavailable: [], changed: [] } }), /Refreshed: nothing changed\./);
+});
+
+test("caretaker eligibility is saved with the Roles card, and only when it changes", () => {
+  const view = VIEW();
+  const same = DRAFT({ roles: ROLES({ eligibility: { household: true, guest: false } }) });
+  assert.equal(cardDirty(view, same, "roles"), false, "ticking the saved value again is not a change");
+  const changed = DRAFT({ roles: ROLES({ eligibility: { guest: true, "role~a1": false } }) });
+  assert.deepEqual(cardPayload(view, changed, "roles"), { adds: {}, renames: {}, retires: [], eligibility: { guest: true, "role~a1": false } });
+  assert.equal(cardDirty(view, changed, "permissions"), false, "never another card's change");
+  // A new role is not eligible unless it is ticked.
+  const { key, draft } = addItem(ROLES());
+  const plain = DRAFT({ roles: { ...draft, adds: [{ key, name: "Nurse" }] } });
+  assert.deepEqual(cardPayload(view, plain, "roles").eligibility, {});
+  const ticked = DRAFT({ roles: { ...draft, adds: [{ key, name: "Nurse" }], eligibility: { [key]: true } } });
+  assert.deepEqual(cardPayload(view, ticked, "roles").eligibility, { [key]: true });
+  assert.match(render(view, { draft: ticked }), /data-role-new="new:1">.*data-settings-eligible="new:1" data-card="roles" aria-label="People with the Nurse role can be chosen as a caretaker" checked>/s);
+  // A role being removed sends no eligibility for it.
+  const retiring = DRAFT({ roles: ROLES({ retires: { "role~a1": true }, eligibility: { "role~a1": false } }) });
+  assert.deepEqual(cardPayload(view, retiring, "roles"), { adds: {}, renames: {}, retires: ["role~a1"], eligibility: {} });
+  assert.match(render(view, { draft: changed }), /class="button accent" data-action="settings-save" data-card="roles"[^>]*>Save<\/button> <button type="button" class="button outlined" data-action="settings-cancel" data-card="roles" aria-label="Discard unsaved changes to Roles">Cancel/);
 });
 
 test("only real changes are sent, each card's on its own: names, removals and permissions", () => {
@@ -100,16 +162,16 @@ test("only real changes are sent, each card's on its own: names, removals and pe
   assert.equal(settingsDirty(view, DRAFT({ roles: ROLES({ renames: { household: " Household " } }) })), false);
   assert.equal(settingsDirty(view, DRAFT({ postures: ROLES({ renames: { awake: "Awake" } }) })), false);
   // Ticking the stored roles again, in another order, is not a change.
-  assert.equal(settingsDirty(view, DRAFT({ permissions: { light: { view: ["role~a1", "household"] } } })), false);
+  assert.equal(settingsDirty(view, DRAFT({ permissions: { lighting: { view: ["role~a1", "household"] } } })), false);
   const { key, draft: added } = addItem(ROLES());
   assert.equal(key, "new:1");
   const drafts = DRAFT({
     roles: { ...added, adds: [{ key, name: " Cleaner " }], renames: { household: "Family" }, retires: { "role~a1": true } },
-    permissions: { lock: { control: ["household"] }, light: { view: ["household", "role~a1"] } },
+    permissions: { lock: { control: ["household"] }, lighting: { view: ["household", "role~a1"] } },
     postures: ROLES({ adds: [{ key: "new:1", name: "Away" }], renames: { night: "Sleep" }, retires: { "posture~n1": true } }),
   });
   // Roles: only the role changes, never permissions.
-  assert.deepEqual(cardPayload(view, drafts, "roles"), { adds: { "new:1": "Cleaner" }, renames: { household: "Family" }, retires: ["role~a1"] });
+  assert.deepEqual(cardPayload(view, drafts, "roles"), { adds: { "new:1": "Cleaner" }, renames: { household: "Family" }, retires: ["role~a1"], eligibility: {} });
   // Permissions: only the saved roles may be named; nothing from the Roles card.
   assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } } });
   // Room Postures: only the vocabulary.
@@ -149,8 +211,8 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   assert.match(view, /doesn&#39;t create any automatic behavior/);
   assert.match(render(VIEW({ posture_places: [] })), /data-posture-places>No Place uses Room Postures yet\./);
   // Room Posture is a function like any other, offered when a Place uses it.
-  const fn = render(VIEW({ functions: [{ function: "room_posture", available: true, view: [], control: [] }] }));
-  assert.match(fn, /data-function="room_posture" data-available="true"><h4 class="care-heading">Room Posture<\/h4>/);
+  const fn = render(VIEW({ functions: [{ function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, view: [], control: [] }] }));
+  assert.match(fn, /<h4 class="care-heading settings-category">BehavesWell<\/h4><ul class="care-list settings-functions"><li class="settings-function" data-function="room_posture" data-operation="control" data-available="true"><fieldset class="care-choices settings-operation"><legend>Room Posture<\/legend>/);
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
 });
 

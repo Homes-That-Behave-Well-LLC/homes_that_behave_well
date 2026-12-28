@@ -41,6 +41,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from .capability_catalog import SECTION_CATALOG, stored_catalog
 from .const import (
     CONF_ASSIGNMENTS,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
@@ -193,7 +194,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     unknown = (
         set(content)
         - set(_SECTIONS.values())
-        - {SECTION_SETTINGS, SECTION_POSTURES}
+        - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -203,6 +204,8 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     validate_person_content(content)
     # The household's Room Posture vocabulary (DL-236).
     posture_registry(content)
+    # The capability catalog's last Refresh (DL-237).
+    stored_catalog(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

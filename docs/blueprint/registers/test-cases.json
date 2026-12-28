@@ -4,11 +4,204 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 995,
-  "cited": 65,
-  "file_level_only": 930
+  "cases": 1009,
+  "cited": 67,
+  "file_level_only": 942
  },
  "entries": [
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_one_catalog_with_one_identity_for_both_presentations",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "A, B: Room Vocabulary is a presentation of the catalog, not a second catalog.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_view_and_control_apply_only_where_the_capability_supports_them",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "C, D: read-only capabilities have no control; features gate operation.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_the_native_feature_bits_are_home_assistants",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "D: the named feature bits equal Home Assistant's own entity feature flags.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_a_refresh_records_what_changed_and_grants_nothing",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "E, F, G: new is default-denied; grants are kept; unavailable is kept, not in effect.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_changed_support_is_recorded_and_the_live_view_only_narrows_it",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "G: what a capability supports changes only by a Refresh; live can only narrow it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_room_posture_follows_its_own_contract_and_needs_no_refresh",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "DL-236 with DL-237: available while a Place uses Room Postures.",
+   "cites": [
+    "DL-236",
+    "DL-237"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_the_record_is_read_whole_or_not_at_all",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "S: a malformed record makes nothing available (callers fail closed).",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2330"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_permissions_saved_under_a_domain_name_are_read_and_kept_under_the_catalog_id",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "U: Core 0.13.0 to 0.14.0 saved ``light``; nothing is lost, nothing stored twice.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2319",
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_the_live_view_comes_from_home_assistants_registry",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "C, D, G: enabled primary entities; control only with the native feature.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2331"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
   {
    "id": "tests/components/htbw/test_capability_discovery.py::test_inventory_covers_every_configured_integration",
    "file": "tests/components/htbw/test_capability_discovery.py",
@@ -4338,7 +4531,8 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2318",
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2333"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -7225,6 +7419,29 @@
    "requirements": [
     "BW-REQ-2312",
     "BW-REQ-2315"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_care.py::test_the_role_decides_who_may_be_a_caretaker_and_losing_it_changes_no_consent",
+   "file": "tests/components/htbw/test_person_care.py",
+   "runner": "pytest",
+   "behaviour": "DL-237 (K, L, M, N): caretaker eligibility is the role's, checked live, server-side.",
+   "cites": [
+    "DL-237"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2334"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -17618,6 +17835,50 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2329",
+    "BW-REQ-2334",
+    "BW-REQ-2335"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::Settings: leaving with several cards changed saves each through its own Save",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -22275,10 +22536,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::function first: each function lists every role, for viewing and for controlling",
+   "id": "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "function first: each function lists every role, for viewing and for controlling",
+   "behaviour": "function first: a Can view card and a Can control card, each listing every function",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -22288,7 +22549,51 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2331",
+    "BW-REQ-2335"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2332"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::caretaker eligibility is saved with the Roles card, and only when it changes",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "caretaker eligibility is saved with the Roles card, and only when it changes",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2334"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -23186,8 +23491,8 @@
   }
  ],
  "requirement_counts": {
+  "REQUIREMENT": 278,
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 264,
   "UNRESOLVED": 101
  }
 }

@@ -19,12 +19,12 @@
   "OWNER ACCEPTED",
   "RELEASE READY"
  ],
- "next_number": 2330,
+ "next_number": 2336,
  "counts": {
-  "active": 2329,
+  "active": 2335,
   "superseded": 0,
   "by_release": {
-   "1.0": 2292,
+   "1.0": 2298,
    "2.0": 6,
    "3.0": 4,
    "Exploratory": 1,
@@ -33,36 +33,36 @@
   },
   "by_type": {
    "HA-QUALITY": 54,
-   "PRODUCT": 2275
+   "PRODUCT": 2281
   },
   "by_source_kind": {
    "contract bullet": 692,
    "contract para": 182,
-   "contract row": 554,
-   "decision clause": 268,
+   "contract row": 555,
+   "decision clause": 273,
    "decision sentence": 572,
    "feature-level placeholder": 7,
    "quality rule": 54
   },
   "definition_gaps": 106,
-  "compound": 76,
+  "compound": 79,
   "by_extraction_confidence": {
-   "HIGH": 1482,
+   "HIGH": 1483,
    "LOW": 572,
-   "MEDIUM": 268,
+   "MEDIUM": 273,
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 151,
+  "with_requirement_level_tests": 157,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
    "NONE": 1567,
-   "REQUIREMENT-LEVEL": 151
+   "REQUIREMENT-LEVEL": 157
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 797,
    "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED": 44,
-   "NOT APPLICABLE (not implemented)": 1403,
+   "NOT APPLICABLE (not implemented)": 1409,
    "OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation))": 2,
    "OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation))": 9,
    "OWNER RUNTIME VERIFIED (Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))": 8,
@@ -80,7 +80,7 @@
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 69,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1366,
+   "NOT STARTED": 1372,
    "OWNER ACCEPTED": 99,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 251
@@ -88,36 +88,36 @@
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
    "NONE": 1530,
-   "REQUIREMENT-LEVEL": 151
+   "REQUIREMENT-LEVEL": 157
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 69,
    "IMPLEMENTED": 477,
-   "NOT STARTED": 1403,
+   "NOT STARTED": 1409,
    "OWNER ACCEPTED": 99,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 251
   },
   "architecture": {
    "by_requirement_class": {
-    "ARCHITECTURAL CONSTRAINT": 880,
+    "ARCHITECTURAL CONSTRAINT": 883,
     "CONFIRMED REQUIREMENT": 631,
     "DEFINITION GAP": 106,
     "DUPLICATE STATEMENT": 5,
     "GOVERNANCE OBLIGATION": 11,
     "QUALITY OBLIGATION": 54,
-    "SOURCE REQUIRING REVIEW": 642
+    "SOURCE REQUIRING REVIEW": 645
    },
    "by_coverage": {
     "EXTENSION POINT": 4,
-    "HOME": 2171,
+    "HOME": 2177,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "INTERFACE DEFINED (PROPOSED)": 5,
     "NOT ASSESSABLE (DEFINITION GAP)": 106,
     "NOT COMMITTED (HOME AVAILABLE)": 24
    },
    "release_1_by_coverage": {
-    "HOME": 2171,
+    "HOME": 2177,
     "HOME, CONDITIONAL ON A DECISION": 19,
     "NOT ASSESSABLE (DEFINITION GAP)": 102
    },
@@ -125,11 +125,11 @@
     "FR-01": 104,
     "FR-02": 63,
     "FR-03": 290,
-    "FR-04": 144,
+    "FR-04": 145,
     "FR-05": 204,
     "FR-06": 101,
     "FR-07": 394,
-    "FR-08": 241,
+    "FR-08": 246,
     "FR-09": 95,
     "FR-10": 166,
     "FR-11": 151,
@@ -181,7 +181,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 35,
+    "line": 38,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -241,7 +241,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 37,
+    "line": 40,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -307,7 +307,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 38,
+    "line": 41,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -369,7 +369,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 40,
+    "line": 43,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -432,7 +432,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 42,
+    "line": 45,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -492,7 +492,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 43,
+    "line": 46,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -557,7 +557,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 48,
+    "line": 51,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -619,7 +619,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation guarantees",
-    "line": 52,
+    "line": 55,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -683,7 +683,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee",
-    "line": 62,
+    "line": 65,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -745,7 +745,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee",
-    "line": 63,
+    "line": 66,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -808,7 +808,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee",
-    "line": 64,
+    "line": 67,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -868,7 +868,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee",
-    "line": 65,
+    "line": 68,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -928,7 +928,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee",
-    "line": 66,
+    "line": 69,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -988,7 +988,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 75,
+    "line": 78,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1048,7 +1048,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 80,
+    "line": 83,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1108,7 +1108,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 81,
+    "line": 84,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1168,7 +1168,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 82,
+    "line": 85,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1228,7 +1228,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 83,
+    "line": 86,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1288,7 +1288,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What Foundation will never guarantee > Declared location is not current location",
-    "line": 85,
+    "line": 88,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1348,7 +1348,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 95,
+    "line": 98,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1408,7 +1408,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 96,
+    "line": 99,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1468,7 +1468,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 97,
+    "line": 100,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1528,7 +1528,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 98,
+    "line": 101,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1588,7 +1588,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 99,
+    "line": 102,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1648,7 +1648,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 100,
+    "line": 103,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1710,7 +1710,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers may rely upon",
-    "line": 102,
+    "line": 105,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1770,7 +1770,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 110,
+    "line": 113,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1833,7 +1833,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 111,
+    "line": 114,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1893,7 +1893,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 112,
+    "line": 115,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -1953,7 +1953,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 113,
+    "line": 116,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2017,7 +2017,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 115,
+    "line": 118,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2079,7 +2079,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 116,
+    "line": 119,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2139,7 +2139,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "What consumers must never assume",
-    "line": 117,
+    "line": 120,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2202,7 +2202,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 127,
+    "line": 130,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2264,7 +2264,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 128,
+    "line": 131,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2327,7 +2327,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 129,
+    "line": 132,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2389,7 +2389,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 130,
+    "line": 133,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2452,7 +2452,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Uncertainty and unknown representation",
-    "line": 132,
+    "line": 135,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2514,7 +2514,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 140,
+    "line": 143,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2579,7 +2579,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 141,
+    "line": 144,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2642,7 +2642,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 142,
+    "line": 145,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2705,7 +2705,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 143,
+    "line": 146,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2771,7 +2771,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Failure and degradation behavior",
-    "line": 144,
+    "line": 147,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2835,7 +2835,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Privacy constraints",
-    "line": 154,
+    "line": 157,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2898,7 +2898,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability contributions",
-    "line": 163,
+    "line": 166,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -2959,7 +2959,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability contributions",
-    "line": 164,
+    "line": 167,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -3020,7 +3020,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability contributions",
-    "line": 165,
+    "line": 168,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -3081,7 +3081,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability contributions",
-    "line": 166,
+    "line": 169,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -31693,7 +31693,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31757,7 +31758,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31821,7 +31823,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -31885,7 +31888,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -31949,7 +31953,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32013,7 +32018,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32077,7 +32083,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32141,7 +32148,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32205,7 +32213,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32269,7 +32278,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32333,7 +32343,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32397,7 +32408,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32461,7 +32473,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32525,7 +32538,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32589,7 +32603,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32653,7 +32668,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32717,7 +32733,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32781,7 +32798,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32845,7 +32863,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32909,7 +32928,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -32975,7 +32995,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33039,7 +33060,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -33103,7 +33125,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33170,7 +33193,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33236,7 +33260,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33302,7 +33327,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33368,7 +33394,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33434,7 +33461,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33500,7 +33528,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33566,7 +33595,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -33635,7 +33665,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "GOVERNANCE OBLIGATION",
    "architecture": {
@@ -33702,7 +33733,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -33768,7 +33800,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -33834,7 +33867,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -33901,7 +33935,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -33969,7 +34004,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34035,7 +34071,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34102,7 +34139,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34168,7 +34206,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34234,7 +34273,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34300,7 +34340,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -34366,7 +34407,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -34436,7 +34478,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -34508,7 +34551,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -34574,7 +34618,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -34646,6 +34691,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -34722,6 +34768,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34798,6 +34845,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34874,6 +34922,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -34950,6 +34999,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -35026,6 +35076,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -35107,6 +35158,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -35185,6 +35237,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -35253,7 +35306,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35317,7 +35371,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -35384,7 +35439,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35448,7 +35504,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -35516,7 +35573,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35580,7 +35638,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35644,7 +35703,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35708,7 +35768,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35772,7 +35833,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35836,7 +35898,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35902,7 +35965,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -35966,7 +36030,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36032,7 +36097,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36096,7 +36162,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36160,7 +36227,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36224,7 +36292,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36288,7 +36357,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36352,7 +36422,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36416,7 +36487,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36482,7 +36554,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36546,7 +36619,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36610,7 +36684,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -36674,7 +36749,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -36738,7 +36814,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -36802,7 +36879,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -36866,7 +36944,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -36930,7 +37009,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -36994,7 +37074,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37058,7 +37139,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37122,7 +37204,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37186,7 +37269,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37250,7 +37334,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37316,7 +37401,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37380,7 +37466,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37444,7 +37531,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37508,7 +37596,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37572,7 +37661,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37636,7 +37726,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37700,7 +37791,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37764,7 +37856,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37828,7 +37921,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37892,7 +37986,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -37956,7 +38051,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38020,7 +38116,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38084,7 +38181,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38148,7 +38246,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38212,7 +38311,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38276,7 +38376,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38340,7 +38441,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38404,7 +38506,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38468,7 +38571,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38532,7 +38636,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38596,7 +38701,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38660,7 +38766,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -38724,7 +38831,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38788,7 +38896,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -38852,7 +38961,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -38916,7 +39026,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -38980,7 +39091,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39047,7 +39159,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39111,7 +39224,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39175,7 +39289,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -39239,7 +39354,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39303,7 +39419,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39367,7 +39484,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39431,7 +39549,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -39495,7 +39614,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -39559,7 +39679,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39623,7 +39744,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39687,7 +39809,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -39751,7 +39874,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -40849,6 +40973,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -40925,6 +41050,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -41001,6 +41127,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -41077,6 +41204,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -41153,6 +41281,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -41229,6 +41358,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "DUPLICATE STATEMENT",
@@ -41305,6 +41435,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -41383,6 +41514,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -41459,6 +41591,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -41539,6 +41672,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -82091,6 +82225,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82170,6 +82305,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82249,6 +82385,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82329,6 +82466,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82415,6 +82553,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82495,6 +82634,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82579,6 +82719,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82660,6 +82801,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82739,6 +82881,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82819,6 +82962,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82906,6 +83050,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -82984,6 +83129,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -83129,6 +83275,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -83206,6 +83353,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -83282,6 +83430,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -100359,7 +100508,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -100432,7 +100582,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -100505,7 +100656,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -100579,7 +100731,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -100650,7 +100803,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -100720,7 +100874,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -100793,7 +100948,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -100863,7 +101019,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -100937,7 +101094,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -101010,7 +101168,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -101082,7 +101241,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101155,7 +101315,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101225,7 +101386,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -101305,7 +101467,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103400,7 +103563,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103471,7 +103635,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103541,7 +103706,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103611,7 +103777,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103684,7 +103851,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103755,7 +103923,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103825,7 +103994,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103896,7 +104066,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -103966,7 +104137,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104036,7 +104208,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104107,7 +104280,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -104180,7 +104354,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -119736,6 +119911,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119816,6 +119992,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119896,6 +120073,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -119977,6 +120155,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120056,6 +120235,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120135,6 +120315,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120216,6 +120397,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120299,6 +120481,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120378,6 +120561,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -120457,6 +120641,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -135655,7 +135840,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Coding AI appliance boundary",
-    "line": 668,
+    "line": 672,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -137767,7 +137952,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -137835,7 +138021,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -137903,7 +138090,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -137971,7 +138159,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138039,7 +138228,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138107,7 +138297,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138175,7 +138366,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -138243,7 +138435,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138311,7 +138504,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138380,7 +138574,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138448,7 +138643,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138516,7 +138712,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -138584,7 +138781,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138652,7 +138850,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138720,7 +138919,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138788,7 +138988,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -138856,7 +139057,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -138924,7 +139126,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -138992,7 +139195,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139060,7 +139264,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139130,7 +139335,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139198,7 +139404,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139266,7 +139473,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139334,7 +139542,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139402,7 +139611,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139470,7 +139680,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139538,7 +139749,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -139606,7 +139818,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139674,7 +139887,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139742,7 +139956,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139810,7 +140025,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -139878,7 +140094,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -139946,7 +140163,8 @@
     "DL-232",
     "DL-233",
     "DL-235",
-    "DL-236"
+    "DL-236",
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -140350,7 +140568,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Foundation platform contracts (Owner-approved 2026-12-19)",
-    "line": 172,
+    "line": 175,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140416,7 +140634,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 187,
+    "line": 190,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140492,7 +140710,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 189,
+    "line": 192,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140570,7 +140788,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 190,
+    "line": 193,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140648,7 +140866,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 191,
+    "line": 194,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140724,7 +140942,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 193,
+    "line": 196,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140803,7 +141021,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 195,
+    "line": 198,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140883,7 +141101,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 200,
+    "line": 203,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -140971,7 +141189,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 201,
+    "line": 204,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141069,7 +141287,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 202,
+    "line": 205,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141146,7 +141364,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 203,
+    "line": 206,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141223,7 +141441,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 204,
+    "line": 207,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141300,7 +141518,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 205,
+    "line": 208,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141377,7 +141595,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration placement",
-    "line": 206,
+    "line": 209,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141457,7 +141675,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 309,
+    "line": 312,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141535,7 +141753,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 310,
+    "line": 313,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141613,7 +141831,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 311,
+    "line": 314,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141689,7 +141907,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 312,
+    "line": 315,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141767,7 +141985,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 313,
+    "line": 316,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141845,7 +142063,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 314,
+    "line": 317,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -141923,7 +142141,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 315,
+    "line": 318,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142001,7 +142219,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 316,
+    "line": 319,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142079,7 +142297,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Cross-store consistency (CR-1 to CR-9)",
-    "line": 317,
+    "line": 320,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142155,7 +142373,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 321,
+    "line": 324,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142233,7 +142451,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 326,
+    "line": 329,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142311,7 +142529,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 327,
+    "line": 330,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142389,7 +142607,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 328,
+    "line": 331,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142467,7 +142685,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 329,
+    "line": 332,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142545,7 +142763,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 330,
+    "line": 333,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142623,7 +142841,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 331,
+    "line": 334,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142701,7 +142919,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 332,
+    "line": 335,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142779,7 +142997,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 333,
+    "line": 336,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142857,7 +143075,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 334,
+    "line": 337,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -142935,7 +143153,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Corruption and failure response (C1 to C10)",
-    "line": 335,
+    "line": 338,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143012,7 +143230,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 339,
+    "line": 342,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143087,7 +143305,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 345,
+    "line": 348,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143172,7 +143390,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 346,
+    "line": 349,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143245,7 +143463,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 347,
+    "line": 350,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143318,7 +143536,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 348,
+    "line": 351,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143391,7 +143609,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 349,
+    "line": 352,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143464,7 +143682,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 350,
+    "line": 353,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143539,7 +143757,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 351,
+    "line": 354,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143614,7 +143832,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 352,
+    "line": 355,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143687,7 +143905,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 353,
+    "line": 356,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143763,7 +143981,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 354,
+    "line": 357,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143838,7 +144056,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 355,
+    "line": 358,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143911,7 +144129,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 356,
+    "line": 359,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -143984,7 +144202,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Recovery adaptation (P-09 preserved)",
-    "line": 358,
+    "line": 361,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144059,7 +144277,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 368,
+    "line": 371,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144129,7 +144347,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 369,
+    "line": 372,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144199,7 +144417,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 370,
+    "line": 373,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144269,7 +144487,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 371,
+    "line": 374,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144339,7 +144557,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 372,
+    "line": 375,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144411,7 +144629,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 373,
+    "line": 376,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144483,7 +144701,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 374,
+    "line": 377,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144553,7 +144771,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 375,
+    "line": 378,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144623,7 +144841,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal matrix (RM-1 to RM-9)",
-    "line": 376,
+    "line": 379,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144694,7 +144912,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 380,
+    "line": 383,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144764,7 +144982,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 381,
+    "line": 384,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144835,7 +145053,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 382,
+    "line": 385,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144905,7 +145123,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 383,
+    "line": 386,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -144975,7 +145193,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 384,
+    "line": 387,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145045,7 +145263,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 385,
+    "line": 388,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145115,7 +145333,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 386,
+    "line": 389,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145185,7 +145403,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Removal (DEC-04, DL-192) > Removal rules",
-    "line": 388,
+    "line": 391,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145256,7 +145474,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 395,
+    "line": 398,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145306,6 +145524,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145334,7 +145553,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 397,
+    "line": 400,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145384,6 +145603,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145412,7 +145632,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 398,
+    "line": 401,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145462,6 +145682,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145490,7 +145711,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 399,
+    "line": 402,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145540,6 +145761,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145568,7 +145790,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 401,
+    "line": 404,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145618,6 +145840,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145646,7 +145869,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 407,
+    "line": 410,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145696,6 +145919,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -145724,7 +145948,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 408,
+    "line": 411,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145774,6 +145998,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145795,14 +146020,14 @@
    }
   },
   {
-   "statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role (Role: one of the household's roles, DL-234, DL-235), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234).",
+   "statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role (Role: one of the household's roles, DL-234, DL-235; a Person with none has the Guest role, DL-237), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234).",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 409,
+    "line": 412,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145810,7 +146035,7 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "897e3276334af05f",
+   "key": "e983335375fb6e9f",
    "id": "BW-REQ-2115",
    "amendments": [
     {
@@ -145824,6 +146049,10 @@
     {
      "previous_statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role (Role: approved values only, DL-234), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234).",
      "similarity": 0.92
+    },
+    {
+     "previous_statement": "Person Setup — Home: Household (Person partition); Authority: FR-04; Writer: Admin; the Person for self-service fields; Note: Setup status, household role (Role: one of the household's roles, DL-234, DL-235), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234).",
+     "similarity": 0.94
     }
    ],
    "status": "ACTIVE",
@@ -145837,7 +146066,8 @@
     "DL-193",
     "DL-231",
     "DL-234",
-    "DL-235"
+    "DL-235",
+    "DL-237"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -145869,6 +146099,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145897,7 +146128,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 411,
+    "line": 414,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -145955,6 +146186,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -145983,7 +146215,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 412,
+    "line": 415,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146033,6 +146265,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146061,7 +146294,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 413,
+    "line": 416,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146111,6 +146344,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -146139,7 +146373,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 414,
+    "line": 417,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146191,6 +146425,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "DEFINITION GAP",
@@ -146219,7 +146454,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 415,
+    "line": 418,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146269,6 +146504,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -146297,7 +146533,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 416,
+    "line": 419,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146347,6 +146583,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146375,7 +146612,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 417,
+    "line": 420,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146425,6 +146662,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -146453,7 +146691,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 418,
+    "line": 421,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146517,6 +146755,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -146545,7 +146784,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 421,
+    "line": 425,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146595,6 +146834,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146623,7 +146863,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 422,
+    "line": 426,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146673,6 +146913,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146701,7 +146942,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 423,
+    "line": 427,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146753,6 +146994,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -146781,7 +147023,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 424,
+    "line": 428,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146835,6 +147077,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -146863,7 +147106,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 432,
+    "line": 436,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146927,7 +147170,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 433,
+    "line": 437,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -146991,7 +147234,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 438,
+    "line": 442,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147055,7 +147298,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 442,
+    "line": 446,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147119,7 +147362,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 443,
+    "line": 447,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147183,7 +147426,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Two modes",
-    "line": 444,
+    "line": 448,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147247,7 +147490,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 454,
+    "line": 458,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147311,7 +147554,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 455,
+    "line": 459,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147375,7 +147618,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 456,
+    "line": 460,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147439,7 +147682,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 457,
+    "line": 461,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147503,7 +147746,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 458,
+    "line": 462,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147567,7 +147810,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > App availability states",
-    "line": 459,
+    "line": 463,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147631,7 +147874,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Core reconstruction fallback",
-    "line": 465,
+    "line": 469,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147691,7 +147934,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Core reconstruction fallback",
-    "line": 469,
+    "line": 473,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147752,7 +147995,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Core reconstruction fallback",
-    "line": 471,
+    "line": 475,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147812,7 +148055,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Core reconstruction fallback",
-    "line": 472,
+    "line": 476,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147872,7 +148115,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Core reconstruction fallback",
-    "line": 474,
+    "line": 478,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147932,7 +148175,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Change-audit contract and retention-bound baseline",
-    "line": 478,
+    "line": 482,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -147996,7 +148239,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Change-audit contract and retention-bound baseline",
-    "line": 483,
+    "line": 487,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148060,7 +148303,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Change-audit contract and retention-bound baseline",
-    "line": 485,
+    "line": 489,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148124,7 +148367,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Change-audit contract and retention-bound baseline",
-    "line": 486,
+    "line": 490,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148189,7 +148432,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 494,
+    "line": 498,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148253,7 +148496,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 497,
+    "line": 501,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148317,7 +148560,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 500,
+    "line": 504,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148381,7 +148624,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 501,
+    "line": 505,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148445,7 +148688,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 503,
+    "line": 507,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148509,7 +148752,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 504,
+    "line": 508,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148573,7 +148816,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 506,
+    "line": 510,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148637,7 +148880,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 509,
+    "line": 513,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148701,7 +148944,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Evidence lifecycle and durable outbox",
-    "line": 511,
+    "line": 515,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148765,7 +149008,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 518,
+    "line": 522,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148831,7 +149074,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 519,
+    "line": 523,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148898,7 +149141,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 520,
+    "line": 524,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -148965,7 +149208,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 521,
+    "line": 525,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149031,7 +149274,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 522,
+    "line": 526,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149095,7 +149338,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 523,
+    "line": 527,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149160,7 +149403,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 525,
+    "line": 529,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149224,7 +149467,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 529,
+    "line": 533,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149287,7 +149530,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Failure policy",
-    "line": 531,
+    "line": 535,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149350,7 +149593,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 538,
+    "line": 542,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149413,7 +149656,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 539,
+    "line": 543,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149476,7 +149719,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 540,
+    "line": 544,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149539,7 +149782,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 541,
+    "line": 545,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149602,7 +149845,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 542,
+    "line": 546,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149665,7 +149908,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 544,
+    "line": 548,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149728,7 +149971,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 546,
+    "line": 550,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149791,7 +150034,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 548,
+    "line": 552,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149854,7 +150097,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 549,
+    "line": 553,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149917,7 +150160,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 558,
+    "line": 562,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -149981,7 +150224,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 560,
+    "line": 564,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150045,7 +150288,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 563,
+    "line": 567,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150109,7 +150352,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 565,
+    "line": 569,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150173,7 +150416,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 567,
+    "line": 571,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150237,7 +150480,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Backup and App data lifecycle",
-    "line": 570,
+    "line": 574,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150301,7 +150544,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Retention",
-    "line": 575,
+    "line": 579,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150366,7 +150609,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Native-First deviations",
-    "line": 580,
+    "line": 584,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150430,7 +150673,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Performance acceptance plan",
-    "line": 585,
+    "line": 589,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150494,7 +150737,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Performance acceptance plan",
-    "line": 590,
+    "line": 594,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150558,7 +150801,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 scope",
-    "line": 598,
+    "line": 602,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150620,7 +150863,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 scope",
-    "line": 600,
+    "line": 604,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150682,7 +150925,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 scope",
-    "line": 602,
+    "line": 606,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150744,7 +150987,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 scope",
-    "line": 604,
+    "line": 608,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150806,7 +151049,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 scope",
-    "line": 605,
+    "line": 609,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150868,7 +151111,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 628,
+    "line": 632,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150930,7 +151173,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 629,
+    "line": 633,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -150992,7 +151235,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 630,
+    "line": 634,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151054,7 +151297,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 631,
+    "line": 635,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151116,7 +151359,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 632,
+    "line": 636,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151178,7 +151421,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 633,
+    "line": 637,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151240,7 +151483,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 634,
+    "line": 638,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151302,7 +151545,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 635,
+    "line": 639,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151364,7 +151607,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 636,
+    "line": 640,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151426,7 +151669,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 637,
+    "line": 641,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151488,7 +151731,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 638,
+    "line": 642,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151550,7 +151793,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 contract",
-    "line": 639,
+    "line": 643,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151612,7 +151855,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 643,
+    "line": 647,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151674,7 +151917,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 644,
+    "line": 648,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151736,7 +151979,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 645,
+    "line": 649,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151798,7 +152041,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 646,
+    "line": 650,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151860,7 +152103,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 647,
+    "line": 651,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151922,7 +152165,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 648,
+    "line": 652,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -151985,7 +152228,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 649,
+    "line": 653,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152047,7 +152290,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Release 1.0 contracts",
-    "line": 650,
+    "line": 654,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152109,7 +152352,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 656,
+    "line": 660,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152171,7 +152414,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 657,
+    "line": 661,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152233,7 +152476,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 658,
+    "line": 662,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152295,7 +152538,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 659,
+    "line": 663,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152357,7 +152600,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 660,
+    "line": 664,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152419,7 +152662,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 661,
+    "line": 665,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152481,7 +152724,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 663,
+    "line": 667,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152543,7 +152786,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 664,
+    "line": 668,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152605,7 +152848,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 674,
+    "line": 678,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152667,7 +152910,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 676,
+    "line": 680,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152729,7 +152972,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 678,
+    "line": 682,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152791,7 +153034,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 680,
+    "line": 684,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152854,7 +153097,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 686,
+    "line": 690,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152916,7 +153159,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 687,
+    "line": 691,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -152978,7 +153221,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 688,
+    "line": 692,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153040,7 +153283,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 689,
+    "line": 693,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153103,7 +153346,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 690,
+    "line": 694,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153165,7 +153408,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 691,
+    "line": 695,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153227,7 +153470,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 692,
+    "line": 696,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153289,7 +153532,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 693,
+    "line": 697,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153351,7 +153594,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 694,
+    "line": 698,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153413,7 +153656,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Automation interface (DEC-12, DL-196)",
-    "line": 695,
+    "line": 699,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153475,7 +153718,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Explainability evidence memory (DEC-09, DL-194) > Minimum durable evidence envelope (ME-1 to ME-10)",
-    "line": 545,
+    "line": 549,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153538,7 +153781,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 616,
+    "line": 620,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153600,7 +153843,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 617,
+    "line": 621,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153662,7 +153905,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 618,
+    "line": 622,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153724,7 +153967,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 619,
+    "line": 623,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153786,7 +154029,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 620,
+    "line": 624,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153848,7 +154091,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 621,
+    "line": 625,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153910,7 +154153,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > IF-11 base contract",
-    "line": 622,
+    "line": 626,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -153972,7 +154215,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Extended Intelligence interface (DEC-10, DL-195) > Stub-based acceptance",
-    "line": 662,
+    "line": 666,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154034,7 +154277,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 214,
+    "line": 217,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154111,7 +154354,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 217,
+    "line": 220,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154188,7 +154431,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 219,
+    "line": 222,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154265,7 +154508,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 224,
+    "line": 227,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154342,7 +154585,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 226,
+    "line": 229,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154419,7 +154662,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 230,
+    "line": 233,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154496,7 +154739,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 234,
+    "line": 237,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154573,7 +154816,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 238,
+    "line": 241,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154655,7 +154898,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Configuration surfaces (PE-03, DL-203)",
-    "line": 245,
+    "line": 248,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154737,7 +154980,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 256,
+    "line": 259,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154817,7 +155060,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 260,
+    "line": 263,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154896,7 +155139,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 265,
+    "line": 268,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -154977,7 +155220,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 273,
+    "line": 276,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155062,7 +155305,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 277,
+    "line": 280,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155145,7 +155388,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 280,
+    "line": 283,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155225,7 +155468,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 283,
+    "line": 286,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155306,7 +155549,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 286,
+    "line": 289,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155386,7 +155629,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 290,
+    "line": 293,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155466,7 +155709,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 293,
+    "line": 296,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155546,7 +155789,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 297,
+    "line": 300,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155626,7 +155869,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 301,
+    "line": 304,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -155705,7 +155948,7 @@
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "Configuration persistence and consistency (DEC-03, DL-191) > Integration Settings and the Connected Storage Dependency Lock (DL-211)",
-    "line": 267,
+    "line": 270,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -158385,14 +158628,14 @@
    }
   },
   {
-   "statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232, DL-234); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, whose caretaker is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
+   "statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232, DL-234); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): the caretaker's role and capability scope for a Person subject, whose caretaker holds a role marked eligible as caretaker (DL-237) and is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 410,
+    "line": 413,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -158400,7 +158643,7 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "9c06d0d2712326af",
+   "key": "f0b2cd0eb491088e",
    "id": "BW-REQ-2300",
    "amendments": [
     {
@@ -158414,6 +158657,10 @@
     {
      "previous_statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
      "similarity": 0.96
+    },
+    {
+     "previous_statement": "Caretaker relationships — Home: Household (Person partition); Authority: FR-04 (DL-231, DL-232, DL-234); Writer: Admin; Note: One caretaker_of record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): Household role and capability scope for a Person subject, whose caretaker is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies.",
+     "similarity": 0.89
     }
    ],
    "status": "ACTIVE",
@@ -158429,7 +158676,8 @@
     "DL-231",
     "DL-232",
     "DL-233",
-    "DL-234"
+    "DL-234",
+    "DL-237"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -158464,6 +158712,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158548,6 +158797,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158635,6 +158885,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158720,6 +158971,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158806,6 +159058,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158888,6 +159141,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -158969,6 +159223,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159056,6 +159311,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159135,6 +159391,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159217,6 +159474,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159299,6 +159557,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159383,6 +159642,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159466,6 +159726,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159549,6 +159810,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159636,6 +159898,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159722,6 +159985,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
@@ -159804,6 +160068,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159887,6 +160152,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159905,14 +160171,14 @@
    }
   },
   {
-   "statement": "Household roles — Home: Household; Authority: FR-04 (DL-31, DL-71, DL-235); Writer: Admin, in Core Settings; Note: The household's own roles by stable identifier: name, status and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned.",
+   "statement": "Household roles — Home: Household; Authority: FR-04 (DL-31, DL-71, DL-235, DL-237); Writer: Admin, in Core Settings; Note: The household's own roles by stable identifier: name, status, whether the role is eligible as caretaker (Household yes, Guest and added roles no until chosen; DL-237) and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned.",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 419,
+    "line": 422,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -159920,8 +160186,14 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "794e4963f605dd81",
+   "key": "e8c4665af1e2aca2",
    "id": "BW-REQ-2318",
+   "amendments": [
+    {
+     "previous_statement": "Household roles — Home: Household; Authority: FR-04 (DL-31, DL-71, DL-235); Writer: Admin, in Core Settings; Note: The household's own roles by stable identifier: name, status and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned.",
+     "similarity": 0.81
+    }
+   ],
    "status": "ACTIVE",
    "title": "Household roles — Home: Household;",
    "function": "BW-FN-04",
@@ -159933,7 +160205,8 @@
     "DL-31",
     "DL-71",
     "DL-193",
-    "DL-235"
+    "DL-235",
+    "DL-237"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -159975,6 +160248,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -159996,14 +160270,14 @@
    }
   },
   {
-   "statement": "Function permissions — Home: Trust; Authority: FR-08 (DL-36, DL-235); Writer: Admin, in Core Settings; Note: Per Home Assistant function, the roles that may view it and those that may control it, with history; default none; ineffective while the function is unavailable; never recovered.",
+   "statement": "Function permissions — Home: Trust; Authority: FR-08 (DL-36, DL-235, DL-237); Writer: Admin, in Core Settings; Note: Per catalog function (DL-237), the roles that may view it and those that may control it, with history; default none; ineffective while the function is unavailable or not in the stored catalog; never recovered.",
    "feature": "CAP-021",
    "type": "PRODUCT",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/contracts/foundation-contract.md",
     "section": "People boundary (DEC-08, DL-193)",
-    "line": 420,
+    "line": 423,
     "existing_id": null,
     "decision_status": "Canonical contract",
     "revision": "7c43fd3",
@@ -160011,8 +160285,14 @@
    },
    "contract": "docs/contracts/foundation-contract.md",
    "extraction_confidence": "HIGH (contract unit)",
-   "key": "9c06e98f2355b078",
+   "key": "d3271d743d7016d9",
    "id": "BW-REQ-2319",
+   "amendments": [
+    {
+     "previous_statement": "Function permissions — Home: Trust; Authority: FR-08 (DL-36, DL-235); Writer: Admin, in Core Settings; Note: Per Home Assistant function, the roles that may view it and those that may control it, with history; default none; ineffective while the function is unavailable; never recovered.",
+     "similarity": 0.8
+    }
+   ],
    "status": "ACTIVE",
    "title": "Function permissions — Home: Trust;",
    "function": "BW-FN-04",
@@ -160023,7 +160303,8 @@
    "decisions": [
     "DL-36",
     "DL-193",
-    "DL-235"
+    "DL-235",
+    "DL-237"
    ],
    "definition_gap": null,
    "granularity": "SINGLE",
@@ -160035,6 +160316,7 @@
    ],
    "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_capability_catalog.py::test_permissions_saved_under_a_domain_name_are_read_and_kept_under_the_catalog_id",
     "tests/components/htbw/test_household_roles.py::test_a_save_that_stops_half_way_leaves_no_unintended_permission",
     "tests/components/htbw/test_household_roles.py::test_core_settings_manages_roles_and_function_permissions",
     "tests/components/htbw/test_household_roles.py::test_each_function_names_many_roles_and_operations_are_never_collapsed",
@@ -160061,6 +160343,7 @@
     "DL-233",
     "DL-234",
     "DL-235",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
@@ -160083,9 +160366,9 @@
   },
   {
    "statement": "2. Permissions are function first. Core Settings lists each available function and, for it, the roles that may view it and the roles that may control it, chosen explicitly; one function may name many roles and one role many functions. View and control stay separate operations (DL-36), and the existing Risk Class and identity requirements (DL-76) still apply after a role permits a function, so a permission never bypasses an identity check or a confirmation. The permissions are access-granting records kept in htbw.trust (DEC-08, DL-193), evaluated on the server by the existing Trust model; no second policy engine, Store or vocabulary is created.",
-   "feature": "CAP-025",
+   "feature": "CAP-041",
    "type": "PRODUCT",
-   "assignment_basis": "keyword match among CAP-025, CAP-041 (all governed by DL-235)",
+   "assignment_basis": "assigned by hand among CAP-025, CAP-041 (DL-237 clause 6 (c))",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/governance/decision-ledger.md",
@@ -160098,11 +160381,17 @@
    },
    "contract": null,
    "extraction_confidence": "MEDIUM (decision clause)",
-   "key": "43196cdc5c9d40a9",
+   "key": "aa180bda84afc484",
    "id": "BW-REQ-2320",
+   "amendments": [
+    {
+     "previous_statement": "2. Permissions are function first. Core Settings lists each available function and, for it, the roles that may view it and the roles that may control it, chosen explicitly; one function may name many roles and one role many functions. View and control stay separate operations (DL-36), and the existing Risk Class and identity requirements (DL-76) still apply after a role permits a function, so a permission never bypasses an identity check or a confirmation. The permissions are access-granting records kept in htbw.trust (DEC-08, DL-193), evaluated on the server by the existing Trust model; no second policy engine, Store or vocabulary is created.",
+     "similarity": 1.0
+    }
+   ],
    "status": "ACTIVE",
    "title": "2.",
-   "function": "BW-FN-04",
+   "function": "BW-FN-15",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
@@ -160117,48 +160406,40 @@
    "granularity": "SINGLE",
    "issues": [],
    "work_packages": [
-    "WP-21",
     "WP-24"
    ],
-   "native_ha": "Native users and admin flag never imply authority (DL-57); Core grants (feature level; requirement-level assessment at implementation, DL-175)",
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
     "tests/components/htbw/test_household_roles.py::test_a_role_change_and_a_retired_role_take_effect_at_once",
     "tests/components/htbw/test_household_roles.py::test_core_settings_manages_roles_and_function_permissions",
     "tests/components/htbw/test_household_roles.py::test_each_function_names_many_roles_and_operations_are_never_collapsed",
     "tests/components/htbw/test_household_roles.py::test_new_and_unavailable_functions_permit_nobody",
     "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until that card's Save, then read back",
-    "tests/frontend/settings.test.mjs::function first: each function lists every role, for viewing and for controlling",
+    "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function",
     "tests/frontend/settings.test.mjs::only real changes are sent, each card's on its own: names, removals and permissions"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08",
-    "DL-187",
-    "DL-228",
-    "DL-229",
-    "DL-230",
     "DL-231",
     "DL-232",
     "DL-233",
-    "DL-234",
     "DL-235",
     "DL-236",
-    "DL-56"
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-08",
     "responsibilities": [
-     "FR-08",
-     "FR-02"
+     "FR-08"
     ],
     "role": "R1 home",
     "coverage": "HOME",
@@ -160170,9 +160451,9 @@
   },
   {
    "statement": "4. Guest is the governed fallback role. When Identity cannot sufficiently establish a known Person, the interaction is evaluated under the Guest profile with the household's Guest role; Identity stays Unknown or insufficient, and nothing is attributed to a Person, invented or named. The Guest role is configured through the same function permissions, inherits nothing from any other role, and is never chosen automatically for a new function. A resolved Person is evaluated with their own role only, never with the Guest role's permissions, so the Guest profile never overrides a resolved Person's denial (DL-93 hierarchy).",
-   "feature": "CAP-025",
+   "feature": "CAP-041",
    "type": "PRODUCT",
-   "assignment_basis": "keyword match among CAP-025, CAP-041 (all governed by DL-235)",
+   "assignment_basis": "assigned by hand among CAP-025, CAP-041 (DL-237 clause 6 (c))",
    "source": {
     "repository": "homes_that_behave_well",
     "path": "docs/governance/decision-ledger.md",
@@ -160185,11 +160466,17 @@
    },
    "contract": null,
    "extraction_confidence": "MEDIUM (decision clause)",
-   "key": "cabebb860f8fb368",
+   "key": "0fa075b5ef1bc27b",
    "id": "BW-REQ-2321",
+   "amendments": [
+    {
+     "previous_statement": "4. Guest is the governed fallback role. When Identity cannot sufficiently establish a known Person, the interaction is evaluated under the Guest profile with the household's Guest role; Identity stays Unknown or insufficient, and nothing is attributed to a Person, invented or named. The Guest role is configured through the same function permissions, inherits nothing from any other role, and is never chosen automatically for a new function. A resolved Person is evaluated with their own role only, never with the Guest role's permissions, so the Guest profile never overrides a resolved Person's denial (DL-93 hierarchy).",
+     "similarity": 1.0
+    }
+   ],
    "status": "ACTIVE",
    "title": "4.",
-   "function": "BW-FN-04",
+   "function": "BW-FN-15",
    "product": "BehavesWell Core",
    "release_class": "R1-COMMITTED",
    "release": "1.0",
@@ -160202,43 +160489,35 @@
    "granularity": "SINGLE",
    "issues": [],
    "work_packages": [
-    "WP-21",
     "WP-24"
    ],
-   "native_ha": "Native users and admin flag never imply authority (DL-57); Core grants (feature level; requirement-level assessment at implementation, DL-175)",
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
     "tests/components/htbw/test_household_roles.py::test_the_guest_role_is_used_only_without_a_resolved_person",
     "tests/frontend/people.test.mjs::BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show readiness only; nothing is invented"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
-   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
-    "status": "AUTOMATED VERIFIED",
-    "basis": "requirement-level test link",
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-08",
-    "DL-187",
-    "DL-228",
-    "DL-229",
-    "DL-230",
     "DL-231",
     "DL-232",
     "DL-233",
-    "DL-234",
     "DL-235",
     "DL-236",
-    "DL-56"
+    "DL-237"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
     "responsibility": "FR-08",
     "responsibilities": [
-     "FR-08",
-     "FR-02"
+     "FR-08"
     ],
     "role": "R1 home",
     "coverage": "HOME",
@@ -160315,6 +160594,7 @@
     "DL-234",
     "DL-235",
     "DL-236",
+    "DL-237",
     "DL-56"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
@@ -160912,6 +161192,7 @@
    "native_ha": "Not assessed (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
     "tests/components/htbw/test_room_postures.py::test_the_posture_vocabulary_saves_on_its_own_and_creates_no_behaviour",
+    "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
     "tests/frontend/people-panel.test.mjs::Settings: a refused save is shown on its card, keeps the choices, and the page is read again",
     "tests/frontend/people-panel.test.mjs::Settings: each card saves on its own and clears only its own changes",
     "tests/frontend/people-panel.test.mjs::Settings: leaving with several cards changed saves each through its own Save",
@@ -160938,6 +161219,465 @@
     "responsibility": "FR-18",
     "responsibilities": [
      "FR-18"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "Capability catalog — Home: Household; Authority: FR-04 (DL-237); Writer: Admin, by Refresh Capabilities; Note: The capabilities Home Assistant offered at the last Refresh, by catalog identifier, with View and Take Action applicability and contributing integrations; written only by Refresh, which never grants; a returning capability is effective only after a Refresh.",
+   "feature": "CAP-021",
+   "type": "PRODUCT",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/contracts/foundation-contract.md",
+    "section": "People boundary (DEC-08, DL-193)",
+    "line": 424,
+    "existing_id": null,
+    "decision_status": "Canonical contract",
+    "revision": "7c43fd3",
+    "kind": "contract row"
+   },
+   "contract": "docs/contracts/foundation-contract.md",
+   "extraction_confidence": "HIGH (contract unit)",
+   "key": "a9c237ad89847a61",
+   "id": "BW-REQ-2330",
+   "status": "ACTIVE",
+   "title": "Capability catalog — Home: Household;",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-FND",
+   "decisions": [
+    "DL-193",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [
+    225
+   ],
+   "work_packages": [
+    "WP-21"
+   ],
+   "native_ha": "Native person; Core extension records (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_capability_catalog.py::test_the_record_is_read_whole_or_not_at_all"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-230",
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-234",
+    "DL-235",
+    "DL-237",
+    "DL-56"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-04",
+    "responsibilities": [
+     "FR-04",
+     "FR-01",
+     "FR-02",
+     "FR-07",
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "1. One capability catalog. Room Vocabulary and Function Permissions take their capability identities from one catalog, the BehavesWell capability catalog Room Vocabulary already used (vocabulary.py), extended with each capability's household-facing category and whether View and Take Action apply; no third catalog or Store is created. Room Vocabulary shows the capabilities a Room assigns entities to; Function Permissions shows those a role may view or operate; both use the same stable identifier. A capability supports Take Action only where Home Assistant offers an operation for it (for example a calendar only with the native create-event feature), and a read-only capability, such as a measurement, offers no control. Several integrations contributing to one capability give one entry; an installed integration is never by itself an authorized or operational function. Mail has no supported native interface and is not in the catalog; General Reasoning stays outside it (DL-93).",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "assignment_basis": "assigned by hand among CAP-006, CAP-025, CAP-041 (DL-237 clause 6 (c))",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-237 clause 1",
+    "line": 434,
+    "existing_id": "DL-237",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "52d2095d04b46c5b",
+   "id": "BW-REQ-2331",
+   "status": "ACTIVE",
+   "title": "1.",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-93",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_capability_catalog.py::test_one_catalog_with_one_identity_for_both_presentations",
+    "tests/components/htbw/test_capability_catalog.py::test_the_live_view_comes_from_home_assistants_registry",
+    "tests/components/htbw/test_capability_catalog.py::test_the_native_feature_bits_are_home_assistants",
+    "tests/components/htbw/test_capability_catalog.py::test_view_and_control_apply_only_where_the_capability_supports_them",
+    "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-235",
+    "DL-236",
+    "DL-237"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "2. Refresh Capabilities. An administrator-only *Refresh Capabilities* action in Core Settings reads Home Assistant's current entity registry, reconciles it with the stored catalog in htbw.household, and reports the capabilities that are new, no longer available, returned or changed. Only Refresh writes the stored catalog; no authorization decision rediscovers providers. Refresh never grants: a new capability permits no role until an administrator chooses one, and every existing role choice, stable identifier and history is kept. A Home Assistant capability is effective only while it is both in the stored catalog and available in Home Assistant now, so one that disappears stops permitting anything at once, before any Refresh, and one that returns is effective again only after a Refresh revalidates it. BehavesWell's own capabilities follow their contracts (Room Posture, DL-236) and need no Refresh. Permissions saved earlier under a Home Assistant domain name are read under the catalog identifier and moved there on the next save, losing nothing.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "assignment_basis": "assigned by hand among CAP-006, CAP-025, CAP-041 (DL-237 clause 6 (c))",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-237 clause 2",
+    "line": 434,
+    "existing_id": "DL-237",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "ffc65ace2087e3c5",
+   "id": "BW-REQ-2332",
+   "status": "ACTIVE",
+   "title": "2.",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-236",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_capability_catalog.py::test_a_refresh_records_what_changed_and_grants_nothing",
+    "tests/components/htbw/test_capability_catalog.py::test_changed_support_is_recorded_and_the_live_view_only_narrows_it",
+    "tests/components/htbw/test_capability_catalog.py::test_permissions_saved_under_a_domain_name_are_read_and_kept_under_the_catalog_id",
+    "tests/components/htbw/test_capability_catalog.py::test_room_posture_follows_its_own_contract_and_needs_no_refresh",
+    "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+    "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-235",
+    "DL-236",
+    "DL-237"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "3. Guest is the default role. A Person with no assigned role has the household's Guest role, by its stable identifier, until another role is saved; Person Setup shows the Guest role's current name, never *Not set*, and no stored record is migrated. A known Person with the Guest role remains that known Person, attributed as themself; an unidentified interaction remains Unknown and is evaluated under the Guest profile (DL-235 clause 4). No Guest Person is created, and the Guest profile never overrides a resolved Person's own role.",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "assignment_basis": "assigned by hand among CAP-006, CAP-025, CAP-041 (DL-237 clause 6 (c))",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-237 clause 3",
+    "line": 434,
+    "existing_id": "DL-237",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "adfe368ef8f9480a",
+   "id": "BW-REQ-2333",
+   "status": "ACTIVE",
+   "title": "3.",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-235",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_household_roles.py::test_a_role_change_and_a_retired_role_take_effect_at_once"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-235",
+    "DL-236",
+    "DL-237"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "4. Roles decide caretaker eligibility. Each household role has an *Eligible as caretaker* setting in Core Settings, saved with the Roles card. Household is eligible and Guest is not, as before; a role the household adds is not eligible until an administrator chooses so. A Person may be chosen as caretaker only while their effective role is eligible and the other caretaker rules hold (an existing Person other than the subject, not a Minor, DL-234 clause 3); Person Setup offers only such People, with multiple caretakers by checkbox as before, and the server checks the same rule at every assignment and every delegated consent action. Eligibility creates no assignment and caretaker status still comes only from active assignments (DL-232). When a role stops being eligible, or a caretaker's role changes to one that is not, every affected assignment is ineffective at once and shown as such, its history is kept, nothing transfers and no consent changes.",
+   "feature": "CAP-025",
+   "type": "PRODUCT",
+   "assignment_basis": "assigned by hand among CAP-006, CAP-025, CAP-041 (DL-237 clause 6 (c))",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-237 clause 4",
+    "line": 434,
+    "existing_id": "DL-237",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "9567632f1deac324",
+   "id": "BW-REQ-2334",
+   "status": "ACTIVE",
+   "title": "4.",
+   "function": "BW-FN-04",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-232",
+    "DL-234",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "COMPOUND (decompose)",
+   "issues": [],
+   "work_packages": [
+    "WP-21",
+    "WP-24"
+   ],
+   "native_ha": "Native users and admin flag never imply authority (DL-57); Core grants (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/components/htbw/test_person_care.py::test_the_role_decides_who_may_be_a_caretaker_and_losing_it_changes_no_consent",
+    "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
+    "tests/frontend/settings.test.mjs::caretaker eligibility is saved with the Roles card, and only when it changes"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
+   "implementation": {
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DEC-08",
+    "DL-187",
+    "DL-228",
+    "DL-229",
+    "DL-230",
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-234",
+    "DL-235",
+    "DL-236",
+    "DL-237",
+    "DL-56"
+   ],
+   "requirement_class": "SOURCE REQUIRING REVIEW",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08",
+     "FR-02"
+    ],
+    "role": "R1 home",
+    "coverage": "HOME",
+    "conditions": [],
+    "amended_by": [],
+    "duplicate_of": null,
+    "basis": "Foundation register feature assignment (foundation.json); requirement-level design is confirmed at implementation (DL-182)"
+   }
+  },
+  {
+   "statement": "5. Function Permissions in one card. The Function Permissions card holds two cards, Can view and Can control, side by side where the width allows and stacked when narrow, listing the same functions in the same order, each with the roles permitted; where an operation does not apply the card says *Not applicable*. Every checkbox names the function, the role and the operation. One Save and one Cancel commit or discard both together; Roles, Function Permissions and Room Postures still save independently (DL-236 clause 4).",
+   "feature": "CAP-041",
+   "type": "PRODUCT",
+   "assignment_basis": "assigned by hand among CAP-006, CAP-025, CAP-041 (DL-237 clause 6 (c))",
+   "source": {
+    "repository": "homes_that_behave_well",
+    "path": "docs/governance/decision-ledger.md",
+    "section": "DL-237 clause 5",
+    "line": 434,
+    "existing_id": "DL-237",
+    "decision_status": "Accepted",
+    "revision": "7c43fd3",
+    "kind": "decision clause"
+   },
+   "contract": null,
+   "extraction_confidence": "MEDIUM (decision clause)",
+   "key": "6b0ce419c7c177ef",
+   "id": "BW-REQ-2335",
+   "status": "ACTIVE",
+   "title": "5.",
+   "function": "BW-FN-15",
+   "product": "BehavesWell Core",
+   "release_class": "R1-COMMITTED",
+   "release": "1.0",
+   "component": "CMP-OPT",
+   "decisions": [
+    "DL-236",
+    "DL-237"
+   ],
+   "definition_gap": null,
+   "granularity": "SINGLE",
+   "issues": [],
+   "work_packages": [
+    "WP-24"
+   ],
+   "native_ha": "Core policy evaluation (no native equivalent) (feature level; requirement-level assessment at implementation, DL-175)",
+   "tests": [
+    "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
+    "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
+   "runtime_verification": "NOT APPLICABLE (not implemented)",
+   "implementation": {
+    "status": "NOT STARTED",
+    "basis": "feature not implemented",
+    "modules": []
+   },
+   "owner_runtime_evidence": null,
+   "acceptance_status": "NOT ACCEPTED",
+   "required_decisions": [
+    "DL-231",
+    "DL-232",
+    "DL-233",
+    "DL-235",
+    "DL-236",
+    "DL-237"
+   ],
+   "requirement_class": "ARCHITECTURAL CONSTRAINT",
+   "architecture": {
+    "responsibility": "FR-08",
+    "responsibilities": [
+     "FR-08"
     ],
     "role": "R1 home",
     "coverage": "HOME",

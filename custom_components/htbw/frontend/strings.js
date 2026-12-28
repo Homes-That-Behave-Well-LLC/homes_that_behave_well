@@ -347,6 +347,20 @@ export const STRINGS = Object.freeze({
     airq_mold_index: "air-Q Mold-Free Index",
     todo: "To-do lists",
     assets: "Assets (Asset Intelligence)",
+    // Home Assistant domains Function Permissions presents (DL-237), by Home Assistant's
+    // own names, and BehavesWell's own capabilities (DL-236).
+    alarm_control_panel: "Alarm control panel",
+    camera: "Camera",
+    fan: "Fan",
+    humidifier: "Humidifier",
+    lawn_mower: "Lawn mower",
+    lock: "Lock",
+    siren: "Siren",
+    switch: "Switch",
+    vacuum: "Vacuum",
+    valve: "Valve",
+    water_heater: "Water heater",
+    room_posture: "Room Posture",
   }),
   functions: Object.freeze({
     voice_input: "Voice input",
@@ -477,8 +491,12 @@ export const STRINGS = Object.freeze({
     newRoleName: "New role name",
     usedBy: (names) => `Assigned to ${names.join(", ")}`,
     notAssigned: "Not assigned to anyone",
-    guestRole: "Used when the Home hasn't recognized who's there",
-    caretakerRole: "Caretakers are chosen from People with this role",
+    guestRole: "Used when the Home hasn't recognized who's there, and for anyone without another role",
+    // Caretaker eligibility is the role's (DL-237).
+    eligible: "Eligible as caretaker",
+    eligibleFor: (name) => `People with the ${name} role can be chosen as a caretaker`,
+    cancel: "Cancel",
+    cancelLabel: (card) => `Discard unsaved changes to ${card}`,
     cantRemoveAssigned: "Can't be removed while it's assigned",
     removeRole: "Remove",
     removeRoleLabel: (name) => `Remove the ${name} role`,
@@ -492,36 +510,47 @@ export const STRINGS = Object.freeze({
     unnamed: "New role",
     functionsTitle: "Function permissions",
     functionsIntro:
-      "For each function Home Assistant has, choose the roles that may view it and control " +
-      "it. A function no role is chosen for can't be used. These choices never skip the " +
-      "identity checks and confirmations a function needs.",
-    noFunctions: "Home Assistant has no functions to set up yet.",
+      "For each function this home has, choose the roles that may view it and the roles " +
+      "that may control it. A function no role is chosen for can't be used. These choices " +
+      "never skip the identity checks and confirmations a function needs, and never reach " +
+      "another Person's private calendar, lists or messages.",
+    noFunctions: "No functions are recorded yet. Choose Refresh Capabilities to find them.",
     permissionsUnavailable: "Function permissions can't be read right now, so none are in effect.",
-    unavailableFunction: "Not in Home Assistant now: kept, but not in effect",
+    unavailableFunction: "Not available now: kept, but not in effect",
+    notApplicable: "Not applicable",
+    notApplicableFor: (op, fn) => `${op} doesn't apply to ${fn}`,
     view: "Can view",
     control: "Can control",
-    operationFor: (op, fn) => `${op}: ${fn}`,
-    // Home Assistant's own names for its entity domains.
-    functions: Object.freeze({
-      alarm_control_panel: "Alarm control panel",
-      camera: "Camera",
-      climate: "Climate",
-      cover: "Cover",
-      fan: "Fan",
-      humidifier: "Humidifier",
-      lawn_mower: "Lawn mower",
-      light: "Light",
-      lock: "Lock",
-      media_player: "Media player",
-      remote: "Remote",
-      siren: "Siren",
-      switch: "Switch",
-      vacuum: "Vacuum",
-      valve: "Valve",
-      water_heater: "Water heater",
-      // BehavesWell's own functions (DL-236).
-      room_posture: "Room Posture",
+    permissionFor: (op, fn, role) => `${op}: ${fn}, ${role}`,
+    // How functions are grouped (the catalog's categories, DL-237).
+    categories: Object.freeze({
+      devices: "Devices",
+      interaction: "Interaction",
+      environment: "Environment",
+      information: "Information",
+      behaveswell: "BehavesWell",
     }),
+    // Refresh Capabilities (DL-237): an administrator's intentional reconciliation.
+    refresh: "Refresh Capabilities",
+    refreshLabel: "Refresh Capabilities from Home Assistant",
+    refreshing: "Refreshing…",
+    refreshedAt: (when) => `Capabilities last refreshed ${when}.`,
+    neverRefreshed: "Capabilities haven't been refreshed yet.",
+    refreshSuggested: "Home Assistant has changed since the last refresh. Refresh Capabilities to review it.",
+    refreshNoGrant: "Refreshing never gives a role a permission: anything new starts with no roles.",
+    refreshResult: (r) => {
+      const parts = [];
+      if (r.new.length) parts.push(`${r.new.length} new`);
+      if (r.returned.length) parts.push(`${r.returned.length} available again`);
+      if (r.unavailable.length) parts.push(`${r.unavailable.length} no longer available`);
+      if (r.changed.length) parts.push(`${r.changed.length} changed`);
+      return parts.length ? `Refreshed: ${parts.join(", ")}.` : "Refreshed: nothing changed.";
+    },
+    refreshResultNames: (label, names) => `${label}: ${names.join(", ")}`,
+    refreshNew: "New, with no roles yet",
+    refreshReturned: "Available again, with no roles in effect until chosen again",
+    refreshUnavailable: "No longer available: kept, not in effect",
+    refreshChanged: "Changed",
     save: "Save",
     saveLabel: "Save roles and function permissions",
     saveRolesLabel: "Save roles",
@@ -578,6 +607,7 @@ export const STRINGS = Object.freeze({
       invalid_format: "Every role needs a name of up to 64 characters.",
       settings_unavailable: "These settings can't be read right now. Nothing changed.",
       permissions_not_saved: "The function permissions couldn't be saved. Nothing changed.",
+      catalog_not_saved: "The capabilities couldn't be refreshed. Nothing changed.",
       roles_not_saved:
         "The function permissions were saved, but the role changes weren't. A new role has " +
         "no permissions in effect until it's saved. Save again to finish.",
@@ -691,7 +721,6 @@ export const STRINGS = Object.freeze({
       role: "Role",
       // Default names of the two seeded roles (DL-235); the household may rename them.
       roles: Object.freeze({ household: "Household", guest: "Guest" }),
-      noRole: "Not set",
       minor: "Minor",
       yes: "Yes",
       no: "No",
@@ -709,7 +738,7 @@ export const STRINGS = Object.freeze({
       inactive: Object.freeze({
         person_missing: "No longer a Person in Home Assistant",
         care_not_required: "Not needed: this Person no longer needs a caretaker",
-        caretaker_not_household: (role) => `Not in effect: doesn't have the ${role} role`,
+        caretaker_role_not_eligible: "Not in effect: their role isn't eligible as caretaker",
         caretaker_minor: "Not in effect: a minor can't be a caretaker of a Person",
       }),
       revokedOn: (when) => `Removed ${when}`,
@@ -736,9 +765,9 @@ export const STRINGS = Object.freeze({
       notYetGrantable:
         "Managing voice enrollment and asking to remove a Voiceprint aren't part of it yet. " +
         "They arrive with voice enrollment.",
-      noCandidates: (role) =>
-        `No one else can be chosen. A caretaker is another Person with the ${role} role who ` +
-        "isn't a minor.",
+      noCandidates:
+        "No one else can be chosen. A caretaker is another Person whose role is eligible as " +
+        "caretaker in Settings, and who isn't a minor.",
       save: "Save",
       saveLabel: (name) => `Save care and responsibility for ${name}`,
       caretakerOf: "Caretaker of",
@@ -769,15 +798,15 @@ export const STRINGS = Object.freeze({
         no_such_person: "That Person no longer exists in Home Assistant.",
         self_assignment: "A Person can't be their own caretaker.",
         care_not_required: "This Person doesn't need a caretaker.",
-        caretaker_not_household: (role) => `A caretaker needs the ${role} role.`,
+        caretaker_role_not_eligible: "A caretaker needs a role that's eligible as caretaker.",
         caretaker_minor: "A minor can't be a caretaker of a Person.",
         already_assigned: "That Person is already a caretaker here.",
         no_relationship: "That caretaker was already removed.",
         invalid_setup: "That change isn't valid.",
         invalid_format: "That change isn't valid.",
-        caretaker_not_eligible: (role) =>
-          `This caretaker can't be given consent responsibility now. They need the ${role} ` +
-          "role and can't be a minor.",
+        caretaker_not_eligible:
+          "This caretaker can't be given consent responsibility now. Their role needs to be " +
+          "eligible as caretaker, and they can't be a minor.",
         permissions_not_saved:
           "The caretaker's consent responsibility wasn't saved, so they can't manage consent. " +
           "What's shown is what's in effect. Try again.",

@@ -12,15 +12,15 @@ never in a new Store or a second policy engine.
         "changed": {"at", "actor"},
         "history": [{"at", "actor", "view", "control"}, ...]}}}
 
-**Functions are Home Assistant's own.** A function is a Home Assistant entity domain
-(``Platform``) that a household operates, named as Home Assistant names it, never a
-vocabulary of BehavesWell's own or one per integration (DL-175). The catalog holds the
-functions the household's Home Assistant has now: a domain in ``FUNCTION_DOMAINS`` with at
-least one enabled entity in the entity registry. It is rebuilt when the entity registry
-changes (a Home Assistant lifecycle event), never discovered again for each request.
-BehavesWell's own capabilities join the catalog only through their own approved contracts
-when they are built (``BEHAVESWELL_FUNCTIONS``): **Room Posture** (DL-236) is the first, and
-it is available while at least one Place uses Room Postures (``role_settings``).
+**Functions are the catalog's capabilities** (DL-237). A function is a capability of the
+one capability catalog (``vocabulary.CATALOG``) that can be viewed or operated, by the same
+stable identifier Room Vocabulary uses: ``lighting``, ``covers``, ``lock``, ``room_posture``
+and so on. Which of them the household has, and which operations each supports, is the
+administrator's last Refresh Capabilities, checked against the live entity registry
+(``capability_catalog.py``); nothing is discovered while a decision is made. Permissions
+saved before DL-237 under a Home Assistant domain name are read under the catalog's
+identifier for that domain (``LEGACY_FUNCTIONS``) and written back under it on the next
+change, history included.
 
 **Operations are never collapsed** (DL-36). Each function has two permissions, matching
 Operational Trust's Operation Types: **View** (Read: see its state) and **Control** (Write:
@@ -32,16 +32,19 @@ Rules this module enforces:
 
 - **Default deny.** A function nobody has configured permits no role, so a newly
   available function is never usable until the household chooses its roles, and the
-  Guest role never gains a function by itself.
-- **Unavailable keeps its configuration.** A function that is no longer in the catalog
-  keeps its stored roles, is shown as unavailable and permits nothing until Home
-  Assistant has it again.
+  Guest role never gains a function by itself. A Refresh never grants anything.
+- **Unavailable keeps its configuration.** A function that is no longer available keeps
+  its stored roles, is shown as unavailable and permits nothing until a Refresh finds it
+  again.
+- **Only applicable operations.** An operation the capability does not support (control
+  of a sensor) is never permitted, whatever is stored.
 - **Only live, active roles.** A role that is retired or not in the registry permits
   nothing, wherever it is still stored; a write keeps only active roles.
-- **The effective role** (DL-93, DL-228, DL-235): a resolved Person is evaluated under
-  their own role only, and one without a role is permitted nothing; the Guest role is
-  used only when Identity has not resolved a Person, and it never overrides a resolved
-  Person's denial. A Guest evaluation names no Person.
+- **The effective role** (DL-93, DL-228, DL-235, DL-237): a resolved Person is evaluated
+  under their own role; a Person with no role saved has the Guest role, and is still that
+  known Person. When Identity has not resolved a Person, the Guest profile is used with
+  the Guest role and names no Person. The Guest profile never overrides a resolved
+  Person's denial.
 - **Fail closed.** An unreadable ``htbw.trust`` or ``htbw.household`` permits nothing.
 """
 
@@ -53,48 +56,20 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from homeassistant.const import Platform
-from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
-
+from .capability_catalog import PERMISSION_CAPABILITIES
 from .household_roles import GUEST_ROLE, role_registry
-from .room_postures import FUNCTION_ROOM_POSTURE
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
 OPERATION_VIEW = "view"
 OPERATION_CONTROL = "control"
 OPERATIONS = (OPERATION_VIEW, OPERATION_CONTROL)
 
-# Home Assistant entity platforms a household operates. Home Assistant's own domains,
-# never a BehavesWell vocabulary (DL-175, DL-235).
-FUNCTION_DOMAINS: tuple[str, ...] = tuple(
-    sorted(
-        p.value
-        for p in (
-            Platform.ALARM_CONTROL_PANEL,
-            Platform.CAMERA,
-            Platform.CLIMATE,
-            Platform.COVER,
-            Platform.FAN,
-            Platform.HUMIDIFIER,
-            Platform.LAWN_MOWER,
-            Platform.LIGHT,
-            Platform.LOCK,
-            Platform.MEDIA_PLAYER,
-            Platform.REMOTE,
-            Platform.SIREN,
-            Platform.SWITCH,
-            Platform.VACUUM,
-            Platform.VALVE,
-            Platform.WATER_HEATER,
-        )
-    )
-)
-
-# BehavesWell's own functions, each built under its own approved contract (DL-235 clause 7).
-BEHAVESWELL_FUNCTIONS: tuple[str, ...] = (FUNCTION_ROOM_POSTURE,)
-# Every function a permission may name: Home Assistant's domains, then BehavesWell's own.
-FUNCTIONS: tuple[str, ...] = FUNCTION_DOMAINS + BEHAVESWELL_FUNCTIONS
+# Every function a permission may name: the catalog's capabilities that can be viewed or
+# operated (DL-237).
+FUNCTIONS: tuple[str, ...] = PERMISSION_CAPABILITIES
+# Home Assistant domain names permissions were saved under before DL-237, and the catalog
+# identifier each is read as. A domain the catalog names alike (climate, lock, ...) needs none.
+LEGACY_FUNCTIONS: dict[str, str] = {"light": "lighting", "cover": "covers", "media_player": "media"}
 
 _FIELDS = {OPERATION_VIEW, OPERATION_CONTROL, "changed", "history"}
 _HISTORY_FIELDS = {"at", "actor", OPERATION_VIEW, OPERATION_CONTROL}
@@ -147,9 +122,10 @@ def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermis
     if not isinstance(stored, dict):
         raise ValueError(f"{SECTION_FUNCTION_PERMISSIONS} must be a mapping")
     result: dict[str, FunctionPermission] = {}
-    for function, raw in stored.items():
-        if function not in FUNCTIONS:
-            raise ValueError("Unknown function")
+    for key, raw in stored.items():
+        function = LEGACY_FUNCTIONS.get(key, key)
+        if function not in FUNCTIONS or function in result:
+            raise ValueError("Unknown or repeated function")
         if not isinstance(raw, dict) or set(raw) != _FIELDS or not _evidence(raw["changed"]):
             raise ValueError("Malformed function permission")
         history = raw["history"]
@@ -188,6 +164,11 @@ def apply_function_permissions(
             if not set(chosen) <= allowed:
                 raise FunctionPermissionError(ERR_INVALID)
     section = content.setdefault(SECTION_FUNCTION_PERMISSIONS, {})
+    # A permission saved under a Home Assistant domain name moves to the catalog identifier,
+    # with its history, so nothing is lost and nothing is stored twice (DL-237).
+    for legacy, function in LEGACY_FUNCTIONS.items():
+        if legacy in section:
+            section[function] = section.pop(legacy)
     evidence = {"at": at, "actor": actor}
     for function in sorted(set(current) | set(changes)):
         held = current.get(function, FunctionPermission(function))
@@ -212,29 +193,6 @@ def apply_function_permissions(
     function_permissions(content)
 
 
-def build_catalog(hass: HomeAssistant) -> frozenset[str]:
-    """The functions Home Assistant has now: a domain with an enabled registered entity."""
-    registry = er.async_get(hass)
-    return frozenset(
-        entry.domain
-        for entry in registry.entities.values()
-        if entry.domain in FUNCTION_DOMAINS and entry.disabled_by is None
-    )
-
-
-@callback
-def async_track_function_catalog(hass: HomeAssistant, entry: Any) -> None:
-    """Keep the entry's function catalog current with the entity registry (lifecycle)."""
-    runtime = entry.runtime_data
-    runtime.functions = build_catalog(hass)
-
-    @callback
-    def _changed(_event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        runtime.functions = build_catalog(hass)
-
-    entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _changed))
-
-
 class FunctionOutcome(StrEnum):
     """What the household's role configuration says about one function operation.
 
@@ -246,6 +204,7 @@ class FunctionOutcome(StrEnum):
     NOT_PERMITTED = "not_permitted"
     NO_ROLE = "no_role"
     FUNCTION_UNAVAILABLE = "function_unavailable"
+    NOT_APPLICABLE = "not_applicable"
     CONFIGURATION_UNAVAILABLE = "configuration_unavailable"
 
 
@@ -271,17 +230,20 @@ class FunctionDecision:
 def evaluate_function(
     household: Mapping[str, Any] | None,
     trust: Mapping[str, Any] | None,
-    catalog: Iterable[str] | None,
+    catalog: Mapping[str, Iterable[str]] | None,
     *,
     resolved_person_id: str | None,
     function: str,
     operation: str,
 ) -> FunctionDecision:
-    """Whether the effective role permits one operation of one function (DL-235).
+    """Whether the effective role permits one operation of one function (DL-235, DL-237).
 
-    ``resolved_person_id`` is the Person Identity resolved for this interaction, or None
-    when Identity has not established one: only then is the Guest profile used (DL-93,
-    DL-228). Raises ``ValueError`` for an unknown function or operation.
+    ``catalog`` maps each function available now to the operations it supports
+    (``capability_catalog.effective_operations``). ``resolved_person_id`` is the Person
+    Identity resolved for this interaction, or None when Identity has not established one:
+    only then is the Guest profile used (DL-93, DL-228). A resolved Person with no role
+    saved has the Guest role and is still that Person. Raises ``ValueError`` for an unknown
+    function or operation.
     """
     if function not in FUNCTIONS or operation not in OPERATIONS:
         raise ValueError("Unknown function or operation")
@@ -298,17 +260,17 @@ def evaluate_function(
     try:
         registry = role_registry(household)
         permissions = function_permissions(trust)
-        if resolved_person_id is None:
-            role_id: str | None = GUEST_ROLE
-        else:
+        role_id = GUEST_ROLE
+        if resolved_person_id is not None:
             setup = people_setup(household).get(resolved_person_id)
-            role_id = setup.household_role if setup is not None else None
+            if setup is not None and setup.household_role is not None:
+                role_id = setup.household_role
     except ValueError:
         return _decide(FunctionOutcome.CONFIGURATION_UNAVAILABLE, None)
-    if role_id is None:
-        return _decide(FunctionOutcome.NO_ROLE, None)
-    if catalog is None or function not in set(catalog):
+    if catalog is None or function not in catalog:
         return _decide(FunctionOutcome.FUNCTION_UNAVAILABLE, role_id)
+    if operation not in set(catalog[function]):
+        return _decide(FunctionOutcome.NOT_APPLICABLE, role_id)
     role = registry.get(role_id)
     held = permissions.get(function, FunctionPermission(function))
     if role is None or not role.active or role_id not in held.roles(operation):

@@ -123,7 +123,7 @@ def test_room_posture_is_a_default_denied_function_of_its_own() -> None:
     household: dict[str, Any] = {"people": {}}
     trust: dict[str, Any] = {}
 
-    def decide(catalog: frozenset[str]) -> FunctionOutcome:
+    def decide(catalog: dict[str, frozenset[str]]) -> FunctionOutcome:
         return evaluate_function(
             household,
             trust,
@@ -133,7 +133,7 @@ def test_room_posture_is_a_default_denied_function_of_its_own() -> None:
             operation="control",
         ).outcome
 
-    catalog = frozenset({FUNCTION_ROOM_POSTURE})
+    catalog = {FUNCTION_ROOM_POSTURE: frozenset({"view", "control"})}
     assert decide(catalog) is FunctionOutcome.NOT_PERMITTED
     apply_function_permissions(
         trust,
@@ -144,7 +144,7 @@ def test_room_posture_is_a_default_denied_function_of_its_own() -> None:
     )
     assert decide(catalog) is FunctionOutcome.ROLE_PERMITS
     # No Place uses Room Postures: the function is unavailable and permits nothing.
-    assert decide(frozenset()) is FunctionOutcome.FUNCTION_UNAVAILABLE
+    assert decide({}) is FunctionOutcome.FUNCTION_UNAVAILABLE
 
 
 # Through Home Assistant -------------------------------------------------------------------
@@ -244,6 +244,8 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
     (function,) = [f for f in view["functions"] if f["function"] == FUNCTION_ROOM_POSTURE]
     assert function == {
         "function": FUNCTION_ROOM_POSTURE,
+        "category": "behaveswell",
+        "applies": {"view": True, "control": True},
         "available": True,
         "view": [],
         "control": [],

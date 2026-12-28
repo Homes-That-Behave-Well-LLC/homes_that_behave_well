@@ -10,13 +10,14 @@ lives in ``htbw.household`` beside the Person partition, never in a new Store.
     {"roles": {"<role id>": {
         "name": "<household name>" | null, "status": "active" | "retired",
         "created": null | {"at", "actor"}, "changed": null | {"at", "actor"},
-        "retired": null | {"at", "actor"}}}}
+        "retired": null | {"at", "actor"},
+        "caretaker_eligible": bool}}}    # optional (DL-237); absent = the role's default
 
 Rules this module enforces (pure; ``role_settings.py`` commits them):
 
 - **Seeded from governed definitions only.** The registry starts with the two roles
-  the repository defines: **Household** (``household``, DL-231; a caretaker of a Person
-  must hold it) and **Guest** (``guest``, the role the Guest profile uses, DL-228,
+  the repository defines: **Household** (``household``, DL-231; caretaker-eligible
+  by default, DL-237) and **Guest** (``guest``, the role the Guest profile uses, DL-228,
   DL-235). Nothing else is seeded; the glossary's other Role examples are examples, not
   approved values (DL-234 clause 5 (c)). A seeded role stored with no ``name`` shows its
   default name in the household's language.
@@ -28,6 +29,10 @@ Rules this module enforces (pure; ``role_settings.py`` commits them):
   caretaker eligibility (DL-231 clause 3) and the Guest profile need them.
 - **No inheritance.** A role carries no other role's permissions, and no role is a
   default for another (DL-71: no runtime inheritance).
+- **Caretaker eligibility is the role's** (DL-237). Each role says whether a Person
+  holding it may be a caretaker of a Person. Household is eligible and Guest is not until
+  the household changes them; a role added by the household is not eligible until it is
+  ticked. Eligibility makes nobody a caretaker: the assignment does (DL-232).
 """
 
 from __future__ import annotations
@@ -50,6 +55,10 @@ ROLE_ID_PREFIX = "role~"
 NAME_MAX_LENGTH = 64
 
 _FIELDS = {"name", "status", "created", "changed", "retired"}
+_OPTIONAL_FIELDS = {"caretaker_eligible"}
+# Each seeded role's caretaker eligibility until the household changes it (DL-237); the
+# Household default keeps DL-231's rule for households that never change it.
+DEFAULT_ELIGIBLE = {HOUSEHOLD_ROLE: True, GUEST_ROLE: False}
 
 
 class RoleStatus(StrEnum):
@@ -82,6 +91,7 @@ class Role:
     role_id: str
     name: str | None
     status: RoleStatus
+    caretaker_eligible: bool = False
 
     @property
     def active(self) -> bool:
@@ -116,8 +126,11 @@ def _role(role_id: Any, raw: Any) -> Role:
         role_id in SEEDED_ROLES or role_id.startswith(ROLE_ID_PREFIX)
     ):
         raise ValueError("Malformed role identifier")
-    if not isinstance(raw, dict) or set(raw) != _FIELDS:
+    if not isinstance(raw, dict) or not _FIELDS <= set(raw) <= _FIELDS | _OPTIONAL_FIELDS:
         raise ValueError("Malformed role")
+    eligible = raw.get("caretaker_eligible", DEFAULT_ELIGIBLE.get(role_id, False))
+    if not isinstance(eligible, bool):
+        raise ValueError("Malformed caretaker eligibility")
     name = raw["name"]
     if name is None:
         if role_id not in SEEDED_ROLES:
@@ -135,7 +148,7 @@ def _role(role_id: Any, raw: Any) -> Role:
     for field in ("created", "changed"):
         if raw[field] is not None and not _evidence(raw[field]):
             raise ValueError("Malformed role evidence")
-    return Role(role_id, name.strip() if isinstance(name, str) else None, status)
+    return Role(role_id, name.strip() if isinstance(name, str) else None, status, eligible)
 
 
 def role_registry(content: Mapping[str, Any]) -> dict[str, Role]:
@@ -143,7 +156,10 @@ def role_registry(content: Mapping[str, Any]) -> dict[str, Role]:
     stored = content.get(SECTION_ROLES, {})
     if not isinstance(stored, dict):
         raise ValueError(f"{SECTION_ROLES} must be a mapping")
-    registry = {role_id: Role(role_id, None, RoleStatus.ACTIVE) for role_id in SEEDED_ROLES}
+    registry = {
+        role_id: Role(role_id, None, RoleStatus.ACTIVE, DEFAULT_ELIGIBLE[role_id])
+        for role_id in SEEDED_ROLES
+    }
     for role_id, raw in stored.items():
         registry[role_id] = _role(role_id, raw)
     active = [r.compare_name for r in registry.values() if r.active]
@@ -163,6 +179,16 @@ def active_roles(content: Mapping[str, Any]) -> list[Role]:
     return seeded + others
 
 
+def caretaker_eligible_roles(content: Mapping[str, Any]) -> frozenset[str]:
+    """The active roles whose holders may be caretakers of a Person (DL-237).
+
+    Raises ``ValueError`` if the registry is malformed; callers fail closed.
+    """
+    return frozenset(
+        r.role_id for r in role_registry(content).values() if r.active and r.caretaker_eligible
+    )
+
+
 def new_role_id() -> str:
     """A new stable role identifier."""
     return f"{ROLE_ID_PREFIX}{uuid.uuid4().hex}"
@@ -179,6 +205,7 @@ def _stored(content: dict[str, Any], role: Role) -> dict[str, Any]:
             "retired": None,
         }
     stored: dict[str, Any] = copy.deepcopy(section[role.role_id])
+    stored.setdefault("caretaker_eligible", role.caretaker_eligible)
     return stored
 
 
@@ -191,13 +218,17 @@ def apply_role_changes(
     assigned: Iterable[str],
     actor: str,
     at: str,
+    eligibility: Mapping[str, bool] | None = None,
 ) -> None:
-    """Add, rename and retire roles in one change, checked in full before anything is kept.
+    """Add, rename and retire roles, and set caretaker eligibility, in one checked change.
 
     ``adds`` maps a new role identifier (``new_role_id``) to its name; ``assigned`` is
-    every role identifier a Person holds now. Raises ``RoleError``; on error ``content``
-    may be partly changed, so callers apply this to a copy (as ``GovernedStore`` does).
+    every role identifier a Person holds now; ``eligibility`` sets caretaker eligibility
+    for existing or added roles (an added role not named is not eligible). Raises
+    ``RoleError``; on error ``content`` may be partly changed, so callers apply this to a
+    copy (as ``GovernedStore`` does).
     """
+    eligibility = dict(eligibility or {})
     registry = role_registry(content)
     retiring = list(dict.fromkeys(retires))
     in_use = set(assigned)
@@ -218,6 +249,14 @@ def apply_role_changes(
     for role_id, name in adds.items():
         if role_id in registry or not role_id.startswith(ROLE_ID_PREFIX) or not _valid_name(name):
             raise RoleError(ERR_INVALID)
+    for role_id, eligible in eligibility.items():
+        if not isinstance(eligible, bool):
+            raise RoleError(ERR_INVALID)
+        if role_id in adds:
+            continue
+        role = registry.get(role_id)
+        if role is None or not role.active or role_id in retiring:
+            raise RoleError(ERR_NO_ROLE)
     names: list[str] = []
     for role in registry.values():
         if not role.active or role.role_id in retiring:
@@ -234,6 +273,13 @@ def apply_role_changes(
         stored["name"] = name.strip()
         stored["changed"] = dict(evidence)
         section[role_id] = stored
+    for role_id, eligible in eligibility.items():
+        if role_id in adds or registry[role_id].caretaker_eligible == eligible:
+            continue
+        stored = _stored(content, registry[role_id])
+        stored["caretaker_eligible"] = eligible
+        stored["changed"] = dict(evidence)
+        section[role_id] = stored
     for role_id in retiring:
         stored = _stored(content, registry[role_id])
         stored["status"] = RoleStatus.RETIRED.value
@@ -246,5 +292,6 @@ def apply_role_changes(
             "created": dict(evidence),
             "changed": None,
             "retired": None,
+            "caretaker_eligible": eligibility.get(role_id, False),
         }
     role_registry(content)

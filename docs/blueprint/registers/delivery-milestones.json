@@ -324,6 +324,13 @@
      "new_result": "Owner check of the WP-21 and WP-24 owner_retest items"
     },
     {
+     "criterion": "One capability catalog for Room Vocabulary and Function Permissions with View and Take Action applicability; administrator Refresh Capabilities; Guest the default role; role-level caretaker eligibility; Function Permissions as Can view and Can control cards with one Save and Cancel (DL-237, WP-24, WP-21)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests (Core 0.15.0); Home Assistant capabilities are available to function permissions only after the first Refresh Capabilities; not Owner accepted",
+     "requirements": "BW-REQ-2319, BW-REQ-2320, BW-REQ-2321, BW-REQ-2330 to BW-REQ-2335; BW-REQ-2303 narrowed",
+     "new_result": "Owner check of the WP-21 and WP-24 owner_retest items"
+    },
+    {
      "criterion": "Voice enrollment, identity assertion, runtime matching, policy and delegated access (WP-22, WP-23, WP-24, WP-91, WP-76)",
      "classification": "BLOCKED",
      "evidence": "WP-22 waits for real-enrollment authorization and the PROPOSED recording-retention consent wording (GAP-43 decided in direction by DL-231; the caretaker grant is built by DL-233); WP-24 policy evaluation waits for GAP-44 and GAP-49; WP-23 and WP-91 follow WP-22",

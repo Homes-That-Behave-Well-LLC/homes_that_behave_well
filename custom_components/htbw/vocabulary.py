@@ -40,6 +40,19 @@ Assistant's Companion app (``mobile_app``) or the Core Fully Kiosk Browser integ
 Assistant dashboard. Arbitrary devices are never classified as interfaces or remotes.
 Membership in a family is commissioning; eligibility for a Room Interaction role is
 decided separately (``interaction.py``).
+
+**One capability catalog** (DL-237). ``CATALOG`` is the single authoritative definition of
+the household's capabilities: each one's stable identifier, its native eligibility rules
+and its metadata (category, whether it can be viewed, whether it can be operated, and the
+native entity feature an operation needs). Room Vocabulary uses the capabilities marked
+``room_vocabulary`` (``CAPABILITIES``, unchanged from DL-161 and DL-170); Function
+Permissions uses the same identifiers for every capability that can be viewed or operated
+(``capability_catalog.py``). Different presentations, one catalog. View and operation
+support come from Home Assistant's own entity domains and features, never from an
+entity's existence alone: a capability whose operation depends on an entity feature (a
+calendar that can create events) supports operation only where an available entity
+reports that feature. General Reasoning stays outside the catalog (DL-93): its
+authorization is its own (CAP-042).
 """
 
 from __future__ import annotations
@@ -57,6 +70,16 @@ from homeassistant.helpers import entity_registry as er
 from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
 
 NAME_MAX_LENGTH = 100
+
+# Native entity feature bits an operation needs (DL-237). Home Assistant's own values,
+# named here so the catalog loads without importing those integrations; a test checks each
+# against Home Assistant's enum (AssistSatelliteEntityFeature.ANNOUNCE,
+# CalendarEntityFeature.CREATE_EVENT, CameraEntityFeature.ON_OFF,
+# TodoListEntityFeature.CREATE_TODO_ITEM).
+FEATURE_SATELLITE_ANNOUNCE = 1
+FEATURE_CALENDAR_CREATE_EVENT = 1
+FEATURE_CAMERA_ON_OFF = 1
+FEATURE_TODO_CREATE_ITEM = 1
 
 # Supported operations reported for an assigned resource (DL-164). Only Lighting's are
 # modelled; other capabilities report none rather than guess.
@@ -102,6 +125,19 @@ class Capability:
     # A device family admits native devices, not entities (DL-169): a device whose
     # config entries include one of these integrations.
     device_integrations: tuple[str, ...] = ()
+    # Catalog metadata (DL-237). ``category`` groups the capability for presentation.
+    category: str = "devices"
+    # Whether its state can be viewed, and whether it can be operated at all.
+    view: bool = True
+    control: bool = False
+    # Operation needs this native entity feature (``supported_features`` bit), when set.
+    control_feature: int | None = None
+    # Offered for Room Vocabulary (Devices & Capabilities); False for a capability only
+    # Function Permissions presents.
+    room_vocabulary: bool = True
+    # A BehavesWell capability with no native rule: its own contract says when it is
+    # available (Room Posture, DL-236).
+    behaveswell: bool = False
 
     @property
     def is_device_family(self) -> bool:
@@ -121,55 +157,127 @@ def _sensor(*device_classes: str) -> tuple[CapabilityRule, ...]:
 # keeps its provider-qualified name (DL-62); it is never relabelled as a risk score
 # (review §43). Assets are Asset Intelligence's own entities on an Asset's native device
 # (DL-170 G): Asset records stay Asset Intelligence's, and nothing is migrated or copied.
-CAPABILITIES: dict[str, Capability] = {
-    "lighting": Capability((CapabilityRule("light"),)),
-    "covers": Capability((CapabilityRule("cover"),)),
-    "climate": Capability((CapabilityRule("climate"),)),
-    "media": Capability((CapabilityRule("media_player"),)),
-    "voice_assistant": Capability((CapabilityRule("assist_satellite"),)),
-    "remote": Capability((CapabilityRule("remote"),)),
-    "interface": Capability((), device_integrations=("mobile_app", "fully_kiosk")),
+_ENV = "environment"
+_INFO = "information"
+
+
+def _operated(domain: str) -> Capability:
+    """A Home Assistant domain a household operates: viewed and controlled, not a Room
+    Vocabulary capability (DL-237)."""
+    return Capability((CapabilityRule(domain),), control=True, room_vocabulary=False)
+
+
+CATALOG: dict[str, Capability] = {
+    "lighting": Capability((CapabilityRule("light"),), control=True),
+    "covers": Capability((CapabilityRule("cover"),), control=True),
+    "climate": Capability((CapabilityRule("climate"),), control=True),
+    "media": Capability((CapabilityRule("media_player"),), control=True),
+    "voice_assistant": Capability(
+        (CapabilityRule("assist_satellite"),),
+        category="interaction",
+        control=True,
+        control_feature=FEATURE_SATELLITE_ANNOUNCE,
+    ),
+    "remote": Capability((CapabilityRule("remote"),), control=True),
+    # Commissioning for Room Interaction only: nothing to view or operate (DL-169).
+    "interface": Capability(
+        (),
+        device_integrations=("mobile_app", "fully_kiosk"),
+        category="interaction",
+        view=False,
+    ),
     "temperature": Capability(
-        (CapabilityRule("sensor", "temperature", exclude_translation_keys=("dew_point",)),)
+        (CapabilityRule("sensor", "temperature", exclude_translation_keys=("dew_point",)),),
+        category=_ENV,
     ),
-    "humidity": Capability(_sensor("humidity")),
+    "humidity": Capability(_sensor("humidity"), category=_ENV),
     "dew_point": Capability(
-        (CapabilityRule("sensor", "temperature", translation_key="dew_point"),)
+        (CapabilityRule("sensor", "temperature", translation_key="dew_point"),), category=_ENV
     ),
-    "illuminance": Capability(_sensor("illuminance")),
-    "carbon_dioxide": Capability(_sensor("carbon_dioxide")),
+    "illuminance": Capability(_sensor("illuminance"), category=_ENV),
+    "carbon_dioxide": Capability(_sensor("carbon_dioxide"), category=_ENV),
     "carbon_monoxide": Capability(
         (
             *_sensor("carbon_monoxide"),
             CapabilityRule("sensor", platform="airq", translation_key="carbon_monoxide"),
-        )
+        ),
+        category=_ENV,
     ),
-    "voc": Capability(_sensor("volatile_organic_compounds", "volatile_organic_compounds_parts")),
+    "voc": Capability(
+        _sensor("volatile_organic_compounds", "volatile_organic_compounds_parts"), category=_ENV
+    ),
     "formaldehyde": Capability(
-        (CapabilityRule("sensor", platform="airq", translation_key="formaldehyde"),)
+        (CapabilityRule("sensor", platform="airq", translation_key="formaldehyde"),),
+        category=_ENV,
     ),
-    "ozone": Capability(_sensor("ozone")),
-    "nitrogen_dioxide": Capability(_sensor("nitrogen_dioxide")),
-    "pm1": Capability(_sensor("pm1")),
-    "pm25": Capability(_sensor("pm25")),
-    "pm10": Capability(_sensor("pm10")),
-    "noise": Capability(_sensor("sound_pressure")),
-    "pressure": Capability(_sensor("pressure", "atmospheric_pressure")),
-    "leak": Capability((CapabilityRule("binary_sensor", "moisture"),)),
-    "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),)),
+    "ozone": Capability(_sensor("ozone"), category=_ENV),
+    "nitrogen_dioxide": Capability(_sensor("nitrogen_dioxide"), category=_ENV),
+    "pm1": Capability(_sensor("pm1"), category=_ENV),
+    "pm25": Capability(_sensor("pm25"), category=_ENV),
+    "pm10": Capability(_sensor("pm10"), category=_ENV),
+    "noise": Capability(_sensor("sound_pressure"), category=_ENV),
+    "pressure": Capability(_sensor("pressure", "atmospheric_pressure"), category=_ENV),
+    "leak": Capability((CapabilityRule("binary_sensor", "moisture"),), category=_ENV),
+    "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),), category=_ENV),
     "occupancy": Capability(
-        (CapabilityRule("binary_sensor", "occupancy"), CapabilityRule("binary_sensor", "presence"))
+        (CapabilityRule("binary_sensor", "occupancy"), CapabilityRule("binary_sensor", "presence")),
+        category=_ENV,
     ),
     "airq_mold_index": Capability(
-        (CapabilityRule("sensor", platform="airq", translation_key="mold"),)
+        (CapabilityRule("sensor", platform="airq", translation_key="mold"),), category=_ENV
     ),
-    "weather": Capability((CapabilityRule("weather"),)),
-    "news": Capability((CapabilityRule("event", platform="feedreader"),)),
-    "calendar": Capability((CapabilityRule("calendar"),)),
-    "todo": Capability((CapabilityRule("todo"),)),
+    "weather": Capability((CapabilityRule("weather"),), category=_INFO),
+    "news": Capability((CapabilityRule("event", platform="feedreader"),), category=_INFO),
+    # Person-private calendars and lists stay governed by their own associations: a
+    # function permission never reaches another Person's private information (DL-237).
+    "calendar": Capability(
+        (CapabilityRule("calendar"),),
+        category=_INFO,
+        control=True,
+        control_feature=FEATURE_CALENDAR_CREATE_EVENT,
+    ),
+    "todo": Capability(
+        (CapabilityRule("todo"),),
+        category=_INFO,
+        control=True,
+        control_feature=FEATURE_TODO_CREATE_ITEM,
+    ),
     "assets": Capability(
-        (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),)
+        (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),),
+        category=_INFO,
     ),
+    # Home Assistant domains a household operates, presented by Function Permissions only.
+    # Operating one never skips Operational Trust: arming or disarming an alarm, unlocking
+    # a lock and every other consequential action keep their identity and confirmation
+    # requirements (DL-76).
+    "alarm_control_panel": _operated("alarm_control_panel"),
+    "camera": Capability(
+        (CapabilityRule("camera"),),
+        control=True,
+        control_feature=FEATURE_CAMERA_ON_OFF,
+        room_vocabulary=False,
+    ),
+    "fan": _operated("fan"),
+    "humidifier": _operated("humidifier"),
+    "lawn_mower": _operated("lawn_mower"),
+    "lock": _operated("lock"),
+    "siren": _operated("siren"),
+    "switch": _operated("switch"),
+    "vacuum": _operated("vacuum"),
+    "valve": _operated("valve"),
+    "water_heater": _operated("water_heater"),
+    # BehavesWell's own (DL-236): available while a Place uses Room Postures.
+    "room_posture": Capability(
+        (), category="behaveswell", control=True, room_vocabulary=False, behaveswell=True
+    ),
+}
+
+# Room Vocabulary's presentation of the catalog (DL-161, DL-170): Devices & Capabilities,
+# discovery, the inventory and save validation use these, exactly as before DL-237.
+CAPABILITIES: dict[str, Capability] = {
+    capability: definition
+    for capability, definition in CATALOG.items()
+    if definition.room_vocabulary
 }
 
 
@@ -320,7 +428,7 @@ def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool
     save validation all call it, so the panel never offers what a save would refuse,
     and a save never accepts what the panel would not offer.
     """
-    definition = CAPABILITIES.get(capability)
+    definition = CATALOG.get(capability)
     if definition is None or not entity_exists(hass, entity_id):
         return False
     if not entity_primary(hass, entity_id):
