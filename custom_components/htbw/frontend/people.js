@@ -203,7 +203,7 @@ function consentBlock(consent, person, voice) {
   const busy = Boolean(voice && voice.pending);
   const deletion = consent.deletion && consent.deletion.status ? C.deletion[consent.deletion.status] : null;
   const disclosure = consent.actions.includes("grant")
-    ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${C.recordings[consent.recordings]}</p>` : ""}`
+    ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${delegated ? D.recordings[consent.recordings](person.name) : C.recordings[consent.recordings]}</p>` : ""}`
     : "";
   const forName = delegated ? html` data-for-name="${person.name}"` : "";
   const buttons = consent.actions

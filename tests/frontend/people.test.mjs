@@ -251,14 +251,19 @@ const OWN = (consent, blocker = "consent_not_granted") => PERSON({ voice_identit
 test("BW-REQ-0530: the Person's own consent is offered with its disclosure before the choice", () => {
   const view = renderPersonSetup(OWN(CONSENT()), { isAdmin: false }).value;
   assert.match(view, /data-consent="not_given">You haven&#39;t decided yet\./);
-  assert.match(view, /data-consent-disclosure>If you give consent, the Voice Evidence app can create a voice profile/);
+  assert.match(view, /data-consent-disclosure>If you give consent, you record ten short phrases and the Voice Evidence app creates a voice profile/);
   assert.match(view, /never by BehavesWell Core/);
-  assert.match(view, /data-consent-recordings="delete">This household deletes enrollment recordings/);
+  assert.match(view, /data-consent-recordings="delete">This household deletes your ten enrollment recordings as soon as your voice profile is created\./);
+  // DL-240 (BW-REQ-2359, BW-REQ-2360, BW-REQ-2361): ten phrases, the voice profile kept while
+  // consent stands, later comparison as evidence, and the household's recordings choice.
+  assert.match(view, /you record ten short phrases/);
+  assert.match(view, /for as long as your consent stands/);
+  assert.match(view, /compared with it, as one piece of evidence that it&#39;s you/);
   assert.match(view, /data-action="voice-consent" data-decision="grant" data-person-id="alex">Give consent/);
   assert.match(view, /data-action="voice-consent" data-decision="decline" data-person-id="alex">Decline/);
   assert.ok(view.indexOf("data-consent-disclosure") < view.indexOf('data-decision="grant"'), "disclosure first");
   const kept = renderPersonSetup(OWN(CONSENT({ recordings: "retain" })), { isAdmin: false }).value;
-  assert.match(kept, /keeps enrollment recordings after your voice profile is created/);
+  assert.match(kept, /keeps your ten enrollment recordings after your voice profile is created, so it can be rebuilt when that is authorized/);
   assert.ok(!view.includes("Person Setup, which arrives"), "consent is no longer a later update");
 });
 

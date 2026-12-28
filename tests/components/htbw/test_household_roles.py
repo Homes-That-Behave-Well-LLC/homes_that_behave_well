@@ -349,6 +349,9 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "category": "devices",
             "applies": {"view": True, "control": True},
             "available": True,
+            "sources": ["synthetic"],
+            "room_vocabulary": True,
+            "behaveswell": False,
             "view": [],
             "control": [],
         }

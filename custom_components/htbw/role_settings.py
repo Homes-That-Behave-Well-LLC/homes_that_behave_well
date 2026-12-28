@@ -164,6 +164,14 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             return {"view": held.view, "control": held.control}
         return {"view": CATALOG[function].view, "control": CATALOG[function].control}
 
+    def _sources(function: str) -> list[str]:
+        # The integrations providing it: live now, else as the last Refresh recorded them.
+        if function in live:
+            return list(live[function].sources)
+        if function in recorded:
+            return list(recorded[function].entry.sources)
+        return []
+
     def _people(role_id: str) -> list[dict[str, Any]]:
         # Everyone in Home Assistant, by the role they hold: none saved is Guest (DL-237).
         return sorted(
@@ -201,6 +209,11 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
                 "category": CATALOG[function].category,
                 "applies": _applies(function),
                 "available": function in catalog,
+                # For its information popover (DL-240): what provides it now, and where the
+                # household sets it up. Read from what Home Assistant reported, never assumed.
+                "sources": _sources(function),
+                "room_vocabulary": CATALOG[function].room_vocabulary,
+                "behaveswell": CATALOG[function].behaveswell,
                 **{
                     op: [
                         r

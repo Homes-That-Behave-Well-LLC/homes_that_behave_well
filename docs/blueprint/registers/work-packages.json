@@ -1637,7 +1637,8 @@
     "DL-234",
     "DL-235",
     "DL-237",
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1790,7 +1791,8 @@
    "decisions": [
     "DL-231",
     "DL-232",
-    "DL-233"
+    "DL-233",
+    "DL-240"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1937,7 +1939,8 @@
     "DL-236",
     "DL-237",
     "DL-238",
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -1985,7 +1988,7 @@
      "decision": "DL-231",
      "status": "PARTIAL (grant, immediate revocation and the current-authority check built by WP-21 under DL-233)",
      "tracked_in": "#225",
-     "waits_for": "GAP-44 (explanation visibility), GAP-49 (emergency revocation); enrollment and Voiceprint-removal operations (WP-22)"
+     "waits_for": "explanation visibility under GAP-44 (resolved DL-240: the Basic and Advanced Explainability Can view permissions, built with the Explainability milestone); GAP-49 resolved by DL-240 (no separate emergency revocation: Operational Trust evaluates every command); enrollment and Voiceprint-removal operations (WP-22)"
     },
     {
      "obligation": "Establish the DL-57 Voice Identity grant a caretaker acts under (who may establish it for a Person who requires a caretaker, its record in htbw.trust, revocation), and replace authorization.voice_identity_grant so the built DL-232 current-authority chain can succeed",
@@ -2017,7 +2020,7 @@
     }
    ],
    "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT IMPLEMENTATION, BOUNDED UI AND CONFIGURATION CORRECTION, 2026-12-28; recorded by DL-237): \"I, Tom Grounds, approve implementation of the consolidated configuration corrections in this directive.\" Not authorized: Production changes; a new Store, Trust architecture or Person ownership model; real Voice Identity enrollment; new LLM safety policy; new Concierge behaviour; Release 2.0; broad UI redesign.",
-   "requirements": "DL-235 (CAP-041): clauses 1 to 4 (household roles, function-first permissions, the function catalog, the Guest role profile); foundation-contract Household roles and Function permissions rows. Not built: policy, disclosure and autonomy evaluation beyond function permissions; explanation visibility (GAP-44); emergency revocation (GAP-49). DL-236 (Room Posture Configuration and Interaction): BW-REQ-2323 to BW-REQ-2328 (room-configuration-contract Room Postures: vocabulary, Place participation, current Posture, Room Posture function authorization, Merged Places not offered, no behaviour) and BW-REQ-2329 (Settings cards save independently), built here as a bounded addition to the Places Overview and Setup of WP-19. DL-238 (Room Posture lifecycle, GAP-52 and GAP-53 resolved): BW-REQ-2325 and BW-REQ-2327 amended (the current Posture kept in htbw.truth; a Merged Place and its members take part as one) and BW-REQ-2336 to BW-REQ-2338 (restoration checked at each read; the shared Posture chosen by the household; Unmerge keeps each Posture). DL-237 (CAP-041): BW-REQ-2331, BW-REQ-2332, BW-REQ-2333 and BW-REQ-2335, clauses 1, 2, 3 and 5 (one capability catalog with View and Take Action applicability; administrator Refresh Capabilities that never grants; Guest the default role of a Person with none; Function Permissions as Can view and Can control cards with one Save and Cancel); BW-REQ-2320 and BW-REQ-2321 reassigned from CAP-025 to CAP-041 with their identifiers kept; foundation-contract Function permissions row (BW-REQ-2319) and the new Capability catalog row (BW-REQ-2330). DL-239 (governance reconciliation, documentation only): BW-REQ-2339 to BW-REQ-2344 (foundation-contract Household settings, capability eligibility and permission changes: Core Settings ownership, the Explainability settings scope, the shared capability model, Person Setup eligibility, the Permission Change Impact Review and the generic AI capability identities), not built. Known defect GAP-54 (Core 0.16.0, HA-DEV, the Den): no posture selection appears while the current posture is Not established; cause not established; Room Posture not accepted; carried into the next authorized defect correction.",
+   "requirements": "DL-235 (CAP-041): clauses 1 to 4 (household roles, function-first permissions, the function catalog, the Guest role profile); foundation-contract Household roles and Function permissions rows. Not built: policy, disclosure and autonomy evaluation beyond function permissions; explanation visibility (GAP-44, resolved by DL-240 and built with the Explainability milestone); emergency revocation (GAP-49, resolved by DL-240: none separate). DL-240 (CAP-041): BW-REQ-2345 to BW-REQ-2353 (capability availability, integration recovery, explained Repairs, the GAP-54 posture correction, function information popovers, seeded configuration). DL-236 (Room Posture Configuration and Interaction): BW-REQ-2323 to BW-REQ-2328 (room-configuration-contract Room Postures: vocabulary, Place participation, current Posture, Room Posture function authorization, Merged Places not offered, no behaviour) and BW-REQ-2329 (Settings cards save independently), built here as a bounded addition to the Places Overview and Setup of WP-19. DL-238 (Room Posture lifecycle, GAP-52 and GAP-53 resolved): BW-REQ-2325 and BW-REQ-2327 amended (the current Posture kept in htbw.truth; a Merged Place and its members take part as one) and BW-REQ-2336 to BW-REQ-2338 (restoration checked at each read; the shared Posture chosen by the household; Unmerge keeps each Posture). DL-237 (CAP-041): BW-REQ-2331, BW-REQ-2332, BW-REQ-2333 and BW-REQ-2335, clauses 1, 2, 3 and 5 (one capability catalog with View and Take Action applicability; administrator Refresh Capabilities that never grants; Guest the default role of a Person with none; Function Permissions as Can view and Can control cards with one Save and Cancel); BW-REQ-2320 and BW-REQ-2321 reassigned from CAP-025 to CAP-041 with their identifiers kept; foundation-contract Function permissions row (BW-REQ-2319) and the new Capability catalog row (BW-REQ-2330). DL-239 (governance reconciliation, documentation only): BW-REQ-2339 to BW-REQ-2344 (foundation-contract Household settings, capability eligibility and permission changes: Core Settings ownership, the Explainability settings scope, the shared capability model, Person Setup eligibility, the Permission Change Impact Review and the generic AI capability identities), not built. Known defect GAP-54 (Core 0.16.0, HA-DEV, the Den): no posture selection appears while the current posture is Not established; cause not established; Room Posture not accepted; carried into the next authorized defect correction.",
    "implementation": {
     "commit": "Recorded in the #225 progress checkpoint (Core 0.16.0)",
     "backend": "custom_components/htbw/household_roles.py (role registry in the htbw.household roles section: seeded Household and Guest, stable role~ ids, add, rename, retire with history, refused while assigned); function_permissions.py (view and control roles per Home Assistant domain in htbw.trust with history; catalog from enabled entity-registry entries, rebuilt on the registry's update event; evaluate_function: resolved Person by own role only, Unknown under the Guest role, retired, unknown or unavailable permits nothing, unreadable fails closed); role_settings.py (admin-only view and one validated save: permissions written first, then roles; a partial failure is reported); websocket htbw/settings/roles/get and htbw/settings/roles/save (require_admin); DL-237: vocabulary.py CATALOG (one capability catalog with category, view and control applicability; Room Vocabulary is its room_vocabulary view); capability_catalog.py (live view from the entity registry, stored snapshot in htbw.household written only by Refresh, effective operations = stored and available now, BehavesWell capabilities pass through); function_permissions keyed by catalog identifier, legacy domain keys read and moved; evaluate_function gives a Person with no role the Guest role; websocket htbw/settings/capabilities/refresh (require_admin); DL-238: stores.py htbw.truth (C5 governed Store, operational records); posture_control.py current Room Posture in htbw.truth with history, checked at each read, Merged Place synchronization (one commit to every Area, the household's choice where Areas differ, members changed only through the Merged Place), effective_posture for devices; websocket htbw/places/postures/setup posture_id",
@@ -2243,7 +2246,8 @@
    ],
    "decisions": [
     "DEC-24",
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "Mode A, outbox and minimum durable evidence requirements of CAP-090 and CAP-092 (DL-194)",
    "tests": "See deliverables",
@@ -2331,7 +2335,8 @@
    ],
    "decisions": [
     "DEC-24",
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "Backup, restore, retention and erasure requirements of CAP-091 (DL-194)",
    "tests": "See deliverables",
@@ -2424,7 +2429,8 @@
     "WP-24"
    ],
    "decisions": [
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "DL-140, DL-130",
    "tests": "Assist conversation tests",
@@ -3266,7 +3272,8 @@
     "WP-24"
    ],
    "decisions": [
-    "DL-239"
+    "DL-239",
+    "DL-240"
    ],
    "scope": "#223",
    "tests": "Authorization tests",
@@ -3277,7 +3284,7 @@
    ],
    "status": "UNRESOLVED",
    "track": "T3",
-   "objective": "General Reasoning authorization model (DL-93); the Room-scoped part waits for OD-100.",
+   "objective": "General Reasoning authorization model (DL-93), Person-scoped under DL-240 (OD-100 and GAP-55 resolved): Role/Function permission, the Person's Knowledge Concierge and the Guest fallback.",
    "deliverables": [
     "Authorization model"
    ],
@@ -3299,11 +3306,26 @@
      "tracked_in": "#261"
     },
     {
-     "obligation": "Generic AI capability identities AI Tasks, AI Conversation and AI Evaluation, provider-independent and available only when Home Assistant exposes the corresponding configured capability; never bypassing the General Reasoning hierarchy; relationship open (GAP-55)",
+     "obligation": "Generic AI capability identities AI Tasks, AI Conversation and AI Evaluation, provider-independent and available only when Home Assistant exposes the corresponding configured capability; never bypassing the General Reasoning hierarchy; GAP-55 resolved by DL-240: General Reasoning is Person-scoped; the AI Evaluation mapping (a second ai_task entity in Home Assistant) is settled here",
      "requirements": [
       "BW-REQ-2344"
      ],
      "from": "DL-239 (governance reconciliation, 2026-12-28)"
+    },
+    {
+     "obligation": "Person-scoped Knowledge Concierge (DL-240 clauses 10 to 12): the Room General Reasoning flag, provider and vocabulary entry and the Person Allow General Questions flag are not built; Person Setup Concierge holds the provider, preferred voice, Persona (seeded, Restore Suggested Default) and Minor instructions; the Guest profile is the fallback",
+     "requirements": [
+      "BW-REQ-2364",
+      "BW-REQ-2365",
+      "BW-REQ-2366",
+      "BW-REQ-2367",
+      "BW-REQ-2368",
+      "BW-REQ-2369",
+      "BW-REQ-2370"
+     ],
+     "from": "DL-240 (2026-12-28)",
+     "decision": "DL-240",
+     "status": "NOT BUILT"
     }
    ]
   },
@@ -3465,7 +3487,8 @@
     "WP-30C"
    ],
    "decisions": [
-    "DEC-09"
+    "DEC-09",
+    "DL-240"
    ],
    "scope": "One bounded work item for both specialized Apps under the one Specialized App Standard (foundation-architecture.md section 26; DL-185, DL-186): (1) App data lifecycle documentation in each App's DOCS: the effect of App update and uninstall on App data, household-directed erasure, backup inclusion; (2) shared Core/App contract tests: one versioned contract fixture per App contract, exercised by the App's tests and by Core's client tests; (3) explicit stored-data format versioning: every App-owned store carries a format version, forward-only migration, refusal of an unknown newer format. Voice Evidence: applied under a separately authorized App issue without changing its accepted behaviour. Explainability: built in from WP-30C. Any material Voice Evidence contract change needs explicit Owner approval.",
    "tests": "Contract fixtures pass on both sides; format-version refusal test; DOCS review; App update and uninstall behaviour verified on HA-DEV by the Owner",

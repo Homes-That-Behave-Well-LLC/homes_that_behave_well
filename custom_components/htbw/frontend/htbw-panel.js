@@ -231,6 +231,13 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 /* Function permissions (DL-237): Can view and Can control side by side in one card, stacked
    when the panel is narrow; never wider than the page. */
 .settings-permission-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.function-help { margin: 4px 0 8px; }
+.function-help > summary { cursor: pointer; color: var(--primary-color); font-size: 0.875rem; width: fit-content; }
+.function-help > summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+.function-help-list { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--secondary-background-color); color: var(--primary-text-color); font-size: 0.875rem; }
+.function-help-list dt { font-weight: 500; margin-top: 6px; }
+.function-help-list dd { margin: 2px 0 0; color: var(--secondary-text-color); }
+.function-help-list ul { margin: 0; padding-left: 18px; }
 .settings-operation-card { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; }
 .settings-operation-card h3 { margin: 0 0 8px; }
 .settings-category { margin: 12px 0 4px; color: var(--secondary-text-color); }

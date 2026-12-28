@@ -4328,7 +4328,14 @@
     "BW-REQ-1369",
     "BW-REQ-1370",
     "BW-REQ-1371",
-    "BW-REQ-1372"
+    "BW-REQ-1372",
+    "BW-REQ-2364",
+    "BW-REQ-2365",
+    "BW-REQ-2366",
+    "BW-REQ-2367",
+    "BW-REQ-2368",
+    "BW-REQ-2369",
+    "BW-REQ-2370"
    ],
    "work_packages": [
     "WP-83"
@@ -4476,7 +4483,12 @@
     "BW-REQ-2313",
     "BW-REQ-2318",
     "BW-REQ-2319",
-    "BW-REQ-2330"
+    "BW-REQ-2330",
+    "BW-REQ-2359",
+    "BW-REQ-2360",
+    "BW-REQ-2361",
+    "BW-REQ-2362",
+    "BW-REQ-2363"
    ],
    "work_packages": [
     "WP-21",

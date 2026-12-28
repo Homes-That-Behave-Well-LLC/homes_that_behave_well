@@ -58,6 +58,25 @@ image containing a person, a BLE device's presence, motion, occupancy) requires 
 consent, and correlation capability is never itself authorization to associate an observation with a
 named Person.
 
+### Voice Identity consent disclosure (DL-240)
+
+Owner-approved 2026-12-28.
+
+- Integration Settings owns the household's choice to retain or delete the ten enrollment recordings
+  (DL-145). Core shows that choice where consent is given and never holds a second retention setting.
+- Where recordings are deleted, the consent disclosure says that ten phrases are recorded to create a
+  Voiceprint, that the recordings are deleted once it is created, that the Voiceprint is kept while
+  consent stands, and that later voice interactions may be compared with it as contributing evidence of
+  the Person's identity.
+- Where recordings are retained, it says that the ten recordings are captured and kept for an
+  authorized Voiceprint rebuild, that the Voiceprint supports identity evidence, and that later
+  interactions may be compared with it.
+- A caretaker managing another Person's consent is shown the same disclosure in that Person's name.
+  Withdrawal explains its deletion consequences before it is confirmed. There is one consent record per
+  Person, under the existing lifecycle and caretaker authority.
+- Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
+  reached; this authorizes neither earlier implementation nor Production activation.
+
 ---
 
 ## What Identity will never guarantee

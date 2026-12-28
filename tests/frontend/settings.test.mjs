@@ -230,3 +230,39 @@ test("a refused save shows on its own card, and controls wait while any card sav
   const saved = render(VIEW(), { saved: "postures" });
   assert.match(saved, /data-settings-saved="postures">Saved\./);
 });
+
+// DL-240 (BW-REQ-2351): every function in the matrix has accessible help: a native disclosure (keyboard and
+// screen-reader operable, never hover-only) saying what it does, when it is available, what
+// each operation permits and doesn't, what provides it now and where it is set up. It shows
+// only what the view already holds and changes nothing.
+test("every function has an information popover that explains it and grants nothing", () => {
+  // BW-REQ-2351
+  const view = VIEW({
+    functions: [
+      { function: "lighting", category: "devices", applies: { view: true, control: true }, available: true, sources: ["synthetic_lights"], room_vocabulary: true, behaveswell: false, view: ["household"], control: [] },
+      { function: "camera", category: "devices", applies: { view: true, control: false }, available: false, sources: [], room_vocabulary: false, behaveswell: false, view: ["household"], control: [] },
+      { function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, sources: ["htbw"], room_vocabulary: false, behaveswell: true, view: [], control: [] },
+    ],
+  });
+  const html = render(view);
+  // One per function per card, each a <details> named for its function.
+  assert.equal((html.match(/<details class="function-help"/g) ?? []).length, 6);
+  assert.match(html, /<details class="function-help" data-function-help="lighting"><summary aria-label="About Lighting">About<\/summary>/);
+  const lighting = html.slice(html.indexOf('data-function-help="lighting"'), html.indexOf("</details>", html.indexOf('data-function-help="lighting"')));
+  assert.match(lighting, /<dt>What it does<\/dt><dd>Turns lights on and off/);
+  assert.match(lighting, /<dt>Can view<\/dt><dd>/);
+  assert.match(lighting, /<dt>Can control<\/dt><dd>/);
+  assert.match(lighting, /<dt>What it doesn&#39;t authorize<\/dt><dd>/);
+  assert.match(lighting, /Operational Trust checks every request/);
+  assert.match(lighting, /Provided now by: synthetic_lights\./);
+  assert.match(lighting, /Place Setup, under Devices &amp; Capabilities/);
+  // Unavailable: said so, with its permissions kept but not in effect.
+  const camera = html.slice(html.indexOf('data-function-help="camera"'), html.indexOf("</details>", html.indexOf('data-function-help="camera"')));
+  assert.match(camera, /Not available now\. Its permissions are kept, but permit nothing until Home Assistant provides it again\./);
+  assert.match(camera, /<dt>Can control<\/dt><dd>Not applicable/);
+  // BehavesWell's own: available while a Place uses it, configured in Place Setup.
+  const posture = html.slice(html.indexOf('data-function-help="room_posture"'), html.indexOf("</details>", html.indexOf('data-function-help="room_posture"')));
+  assert.match(posture, /Used now by: Den, Study\./);
+  assert.match(posture, /Room Postures card below/);
+  assert.ok(!/<input/.test(lighting + camera + posture), "help offers no control");
+});

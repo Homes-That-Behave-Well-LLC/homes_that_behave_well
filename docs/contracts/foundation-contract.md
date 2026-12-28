@@ -25,6 +25,8 @@
 > current state; no other change.
 > Revised 2026-12-28 (DL-239): adds *Household settings, capability eligibility and permission
 > changes*; no other change. Nothing in it is implemented.
+> Revised 2026-12-28 (DL-240): adds *Capability availability, integration recovery and household
+> guidance* and *Basic and Advanced Explainability, research and capacity*; no other change.
 
 ---
 
@@ -288,6 +290,46 @@ implemented yet, and it changes no Store.
   capability identity. The General Reasoning authorization hierarchy (DL-93) is unchanged and is never
   bypassed by a role permission.
 
+### Capability availability, integration recovery and household guidance (DL-240)
+
+Owner-approved 2026-12-28. It uses the shared capability catalog (DL-237), the approved Stores, Repairs
+and the recovery contracts, and adds no monitoring subsystem and no Store. DL-240 makes General
+Reasoning Person-scoped; see the Concierge contract, *Knowledge Concierge (DL-240)*.
+
+- A function is shown as available only while Home Assistant exposes a configured, usable capability
+  for it. The order is fixed: Home Assistant exposes the capability; Foundation recognizes it in the
+  shared catalog; Place or Person Setup establishes participation; Core Settings establishes the roles
+  permitted; Operational Trust evaluates each command; the Framework responsibilities govern behaviour.
+  An installed integration is never proof that every function it could offer is configured, and no
+  capability identity names a vendor.
+- A function that becomes available is permitted to no role until the household chooses one.
+- Household configuration is durable intent; integration availability is current operational state.
+  When an integration is removed or becomes unavailable, its functions stop executing while household
+  configuration, role permissions, Person and Place bindings and Concierge Persona settings are kept
+  unchanged, and Repairs explains the missing dependency.
+- When the integration returns, BehavesWell recognizes the restored capabilities and reconciles them
+  against the kept configuration: a binding is restored only where the resource's identity is
+  verified, a different resource is never silently substituted, the household confirms where no
+  reliable match exists, and the Repairs issue clears only after recovery is verified.
+- Every Repairs issue says what is not working, why, which household functions are affected, what
+  action restores them, and how recovery is established, with technical detail available on request;
+  an unverified recovery is never presented as successful.
+- Someone who may see a state but not change it is told why no change is offered (for example, their
+  role is not permitted to control the function, or its records cannot be saved now); the explanation
+  grants nothing.
+- Every function in the Function Permissions matrix has accessible contextual help, opened by keyboard
+  or pointer and never by hover alone, saying what the function does, when it is available, what Can
+  View and Can Control permit and do not authorize, its current configuration and where it is changed.
+  Help shows only actual configuration, never illustrative values, and never restricted information.
+- Household-defined configuration is seeded, explained, customizable and preserved: repository-approved
+  seed values are offered instead of empty forms, labels change without changing stable identifiers,
+  an upgrade never overwrites a household customization, and editable household values are shown apart
+  from read-only architectural and security rules. A seeded Room Posture vocabulary never establishes
+  an operational posture.
+- A saved Role or Function Permissions change applies to every authorization evaluated after it is
+  saved; there is no separate emergency revocation, and no session or cached authorization outlives a
+  saved change. Identity continuity is separate and follows the Identity expiration contract.
+
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)
 
 Owner-approved 2026-12-22 (DL-211). This extends *Configuration surfaces* for the Core Integration UI.
@@ -486,6 +528,31 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 - The App is never a mandatory prerequisite: an absent App never stops an ordinary household function.
 - The App is never the authority for current state, Person configuration, authorization, device
   configuration or automation execution.
+
+### Basic and Advanced Explainability, research and capacity (DL-240)
+
+Owner-approved 2026-12-28. *Basic Explainability* is the household-facing name of Core Explainability
+and *Advanced Explainability* of Extended Explainability; the two modes above are unchanged.
+
+- Basic Explainability and Advanced Explainability are separate functions in the Function Permissions
+  matrix and may operate at the same time. Basic Explainability has Can View only; Advanced
+  Explainability has Can View and Can Control. Operational Trust evaluates each request, and
+  viewer-specific privacy filtering always applies; there is no separate Explainability permission
+  system.
+- Advanced Explainability Can View permits authorized explanation requests. Can Control permits the
+  research experience, under Review & Readiness (no other primary tab): filtering by date and time,
+  Place, Person where authorized, activity and capability, device and Asset, decision, action and
+  outcome; examining the available evidence; selecting one or several records; and preserving and
+  releasing them.
+- A preservation hold records the selected record identifiers, the responsible Person, the time, a
+  required reason and the hold status. A hold never overrides a separately governed mandatory deletion,
+  such as Voice Identity deletion on consent withdrawal.
+- The App owns durable storage, retention and purge enforcement; Core owns the household experience.
+- Where the App is configured, Core Settings shows its operational statistics beside the retention
+  setting: current record count, average daily and hourly transactions, current storage use, average
+  stored bytes per record, records within the retention window, and the storage the configured
+  retention needs. Measured values are preferred and are shown apart from estimates; nothing is
+  fabricated.
 
 ### App availability states
 

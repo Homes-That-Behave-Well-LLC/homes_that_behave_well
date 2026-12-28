@@ -632,8 +632,8 @@
         "CMP-EXP",
         "CMP-OPT"
       ],
-      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative) (WP-30B)",
-      "resolution": "Recommended: classes A to E with the administrator never reaching another Person's restricted history by the flag alone (identity-evidence-privacy-reconciliation.md section 8). Owner decision required.",
+      "release_consequence": "Release 1.0: resolved; implemented with WP-30B, WP-30D and WP-32.",
+      "resolution": "RESOLVED by Owner decision, DL-240 clause 4 (2026-12-28): \"Basic Explainability and Advanced Explainability are separate capabilities.\" Basic Explainability has its own Can View; Advanced Explainability has independent Can View and Can Control. \"The existing Role/Function matrix governs access.\" \"Operational Trust evaluates authorization.\" \"Viewer-specific privacy filtering remains mandatory.\" \"Do not create a separate Explainability permission system.\" The earlier recommendation (classes A to E) is not adopted as a separate model; DL-130's viewer filtering applies within it.",
       "decision": null
     },
     {
@@ -699,8 +699,8 @@
       "components": [
         "CMP-OPT"
       ],
-      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative)",
-      "resolution": "Recommended: an administrator may suspend (fail closed) but never grant; household-wide disable remains (identity-evidence-privacy-reconciliation.md section 14). Owner decision required. An emergency suspension is recorded in the revocation reference, so a restore cannot undo it (authorization-restore-integrity.md).",
+      "release_consequence": "Release 1.0: resolved; no Emergency Revocation capability is built.",
+      "resolution": "RESOLVED by Owner decision, DL-240 clause 7 (2026-12-28): \"No separate Emergency Revocation capability.\" \"Operational Trust evaluates every command, subject only to already documented exceptions.\" \"A saved Role/Function permission change becomes effective for subsequent authorization evaluations.\" Identity continuity stays under the existing Identity expiration contract. The earlier recommendation (an administrator suspension) is not adopted.",
       "decision": null
     },
     {
@@ -713,8 +713,8 @@
         "CMP-OPT",
         "CMP-EXP"
       ],
-      "release_consequence": "Release 1.0: feature-level decision before implementation; not a DEC-24 blocker (purpose-scoped records accommodate every alternative); decided with OD-36",
-      "resolution": "Recommended: holds never suspend Voiceprint or recording deletion, pending qualified legal review. Owner decision required.",
+      "release_consequence": "Release 1.0: resolved for product behaviour; Explainability Research and preservation are implemented with the Explainability milestone (WP-30B, WP-30D, WP-32, WP-76). OD-36 and OD-39 are not decided by it.",
+      "resolution": "RESOLVED by Owner decision, DL-240 clause 5 (2026-12-28): Explainability Research sits under Review & Readiness; Advanced Explainability Can Control permits historical investigation and preservation management; a preservation hold keeps the record identifiers, responsible Person, time, required reason and hold status. \"Do not allow preservation to override separately governed mandatory deletion requirements.\" So a hold never suspends Voiceprint or enrollment-recording deletion.",
       "decision": null
     },
     {
@@ -762,42 +762,42 @@
       "id": "GAP-54",
       "kind": "defect",
       "title": "Room Posture: no posture selection while the current posture is Not established (Core 0.16.0)",
-      "evidence": "Owner observation on HA-DEV, recorded in DL-239 clause 10: in the Den, Room Postures enabled, the required function permission configured, current posture Not established, and no posture selection in the Place Overview; a browser refresh, a Home Assistant restart, and turning Room Postures off and on again did not change it. Result: FAIL. Engineering note, not a diagnosis: the Overview shows the selection only when the server reports that the signed-in user's linked Person's role may control Room Posture and that htbw.truth accepts writes (posture_control.posture_view, can_control); which condition failed is not established.",
+      "evidence": "Owner observation on HA-DEV, recorded in DL-239 clause 10: in the Den, Room Postures enabled, the required function permission configured, current posture Not established, and no posture selection in the Place Overview; a browser refresh, a Home Assistant restart, and turning Room Postures off and on again did not change it. Result: FAIL. Engineering note, not a diagnosis: the Overview shows the selection only when the server reports that the signed-in user's linked Person's role may control Room Posture and that htbw.truth accepts writes (posture_control.posture_view, can_control); which condition failed is not established. Root cause (DL-240 clause 16, read-only check of HA-DEV's stored configuration): the administrator's linked Person has the Household role, and the stored Room Posture permission is View for Household and Control for no role, so the Overview correctly offered no choice but gave no reason.",
       "impact": "An authorized Person cannot choose an initial Room Posture, so the Room Posture capability cannot be accepted (DL-236 to DL-238). No default posture may be invented to work around it.",
       "components": [
         "CMP-FND",
         "CMP-APP"
       ],
-      "release_consequence": "Release 1.0: correct in the next authorized defect correction (WP-24); Room Posture stays not accepted until then.",
-      "resolution": "OPEN: recorded only (documentation-only directive, DL-239); not corrected.",
+      "release_consequence": "Release 1.0: corrected in Core 0.17.0 (WP-24); Room Posture stays not accepted until the Owner's runtime acceptance.",
+      "resolution": "CORRECTED (DL-240 clause 16, Core 0.17.0): the posture view says why no choice is offered (control_blocked: not_permitted or unavailable) and the Overview explains it, pointing an administrator to Room Posture under Can control in Settings. Trust is unchanged and nothing is granted by the explanation; persistence, Merged Place synchronization, Unmerge and the absence of a default posture are unchanged. Engineering verified; not Owner accepted.",
       "decision": null
     },
     {
       "id": "GAP-55",
       "kind": "missing-decision",
       "title": "Generic AI capability permissions and the General Reasoning authorization hierarchy",
-      "evidence": "DL-239 clause 9: AI Tasks, AI Conversation and AI Evaluation become provider-independent catalog identities, while DL-237 keeps General Reasoning outside the catalog and DL-93 keeps its authorization hierarchy. Today Core's inventory maps the conversation and ai_task domains to General Reasoning; no native Home Assistant capability corresponding to AI Evaluation was identified in this reconciliation.",
+      "evidence": "DL-239 clause 9: AI Tasks, AI Conversation and AI Evaluation become provider-independent catalog identities, while DL-237 keeps General Reasoning outside the catalog and DL-93 keeps its authorization hierarchy. Today Core's inventory maps the conversation and ai_task domains to General Reasoning; no native Home Assistant capability corresponding to AI Evaluation was identified in this reconciliation. DL-240 clause 17: HA-DEV's entity registry holds ai_task.openai_ai_task, ai_task.openai_evaluation, conversation.openai_conversation, stt.openai_stt and tts.openai_tts; the Owner's \"OpenAI Evaluation\" is a second AI Task entity, not a separate Home Assistant capability type.",
       "impact": "Whether a role's AI Conversation or AI Tasks permission is a precondition of General Reasoning access, a separate permission, or both, and which Home Assistant capability AI Evaluation corresponds to.",
       "components": [
         "CMP-OPT",
         "CMP-CORE"
       ],
-      "release_consequence": "Release 1.0: decide before the AI catalog identities are implemented (WP-83 with the catalog of WP-24); not a blocker for other work.",
-      "resolution": "Owner decision required. No relationship is assumed: a role permission never bypasses the General Reasoning hierarchy (DL-239 clause 9).",
+      "release_consequence": "Release 1.0: resolved for authorization; implemented with WP-83. Whether AI Evaluation is a household-designated AI Task entity is left to WP-83.",
+      "resolution": "RESOLVED for authorization by Owner decision, DL-240 clause 8 (2026-12-28): \"General Reasoning is Person-scoped.\" The Room General Reasoning flag, provider selection and vocabulary entry and the Person Allow General Questions flag are removed; \"Core Settings Role/Function permissions govern whether a Person may use General Reasoning.\" Supersedes DL-93's Allow General Questions gate (decision ledger Part 3).",
       "decision": null
     },
     {
       "id": "GAP-56",
       "kind": "missing-decision",
-      "title": "Window and cover solar-exposure configuration: capability, work package and release",
-      "evidence": "DL-239 clause 2 places each cover's solar-exposure configuration under Stewardship; DL-166 to DL-168 approve windows and solar exposure in principle but leave window persistence, the compass reference and the solar geometry unresolved; no capability or work package in the registers carries it.",
+      "title": "Window and cover solar-exposure configuration: capability, work package and release (architecture recorded, DL-240)",
+      "evidence": "DL-239 clause 2 places each cover's solar-exposure configuration under Stewardship; DL-166 to DL-168 approve windows and solar exposure in principle but leave window persistence, the compass reference and the solar geometry unresolved; no capability or work package in the registers carries it. DL-240 clause 13 records the Owner's solar Stewardship architecture: per-shade configuration owned by Stewardship, facing direction with compass verification and manual fallback, deterministic solar geometry for editable azimuth and elevation bounds, Weather and Light Level as evidence where configured, no new Store.",
       "impact": "The solar-exposure configuration has a UI placement but no owning capability, work package or release assignment, so it cannot be scheduled.",
       "components": [
         "CMP-STW",
         "CMP-FND"
       ],
       "release_consequence": "Unassigned: the Owner assigns a release before it enters the development plan (AGENTS.md DL-180 clause 4); nothing is moved into Release 1.0 by this record.",
-      "resolution": "Owner decision required: release assignment and owning package; the window persistence and solar geometry decisions of DL-168 remain open.",
+      "resolution": "Architecture recorded (DL-240 clause 13). Still open: no capability, work package or release assignment carries it, so nothing is allocated; the Owner assigns them before it enters the development plan.",
       "decision": null
     }
   ]

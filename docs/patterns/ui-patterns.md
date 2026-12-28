@@ -1297,6 +1297,21 @@ Extends §5's existing Empty State Handling rule. An empty state teaches: what b
 matters, and the next appropriate action — never a bare "No assets found." If the missing content must
 first be configured elsewhere, say where it comes from and what remains unavailable until it exists.
 
+**Seed, Explain, Customize, Preserve (DL-240).** Where a value is the household's to define (Household
+Roles, Room Posture vocabulary, Room Vocabulary, the Concierge Persona, Minor guidance), the form starts
+from a repository-approved seed instead of an empty form, explains what it is for, lets the household
+change it, and keeps its changes: an upgrade never overwrites them, and a stable identifier survives a
+renamed label. A seeded Posture vocabulary never sets a current Posture. Editable household values are
+shown apart from read-only architectural and security rules. Where a seed can be brought back, the action
+is named *Restore Suggested Default*.
+
+**Function information popover (DL-240).** Each function in the Role/Function matrix carries an
+accessible information popover: a native `<details>` disclosure, operable by keyboard and screen reader,
+never a hover-only tooltip. It says what the function does, when it becomes available, what Can view and
+Can control permit and what they do not authorize, the current configuration, and where to change it,
+with navigation there when the viewer is authorized. It shows actual configuration, never illustrative
+values, and never exposes restricted information. Built in Core 0.17.0 (WP-24).
+
 # 38. Errors
 
 Extends §4's existing State Visibility and Explainability rule. An error explains what happened, why,

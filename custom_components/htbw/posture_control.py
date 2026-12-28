@@ -452,6 +452,11 @@ def posture_view(
     can_control = _decide(hass, entry, user, OPERATION_CONTROL) is FunctionOutcome.ROLE_PERMITS
     view["can_control"] = can_control and truth_writable(entry)
     view["can_view"] = can_view or can_control
+    # GAP-54 (DL-240): someone who may see the posture but not change it is told why, so
+    # a missing choice is never a silent absence: their role is not permitted Control, or
+    # the operational records cannot be written now. Nothing is granted by saying so.
+    if view["can_view"] and not view["can_control"]:
+        view["control_blocked"] = "unavailable" if can_control else "not_permitted"
     if not view["can_view"]:
         return view
     if active is None:

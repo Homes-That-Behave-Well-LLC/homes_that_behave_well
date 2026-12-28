@@ -48,10 +48,15 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             # DL-239: household settings, capability eligibility and the Permission Change Impact
             # Review are policy obligations of Operational Trust (WP-24), not configuration persistence.
             ("Household settings, capability eligibility and permission changes", "CAP-041"),
+            # DL-240: capability availability, integration recovery and household guidance are
+            # policy obligations of the same capability (WP-24).
+            ("Capability availability, integration recovery and household guidance", "CAP-041"),
             ("Recovery adaptation", "CAP-009"),
             ("Removal (DEC-04", "CAP-131"),
             ("People boundary (DEC-08", "CAP-021"),
             ("Explainability evidence memory", "CAP-091"),
+            # DL-240: Basic and Advanced Explainability access and research are presentation (WP-32).
+            ("Basic and Advanced Explainability, research and capacity", "CAP-092"),
             ("Core reconstruction fallback", "CAP-092"),
             ("Failure policy", "CAP-090"),
             ("Minimum durable evidence", "CAP-090"),
@@ -109,6 +114,8 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ("Re-Presentation", "CAP-081"),
             ("Presentation Rendering", "CAP-081"),
             ("Compound", "CAP-083"),
+            # DL-240: the Person-scoped Knowledge Concierge is General Reasoning (WP-83).
+            ("Knowledge Concierge (DL-240)", "CAP-042"),
         ],
     ),
     "performance": ("CAP-190", []),

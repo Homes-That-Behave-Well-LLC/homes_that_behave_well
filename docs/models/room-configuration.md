@@ -5,6 +5,8 @@
 > Contract: [../contracts/room-configuration-contract.md](../contracts/room-configuration-contract.md)
 > Revised 2026-12-22 (DL-217, DEC-13 59.5): a stale reference to the removed Reconfigure Room flow
 > corrected; the Primary Authority record is specified in the contract, *Primary Authority record*.
+> Revised 2026-12-28 (DL-240): General Reasoning is no longer listed as a Room capability; a Room only
+> routes the request to the Person-scoped Knowledge Concierge. No other change.
 
 ---
 
@@ -522,9 +524,9 @@ changes are registry structure events and governed configuration changes — nev
 | Interaction surfaces | Voice input, voice output, text, wall interfaces, remotes, other configured surfaces (**DL-90**) | Room Configuration |
 | Participating Entities | Assist exposure ceiling (**DL-66**); HTBW participation/narrowing; Entity purpose; native names/aliases (**DL-156**); contextual vocabulary; stable capability relationships (**DL-55**) | Home Assistant; Room Configuration |
 | Preferred/authoritative sources | Native Area temperature and humidity (**DL-157**); other configured environmental sources (**DL-60**/**DL-62**); shared thermostat and other systems serving the Room | Home Assistant; Room Configuration |
-| Room capabilities | Lighting, covers, climate, temperature, media, announcements, security, Asset questions, Asset Health/Stewardship views, General Reasoning, Home Intelligence, BehavesWell Extended Intelligence, household calendar, others | The responsibility owning each capability |
+| Room capabilities | Lighting, covers, climate, temperature, media, announcements, security, Asset questions, Asset Health/Stewardship views, Home Intelligence, BehavesWell Extended Intelligence, household calendar, others | The responsibility owning each capability |
 | Assets | Room-associated Assets; Asset Device, Attached Device, Attached Tracker (**DL-158**); environmental requirements; Stewardship/At Risk capability; conversational visibility | Asset model; Stewardship; Truth |
-| Intelligence | Applicable reasoning capability and provider (**DL-93**); Home Intelligence (**DL-84**–**DL-86**); Extended Intelligence when available (**DL-131**/**DL-153**); authorized sources | As cited |
+| Intelligence | Routing of a request to the Person-scoped Knowledge Concierge (General Reasoning), whose authorization and provider follow the Person, never the Room (**DL-240**); Home Intelligence (**DL-84**–**DL-86**); Extended Intelligence when available (**DL-131**/**DL-153**); authorized sources | As cited |
 
 **The Room model describes what the Room can support. The resolved Person/Guest context determines what
 that individual may actually do or know.**

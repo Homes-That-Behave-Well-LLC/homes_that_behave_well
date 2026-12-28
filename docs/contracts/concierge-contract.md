@@ -182,6 +182,30 @@ Target; the Den remains the Interaction Space; the Den's configured surface deli
 acknowledgement under ordinary Communication and Delivery policy. No separate cross-room response
 architecture exists.
 
+### Knowledge Concierge (DL-240)
+
+Owner-approved 2026-12-28. Supersedes the DL-93 clauses named in the decision ledger's Part 3; every
+other DL-93 decision stands.
+
+- General Reasoning is Person-scoped and follows the Person throughout the Home. No Place has a General
+  Reasoning authorization, provider selection or vocabulary entry; a Place provides only the
+  microphone, speaker and interaction routing for the request.
+- Whether a Person may use General Reasoning is decided by the Role and Function Permissions in Core
+  Settings and evaluated by Operational Trust; there is no separate Allow General Questions setting.
+- Person Setup, under Concierge, holds the Person's Knowledge Concierge configuration: the configured
+  reasoning provider, the preferred voice, the Persona and, for a Minor, Person-specific instructions.
+  The Guest profile holds the configuration used when no Person is identified; no Guest Person is
+  created.
+- A provider is chosen only from configured, available Home Assistant capabilities. A request never
+  falls back to another Person's provider or to a provider the Person is not authorized to use.
+- The Persona, labelled *Persona* and explained as the Person's own Concierge's job description,
+  defines how the Concierge communicates and assists; it grants no permission. The household may
+  accept, edit or replace the seeded Persona, can restore the suggested default explicitly, and an
+  upgrade never overwrites its customization.
+- Minor-specific instructions are offered only for a Person marked Minor, belong to that Person and not
+  to a role, and follow the existing caretaker assignment and consent contracts.
+- Neither the Persona nor Minor instructions can override Operational Trust or a mandatory safeguard.
+
 ---
 
 ## 7. Permitted outcomes

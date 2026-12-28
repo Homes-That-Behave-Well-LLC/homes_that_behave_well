@@ -132,27 +132,27 @@
   "issues": {
     "missing_reference": {
       "title": "A configured HTBW reference no longer exists",
-      "description": "The {function} assignment for \"{entry_title}\" refers to {reference_id}, which no longer exists in Home Assistant. HTBW will not search for a replacement. Open this room's configuration under the HTBW integration and choose a new reference, or remove the assignment."
+      "description": "The {function} assignment for \"{entry_title}\" refers to {reference_id}, which no longer exists in Home Assistant. HTBW will not search for a replacement. Open this room's configuration under the HTBW integration and choose a new reference, or remove the assignment. This notice clears by itself once the assignment refers to something that exists in Home Assistant."
     },
     "voice_evidence_unreachable": {
       "title": "Voice evidence is unavailable: the BehavesWell Voice Evidence App cannot be reached",
-      "description": "HTBW cannot reach the BehavesWell Voice Evidence App ({reason_code}). Voice identification is unavailable; everything else in HTBW, including your rooms, keeps working. Check that the App is installed and running under Settings > Apps."
+      "description": "HTBW cannot reach the BehavesWell Voice Evidence App ({reason_code}). Voice identification is unavailable; everything else in HTBW, including your rooms, keeps working. Check that the App is installed and running under Settings > Apps. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_authentication_failed": {
       "title": "Voice evidence is unavailable: the App rejected HTBW's credential",
-      "description": "The BehavesWell Voice Evidence App rejected HTBW's stored credential, which happens after the App's secret is rotated or its data is reset. Restart the App so it provisions HTBW again. Voice identification stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App rejected HTBW's stored credential, which happens after the App's secret is rotated or its data is reset. Restart the App so it provisions HTBW again. Voice identification stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_incompatible": {
       "title": "Voice evidence is unavailable: the App version is incompatible",
-      "description": "The installed BehavesWell Voice Evidence App is not compatible with this version of HTBW ({reason_code}). Update the App and HTBW to matching versions. Voice identification stays unavailable until then; nothing else is affected."
+      "description": "The installed BehavesWell Voice Evidence App is not compatible with this version of HTBW ({reason_code}). Update the App and HTBW to matching versions. Voice identification stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_app_unavailable": {
       "title": "Voice evidence is unavailable: the App is not ready",
-      "description": "The BehavesWell Voice Evidence App is running but reports that it cannot work yet ({reason_code}), for example because its voice model is missing or failed verification. Open the App's log under Settings > Apps for details. Voice identification stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App is running but reports that it cannot work yet ({reason_code}), for example because its voice model is missing or failed verification. Open the App's log under Settings > Apps for details. Voice identification stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_retention_sync_failed": {
       "title": "The Retain Enrollment Recordings setting has not been applied by the Voice Evidence App",
-      "description": "The BehavesWell Voice Evidence App has not applied your Retain Enrollment Recordings setting. Either the setting could not reach it, or, when you changed it to Delete, the App could not confirm that every kept recording was deleted. HTBW keeps retrying, and no deletion is shown as done until the App confirms it. Check that the App is installed and running under Settings > Apps, and check its log."
+      "description": "The BehavesWell Voice Evidence App has not applied your Retain Enrollment Recordings setting. Either the setting could not reach it, or, when you changed it to Delete, the App could not confirm that every kept recording was deleted. HTBW keeps retrying, and no deletion is shown as done until the App confirms it. Check that the App is installed and running under Settings > Apps, and check its log. This notice clears by itself once the App confirms it has applied the setting."
     },
     "external_storage_path_not_allowed": {
       "title": "One more step: allow HTBW to use your selected storage",
@@ -160,47 +160,47 @@
     },
     "external_storage_media_path_not_supported": {
       "title": "External Storage is unavailable: this path is Media-usage, not Share-usage",
-      "description": "The configured External Storage path is a Home Assistant Media-usage folder ({reason_code}). HTBW uses Share-usage external storage only, so your existing Media content stays separate. Open the HTBW options and set the path to your Share-usage connection instead. Capabilities that need External Storage stay unavailable until then; nothing else is affected."
+      "description": "The configured External Storage path is a Home Assistant Media-usage folder ({reason_code}). HTBW uses Share-usage external storage only, so your existing Media content stays separate. Open the HTBW options and set the path to your Share-usage connection instead. Capabilities that need External Storage stay unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms it can use the storage again."
     },
     "external_storage_unavailable": {
       "title": "External Storage is unavailable",
-      "description": "HTBW cannot reach the configured External Storage path ({reason_code}). Check that the storage is connected and powered on under Settings > System > Storage. Capabilities that need External Storage stay unavailable until then; nothing else is affected."
+      "description": "HTBW cannot reach the configured External Storage path ({reason_code}). Check that the storage is connected and powered on under Settings > System > Storage. Capabilities that need External Storage stay unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms it can use the storage again."
     },
     "external_storage_read_only": {
       "title": "External Storage is read-only",
-      "description": "The configured External Storage path exists but HTBW cannot write to it ({reason_code}). Check the storage's permissions. Capabilities that need External Storage stay unavailable until then; nothing else is affected."
+      "description": "The configured External Storage path exists but HTBW cannot write to it ({reason_code}). Check the storage's permissions. Capabilities that need External Storage stay unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms it can use the storage again."
     },
     "external_storage_write_failed": {
       "title": "External Storage write failed",
-      "description": "A write to the configured External Storage path failed ({reason_code}), for example because the storage is full. Capabilities that need External Storage stay unavailable until this is resolved; nothing else is affected."
+      "description": "A write to the configured External Storage path failed ({reason_code}), for example because the storage is full. Capabilities that need External Storage stay unavailable until this is resolved; nothing else is affected. This notice clears by itself once HTBW confirms it can use the storage again."
     },
     "external_storage_invalid_root": {
       "title": "External Storage's HTBW folder could not be verified",
-      "description": "HTBW's own folder on the configured External Storage path exists but could not be verified ({reason_code}). This can happen after restoring an old backup onto newer storage. Capabilities that need External Storage stay unavailable until this is resolved; nothing else is affected."
+      "description": "HTBW's own folder on the configured External Storage path exists but could not be verified ({reason_code}). This can happen after restoring an old backup onto newer storage. Capabilities that need External Storage stay unavailable until this is resolved; nothing else is affected. This notice clears by itself once HTBW confirms it can use the storage again."
     },
     "voice_evidence_not_configured": {
       "title": "Voice Identity needs the BehavesWell Voice Evidence App",
-      "description": "Voice Identity is enabled, but HTBW cannot find the BehavesWell Voice Evidence App. Voice enrollment requires it: install BehavesWell Voice Evidence to continue. Use Learn more to add its repository, then install and start the App under Settings > Apps. Home Assistant then offers it to HTBW under Settings > Devices & services. Nothing else is affected."
+      "description": "Voice Identity is enabled, but HTBW cannot find the BehavesWell Voice Evidence App. Voice enrollment requires it: install BehavesWell Voice Evidence to continue. Use Learn more to add its repository, then install and start the App under Settings > Apps. Home Assistant then offers it to HTBW under Settings > Devices & services. Nothing else is affected. This notice clears by itself once HTBW finds the App."
     },
     "voice_evidence_not_ready": {
       "title": "Voice evidence is unavailable: the App is still starting",
-      "description": "The BehavesWell Voice Evidence App has not finished starting ({reason_code}). If this does not clear, restart the App under Settings > Apps and check its log. Voice enrollment stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App has not finished starting ({reason_code}). If this does not clear, restart the App under Settings > Apps and check its log. Voice enrollment stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_model_unavailable": {
       "title": "Voice evidence is unavailable: the voice model is not ready",
-      "description": "The BehavesWell Voice Evidence App has no verified voice model ({reason_code}). It downloads its pinned model once on first start and retries if the download fails; it never uses a model that fails verification. Check that the Home Assistant host can reach the internet, then check the App's log under Settings > Apps. Voice enrollment stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App has no verified voice model ({reason_code}). It downloads its pinned model once on first start and retries if the download fails; it never uses a model that fails verification. Check that the Home Assistant host can reach the internet, then check the App's log under Settings > Apps. Voice enrollment stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_encoder_unavailable": {
       "title": "Voice evidence is unavailable: the voice encoder could not start",
-      "description": "The BehavesWell Voice Evidence App verified its voice model but could not start its encoder ({reason_code}). Restart the App under Settings > Apps; if this continues, reinstall or update the App. Voice enrollment stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App verified its voice model but could not start its encoder ({reason_code}). Restart the App under Settings > Apps; if this continues, reinstall or update the App. Voice enrollment stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_evidence_external_storage_unavailable": {
       "title": "Voice evidence is unavailable: the App cannot use Voice Identity storage",
-      "description": "The BehavesWell Voice Evidence App cannot use the Voice Identity folder in your HTBW External Storage ({reason_code}). Voiceprints are stored only there, never in the App itself. Check that External Storage is healthy in HTBW (Settings > Devices & services > HTBW > Configure) and connected under Settings > System > Storage, then restart the App. If the reason is external_storage_ambiguous, more than one HTBW folder with Voice Identity storage exists under your shared storage, and the App uses none of them. Voice enrollment stays unavailable until then; nothing else is affected."
+      "description": "The BehavesWell Voice Evidence App cannot use the Voice Identity folder in your HTBW External Storage ({reason_code}). Voiceprints are stored only there, never in the App itself. Check that External Storage is healthy in HTBW (Settings > Devices & services > HTBW > Configure) and connected under Settings > System > Storage, then restart the App. If the reason is external_storage_ambiguous, more than one HTBW folder with Voice Identity storage exists under your shared storage, and the App uses none of them. Voice enrollment stays unavailable until then; nothing else is affected. This notice clears by itself once HTBW confirms the App is ready; until then voice identification is not shown as working."
     },
     "voice_identity_disable_failed": {
       "title": "Turning off Voice Identity did not complete",
-      "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Biometric evidence is only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that the App did not confirm. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure."
+      "description": "HTBW could not finish turning off Voice Identity ({reason_code}), so it is still on and its folder in External Storage was kept. Biometric evidence is only deleted by the BehavesWell Voice Evidence App, and HTBW never reports a deletion that the App did not confirm. Make sure the App is installed and running and External Storage is connected, then turn off Voice Identity again under Settings > Devices & services > HTBW > Configure. This notice clears by itself once turning off Voice Identity completes and the App confirms it."
     },
     "merged_place_deleted": {
       "title": "Merged Place {name} is missing",
@@ -248,7 +248,7 @@
     },
     "merged_place_recovery_unavailable": {
       "title": "Merged Place recovery is not protected",
-      "description": "BehavesWell Core could not read or save the recovery copies of your Merged Places, so a Merged Place deleted from the integration settings might not be recoverable. Your Places and their settings are not affected. Check the Home Assistant log for a storage error; protection resumes once a copy is saved successfully."
+      "description": "BehavesWell Core could not read or save the recovery copies of your Merged Places, so a Merged Place deleted from the integration settings might not be recoverable. Your Places and their settings are not affected. Check the Home Assistant log for a storage error; protection resumes once a copy is saved successfully. This notice clears by itself once that save succeeds."
     },
     "store_lost_household": {
       "title": "BehavesWell Core household configuration is missing or damaged",
@@ -351,27 +351,27 @@
     },
     "store_unreadable": {
       "title": "BehavesWell Core cannot read its {store}",
-      "description": "BehavesWell Core could not read its saved {store} several times in a row. It keeps trying when it starts or is reloaded. Check the Home Assistant log for a storage error."
+      "description": "BehavesWell Core could not read its saved {store} several times in a row. It keeps trying when it starts or is reloaded. Check the Home Assistant log for a storage error. This notice clears by itself once the {store} are read successfully."
     },
     "store_newer_version": {
       "title": "BehavesWell Core {store} are from a newer version",
-      "description": "The saved {store} use schema {version}, which this BehavesWell Core version cannot read. They were not changed. Install a compatible BehavesWell Core version."
+      "description": "The saved {store} use schema {version}, which this BehavesWell Core version cannot read. They were not changed. Install a compatible BehavesWell Core version. This notice clears by itself once a BehavesWell Core version that can read them is running."
     },
     "store_migration_failed": {
       "title": "BehavesWell Core {store} could not be updated",
-      "description": "The saved {store} (schema {version}) could not be updated to this BehavesWell Core version. The saved file was left as it was. Install a fixed BehavesWell Core version."
+      "description": "The saved {store} (schema {version}) could not be updated to this BehavesWell Core version. The saved file was left as it was. Install a fixed BehavesWell Core version. This notice clears by itself once a BehavesWell Core version that can update them is running."
     },
     "store_invalid": {
       "title": "BehavesWell Core {store} are not in the expected form",
-      "description": "The saved {store} are not in the form BehavesWell Core expects. They were not changed, and the function that uses them stays unavailable. Restore a Home Assistant backup, or report the problem on the HTBW issue tracker."
+      "description": "The saved {store} are not in the form BehavesWell Core expects. They were not changed, and the function that uses them stays unavailable. Restore a Home Assistant backup, or report the problem on the HTBW issue tracker. This notice clears by itself once the {store} are in the expected form when BehavesWell Core starts or is reloaded."
     },
     "store_write_blocked": {
       "title": "BehavesWell Core could not save its {store}",
-      "description": "A change to the {store} could not be confirmed as saved, so it was not applied. BehavesWell Core saves nothing further there until a save succeeds; it tries again when it starts or is reloaded. Check the Home Assistant log for a storage error."
+      "description": "A change to the {store} could not be confirmed as saved, so it was not applied. BehavesWell Core saves nothing further there until a save succeeds; it tries again when it starts or is reloaded. Check the Home Assistant log for a storage error. This notice clears by itself once a save there is confirmed."
     },
     "store_pending_unresolved": {
       "title": "BehavesWell Core has unfinished follow-up work",
-      "description": "{count} follow-up steps saved with an earlier change to the {store} could not be completed. They are kept and tried again when BehavesWell Core starts or is reloaded. Check the Home Assistant log for details."
+      "description": "{count} follow-up steps saved with an earlier change to the {store} could not be completed. They are kept and tried again when BehavesWell Core starts or is reloaded. Check the Home Assistant log for details. This notice clears by itself once every follow-up step is confirmed complete."
     },
     "place_deleted": {
       "title": "Place {name} is missing",

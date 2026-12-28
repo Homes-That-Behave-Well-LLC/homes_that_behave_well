@@ -989,7 +989,16 @@ function postureStatusRow(place, isAdmin, change) {
     : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span><p class="role-status subject-meta">${posture.merged && posture.members_agree === false ? O.postureMembersDiffer : posture.not_restored ? O.postureNotRestored : O.postureNotEstablishedNote}</p>`;
   let control = "";
   const options = posture.options ?? [];
-  if (posture.can_control && !options.length) {
+  if (!posture.can_control && posture.control_blocked) {
+    // GAP-54 (DL-240): why there is no choice. An administrator is told where Control is
+    // granted; the explanation grants nothing.
+    const why = O.postureControlBlocked[posture.control_blocked] ?? O.postureControlBlocked.unavailable;
+    const admin =
+      isAdmin && posture.control_blocked === "not_permitted"
+        ? html` ${O.postureControlAdmin} <a href="${buildPath({ destination: "settings" })}" data-nav>${O.openSettings}</a>`
+        : "";
+    control = html`<p class="role-status subject-meta" data-posture-control-blocked="${posture.control_blocked}">${why}</p>${admin ? html`<p class="role-status subject-meta">${admin}</p>` : ""}`;
+  } else if (posture.can_control && !options.length) {
     control = html`<p class="subject-meta">${O.postureNoOptions}</p>`;
   } else if (posture.can_control) {
     const pending = Boolean(change && change.pending);

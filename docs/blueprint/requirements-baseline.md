@@ -21,17 +21,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 70 |
-| Numbered requirements (active) | 2344 |
-| Release 1.0 | 2307 |
+| Numbered requirements (active) | 2370 |
+| Release 1.0 | 2333 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2290 |
+| Product requirements | 2316 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 79 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1492 / 273 / 572 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1518 / 273 / 572 |
 | Decision units carried by contracts (not duplicated) | 79 |
 
 ## 3. Functions and features (view A)
@@ -51,7 +51,7 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-03 Places | CAP-003 Room Configuration (Physical Place commissioning) | 1.0 | 86 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-004 Merged Places | 1.0 | 21 | 0 | yes | Not accepted | #226 |
 | BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 21 | 1 | partial | Not accepted | #226 #267 |
-| BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 75 | 1 | partial | Not accepted | #225 |
+| BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 80 | 1 | partial | Not accepted | #225 |
 | BW-FN-04 People | CAP-022 Person-to-external-resource associations (email, calendar, personal sources, General Questions) | 1.0 | 5 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-023 Person interaction preferences (Continuity) | 1.0 | 58 | 0 | no | Not accepted | — |
 | BW-FN-04 People | CAP-024 Person Environmental Requirements (governed replacement for 'People Health') | 1.0 | 7 | 0 | no | Not accepted | — |
@@ -73,17 +73,17 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-11 Communication and multi-surface delivery | CAP-082 Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes) | 1.0 | 10 | 0 | no | Not accepted | — |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-080 Concierge request routing and command resolution (Room Capability Model) | 1.0 | 96 | 0 | no | Not accepted | — |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-083 Compound intent and compound parameter handling | Unassigned | 9 | 0 | no | Not accepted | — |
-| BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-042 General Reasoning authorization and provider fallback | 1.0 | 10 | 0 | no | Not accepted | #223 |
+| BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-042 General Reasoning authorization and provider fallback | 1.0 | 17 | 0 | no | Not accepted | #223 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-150 Home Intelligence hosting boundary | Unassigned (unverified) | 1 | 0 | no | Not accepted | #190 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-151 Household Knowledge Provider pipeline | Unassigned | 1 | 0 | no | Not accepted | #186 |
 | BW-FN-12 Concierge requests, General Questions and Home Intelligence | CAP-152 Generated behavior authoring | Unassigned | 4 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-090 Decision Trace capture (write-time assembly, correlation, Room normalization) | 1.0 | 49 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-091 Explainability Record repository (SQLite in the optional Explainability App) | 1.0 | 51 | 0 | no | Not accepted | — |
-| BW-FN-13 Explainability and Decision Trace | CAP-092 Explanation presentation through Assist and governed historical retrieval | 1.0 | 37 | 0 | no | Not accepted | — |
+| BW-FN-13 Explainability and Decision Trace | CAP-092 Explanation presentation through Assist and governed historical retrieval | 1.0 | 42 | 0 | no | Not accepted | — |
 | BW-FN-13 Explainability and Decision Trace | CAP-093 Evidence Packages | 1.0 | 14 | 0 | no | Not accepted | — |
 | BW-FN-14 Automation interfaces | CAP-122 Home Assistant automation interfaces (entities, events, actions) | 1.0 | 31 | 2 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-040 Command authorization (authenticated, admin writes, self; proxy fails closed) | 1.0 | 1 | 1 | yes | Not accepted | #226 |
-| BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 161 | 0 | no | Not accepted | — |
+| BW-FN-15 Operational Trust, security and authorization | CAP-041 Policy, disclosure and autonomy evaluation | 1.0 | 170 | 0 | no | Not accepted | — |
 | BW-FN-15 Operational Trust, security and authorization | CAP-125 Learning evidence eligibility and delegation boundary for external adaptive behaviour | 1.0 | 26 | 0 | no | Not accepted | — |
 | BW-FN-16 Recovery and Repairs | CAP-009 Configuration Recovery: Merged Places (P-09) | 1.0 | 20 | 0 | yes | Owner accepted | #226 |
 | BW-FN-16 Recovery and Repairs | CAP-010 Configuration Recovery: individual Places | 1.0 | 1 | 0 | yes | Not accepted | #226 |
@@ -115,24 +115,24 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 72 |
+| AUTOMATED VERIFIED | 76 |
 | IMPLEMENTED | 477 |
-| NOT STARTED | 1378 |
+| NOT STARTED | 1399 |
 | OWNER ACCEPTED | 99 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 251 |
+| PARTIAL | 252 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 611 |
-| NONE | 1536 |
-| REQUIREMENT-LEVEL | 160 |
+| NONE | 1554 |
+| REQUIREMENT-LEVEL | 168 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 800 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 805 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
-| NOT APPLICABLE (not implemented) | 1415 |
+| NOT APPLICABLE (not implemented) | 1436 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
 | OWNER RUNTIME VERIFIED (Core 0.6.0 runtime checklist (HA-DEV, Owner runtime validation)) | 9 |
 | OWNER RUNTIME VERIFIED (Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart)) | 8 |
@@ -241,10 +241,10 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 | Test cases | Count |
 |---|---|
-| REQUIREMENT | 283 |
+| REQUIREMENT | 285 |
 | FEATURE-LEVEL ONLY | 630 |
 | UNRESOLVED | 101 |
-| Total | 1014 |
+| Total | 1016 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -362,21 +362,21 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 227 | — | COMPLETED |
 | PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 9 | DL-222 DL-223 DL-224 DL-225 | COMPLETED |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 | IN_PROGRESS |
-| PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 75 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 | IN_PROGRESS |
-| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |
+| PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 80 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 DL-237 DL-239 DL-240 | IN_PROGRESS |
+| PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | DL-231 DL-232 DL-233 DL-240 | APPROVED_NOT_BUILT |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 198 | DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 | IN_PROGRESS |
+| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 207 | DL-231 DL-232 DL-233 DL-235 DL-236 DL-237 DL-238 DL-239 DL-240 | IN_PROGRESS |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | DL-239 | APPROVED_NOT_BUILT |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | DL-239 | UNRESOLVED |
+| PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 17 | DL-239 DL-240 | UNRESOLVED |
 | PH-2 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | R1-COMMITTED | CAP-033 | 17 | DEC-01 | APPROVED_NOT_BUILT |
 | PH-3 | WP-30 | Explainability evidence memory: Core reconstruction, outbox and the optional App (evaluation, then build) | R1-COMMITTED | CAP-091 CAP-090 | 100 | DEC-09 | APPROVED_NOT_BUILT |
 | PH-3 | WP-30A | Explainability evaluation and benchmark | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
-| PH-3 | WP-30B | Core reconstruction, outbox and capture API | R1-COMMITTED | — | 0 | DEC-24 DL-239 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30B | Core reconstruction, outbox and capture API | R1-COMMITTED | — | 0 | DEC-24 DL-239 DL-240 | APPROVED_NOT_BUILT |
 | PH-3 | WP-30C | Optional Explainability App | R1-COMMITTED | — | 0 | DEC-24 | APPROVED_NOT_BUILT |
-| PH-3 | WP-30D | Explainability backup consistency, retention and erasure | R1-COMMITTED | — | 0 | DEC-24 DL-239 | APPROVED_NOT_BUILT |
+| PH-3 | WP-30D | Explainability backup consistency, retention and erasure | R1-COMMITTED | — | 0 | DEC-24 DL-239 DL-240 | APPROVED_NOT_BUILT |
 | PH-3 | WP-31 | Decision Trace capture library and correlation identity | R1-COMMITTED | CAP-090 | 49 | — | APPROVED_NOT_BUILT |
-| PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 37 | DL-239 | APPROVED_NOT_BUILT |
+| PH-3 | WP-32 | Explanation through Assist and governed retrieval | R1-COMMITTED | CAP-092 | 42 | DL-239 DL-240 | APPROVED_NOT_BUILT |
 | PH-3 | WP-33 | Evidence Packages (DL-135) | R1-COMMITTED | CAP-093 | 14 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-40 | Truth current-state and historical Facts | R1-COMMITTED | CAP-050 CAP-051 CAP-052 | 188 | — | APPROVED_NOT_BUILT |
 | PH-4 | WP-41 | Automation interfaces (first governed entities and events) | R1-COMMITTED | CAP-122 | 31 | DEC-12 | APPROVED_NOT_BUILT |
@@ -395,7 +395,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-74 | Distribution repository split | UNVERIFIED | CAP-180 | 1 | — | FUTURE_EXTENSION |
 | PH-7 | WP-75 | Predecessor retirement criteria | R1-FOUNDATION | — | 0 | DEC-18 | UNRESOLVED |
-| PH-7 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | R1-COMMITTED | CAP-032 CAP-091 | 260 | DEC-09 | UNRESOLVED |
+| PH-7 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | R1-COMMITTED | CAP-032 CAP-091 | 260 | DEC-09 DL-240 | UNRESOLVED |
 | PH-8 | WP-81 | Extended Intelligence implementation (appliance and Core client) | R2-COMMITTED | CAP-160 | 5 | — | FUTURE_EXTENSION |
 | PH-8 | WP-82 | Household Knowledge Provider ingestion | UNASSIGNED | CAP-151 | 1 | — | FUTURE_EXTENSION |
 | PH-8 | WP-84 | Coding AI appliance boundary record | UNASSIGNED | CAP-161 | 1 | DEC-11 | UNRESOLVED |

@@ -340,7 +340,10 @@ test("a currently authorized caretaker sees the Person's consent as theirs to ma
   assert.match(view, /data-consent-delegated>You&#39;re making this choice for Sam &lt;b&gt;, as their caretaker\. It&#39;s recorded as your choice, not theirs\./);
   assert.match(view, /Sam &lt;b&gt;&#39;s consent/);
   assert.match(view, /data-consent="not_given">Not decided yet\./);
-  assert.match(view, /recordings of Sam &lt;b&gt;&#39;s voice/);
+  // DL-240 (BW-REQ-2362): the same disclosure, in the Person's name, with the household's recordings choice.
+  assert.match(view, /Sam &lt;b&gt; records ten short phrases/);
+  assert.match(view, /data-consent-recordings="delete">This household deletes Sam &lt;b&gt;&#39;s ten enrollment recordings as soon as the voice profile is created\./);
+  assert.ok(!view.includes("your ten enrollment recordings"), "never the caretaker's own recordings");
   assert.match(view, /data-decision="grant" data-person-id="sam" data-for-name="Sam &lt;b&gt;"/);
   assert.ok(!view.includes("voice-remove"), "no other Voice Identity operation is offered");
   // Without the backend's delegated consent there is nothing: no state and no buttons.

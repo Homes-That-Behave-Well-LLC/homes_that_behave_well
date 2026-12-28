@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1014,
-  "cited": 69,
-  "file_level_only": 945
+  "cases": 1016,
+  "cited": 70,
+  "file_level_only": 946
  },
  "entries": [
   {
@@ -8807,6 +8807,35 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_repairs_presentation.py::test_every_informational_repair_says_how_recovery_is_established",
+   "file": "tests/components/htbw/test_repairs_presentation.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2349 (DL-240): a Repairs issue explains what is wrong, why, what is affected, what",
+   "cites": [
+    "DL-240"
+   ],
+   "components": [
+    "CMP-REC",
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-009",
+    "CAP-121"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2349"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_resilience_paths.py::test_invalid_stored_connection_is_not_provisioned",
    "file": "tests/components/htbw/test_resilience_paths.py",
    "runner": "pytest",
@@ -9673,7 +9702,9 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2325",
-    "BW-REQ-2326"
+    "BW-REQ-2326",
+    "BW-REQ-2350",
+    "BW-REQ-2353"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -18319,7 +18350,10 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-0530"
+    "BW-REQ-0530",
+    "BW-REQ-2359",
+    "BW-REQ-2360",
+    "BW-REQ-2361"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -18744,7 +18778,8 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2313"
+    "BW-REQ-2313",
+    "BW-REQ-2362"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -19475,7 +19510,8 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2325",
-    "BW-REQ-2326"
+    "BW-REQ-2326",
+    "BW-REQ-2350"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -22778,7 +22814,29 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2329"
+    "BW-REQ-2329",
+    "BW-REQ-2351"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::every function has an information popover that explains it and grants nothing",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "every function has an information popover that explains it and grants nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2351"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -23611,7 +23669,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 283,
+  "REQUIREMENT": 285,
   "FEATURE-LEVEL ONLY": 630,
   "UNRESOLVED": 101
  }

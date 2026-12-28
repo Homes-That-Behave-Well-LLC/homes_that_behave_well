@@ -263,6 +263,10 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
         "category": "behaveswell",
         "applies": {"view": True, "control": True},
         "available": True,
+        # DL-240: what its information popover tells the household.
+        "sources": ["htbw"],
+        "room_vocabulary": False,
+        "behaveswell": True,
         "view": [],
         "control": [],
     }
@@ -324,9 +328,17 @@ async def test_only_a_permitted_role_changes_the_current_posture(
     assert (
         await _call(member, {"type": COMMAND_SETTINGS_POSTURES_SAVE, "adds": {"new:1": "Nap"}})
     )["error"]["code"] == "unauthorized"
-    # Removing the role's permission takes effect at once.
+    # Removing the role's permission takes effect at once (BW-REQ-2353, GAP-49).
     await _permit(admin, control=[])
     assert (await _set(member, den, "awake"))["error"]["code"] == "not_authorized"
+    # GAP-54 (DL-240, BW-REQ-2350): View without Control, as the Den was configured. The posture is
+    # shown, no choice is offered, and the view says why: never a silent absence.
+    await _permit(admin, view=["household"], control=[])
+    seen = await _posture(member, den)
+    assert seen["can_view"] is True and seen["can_control"] is False
+    assert seen["control_blocked"] == "not_permitted"
+    await _permit(admin, view=["household"], control=["household"])
+    assert "control_blocked" not in await _posture(member, den)
     # Changing the current posture never touches configuration.
     assert _record_data(entry, den) == configured
     assert "postures" not in _content(entry)
@@ -517,7 +529,8 @@ async def test_a_posture_change_that_is_not_saved_changes_nothing(
     # that was saved still shows.
     monkeypatch.setattr(store, "condition", StoreCondition.WRITE_BLOCKED)
     assert (await _set(client, den, "awake"))["error"]["code"] == "posture_unavailable"
-    assert (await _posture(client, den))["can_control"] is False
+    blocked = await _posture(client, den)
+    assert blocked["can_control"] is False and blocked["control_blocked"] == "unavailable"
     # Unreadable: no posture is shown and nothing that depends on it is changed.
     monkeypatch.setattr(store, "condition", StoreCondition.LOST)
     posture = await _posture(client, den)

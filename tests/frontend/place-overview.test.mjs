@@ -300,6 +300,15 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   const seen = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: true, can_control: false, current: { posture_id: "night", name: "Night" }, options: [{ posture_id: "night", name: "Night" }] } };
   assert.match(status(seen, USER), /data-posture-current="night">Night<\/span>/);
   assert.ok(!status(seen, USER).includes("data-posture-select"), "no control without Control");
+  // GAP-54 (DL-240, BW-REQ-2350): seen but not changeable is explained, never a silent absence. An
+  // administrator is told where Control is granted; nobody else is sent to Settings.
+  const blocked = { ...STUDY, posture: { ...seen.posture, current: null, control_blocked: "not_permitted" } };
+  assert.match(status(blocked, USER), /data-posture-control-blocked="not_permitted">Your role can see this posture but isn&#39;t permitted to change it\.<\/p>/);
+  assert.ok(!status(blocked, USER).includes("/htbw/settings"));
+  assert.match(status(blocked), /Room Posture under Can control.*href="\/htbw\/settings" data-nav>Open Settings<\/a>/s);
+  assert.ok(!status(blocked).includes("data-posture-select"), "explaining grants nothing");
+  const unwritable = { ...STUDY, posture: { ...seen.posture, control_blocked: "unavailable" } };
+  assert.match(status(unwritable, USER), /data-posture-control-blocked="unavailable">The posture can&#39;t be changed right now because its records can&#39;t be saved\. Home Assistant&#39;s Repairs says why\./);
   // No posture chosen yet: not established, never assumed.
   const none = { ...STUDY, posture: { ...seen.posture, current: null } };
   assert.match(status(none, USER), /data-posture-current="">Not established<\/span><p class="role-status subject-meta">No posture has been chosen/);

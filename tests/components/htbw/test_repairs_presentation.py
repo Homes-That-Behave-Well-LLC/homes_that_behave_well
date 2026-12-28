@@ -123,3 +123,22 @@ def test_record_recovery_buttons_are_labelled(key: str) -> None:
     steps = STRINGS["issues"][key]["fix_flow"]["step"]
     assert steps["restore"]["submit"] == "Restore"
     assert steps["remove"]["submit"] == "Remove Permanently"
+
+
+def test_every_informational_repair_says_how_recovery_is_established() -> None:
+    """BW-REQ-2349 (DL-240): a Repairs issue explains what is wrong, why, what is affected, what
+    restores it and how recovery is established. Every issue without a fix flow ends by saying
+    when it clears, and only once the recovery has been confirmed; a fix flow explains itself in
+    its own steps (checked above)."""
+    issues = STRINGS["issues"]
+    informational = {k: v["description"] for k, v in issues.items() if "description" in v}
+    assert informational, "no informational issues found"
+    # Guided authorization finishes with a restart; it says what happens then instead.
+    unclear = [
+        key
+        for key, text in informational.items()
+        if "clears by itself once" not in text and key != "external_storage_path_not_allowed"
+    ]
+    assert unclear == []
+    storage_notice = informational["external_storage_path_not_allowed"]
+    assert "recognizes your storage automatically" in storage_notice

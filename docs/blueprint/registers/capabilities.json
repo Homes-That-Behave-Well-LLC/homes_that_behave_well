@@ -1011,9 +1011,7 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "OD-100"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-25"
    ],
@@ -1634,9 +1632,7 @@
     "release_ready": "no"
    },
    "issues": [],
-   "open_decisions": [
-    "GAP-55"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-24"
    ],
@@ -1696,9 +1692,7 @@
    "issues": [
     "#223"
    ],
-   "open_decisions": [
-    "OD-100"
-   ],
+   "open_decisions": [],
    "work_packages": [
     "WP-83"
    ],
@@ -3876,8 +3870,7 @@
     "#186"
    ],
    "open_decisions": [
-    "GAP-06",
-    "OD-100"
+    "GAP-06"
    ],
    "work_packages": [
     "WP-81"

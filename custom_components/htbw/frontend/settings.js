@@ -251,6 +251,34 @@ function applies(fn, op) {
   return fn.applies ? Boolean(fn.applies[op]) : true;
 }
 
+// The function's information popover (DL-240): a native disclosure, keyboard and screen-reader
+// operable and never hover-only. It says only what the view already holds and offers no
+// control, so it can't reveal or change anything.
+function functionHelp(fn, view) {
+  const H = S.help;
+  const name = functionName(fn.function);
+  const own = Boolean(fn.behaveswell);
+  const op = (key) => (applies(fn, key) ? (key === "view" ? H.viewPermits : H.controlPermits) : H.notApplicable);
+  const sources = (fn.sources ?? []).filter((s) => !own);
+  const places = view.posture_places ?? [];
+  const now = [
+    fn.available ? H.availableNow : H.unavailableNow,
+    own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
+  ].filter(Boolean).join(" ");
+  const where = [H.whereRoles, own ? H.wherePosture : fn.room_vocabulary ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
+    .filter(Boolean)
+    .map((w) => html`<li>${w}</li>`);
+  const rows = [
+    [H.what, H.descriptions[fn.function] ?? name],
+    [H.when, own ? H.whenBehavesWell : H.whenHomeAssistant],
+    [H.view, op("view")],
+    [H.control, op("control")],
+    [H.notAuthorized, H.notAuthorizedText],
+    [H.now, now],
+  ].map(([term, value]) => html`<dt>${term}</dt><dd>${value}</dd>`);
+  return html`<details class="function-help" data-function-help="${fn.function}"><summary aria-label="${H.summaryFor(name)}">${H.summary}</summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
+}
+
 // One function in one operation's list: its name, then the roles that may use it, or Not
 // applicable when the capability cannot do it. Every checkbox names the function, the role
 // and the operation for assistive technology.
@@ -258,7 +286,7 @@ function functionEntry(fn, op, view, draft, roles, busy, editable) {
   const name = functionName(fn.function);
   const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
   if (!applies(fn, op)) {
-    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p></li>`;
+    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p>${functionHelp(fn, view)}</li>`;
   }
   const chosen = shownPermission(view, draft, fn.function, op);
   const boxes = roles.map((role) => {
@@ -266,7 +294,7 @@ function functionEntry(fn, op, view, draft, roles, busy, editable) {
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${boxes}</fieldset>${unavailable}</li>`;
+  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${functionHelp(fn, view)}${boxes}</fieldset>${unavailable}</li>`;
 }
 
 // One operation's inner card: every function, grouped by category, in the catalog's order,

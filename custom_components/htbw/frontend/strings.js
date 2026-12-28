@@ -301,6 +301,16 @@ export const STRINGS = Object.freeze({
     postureUnavailable: "The current posture can't be read right now. Check Repairs in Home Assistant.",
     postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
     postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Function permissions.",
+    // GAP-54 (DL-240): seen, but no choice offered, and why.
+    postureControlBlocked: Object.freeze({
+      not_permitted: "Your role can see this posture but isn't permitted to change it.",
+      unavailable:
+        "The posture can't be changed right now because its records can't be saved. Home " +
+        "Assistant's Repairs says why.",
+    }),
+    postureControlAdmin:
+      "To let a role change it, tick that role for Room Posture under Can control in " +
+      "Settings, Function permissions.",
     postureChange: "Change Room Posture",
     postureChoose: "Choose a posture",
     postureChanging: "Changing…",
@@ -524,6 +534,88 @@ export const STRINGS = Object.freeze({
     noFunctions: "No functions are recorded yet. Choose Refresh Capabilities to find them.",
     permissionsUnavailable: "Function permissions can't be read right now, so none are in effect.",
     unavailableFunction: "Not available now: kept, but not in effect",
+    // Information popover for each function (DL-240): what it is, when it is available, what
+    // each operation permits and doesn't, what provides it now and where it is set up.
+    help: Object.freeze({
+      summary: "About",
+      summaryFor: (fn) => `About ${fn}`,
+      what: "What it does",
+      when: "When it's available",
+      view: "Can view",
+      control: "Can control",
+      notAuthorized: "What it doesn't authorize",
+      now: "Right now",
+      where: "Where to change it",
+      descriptions: Object.freeze({
+        lighting: "Turns lights on and off and sets their brightness and colour.",
+        covers: "Opens, closes and positions shades, blinds, curtains and other covers.",
+        climate: "Shows and sets heating and cooling: thermostats and HVAC modes.",
+        media: "Shows what is playing and controls media players.",
+        voice_assistant: "Voice satellites people speak to; controlling one includes making announcements through it.",
+        remote: "Sends commands through remotes, such as an infrared or TV remote.",
+        interface: "Screens and apps used to interact with a Place. Commissioned for Room Interaction only.",
+        temperature: "Temperature readings.",
+        humidity: "Relative humidity readings.",
+        dew_point: "Dew point readings.",
+        illuminance: "Light level readings.",
+        carbon_dioxide: "Carbon dioxide (CO₂) readings.",
+        carbon_monoxide: "Carbon monoxide (CO) readings.",
+        voc: "Volatile organic compound (VOC) readings.",
+        formaldehyde: "Formaldehyde readings.",
+        ozone: "Ozone readings.",
+        nitrogen_dioxide: "Nitrogen dioxide readings.",
+        pm1: "PM1 particulate readings.",
+        pm25: "PM2.5 particulate readings.",
+        pm10: "PM10 particulate readings.",
+        noise: "Sound level readings.",
+        pressure: "Air pressure readings.",
+        leak: "Water leak sensors.",
+        vibration: "Vibration sensors.",
+        occupancy: "Occupancy and presence sensors.",
+        airq_mold_index: "The air-Q mold-free index.",
+        weather: "Weather conditions and forecasts.",
+        news: "News feeds.",
+        calendar: "The household's calendars and their events.",
+        todo: "To-do and shopping lists.",
+        assets: "The household's assets, as Asset Intelligence records them.",
+        alarm_control_panel: "Shows and changes the state of alarm control panels.",
+        camera: "Shows cameras and, where supported, turns them on and off.",
+        fan: "Shows and controls fans.",
+        humidifier: "Shows and controls humidifiers and dehumidifiers.",
+        lawn_mower: "Shows and controls lawn mowers.",
+        lock: "Shows and operates locks.",
+        siren: "Shows and operates sirens.",
+        switch: "Shows and operates switches.",
+        vacuum: "Shows and controls robot vacuums.",
+        valve: "Shows and operates valves.",
+        water_heater: "Shows and sets water heaters.",
+        room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
+      }),
+      whenHomeAssistant:
+        "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
+        "it. A function that becomes available is permitted to no role until you choose one.",
+      whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
+      viewPermits: "Seeing its state and readings in BehavesWell Core.",
+      controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
+      notApplicable: "Not applicable: it can't be done with this function.",
+      notAuthorizedText:
+        "No access to another Person's private information, and no change to Home Assistant's " +
+        "own permissions. It doesn't put the function in any Place: Place Setup does that. " +
+        "Operational Trust checks every request, and identity checks and confirmations still apply.",
+      availableNow: "Available now.",
+      unavailableNow:
+        "Not available now. Its permissions are kept, but permit nothing until Home Assistant " +
+        "provides it again.",
+      providedBy: (sources) => `Provided now by: ${sources.join(", ")}.`,
+      usedBy: (places) => `Used now by: ${places.join(", ")}.`,
+      usedByNone: "No Place uses it yet.",
+      whereRoles: "The roles that may use it: here, under Can view and Can control.",
+      whereVocabulary: "The Places it serves: each Place's Place Setup, under Devices & Capabilities.",
+      wherePosture:
+        "Which Places use it: each Place's Place Setup. The postures to choose from: the " +
+        "Room Postures card below.",
+      whereIntegration: "What provides it: Home Assistant's Settings, Devices & services.",
+    }),
     notApplicable: "Not applicable",
     notApplicableFor: (op, fn) => `${op} doesn't apply to ${fn}`,
     view: "Can view",
@@ -923,12 +1015,24 @@ export const STRINGS = Object.freeze({
             granted: "Consent given.",
             withdrawn: "Consent withdrawn.",
           }),
+          // DL-240: what enrollment records, what is kept and how it is used.
           disclosure: (name) =>
-            `If you give consent, the Voice Evidence app can create a voice profile from ` +
-            `recordings of ${name}'s voice, and BehavesWell Core can use it to recognize when ` +
-            `${name} is speaking. The voice profile is kept by the Voice Evidence app, never by ` +
-            "BehavesWell Core. Consent can be withdrawn at any time; withdrawing deletes their " +
+            `If you give consent, ${name} records ten short phrases and the Voice Evidence app ` +
+            `creates a voice profile (Voiceprint) from them. It is kept by the Voice Evidence app, ` +
+            `never by BehavesWell Core, for as long as consent stands. After that, ${name}'s voice ` +
+            "when they speak to the Home may be compared with it, as one piece of evidence of " +
+            "who is speaking. Consent can be withdrawn at any time; withdrawing deletes their " +
             "voice data.",
+          // The household's choice, made in Integration Settings (DL-145); shown, never set here.
+          recordings: Object.freeze({
+            retain: (name) =>
+              `This household keeps ${name}'s ten enrollment recordings after the voice profile ` +
+              "is created, so it can be rebuilt when that is authorized, for example after an " +
+              "update. They are deleted with the voice profile.",
+            delete: (name) =>
+              `This household deletes ${name}'s ten enrollment recordings as soon as the voice ` +
+              "profile is created.",
+          }),
           confirmWithdraw: (name) =>
             Object.freeze({
               title: `Withdraw consent for ${name}?`,
@@ -943,16 +1047,22 @@ export const STRINGS = Object.freeze({
           "You're set up as needing a caretaker, so giving or declining consent for you is done " +
           "by an assigned caretaker. That arrives in a later update. You can still withdraw " +
           "consent you gave before.",
+        // DL-240: what enrollment records, what is kept and how it is used.
         disclosure:
-          "If you give consent, the Voice Evidence app can create a voice profile from recordings " +
-          "of your voice, and BehavesWell Core can use it to recognize when you are speaking. " +
-          "The voice profile is kept by the Voice Evidence app, never by BehavesWell Core. You can " +
-          "remove it, or withdraw your consent, at any time; withdrawing deletes your voice data.",
+          "If you give consent, you record ten short phrases and the Voice Evidence app creates a " +
+          "voice profile (Voiceprint) from them. It is kept by the Voice Evidence app, never by " +
+          "BehavesWell Core, for as long as your consent stands. After that, your voice when you speak to the " +
+          "Home may be compared with it, as one piece of evidence that it's you. You can remove " +
+          "it, or withdraw your consent, at any time; withdrawing deletes your voice data.",
+        // The household's choice, made in Integration Settings (DL-145); shown, never set here.
         recordings: Object.freeze({
           retain:
-            "This household keeps enrollment recordings after your voice profile is created, so " +
-            "it can be rebuilt after an update. They are deleted with your voice profile.",
-          delete: "This household deletes enrollment recordings once your voice profile is created.",
+            "This household keeps your ten enrollment recordings after your voice profile is " +
+            "created, so it can be rebuilt when that is authorized, for example after an update. " +
+            "They are deleted with your voice profile.",
+          delete:
+            "This household deletes your ten enrollment recordings as soon as your voice profile " +
+            "is created.",
         }),
         grant: "Give consent",
         decline: "Decline",
