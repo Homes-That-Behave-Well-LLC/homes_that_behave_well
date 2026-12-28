@@ -1,10 +1,16 @@
-"""Core Settings: household roles and function permissions, read and saved (DL-235; #225).
+"""Core Settings: roles, function permissions and Room Postures, read and saved (DL-235, DL-236).
 
 Core Settings owns the household's role definitions, their lifecycle, the function
 catalog's presentation, the function-to-role permissions and the Guest profile's role
 (DL-235 clause 17). Person Setup assigns a Person's role; Room Setup keeps Room
-vocabulary; Integration Settings keeps provisioning. Only a native Home Assistant
+vocabulary; Integration Settings keeps provisioning. Core Settings also owns the
+household's Room Posture vocabulary (DL-236 clause 3). Only a native Home Assistant
 administrator changes these settings (DL-227: native administration boundaries).
+
+**Each card saves on its own** (DL-236 clause 15): the Roles card's save changes roles only
+(and, for a role it retires, takes that role out of every function permission); the
+Function Permissions card's save changes permissions only; the Room Postures card's save
+changes the posture vocabulary only. Nothing one card holds is saved by another.
 
 **One save, both Stores, fail closed** (CR-2 for each Store; no second transaction
 mechanism). A save is checked in full first. Then the permissions are written to
@@ -30,7 +36,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import STORE_TRUST
 from .function_permissions import (
-    FUNCTION_DOMAINS,
+    FUNCTIONS,
     OPERATIONS,
     FunctionPermission,
     FunctionPermissionError,
@@ -50,14 +56,28 @@ from .models import HTBWConfigEntry
 from .people import person_names
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import PersonSetupError, household_content, people_setup
+from .posture_control import (
+    household_catalog,
+    participating_places,
+    place_names,
+    postures_in_use,
+)
+from .room_postures import (
+    PostureError,
+    active_postures,
+    apply_posture_changes,
+    new_posture_id,
+)
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_settings"
 ERR_UNAVAILABLE = "settings_unavailable"
 ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
 ERR_ROLES_NOT_SAVED = "roles_not_saved"
-# A role being added in this save is named by the panel with a key of its own.
+ERR_POSTURES_NOT_SAVED = "postures_not_saved"
+# A role or posture being added in this save is named by the panel with a key of its own.
 NEW_ROLE_KEY_PREFIX = "new:"
+NEW_POSTURE_KEY_PREFIX = "new:"
 
 
 class SettingsError(Exception):
@@ -81,16 +101,18 @@ def _trust(entry: HTBWConfigEntry) -> Mapping[str, Any] | None:
 
 
 def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
-    """Roles, where each is assigned, and every function with its permitted roles.
+    """Roles, where each is assigned, every function with its permitted roles, and postures.
 
-    Functions: every one Home Assistant has now, then any no longer available that still
-    has stored roles (shown as unavailable, permitting nothing). Names are read live.
+    Functions: every one available now (Home Assistant's, and Room Posture while a Place
+    uses it), then any no longer available that still has stored roles (shown as
+    unavailable, permitting nothing). Names are read live.
     """
     household = household_content(entry) or {}
     try:
         registry = role_registry(household)
         roles = active_roles(household)
         setups = people_setup(household)
+        postures = active_postures(household)
     except ValueError:
         return {"available": False}
     trust = _trust(entry)
@@ -100,8 +122,9 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         trust = None
         stored = {}
     names = person_names(hass)
-    catalog = entry.runtime_data.functions or frozenset()
+    catalog = household_catalog(entry)
     functions = sorted(catalog | {f for f, p in stored.items() if p.view or p.control})
+    in_use = postures_in_use(entry)
     active = {r.role_id for r in roles}
 
     def _people(role_id: str) -> list[dict[str, Any]]:
@@ -144,6 +167,17 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             for function in functions
         ],
         "retired": sorted(r.role_id for r in registry.values() if not r.active),
+        "postures": [
+            {
+                "posture_id": posture.posture_id,
+                "name": posture.name,
+                "default_name": posture.shown_name if posture.name is None else None,
+                "seeded": posture.seeded,
+                "current_in": place_names(hass, in_use.get(posture.posture_id, [])),
+            }
+            for posture in postures
+        ],
+        "posture_places": place_names(hass, list(participating_places(entry))),
     }
 
 
@@ -164,7 +198,7 @@ async def async_save_settings(
     """
     _require_admin(user)
     if not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds) or not set(permissions) <= set(
-        FUNCTION_DOMAINS
+        FUNCTIONS
     ):
         raise SettingsError(ERR_INVALID)
     stores = entry.runtime_data.stores
@@ -249,6 +283,57 @@ async def async_save_settings(
             )
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
+
+
+async def async_save_postures(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    *,
+    adds: Mapping[str, str],
+    renames: Mapping[str, str],
+    retires: list[str],
+) -> None:
+    """Save the Room Posture vocabulary's changes (administrators only; DL-236).
+
+    Checked in full first, then one verified write to ``htbw.household``. A posture that
+    is some Place's current posture is never retired: that Place's posture is changed
+    first by someone permitted. Raises ``SettingsError``.
+    """
+    _require_admin(user)
+    if not all(key.startswith(NEW_POSTURE_KEY_PREFIX) for key in adds):
+        raise SettingsError(ERR_INVALID)
+    household = household_content(entry)
+    if entry.runtime_data.stores is None or household is None:
+        raise SettingsError(ERR_UNAVAILABLE)
+    new_postures = {new_posture_id(): name for name in adds.values()}
+    retiring = list(dict.fromkeys(retires))
+    at = datetime.now(UTC).isoformat()
+
+    def _apply(content: dict[str, Any]) -> None:
+        # Read inside the write: a posture chosen since the check is still never retired.
+        apply_posture_changes(
+            content,
+            adds=new_postures,
+            renames=renames,
+            retires=retiring,
+            in_use=postures_in_use(entry),
+            actor=user.id,
+            at=at,
+        )
+
+    try:
+        _apply(_copy(household))
+    except PostureError as err:
+        raise SettingsError(err.code) from err
+    except ValueError as err:
+        raise SettingsError(ERR_UNAVAILABLE) from err
+    try:
+        await async_commit_household(hass, entry, _apply)
+    except PostureError as err:
+        raise SettingsError(err.code) from err
+    except (PersonSetupError, ValueError) as err:
+        raise SettingsError(ERR_POSTURES_NOT_SAVED) from err
 
 
 def _copy(content: Mapping[str, Any]) -> dict[str, Any]:

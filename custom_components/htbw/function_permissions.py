@@ -19,7 +19,8 @@ functions the household's Home Assistant has now: a domain in ``FUNCTION_DOMAINS
 least one enabled entity in the entity registry. It is rebuilt when the entity registry
 changes (a Home Assistant lifecycle event), never discovered again for each request.
 BehavesWell's own capabilities join the catalog only through their own approved contracts
-when they are built; none is operational yet, so none is listed.
+when they are built (``BEHAVESWELL_FUNCTIONS``): **Room Posture** (DL-236) is the first, and
+it is available while at least one Place uses Room Postures (``role_settings``).
 
 **Operations are never collapsed** (DL-36). Each function has two permissions, matching
 Operational Trust's Operation Types: **View** (Read: see its state) and **Control** (Write:
@@ -57,6 +58,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from .household_roles import GUEST_ROLE, role_registry
+from .room_postures import FUNCTION_ROOM_POSTURE
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
 OPERATION_VIEW = "view"
@@ -88,6 +90,11 @@ FUNCTION_DOMAINS: tuple[str, ...] = tuple(
         )
     )
 )
+
+# BehavesWell's own functions, each built under its own approved contract (DL-235 clause 7).
+BEHAVESWELL_FUNCTIONS: tuple[str, ...] = (FUNCTION_ROOM_POSTURE,)
+# Every function a permission may name: Home Assistant's domains, then BehavesWell's own.
+FUNCTIONS: tuple[str, ...] = FUNCTION_DOMAINS + BEHAVESWELL_FUNCTIONS
 
 _FIELDS = {OPERATION_VIEW, OPERATION_CONTROL, "changed", "history"}
 _HISTORY_FIELDS = {"at", "actor", OPERATION_VIEW, OPERATION_CONTROL}
@@ -141,7 +148,7 @@ def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermis
         raise ValueError(f"{SECTION_FUNCTION_PERMISSIONS} must be a mapping")
     result: dict[str, FunctionPermission] = {}
     for function, raw in stored.items():
-        if function not in FUNCTION_DOMAINS:
+        if function not in FUNCTIONS:
             raise ValueError("Unknown function")
         if not isinstance(raw, dict) or set(raw) != _FIELDS or not _evidence(raw["changed"]):
             raise ValueError("Malformed function permission")
@@ -175,7 +182,7 @@ def apply_function_permissions(
     allowed = set(roles)
     current = function_permissions(content)
     for function, operations in changes.items():
-        if function not in FUNCTION_DOMAINS or not set(operations) <= set(OPERATIONS):
+        if function not in FUNCTIONS or not set(operations) <= set(OPERATIONS):
             raise FunctionPermissionError(ERR_INVALID)
         for chosen in operations.values():
             if not set(chosen) <= allowed:
@@ -276,7 +283,7 @@ def evaluate_function(
     when Identity has not established one: only then is the Guest profile used (DL-93,
     DL-228). Raises ``ValueError`` for an unknown function or operation.
     """
-    if function not in FUNCTION_DOMAINS or operation not in OPERATIONS:
+    if function not in FUNCTIONS or operation not in OPERATIONS:
         raise ValueError("Unknown function or operation")
     profile = PROFILE_GUEST if resolved_person_id is None else PROFILE_PERSON
 

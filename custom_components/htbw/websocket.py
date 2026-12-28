@@ -54,7 +54,7 @@ from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
-from .function_permissions import FUNCTION_DOMAINS
+from .function_permissions import FUNCTIONS
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
@@ -71,7 +71,18 @@ from .person_lifecycle import (
     async_update_setup,
 )
 from .person_setup import CARETAKER_SCOPES, PersonSetupError
-from .role_settings import SettingsError, async_save_settings, settings_view
+from .posture_control import (
+    PostureControlError,
+    async_set_participation,
+    posture_view,
+    set_posture,
+)
+from .role_settings import (
+    SettingsError,
+    async_save_postures,
+    async_save_settings,
+    settings_view,
+)
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import get_place, household_entry, list_places
@@ -100,6 +111,9 @@ COMMAND_CARETAKER_REVOKE = "htbw/people/caretakers/revoke"
 COMMAND_CARETAKER_PERMISSIONS = "htbw/people/caretakers/permissions"
 COMMAND_SETTINGS_ROLES_GET = "htbw/settings/roles/get"
 COMMAND_SETTINGS_ROLES_SAVE = "htbw/settings/roles/save"
+COMMAND_SETTINGS_POSTURES_SAVE = "htbw/settings/postures/save"
+COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
+COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_NOT_FOUND = "not_found"
@@ -147,6 +161,9 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_caretaker_permissions,
         ws_settings_roles_get,
         ws_settings_roles_save,
+        ws_settings_postures_save,
+        ws_place_postures_setup,
+        ws_place_posture_set,
     ):
         websocket_api.async_register_command(hass, handler)
 
@@ -204,6 +221,8 @@ def ws_places_get(
     if place is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Place")
         return
+    # Room Posture (DL-236): participation, and the current posture for whoever may see it.
+    place["posture"] = posture_view(hass, entry, msg["area_id"], connection.user)
     connection.send_result(msg["id"], place)
 
 
@@ -895,7 +914,7 @@ async def ws_settings_roles_get(
         probatio.Optional("renames", default=dict): {str: str},
         probatio.Optional("retires", default=list): [str],
         probatio.Optional("permissions", default=dict): {
-            probatio.In(FUNCTION_DOMAINS): {probatio.In(FUNCTION_OPERATIONS): [str]}
+            probatio.In(FUNCTIONS): {probatio.In(FUNCTION_OPERATIONS): [str]}
         },
     }
 )
@@ -926,3 +945,93 @@ async def ws_settings_roles_save(
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_SETTINGS_POSTURES_SAVE,
+        probatio.Optional("adds", default=dict): {str: str},
+        probatio.Optional("renames", default=dict): {str: str},
+        probatio.Optional("retires", default=list): [str],
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_postures_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the Room Posture vocabulary's changes on their own; returns the settings again.
+
+    Administrators only, enforced again in ``role_settings`` (DL-236).
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_save_postures(
+            hass,
+            entry,
+            connection.user,
+            adds=msg["adds"],
+            renames=msg["renames"],
+            retires=msg["retires"],
+        )
+    except SettingsError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PLACE_POSTURES_SETUP,
+        probatio.Required("area_id"): str,
+        probatio.Required("enabled"): bool,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_place_postures_setup(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Place Setup: whether a Room uses Room Postures (administrators; DL-236)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_set_participation(hass, entry, connection.user, msg["area_id"], msg["enabled"])
+    except PostureControlError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], posture_view(hass, entry, msg["area_id"], connection.user))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_PLACE_POSTURE_SET,
+        probatio.Required("area_id"): str,
+        probatio.Required("posture_id"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@callback
+def ws_place_posture_set(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Place Overview: change a Room's current posture (DL-236).
+
+    Any signed-in household user may ask; the server decides from the user's linked
+    Person's role and the Room Posture function's Control permission (DL-235). Being an
+    administrator permits nothing by itself.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        set_posture(hass, entry, connection.user, msg["area_id"], msg["posture_id"])
+    except PostureControlError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], posture_view(hass, entry, msg["area_id"], connection.user))

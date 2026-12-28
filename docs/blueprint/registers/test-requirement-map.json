@@ -1399,22 +1399,23 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/settings.test.mjs::only real changes are sent: names, removals and the roles chosen for a function",
+   "test": "tests/frontend/settings.test.mjs::only real changes are sent, each card's on its own: names, removals and permissions",
    "requirements": [
     "BW-REQ-2318",
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2329"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::Settings: removing a role asks first, from Save and from Save and leave alike",
+   "test": "tests/frontend/people-panel.test.mjs::Settings: removing a role or a posture asks first, from Save and from Save and leave alike",
    "requirements": [
     "BW-REQ-2318"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "test": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until that card's Save, then read back",
    "requirements": [
     "BW-REQ-2320"
    ],
@@ -1426,6 +1427,145 @@
     "BW-REQ-2322"
    ],
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_the_vocabulary_is_seeded_with_the_postures_in_operation_and_nothing_else",
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_postures_are_added_renamed_and_retired_by_stable_identifier",
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_participation_is_an_explicit_choice_that_defaults_to_no",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_room_posture_is_a_default_denied_function_of_its_own",
+   "requirements": [
+    "BW-REQ-2326"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_changes",
+   "requirements": [
+    "BW-REQ-2324",
+    "BW-REQ-2325"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_only_a_permitted_role_changes_the_current_posture",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_the_posture_vocabulary_saves_on_its_own_and_creates_no_behaviour",
+   "requirements": [
+    "BW-REQ-2323",
+    "BW-REQ-2328",
+    "BW-REQ-2329"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_current_posture_is_not_kept_across_a_restart",
+   "requirements": [
+    "BW-REQ-2325"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_members_are_not_offered_room_posture",
+   "requirements": [
+    "BW-REQ-2327"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::Room Postures: the household's vocabulary, where it is current, and what can be removed",
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/settings.test.mjs::a refused save shows on its own card, and controls wait while any card saves",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: each card saves on its own and clears only its own changes",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: leaving with several cards changed saves each through its own Save",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/people-panel.test.mjs::Settings: a refused save is shown on its card, keeps the choices, and the page is read again",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/room-setup-panel.test.mjs::Room Postures: Setup's choice is unsaved until its card's Save, and only it is sent",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/room-setup-panel.test.mjs::Room Postures: Save and leave saves the Setup choice through its own Save",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/room-setup-panel.test.mjs::Room Postures: the Overview changes the current posture at once, as the backend decides",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/place-overview.test.mjs::Room Posture: Room Status shows the current posture to permitted roles only",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
+  },
+  {
+   "test": "tests/frontend/places.test.mjs::Room Postures: Place Setup offers one choice, saved on its own card",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   }
  ]
 }

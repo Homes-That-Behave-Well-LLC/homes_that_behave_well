@@ -251,6 +251,7 @@ function renderPlaces(route, appState, context) {
           isAdmin,
           setupPath: perspectivePath(route, "setup"),
           dirty: Boolean(context.dirty),
+          postureChange: context.postureChange ?? null,
         });
   return renderSubject(route, {
     subjectName: placeName(data),

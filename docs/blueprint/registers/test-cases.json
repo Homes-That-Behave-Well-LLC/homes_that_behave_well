@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 978,
-  "cited": 64,
-  "file_level_only": 914
+  "cases": 995,
+  "cited": 65,
+  "file_level_only": 930
  },
  "entries": [
   {
@@ -9334,6 +9334,201 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_room_postures.py::test_the_vocabulary_is_seeded_with_the_postures_in_operation_and_nothing_else",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "A: seeded Awake, Night, Disrupted (the Reference Home's); no other default.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_postures_are_added_renamed_and_retired_by_stable_identifier",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "B, C, D: add and rename keep identifiers; a current posture is never retired.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_participation_is_an_explicit_choice_that_defaults_to_no",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "E, F, K: a Place takes part only when chosen; a malformed choice is unreadable.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_room_posture_is_a_default_denied_function_of_its_own",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "H, I, F (DL-235): Room Posture permits nobody until roles are chosen.",
+   "cites": [
+    "DL-235"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2326"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_changes",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "E, F, K, L: the flag is the only change; no default posture; off ends the posture.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2324",
+    "BW-REQ-2325"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_only_a_permitted_role_changes_the_current_posture",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "G, H, I, Q: server-side, by the linked Person's role; administration permits nothing.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_the_posture_vocabulary_saves_on_its_own_and_creates_no_behaviour",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "B, C, D, J, N, O, P: each Settings card's save changes only its own records.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2323",
+    "BW-REQ-2328",
+    "BW-REQ-2329"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_current_posture_is_not_kept_across_a_restart",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "S: the vocabulary and participation persist; the current posture does not.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2325"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_room_postures.py::test_a_merged_place_and_its_members_are_not_offered_room_posture",
+   "file": "tests/components/htbw/test_room_postures.py",
+   "runner": "pytest",
+   "behaviour": "M: no approved Merged Place rule, so nothing is propagated or offered.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2327"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
    "file": "tests/components/htbw/test_storage_clearing.py",
    "runner": "pytest",
@@ -17381,10 +17576,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "id": "tests/frontend/people-panel.test.mjs::Settings: choosing roles for a function is unsaved until that card's Save, then read back",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Settings: choosing roles for a function is unsaved until the one Save, then read back",
+   "behaviour": "Settings: choosing roles for a function is unsaved until that card's Save, then read back",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17402,10 +17597,52 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Settings: removing a role asks first, from Save and from Save and leave alike",
+   "id": "tests/frontend/people-panel.test.mjs::Settings: each card saves on its own and clears only its own changes",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Settings: removing a role asks first, from Save and from Save and leave alike",
+   "behaviour": "Settings: each card saves on its own and clears only its own changes",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: leaving with several cards changed saves each through its own Save",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: leaving with several cards changed saves each through its own Save",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: removing a role or a posture asks first, from Save and from Save and leave alike",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: removing a role or a posture asks first, from Save and from Save and leave alike",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -17423,19 +17660,21 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Settings: a refused save is shown, keeps the choices, and the page is read again",
+   "id": "tests/frontend/people-panel.test.mjs::Settings: a refused save is shown on its card, keeps the choices, and the page is read again",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Settings: a refused save is shown, keeps the choices, and the page is read again",
+   "behaviour": "Settings: a refused save is shown on its card, keeps the choices, and the page is read again",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2329"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -18882,6 +19121,28 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/place-overview.test.mjs::Room Posture: Room Status shows the current posture to permitted roles only",
+   "file": "tests/frontend/place-overview.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Posture: Room Status shows the current posture to permitted roles only",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -20650,6 +20911,32 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/places.test.mjs::Room Postures: Place Setup offers one choice, saved on its own card",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Postures: Place Setup offers one choice, saved on its own card",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/room-setup-panel.test.mjs::Room Setup opens as a workspace for an administrator",
    "file": "tests/frontend/room-setup-panel.test.mjs",
    "runner": "node:test",
@@ -21639,6 +21926,85 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/room-setup-panel.test.mjs::Room Postures: Setup's choice is unsaved until its card's Save, and only it is sent",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Postures: Setup's choice is unsaved until its card's Save, and only it is sent",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::Room Postures: Save and leave saves the Setup choice through its own Save",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Postures: Save and leave saves the Setup choice through its own Save",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2324"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/room-setup-panel.test.mjs::Room Postures: the Overview changes the current posture at once, as the backend decides",
+   "file": "tests/frontend/room-setup-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Room Postures: the Overview changes the current posture at once, as the backend decides",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-003",
+    "CAP-007"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2325",
+    "BW-REQ-2326"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/routes.test.mjs::the panel root is Home",
    "file": "tests/frontend/routes.test.mjs",
    "runner": "node:test",
@@ -21930,10 +22296,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::only real changes are sent: names, removals and the roles chosen for a function",
+   "id": "tests/frontend/settings.test.mjs::only real changes are sent, each card's on its own: names, removals and permissions",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "only real changes are sent: names, removals and the roles chosen for a function",
+   "behaviour": "only real changes are sent, each card's on its own: names, removals and permissions",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -21944,7 +22310,8 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2318",
-    "BW-REQ-2320"
+    "BW-REQ-2320",
+    "BW-REQ-2329"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -21952,19 +22319,42 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::a refused or partly done save says so, and controls wait while saving",
+   "id": "tests/frontend/settings.test.mjs::Room Postures: the household's vocabulary, where it is current, and what can be removed",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "a refused or partly done save says so, and controls wait while saving",
+   "behaviour": "Room Postures: the household's vocabulary, where it is current, and what can be removed",
    "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
+   "requirement_link": "REQUIREMENT",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [],
+   "requirements": [
+    "BW-REQ-2323"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::a refused save shows on its own card, and controls wait while any card saves",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "a refused save shows on its own card, and controls wait while any card saves",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2329"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -22797,7 +23187,7 @@
  ],
  "requirement_counts": {
   "FEATURE-LEVEL ONLY": 630,
-  "REQUIREMENT": 245,
-  "UNRESOLVED": 103
+  "REQUIREMENT": 264,
+  "UNRESOLVED": 101
  }
 }

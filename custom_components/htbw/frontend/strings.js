@@ -291,6 +291,24 @@ export const STRINGS = Object.freeze({
     unsavedSetup: "Setup has changes that are not saved yet. This Overview shows what is saved.",
     backToSetup: "Return to Setup",
     changeInSetupLabel: (section) => `Change ${section} in Setup`,
+    // Room Posture (DL-236): the current posture, and changing it for permitted roles.
+    posture: "Room Posture",
+    postureNotEstablished: "Not established",
+    postureNotEstablishedNote: "No posture has been chosen for this Place since BehavesWell Core started.",
+    postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
+    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Function permissions.",
+    postureChange: "Change Room Posture",
+    postureChoose: "Choose a posture",
+    postureChanging: "Changing…",
+    postureChanged: (name) => `Room Posture is now ${name}.`,
+    postureNoOptions: "The household has no Room Postures to choose from. An administrator can add them in Settings.",
+    postureErrors: Object.freeze({
+      not_authorized: "Your role isn't permitted to change this Place's Room Posture. Nothing changed.",
+      posture_not_participating: "This Place no longer uses Room Postures. Nothing changed.",
+      no_such_posture: "That posture is no longer available. Nothing changed.",
+      unknown: "The Room Posture couldn't be changed. Try again.",
+    }),
+    openSettings: "Open Settings",
     activityTitle: "Activity & Evidence",
     activityEmpty: "No activity to show for this Place yet.",
     activityEmptyNote:
@@ -501,10 +519,45 @@ export const STRINGS = Object.freeze({
       vacuum: "Vacuum",
       valve: "Valve",
       water_heater: "Water heater",
+      // BehavesWell's own functions (DL-236).
+      room_posture: "Room Posture",
     }),
     save: "Save",
     saveLabel: "Save roles and function permissions",
+    saveRolesLabel: "Save roles",
+    savePermissionsLabel: "Save function permissions",
+    savePosturesLabel: "Save Room Postures",
     working: "Saving…",
+    saved: "Saved.",
+    permissionsRolesNote: "Roles added or removed in Roles appear here once they're saved.",
+    // Room Postures (DL-236): the household's vocabulary. Places choose to use it in Setup.
+    posturesTitle: "Room Postures",
+    posturesIntro:
+      "The postures a Room can be in, such as awake or night. Each Place chooses in its Setup " +
+      "whether it uses them. Adding or renaming a posture doesn't create any automatic behavior.",
+    postureNames: Object.freeze({ awake: "Awake", night: "Night", disrupted: "Disrupted" }),
+    postureNameFor: (name) => `Name of the ${name} posture`,
+    newPostureName: "New posture name",
+    newPosture: "Not saved yet",
+    unnamedPosture: "New posture",
+    addPosture: "Add posture",
+    currentIn: (names) => `Current posture in ${names.join(", ")}`,
+    notCurrent: "Not the current posture of any Place",
+    cantRemoveCurrent: "Can't be removed while it's a Place's current posture",
+    removePostureLabel: (name) => `Remove the ${name} posture`,
+    keepPostureLabel: (name) => `Keep the ${name} posture`,
+    discardNewPostureLabel: (name) => `Discard the new posture ${name}`,
+    posturePlaces: (names) => `Used by ${names.join(", ")}.`,
+    noPosturePlaces: "No Place uses Room Postures yet. Turn them on in a Place's Setup.",
+    confirmRemovePosture: (names) =>
+      Object.freeze({
+        title: names.length === 1 ? `Remove the ${names[0]} posture?` : `Remove ${names.length} postures?`,
+        message:
+          `${names.join(", ")} will no longer be offered in any Place. The record of each ` +
+          "posture is kept.",
+        cancel: names.length === 1 ? "Keep posture" : "Keep postures",
+        confirm: names.length === 1 ? "Remove posture" : "Remove postures",
+      }),
     confirmRemove: (names) =>
       Object.freeze({
         title: names.length === 1 ? `Remove the ${names[0]} role?` : `Remove ${names.length} roles?`,
@@ -528,6 +581,12 @@ export const STRINGS = Object.freeze({
       roles_not_saved:
         "The function permissions were saved, but the role changes weren't. A new role has " +
         "no permissions in effect until it's saved. Save again to finish.",
+      posture_name_taken: "Two postures can't have the same name.",
+      posture_in_use:
+        "A posture that's the current posture of a Place can't be removed. Change that Place's " +
+        "posture first.",
+      no_such_posture: "That posture no longer exists. The settings were read again.",
+      postures_not_saved: "The Room Postures couldn't be saved. Nothing changed.",
       unknown: "The settings couldn't be saved. Try again.",
     }),
   }),
@@ -1028,5 +1087,17 @@ export const STRINGS = Object.freeze({
     vocabulary_conflict:
       "A Place already uses one of these names for a different capability. Rename it, then try " +
       "again. Nothing was changed.",
+    posture_not_supported:
+      "Room Postures aren't available for a Merged Place or its Areas yet. Nothing was changed.",
+  }),
+  // Place Setup: whether this Place uses the household's Room Postures (DL-236).
+  postureSetup: Object.freeze({
+    title: "Room Postures",
+    intro:
+      "Whether this Place uses the household's Room Postures. When it does, its current posture " +
+      "is shown and changed on the Overview. The postures themselves are set in Settings.",
+    use: "Use Room Postures",
+    enabled: "Enabled",
+    unreadable: "This Place's Room Posture choice can't be read.",
   }),
 });

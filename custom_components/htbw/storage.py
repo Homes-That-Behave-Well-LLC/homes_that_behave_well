@@ -22,6 +22,9 @@ Voice Identity household enablement and the enrollment-recording retention polic
 External Storage Path and the Voice Evidence App connection are provider-connection settings
 and stay in the config entry. The native options flow is the surface for all of them.
 
+``postures`` is the household's Room Posture vocabulary, and a Place record's
+``room_postures`` says whether the Place uses it (DL-236, ``room_postures.py``).
+
 ``people`` and ``relationships`` are the Person partition (DL-231): Person Setup attributes
 and caretaker relationships, described and validated by ``person_setup.py``.
 
@@ -52,6 +55,7 @@ from .const import (
 from .models import RoomInteractionFunctionAssignment
 from .person_setup import SECTIONS as PERSON_SECTIONS
 from .person_setup import validate_content as validate_person_content
+from .room_postures import SECTION_POSTURES, posture_registry
 
 SECTION_PLACES = "places"
 SECTION_MERGED = "merged"
@@ -186,12 +190,19 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     (fail closed, room-configuration-contract.md: configuration is unreadable). The data
     inside a record is parsed by its consumers, which report an unreadable Place alone.
     """
-    unknown = set(content) - set(_SECTIONS.values()) - {SECTION_SETTINGS} - set(PERSON_SECTIONS)
+    unknown = (
+        set(content)
+        - set(_SECTIONS.values())
+        - {SECTION_SETTINGS, SECTION_POSTURES}
+        - set(PERSON_SECTIONS)
+    )
     if unknown:
         raise ValueError(f"Unknown household sections: {sorted(unknown)}")
     settings_from_content(content)
     # The Person partition (DL-231): Person Setup and caretaker relationships.
     validate_person_content(content)
+    # The household's Room Posture vocabulary (DL-236).
+    posture_registry(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

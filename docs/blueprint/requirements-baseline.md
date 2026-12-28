@@ -21,18 +21,18 @@ Each requirement records its extraction confidence. Contract units and rules are
 |---|---|
 | Functions | 25 |
 | Features | 70 |
-| Numbered requirements (active) | 2322 |
-| Release 1.0 | 2285 |
+| Numbered requirements (active) | 2329 |
+| Release 1.0 | 2292 |
 | Release 2.0 | 6 |
 | Release 3.0 | 4 |
 | Exploratory | 1 |
 | Unassigned (open release, see section 9) | 26 |
-| Product requirements | 2268 |
+| Product requirements | 2275 |
 | Home Assistant quality requirements | 54 |
 | Definition gaps | 106 |
 | Compound (decompose) | 76 |
-| Extraction confidence HIGH / MEDIUM / LOW | 1476 / 267 / 572 |
-| Decision units carried by contracts (not duplicated) | 76 |
+| Extraction confidence HIGH / MEDIUM / LOW | 1482 / 268 / 572 |
+| Decision units carried by contracts (not duplicated) | 79 |
 
 ## 3. Functions and features (view A)
 
@@ -41,14 +41,14 @@ Each requirement records its extraction confidence. Contract units and rules are
 | BW-FN-01 Foundation and Integration setup | CAP-013 Foundation object model and stable identity | 1.0 | 45 | 0 | partial | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-112 Native Integration configuration consolidation (one household gear; no Room rows) | 1.0 | 60 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-110 Application shell and subject-first navigation (Slice 1) | 1.0 | 4 | 0 | yes | Owner accepted | #226 |
-| BW-FN-01 Foundation and Integration setup | CAP-115 Unsaved Changes Protection (Core-wide configuration editing standard) | 1.0 | 8 | 0 | yes | Not accepted | #226 |
+| BW-FN-01 Foundation and Integration setup | CAP-115 Unsaved Changes Protection (Core-wide configuration editing standard) | 1.0 | 9 | 0 | yes | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-113 Review & Readiness (DL-41 states only) | 1.0 | 5 | 0 | partial | Not accepted | #226 |
 | BW-FN-01 Foundation and Integration setup | CAP-011 Floors as native targeting scope | 1.0 | 12 | 0 | partial | Not accepted | — |
 | BW-FN-01 Foundation and Integration setup | CAP-012 Home identity and Home-owned resource associations (Home mailbox and calendar) | 1.0 | 12 | 0 | no | Not accepted | — |
 | BW-FN-02 External Storage | CAP-100 External Storage foundation (connect once, canonical root, guided authorization) | 1.0 | 18 | 0 | yes | Not accepted | #213 |
 | BW-FN-03 Places | CAP-001 Places: native Area discovery and subject page | 1.0 | 9 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-002 Add Place and Create/Update Area through native Area registry | 1.0 | 17 | 0 | yes | Not accepted | #226 |
-| BW-FN-03 Places | CAP-003 Room Configuration (Physical Place commissioning) | 1.0 | 77 | 0 | yes | Not accepted | #226 |
+| BW-FN-03 Places | CAP-003 Room Configuration (Physical Place commissioning) | 1.0 | 83 | 0 | yes | Not accepted | #226 |
 | BW-FN-03 Places | CAP-004 Merged Places | 1.0 | 21 | 0 | yes | Not accepted | #226 |
 | BW-FN-04 People | CAP-020 People: native Person discovery and Add Person (Slice 3) | 1.0 | 21 | 1 | partial | Not accepted | #226 #267 |
 | BW-FN-04 People | CAP-021 Person Setup and consent records (DL-56) | 1.0 | 74 | 1 | partial | Not accepted | #225 |
@@ -115,7 +115,7 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 62 |
+| AUTOMATED VERIFIED | 69 |
 | IMPLEMENTED | 477 |
 | NOT STARTED | 1366 |
 | OWNER ACCEPTED | 99 |
@@ -126,11 +126,11 @@ Implementation status comes from the feature's readiness unless a requirement ha
 |---|---|
 | FEATURE-LEVEL ONLY | 611 |
 | NONE | 1530 |
-| REQUIREMENT-LEVEL | 144 |
+| REQUIREMENT-LEVEL | 151 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
-| AWAITING HA-DEV RUNTIME VERIFICATION | 790 |
+| AWAITING HA-DEV RUNTIME VERIFICATION | 797 |
 | FEATURE-LEVEL HA-DEV RUNTIME VERIFIED | 44 |
 | NOT APPLICABLE (not implemented) | 1403 |
 | OWNER RUNTIME VERIFIED (#263 X-1 successful path (HA-DEV, Owner runtime validation)) | 2 |
@@ -242,9 +242,9 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | Test cases | Count |
 |---|---|
 | FEATURE-LEVEL ONLY | 630 |
-| REQUIREMENT | 245 |
-| UNRESOLVED | 103 |
-| Total | 978 |
+| REQUIREMENT | 264 |
+| UNRESOLVED | 101 |
+| Total | 995 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
@@ -352,20 +352,20 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-1 | WP-10 | Owner runtime procedures: non-admin, accessibility, restart and Area failure (review section 189) | R1-FOUNDATION | CAP-002 CAP-040 | 18 | DL-221 DL-222 DL-226 | COMPLETED |
 | PH-1 | WP-11 | Narrow-screen navigation fix | R1-FOUNDATION | CAP-110 | 4 | DEC-15 | COMPLETED |
 | PH-1 | WP-12 | Environmental authority decisions and implementation | R1-FOUNDATION | CAP-008 | 38 | DEC-13 | COMPLETED |
-| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 179 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
+| PH-1 | WP-13 | Room configuration persistence move to integration-owned Store; P-09 adaptation; HA-DEV clean baseline | R1-FOUNDATION | CAP-003 CAP-004 CAP-009 CAP-010 CAP-112 | 185 | DEC-03 DEC-04 DEC-05 DEC-06 DEC-07 DEC-16 | COMPLETED |
 | PH-1 | WP-13A | Store persistence layer (no household-visible change) | R1-FOUNDATION | — | 0 | DEC-24 | COMPLETED |
 | PH-1 | WP-14 | Gold reconfiguration-flow evidence | R1-FOUNDATION | CAP-140 | 61 | DEC-07 | COMPLETED |
-| PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 265 | DL-221 DL-222 DL-225 DL-226 | COMPLETED |
+| PH-1 | WP-15 | Formal Slice 2 review | R1-FOUNDATION | CAP-001 CAP-002 CAP-003 CAP-004 CAP-005 CAP-006 CAP-007 CAP-113 | 271 | DL-221 DL-222 DL-225 DL-226 | COMPLETED |
 | PH-1 | WP-16 | Floors as native targeting scope in Places | R1-FOUNDATION | CAP-011 | 12 | DL-162 DL-221 DL-222 DL-226 | COMPLETED |
 | PH-1 | WP-17 | Foundation contract conformance: object types, stable identity, relationships | R1-FOUNDATION | CAP-013 | 45 | DL-226 | COMPLETED |
 | PH-1 | WP-18 | Integration Settings menu and Connected Storage Dependency Lock (DL-211) | R1-FOUNDATION | CAP-112 CAP-100 | 78 | — | COMPLETED |
-| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 218 | — | COMPLETED |
-| PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 8 | DL-222 DL-223 DL-224 DL-225 | COMPLETED |
+| PH-1 | WP-19 | Place Overview and Setup, Phase 1 (DL-214, DL-215) | R1-FOUNDATION | CAP-001 CAP-003 CAP-004 CAP-005 CAP-007 CAP-008 | 224 | — | COMPLETED |
+| PH-1 | WP-19A | Core-wide Unsaved Changes Protection: shared mechanism and the existing Places surfaces (DL-223) | R1-FOUNDATION | CAP-115 | 9 | DL-222 DL-223 DL-224 DL-225 | COMPLETED |
 | PH-2 | WP-20 | People Slice 3: Person discovery and Add Person | R1-FOUNDATION | CAP-020 | 21 | DEC-08 DL-227 DL-228 | IN_PROGRESS |
 | PH-2 | WP-21 | Person Setup and DL-56 consent records | R1-COMMITTED | CAP-021 | 74 | DEC-08 DL-56 DL-187 DL-228 DL-229 DL-230 DL-231 DL-232 DL-233 DL-234 DL-235 | IN_PROGRESS |
 | PH-2 | WP-22 | Voice enrollment (channel-aware) | R1-COMMITTED | CAP-031 CAP-032 | 245 | DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |
 | PH-2 | WP-23 | Identity Assertion and fusion engine | R1-COMMITTED | CAP-030 | 121 | — | APPROVED_NOT_BUILT |
-| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 187 | DL-231 DL-232 DL-233 DL-235 | IN_PROGRESS |
+| PH-2 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | R1-COMMITTED | CAP-025 CAP-041 CAP-125 | 187 | DL-231 DL-232 DL-233 DL-235 DL-236 | IN_PROGRESS |
 | PH-2 | WP-25 | Person external-resource associations (email, calendar, sources) | R1-COMMITTED | CAP-022 | 5 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-26 | Home identity and Home-owned resource associations | R1-COMMITTED | CAP-012 | 12 | — | APPROVED_NOT_BUILT |
 | PH-2 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | R1-COMMITTED | CAP-042 | 10 | — | UNRESOLVED |
@@ -386,7 +386,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-5 | WP-51 | Asset Intelligence adoption (migration) | R1-COMMITTED | CAP-065 | 12 | DEC-17 | APPROVED_NOT_BUILT |
 | PH-5 | WP-52 | Person Environmental Requirements | R1-COMMITTED | CAP-024 | 7 | DEC-20 | APPROVED_NOT_BUILT |
 | PH-5 | WP-53 | Stewardship obligations | R1-COMMITTED | CAP-064 | 74 | — | APPROVED_NOT_BUILT |
-| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 96 | — | APPROVED_NOT_BUILT |
+| PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 96 | DL-236 | APPROVED_NOT_BUILT |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 113 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | — | APPROVED_NOT_BUILT |

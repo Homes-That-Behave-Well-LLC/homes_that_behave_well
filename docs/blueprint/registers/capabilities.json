@@ -168,7 +168,8 @@
     "docs/contracts/room-configuration-contract.md",
     "DL-66",
     "DL-103",
-    "DL-166"
+    "DL-166",
+    "DL-236"
    ],
    "release": "R1-FOUNDATION",
    "data": [
@@ -201,7 +202,9 @@
    ],
    "open_decisions": [
     "GAP-08",
-    "GAP-09"
+    "GAP-09",
+    "GAP-52",
+    "GAP-53"
    ],
    "work_packages": [
     "WP-13",
@@ -1599,7 +1602,8 @@
     "DL-72",
     "DL-76",
     "DL-77",
-    "DL-235"
+    "DL-235",
+    "DL-236"
    ],
    "release": "R1-COMMITTED",
    "data": [
@@ -3176,7 +3180,8 @@
    "component": "CMP-APP",
    "governing": [
     "DL-223",
-    "DL-224"
+    "DL-224",
+    "DL-236"
    ],
    "release": "R1-FOUNDATION",
    "data": [],
@@ -3224,7 +3229,17 @@
    ],
    "release_conflicts": [],
    "superseded_release_candidate": null,
-   "owner_acceptance_evidence": "DL-225 (2026-12-23): Owner acceptance PASS of WP-19A on HA-DEV, Core 0.6.1 at d4b10c5 (\"WP-19A tests correctly.\"); sidebar navigation is a documented platform exception"
+   "owner_acceptance_evidence": "DL-225 (2026-12-23): Owner acceptance PASS of WP-19A on HA-DEV, Core 0.6.1 at d4b10c5 (\"WP-19A tests correctly.\"); sidebar navigation is a documented platform exception",
+   "runtime_verified_requirements": [
+    "BW-REQ-2274",
+    "BW-REQ-2275",
+    "BW-REQ-2276",
+    "BW-REQ-2277",
+    "BW-REQ-2278",
+    "BW-REQ-2279",
+    "BW-REQ-2280",
+    "BW-REQ-2281"
+   ]
   },
   {
    "id": "CAP-120",

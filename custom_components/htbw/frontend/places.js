@@ -127,6 +127,7 @@ const WRITE_ERRORS = Object.freeze({
   changed: "changed",
   interaction_no_default: "invalid",
   interaction_invalid: "invalid",
+  posture_not_supported: "posture_not_supported",
 });
 
 // Never shows Home Assistant's raw error message; only a known kind.
@@ -897,8 +898,79 @@ export function workspaceDirty(place, form) {
     (form.groups ?? []).some((group) => groupDirty(place, group)) ||
     Object.keys(form.defaults ?? {}).length > 0 ||
     Object.keys(form.environment ?? {}).length > 0 ||
+    postureChanged(place, form) ||
     mergedNameDirty(place, form)
   );
+}
+
+// --- Room Postures (DL-236) ---------------------------------------------------------------
+//
+// Place Setup holds one choice: whether this Place uses the household's Room Postures. Its
+// card saves on its own. Merged Places and their Areas are not offered it (no approved rule).
+
+export function postureChanged(place, form) {
+  const posture = place && place.posture;
+  return Boolean(form) && Boolean(posture && posture.supported && posture.readable !== false) && typeof form.postures === "boolean" && form.postures !== Boolean(posture.enabled);
+}
+
+function postureSetupCard(place, form, editable) {
+  const posture = place.posture;
+  if (!place.room || !posture || !posture.supported) {
+    return "";
+  }
+  const S = STRINGS.postureSetup;
+  let body;
+  if (posture.readable === false) {
+    body = html`<p class="notice warning-box">${S.unreadable}</p>`;
+  } else {
+    const checked = form && typeof form.postures === "boolean" ? form.postures : Boolean(posture.enabled);
+    const disabled = !editable || (form && form.pending) ? html` disabled` : "";
+    body = html`<fieldset class="care-choices"><legend>${S.use}</legend><label class="care-permission" for="posture-enabled"><input type="checkbox" id="posture-enabled" data-posture-enabled${checked ? html` checked` : ""}${disabled}> ${S.enabled}</label></fieldset>
+${editable ? saveSelections(form, "postures", postureChanged(place, form)) : ""}${cardFeedback(form, "postures")}`;
+  }
+  return html`<section class="setup-card" aria-labelledby="postures-title"><h3 id="postures-title" class="card-title">${S.title}</h3>
+<p class="card-intro">${S.intro}</p>${body}</section>`;
+}
+
+// Room Status row: the current posture, and for a permitted role, the choice to change it.
+// Changing it is an operational action, applied at once like Home Assistant's own select
+// entities; it never changes Setup. `change` is the change in progress or its outcome.
+function postureStatusRow(place, isAdmin, change) {
+  const posture = place.posture;
+  if (!posture || !posture.supported || !posture.enabled || posture.readable === false) {
+    return "";
+  }
+  const O = STRINGS.overview;
+  if (!posture.can_view) {
+    const admin = isAdmin
+      ? html`<p class="role-status subject-meta">${O.postureHiddenAdmin} <a href="${buildPath({ destination: "settings" })}" data-nav>${O.openSettings}</a></p>`
+      : "";
+    return statusRow(O.posture, html`<span class="subject-meta" data-posture-hidden>${O.postureHidden}</span>${admin}`);
+  }
+  const current = posture.current;
+  const value = current
+    ? html`<span class="setup-value" data-posture-current="${current.posture_id}">${current.name}</span>`
+    : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span><p class="role-status subject-meta">${O.postureNotEstablishedNote}</p>`;
+  let control = "";
+  const options = posture.options ?? [];
+  if (posture.can_control && !options.length) {
+    control = html`<p class="subject-meta">${O.postureNoOptions}</p>`;
+  } else if (posture.can_control) {
+    const pending = Boolean(change && change.pending);
+    const choices = options.map(
+      (o) => html`<option value="${o.posture_id}"${current && current.posture_id === o.posture_id ? html` selected` : ""}>${o.name}</option>`,
+    );
+    const placeholder = current ? "" : html`<option value="" selected disabled>${O.postureChoose}</option>`;
+    const status = pending
+      ? html`<p role="status" class="subject-meta">${O.postureChanging}</p>`
+      : change && change.error
+        ? html`<p role="alert" class="form-error" id="posture-feedback" tabindex="-1">${O.postureErrors[change.error] ?? O.postureErrors.unknown}</p>`
+        : change && change.done && current
+          ? html`<p role="status" class="success" id="posture-feedback">${O.postureChanged(current.name)}</p>`
+          : "";
+    control = html`<div class="field-row"><label for="posture-select">${O.postureChange}</label><select id="posture-select" class="care-select" data-posture-select${pending ? html` disabled` : ""}>${placeholder}${choices}</select></div>${status}`;
+  }
+  return statusRow(O.posture, html`${value}${control}`);
 }
 
 // Whether an administrator can work on this Place in Room Setup.
@@ -953,6 +1025,7 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice = null }) {
 ${workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : ""}
 ${room || editable ? interactionCard(place, workspace, editable) : ""}
 ${environmentCard(place, workspace, isAdmin)}
+${postureSetupCard(place, workspace, editable)}
 ${room || editable ? devicesCard(place, workspace, isAdmin) : ""}</section>`;
 }
 
@@ -982,7 +1055,7 @@ export function statusRow(label, value) {
 // Room Status: only what already exists. Whether the Area is present, whether BehavesWell
 // Setup exists and can be read, what is commissioned and needs attention. Health has no
 // supported source yet, so it says so rather than showing a state.
-function statusCard(place) {
+function statusCard(place, isAdmin = false, postureChange = null) {
   const room = place.room;
   const rows = [];
   if (place.kind === "merged") {
@@ -1007,6 +1080,10 @@ function statusCard(place) {
       ? html`<span class="warning">${STRINGS.places.unreadable}</span>`
       : html`<span class="setup-value">${STRINGS.overview.setupDone}</span>`;
   rows.push(statusRow(STRINGS.overview.setup, setup));
+  const posture = postureStatusRow(place, isAdmin, postureChange);
+  if (posture) {
+    rows.push(posture);
+  }
   const counts = place.commissioning;
   if (counts) {
     rows.push(
@@ -1092,7 +1169,7 @@ export function activityColumn({
 // The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds: Room
 // Status, Room Interaction, Room Environment, Vocabulary. Right, about one-third: Activity
 // & Evidence. Narrow panels stack them, Overview content first.
-export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false }) {
+export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false, postureChange = null }) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
       return html`<p class="notice">${STRINGS.places.placeGone}</p>
@@ -1119,9 +1196,9 @@ export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false }
   const intro = place.kind === "merged" ? mergedHeader(place) : "";
   let main;
   if (room && room.readable === false) {
-    main = html`${statusCard(place)}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>`;
+    main = html`${statusCard(place, isAdmin, postureChange)}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>`;
   } else {
-    main = html`${statusCard(place)}
+    main = html`${statusCard(place, isAdmin, postureChange)}
 ${room || canChange ? interactionOverview(place, setupPath, canChange) : ""}
 ${environmentOverview(place, setupPath, canChange)}
 ${room || canChange ? vocabularyOverview(place, isAdmin, setupPath, canChange) : ""}`;

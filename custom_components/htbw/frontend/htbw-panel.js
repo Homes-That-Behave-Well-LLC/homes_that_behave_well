@@ -22,8 +22,11 @@ import {
   revokeCaretaker,
   saveMergedPlace,
   saveRoom,
+  savePostureSettings,
   saveSettings,
   setCaretakerPermissions,
+  setPlacePosture,
+  setPostureParticipation,
   unmergePlace,
   updateAreaEnvironment,
   updateEnvironmentAuthority,
@@ -47,6 +50,7 @@ import {
   placeEditable,
   sameAsSaved,
   storedSelections,
+  postureChanged,
   workspaceDirty,
 } from "./places.js";
 import {
@@ -68,7 +72,7 @@ import {
 } from "./vocabulary.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { addRole, emptySettingsDraft, retiringNames, settingsDirty, settingsPayload, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -490,6 +494,8 @@ function newWorkspace(place) {
     saved: null,
     defaults: {},
     environment: {},
+    // Whether this Place uses Room Postures, as chosen and not saved yet (DL-236).
+    postures: undefined,
     groups: null,
     name: undefined,
     showAll: {},
@@ -569,6 +575,8 @@ class HtbwPanel extends HTMLElement {
     this._care = null;
     // Core Settings input and its save state (DL-235).
     this._settings = null;
+    // A Room Posture change in progress on the Overview, or its outcome (DL-236).
+    this._postureChange = null;
     this._confirm = domConfirm(this.shadowRoot);
     // Unsaved Changes Protection (CAP-115, DL-223): one shared guard for every
     // explicit-save surface of the panel. Each surface gives only its own save and discard.
@@ -604,17 +612,26 @@ class HtbwPanel extends HTMLElement {
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
-    // Core Settings (DL-235): one save path, asking first before removing a role.
-    this._settingsSource = {
-      isDirty: () => this._settingsDirty(),
-      save: () => this._saveSettingsConfirmed(),
-      discard: () => {
-        this._settings = { ...(this._settings ?? {}), draft: emptySettingsDraft(), error: null, pending: false };
-        this._render();
-      },
-      afterFailure: () => this._focus("[data-settings-error]") ?? this._focus('[data-action="settings-save"]'),
-    };
-    this._guard.register(this._settingsSource);
+    // Core Settings (DL-235, DL-236): each card is its own source with its own save path,
+    // asking first before removing a role or a posture, so leaving with several cards
+    // changed saves or discards each of them, and never one through another.
+    this._settingsSources = Object.fromEntries(
+      SETTINGS_CARDS.map((card) => [
+        card,
+        {
+          isDirty: () => this._settingsCardDirty(card),
+          save: () => this._saveSettingsCard(card),
+          discard: () => {
+            this._setSettingsDraft(card, emptyCardDraft(card));
+            this._render();
+          },
+          afterFailure: () => this._focus(`[data-settings-error="${card}"]`) ?? this._focus(`[data-action="settings-save"][data-card="${card}"]`),
+        },
+      ]),
+    );
+    for (const source of Object.values(this._settingsSources)) {
+      this._guard.register(source);
+    }
     this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
     this.shadowRoot.addEventListener("keydown", (event) => this._onKeydown(event));
     this.shadowRoot.addEventListener("submit", (event) => this._onSubmit(event));
@@ -885,6 +902,7 @@ class HtbwPanel extends HTMLElement {
     const steps = [
       () => (Object.keys(this._form?.defaults ?? {}).length ? this._saveInteraction() : true),
       () => (Object.keys(this._form?.environment ?? {}).length ? this._saveEnvironment() : true),
+      () => (postureChanged(this._data.state.data, this._form) ? this._savePostures() : true),
       () => (mergedNameDirty(this._data.state.data, this._form) ? this._submitMergedName(null) : true),
     ];
     for (const step of steps) {
@@ -968,6 +986,47 @@ class HtbwPanel extends HTMLElement {
       onSaved: () => ({ environment: {} }),
       describe: describeEnvironmentError,
     });
+  }
+
+  // The Room Postures card's own Save (DL-236): only whether this Place uses them.
+  _savePostures() {
+    const place = this._data.state.data;
+    if (!place || !this._form || !postureChanged(place, this._form)) {
+      return Promise.resolve(false);
+    }
+    const enabled = this._form.postures;
+    return this._saveCard("postures", (p) => setPostureParticipation(this._hass, p.area_id, enabled), {
+      onSaved: () => ({ postures: undefined }),
+    });
+  }
+
+  // Overview: change the current Room Posture at once (DL-236). The backend decides from the
+  // signed-in Person's role; the Place's posture comes back and replaces what is shown.
+  async _changePosture(postureId) {
+    const place = this._data.state.data;
+    if (!place || !postureId || (this._postureChange && this._postureChange.pending)) {
+      return;
+    }
+    const key = this._data.key;
+    this._postureChange = { key, pending: true, error: null, done: false };
+    this._render();
+    try {
+      const posture = await setPlacePosture(this._hass, place.area_id, postureId);
+      if (this._data.key !== key) {
+        return;
+      }
+      this._data = { key, state: { ...this._data.state, data: { ...this._data.state.data, posture } } };
+      this._postureChange = { key, pending: false, error: null, done: true };
+    } catch (err) {
+      if (this._data.key !== key) {
+        return;
+      }
+      this._postureChange = { key, pending: false, error: (err && err.code) || "unknown", done: false };
+      // Read the Place again, so what is shown is what is in effect.
+      await this._loadData();
+    }
+    this._render();
+    this._focus(this._postureChange && this._postureChange.error ? "#posture-feedback" : "#posture-select");
   }
 
   // One vocabulary card's Save (DL-172): writes the saved vocabulary with only this
@@ -1196,6 +1255,7 @@ class HtbwPanel extends HTMLElement {
       voice: this._voice,
       care: this._care,
       settings: this._settings,
+      postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
     };
@@ -1585,25 +1645,28 @@ class HtbwPanel extends HTMLElement {
     this._focus(`input[data-care-select="${person.care.caretakers.find((c) => c.relationship_id === relationship)?.person_id}"]`);
   }
 
-  // --- Core Settings (DL-235) ---------------------------------------------------------------
+  // --- Core Settings (DL-235, DL-236) -------------------------------------------------------
   //
-  // Roles and function permissions, held as unsaved input until the one Save. The backend
-  // checks every part again and answers with the settings, which replace the page.
+  // Roles, function permissions and Room Postures, each held as its own card's unsaved input
+  // until that card's Save. The backend checks every part again and answers with the
+  // settings, which replace the page; only the saved card's input is cleared.
   _settingsView() {
     return this._data.key === "settings" && this._data.state.status === "ready" ? this._data.state.data : null;
   }
 
-  _settingsDraft() {
+  _settingsDrafts() {
     return this._settings && this._settings.draft ? this._settings.draft : emptySettingsDraft();
   }
 
-  _settingsDirty() {
+  _settingsCardDirty(card) {
     const view = this._settingsView();
-    return Boolean(view) && settingsDirty(view, this._settingsDraft());
+    return Boolean(view) && cardDirty(view, this._settingsDrafts(), card);
   }
 
-  _setSettingsDraft(draft) {
-    this._settings = { pending: false, ...(this._settings ?? {}), draft, error: null };
+  _setSettingsDraft(card, draft) {
+    const current = this._settings ?? { pending: null, error: null, saved: null };
+    const error = current.error && current.error.card === card ? null : current.error;
+    this._settings = { ...current, draft: { ...this._settingsDrafts(), [card]: draft }, error, saved: null };
   }
 
   // Rerender, keeping focus on the same control.
@@ -1620,41 +1683,41 @@ class HtbwPanel extends HTMLElement {
     if (this._settings && this._settings.pending) {
       return;
     }
-    const draft = this._settingsDraft();
     const kind = action.dataset.action;
+    const card = action.dataset.card;
+    if (!SETTINGS_CARDS.includes(card)) {
+      return;
+    }
+    const draft = this._settingsDrafts()[card];
     if (kind === "settings-save") {
-      this._saveSettingsConfirmed().then(() =>
-        this._focusQuietly(this._settings && this._settings.error ? "[data-settings-error]" : '[data-action="settings-save"]', "#settings-roles-title"),
+      this._saveSettingsCard(card).then((saved) =>
+        this._focusQuietly(saved ? `[data-settings-saved="${card}"]` : `[data-settings-error="${card}"]`, `[data-action="settings-save"][data-card="${card}"]`),
       );
       return;
     }
-    if (kind === "settings-add-role") {
-      const added = addRole(draft);
-      this._setSettingsDraft(added.draft);
+    if (kind === "settings-add" && card !== "permissions") {
+      const added = addItem(draft);
+      this._setSettingsDraft(card, added.draft);
       this._render();
-      this._focus(`input[data-settings-new="${added.key}"]`);
+      this._focus(`input[data-settings-new="${added.key}"][data-card="${card}"]`);
       return;
     }
-    const roleId = action.dataset.roleId;
-    if (kind === "settings-retire" && roleId) {
-      this._setSettingsDraft({ ...draft, retires: { ...draft.retires, [roleId]: true } });
+    const itemId = action.dataset.itemId;
+    if (kind === "settings-retire" && itemId) {
+      this._setSettingsDraft(card, { ...draft, retires: { ...draft.retires, [itemId]: true } });
       this._render();
-      this._focus(`[data-action="settings-keep"][data-role-id="${roleId}"]`);
-    } else if (kind === "settings-keep" && roleId) {
+      this._focus(`[data-action="settings-keep"][data-card="${card}"][data-item-id="${itemId}"]`);
+    } else if (kind === "settings-keep" && itemId) {
       const retires = { ...draft.retires };
-      delete retires[roleId];
-      this._setSettingsDraft({ ...draft, retires });
+      delete retires[itemId];
+      this._setSettingsDraft(card, { ...draft, retires });
       this._render();
-      this._focus(`[data-action="settings-retire"][data-role-id="${roleId}"]`);
-    } else if (kind === "settings-discard-new" && action.dataset.roleKey) {
-      const key = action.dataset.roleKey;
-      const permissions = {};
-      for (const [fn, ops] of Object.entries(draft.permissions)) {
-        permissions[fn] = Object.fromEntries(Object.entries(ops).map(([op, roles]) => [op, roles.filter((r) => r !== key)]));
-      }
-      this._setSettingsDraft({ ...draft, adds: draft.adds.filter((a) => a.key !== key), permissions });
+      this._focus(`[data-action="settings-retire"][data-card="${card}"][data-item-id="${itemId}"]`);
+    } else if (kind === "settings-discard-new" && action.dataset.itemKey) {
+      const key = action.dataset.itemKey;
+      this._setSettingsDraft(card, { ...draft, adds: draft.adds.filter((a) => a.key !== key) });
       this._render();
-      this._focus('[data-action="settings-add-role"]');
+      this._focus(`[data-action="settings-add"][data-card="${card}"]`);
     }
   }
 
@@ -1671,29 +1734,32 @@ class HtbwPanel extends HTMLElement {
     if (!view || (this._settings && this._settings.pending)) {
       return true;
     }
-    const draft = this._settingsDraft();
+    const draft = this._settingsDrafts().permissions;
     const fn = target.dataset.settingsPermission;
     const op = target.dataset.operation;
     const chosen = new Set(shownPermission(view, draft, fn, op));
     target.checked ? chosen.add(target.dataset.roleId) : chosen.delete(target.dataset.roleId);
-    const permissions = { ...draft.permissions, [fn]: { ...(draft.permissions[fn] ?? {}), [op]: [...chosen] } };
-    this._setSettingsDraft({ ...draft, permissions });
+    this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), [op]: [...chosen] } });
     this._renderKeepingFocus();
     return true;
   }
 
-  // A name being typed: kept as unsaved input without redrawing, so typing is not
-  // interrupted; Save follows at once.
+  // A name being typed: kept as its card's unsaved input without redrawing, so typing is
+  // not interrupted; that card's Save follows at once.
   _settingsName(target) {
-    const draft = this._settingsDraft();
+    const card = target.dataset.card;
+    if (!SETTINGS_CARDS.includes(card) || card === "permissions") {
+      return;
+    }
+    const draft = this._settingsDrafts()[card];
     if (target.dataset.settingsRename) {
-      this._setSettingsDraft({ ...draft, renames: { ...draft.renames, [target.dataset.settingsRename]: target.value } });
+      this._setSettingsDraft(card, { ...draft, renames: { ...draft.renames, [target.dataset.settingsRename]: target.value } });
     } else {
       const key = target.dataset.settingsNew;
-      this._setSettingsDraft({ ...draft, adds: draft.adds.map((a) => (a.key === key ? { ...a, name: target.value } : a)) });
+      this._setSettingsDraft(card, { ...draft, adds: draft.adds.map((a) => (a.key === key ? { ...a, name: target.value } : a)) });
     }
-    const save = this.shadowRoot.querySelector('[data-action="settings-save"]');
-    const dirty = this._settingsDirty();
+    const save = this.shadowRoot.querySelector(`[data-action="settings-save"][data-card="${card}"]`);
+    const dirty = this._settingsCardDirty(card);
     if (save) {
       save.disabled = !dirty;
       save.className = dirty ? "button accent" : "button outlined";
@@ -1701,30 +1767,38 @@ class HtbwPanel extends HTMLElement {
     this._guard.sync();
   }
 
-  // The one Settings save path, for the Save button and Save when leaving: asks first when
-  // it removes a role, then saves every change. True only when everything was saved.
-  async _saveSettingsConfirmed() {
+  // One card's save path, for its Save button and for Save when leaving: asks first when it
+  // removes a role or a posture, then saves only that card's changes. True only when that
+  // card was saved; every other card keeps its own input.
+  async _saveSettingsCard(card) {
     const view = this._settingsView();
-    const draft = this._settingsDraft();
-    if (!view || !settingsDirty(view, draft)) {
+    const drafts = this._settingsDrafts();
+    if (!view || !cardDirty(view, drafts, card)) {
       return true;
     }
-    const removing = retiringNames(view, draft);
-    if (removing.length && !(await this._confirm.ask(STRINGS.settings.confirmRemove(removing)))) {
-      return false;
+    if (card !== "permissions") {
+      const removing = removingNames(view, drafts[card], card);
+      const ask = card === "roles" ? STRINGS.settings.confirmRemove : STRINGS.settings.confirmRemovePosture;
+      if (removing.length && !(await this._confirm.ask(ask(removing)))) {
+        return false;
+      }
     }
-    this._settings = { ...(this._settings ?? {}), draft, pending: true, error: null };
+    this._settings = { ...(this._settings ?? {}), draft: drafts, pending: card, error: null, saved: null };
     this._render();
+    const payload = cardPayload(view, drafts, card);
     try {
-      const saved = await saveSettings(this._hass, settingsPayload(view, draft));
-      this._settings = { draft: emptySettingsDraft(), pending: false, error: null };
+      const saved =
+        card === "postures"
+          ? await savePostureSettings(this._hass, payload)
+          : await saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload });
+      this._settings = { draft: { ...this._settingsDrafts(), [card]: emptyCardDraft(card) }, pending: null, error: null, saved: card };
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: saved } };
       }
       this._render();
       return true;
     } catch (err) {
-      this._settings = { draft, pending: false, error: (err && err.code) || "unknown" };
+      this._settings = { draft: this._settingsDrafts(), pending: null, error: { card, code: (err && err.code) || "unknown" }, saved: null };
       // Read again, so the page shows what is in effect; the input is kept to try again.
       try {
         const current = await getSettings(this._hass);
@@ -1867,6 +1941,8 @@ class HtbwPanel extends HTMLElement {
         this._saveInteraction();
       } else if (action.dataset.action === "save-environment") {
         this._saveEnvironment();
+      } else if (action.dataset.action === "save-postures") {
+        this._savePostures();
       } else if (action.dataset.action === "add-group") {
         this._editForm((form) => ({ groups: addGroup(form.groups) }));
         this._focus(`input[data-group-name="${this._form.groups.length - 1}"]`);
@@ -1946,7 +2022,7 @@ class HtbwPanel extends HTMLElement {
       sources.push(this._careSource);
     }
     if (!(Boolean(target?.valid) && target.destination === "settings")) {
-      sources.push(this._settingsSource);
+      sources.push(...Object.values(this._settingsSources));
     }
     if (path === null && this._areaDialog?.leaveSource) {
       sources.push(this._areaDialog.leaveSource);
@@ -1991,6 +2067,10 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._onSettingsChange(target)) {
+      return;
+    }
+    if (target.matches("select[data-posture-select]")) {
+      this._changePosture(target.value);
       return;
     }
     if (!this._form || this._form.pending) {
@@ -2040,6 +2120,11 @@ class HtbwPanel extends HTMLElement {
   // the Place) never loses an unsaved choice. After a pick from an Add another selector,
   // the next one starts with its own Show all off (Owner decision, #226).
   _onFormChange(target) {
+    if (target.matches("input[data-posture-enabled]")) {
+      this._editForm(() => ({ postures: target.checked, saved: null }));
+      this._focus("#posture-enabled");
+      return;
+    }
     if (target.matches("input[data-show-all]")) {
       const key = target.dataset.showAll;
       this._editForm((form) => ({ showAll: { ...(form.showAll ?? {}), [key]: target.checked } }));

@@ -1679,3 +1679,23 @@ test("the last legacy buttons use Home Assistant's button styling in every state
     assert.ok(!/\n\.(retry|action|secondary)\b[^{]*\{/.test(source.replace(/\r\n/g, "\n")), `${file}: no legacy button rule`);
   }
 });
+
+// Room Postures in Place Setup (DL-236): one choice, its own card and Save; not offered to a
+// Merged Place, and read-only without administration.
+test("Room Postures: Place Setup offers one choice, saved on its own card", async () => {
+  const { renderPlaceFoundation: foundation, postureChanged, workspaceDirty: dirty } = await import("../../custom_components/htbw/frontend/places.js");
+  const place = { ...SETUP_DEN, posture: { supported: true, readable: true, enabled: false } };
+  const card = section(foundation(ready(place), { isAdmin: true, form: workspace() }).value, "postures-title");
+  assert.match(card, /<legend>Use Room Postures<\/legend><label class="care-permission" for="posture-enabled"><input type="checkbox" id="posture-enabled" data-posture-enabled> Enabled<\/label>/);
+  assert.ok(!card.includes("save-postures"), "nothing to save yet");
+  const chosen = { ...workspace(), postures: true };
+  assert.equal(postureChanged(place, chosen), true);
+  assert.equal(dirty(place, chosen), true, "an unsaved choice is protected");
+  assert.equal(postureChanged(place, { ...workspace(), postures: false }), false, "the saved value is not a change");
+  assert.match(section(foundation(ready(place), { isAdmin: true, form: chosen }).value, "postures-title"), /data-posture-enabled checked> Enabled.*data-action="save-postures"/s);
+  // Without administration: shown, not changeable.
+  const user = section(foundation(ready({ ...place, posture: { ...place.posture, enabled: true } }), { isAdmin: false, form: null }).value, "postures-title");
+  assert.match(user, /data-posture-enabled checked disabled> Enabled/);
+  // A Merged Place (or one of its Areas) is not offered Room Postures.
+  assert.ok(!foundation(ready({ ...place, posture: { supported: false } }), { isAdmin: true, form: workspace() }).value.includes("postures-title"));
+});

@@ -283,3 +283,30 @@ test("the Overview keeps the last loaded Place on screen and reports a failed re
   const dirty = renderPlaceOverview(ready(STUDY), { isAdmin: true, setupPath: "/htbw/places/study/setup", dirty: true }).value;
   assert.match(dirty, /Setup has changes that are not saved yet\. This Overview shows what is saved\. <a href="\/htbw\/places\/study\/setup" data-nav>Return to Setup<\/a>/);
 });
+
+// Room Posture (DL-236): the current posture in Room Status, only for a Place that uses Room
+// Postures, only for a role permitted to see it, and changeable only by a permitted role.
+test("Room Posture: Room Status shows the current posture to permitted roles only", () => {
+  const status = (place, app = ADMIN) => section(view("/places/study", app, place), "overview-status-title");
+  // Not taking part, or not supported (a Merged Place): no row at all.
+  assert.ok(!status({ ...STUDY, posture: { supported: true, readable: true, enabled: false } }).includes("Room Posture"));
+  assert.ok(!status({ ...STUDY, posture: { supported: false } }).includes("Room Posture"));
+  // Not permitted to see it: said so; an administrator is pointed to Settings.
+  const hidden = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: false, can_control: false } };
+  assert.match(status(hidden, USER), /<span>Room Posture<\/span>.*data-posture-hidden>Your role isn&#39;t permitted to see this Place&#39;s Room Posture\./s);
+  assert.ok(!status(hidden, USER).includes("/htbw/settings"));
+  assert.match(status(hidden), /href="\/htbw\/settings" data-nav>Open Settings<\/a>/);
+  // Permitted to see, not to change: the current posture without a control.
+  const seen = { ...STUDY, posture: { supported: true, readable: true, enabled: true, can_view: true, can_control: false, current: { posture_id: "night", name: "Night" }, options: [{ posture_id: "night", name: "Night" }] } };
+  assert.match(status(seen, USER), /data-posture-current="night">Night<\/span>/);
+  assert.ok(!status(seen, USER).includes("data-posture-select"), "no control without Control");
+  // No posture chosen since Core started: not established, never assumed.
+  const none = { ...STUDY, posture: { ...seen.posture, current: null } };
+  assert.match(status(none, USER), /data-posture-current="">Not established<\/span><p class="role-status subject-meta">No posture has been chosen/);
+  // Permitted to change, with nothing to choose from: said so.
+  const empty = { ...STUDY, posture: { ...seen.posture, can_control: true, options: [] } };
+  assert.match(status(empty), /The household has no Room Postures to choose from\./);
+  // Permitted to change: the choices, the current one selected.
+  const control = { ...STUDY, posture: { ...seen.posture, can_control: true } };
+  assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select><option value="night" selected>Night<\/option><\/select>/);
+});

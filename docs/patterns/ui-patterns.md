@@ -338,6 +338,17 @@ Moving to the same Place's Setup tab (including its old `foundation` address) is
 Leaving Setup for the Overview tab asks (DL-223 clause 5); the Overview's "Setup has changes that are
 not saved yet" notice remains only as a fallback.
 
+**Several surfaces on one page (DL-236).** Each independently editable card has its own Save, unsaved
+state, error and discard, and registers its own source with the guard; saving one card never commits
+or discards another. Core Settings' Roles, Function permissions and Room Postures cards follow this.
+*Save and leave* runs each unsaved card's own save, with that card's own confirmation (for example a
+role, Posture or caretaker removal), and moves only after all succeed.
+
+**Operational state is not configuration (DL-236).** A control that changes current operational
+state, such as a Place's current Room Posture in its Overview, applies the change at once, like a Home
+Assistant select entity, with status and refusal shown beside it; it has no Save and raises no
+unsaved-changes warning (BW-REQ-2274).
+
 **Native-First (DL-175), WP-19A assessment.** Home Assistant's editors use `PreventUnsavedMixin`
 (`src/mixins/prevent-unsaved-mixin.ts`: a `beforeunload` listener calling `preventDefault()`, added
 only while dirty and connected) and an unsaved-changes guard consulted by `navigate()` and

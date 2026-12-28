@@ -1930,7 +1930,8 @@
     "DL-231",
     "DL-232",
     "DL-233",
-    "DL-235"
+    "DL-235",
+    "DL-236"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -1994,8 +1995,8 @@
      "waits_for": "none for provide and withdraw consent"
     }
    ],
-   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality.",
-   "requirements": "DL-235 (CAP-041): clauses 1 to 4 (household roles, function-first permissions, the function catalog, the Guest role profile); foundation-contract Household roles and Function permissions rows. Not built: policy, disclosure and autonomy evaluation beyond function permissions; explanation visibility (GAP-44); emergency revocation (GAP-49).",
+   "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0.",
+   "requirements": "DL-235 (CAP-041): clauses 1 to 4 (household roles, function-first permissions, the function catalog, the Guest role profile); foundation-contract Household roles and Function permissions rows. Not built: policy, disclosure and autonomy evaluation beyond function permissions; explanation visibility (GAP-44); emergency revocation (GAP-49). DL-236 (Room Posture Configuration and Interaction): BW-REQ-2323 to BW-REQ-2328 (room-configuration-contract Room Postures: vocabulary, Place participation, current Posture, Room Posture function authorization, Merged Places not offered, no behaviour) and BW-REQ-2329 (Settings cards save independently), built here as a bounded addition to the Places Overview and Setup of WP-19. Open: current Posture persistence and restart behaviour (GAP-52); Merged Place Room Posture (GAP-53).",
    "implementation": {
     "commit": "Recorded in the #225 progress checkpoint (Core 0.13.0)",
     "backend": "custom_components/htbw/household_roles.py (role registry in the htbw.household roles section: seeded Household and Guest, stable role~ ids, add, rename, retire with history, refused while assigned); function_permissions.py (view and control roles per Home Assistant domain in htbw.trust with history; catalog from enabled entity-registry entries, rebuilt on the registry's update event; evaluate_function: resolved Person by own role only, Unknown under the Guest role, retired, unknown or unavailable permits nothing, unreadable fails closed); role_settings.py (admin-only view and one validated save: permissions written first, then roles; a partial failure is reported); websocket htbw/settings/roles/get and htbw/settings/roles/save (require_admin)",
@@ -2023,7 +2024,14 @@
     "Function permissions lists the Home Assistant functions this home has (for example Light, Media player, Cover), each with Can view and Can control and a box per role, with nothing ticked for a function never set. Tick Household and Nanny for Light, Can control, and Save: both stay ticked after a refresh",
     "Remove the Nanny role while no one has it: Save asks first (Keep role changes nothing); confirming removes it from the roles and from every function. A role someone holds says it can't be removed",
     "A Person's Setup Role dropdown lists Not set, Household, the Guest role and the household's added roles by their current names",
-    "Guest Overview says Guest treatment: Uses the Guest role, with Open Settings for an administrator only"
+    "Guest Overview says Guest treatment: Uses the Guest role, with Open Settings for an administrator only",
+    "Settings has three cards, Roles, Function permissions and Room Postures, each with its own Save: change two cards, Save one, and only that one is saved; the other keeps its change and its blue Save. Leave with both changed: Save and leave saves each card",
+    "Room Postures lists awake, night and disrupted. Add one, rename one and Save: they are kept after a refresh. Retiring a Posture that a Place currently uses is refused, naming the Place",
+    "Function permissions lists Room Posture once any Place uses Room Postures, with nothing ticked. Tick Household for Can control and Save",
+    "In a Place's Setup, tick Use Room Postures and Save. Its Overview Room Status shows Room Posture: Not established, with a Posture choice for a Person whose role may control it",
+    "Choose a Posture in the Overview: it applies at once, with no Save. As an administrator whose own Person's role is not permitted, or a user with no linked Person, the change is refused",
+    "Untick Use Room Postures and Save: the Overview no longer shows a Room Posture. A Merged Place, and the Places merged into it, offer no Room Posture",
+    "After an Owner restart, every participating Place shows Not established (the current Posture is not yet kept across a restart, GAP-52)"
    ]
   },
   {
@@ -2676,7 +2684,9 @@
     "WP-31",
     "WP-40"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-236"
+   ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
    "acceptance": "Owner voice runs",

@@ -118,6 +118,9 @@ class HTBWRuntimeData:
     # The household functions Home Assistant has now (``function_permissions``, DL-235),
     # rebuilt when the entity registry changes; None until it is first built.
     functions: frozenset[str] | None = None
+    # Each participating Place's current Room Posture (``room_postures``, DL-236): operational
+    # state held for the running Core only, never configuration; keyed by area_id.
+    postures: dict[str, Any] = field(default_factory=dict)
 
 
 # Typed alias for this integration's config entries, per current Home

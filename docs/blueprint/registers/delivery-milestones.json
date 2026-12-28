@@ -199,6 +199,13 @@
      "requirements": "BW-REQ-2274 to BW-REQ-2280 (DL-223 clauses 1 to 7); DL-224 clause 1; CAP-115",
      "new_result": null,
      "owner_result": "PASS (DL-225): WP-19A accepted on HA-DEV, Core 0.6.1 at d4b10c5; sidebar navigation is a platform exception"
+    },
+    {
+     "criterion": "Room Posture configuration and interaction: household vocabulary in Core Settings, per-Place Use Room Postures, current Posture in the Overview authorized by the Room Posture function; Settings cards save independently (DL-236, WP-24)",
+     "classification": "PARTIAL",
+     "evidence": "Built with automated tests (Core 0.14.0); current Posture not kept across a restart (GAP-52); Merged Places not offered (GAP-53); no posture-dependent behaviour (WP-60); not Owner accepted",
+     "requirements": "BW-REQ-2323 to BW-REQ-2329",
+     "new_result": "Owner check of the WP-24 owner_retest Room Posture and Settings items"
     }
    ],
    "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled"

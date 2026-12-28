@@ -86,6 +86,9 @@ globalThis.Element = class {
       classes.every((c) => own.includes(c));
     return ok ? this : null;
   }
+  matches(selector) {
+    return selector.split(",").some((part) => this.closest(part.trim()) === this);
+  }
 };
 const click = (panel, attributes) =>
   panel._onClick({ target: new Element(attributes), button: 0, defaultPrevented: false, preventDefault() {} });
@@ -155,12 +158,24 @@ function den(vocabulary = []) {
   };
 }
 
+const POSTURES = [
+  { posture_id: "awake", name: "Awake" },
+  { posture_id: "night", name: "Night" },
+  { posture_id: "posture~n1", name: "Nap" },
+];
 const LAMPS = [{ name: "Lamps", capability: "lighting", targets: [{ id: "light.den_lamp", label: "Den lamp", exists: true, available: true }] }];
 const SPEAKERS = { name: "Speakers", capability: "media", targets: [{ id: "media_player.office_sonos", label: "Tom's Office Sonos", exists: true, available: true }] };
 
 // A scripted connection: the stored Place, and the writes the panel sends.
 function connection({ failWrite = null, failRefresh = 0, vocabulary = [] } = {}) {
-  const state = { place: den(vocabulary), calls: [], refreshFailures: failRefresh };
+  const state = {
+    place: den(vocabulary),
+    calls: [],
+    refreshFailures: failRefresh,
+    // Room Posture (DL-236) as the backend sends it for this user.
+    posture: { supported: true, readable: true, enabled: false },
+    failPosture: null,
+  };
   state.hass = {
     callWS: async (msg) => {
       state.calls.push(msg);
@@ -172,7 +187,21 @@ function connection({ failWrite = null, failRefresh = 0, vocabulary = [] } = {})
           state.refreshFailures -= 1;
           throw { code: "not_loaded" }; // The entry is reloading.
         }
-        return structuredClone(state.place);
+        return { ...structuredClone(state.place), posture: structuredClone(state.posture) };
+      }
+      if (msg.type === "htbw/places/postures/setup") {
+        state.posture = msg.enabled
+          ? { supported: true, readable: true, enabled: true, can_view: true, can_control: true, current: null, options: POSTURES }
+          : { supported: true, readable: true, enabled: false };
+        return structuredClone(state.posture);
+      }
+      if (msg.type === "htbw/places/postures/set") {
+        if (state.failPosture) {
+          throw { code: state.failPosture };
+        }
+        const chosen = POSTURES.find((o) => o.posture_id === msg.posture_id);
+        state.posture = { ...state.posture, current: { ...chosen, at: "2026-01-01T00:00:00+00:00" } };
+        return structuredClone(state.posture);
       }
       if (msg.type === "htbw/rooms/update" || msg.type === "config/area_registry/update") {
         if (failWrite) {
@@ -983,4 +1012,68 @@ test("the Merge form: an unsaved selection asks before leaving the Places list; 
   assert.deepEqual(asked, ["ask", "close"]);
   assert.equal(panel._merge, null, "the draft is dropped; nothing was created");
   assert.equal(lastPath, "/htbw/places/den");
+});
+
+// Room Postures (DL-236): Place Setup's one choice saves on its own card and with Save and
+// leave; the Overview changes the current posture at once, through the backend's decision.
+const posturesBox = (checked) => Object.assign(new Element({ tag: "input", "data-posture-enabled": "" }), { checked });
+
+test("Room Postures: Setup's choice is unsaved until its card's Save, and only it is sent", async () => {
+  const { ha, panel, html } = await openDen();
+  assert.match(html(), /id="postures-title" class="card-title">Room Postures<\/h3>/);
+  assert.match(html(), /<input type="checkbox" id="posture-enabled" data-posture-enabled> Enabled/);
+  assert.ok(!html().includes('data-action="save-postures"'), "no Save until something changes");
+  panel._onFormChange(posturesBox(true));
+  assert.equal(panel._form.postures, true);
+  assert.ok(panel._guard.dirty(), "an unsaved choice is protected");
+  assert.match(html(), /data-posture-enabled checked> Enabled/);
+  assert.match(html(), /class="button accent" data-action="save-postures"/);
+  // Unticking it again is not a change.
+  panel._onFormChange(posturesBox(false));
+  assert.equal(panel._guard.dirty(), false);
+  panel._onFormChange(posturesBox(true));
+  await panel._savePostures();
+  await settle();
+  const writes = ha.calls.filter((c) => c.type.startsWith("htbw/places/postures") || c.type === "htbw/rooms/update");
+  assert.deepEqual(writes, [{ type: "htbw/places/postures/setup", area_id: "den", enabled: true }], "nothing else is written");
+  assert.equal(panel._form.postures, undefined);
+  assert.equal(panel._guard.dirty(), false);
+  assert.match(html(), /id="postures-feedback" tabindex="-1">Saved\./);
+});
+
+test("Room Postures: Save and leave saves the Setup choice through its own Save", async () => {
+  const { ha, panel } = await openDen();
+  panel._onFormChange(posturesBox(true));
+  assert.equal(await panel._saveWorkspace(), true);
+  assert.deepEqual(
+    ha.calls.filter((c) => c.type === "htbw/places/postures/setup"),
+    [{ type: "htbw/places/postures/setup", area_id: "den", enabled: true }],
+  );
+});
+
+test("Room Postures: the Overview changes the current posture at once, as the backend decides", async () => {
+  const { ha, panel, html } = await openDen();
+  ha.posture = { supported: true, readable: true, enabled: true, can_view: true, can_control: true, current: null, options: POSTURES };
+  panel.route = { prefix: "/htbw", path: "/places/den/overview" };
+  await panel._loadData();
+  await settle();
+  assert.match(html(), /data-posture-current="">Not established<\/span>/);
+  assert.match(html(), /<label for="posture-select">Change Room Posture<\/label><select id="posture-select" class="care-select" data-posture-select><option value="" selected disabled>Choose a posture<\/option>/);
+  panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-posture-select": "" }), { value: "posture~n1" }) });
+  await settle();
+  assert.deepEqual(ha.calls.filter((c) => c.type === "htbw/places/postures/set"), [
+    { type: "htbw/places/postures/set", area_id: "den", posture_id: "posture~n1" },
+  ]);
+  assert.match(html(), /data-posture-current="posture~n1">Nap<\/span>/);
+  assert.match(html(), /role="status" class="success" id="posture-feedback">Room Posture is now Nap\./);
+  assert.equal(panel._guard.dirty(), false, "an operational change leaves nothing unsaved");
+  assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update" || c.type === "htbw/places/postures/setup"), "Setup is never written");
+  // A refused change says so and the Place is read again.
+  ha.failPosture = "not_authorized";
+  const reads = ha.calls.filter((c) => c.type === "htbw/places/get").length;
+  panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-posture-select": "" }), { value: "awake" }) });
+  await settle();
+  assert.match(html(), /role="alert" class="form-error" id="posture-feedback" tabindex="-1">Your role isn&#39;t permitted to change this Place&#39;s Room Posture\. Nothing changed\./);
+  assert.ok(ha.calls.filter((c) => c.type === "htbw/places/get").length > reads, "read again");
+  assert.match(html(), /data-posture-current="posture~n1">Nap<\/span>/, "still what is in effect");
 });

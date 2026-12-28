@@ -797,6 +797,18 @@ def feature_accepted(cap: dict[str, Any], rid: str) -> bool:
     return covered is None or rid in covered
 
 
+def feature_runtime_verified(cap: dict[str, Any], rid: str) -> bool:
+    """Whether a feature-level HA-DEV runtime verification covers this requirement.
+
+    As for feature_accepted: a feature may list the requirements its runtime evidence covered
+    (runtime_verified_requirements); a requirement minted under it later is not runtime verified
+    through the feature (DL-236)."""
+    if cap["readiness"].get("ha_dev_runtime_verified") != "yes":
+        return False
+    covered = cap.get("runtime_verified_requirements")
+    return covered is None or rid in covered
+
+
 def implementation_status(
     cap: dict[str, Any], req: dict[str, Any], tests: list[str]
 ) -> tuple[str, str]:
@@ -822,7 +834,7 @@ def implementation_status(
         return "OWNER ACCEPTED", "feature-level Owner acceptance (" + cap.get(
             "owner_acceptance_evidence", ""
         ) + ")"
-    if r.get("ha_dev_runtime_verified") == "yes":
+    if feature_runtime_verified(cap, req["id"]):
         return (
             "OWNER RUNTIME VERIFIED",
             "feature-level HA-DEV runtime evidence; not verified per requirement",
@@ -925,15 +937,14 @@ def enrich(
             if feature_tests
             else "NONE"
         )
-        if (
-            cap["readiness"]["implemented"] in {"yes", "partial"}
-            and cap["readiness"].get("ha_dev_runtime_verified") != "yes"
+        if cap["readiness"]["implemented"] in {"yes", "partial"} and not feature_runtime_verified(
+            cap, r["id"]
         ):
             r["runtime_verification"] = "AWAITING HA-DEV RUNTIME VERIFICATION"
         else:
             r["runtime_verification"] = (
                 "FEATURE-LEVEL HA-DEV RUNTIME VERIFIED"
-                if cap["readiness"].get("ha_dev_runtime_verified") == "yes"
+                if feature_runtime_verified(cap, r["id"])
                 else "NOT APPLICABLE (not implemented)"
             )
         status, basis = implementation_status(cap, r, r["tests"])
@@ -944,7 +955,7 @@ def enrich(
         }
         r["owner_runtime_evidence"] = cap.get("owner_acceptance_evidence") or (
             "feature-level HA-DEV runtime verified"
-            if cap["readiness"].get("ha_dev_runtime_verified") == "yes"
+            if feature_runtime_verified(cap, r["id"])
             else None
         )
         r["acceptance_status"] = (

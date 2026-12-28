@@ -536,8 +536,9 @@ test("Save and leave asks before removing a caretaker, exactly as the card's Sav
   assert.equal(lastPath, "/htbw/people", "confirmed, saved, then the navigation continues");
 });
 
-// Core Settings (DL-235) through the panel: one Save, the same path when leaving, and a
-// removal of a role asks first either way. The backend's answer replaces the page.
+// Core Settings (DL-235, DL-236) through the panel: each card has its own Save and its own
+// source, the same path when leaving, and removing a role or a posture asks first either way.
+// The backend's answer replaces the page; only the saved card's input is cleared.
 async function withSettings({ fail = null, answer = true } = {}) {
   const opened = await openAt("/settings");
   const { ha, panel } = opened;
@@ -554,18 +555,32 @@ async function withSettings({ fail = null, answer = true } = {}) {
     ],
     functions: [{ function: "light", available: true, view: [], control: [] }],
     retired: [],
+    postures: [
+      { posture_id: "awake", name: null, default_name: "Awake", seeded: true, current_in: [] },
+      { posture_id: "night", name: null, default_name: "Night", seeded: true, current_in: ["Den"] },
+      { posture_id: "disrupted", name: null, default_name: "Disrupted", seeded: true, current_in: [] },
+    ],
+    posture_places: ["Den"],
   };
   ha.hass.callWS = async (msg) => {
     if (msg.type === "htbw/settings/roles/get") {
       ha.calls.push(msg);
       return structuredClone(ha.settings);
     }
-    if (msg.type === "htbw/settings/roles/save") {
+    if (msg.type === "htbw/settings/roles/save" || msg.type === "htbw/settings/postures/save") {
       ha.calls.push(msg);
       if (fail) {
         throw { code: fail };
       }
-      ha.settings.roles = ha.settings.roles.filter((r) => !msg.retires.includes(r.role_id));
+      if (msg.type.includes("postures")) {
+        ha.settings.postures = ha.settings.postures
+          .filter((p) => !msg.retires.includes(p.posture_id))
+          .map((p) => (p.posture_id in msg.renames ? { ...p, name: msg.renames[p.posture_id] } : p));
+        return structuredClone(ha.settings);
+      }
+      ha.settings.roles = ha.settings.roles
+        .filter((r) => !msg.retires.includes(r.role_id))
+        .map((r) => (r.role_id in msg.renames ? { ...r, name: msg.renames[r.role_id] } : r));
       for (const [fn, ops] of Object.entries(msg.permissions)) {
         ha.settings.functions = ha.settings.functions.map((f) => (f.function === fn ? { ...f, ...ops } : f));
       }
@@ -580,52 +595,117 @@ async function withSettings({ fail = null, answer = true } = {}) {
   return opened;
 }
 const settingsCalls = (ha) => ha.calls.filter((c) => c.type.startsWith("htbw/settings/"));
-const SETTINGS_SAVE = { tag: "button", "data-action": "settings-save" };
+const settingsSaves = (ha) => settingsCalls(ha).filter((c) => c.type.endsWith("/save"));
+const CARD_SAVE = (card) => ({ tag: "button", "data-action": "settings-save", "data-card": card });
+const rename = (panel, card, id, value) =>
+  panel._settingsName(Object.assign(new Element({ tag: "input", "data-settings-rename": id, "data-card": card }), { value }));
 
-test("Settings: choosing roles for a function is unsaved until the one Save, then read back", async () => {
+test("Settings: choosing roles for a function is unsaved until that card's Save, then read back", async () => {
   const { ha, panel, html } = await withSettings();
   assert.match(html(), /data-function="light"/);
   change(panel, { tag: "input", "data-settings-permission": "light", "data-operation": "view", "data-role-id": "guest", checked: true });
   change(panel, { tag: "input", "data-settings-permission": "light", "data-operation": "view", "data-role-id": "household", checked: true });
-  assert.equal(settingsCalls(ha).filter((c) => c.type.endsWith("/save")).length, 0, "choosing sends nothing");
-  assert.equal(panel._settingsSource.isDirty(), true);
-  click(panel, SETTINGS_SAVE);
+  assert.equal(settingsSaves(ha).length, 0, "choosing sends nothing");
+  assert.equal(panel._settingsSources.permissions.isDirty(), true);
+  assert.equal(panel._settingsSources.roles.isDirty(), false, "only the permissions card is changed");
+  click(panel, CARD_SAVE("permissions"));
   await settle();
-  const saves = settingsCalls(ha).filter((c) => c.type.endsWith("/save"));
-  assert.deepEqual(saves, [{ type: "htbw/settings/roles/save", adds: {}, renames: {}, retires: [], permissions: { light: { view: ["guest", "household"] } } }]);
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/roles/save", adds: {}, renames: {}, retires: [], permissions: { light: { view: ["guest", "household"] } } }]);
   assert.match(html(), /data-role-id="guest" checked> Guest/);
-  assert.equal(panel._settingsSource.isDirty(), false);
+  assert.match(html(), /data-settings-saved="permissions"/);
+  assert.equal(panel._settingsSources.permissions.isDirty(), false);
 });
 
-test("Settings: removing a role asks first, from Save and from Save and leave alike", async () => {
+test("Settings: each card saves on its own and clears only its own changes", async () => {
+  const { ha, panel, html } = await withSettings();
+  rename(panel, "roles", "guest", "Visitor");
+  change(panel, { tag: "input", "data-settings-permission": "light", "data-operation": "control", "data-role-id": "household", checked: true });
+  rename(panel, "postures", "night", "Sleep");
+  for (const card of ["roles", "permissions", "postures"]) {
+    assert.equal(panel._settingsSources[card].isDirty(), true, `${card} is changed`);
+  }
+  // Saving Roles sends only the role change; the other two cards keep their input.
+  click(panel, CARD_SAVE("roles"));
+  await settle();
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/roles/save", adds: {}, renames: { guest: "Visitor" }, retires: [], permissions: {} }]);
+  assert.equal(panel._settingsSources.roles.isDirty(), false);
+  assert.equal(panel._settingsSources.permissions.isDirty(), true, "permissions are not saved by Roles");
+  assert.equal(panel._settingsSources.postures.isDirty(), true, "postures are not saved by Roles");
+  assert.match(html(), /class="button accent" data-action="settings-save" data-card="postures"/);
+  // Saving Room Postures sends only the posture vocabulary, through its own command.
+  click(panel, CARD_SAVE("postures"));
+  await settle();
+  assert.deepEqual(settingsSaves(ha)[1], { type: "htbw/settings/postures/save", adds: {}, renames: { night: "Sleep" }, retires: [] });
+  assert.equal(panel._settingsSources.permissions.isDirty(), true, "still not saved");
+  // Discarding one card drops only that card's input.
+  panel._settingsSources.permissions.discard();
+  assert.equal(panel._settingsSources.permissions.isDirty(), false);
+  assert.equal(settingsSaves(ha).length, 2);
+});
+
+test("Settings: leaving with several cards changed saves each through its own Save", async () => {
+  const { ha, panel } = await withSettings();
+  rename(panel, "roles", "guest", "Visitor");
+  rename(panel, "postures", "night", "Sleep");
+  answering(panel, LEAVE.SAVE);
+  click(panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
+  await settle();
+  assert.deepEqual(
+    settingsSaves(ha).map((c) => c.type),
+    ["htbw/settings/roles/save", "htbw/settings/postures/save"],
+  );
+  assert.equal(lastPath, "/htbw/people", "both saved, then the navigation continues");
+
+  const discarded = await withSettings();
+  rename(discarded.panel, "roles", "guest", "Visitor");
+  change(discarded.panel, { tag: "input", "data-settings-permission": "light", "data-operation": "view", "data-role-id": "guest", checked: true });
+  answering(discarded.panel, LEAVE.DISCARD);
+  click(discarded.panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
+  await settle();
+  assert.equal(settingsSaves(discarded.ha).length, 0, "Discard saves nothing");
+  assert.equal(discarded.panel._settingsSources.roles.isDirty(), false);
+  assert.equal(discarded.panel._settingsSources.permissions.isDirty(), false);
+});
+
+test("Settings: removing a role or a posture asks first, from Save and from Save and leave alike", async () => {
   const kept = await withSettings({ answer: false });
-  click(kept.panel, { tag: "button", "data-action": "settings-retire", "data-role-id": "role~a1" });
+  click(kept.panel, { tag: "button", "data-action": "settings-retire", "data-card": "roles", "data-item-id": "role~a1" });
   answering(kept.panel, LEAVE.SAVE);
   click(kept.panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
   await settle();
   assert.deepEqual(kept.asked, ["Remove the Nanny role?"]);
-  assert.equal(settingsCalls(kept.ha).filter((c) => c.type.endsWith("/save")).length, 0, "Keep role saves nothing");
-  assert.equal(kept.panel._settingsSource.isDirty(), true);
+  assert.equal(settingsSaves(kept.ha).length, 0, "Keep role saves nothing");
+  assert.equal(kept.panel._settingsSources.roles.isDirty(), true);
   assert.notEqual(lastPath, "/htbw/people", "and the page stays");
 
   const done = await withSettings();
-  click(done.panel, { tag: "button", "data-action": "settings-retire", "data-role-id": "role~a1" });
-  click(done.panel, SETTINGS_SAVE);
+  click(done.panel, { tag: "button", "data-action": "settings-retire", "data-card": "roles", "data-item-id": "role~a1" });
+  click(done.panel, CARD_SAVE("roles"));
   await settle();
   assert.deepEqual(done.asked, ["Remove the Nanny role?"]);
-  assert.deepEqual(settingsCalls(done.ha).filter((c) => c.type.endsWith("/save")).map((c) => c.retires), [["role~a1"]]);
+  assert.deepEqual(settingsSaves(done.ha).map((c) => c.retires), [["role~a1"]]);
   assert.ok(!done.html().includes('data-role="role~a1"'));
+
+  const posture = await withSettings({ answer: false });
+  // The current posture of a Place offers no Remove; another one asks first.
+  assert.ok(!posture.html().includes('data-action="settings-retire" data-card="postures" data-item-id="night"'));
+  click(posture.panel, { tag: "button", "data-action": "settings-retire", "data-card": "postures", "data-item-id": "disrupted" });
+  answering(posture.panel, LEAVE.SAVE);
+  click(posture.panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
+  await settle();
+  assert.deepEqual(posture.asked, ["Remove the Disrupted posture?"]);
+  assert.equal(settingsSaves(posture.ha).length, 0, "Keep posture saves nothing");
 });
 
-test("Settings: a refused save is shown, keeps the choices, and the page is read again", async () => {
+test("Settings: a refused save is shown on its card, keeps the choices, and the page is read again", async () => {
   const { ha, panel, html } = await withSettings({ fail: "roles_not_saved" });
-  click(panel, { tag: "button", "data-action": "settings-add-role" });
-  panel._settingsName(Object.assign(new Element({ tag: "input", "data-settings-new": "new:1" }), { value: "Cleaner" }));
-  click(panel, SETTINGS_SAVE);
+  click(panel, { tag: "button", "data-action": "settings-add", "data-card": "roles" });
+  panel._settingsName(Object.assign(new Element({ tag: "input", "data-settings-new": "new:1", "data-card": "roles" }), { value: "Cleaner" }));
+  click(panel, CARD_SAVE("roles"));
   await settle();
-  assert.deepEqual(settingsCalls(ha).filter((c) => c.type.endsWith("/save")).map((c) => c.adds), [{ "new:1": "Cleaner" }]);
-  assert.match(html(), /role="alert" data-settings-error>/);
-  assert.equal(panel._settingsSource.isDirty(), true, "the unsaved choice is kept");
+  assert.deepEqual(settingsSaves(ha).map((c) => c.adds), [{ "new:1": "Cleaner" }]);
+  assert.match(html(), /role="alert" id="settings-roles-error" data-settings-error="roles">/);
+  assert.equal(panel._settingsSources.roles.isDirty(), true, "the unsaved choice is kept");
   assert.ok(settingsCalls(ha).filter((c) => c.type.endsWith("/get")).length >= 2, "read again");
 });
 

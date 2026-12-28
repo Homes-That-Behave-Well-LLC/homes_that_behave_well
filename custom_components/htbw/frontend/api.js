@@ -68,6 +68,22 @@ export function saveSettings(hass, { adds, renames, retires, permissions }) {
   return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions });
 }
 
+// The Room Postures card's own save (DL-236); resolves with the settings again.
+export function savePostureSettings(hass, { adds, renames, retires }) {
+  return hass.callWS({ type: "htbw/settings/postures/save", adds, renames, retires });
+}
+
+// Place Setup: whether a Room uses Room Postures (administrators; DL-236).
+export function setPostureParticipation(hass, areaId, enabled) {
+  return hass.callWS({ type: "htbw/places/postures/setup", area_id: areaId, enabled });
+}
+
+// Place Overview: change the current Room Posture. The backend decides from the signed-in
+// Person's role (Room Posture: Control); it resolves with the Place's posture again.
+export function setPlacePosture(hass, areaId, postureId) {
+  return hass.callWS({ type: "htbw/places/postures/set", area_id: areaId, posture_id: postureId });
+}
+
 // --- Native People and Users (DL-149 Tier 1, DL-227) ---------------------------------------
 // Home Assistant's own commands, with the household's own session. Home Assistant decides
 // who may use each: person/list is open to any signed-in user; person/update_own_profile

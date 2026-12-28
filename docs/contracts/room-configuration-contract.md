@@ -9,6 +9,7 @@
 > 59.2(a), 59.3(a)); the *Derived projection* selection sentence amended accordingly; the stale
 > Reconfigure Room explanation in *Room Interaction defaults* corrected without changing its meaning
 > (59.5; the flow was removed under DL-191).
+> Revised 2026-12-28 (DL-236): *Room Postures* added; no other change.
 
 ---
 
@@ -194,6 +195,33 @@ household configuration (DEC-03); it creates no Store, config entry or authority
 
 Secondary/Corroborating and Explicit Exclusion are not recorded by this record; they remain open
 Release 1.0 obligations (BW-REQ-0058, BW-REQ-1230).
+
+### Room Postures (DL-236)
+
+A Room Posture is the household's name for how a Room is currently being used, such as awake or night
+(room-awareness-contract, *Room Posture Rules*). Room Configuration holds whether a Place takes part;
+the current Posture is operational state, not configuration.
+
+- **Vocabulary.** The household's Room Postures are household configuration in `htbw.household`,
+  managed by an administrator in Core Settings, each with a stable identifier that a rename never
+  changes. They are seeded awake, night and disrupted. Adding one creates no behaviour and grants no
+  permission. Retiring one keeps its record and is refused while it is any Place's current Posture.
+- **Participation.** A Place records `room_postures` (true or false) in its own record, set only by an
+  administrator in Places Setup through the governed Place save. It defaults to false. A Place that
+  does not take part has no current Posture and no Posture control, and turning it off ends the
+  current Posture.
+- **Current Posture.** A participating Place's Overview shows its current Posture, or *Not
+  established*; no default Posture is assumed. A change applies at once and changes neither the
+  Place's configuration nor the vocabulary. It is held in memory until Truth's operational state
+  exists, so after a restart it is *Not established* (GAP-52).
+- **Authorization.** A change is permitted only to a signed-in user whose linked Person's role may
+  control the Room Posture function (DL-235 function permissions), evaluated on the server at the
+  write. Administrator status alone permits nothing. Showing the current Posture needs that
+  function's view or control permission.
+- **Merged Places.** Neither a Merged Place nor its member Places is offered Room Postures until a
+  decision says how they take part (GAP-53). A member's stored choice is kept, and nothing propagates.
+- **Behaviour.** No Concierge, lighting, music or announcement behaviour depends on the Posture yet;
+  that stays with the Concierge posture behaviour (WP-60).
 
 ---
 

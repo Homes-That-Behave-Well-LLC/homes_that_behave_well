@@ -5038,7 +5038,14 @@
     "BW-REQ-2296",
     "BW-REQ-2297",
     "BW-REQ-2298",
-    "BW-REQ-2299"
+    "BW-REQ-2299",
+    "BW-REQ-2323",
+    "BW-REQ-2324",
+    "BW-REQ-2325",
+    "BW-REQ-2326",
+    "BW-REQ-2327",
+    "BW-REQ-2328",
+    "BW-REQ-2329"
    ],
    "work_packages": [
     "WP-00",
@@ -5723,7 +5730,8 @@
     "BW-REQ-2278",
     "BW-REQ-2279",
     "BW-REQ-2280",
-    "BW-REQ-2281"
+    "BW-REQ-2281",
+    "BW-REQ-2329"
    ],
    "work_packages": [
     "WP-19A"
