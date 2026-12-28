@@ -363,8 +363,8 @@ bottom, each headed by its visual-canon icon, stage name and number with a +/- c
 (a button with an accessible name and `aria-expanded`). Expanding or collapsing changes neither
 configuration nor unsaved state, so it never raises the unsaved-changes dialog and never discards an edit.
 A section with nothing built is absent. The placement of each section's content is set by
-[core-object-experience-standard.md](core-object-experience-standard.md) section 14; this is a future
-standard, not yet implemented.
+[core-object-experience-standard.md](core-object-experience-standard.md) section 14. Implemented for
+Places and People Overview and Setup in Core 0.18.0 (section 14.9 there); not Owner accepted.
 
 **Native-First (DL-175), WP-19A assessment.** Home Assistant's editors use `PreventUnsavedMixin`
 (`src/mixins/prevent-unsaved-mixin.ts`: a `beforeunload` listener calling `preventDefault()`, added

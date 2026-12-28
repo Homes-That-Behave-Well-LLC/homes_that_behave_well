@@ -36,6 +36,7 @@ import { SUBJECT_DESTINATIONS, breadcrumbs } from "./routes.js";
 import { renderSettings } from "./settings.js";
 import { STRINGS } from "./strings.js";
 import { INITIAL } from "./view-state.js";
+import { layerTag } from "./framework-section.js";
 
 export { icon, subjectIcon };
 
@@ -50,9 +51,7 @@ export function layerLabel(key) {
   return STRINGS.layers[key];
 }
 
-export function layerTag(layer) {
-  return layer.layer === 0 ? STRINGS.layerZero : `${STRINGS.stagePrefix} ${layer.layer}`;
-}
+export { layerTag };
 
 function primaryLinks(route) {
   const active = activeDestination(route);
@@ -127,15 +126,6 @@ export function renderDestination(route) {
 // A perspective's or tab's household-facing name.
 export function perspectiveLabel(entry) {
   return entry.tab ? STRINGS.tabs[entry.key] : layerLabel(entry.key);
-}
-
-// The Framework stays within the subject (UX/IA §18): a tab whose sections belong to one
-// Framework responsibility names it, as the Foundation perspective tab did (standard L-1).
-function frameworkTag(tab) {
-  if (!tab.framework) {
-    return "";
-  }
-  return html`<p class="framework-tag subject-meta">${icon(tab.framework, 20)}<span>${layerLabel(tab.framework)}</span><span class="layer-tag">${tab.layer === 0 ? STRINGS.layerZero : `${STRINGS.stagePrefix} ${tab.layer}`}</span></p>`;
 }
 
 export function renderPerspectives(route) {
@@ -238,20 +228,24 @@ function renderPlaces(route, appState, context) {
       notice: context.notice ?? null,
     });
   }
-  // Overview is the default tab; Setup is today's Room Setup, unchanged (WP-19).
+  // Overview is the default tab, then Setup (WP-19). Both are organized by Framework
+  // responsibility, Concierge at the top to Foundation at the bottom (DL-239).
   const tab = currentPerspective(route);
+  const collapsed = context.collapsed ?? new Set();
   const content =
     tab && tab.key === "setup"
-      ? html`${frameworkTag(tab)}${renderPlaceFoundation(data, {
+      ? renderPlaceFoundation(data, {
           isAdmin,
           form: context.form ?? null,
           notice: context.notice ?? null,
-        })}`
+          collapsed,
+        })
       : renderPlaceOverview(data, {
           isAdmin,
           setupPath: perspectivePath(route, "setup"),
           dirty: Boolean(context.dirty),
           postureChange: context.postureChange ?? null,
+          collapsed,
         });
   return renderSubject(route, {
     subjectName: placeName(data),
@@ -269,6 +263,7 @@ function renderPeople(route, appState, context) {
   const notice = context.notice ?? null;
   const voice = context.voice ?? null;
   const care = context.care ?? null;
+  const collapsed = context.collapsed ?? new Set();
   if (route.subjectId === null) {
     return renderPeopleList(data, { isAdmin });
   }
@@ -277,14 +272,16 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup({ isAdmin }) : renderGuestOverview({ isAdmin }),
+      content: setup ? renderGuestSetup({ isAdmin, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
     });
   }
   return renderSubject(route, {
     subjectName: personName(data),
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
-    content: setup ? renderPersonSetup(data, { isAdmin, notice, voice, care }) : renderPersonOverview(data, { notice }),
+    content: setup
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, collapsed })
+      : renderPersonOverview(data, { notice, collapsed }),
   });
 }
 

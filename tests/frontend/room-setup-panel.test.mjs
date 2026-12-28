@@ -244,7 +244,7 @@ test("Room Setup opens as a workspace for an administrator", async () => {
   const { panel, html } = await openDen();
   assert.ok(panel._form, "the workspace is open without an Edit step");
   assert.match(html(), /<h2 class="setup-title">Room Setup<\/h2>/);
-  assert.match(html(), /id="interaction-title"[\s\S]*id="environment-title"[\s\S]*id="vocabulary-title"/);
+  assert.match(html(), /id="environment-title"[\s\S]*id="interaction-title"[\s\S]*id="vocabulary-title"/);
 });
 
 test("A vocabulary card's Save stays on the Place's Room Setup and keeps the other cards' input", async () => {
@@ -1076,4 +1076,42 @@ test("Room Postures: the Overview changes the current posture at once, as the ba
   assert.match(html(), /role="alert" class="form-error" id="posture-feedback" tabindex="-1">Your role isn&#39;t permitted to change this Place&#39;s Room Posture\. Nothing changed\./);
   assert.ok(ha.calls.filter((c) => c.type === "htbw/places/get").length > reads, "read again");
   assert.match(html(), /data-posture-current="posture~n1">Nap<\/span>/, "still what is in effect");
+});
+
+// Framework sections (core-object-experience-standard section 14, DL-239): the +/- button
+// hides or shows one section in place. Nothing is re-rendered, saved, cancelled or
+// navigated, so unsaved input stays; the panel remembers the choice for later renders.
+test("DL-239: collapsing a Framework section keeps the unsaved draft and changes nothing else", async () => {
+  const { panel, html } = await openDen();
+  panel._editForm(() => ({ groups: [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp"], labels: [] }] }));
+  const before = html();
+  const draft = panel._form.groups;
+  const moves = navigations;
+  const body = { hidden: false };
+  const button = new Element({
+    tag: "button",
+    "data-action": "toggle-section",
+    "data-section-key": "place-setup:foundation",
+    "aria-controls": "fw-place-setup-foundation-body",
+    "aria-expanded": "true",
+  });
+  button.setAttribute = (name, value) => {
+    button.attributes[name] = value;
+  };
+  button.querySelector = () => null;
+  button.getRootNode = () => ({ getElementById: (id) => (id === "fw-place-setup-foundation-body" ? body : null) });
+  panel._onClick({ target: button, button: 0, defaultPrevented: false, preventDefault() {} });
+  assert.equal(body.hidden, true, "the section is hidden");
+  assert.equal(button.attributes["aria-expanded"], "false");
+  assert.equal(html(), before, "no re-render");
+  assert.equal(panel._form.groups, draft, "the unsaved draft is untouched");
+  assert.equal(navigations, moves, "no navigation");
+  // A later render keeps it collapsed, with the draft still in the hidden card.
+  panel._render();
+  assert.match(html(), /id="fw-place-setup-foundation-body" hidden>/);
+  assert.match(html(), /value="Lamps"/);
+  // And the same button expands it again.
+  panel._onClick({ target: button, button: 0, defaultPrevented: false, preventDefault() {} });
+  assert.equal(body.hidden, false);
+  assert.ok(!panel._collapsed.has("place-setup:foundation"));
 });

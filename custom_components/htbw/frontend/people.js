@@ -14,6 +14,7 @@
 // own, creates nothing in Home Assistant, and shows only what later updates will add.
 
 import { mdiIcon } from "./combobox.js";
+import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { activityColumn, loading, overviewCard, retryBlock, safePicture, statusRow } from "./places.js";
@@ -532,11 +533,13 @@ function noticeFor(person, notice) {
   return html`<p class="${notice.kind === "person-created-no-sign-in" ? "notice warning-box" : "success"}" role="status">${text}</p>`;
 }
 
-// A Person's Overview tab, the default. Left, about two-thirds: Person Status and Identity
-// & Evidence. Right: Activity & Evidence, which says there is nothing yet rather than
-// inventing any. Voice Identity detail is the Person's own: no one else, an administrator
-// included, sees another Person's steps (L-6).
-export function renderPersonOverview(state, { notice = null } = {}) {
+// A Person's Overview tab, the default. Left, about two-thirds, in Framework sections
+// (DL-239, standard section 14.5): Person Status under Concierge, care and responsibility
+// under Stewardship, Identity & Evidence under Identity, and the Person's Home Assistant
+// device trackers under Foundation. Right: Activity & Evidence, outside every section,
+// which says there is nothing yet rather than inventing any. Voice Identity detail is the
+// Person's own: no one else, an administrator included, sees another Person's steps (L-6).
+export function renderPersonOverview(state, { notice = null, collapsed = new Set() } = {}) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -546,7 +549,6 @@ export function renderPersonOverview(state, { notice = null } = {}) {
   const rows = [
     statusRow(O.person, html`<span class="setup-value">${O.present}</span>`),
     statusRow(O.presence, html`<span class="setup-value" data-presence>${presenceText(person.presence)}</span>`),
-    statusRow(O.trackers, html`<span class="setup-value">${trackerNames(person) ?? O.noTrackers}</span>`),
     statusRow(
       O.setup,
       html`<span class="subject-meta">${O.setupUnavailable}</span><p class="role-status subject-meta">${O.setupNote}</p>`,
@@ -561,12 +563,31 @@ export function renderPersonOverview(state, { notice = null } = {}) {
     const label = consent.delegated ? P.voiceIdentity.consent.delegated.label(person.name) : P.voiceIdentity.consent.label;
     identityRows.push(statusRow(label, html`<span class="setup-value" data-consent="${consent.state}">${consentStateText(consent)}</span>`));
   }
-  if (person.care && person.care.available) {
-    rows.push(statusRow(P.care.title, html`<span class="setup-value" data-care-summary>${careSummary(person.care)}</span>`));
-  }
-  const identity = overviewCard("person-identity-title", O.identityTitle, "", html`<dl class="setup-rows">${identityRows}</dl>`);
-  const main = html`${overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`)}
-${identity}`;
+  const care =
+    person.care && person.care.available
+      ? overviewCard(
+          "person-care-overview-title",
+          P.care.title,
+          "",
+          html`<p class="setup-value" data-care-summary>${careSummary(person.care)}</p>`,
+        )
+      : "";
+  const foundation = overviewCard(
+    "person-foundation-title",
+    P.setup.nativeTitle,
+    "",
+    html`<dl class="setup-rows">${statusRow(O.trackers, html`<span class="setup-value">${trackerNames(person) ?? O.noTrackers}</span>`)}</dl>`,
+  );
+  const main = frameworkSections(
+    "person-overview",
+    {
+      concierge: overviewCard("person-status-title", O.statusTitle, "", html`<dl class="setup-rows">${rows}</dl>`),
+      stewardship: care,
+      identity: overviewCard("person-identity-title", O.identityTitle, "", html`<dl class="setup-rows">${identityRows}</dl>`),
+      foundation,
+    },
+    collapsed,
+  );
   return html`${noticeFor(person, notice)}<section class="room overview" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: O.activityEmpty, note: O.activityEmptyNote })}</div></section>`;
 }
 
@@ -580,10 +601,12 @@ function signInText(account) {
   return P.setup.signInAccount(account.username, account.administrator, account.local_only);
 }
 
-// A Person's Setup tab: Home Assistant's own Person (edited in the Person dialog), then
-// BehavesWell's Person Setup, Voice Identity and Permissions, each saying what is not
-// available yet. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null }) {
+// A Person's Setup tab, in Framework sections (DL-239, standard section 14.5): Care and
+// responsibility (Role, Minor and Caretaker, one form with one protected Save) under
+// Stewardship, Voice Identity and its consent under Identity, and Home Assistant's own
+// Person (edited in the Person dialog) under Foundation. A responsibility with nothing
+// built has no section. Sign-in details are shown to administrators only.
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -608,11 +631,16 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     S.nativeIntro,
     html`<dl class="setup-rows">${rows}</dl>${person.editable ? "" : html`<p class="notice">${S.configured}</p>`}${edit ? html`<p>${edit}</p>` : ""}`,
   );
-  return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${native}
-${overviewCard("person-setup-title", S.personSetupTitle, "", html`<p class="subject-meta">${S.personSetupNote}</p>`)}
-${careCard(person, isAdmin, care && care.personId === person.person_id ? care : null)}
-${voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null)}
-${overviewCard("person-permissions-title", S.permissionsTitle, "", html`<p class="subject-meta">${S.permissionsNote}</p>`)}</section>`;
+  const sections = frameworkSections(
+    "person-setup",
+    {
+      stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
+      identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
+      foundation: native,
+    },
+    collapsed,
+  );
+  return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${sections}</section>`;
 }
 
 // The Guest page's Overview: what Guest is, and that nothing about it exists yet.
@@ -623,23 +651,42 @@ function guestTreatment(isAdmin) {
   return html`<span class="setup-value" data-guest-role>${G.treatmentValue}</span><p class="role-status subject-meta">${G.treatmentNote}${link}</p>`;
 }
 
-export function renderGuestOverview({ isAdmin = false } = {}) {
+// In Framework sections (DL-239): what Guest is, under Identity (the governed default when
+// no Person is identified), and how Guest is treated, under Operational Trust.
+export function renderGuestOverview({ isAdmin = false, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.kind, html`<span class="setup-value">${G.kindValue}</span>`),
-    statusRow(G.treatment, guestTreatment(isAdmin)),
     statusRow(G.experience, html`<span class="subject-meta">${G.status}</span><p class="role-status subject-meta">${G.experienceNote}</p>`),
   ];
-  const main = overviewCard("guest-status-title", G.statusTitle, G.intro, html`<dl class="setup-rows">${rows}</dl>`);
+  const main = frameworkSections(
+    "guest-overview",
+    {
+      "operational-trust": overviewCard(
+        "guest-treatment-title",
+        G.treatment,
+        "",
+        html`<div class="guest-treatment">${guestTreatment(isAdmin)}</div>`,
+      ),
+      identity: overviewCard("guest-status-title", G.statusTitle, G.intro, html`<dl class="setup-rows">${rows}</dl>`),
+    },
+    collapsed,
+  );
   return html`<section class="room overview guest" aria-label="${STRINGS.tabs.overview}"><div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn({ empty: G.activityEmpty, note: G.activityEmptyNote })}</div></section>`;
 }
 
-// The Guest page's Setup: the Guest role it uses, and what is not configurable yet.
-export function renderGuestSetup({ isAdmin = false } = {}) {
+// The Guest page's Setup: the Guest role it uses, and what is not configurable yet, under
+// Operational Trust (DL-239).
+export function renderGuestSetup({ isAdmin = false, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.treatment, guestTreatment(isAdmin)),
     statusRow(G.experience, html`<span class="subject-meta">${G.status}</span>`),
   ];
-  return html`<section class="room setup guest" aria-label="${STRINGS.tabs.setup}">${overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`)}</section>`;
+  const sections = frameworkSections(
+    "guest-setup",
+    { "operational-trust": overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`) },
+    collapsed,
+  );
+  return html`<section class="room setup guest" aria-label="${STRINGS.tabs.setup}">${sections}</section>`;
 }

@@ -105,7 +105,7 @@ test("B and I: Setup is one tab away, on the same Place, and Overview links each
   const setup = view("/places/study/setup", ADMIN, STUDY);
   assert.match(setup, /<span aria-current="page">Setup<\/span>/);
   assert.match(setup, /<h2 class="setup-title">Room Setup<\/h2>/);
-  assert.match(setup, /id="interaction-title"[\s\S]*id="environment-title"[\s\S]*id="vocabulary-title"/, "Setup's sections, in order");
+  assert.match(setup, /id="environment-title"[\s\S]*id="interaction-title"[\s\S]*id="vocabulary-title"/, "Setup's cards, in Framework order");
   assert.ok(!setup.includes("overview-layout"), "Setup is not the Overview");
   // The subject stays the same Place across both tabs.
   for (const markup of [overview, setup]) {
@@ -200,9 +200,11 @@ test("K: two columns on a wide panel, stacked on a narrow one, Overview content 
   const overview = view("/places/study", ADMIN, STUDY);
   const main = overview.indexOf('<div class="overview-main">');
   assert.ok(main >= 0 && main < overview.indexOf('<aside class="overview-side"'), "reading order equals stacking order");
-  assert.ok(overview.indexOf("overview-status-title") < overview.indexOf("overview-interaction-title"));
-  assert.ok(overview.indexOf("overview-interaction-title") < overview.indexOf("overview-environment-title"));
-  assert.ok(overview.indexOf("overview-environment-title") < overview.indexOf("overview-vocabulary-title"));
+  // Framework order (DL-239): Room Status (Concierge), Room Environment (Truth), then Room
+  // Interaction and Vocabulary (Foundation).
+  assert.ok(overview.indexOf("overview-status-title") < overview.indexOf("overview-environment-title"));
+  assert.ok(overview.indexOf("overview-environment-title") < overview.indexOf("overview-interaction-title"));
+  assert.ok(overview.indexOf("overview-interaction-title") < overview.indexOf("overview-vocabulary-title"));
   const css = readFileSync(new URL("../../custom_components/htbw/frontend/htbw-panel.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   // One column by default; two (about two-thirds and one-third) from the panel's own width.
   assert.match(css, /\.overview \{ container-type: inline-size; max-width: 1280px; \}/);

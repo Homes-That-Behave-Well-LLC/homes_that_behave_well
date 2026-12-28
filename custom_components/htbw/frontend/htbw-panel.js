@@ -72,6 +72,7 @@ import {
   vocabularyWith,
   vocabularyWithout,
 } from "./vocabulary.js";
+import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
 import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
@@ -171,6 +172,23 @@ nav.perspectives { margin: 8px 0 16px; border-bottom: 1px solid var(--divider-co
 .stack .layer-tag { margin-left: 4px; }
 .stack .layer-question { margin-top: 2px; font-weight: 500; line-height: 1.35; }
 .stack .layer-purpose { margin-top: 4px; color: var(--secondary-text-color); line-height: 1.45; }
+/* Framework sections of a Place or Person page (DL-239): the Home page's stage heading,
+   question and description, with a +/- button; the cards they hold are unchanged. */
+.framework-section { margin: 0 0 16px; }
+.framework-section-head {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 0 8px;
+  border-top: 1px solid var(--divider-color);
+}
+.framework-section.layer-zero .framework-section-head { border-top: 2px solid var(--primary-text-color); }
+.framework-section-head > .icon { flex: none; margin-top: 2px; }
+.framework-section-head .layer-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.framework-section-head .layer-text p { margin: 0; }
+.framework-section-head .layer-title { margin: 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+.framework-section-head .layer-tag { margin-left: 4px; }
+.framework-section-head .layer-question { margin-top: 2px; font-weight: 500; line-height: 1.35; }
+.framework-section-head .layer-purpose { margin-top: 4px; color: var(--secondary-text-color); line-height: 1.45; }
+.framework-toggle { width: 44px; height: 44px; }
+.framework-section-body[hidden] { display: none; }
 .notice, .version { color: var(--secondary-text-color); }
 button:disabled, input:disabled { opacity: 0.6; cursor: default; }
 .subject-list { list-style: none; margin: 16px 0; padding: 0; max-width: 640px; }
@@ -592,6 +610,9 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
+    // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
+    // layer. Held only while the panel is open: nothing is stored.
+    this._collapsed = new Set();
     // Core Settings input and its save state (DL-235).
     this._settings = null;
     // A Room Posture change in progress on the Overview, or its outcome (DL-236).
@@ -1276,6 +1297,7 @@ class HtbwPanel extends HTMLElement {
       voice: this._voice,
       care: this._care,
       settings: this._settings,
+      collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
       dirty: workspaceDirty(this._data.state.data, this._form),
@@ -1956,6 +1978,17 @@ class HtbwPanel extends HTMLElement {
     if (action) {
       if (action.dataset.action === "toggle-menu") {
         this._setMenuOpen(action.getAttribute("aria-expanded") !== "true");
+      } else if (action.dataset.action === "toggle-section") {
+        // Shows or hides one Framework section in place, without a re-render: inputs keep
+        // their focus, values and unsaved state, and nothing is saved or cancelled.
+        const key = action.dataset.sectionKey;
+        const open = this._collapsed.has(key);
+        if (open) {
+          this._collapsed.delete(key);
+        } else {
+          this._collapsed.add(key);
+        }
+        applySectionState(action, open);
       } else if (action.dataset.action === "retry") {
         this._appInfoLoaded = this._load();
       } else if (action.dataset.action === "reload-data") {

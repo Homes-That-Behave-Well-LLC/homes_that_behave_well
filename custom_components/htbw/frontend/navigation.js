@@ -41,14 +41,14 @@ export const APPLICABLE = Object.freeze({
 });
 
 // A selected Place has two tabs, Overview (the default) then Setup (DL-214, WP-19), in
-// place of its Foundation perspective. The Framework stays within the subject: every Setup
-// section of a Place is a Foundation (Layer 0) responsibility, and Setup says so. A
-// selected Person, and the household's Guest, have the same two tabs (DL-227, WP-20);
-// their Setup spans several Framework responsibilities, so it names none.
+// place of its Foundation perspective. A selected Person, and the household's Guest, have
+// the same two tabs (DL-227, WP-20). The Framework stays within the subject: each tab is
+// organized into Framework sections, Concierge at the top to Foundation at the bottom
+// (DL-239), so no tab names a single Framework responsibility.
 export const SUBJECT_TABS = Object.freeze({
   places: Object.freeze([
     Object.freeze({ key: "overview", tab: true }),
-    Object.freeze({ key: "setup", tab: true, layer: 0, framework: "foundation" }),
+    Object.freeze({ key: "setup", tab: true }),
   ]),
   people: Object.freeze([
     Object.freeze({ key: "overview", tab: true }),

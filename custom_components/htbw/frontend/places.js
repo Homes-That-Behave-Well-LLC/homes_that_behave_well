@@ -9,6 +9,7 @@
 import { nativeIcon } from "./area-icon.js";
 import { combobox, mdiIcon } from "./combobox.js";
 import { entityIcon } from "./entity-icon.js";
+import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
@@ -1032,7 +1033,7 @@ export function placeEditable(place, isAdmin) {
 // The Foundation perspective of a selected Place: Room Setup (#226). Its cards save on
 // their own and the household stays here after every save. While the Place refreshes,
 // the last loaded data stays on screen, so nothing collapses or jumps.
-export function renderPlaceFoundation(state, { isAdmin, form, notice = null }) {
+export function renderPlaceFoundation(state, { isAdmin, form, notice = null, collapsed = new Set() }) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
       return html`<p class="notice">${STRINGS.places.placeGone}</p>
@@ -1066,12 +1067,24 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice = null }) {
     ? countsLine(place)
     : html`<p>${STRINGS.places.notRoom}</p><p class="subject-meta">${editable ? STRINGS.places.notRoomAdmin : STRINGS.places.notRoomUser}</p>`;
   const saved = notice === "saved" ? html`<p class="success" role="status">${STRINGS.places.saved}</p>` : "";
+  // Framework sections (DL-239): Room Posture participation under Concierge, environmental
+  // source selection under Truth, and the Place's own definition, Room Interaction and
+  // Devices & Capabilities under Foundation. Each card keeps its own form and Save.
+  const sections = frameworkSections(
+    "place-setup",
+    {
+      concierge: postureSetupCard(place, workspace, editable),
+      truth: environmentCard(place, workspace, isAdmin),
+      foundation: [
+        workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : "",
+        room || editable ? interactionCard(place, workspace, editable) : "",
+        room || editable ? devicesCard(place, workspace, isAdmin) : "",
+      ],
+    },
+    collapsed,
+  );
   return html`<section class="room">${header}${saved}${staleNote}${notRoom}
-${workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : ""}
-${room || editable ? interactionCard(place, workspace, editable) : ""}
-${environmentCard(place, workspace, isAdmin)}
-${postureSetupCard(place, workspace, editable)}
-${room || editable ? devicesCard(place, workspace, isAdmin) : ""}</section>`;
+${sections}</section>`;
 }
 
 // --- Place Overview (DL-214, WP-19) -----------------------------------------------------
@@ -1211,10 +1224,14 @@ export function activityColumn({
 <p class="subject-meta">${note}</p></section></aside>`;
 }
 
-// The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds: Room
-// Status, Room Interaction, Room Environment, Vocabulary. Right, about one-third: Activity
-// & Evidence. Narrow panels stack them, Overview content first.
-export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false, postureChange = null }) {
+// The Overview tab of a selected Place: the default (DL-214). Left, about two-thirds, in
+// Framework sections (DL-239): Room Status under Concierge, Room Environment under Truth,
+// Room Interaction and Vocabulary under Foundation. Right, about one-third: Activity &
+// Evidence, outside every section. Narrow panels stack them, Overview content first.
+export function renderPlaceOverview(
+  state,
+  { isAdmin, setupPath, dirty = false, postureChange = null, collapsed = new Set() },
+) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
       return html`<p class="notice">${STRINGS.places.placeGone}</p>
@@ -1239,14 +1256,18 @@ export function renderPlaceOverview(state, { isAdmin, setupPath, dirty = false, 
   const room = place.room;
   const canChange = placeEditable(place, isAdmin);
   const intro = place.kind === "merged" ? mergedHeader(place) : "";
-  let main;
-  if (room && room.readable === false) {
-    main = html`${statusCard(place, isAdmin, postureChange)}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>`;
-  } else {
-    main = html`${statusCard(place, isAdmin, postureChange)}
-${room || canChange ? interactionOverview(place, setupPath, canChange) : ""}
-${environmentOverview(place, setupPath, canChange)}
-${room || canChange ? vocabularyOverview(place, isAdmin, setupPath, canChange) : ""}`;
-  }
+  const status = statusCard(place, isAdmin, postureChange);
+  const parts =
+    room && room.readable === false
+      ? { concierge: html`${status}<p class="notice warning-box">${STRINGS.places.unreadableRoom}</p>` }
+      : {
+          concierge: status,
+          truth: environmentOverview(place, setupPath, canChange),
+          foundation: [
+            room || canChange ? interactionOverview(place, setupPath, canChange) : "",
+            room || canChange ? vocabularyOverview(place, isAdmin, setupPath, canChange) : "",
+          ],
+        };
+  const main = frameworkSections("place-overview", parts, collapsed);
   return html`<section class="room overview" aria-label="${STRINGS.tabs.overview}">${intro}${refreshFailed}${unsaved}<div class="overview-layout"><div class="overview-main">${main}</div>${activityColumn()}</div></section>`;
 }

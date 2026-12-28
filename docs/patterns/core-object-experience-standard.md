@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -394,9 +394,10 @@ link to it, but never hold a second copy.
 
 ## 14. Framework-aligned section organization (DL-239)
 
-*Owner-approved 2026-12-28 as a future UI standard (DL-239). It changes no current runtime behaviour:
-it is applied when an authorized package next changes a page, and each section appears only when its
-owning capability is built.*
+*Owner-approved 2026-12-28 as a future UI standard (DL-239). Implemented for Places and People Overview
+and Setup in Core 0.18.0 under the Owner directive "FRAMEWORK-ALIGNED OBJECT UI CORRECTION"
+(2026-12-28), as 14.9 records; not Owner accepted. Each section appears only when its owning capability
+is built.*
 
 **1. The Framework is the organizing model.** The BehavesWell Framework shown on the Core Home page
 organizes Places Overview, Places Setup, People Overview and People Setup. Overview and Setup stay the
@@ -472,6 +473,23 @@ retention, provenance, Unknown) are unchanged, and the event-detail dialog stays
 
 **8. Acceptance.** The layout is implemented incrementally as each owning capability is built, and
 accepted through the consolidated capability milestones; it creates no work package of its own.
+
+**9. As built (Core 0.18.0).** One shared presentation (`frontend/framework-section.js`) draws each
+section from the Home page's own definitions; nothing is restated. Content already built is placed as
+follows; every card keeps its own form, Save and Cancel, and appears once.
+
+| Page | Concierge | Stewardship | Operational Trust | Identity | Truth | Foundation |
+|---|---|---|---|---|---|---|
+| Place Overview | Room Status (with the current Room Posture) | | | | Room Environment | Room Interaction; Vocabulary |
+| Place Setup | Room Postures participation | | | | Room Environment source selection | Merged Place name; Room Interaction; Devices & Capabilities |
+| Person Overview | Person Status | Care and responsibility summary | | Identity & Evidence | | Home Assistant Person (device trackers) |
+| Person Setup | | Care and responsibility (Role, Minor and Caretaker: one form with one protected Save, DL-234, so Role stays in it) | | Voice Identity and its consent | | Home Assistant Person |
+| Guest Overview | | | Guest treatment (the Guest role) | Guest Status (the approved wording) | | |
+| Guest Setup | | | Guest Configuration | | | |
+
+The Person Setup and Permissions cards that only said "arrives in a later update" are removed (6). The
+Place Setup tab no longer names Foundation as its one responsibility. Collapsed sections are remembered
+only while the panel is open.
 
 ## Related documents
 

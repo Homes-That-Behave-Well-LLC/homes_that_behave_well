@@ -68,6 +68,11 @@ export const STRINGS = Object.freeze({
     concierge: "Orchestrates experiences, actions, recommendations, and responses.",
   }),
   layerZero: "Layer 0",
+  // The +/- control of a Framework section on a Place or Person page (DL-239).
+  frameworkSection: Object.freeze({
+    expand: (name) => `Expand ${name}`,
+    collapse: (name) => `Collapse ${name}`,
+  }),
   stagePrefix: "Stage",
   selectedSubject: Object.freeze({
     people: "Selected person",
@@ -796,14 +801,6 @@ export const STRINGS = Object.freeze({
       configured:
         "This Person is defined in Home Assistant's configuration files, so it can't be changed " +
         "here.",
-      personSetupTitle: "Person Setup",
-      personSetupNote:
-        "Preferences and voice enrollment arrive in later updates. Care and responsibility and " +
-        "Voice Identity consent are below.",
-      permissionsTitle: "Permissions",
-      permissionsNote:
-        "What this Person may do in BehavesWell is part of Operational Trust, which arrives in a " +
-        "later update.",
     }),
     // Care and responsibility (WP-21, DL-231 to DL-235): three direct controls, Role, Minor
     // and Caretaker, set by an administrator and saved together. Choosing a caretaker makes

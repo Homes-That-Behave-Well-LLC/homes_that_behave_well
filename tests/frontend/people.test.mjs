@@ -107,8 +107,10 @@ test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show 
   assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);
   const setup = renderGuestSetup().value;
   assert.match(setup, /Guest Configuration/);
-  assert.ok(!/<input|<select|<button/.test(setup), "nothing to set yet");
-  assert.ok(!/<input|<select|<button/.test(overview));
+  // Only the Framework sections' +/- buttons, which change no setting (DL-239).
+  const settings = (markup) => markup.replace(/<button type="button" class="icon-button framework-toggle"[\s\S]*?<\/button>/g, "");
+  assert.ok(!/<input|<select|<button/.test(settings(setup)), "nothing to set yet");
+  assert.ok(!/<input|<select|<button/.test(settings(overview)));
 });
 
 test("only an administrator is offered Add Person, which opens a dialog", () => {
@@ -155,13 +157,16 @@ test("Voice Identity: the Person's own steps; anyone else, an administrator incl
   assert.equal(personName({ status: "idle", data: null, error: null }, GUEST_ID), "Guest");
 });
 
-test("Setup: Home Assistant's Person, then Person Setup, Voice Identity and Permissions as later updates", () => {
+test("Setup: Voice Identity under Identity, then Home Assistant's Person under Foundation; no placeholders", () => {
   const view = renderPersonSetup(PERSON(), { isAdmin: false }).value;
-  const order = ["Home Assistant Person", "Person Setup", "Voice Identity", "Permissions"].map((t) => view.indexOf(t));
+  // DL-239: Framework sections, Concierge at the top to Foundation at the bottom.
+  const order = ['data-framework-section="identity"', "Voice Identity", 'data-framework-section="foundation"', "Home Assistant Person"].map((t) => view.indexOf(t));
   assert.ok(order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), "in that order");
   assert.match(view, /Name<\/span><\/dt><dd><span class="setup-value">Alex/);
   assert.match(view, /Picture<\/span><\/dt><dd><span class="setup-value">Set/);
-  assert.match(view, /arrives in a later update/);
+  // A responsibility with nothing built has no section and no "later update" card (standard 14.6).
+  assert.ok(!view.includes('data-framework-section="operational-trust"') && !view.includes('data-framework-section="continuity"'));
+  assert.ok(!/arrives in a later update/.test(view));
   assert.ok(!view.includes("Sign-in"), "sign-in details are an administrator's");
   assert.ok(!view.includes("In Home Assistant") && !view.includes("/config/person"), "no standalone hand-off section");
 });

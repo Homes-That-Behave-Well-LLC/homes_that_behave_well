@@ -105,7 +105,8 @@ test("a Place's tabs keep the Place; the earlier Foundation link opens Setup", (
   assert.equal(resolvePerspective("people", "setup").key, "setup");
   assert.equal(resolvePerspective("people", "foundation"), null);
   // Setup holds the Foundation (Layer 0) configuration, and says so.
-  assert.deepEqual({ ...resolvePerspective("places", "setup") }, { key: "setup", tab: true, layer: 0, framework: "foundation" });
+  // Setup spans several Framework responsibilities, in sections (DL-239), so it names none.
+  assert.deepEqual({ ...resolvePerspective("places", "setup") }, { key: "setup", tab: true });
 });
 
 test("a perspective cannot exist without a subject, or outside its subject", () => {

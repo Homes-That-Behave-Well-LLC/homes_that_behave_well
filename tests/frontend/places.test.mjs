@@ -502,8 +502,13 @@ const noneRemoved = (view) => REMOVED.filter((text) => view.includes(text));
 test("Room Setup: one heading, then Room Interaction, Room Environment, Devices & Capabilities", () => {
   const view = renderPlaceFoundation(ready(SETUP_DEN), { isAdmin: true, form: workspace() }).value;
   assert.match(view, /<h2 class="setup-title">Room Setup<\/h2><p class="card-intro">Configure how this Place participates in BehavesWell Core, including its interaction devices, environmental sources, and commissioned capabilities\.<\/p>/);
-  const order = ["interaction-title", "environment-title", "vocabulary-title"].map((id) => view.indexOf(`id="${id}"`));
-  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], "cards in the Owner's order");
+  // DL-239: Room Environment under Truth (stage 1), above Room Interaction and Devices &
+  // Capabilities under Foundation (Layer 0), in that order.
+  const order = ["environment-title", "interaction-title", "vocabulary-title"].map((id) => view.indexOf(`id="${id}"`));
+  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], "cards in Framework order");
+  const truth = view.indexOf('data-framework-section="truth"');
+  const foundation = view.indexOf('data-framework-section="foundation"');
+  assert.ok(truth > 0 && truth < order[0] && order[0] < foundation && foundation < order[1], "each card in its section");
   // "Room Interaction" appears once: the card's own heading. Its description is inside the card.
   assert.equal(view.split("Room Interaction").length - 1, 1);
   assert.match(section(view, "interaction-title"), /<h3 id="interaction-title" class="card-title">Room Interaction<\/h3>\n<p class="card-intro">Choose which commissioned devices BehavesWell uses to listen, speak, and interact in this Place\.<\/p>/);
@@ -992,12 +997,13 @@ test("Place routes: breadcrumbs Places > Den, the Overview and Setup tabs, stabl
   // The native pencil beside the Place name, for an administrator only.
   assert.match(view, /id="main-heading" tabindex="-1">Den<\/h1><button type="button" class="icon-button edit-place" data-action="edit-area" data-area-id="den"/);
   assert.ok(!renderMain(parseRoute("/places/den"), USER, context).value.includes("edit-place"));
-  // Overview is the default tab; Setup holds the Foundation (Layer 0) configuration.
+  // Overview is the default tab, then Setup, each in Framework sections (DL-239).
   assert.match(view, /href="\/htbw\/places\/den\/overview" data-nav aria-current="page"/);
   assert.match(view, /href="\/htbw\/places\/den\/setup" data-nav >/);
   const withPerspective = renderMain(parseRoute("/places/den/setup"), ADMIN, context).value;
   assert.match(withPerspective, /data-nav>Den<\/a><\/li><li><span aria-current="page">Setup/);
-  assert.match(withPerspective, /<p class="framework-tag subject-meta">[\s\S]*?<span>Foundation<\/span><span class="layer-tag">Layer 0<\/span><\/p>/);
+  assert.ok(!withPerspective.includes("framework-tag"), "Setup no longer names a single responsibility");
+  assert.match(withPerspective, /data-framework-section="foundation"/);
   // The earlier Foundation link opens the same Setup.
   const legacy = renderMain(parseRoute("/places/den/foundation"), ADMIN, context).value;
   assert.match(legacy, /<span aria-current="page">Setup/);
