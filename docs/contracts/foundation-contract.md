@@ -27,6 +27,9 @@
 > changes*; no other change. Nothing in it is implemented.
 > Revised 2026-12-28 (DL-240): adds *Capability availability, integration recovery and household
 > guidance* and *Basic and Advanced Explainability, research and capacity*; no other change.
+> Revised 2026-12-28 (DL-241): adds *Framework-aligned object presentation* and *Framework-aligned
+> People presentation*, the testable obligations of the Core Object Experience Standard section 14;
+> no other change.
 
 ---
 
@@ -329,6 +332,40 @@ Reasoning Person-scoped; see the Concierge contract, *Knowledge Concierge (DL-24
 - A saved Role or Function Permissions change applies to every authorization evaluated after it is
   saved; there is no separate emergency revocation, and no session or cached authorization outlives a
   saved change. Identity continuity is separate and follows the Identity expiration contract.
+
+### Framework-aligned object presentation (DL-239, DL-241)
+
+Owner-approved 2026-12-28 (DL-239); built in Core 0.18.0 and Owner accepted on HA-DEV (DL-241). The
+detailed layout is the Core Object Experience Standard, section 14; these are its testable
+obligations. Presentation only: no Store, no configuration authority and no navigation tab.
+
+- A Place's or Person's Overview and Setup organize their content into Framework sections, ordered top
+  to bottom Concierge (Stage 6), Continuity (Stage 5), Stewardship (Stage 4), Operational Trust (Stage
+  3), Identity (Stage 2), Truth (Stage 1) and Foundation (Layer 0). Overview and Setup stay the two
+  tabs, and no Framework section is a tab.
+- Each section's heading shows the Framework icon, stage name, stage number or Layer 0, governing
+  question and description taken from the same definitions as the Core Home page, word for word, with
+  no second set of Framework definitions.
+- On a Place, Room Status with the current Room Posture and the Room Postures setting are in Concierge;
+  Room Environment and its sources are in Truth; Room Interaction, vocabulary, Devices & Capabilities
+  and a Merged Place's name are in Foundation. Each setting appears in one section only, and its Store
+  and configuration owner are unchanged.
+- A section whose responsibility has nothing built is not shown, and no placeholder stands in for it.
+- Each section has a +/- control that a keyboard, a pointer, touch and a screen reader operate; it
+  states whether the section is expanded, names the content it controls, and keeps the heading visible
+  while collapsed. Collapsing or expanding changes no configuration, saves and cancels nothing,
+  navigates nowhere and keeps unsaved edits.
+- Activity & Evidence stays the supporting column beside the sections, never inside one.
+
+### Framework-aligned People presentation (DL-239, DL-241)
+
+Owner-approved 2026-12-28 (DL-239); built in Core 0.18.0 and Owner accepted on HA-DEV (DL-241).
+
+- On a Person, Person Status is in Concierge; care and responsibility (Role, Minor and Caretaker) is in
+  Stewardship; Identity & Evidence and Voice Identity with its consent are in Identity; the native Home
+  Assistant Person and its device trackers are in Foundation. On the Guest profile, its treatment and
+  configuration are in Operational Trust and Guest Status in Identity. Existing People configuration,
+  its Save and Cancel, and native Person ownership are unchanged.
 
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)
 

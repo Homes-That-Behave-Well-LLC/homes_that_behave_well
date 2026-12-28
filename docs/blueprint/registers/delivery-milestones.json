@@ -205,7 +205,16 @@
      "classification": "PARTIAL",
      "evidence": "Built with automated tests (Core 0.14.0); DL-238 (Core 0.16.0): the current Posture kept in htbw.truth and restored at a restart without replay (GAP-52 resolved), a Merged Place and its Areas share one Posture and Unmerge keeps each (GAP-53 resolved); no posture-dependent behaviour (WP-60); not Owner accepted",
      "requirements": "BW-REQ-2323 to BW-REQ-2329; BW-REQ-2336 to BW-REQ-2338 (DL-238)",
-     "new_result": "Owner check of the WP-24 owner_retest Room Posture and Settings items"
+     "new_result": "None for the accepted items: not retested",
+     "owner_result": "PASS (DL-241, Core 0.18.0 at 355410e): initial posture selection, authorized changes, current posture presentation, persistence, Merged Place synchronization, existing Unmerge behaviour and Operational Trust enforcement; BW-REQ-2325, BW-REQ-2326, BW-REQ-2327, BW-REQ-2336, BW-REQ-2337 and BW-REQ-2338 accepted at requirement level. BW-REQ-2323, BW-REQ-2324, BW-REQ-2328 and BW-REQ-2329 keep their automated evidence; the Core 0.19.0 Room Status presentation refinement (DL-241 clause 3) is engineering verified, not Owner accepted"
+    },
+    {
+     "criterion": "Framework-aligned Places Overview and Setup (DL-239, core-object-experience-standard section 14)",
+     "classification": "SATISFIED",
+     "evidence": "DL-241: Owner PASS on HA-DEV, Core 0.18.0 at 355410e",
+     "requirements": "BW-REQ-2371 to BW-REQ-2377",
+     "new_result": null,
+     "owner_result": "PASS (DL-241)"
     }
    ],
    "authorization": "DL-221: completion of the Places and Foundation scope authorized (WP-16 delta, WP-10 and WP-15 in one session, BW-REQ-2271 test, register corrections); WP-17 authorized (DL-210); WP-20 unchanged. DL-223: Unsaved Changes Protection approved as a standard; WP-19A implementation authorized by the Owner on 2026-12-23 (#266); DL-224: integration-wide scope and completion gate; DL-225: WP-19A Owner accepted, #266 closed, MS-1 evidence reconciled; DL-226: resource selector PASS, DEC-06 Keep, WP-17 evidence accepted, MA-1 accepted, WP-10, WP-15, WP-16, WP-17 completed, CAP-112 reconciled"
@@ -343,6 +352,13 @@
      "evidence": "Not built",
      "requirements": "MS-2 capabilities",
      "new_result": "MA-2 scenario"
+    },
+    {
+     "criterion": "Framework-aligned People Overview and Setup (DL-239, core-object-experience-standard section 14)",
+     "classification": "SATISFIED",
+     "evidence": "DL-241: Owner PASS on HA-DEV, Core 0.18.0 at 355410e; existing People configuration preserved; caretaker, Role, Minor and consent behaviour since Core 0.10.0 not accepted by it",
+     "requirements": "BW-REQ-2378 (section obligations shared with Places: BW-REQ-2371 to BW-REQ-2377)",
+     "new_result": null
     }
    ],
    "authorization": "Owner directive 2026-12-24 (DL-229, #267): implementation within the Release 1.0 People, Identity and Trust capability is authorized only where architecture, requirements and contracts are approved, dependencies are satisfied and no unresolved Owner decision controls the behaviour; one consolidated HA-DEV deployment and Owner acceptance (MA-2)"

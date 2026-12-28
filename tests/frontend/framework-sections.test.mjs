@@ -28,12 +28,14 @@ const sectionMarkup = (markup, key) => {
 // --- The shared component -------------------------------------------------------------
 
 test("1: sections follow the Home page's order, Concierge (stage 6) at the top to Foundation (Layer 0)", () => {
+  // BW-REQ-2372 (DL-241).
   const markup = html`${frameworkSections("test", ALL)}`.value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "continuity", "stewardship", "operational-trust", "identity", "truth", "foundation"]);
   assert.deepEqual(sectionsOf(markup), stackOrder().map((layer) => layer.key), "the Home page's own order, not a copy");
 });
 
 test("2: each heading is the Home page's icon, name, stage, question and description, word for word", () => {
+  // BW-REQ-2373 (DL-241).
   const markup = html`${frameworkSections("test", ALL)}`.value;
   const home = renderHome({ status: "ready", data: { version: "x" } }).value;
   for (const layer of stackOrder()) {
@@ -50,12 +52,14 @@ test("2: each heading is the Home page's icon, name, stage, question and descrip
 });
 
 test("8: a responsibility with nothing built has no section; no empty stage is drawn", () => {
+  // BW-REQ-2375 (DL-241).
   const markup = html`${frameworkSections("test", { concierge: html`<p>a</p>`, truth: "", identity: ["", ""], foundation: html`<p>b</p>` })}`.value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "foundation"]);
   assert.equal(html`${frameworkSections("test", {})}`.value, "");
 });
 
 test("4 and 6: the +/- button names its section and states expanded or collapsed; the content stays", () => {
+  // BW-REQ-2376 (DL-241).
   const open = sectionMarkup(html`${frameworkSections("place-overview", ALL)}`.value, "truth");
   assert.match(
     open,
@@ -91,6 +95,7 @@ function liveSection() {
 }
 
 test("4, 5 and 7: the toggle flips only its section, in place; unsaved input is untouched", () => {
+  // BW-REQ-2376 (DL-241).
   const { body, attributes, glyph, button } = liveSection();
   const input = { value: "unsaved draft" };
   body.input = input;
@@ -137,6 +142,7 @@ const STUDY = {
 };
 
 test("3 and 10: Place Overview: Room Status under Concierge, Room Environment under Truth, Interaction and Vocabulary under Foundation; Activity & Evidence outside", () => {
+  // BW-REQ-2374, BW-REQ-2377 (DL-241).
   const markup = renderPlaceOverview(ready(STUDY), { isAdmin: true, setupPath: "/htbw/places/study/setup" }).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "truth", "foundation"]);
   assert.ok(sectionMarkup(markup, "concierge").includes('id="overview-status-title"'));
@@ -155,6 +161,7 @@ test("3 and 10: Place Overview: Room Status under Concierge, Room Environment un
 });
 
 test("3 and 8: Place Setup: Room Postures under Concierge, Room Environment under Truth, Foundation last; no empty stage", () => {
+  // BW-REQ-2374, BW-REQ-2375 (DL-241).
   const markup = renderPlaceFoundation(ready(STUDY), { isAdmin: true, form: null }).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "truth", "foundation"]);
   assert.ok(sectionMarkup(markup, "concierge").includes('id="postures-title"'));
@@ -168,6 +175,7 @@ test("3 and 8: Place Setup: Room Postures under Concierge, Room Environment unde
 });
 
 test("7: a collapsed Place Setup section keeps its card and form in the page, hidden", () => {
+  // BW-REQ-2376 (DL-241).
   const collapsed = new Set([sectionKey("place-setup", "truth")]);
   const markup = renderPlaceFoundation(ready(STUDY), { isAdmin: true, form: null, collapsed }).value;
   const truth = sectionMarkup(markup, "truth");
@@ -176,6 +184,7 @@ test("7: a collapsed Place Setup section keeps its card and form in the page, hi
 });
 
 test("9: authorization is unchanged: a household user's Overview has no Setup links", () => {
+  // BW-REQ-2371 (DL-241).
   const markup = renderPlaceOverview(ready(STUDY), { isAdmin: false, setupPath: "/htbw/places/study/setup" }).value;
   assert.ok(!markup.includes("setup-link"));
   assert.match(markup, /data-posture-control-blocked="not_permitted"/, "the GAP-54 explanation stays in Room Status");
@@ -197,6 +206,7 @@ const PERSON = (extra = {}) =>
   });
 
 test("3 and 10: Person Overview: Status under Concierge, Identity & Evidence under Identity, trackers under Foundation", () => {
+  // BW-REQ-2378, BW-REQ-2377 (DL-241).
   const markup = renderPersonOverview(PERSON()).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "identity", "foundation"]);
   assert.ok(sectionMarkup(markup, "concierge").includes('id="person-status-title"'));
@@ -208,6 +218,7 @@ test("3 and 10: Person Overview: Status under Concierge, Identity & Evidence und
 });
 
 test("Person Overview: care and responsibility under Stewardship when it is available", () => {
+  // BW-REQ-2378 (DL-241).
   const care = { available: true, caretakers: [], is_caretaker: false, setup: { minor: false, requires_caretaker: false, caretaker_required: false } };
   const markup = renderPersonOverview(PERSON({ care })).value;
   assert.deepEqual(sectionsOf(markup), ["concierge", "stewardship", "identity", "foundation"]);
@@ -215,6 +226,7 @@ test("Person Overview: care and responsibility under Stewardship when it is avai
 });
 
 test("3 and 8: Person Setup: Voice Identity under Identity, Home Assistant's Person under Foundation; no placeholder sections", () => {
+  // BW-REQ-2378, BW-REQ-2375 (DL-241).
   const markup = renderPersonSetup(PERSON(), { isAdmin: false }).value;
   assert.ok(sectionsOf(markup).includes("identity") && sectionsOf(markup).at(-1) === "foundation");
   assert.ok(sectionMarkup(markup, "identity").includes('id="person-voice-title"'));
@@ -225,6 +237,7 @@ test("3 and 8: Person Setup: Voice Identity under Identity, Home Assistant's Per
 });
 
 test("Guest: what Guest is under Identity, how it is treated under Operational Trust", () => {
+  // BW-REQ-2378 (DL-241).
   const overview = renderGuestOverview().value;
   assert.deepEqual(sectionsOf(overview), ["operational-trust", "identity"]);
   assert.ok(sectionMarkup(overview, "identity").includes("Guest is a household setting, not a Person."));

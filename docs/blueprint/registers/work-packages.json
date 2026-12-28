@@ -1638,7 +1638,8 @@
     "DL-235",
     "DL-237",
     "DL-239",
-    "DL-240"
+    "DL-240",
+    "DL-241"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1766,6 +1767,19 @@
      ],
      "exercised_not_accepted": "BW-REQ-1215 (self-consent; proxy not built), BW-REQ-0530 (the identity-evidence refusal path needs WP-22 and WP-23), BW-REQ-1218 (never silently expiring is a property over time), BW-REQ-2116 and BW-REQ-2127 (never recovered; restore reconciliation not built), BW-REQ-0627 (App deletion path not exercised), BW-REQ-0629",
      "not_covered": "BW-REQ-2300 to BW-REQ-2308 (DL-231, built after this check), BW-REQ-2292 to BW-REQ-2296 (Remove BehavesWell Setup)"
+    },
+    {
+     "decision": "DL-241",
+     "date": "2026-12-28",
+     "commit": "355410ead84e9fa4224fd135f71072270704efad",
+     "version": "0.18.0",
+     "issue": "#225",
+     "disposition": "OWNER ACCEPTANCE: PASS (the Core 0.18.0 People presentation reviewed only)",
+     "checkpoint": "Core 0.18.0 Framework People review (HA-DEV, Owner runtime validation)",
+     "evidence": "Owner Tom Grounds, HA-DEV, Core 0.18.0 at 355410e: the Framework-aligned People Overview and Setup (order, canonical metadata, expand and collapse, Activity & Evidence as the supporting column) with existing People configuration preserved. The section-level obligations it shares with Places are accepted under WP-24 (DL-241). Caretaker, Role, Minor and consent behaviour built since Core 0.10.0 is not accepted by it.",
+     "accepted_requirements": [
+      "BW-REQ-2378"
+     ]
     }
    ]
   },
@@ -1940,7 +1954,8 @@
     "DL-237",
     "DL-238",
     "DL-239",
-    "DL-240"
+    "DL-240",
+    "DL-241"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2016,7 +2031,8 @@
     {
      "obligation": "Correct defect GAP-54: an authorized Person can choose an initial Room Posture when none is established, with no default invented",
      "requirements": [],
-     "from": "DL-239 (governance reconciliation, 2026-12-28)"
+     "from": "DL-239 (governance reconciliation, 2026-12-28)",
+     "status": "OWNER ACCEPTED (DL-241: corrected in Core 0.17.0, initial posture selection accepted on Core 0.18.0)"
     }
    ],
    "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT IMPLEMENTATION, BOUNDED UI AND CONFIGURATION CORRECTION, 2026-12-28; recorded by DL-237): \"I, Tom Grounds, approve implementation of the consolidated configuration corrections in this directive.\" Not authorized: Production changes; a new Store, Trust architecture or Person ownership model; real Voice Identity enrollment; new LLM safety policy; new Concierge behaviour; Release 2.0; broad UI redesign.",
@@ -2061,6 +2077,33 @@
     "Unmerge: each Room keeps the posture it had in the Merge, nothing is rolled back; change one Room's posture and the other keeps its own",
     "Turn Use Room Postures off for a Merged Place: every Area's posture ends and none shows a posture control",
     "Nothing changes in Home Assistant's own settings, no new automation exists, and Roles, Function permissions and Room Postures in Settings work as before"
+   ],
+   "interim_acceptances": [
+    {
+     "decision": "DL-241",
+     "date": "2026-12-28",
+     "commit": "355410ead84e9fa4224fd135f71072270704efad",
+     "version": "0.18.0",
+     "issue": "#225",
+     "disposition": "OWNER ACCEPTANCE: PASS (the Core 0.18.0 functionality reviewed only)",
+     "checkpoint": "Core 0.18.0 Framework and Room Posture review (HA-DEV, Owner runtime validation)",
+     "evidence": "Owner Tom Grounds, HA-DEV, Core 0.18.0 at 355410e: visual and functional validation of the Framework-aligned Places Overview and Setup (order, canonical icons, stage names and numbers, governing questions, descriptions, expand and collapse, Activity & Evidence as the supporting column) and of Room Posture (initial selection, authorized changes, current posture presentation, persistence, Merged Place synchronization, existing Unmerge behaviour, Operational Trust enforcement); the proper posture is established. GAP-54's original failure is resolved. Nothing else in Core 0.18.0 is accepted by it.",
+     "accepted_requirements": [
+      "BW-REQ-2325",
+      "BW-REQ-2326",
+      "BW-REQ-2327",
+      "BW-REQ-2336",
+      "BW-REQ-2337",
+      "BW-REQ-2338",
+      "BW-REQ-2371",
+      "BW-REQ-2372",
+      "BW-REQ-2373",
+      "BW-REQ-2374",
+      "BW-REQ-2375",
+      "BW-REQ-2376",
+      "BW-REQ-2377"
+     ]
+    }
    ]
   },
   {

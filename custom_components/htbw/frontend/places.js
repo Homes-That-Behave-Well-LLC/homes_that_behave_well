@@ -985,9 +985,11 @@ function postureStatusRow(place, isAdmin, change) {
     return statusRow(O.posture, html`<span class="subject-meta" data-posture-current="">${O.postureUnavailable}</span>`);
   }
   const current = posture.current;
-  const value = current
+  const why = posture.merged && posture.members_agree === false ? O.postureMembersDiffer : posture.not_restored ? O.postureNotRestored : O.postureNotEstablishedNote;
+  const note = current ? "" : html`<p class="role-status subject-meta">${why}</p>`;
+  let value = current
     ? html`<span class="setup-value" data-posture-current="${current.posture_id}">${current.name}</span>`
-    : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span><p class="role-status subject-meta">${posture.merged && posture.members_agree === false ? O.postureMembersDiffer : posture.not_restored ? O.postureNotRestored : O.postureNotEstablishedNote}</p>`;
+    : html`<span class="subject-meta" data-posture-current="">${O.postureNotEstablished}</span>${note}`;
   let control = "";
   const options = posture.options ?? [];
   if (!posture.can_control && posture.control_blocked) {
@@ -1006,7 +1008,10 @@ function postureStatusRow(place, isAdmin, change) {
     const choices = options.map(
       (o) => html`<option value="${o.posture_id}"${current && current.posture_id === o.posture_id ? html` selected` : ""}>${o.name}</option>`,
     );
-    const placeholder = current ? "" : html`<option value="" selected disabled>${O.postureChoose}</option>`;
+    // DL-241: the list's selected value is the current posture, shown once, so the row
+    // carries no separate value. With none established, the list says so and selects
+    // nothing; no default is invented.
+    const placeholder = current ? "" : html`<option value="" selected disabled>${O.postureNotEstablished}</option>`;
     const status = pending
       ? html`<p role="status" class="subject-meta">${O.postureChanging}</p>`
       : change && change.error
@@ -1014,7 +1019,8 @@ function postureStatusRow(place, isAdmin, change) {
         : change && change.done && current
           ? html`<p role="status" class="success" id="posture-feedback">${O.postureChanged(current.name)}</p>`
           : "";
-    control = html`<div class="field-row"><label for="posture-select">${O.postureChange}</label><select id="posture-select" class="care-select" data-posture-select${pending ? html` disabled` : ""}>${placeholder}${choices}</select></div>${status}`;
+    value = "";
+    control = html`<div class="field-row posture-control"><label for="posture-select">${O.postureChange}</label><select id="posture-select" class="care-select" data-posture-select data-posture-current="${current ? current.posture_id : ""}"${note ? html` aria-describedby="posture-note"` : ""}${pending ? html` disabled` : ""}>${placeholder}${choices}</select></div>${note ? html`<p class="role-status subject-meta" id="posture-note">${why}</p>` : ""}${status}`;
   }
   return statusRow(O.posture, html`${value}${control}`);
 }

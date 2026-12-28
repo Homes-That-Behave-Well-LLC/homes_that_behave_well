@@ -51,6 +51,10 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             # DL-240: capability availability, integration recovery and household guidance are
             # policy obligations of the same capability (WP-24).
             ("Capability availability, integration recovery and household guidance", "CAP-041"),
+            # DL-239 and DL-241: the Framework-aligned object presentation is built and accepted
+            # with the packages that own the pages: Places with WP-24 (CAP-041), People with WP-21.
+            ("Framework-aligned object presentation", "CAP-041"),
+            ("Framework-aligned People presentation", "CAP-021"),
             ("Recovery adaptation", "CAP-009"),
             ("Removal (DEC-04", "CAP-131"),
             ("People boundary (DEC-08", "CAP-021"),

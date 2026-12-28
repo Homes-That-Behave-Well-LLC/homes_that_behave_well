@@ -314,6 +314,7 @@ ${ENTITY_ICON_STYLE}
 .unmerge-items span { flex: 1 1 200px; overflow-wrap: anywhere; }
 .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 8px; }
 .field-row label { flex: 0 0 auto; font-size: 14px; }
+.field-row.posture-control { margin: 0; }
 .field-row input, .field-row select, .unmerge-items select, .merge-form input {
   flex: 1 1 200px; min-width: 0; max-width: 360px; min-height: 40px; box-sizing: border-box;
   font: inherit; padding: 6px 8px; border-radius: 4px; color: var(--primary-text-color);

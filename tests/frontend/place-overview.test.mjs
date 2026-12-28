@@ -319,7 +319,28 @@ test("Room Posture: Room Status shows the current posture to permitted roles onl
   assert.match(status(empty), /The household has no Room Postures to choose from\./);
   // Permitted to change: the choices, the current one selected.
   const control = { ...STUDY, posture: { ...seen.posture, can_control: true } };
-  assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select><option value="night" selected>Night<\/option><\/select>/);
+  assert.match(status(control), /<select id="posture-select" class="care-select" data-posture-select data-posture-current="night"><option value="night" selected>Night<\/option><\/select>/);
+});
+
+// DL-241 (BW-REQ-2325): one row, "Room Posture | Change Room Posture: [Night]". The list's
+// selected value is the current posture, shown once; no separate value repeats it.
+test("DL-241: Room Status shows the current posture once, as the list's selected value", () => {
+  // BW-REQ-2325 (DL-241).
+  const status = (place, app = ADMIN) => section(view("/places/study", app, place), "overview-status-title");
+  const posture = { supported: true, readable: true, enabled: true, can_view: true, can_control: true, current: { posture_id: "night", name: "Night" }, options: [{ posture_id: "awake", name: "Awake" }, { posture_id: "night", name: "Night" }] };
+  const row = status({ ...STUDY, posture });
+  assert.equal(row.match(/>Night</g).length, 1, "the current posture appears once");
+  assert.ok(!row.includes('class="setup-value" data-posture-current'), "no standalone value");
+  assert.match(row, /<dt><span>Room Posture<\/span><\/dt><dd><div class="field-row posture-control"><label for="posture-select">Change Room Posture<\/label><select id="posture-select"[^>]*><option value="awake">Awake<\/option><option value="night" selected>Night<\/option><\/select><\/div><\/dd>/);
+  // None established: the list says so, selects nothing that could be taken for a default, and
+  // the reason is tied to it for a screen reader.
+  const none = status({ ...STUDY, posture: { ...posture, current: null } });
+  assert.match(none, /<select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option><option value="awake">Awake<\/option><option value="night">Night<\/option><\/select><\/div><p class="role-status subject-meta" id="posture-note">No posture has been chosen for this Place yet\.<\/p>/);
+  assert.equal(none.match(/Not established/g).length, 1);
+  // Seeing without Control keeps the plain value and offers no list.
+  const seen = status({ ...STUDY, posture: { ...posture, can_control: false } }, USER);
+  assert.match(seen, /data-posture-current="night">Night<\/span>/);
+  assert.ok(!seen.includes("<select"));
 });
 
 // DL-238 (GAP-52, GAP-53): a saved posture that can't be used now, Areas of a Merged Place

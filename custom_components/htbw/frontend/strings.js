@@ -317,7 +317,6 @@ export const STRINGS = Object.freeze({
       "To let a role change it, tick that role for Room Posture under Can control in " +
       "Settings, Function permissions.",
     postureChange: "Change Room Posture",
-    postureChoose: "Choose a posture",
     postureChanging: "Changing…",
     postureChanged: (name) => `Room Posture is now ${name}.`,
     postureNoOptions: "The household has no Room Postures to choose from. An administrator can add them in Settings.",

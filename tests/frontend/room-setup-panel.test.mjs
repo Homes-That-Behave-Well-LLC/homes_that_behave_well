@@ -1057,14 +1057,13 @@ test("Room Postures: the Overview changes the current posture at once, as the ba
   panel.route = { prefix: "/htbw", path: "/places/den/overview" };
   await panel._loadData();
   await settle();
-  assert.match(html(), /data-posture-current="">Not established<\/span>/);
-  assert.match(html(), /<label for="posture-select">Change Room Posture<\/label><select id="posture-select" class="care-select" data-posture-select><option value="" selected disabled>Choose a posture<\/option>/);
+  assert.match(html(), /<label for="posture-select">Change Room Posture<\/label><select id="posture-select" class="care-select" data-posture-select data-posture-current="" aria-describedby="posture-note"><option value="" selected disabled>Not established<\/option>/);
   panel._onChange({ target: Object.assign(new Element({ tag: "select", "data-posture-select": "" }), { value: "posture~n1" }) });
   await settle();
   assert.deepEqual(ha.calls.filter((c) => c.type === "htbw/places/postures/set"), [
     { type: "htbw/places/postures/set", area_id: "den", posture_id: "posture~n1" },
   ]);
-  assert.match(html(), /data-posture-current="posture~n1">Nap<\/span>/);
+  assert.match(html(), /data-posture-current="posture~n1"[^>]*>(?:<option[^>]*>[^<]*<\/option>)*<option value="posture~n1" selected>Nap<\/option>/);
   assert.match(html(), /role="status" class="success" id="posture-feedback">Room Posture is now Nap\./);
   assert.equal(panel._guard.dirty(), false, "an operational change leaves nothing unsaved");
   assert.ok(!ha.calls.some((c) => c.type === "htbw/rooms/update" || c.type === "htbw/places/postures/setup"), "Setup is never written");
@@ -1075,13 +1074,14 @@ test("Room Postures: the Overview changes the current posture at once, as the ba
   await settle();
   assert.match(html(), /role="alert" class="form-error" id="posture-feedback" tabindex="-1">Your role isn&#39;t permitted to change this Place&#39;s Room Posture\. Nothing changed\./);
   assert.ok(ha.calls.filter((c) => c.type === "htbw/places/get").length > reads, "read again");
-  assert.match(html(), /data-posture-current="posture~n1">Nap<\/span>/, "still what is in effect");
+  assert.match(html(), /data-posture-current="posture~n1"[^>]*>(?:<option[^>]*>[^<]*<\/option>)*<option value="posture~n1" selected>Nap<\/option>/, "still what is in effect");
 });
 
 // Framework sections (core-object-experience-standard section 14, DL-239): the +/- button
 // hides or shows one section in place. Nothing is re-rendered, saved, cancelled or
 // navigated, so unsaved input stays; the panel remembers the choice for later renders.
 test("DL-239: collapsing a Framework section keeps the unsaved draft and changes nothing else", async () => {
+  // BW-REQ-2376 (DL-241).
   const { panel, html } = await openDen();
   panel._editForm(() => ({ groups: [{ name: "Lamps", capability: "lighting", targets: ["light.den_lamp"], labels: [] }] }));
   const before = html();
