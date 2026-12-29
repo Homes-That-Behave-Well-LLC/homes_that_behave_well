@@ -29,6 +29,7 @@ from .consent import ConsentState
 from .consent import records as consent_records
 from .delegated_access import grants
 from .function_permissions import OPERATIONS, SECTION_FUNCTION_PERMISSIONS, function_permissions
+from .identity_levels import identity_levels
 from .person_connections import connections
 from .person_setup import NO_SETUP, PersonSetup, people_setup
 from .restore_state import (
@@ -45,6 +46,7 @@ KIND_NARROWING = "narrowing"
 KIND_BACKUP = "backup"
 KIND_GIVEN_AGAIN = "given_again"
 KIND_PERSON_SETTING = "person_setting"
+KIND_IDENTITY_LEVEL = "identity_level"
 
 SETTING_ROLE = "household_role"
 SETTING_MINOR = "minor"
@@ -56,6 +58,9 @@ SOURCE_VOICE = "voice_identity"
 PURPOSE_CONNECTION = "use"
 
 _CHAIN_START = "0" * 64
+
+# One identity level: whose the device or service is, its stable identifier, and the operation.
+type LevelKey = tuple[str, str, str]
 
 
 class Coverage(StrEnum):
@@ -96,6 +101,8 @@ class Comparison:
     narrowed: frozenset[str] = field(default_factory=frozenset)
     # The Person settings, as (person, setting), that the restore put back to an earlier value.
     changed: tuple[tuple[str, str], ...] = ()
+    # The digest of the last identity level set after the backup, by what it protects.
+    levels: Mapping[LevelKey, str] = field(default_factory=dict)
 
 
 # --- The reference --------------------------------------------------------------------------
@@ -180,6 +187,35 @@ def setting_digest(key: str, person: str, setting: str, value: str) -> str:
     return hmac.new(
         key.encode(), json.dumps([person, setting, value]).encode(), hashlib.sha256
     ).hexdigest()
+
+
+# --- Identity levels -----------------------------------------------------------------------
+
+
+def level_digest(key: str, level: LevelKey, band: str | None) -> str:
+    """What the reference holds of an identity level; None is the level it starts with."""
+    owner, resource, operation = level
+    return setting_digest(key, owner, f"{KIND_IDENTITY_LEVEL}|{resource}|{operation}", band or "")
+
+
+def _level_changes(
+    before: Mapping[str, Any], content: Mapping[str, Any]
+) -> list[tuple[LevelKey, str | None]]:
+    """Each identity level this change set or cleared, with what it is now."""
+
+    def _held(records: Mapping[str, Any]) -> dict[LevelKey, str]:
+        try:
+            levels = identity_levels(records)
+        except ValueError:
+            return {}  # Unreadable levels permit nothing; they never block a withdrawal.
+        return {
+            (owner, resource, operation): band
+            for resource, (owner, held) in levels.items()
+            for operation, band in held.items()
+        }
+
+    was, now = _held(before), _held(content)
+    return [(k, now.get(k)) for k in sorted(was.keys() | now.keys()) if was.get(k) != now.get(k)]
 
 
 # --- The integrity section ------------------------------------------------------------------
@@ -370,6 +406,7 @@ def record_change(
     at: str,
     narrowed: Iterable[str] = (),
     settings: Iterable[tuple[str, str, str]] = (),
+    key: str = "",
 ) -> None:
     """Give a changed record its new head, and queue what the reference must be told.
 
@@ -377,7 +414,7 @@ def record_change(
     change it describes. ``referenced`` is whether the household has Connected Storage;
     without it there is no reference and nothing waits. ``anchor`` is the last entry known to
     be in the reference. ``settings`` are Person settings changed in ``htbw.household``, each
-    with the digest of its new value.
+    with the digest of its new value. ``key`` makes the digest of each identity level changed.
     """
     narrowings = [
         *(_entry(KIND_NARROWING, setting=name, at=at) for name in narrowed),
@@ -401,6 +438,17 @@ def record_change(
     section["outbox"] += [
         *(_revocation(content, key, held[key], at) for key in held if key not in still),
         *_given_again(before, content, held, still, at),
+        *(
+            _entry(
+                KIND_IDENTITY_LEVEL,
+                owner=level[0],
+                resource=level[1],
+                operation=level[2],
+                digest=level_digest(key, level, band),
+                at=at,
+            )
+            for level, band in _level_changes(before, content)
+        ),
         *narrowings,
         head_entry(section),
     ]
@@ -568,6 +616,11 @@ def compare(
             name for name, last in settings.items() if digest is not None and digest(*name) != last
         ),
         narrowed=frozenset(str(e.get("setting")) for e in later if e.get("kind") == KIND_NARROWING),
+        levels={
+            (e["owner"], e["resource"], e["operation"]): e["digest"]
+            for e in later
+            if e.get("kind") == KIND_IDENTITY_LEVEL
+        },
     )
 
 
@@ -630,6 +683,7 @@ def settle_comparison(
         "narrowed": sorted(comparison.narrowed),
         "paused": len(comparison.paused),
         "changed": [{"person": p, "setting": s} for p, s in comparison.changed],
+        "levels": len(comparison.levels),
     }
     section["checks"].append(outcome)
     # Only what changed is told (DL-254); a Person's own consent is told to them, not here.
@@ -643,6 +697,10 @@ def settle_comparison(
         *(
             {"kind": KIND_PERSON_SETTING, "person": person, "setting": setting}
             for person, setting in comparison.changed
+        ),
+        *(
+            {"kind": KIND_IDENTITY_LEVEL, "owner": o, "resource": r, "operation": op}
+            for o, r, op in sorted(comparison.levels)
         ),
     ]
     # Without a complete comparison nothing can be listed: a general review is asked for.

@@ -181,6 +181,15 @@
         "minor_off": "{person}: Minor is off again. It was turned on after the backup.",
         "voice_identity_off": "Voice Identity: turned off after the backup, so it stays off.",
         "recordings_off": "Keeping voice recordings: turned off after the backup, so it stays off.",
+        "level_view": "{name} ({owner}): the identity level needed to view it is {level} again. It was changed after the backup.",
+        "level_control": "{name} ({owner}): the identity level needed to control it is {level} again. It was changed after the backup.",
+        "level_gone": "The identity level of something no longer set up was changed after the backup.",
+        "home": "Home",
+        "band_none": "No identity needed",
+        "band_low": "Low",
+        "band_moderate": "Moderate",
+        "band_high": "High",
+        "band_very_high": "Very high",
         "nobody": "Someone who is no longer here"
       }
     }
@@ -728,7 +737,7 @@
         "step": {
           "confirm": {
             "title": "What the restore changed",
-            "description": "BehavesWell was restored from a backup made on {date}. These are the only role, Minor and permission changes it found:\n\n{changes}\n\nChange anything that isn't right in Person Setup or Core Settings. Choose Submit once you've read this."
+            "description": "BehavesWell was restored from a backup made on {date}. These are the only role, Minor, identity level and permission changes it found:\n\n{changes}\n\nChange anything that isn't right in Person Setup or Core Settings. Choose Submit once you've read this."
           }
         },
         "abort": {

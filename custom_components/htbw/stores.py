@@ -733,6 +733,7 @@ class StoreSet:
                 at=dt_util.utcnow().isoformat(),
                 narrowed=narrowed,
                 settings=settings,
+                key=str(self.entry.data.get(CONF_RESTORE_KEY, "")),
             )
 
         return _change

@@ -143,8 +143,8 @@ def applicable_operations(capability: str) -> tuple[str, ...]:
     return tuple(operation for operation in OPERATIONS if applies[operation])
 
 
-def starting_band(capability: str, operation: str, owner: str) -> str:
-    """The band of the capability's risk class, before any household choice.
+def operation_risk(capability: str, operation: str) -> str:
+    """The Action-Risk Class of one operation on the capability.
 
     Seeing the state of something whose control is a safety or security matter is Disclosure:
     the class belongs to the protected operation (DL-76 clause 8).
@@ -152,8 +152,13 @@ def starting_band(capability: str, operation: str, owner: str) -> str:
     definition = capability_definition(capability)
     risk = RISK_DISCLOSURE if definition is None else definition.risk
     if operation == OPERATION_VIEW and risk != RISK_CONVENIENCE:
-        risk = RISK_DISCLOSURE
-    band = CLASS_BANDS[risk]
+        return RISK_DISCLOSURE
+    return risk
+
+
+def starting_band(capability: str, operation: str, owner: str) -> str:
+    """The band of the operation's risk class, before any household choice."""
+    band = CLASS_BANDS[operation_risk(capability, operation)]
     return max(band, allowed_bands(owner)[0], key=BANDS.index)
 
 

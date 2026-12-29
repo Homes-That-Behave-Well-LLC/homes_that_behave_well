@@ -17,10 +17,13 @@ from homeassistant.helpers import translation
 from .capability_catalog import async_capability_names
 from .const import DOMAIN
 from .delegated_access import GRANT_ID_PREFIX, grants
+from .home_resources import home_resources
 from .household_roles import SEED_NAMES, role_registry
+from .identity_levels import OWNER_HOME, required_band
 from .person_connections import CONNECTION_ID_PREFIX, connections
 from .person_setup import NO_SETUP, people_setup
 from .restore_integrity import (
+    KIND_IDENTITY_LEVEL,
     KIND_NARROWING,
     KIND_REVOCATION,
     NARROWED_VOICE_IDENTITY,
@@ -62,6 +65,16 @@ class _Words:
         self._setups = people_setup(household)
         self._grants = {g.key: g for g in grants(trust)}
         self._connections = {c.key: c for c in connections(trust)}
+        self._trust = trust
+        self._held = {
+            (OWNER_HOME, r): (group.name, group.capability)
+            for group in home_resources(household).vocabulary
+            for r in group.resources
+        } | {
+            (c.person_id, c.resource): (c.name, c.capability)
+            for c in connections(trust)
+            if c.active
+        }
 
     def phrase(self, key: str, **names: str) -> str:
         return self._texts[f"component.{DOMAIN}.selector.restore_change.options.{key}"].format(
@@ -104,8 +117,29 @@ class _Words:
             capability=self.capability(record.removeprefix(FUNCTION_RECORD_PREFIX)),
         )
 
+    def level(self, owner: str, resource: str, operation: str) -> str:
+        """The identity level one device or service has again."""
+        if (held := self._held.get((owner, resource))) is None:
+            return self.phrase("level_gone")
+        name, capability = held
+        band = required_band(
+            self._trust,
+            owner=owner,
+            capability=capability,
+            resource=resource,
+            operation=operation,
+        )
+        return self.phrase(
+            f"level_{operation}",
+            name=name,
+            owner=self.phrase("home") if owner == OWNER_HOME else self.person(owner),
+            level=self.phrase(f"band_{band}"),
+        )
+
     def change(self, item: Mapping[str, str]) -> str:
         """One line for one thing the restore changed."""
+        if item["kind"] == KIND_IDENTITY_LEVEL:
+            return self.level(item["owner"], item["resource"], item["operation"])
         if item["kind"] == KIND_REVOCATION:
             key = (item["record"], item["purpose"], item["source"])
             return self.phrase("removed", permission=self.permission(key))

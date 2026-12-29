@@ -2094,7 +2094,7 @@
      ],
      "from": "DL-248 clauses 1, 2 and 7",
      "decision": "DL-248",
-     "status": "PARTIAL: the identity level is built (identity_levels.py), one for each operation, kept with the service by its stable identifier, administrators only; nothing evaluates it yet. Risk classes are declared in vocabulary.py by engineering judgement, a capability that declares none is Disclosure, and a Person's own service never accepts none. Not Owner accepted",
+     "status": "PARTIAL: the identity level is built (identity_levels.py), one for each operation, kept with the service by its stable identifier, administrators only; policy_evaluation.py evaluates it, and no voice request or Concierge uses that yet. Risk classes are declared in vocabulary.py by engineering judgement, a capability that declares none is Disclosure, and a Person's own service never accepts none. Not Owner accepted",
      "tracked_in": "#251"
     },
     {
@@ -2168,7 +2168,15 @@
      ],
      "from": "DL-248 clause 7; DL-254 (engineering finding, 2026-12-29)",
      "decision": "DL-254",
-     "status": "NOT BUILT",
+     "status": "BUILT (2026-12-29; automated tests only, not Owner accepted): each changed level is noted in the revocation reference as a keyed digest, and one the restore put back to another level, lower or higher, is listed for administrators. The restored level applies until an administrator changes it",
+     "tracked_in": "#251"
+    },
+    {
+     "obligation": "Access and disclosure evaluation: each applicable scope rules on its own, the most restrictive combination decides, what cannot happen is never told as a refusal, and private content is conveyed only where everybody who could hear it is known and may have it",
+     "requirements": [],
+     "from": "DL-34, DL-57, DL-72, DL-126",
+     "decision": "DL-126",
+     "status": "PARTIAL: policy_evaluation.py evaluates the household permission, whose the device or service is, the Required Identity Band and the Required Confirmation Strength, and disclosure to an audience, for what the Home or a Person has set up. Not built: Room, Asset, Relationship and Experience scopes, mode, quiet times and autonomy level; the confirmation itself (DL-40); a Decision Trace of each decision; any caller (Milestone 4). Not Owner accepted",
      "tracked_in": "#251"
     }
    ],

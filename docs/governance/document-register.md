@@ -2025,6 +2025,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (identity level of each protected service, DL-248 clause 7; WP-24; Issues #251, #248 and #242).** No new Markdown file and no new decision. `../contracts/foundation-contract.md` says the identity level is built. `../blueprint/release-1-implementation-baseline.md` is version 0.55.0.
 
+**Revised 2026-12-29 (access and disclosure evaluation, DL-34, DL-72 and DL-126; a restored identity level is told, DL-254; WP-24; Issue #251).** No new Markdown file and no new decision. `../blueprint/release-1-implementation-baseline.md` is version 0.56.0.
+
 ---
 
 ## Related documents

@@ -53,9 +53,16 @@ from .external_storage import (
     deprovision_capability_sync,
 )
 from .function_permissions import OPERATIONS, apply_function_permissions, function_permissions
+from .home_resources import NamedResources, home_resources
 from .household import async_commit_settings
+from .identity_levels import (
+    OWNER_HOME,
+    applicable_operations,
+    required_band,
+    starting_band,
+)
 from .models import HTBWConfigEntry
-from .person_connections import CONNECTION_ID_PREFIX, end_after_restore
+from .person_connections import CONNECTION_ID_PREFIX, connections, end_after_restore
 from .person_lifecycle import ACTOR_HOME_ASSISTANT, KIND_VOICE_CONTRACT_D
 from .restore_integrity import (
     NARROWED_RETENTION,
@@ -63,6 +70,7 @@ from .restore_integrity import (
     NO_SETTINGS,
     SOURCE_VOICE,
     Coverage,
+    LevelKey,
     Reference,
     acknowledge,
     active_authorizations,
@@ -70,6 +78,7 @@ from .restore_integrity import (
     compare,
     extend,
     head_entry,
+    level_digest,
     mark_backup,
     opening_entries,
     parse,
@@ -159,6 +168,46 @@ def _apply_revocations(
         apply_function_permissions(
             content, changes=changes, roles=known, actor=ACTOR_HOME_ASSISTANT, at=at
         )
+
+
+def changed_levels(
+    household: Mapping[str, Any],
+    trust: Mapping[str, Any],
+    levels: Mapping[LevelKey, str],
+    ended: Collection[str],
+    key: str,
+) -> dict[LevelKey, str]:
+    """Of the levels set after the backup, those the restore really put back to another one.
+
+    A device or service nobody has set up any longer, or whose connection the check ends
+    (``ended``), has no level to tell about. Raises ``ValueError`` for malformed records.
+    """
+    if not levels:
+        return {}
+    named: Iterable[NamedResources] = home_resources(household).vocabulary
+    capabilities = {(OWNER_HOME, r): group.capability for group in named for r in group.resources}
+    capabilities |= {
+        (c.person_id, c.resource): c.capability
+        for c in connections(trust)
+        if c.active and c.key not in ended
+    }
+    changed: dict[LevelKey, str] = {}
+    for level, last in levels.items():
+        owner, resource, operation = level
+        capability = capabilities.get((owner, resource))
+        if capability is None or operation not in applicable_operations(capability):
+            continue
+        start = starting_band(capability, operation, owner)
+        restored = required_band(
+            trust, owner=owner, capability=capability, resource=resource, operation=operation
+        )
+        # A level that was cleared, and one set to where it starts, are the same level.
+        same = {level_digest(key, level, restored)}
+        if restored == start:
+            same.add(level_digest(key, level, None))
+        if last not in same:
+            changed[level] = last
+    return changed
 
 
 class RestoreCheck:
@@ -256,7 +305,17 @@ class RestoreCheck:
                 "Connected Storage; it is set aside and started again"
             )
         narrowed = self._narrowed_settings(comparison.narrowed)
-        comparison = replace(comparison, narrowed=frozenset(narrowed))
+        try:
+            levels = changed_levels(
+                self._household(),
+                content,
+                comparison.levels,
+                {str(e["record"]) for e in comparison.revoked},
+                self._key,
+            )
+        except ValueError:
+            levels = {}  # Unreadable levels permit nothing, so there is none to tell about.
+        comparison = replace(comparison, narrowed=frozenset(narrowed), levels=levels)
         marked = integrity(content).get("backup") is not None
         if not comparison.restored and not marked:
             return True
