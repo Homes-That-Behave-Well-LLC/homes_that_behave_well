@@ -22,6 +22,7 @@ import {
   revokeCaretaker,
   saveMergedPlace,
   saveRoom,
+  saveHomeResources,
   savePostureSettings,
   refreshCapabilities,
   saveSettings,
@@ -75,7 +76,7 @@ import {
 import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownHome, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -261,6 +262,9 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .settings-category { margin: 12px 0 4px; color: var(--secondary-text-color); }
 .settings-eligible { display: inline-flex; margin-left: 8px; }
 .settings-refresh { margin: 0 0 16px; }
+.settings-home-kind { margin: 0 0 20px; min-width: 0; }
+.settings-home-kind legend { font-weight: 500; padding: 0; }
+.settings-home-kind select { max-width: 100%; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -1751,7 +1755,7 @@ class HtbwPanel extends HTMLElement {
       );
       return;
     }
-    if (kind === "settings-add" && card !== "permissions") {
+    if (kind === "settings-add" && card !== "permissions" && card !== "home") {
       const added = addItem(draft);
       this._setSettingsDraft(card, added.draft);
       this._render();
@@ -1779,6 +1783,24 @@ class HtbwPanel extends HTMLElement {
 
   // A permission ticked or unticked, or a name changed (on change): unsaved input.
   _onSettingsChange(target) {
+    if (target.matches("[data-settings-home]")) {
+      const view = this._settingsView();
+      if (!view || (this._settings && this._settings.pending)) {
+        return true;
+      }
+      const draft = this._settingsDrafts().home;
+      const kind = target.dataset.settingsHome;
+      const { multiple } = view.home.find((k) => k.kind === kind);
+      let chosen = target.value ? [target.value] : [];
+      if (multiple) {
+        const held = new Set(shownHome(view, draft, kind));
+        target.checked ? held.add(target.value) : held.delete(target.value);
+        chosen = [...held];
+      }
+      this._setSettingsDraft("home", { ...draft, [kind]: chosen });
+      this._renderKeepingFocus();
+      return true;
+    }
     if (target.matches("input[data-settings-eligible]")) {
       const view = this._settingsView();
       if (!view || (this._settings && this._settings.pending)) {
@@ -1820,7 +1842,7 @@ class HtbwPanel extends HTMLElement {
   // not interrupted; that card's Save follows at once.
   _settingsName(target) {
     const card = target.dataset.card;
-    if (!SETTINGS_CARDS.includes(card) || card === "permissions") {
+    if (!SETTINGS_CARDS.includes(card) || card === "permissions" || card === "home") {
       return;
     }
     const draft = this._settingsDrafts()[card];
@@ -1866,7 +1888,7 @@ class HtbwPanel extends HTMLElement {
     if (!view || !cardDirty(view, drafts, card)) {
       return true;
     }
-    if (card !== "permissions") {
+    if (card !== "permissions" && card !== "home") {
       const removing = removingNames(view, drafts[card], card);
       const ask = card === "roles" ? STRINGS.settings.confirmRemove : STRINGS.settings.confirmRemovePosture;
       if (removing.length && !(await this._confirm.ask(ask(removing)))) {
@@ -1878,7 +1900,9 @@ class HtbwPanel extends HTMLElement {
     const payload = cardPayload(view, drafts, card);
     try {
       const saved =
-        card === "postures"
+        card === "home"
+          ? await saveHomeResources(this._hass, payload)
+          : card === "postures"
           ? await savePostureSettings(this._hass, payload)
           : await saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload });
       this._settings = { draft: { ...this._settingsDrafts(), [card]: emptyCardDraft(card) }, pending: null, error: null, saved: card };

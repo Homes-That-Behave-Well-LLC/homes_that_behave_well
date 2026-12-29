@@ -53,6 +53,7 @@ from .const import (
     RETENTION_DELETE,
     RETENTION_RETAIN,
 )
+from .home_resources import SECTION_HOME_RESOURCES, home_resources
 from .models import RoomInteractionFunctionAssignment
 from .person_setup import SECTIONS as PERSON_SECTIONS
 from .person_setup import validate_content as validate_person_content
@@ -194,7 +195,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     unknown = (
         set(content)
         - set(_SECTIONS.values())
-        - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG}
+        - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG, SECTION_HOME_RESOURCES}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -206,6 +207,8 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     posture_registry(content)
     # The capability catalog's last Refresh (DL-237).
     stored_catalog(content)
+    # The Home's resources (DL-243).
+    home_resources(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

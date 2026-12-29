@@ -561,10 +561,22 @@ async function withSettings({ fail = null, answer = true } = {}) {
       { posture_id: "disrupted", name: null, default_name: "Disrupted", seeded: true, current_in: [] },
     ],
     posture_places: ["Den"],
+    home: [
+      { kind: "weather", multiple: false, chosen: [], choices: [{ id: "w1", name: "Forecast", source: "met", available: true }] },
+      { kind: "calendars", multiple: true, chosen: ["c1"], choices: [{ id: "c1", name: "Family", source: "x", available: true }, { id: "c2", name: "Trash", source: "x", available: true }] },
+    ],
   };
   ha.hass.callWS = async (msg) => {
     if (msg.type === "htbw/settings/roles/get") {
       ha.calls.push(msg);
+      return structuredClone(ha.settings);
+    }
+    if (msg.type === "htbw/settings/home/save") {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      ha.settings.home = ha.settings.home.map((k) => (k.kind in msg.changes ? { ...k, chosen: msg.changes[k.kind] } : k));
       return structuredClone(ha.settings);
     }
     if (msg.type === "htbw/settings/capabilities/refresh") {
@@ -654,6 +666,29 @@ test("Settings: each card saves on its own and clears only its own changes", asy
   panel._settingsSources.permissions.discard();
   assert.equal(panel._settingsSources.permissions.isDirty(), false);
   assert.equal(settingsSaves(ha).length, 2);
+});
+
+test("BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt", async () => {
+  const { ha, panel, html, asked } = await withSettings();
+  rename(panel, "roles", "guest", "Visitor");
+  change(panel, { tag: "select", "data-settings-home": "weather", value: "w1" });
+  change(panel, { tag: "input", type: "checkbox", "data-settings-home": "calendars", value: "c2", checked: true });
+  change(panel, { tag: "input", type: "checkbox", "data-settings-home": "calendars", value: "c1", checked: false });
+  assert.equal(settingsSaves(ha).length, 0, "choosing sends nothing");
+  assert.equal(panel._settingsSources.home.isDirty(), true);
+  click(panel, CARD_SAVE("home"));
+  await settle();
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/home/save", changes: { weather: ["w1"], calendars: ["c2"] } }]);
+  assert.deepEqual(asked, []);
+  assert.match(html(), /data-settings-saved="home"/);
+  assert.equal(panel._settingsSources.home.isDirty(), false);
+  assert.equal(panel._settingsSources.roles.isDirty(), true, "Roles keeps its input");
+  // Not chosen again is a change; Cancel drops it.
+  change(panel, { tag: "select", "data-settings-home": "weather", value: "" });
+  assert.equal(panel._settingsSources.home.isDirty(), true);
+  click(panel, { tag: "button", "data-action": "settings-cancel", "data-card": "home" });
+  assert.equal(panel._settingsSources.home.isDirty(), false);
+  assert.equal(settingsSaves(ha).length, 1);
 });
 
 test("Settings: Cancel discards only its own card; eligibility and both permission lists save with their card", async () => {

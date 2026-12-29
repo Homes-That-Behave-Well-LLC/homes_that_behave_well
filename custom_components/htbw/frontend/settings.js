@@ -20,18 +20,18 @@ import { STRINGS } from "./strings.js";
 const S = STRINGS.settings;
 const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
-export const SETTINGS_CARDS = Object.freeze(["roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["home", "roles", "permissions", "postures"]);
 
 function emptyVocabularyDraft() {
   return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
 }
 
 export function emptyCardDraft(card) {
-  return card === "permissions" ? {} : emptyVocabularyDraft();
+  return card === "permissions" || card === "home" ? {} : emptyVocabularyDraft();
 }
 
 export function emptySettingsDraft() {
-  return { roles: emptyCardDraft("roles"), permissions: emptyCardDraft("permissions"), postures: emptyCardDraft("postures") };
+  return { home: emptyCardDraft("home"), roles: emptyCardDraft("roles"), permissions: emptyCardDraft("permissions"), postures: emptyCardDraft("postures") };
 }
 
 function trimmed(value) {
@@ -163,15 +163,39 @@ export function permissionsPayload(view, draft) {
   return payload;
 }
 
+// --- The Home's resources (DL-243) -----------------------------------------------------------
+
+// The identifiers shown as chosen for one kind: the unsaved choice, else what is saved.
+export function shownHome(view, draft, kind) {
+  const chosen = draft ? draft[kind] : undefined;
+  return chosen ?? ((view.home ?? []).find((k) => k.kind === kind) ?? { chosen: [] }).chosen;
+}
+
+export function homePayload(view, draft) {
+  const payload = { changes: {} };
+  for (const { kind, chosen } of (view && view.home) || []) {
+    if (draft && draft[kind] && !sameSet(draft[kind], chosen)) {
+      payload.changes[kind] = draft[kind];
+    }
+  }
+  return payload;
+}
+
 // --- One card's state -----------------------------------------------------------------------
 
 export function cardPayload(view, drafts, card) {
   const draft = drafts ? drafts[card] : undefined;
+  if (card === "home") {
+    return homePayload(view, draft);
+  }
   return card === "permissions" ? permissionsPayload(view, draft) : vocabularyPayload(view, draft, card);
 }
 
 export function cardDirty(view, drafts, card) {
   const p = cardPayload(view, drafts, card);
+  if (card === "home") {
+    return Object.keys(p.changes).length > 0;
+  }
   if (card === "permissions") {
     return Object.keys(p.permissions).length > 0;
   }
@@ -187,7 +211,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ home: S.home.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -200,6 +224,44 @@ function cardFooter(view, drafts, card, settings, label) {
       : "";
   const saved = !dirty && settings && settings.saved === card ? html`<p class="success" role="status" data-settings-saved="${card}">${S.saved}</p>` : "";
   return html`${error}${pending ? html`<p role="status" class="subject-meta">${S.working}</p>` : ""}${saved}<p class="care-actions"><button type="button" class="${dirty ? "button accent" : "button outlined"}" data-action="settings-save" data-card="${card}" aria-label="${label}"${busy || !dirty ? html` disabled` : ""}>${S.save}</button> <button type="button" class="button outlined" data-action="settings-cancel" data-card="${card}" aria-label="${S.cancelLabel(CARD_TITLES[card])}"${busy || !dirty ? html` disabled` : ""}>${S.cancel}</button></p>`;
+}
+
+// --- Home -----------------------------------------------------------------------------------
+
+function homeChoiceName(choice) {
+  const name = choice.name || S.home.missing;
+  return choice.available ? name : S.home.unavailable(name);
+}
+
+// One kind: a native select where the Home has one, checkboxes where it may have several.
+// Nothing to choose says so, and names what would make it available.
+function homeKind(entry, draft, view, busy) {
+  const { kind, choices, multiple } = entry;
+  const H = S.home;
+  const id = `settings-home-${kind}`;
+  const chosen = shownHome(view, draft, kind);
+  const help = html`<p class="subject-meta" id="${id}-help">${H.help[kind]}</p>`;
+  if (!choices.length) {
+    return html`<div class="settings-home-kind" data-home-kind="${kind}"><h3 class="care-heading">${H.kinds[kind]}</h3>${help}<p class="subject-meta" data-home-none>${H.none[kind]}</p></div>`;
+  }
+  if (multiple) {
+    const boxes = choices.map(
+      (c) =>
+        html`<label class="care-permission" for="${id}-${c.id}"><input type="checkbox" id="${id}-${c.id}" data-settings-home="${kind}" value="${c.id}"${chosen.includes(c.id) ? html` checked` : ""}${busy ? html` disabled` : ""}> ${homeChoiceName(c)}</label>`,
+    );
+    return html`<fieldset class="care-choices settings-home-kind" data-home-kind="${kind}" aria-describedby="${id}-help"><legend>${H.kinds[kind]}</legend>${help}${boxes}</fieldset>`;
+  }
+  const options = choices.map((c) => html`<option value="${c.id}"${chosen.includes(c.id) ? html` selected` : ""}>${homeChoiceName(c)}</option>`);
+  return html`<div class="settings-home-kind" data-home-kind="${kind}"><label class="care-heading" for="${id}">${H.kinds[kind]}</label>${help}<select id="${id}" class="care-select" data-settings-home="${kind}" aria-describedby="${id}-help"${busy ? html` disabled` : ""}><option value=""${chosen.length ? "" : html` selected`}>${H.notChosen}</option>${options}</select></div>`;
+}
+
+function homeCard(view, drafts, settings) {
+  if (!view.home) {
+    return "";
+  }
+  const busy = Boolean(settings && settings.pending);
+  const kinds = view.home.map((entry) => homeKind(entry, drafts.home, view, busy));
+  return overviewCard("settings-home-title", S.home.title, S.home.intro, html`${kinds}${cardFooter(view, drafts, "home", settings, S.home.save)}`);
 }
 
 // --- Roles ----------------------------------------------------------------------------------
@@ -274,7 +336,7 @@ function functionHelp(fn, view) {
     own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
   ].filter(Boolean).join(" ");
   const placed = fn.room_vocabulary || (fn.derived && fn.scope !== "person");
-  const where = [H.whereRoles, own ? H.wherePosture : fn.scope === "person" ? H.wherePerson : placed ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
+  const where = [H.whereRoles, own ? H.wherePosture : fn.scope === "home" ? H.whereHome : fn.scope === "person" ? H.wherePerson : placed ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
     .filter(Boolean)
     .map((w) => html`<li>${w}</li>`);
   const rows = [
@@ -391,7 +453,7 @@ function posturesCard(view, drafts, settings) {
 }
 
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
-// { draft: { roles, permissions, postures }, pending: card | null, error: { card, code } | null,
+// { draft: { home, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }.
 export function renderSettings(state, { isAdmin, settings }) {
   if (!isAdmin) {
@@ -408,5 +470,5 @@ export function renderSettings(state, { isAdmin, settings }) {
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

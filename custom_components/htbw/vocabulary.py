@@ -65,7 +65,9 @@ Person capability (mail, calendars, lists, information sources, AI, phone notifi
 follows the Person and is set up in Person Setup; a Place capability lives in a Room and is
 offered by Room Vocabulary. A derived capability is a Person capability when every entity
 providing it belongs to a service (a device Home Assistant marks as a service, such as a
-weather or news feed), and a Place capability otherwise.
+weather or news feed), and a Place capability otherwise. Weather is the **Home's** (DL-243):
+it is set up in Core Settings (``home_resources.py``), as the Home's calendars, lists and
+mailbox are beside a Person's own.
 """
 
 from __future__ import annotations
@@ -86,6 +88,7 @@ NAME_MAX_LENGTH = 100
 
 SCOPE_PLACE = "place"
 SCOPE_PERSON = "person"
+SCOPE_HOME = "home"
 
 # Home Assistant machinery rather than a household capability (DL-242): never in the catalog.
 NOT_HOUSEHOLD = frozenset({"automation", "script", "person", "zone", "update", "device_tracker"})
@@ -163,7 +166,8 @@ class Capability:
     # A BehavesWell capability with no native rule: its own contract says when it is
     # available (Room Posture, DL-236).
     behaveswell: bool = False
-    # Where it belongs (DL-242): a Place (Room Vocabulary) or a Person (Person Setup).
+    # Where it belongs (DL-242, DL-243): a Place (Room Vocabulary), a Person (Person Setup)
+    # or the Home (Core Settings).
     scope: str = SCOPE_PLACE
     # Derived from Home Assistant's classification, not described in ``CATALOG``.
     derived: bool = False
@@ -260,7 +264,10 @@ CATALOG: dict[str, Capability] = {
     # Person capabilities (DL-242): they follow the Person, not a Room, and are set up in
     # Person Setup. Person-private calendars, lists and mailboxes stay governed by their own
     # associations: a permission never reaches another Person's private information (DL-237).
-    "weather": Capability((CapabilityRule("weather"),), **_PERSON_INFO),
+    # Weather describes where the Home is: a Home resource, set up in Core Settings (DL-243).
+    "weather": Capability(
+        (CapabilityRule("weather"),), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False
+    ),
     "news": Capability((CapabilityRule("event", platform="feedreader"),), **_PERSON_INFO),
     "calendar": Capability(
         (CapabilityRule("calendar"),),

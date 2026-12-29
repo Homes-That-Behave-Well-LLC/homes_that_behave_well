@@ -145,6 +145,7 @@ flowchart LR
 | 20 | Release 1.0 Implementation Baseline (Owner accepted at 4514adc, DL-199; DEC-24 approved, DL-198): requirement-to-delivery matrix, completeness metrics, work-package plan and dependencies, legacy architecture reconciliation, release gates, change control | [release-1-implementation-baseline.md](release-1-implementation-baseline.md); [registers/release-1-baseline.json](registers/release-1-baseline.json) (generated) |
 | 21 | Foundation contract conformance evidence (WP-17, CAP-013; awaiting Owner acceptance) | [foundation-conformance-evidence.md](foundation-conformance-evidence.md); `tests/components/htbw/test_foundation_conformance.py`; [registers/test-requirement-map.json](registers/test-requirement-map.json) |
 | 22 | Slice 2 decision preparation (DEC-13, DEC-15, DEC-07; PROPOSED, approves nothing) | [slice-2-decision-preparation.md](slice-2-decision-preparation.md) |
+| 23 | Conversation agent provisioning (Owner-approved Native-First deviation, DL-175, DL-243) | [authorization-conversation-agent-provisioning.md](authorization-conversation-agent-provisioning.md) |
 
 Supporting interfaces register: [registers/interfaces.json](registers/interfaces.json); components:
 [registers/components.json](registers/components.json).

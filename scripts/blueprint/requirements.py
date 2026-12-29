@@ -57,6 +57,7 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             # Home's and each Person's resource bindings are WP-26 (CAP-012) and WP-25 (CAP-022).
             ("Capability catalog from Home Assistant", "CAP-041"),
             ("Home and Person resources", "CAP-012"),
+            ("Home resources and the Home's AI source", "CAP-012"),
             ("Framework-aligned object presentation", "CAP-041"),
             ("Framework-aligned People presentation", "CAP-021"),
             ("Recovery adaptation", "CAP-009"),
@@ -124,6 +125,7 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ("Compound", "CAP-083"),
             # DL-240: the Person-scoped Knowledge Concierge is General Reasoning (WP-83).
             ("Knowledge Concierge (DL-240)", "CAP-042"),
+            ("Personas and conversation agents", "CAP-042"),
         ],
     ),
     "performance": ("CAP-190", []),

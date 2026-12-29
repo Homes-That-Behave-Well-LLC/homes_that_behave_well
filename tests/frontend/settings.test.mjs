@@ -45,6 +45,11 @@ const VIEW = (extra = {}) => ({
     { posture_id: "posture~n1", name: "Nap", default_name: null, seeded: false, current_in: [] },
   ],
   posture_places: ["Den", "Study"],
+  home: [
+    { kind: "weather", multiple: false, chosen: ["w1"], choices: [{ id: "w1", name: "Forecast", source: "met", available: true }, { id: "w2", name: "Backup <b>", source: "nws", available: true }] },
+    { kind: "calendars", multiple: true, chosen: ["c1", "gone"], choices: [{ id: "gone", name: null, source: null, available: false }, { id: "c1", name: "Family", source: "local_calendar", available: true }, { id: "c2", name: "Trash", source: "local_calendar", available: true }] },
+    { kind: "ai_source", multiple: false, chosen: [], choices: [] },
+  ],
   ...extra,
 });
 const ROLES = (extra = {}) => ({ adds: [], renames: {}, retires: {}, next: 1, ...extra });
@@ -227,6 +232,31 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   const fn = render(VIEW({ functions: [{ function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, view: [], control: [] }] }));
   assert.match(fn, /<ul class="care-list settings-functions"><li class="settings-function" data-function="room_posture" data-operation="control" data-available="true"><fieldset class="care-choices settings-operation"><legend>Room Posture<\/legend>/);
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
+});
+
+test("BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing", () => {
+  const view = render(VIEW());
+  assert.ok(view.indexOf('id="settings-home-title"') < view.indexOf('id="settings-roles-title"'), "first on the page");
+  assert.match(view, /Choosing something here gives nobody access/);
+  // One weather service: a labelled native select. Names are escaped.
+  assert.match(view, /<label class="care-heading" for="settings-home-weather">Weather<\/label>/);
+  assert.match(view, /<select id="settings-home-weather"[^>]*data-settings-home="weather" aria-describedby="settings-home-weather-help"><option value="">Not chosen<\/option><option value="w1" selected>Forecast<\/option><option value="w2">Backup &lt;b&gt;<\/option>/);
+  // Several calendars: a group of checkboxes; a missing one stays chosen and says so.
+  assert.match(view, /<legend>Household calendars<\/legend>/);
+  assert.match(view, /data-settings-home="calendars" value="c1" checked> Family/);
+  assert.match(view, /data-settings-home="calendars" value="c2"> Trash/);
+  assert.match(view, /data-settings-home="calendars" value="gone" checked> No longer in Home Assistant \(unavailable\)/);
+  // Nothing to choose says so rather than showing an empty control.
+  assert.match(view, /data-home-none>Home Assistant has no AI service that supports conversation agents yet\./);
+  assert.ok(!view.includes('id="settings-home-ai_source"'));
+  assert.match(view, /data-action="settings-save" data-card="home" aria-label="Save Home" disabled>Save/);
+  // Only a real change is sent, whatever order it was ticked in; the other cards are untouched.
+  assert.deepEqual(cardPayload(VIEW(), DRAFT({ home: { calendars: ["gone", "c1"] } }), "home"), { changes: {} });
+  assert.equal(cardDirty(VIEW(), DRAFT({ home: { calendars: ["gone", "c1"] } }), "home"), false);
+  const changed = DRAFT({ home: { weather: [], calendars: ["c1", "gone"] } });
+  assert.deepEqual(cardPayload(VIEW(), changed, "home"), { changes: { weather: [] } });
+  assert.equal(cardDirty(VIEW(), changed, "home"), true);
+  assert.equal(cardDirty(VIEW(), changed, "roles"), false);
 });
 
 test("a refused save shows on its own card, and controls wait while any card saves", () => {

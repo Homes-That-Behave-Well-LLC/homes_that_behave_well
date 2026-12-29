@@ -2122,7 +2122,9 @@
     "WP-21"
    ],
    "decisions": [
-    "DL-239"
+    "DL-239",
+    "DL-242",
+    "DL-243"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -2160,6 +2162,15 @@
       "BW-REQ-2342"
      ],
      "from": "DL-239 (governance reconciliation, 2026-12-28)"
+    },
+    {
+     "obligation": "A calendar, list or mailbox belongs to the Home or to one Person, never both",
+     "requirements": [
+      "BW-REQ-2392"
+     ],
+     "from": "DL-243 (2026-12-28)",
+     "decision": "DL-243",
+     "status": "NOT BUILT"
     }
    ]
   },
@@ -2174,10 +2185,13 @@
    "prerequisites": [
     "WP-15"
    ],
-   "status": "APPROVED_NOT_BUILT",
+   "status": "IN_PROGRESS",
    "scope": "Home as an identity-adjacent Foundation object; Home-to-external-resource association ownership (DL-84, DL-85, DL-115). Excludes disclosure to Home Intelligence (never a V1 requirement)",
    "acceptance": "Contract tests for the Home object and association ownership; Owner runtime acceptance",
-   "decisions": [],
+   "decisions": [
+    "DL-242",
+    "DL-243"
+   ],
    "issues": [
     "#242"
    ],
@@ -2192,7 +2206,23 @@
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Contract tests and Owner acceptance",
    "blocking_decisions": [],
-   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms"
+   "ui_standard_acceptance": "Unsaved Changes Protection (DL-223; DL-224 clause 1; release gate G-L): every explicit-save configuration surface this package builds or changes uses the shared mechanism (unsaved-changes.js), never its own dirty-state or navigation-guard logic; automated UI tests verify its save states and navigation protection; native Home Assistant flows keep Home Assistant's own mechanisms",
+   "inherited_obligations": [
+    {
+     "obligation": "Home resources chosen once in Core Settings: weather, outdoor conditions, household calendars, shared lists, household mailbox and the Home's AI source; only what Home Assistant has is offered; choosing grants nothing; a missing one is kept and never substituted. Exclusivity with a Person's own connections (BW-REQ-2392) is enforced when WP-25 builds them",
+     "requirements": [
+      "BW-REQ-2390",
+      "BW-REQ-2391",
+      "BW-REQ-2392",
+      "BW-REQ-2393",
+      "BW-REQ-2394",
+      "BW-REQ-2395"
+     ],
+     "from": "DL-243 (2026-12-28)",
+     "decision": "DL-243",
+     "status": "IN PROGRESS"
+    }
+   ]
   },
   {
    "id": "WP-30",
@@ -3316,7 +3346,9 @@
    ],
    "decisions": [
     "DL-239",
-    "DL-240"
+    "DL-240",
+    "DL-242",
+    "DL-243"
    ],
    "scope": "#223",
    "tests": "Authorization tests",
@@ -3368,6 +3400,24 @@
      ],
      "from": "DL-240 (2026-12-28)",
      "decision": "DL-240",
+     "status": "NOT BUILT"
+    },
+    {
+     "obligation": "One conversation agent per permitted Person and one for Guest on the Home's AI source, created, updated and removed through the provider's own flow with no Home Assistant control access (DL-175 deviation approved for this use case); the provider is no longer in Person Setup; voice uses the agents in MS-4",
+     "requirements": [
+      "BW-REQ-2396",
+      "BW-REQ-2397",
+      "BW-REQ-2398",
+      "BW-REQ-2399",
+      "BW-REQ-2400",
+      "BW-REQ-2401",
+      "BW-REQ-2402",
+      "BW-REQ-2403",
+      "BW-REQ-2404",
+      "BW-REQ-2405"
+     ],
+     "from": "DL-243 (2026-12-28)",
+     "decision": "DL-243",
      "status": "NOT BUILT"
     }
    ]

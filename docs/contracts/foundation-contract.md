@@ -357,7 +357,8 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   provider Home Assistant has, and a second AI Task entity (such as an evaluation task) is part of AI
   Tasks.
 - Each capability has a scope. A Person capability follows the Person and is set up for a Person: mail,
-  calendars, to-do lists, news, weather, AI Conversation, AI Tasks and phone notifications. A Place
+  calendars, to-do lists, news, AI Conversation, AI Tasks and phone notifications. A Home capability
+  (weather, DL-243) serves the whole household and is set up in Core Settings. A Place
   capability lives in a Room and is offered by Room Vocabulary: devices, sensors, scenes, speech and
   Asset readings. A derived capability is a Person capability when every entity providing it belongs to
   a device Home Assistant marks as a service, and a Place capability otherwise.
@@ -380,6 +381,26 @@ bindings are household configuration in `htbw.household`, a Person's in that Per
   delegated grant.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
   kept and shown unavailable, never replaced by another (DL-240 clause 2).
+
+### Home resources and the Home's AI source (DL-243)
+
+Owner-approved 2026-12-28 (DL-243), extending *Home and Person resources*. No Store is added: the
+bindings are household configuration in `htbw.household`.
+
+- Core Settings holds the Home's resources, each optional: its weather; outdoor conditions from
+  internet services (air quality, pollen, daylight); household calendars; shared to-do and shopping
+  lists; its mailbox; and its AI source. Calendars, lists and outdoor conditions may name more than
+  one.
+- Only what Home Assistant has is offered. An outdoor sensor on a physical device is not offered as a
+  Home resource: it stays a device of its Place.
+- A calendar, list or mailbox belongs to the Home or to one Person, never to both, so a private one is
+  never opened to a role by being named twice.
+- Choosing a Home resource grants nothing: Capability permissions decide, role by role and the Guest
+  role included, who may view or act on it.
+- The home's location, time zone, units and whether anyone is home are read from Home Assistant and
+  never stored a second time.
+- The AI source is one configured Home Assistant provider that supports conversation agents. When it is
+  unavailable it is kept and shown unavailable, and no other provider is used in its place.
 
 ### Framework-aligned object presentation (DL-239, DL-241)
 

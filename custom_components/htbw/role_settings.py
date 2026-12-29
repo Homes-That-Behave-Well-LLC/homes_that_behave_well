@@ -3,7 +3,8 @@
 Core Settings owns the household's role definitions, their lifecycle, the function
 catalog's presentation, the function-to-role permissions and the Guest profile's role
 (DL-235 clause 17). Person Setup assigns a Person's role; Room Setup keeps Room
-vocabulary; Integration Settings keeps provisioning. Core Settings also owns the
+vocabulary; Integration Settings keeps provisioning. Core Settings also holds the Home's
+own resources (``home_resources.py``, DL-243). Core Settings also owns the
 household's Room Posture vocabulary (DL-236 clause 3). Only a native Home Assistant
 administrator changes these settings (DL-227: native administration boundaries).
 
@@ -58,6 +59,7 @@ from .function_permissions import (
     apply_function_permissions,
     function_permissions,
 )
+from .home_resources import home_view
 from .household_roles import (
     GUEST_ROLE,
     RoleError,
@@ -144,6 +146,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         setups = people_setup(household)
         postures = active_postures(household)
         refreshed, recorded = stored_catalog(household)
+        home = home_view(hass, household)
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
@@ -276,6 +279,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             for posture in postures
         ],
         "posture_places": place_names(hass, list(participating_places(entry))),
+        # The Home's own resources (DL-243): what is offered and what is chosen.
+        "home": home,
     }
 
 

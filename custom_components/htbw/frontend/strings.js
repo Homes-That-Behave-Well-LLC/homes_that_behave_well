@@ -541,6 +541,38 @@ export const STRINGS = Object.freeze({
     discardNewLabel: (name) => `Discard the new role ${name}`,
     addRole: "Add role",
     unnamed: "New role",
+    home: Object.freeze({
+      title: "Home",
+      intro: "What belongs to the whole household rather than to one Person or Place. Choosing something here gives nobody access: Capability permissions decide which roles may view or use it.",
+      save: "Save Home",
+      notChosen: "Not chosen",
+      missing: "No longer in Home Assistant",
+      unavailable: (name) => `${name} (unavailable)`,
+      kinds: Object.freeze({
+        weather: "Weather",
+        outdoor: "Outdoor conditions",
+        calendars: "Household calendars",
+        lists: "Shared lists",
+        mailbox: "Household mailbox",
+        ai_source: "AI source",
+      }),
+      help: Object.freeze({
+        weather: "The forecast for where the Home is.",
+        outdoor: "Air quality, pollen and daylight from internet services. A sensor mounted outside belongs to its Place instead.",
+        calendars: "Calendars everyone shares, such as family, school or trash collection.",
+        lists: "Shopping and to-do lists everyone shares.",
+        mailbox: "The mailbox for services, invoices and utilities.",
+        ai_source: "The AI service that answers general questions for everyone in the Home.",
+      }),
+      none: Object.freeze({
+        weather: "Home Assistant has no weather service yet.",
+        outdoor: "Home Assistant has no outdoor readings from an internet service yet.",
+        calendars: "Home Assistant has no calendars yet.",
+        lists: "Home Assistant has no lists yet.",
+        mailbox: "Home Assistant has no mailbox yet.",
+        ai_source: "Home Assistant has no AI service that supports conversation agents yet.",
+      }),
+    }),
     functionsTitle: "Capability permissions",
     functionsIntro:
       "For each capability this home's Home Assistant has, choose the roles that may view it " +
@@ -670,6 +702,7 @@ export const STRINGS = Object.freeze({
       usedByNone: "No Place uses it yet.",
       whereRoles: "The roles that may use it: here, under Can view and Can control.",
       whereVocabulary: "The Places it serves: each Place's Place Setup, under Devices & Capabilities.",
+      whereHome: "It serves the whole Home: choose it on this page, under Home.",
       wherePerson: "It follows each Person rather than a Room: it's set up for a Person, not a Place.",
       wherePosture:
         "Which Places use it: each Place's Place Setup. The postures to choose from: the " +
@@ -776,6 +809,8 @@ export const STRINGS = Object.freeze({
         "posture first.",
       no_such_posture: "That posture no longer exists. The settings were read again.",
       postures_not_saved: "The Room Postures couldn't be saved. Nothing changed.",
+      home_not_saved: "The Home's resources couldn't be saved. Nothing changed.",
+      home_resource_not_offered: "Home Assistant no longer has something you chose. Nothing changed. Choose again.",
       unknown: "The settings couldn't be saved. Try again.",
     }),
   }),

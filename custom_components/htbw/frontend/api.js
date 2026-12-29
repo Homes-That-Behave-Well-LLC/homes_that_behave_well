@@ -73,6 +73,11 @@ export function refreshCapabilities(hass) {
   return hass.callWS({ type: "htbw/settings/capabilities/refresh" });
 }
 
+// The Home card's own save (DL-243): each changed kind's whole list; resolves with the settings.
+export function saveHomeResources(hass, { changes }) {
+  return hass.callWS({ type: "htbw/settings/home/save", changes });
+}
+
 // The Room Postures card's own save (DL-236); resolves with the settings again.
 export function savePostureSettings(hass, { adds, renames, retires }) {
   return hass.callWS({ type: "htbw/settings/postures/save", adds, renames, retires });

@@ -243,7 +243,7 @@
    ],
    "enabling_packages": [],
    "remaining": [
-    "DL-242 Person Setup complete boundary: the capability catalog from Home Assistant with Person and Place capabilities and Capability permissions (WP-24, built in Core 0.20.0); the Home's mailbox and calendar in Core Settings (WP-26, moved from MS-4); each Person's connections (WP-25); the Person's Concierge settings, Persona, provider, preferred voice and Minor instructions (the WP-83 Person Setup part, DL-240 clauses 9 and 10, moved from MS-4)",
+    "DL-242 Person Setup complete boundary: the capability catalog from Home Assistant with Person and Place capabilities and Capability permissions (WP-24, built in Core 0.20.0); the Home's resources and AI source in Core Settings (WP-26, moved from MS-4; DL-243); each Person's connections (WP-25); the Person's Concierge settings, Persona, preferred voice and Minor instructions, with one conversation agent per permitted Person and one for Guest (DL-243) (the WP-83 Person Setup part, DL-240 clauses 9 and 10, moved from MS-4)",
     "WP-20 Person discovery and Add Person; WP-21 Person Setup and DL-56 consent records; WP-25 external-resource associations",
     "WP-22 voice enrollment; WP-91 runtime voice matching and speaker plurality; WP-76 Specialized App Standard conformance (shared with MS-5)",
     "WP-23 Identity Assertion and fusion; WP-24 policy, disclosure, autonomy and Delegated Access Grants"

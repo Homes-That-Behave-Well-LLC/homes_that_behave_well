@@ -57,6 +57,7 @@ from homeassistant.helpers import translation
 
 from .vocabulary import (
     CATALOG,
+    SCOPE_HOME,
     SCOPE_PERSON,
     SCOPE_PLACE,
     capability_definition,
@@ -72,7 +73,7 @@ OPERATION_CONTROL = "control"
 SOURCE_BEHAVESWELL = "htbw"
 
 _ENTRY_FIELDS = {"available", "view", "control", "sources", "changed"}
-_SCOPES = (SCOPE_PLACE, SCOPE_PERSON)
+_SCOPES = (SCOPE_PLACE, SCOPE_PERSON, SCOPE_HOME)
 
 # Every capability Function Permissions may present: those that can be viewed or operated.
 PERMISSION_CAPABILITIES: tuple[str, ...] = tuple(
@@ -124,7 +125,7 @@ def is_capability(capability: str) -> bool:
 
 
 def capability_scope(capability: str, live: Mapping[str, CatalogEntry] | None = None) -> str:
-    """Place or Person: as ``CATALOG`` says, else as Home Assistant reports it now."""
+    """Place, Person or Home: as ``CATALOG`` says, else as Home Assistant reports it now."""
     if capability in CATALOG:
         return CATALOG[capability].scope
     if live is not None and capability in live:

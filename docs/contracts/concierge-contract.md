@@ -192,8 +192,9 @@ other DL-93 decision stands.
   microphone, speaker and interaction routing for the request.
 - Whether a Person may use General Reasoning is decided by the Role and Function Permissions in Core
   Settings and evaluated by Operational Trust; there is no separate Allow General Questions setting.
-- Person Setup, under Concierge, holds the Person's Knowledge Concierge configuration: the configured
-  reasoning provider, the preferred voice, the Persona and, for a Minor, Person-specific instructions.
+- Person Setup, under Concierge, holds the Person's Knowledge Concierge configuration: the preferred
+  voice, the Persona and, for a Minor, Person-specific instructions. The reasoning provider is the
+  Home's AI source, chosen once in Core Settings (DL-243).
   The Guest profile holds the configuration used when no Person is identified; no Guest Person is
   created.
 - A provider is chosen only from configured, available Home Assistant capabilities. A request never
@@ -205,6 +206,32 @@ other DL-93 decision stands.
 - Minor-specific instructions are offered only for a Person marked Minor, belong to that Person and not
   to a role, and follow the existing caretaker assignment and consent contracts.
 - Neither the Persona nor Minor instructions can override Operational Trust or a mandatory safeguard.
+
+### Personas and conversation agents (DL-243)
+
+Owner-approved 2026-12-28. The Native-First deviation this relies on is approved for this use case only
+([record](../blueprint/authorization-conversation-agent-provisioning.md)).
+
+- BehavesWell creates one Home Assistant conversation agent on the Home's AI source for each Person
+  whose role may use AI Conversation, and one for Guest, by running the provider's own setup flow. It
+  never writes a provider's records directly, and a provider whose flow it cannot complete is reported
+  as not supported.
+- An agent's instructions are the Persona followed, for a Minor, by the Minor instructions. Text
+  containing Home Assistant template code is refused.
+- An agent BehavesWell creates has no Home Assistant control access, and BehavesWell verifies that after
+  every create and update; an agent found with control access is removed and the change is reported as
+  failed.
+- When a Person's role no longer permits AI Conversation, their agent is removed and their Persona is
+  kept.
+- Each agent is recorded by its stable identifier with its Person. BehavesWell changes or removes only
+  the agents it created.
+- An agent changed or removed in Home Assistant is shown as such and is never silently overwritten or
+  created again; the household chooses to apply its BehavesWell settings again.
+- Changing the Home's AI source moves the agents only after the household confirms it, and every Persona
+  is kept.
+- *Remove BehavesWell Setup* removes the agent BehavesWell created for that Person.
+- Where the Persona is edited, the household is told that the Persona and any Minor instructions are
+  sent to the AI provider with each question and are visible to Home Assistant administrators.
 
 ---
 

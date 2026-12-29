@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1035,
+  "cases": 1045,
   "cited": 72,
-  "file_level_only": 963
+  "file_level_only": 973
  },
  "entries": [
   {
@@ -230,7 +230,7 @@
    "id": "tests/components/htbw/test_capability_catalog.py::test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any_other",
    "file": "tests/components/htbw/test_capability_catalog.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2380, BW-REQ-2383: a Refresh records a derived capability with its scope, it permits no",
+   "behaviour": "BW-REQ-2380, BW-REQ-2383: a Refresh records a derived capability with its scope, it",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -4339,6 +4339,174 @@
    "requirements": [
     "BW-REQ-0036",
     "BW-REQ-0038"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_one_change_replaces_only_its_kind_and_records_who_made_it",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2390: each kind is held once for the Home, with who changed it and when.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2390"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_a_change_that_is_not_valid_is_refused_whole",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2391: only what Home Assistant offers, and one where the Home has one.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2391"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_a_malformed_section_fails_closed",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "The section is checked with the whole household document.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_home_assistant_has",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2391: services and the Sun are outdoor conditions; a patio sensor is a device.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2391"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_choosing_saves_the_home_only_and_grants_nothing",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2390, BW-REQ-2393, BW-REQ-2394: the choice is stored; no permission changes.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2390",
+    "BW-REQ-2393",
+    "BW-REQ-2394"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_a_missing_resource_is_kept_unavailable_and_never_replaced",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2395: kept and shown unavailable, through another save, until it is unchosen.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2395"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_the_ai_source_is_a_provider_that_can_add_conversation_agents",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2395: one provider for the Home; one that isn't loaded stays, unavailable.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2395"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_only_an_administrator_chooses_for_the_home",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2393: a non-administrator's save is refused and nothing is written.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2393"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -18283,6 +18451,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::Settings: Cancel discards only its own card; eligibility and both permission lists save with their card",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -23220,6 +23407,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/settings.test.mjs::a refused save shows on its own card, and controls wait while any card saves",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
@@ -24088,8 +24294,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 303,
+  "REQUIREMENT": 310,
   "FEATURE-LEVEL ONLY": 631,
-  "UNRESOLVED": 101
+  "UNRESOLVED": 104
  }
 }

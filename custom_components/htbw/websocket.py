@@ -56,6 +56,8 @@ from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
+from .home_resources import KINDS as HOME_RESOURCE_KINDS
+from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
@@ -114,6 +116,7 @@ COMMAND_SETTINGS_ROLES_GET = "htbw/settings/roles/get"
 COMMAND_SETTINGS_ROLES_SAVE = "htbw/settings/roles/save"
 COMMAND_SETTINGS_POSTURES_SAVE = "htbw/settings/postures/save"
 COMMAND_SETTINGS_CAPABILITIES_REFRESH = "htbw/settings/capabilities/refresh"
+COMMAND_SETTINGS_HOME_SAVE = "htbw/settings/home/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -165,6 +168,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_settings_roles_save,
         ws_settings_postures_save,
         ws_settings_capabilities_refresh,
+        ws_settings_home_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -991,6 +995,33 @@ async def ws_settings_postures_save(
             retires=msg["retires"],
         )
     except SettingsError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], await async_settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_SETTINGS_HOME_SAVE,
+        probatio.Required("changes"): {probatio.In(HOME_RESOURCE_KINDS): [str]},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_home_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the Home's own resources on their own; returns the settings again (DL-243).
+
+    Administrators only, enforced again in ``home_resources``. Grants nothing.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        await async_save_home_resources(hass, entry, connection.user, msg["changes"])
+    except HomeResourceError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], await async_settings_view(hass, entry))
