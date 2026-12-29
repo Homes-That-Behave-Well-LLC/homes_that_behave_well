@@ -40,3 +40,67 @@ PERSON = (
     "local_todo mcp mcp_server nfandroidtv ollama onedrive openai_conversation oralb pushover "
     "remote_calendar smtp telegram_bot withings wyoming"
 ).split()
+
+# The community (HACS) integrations among the 130 most used in the same statistics on
+# 2026-12-29 whose manifest could be read, by what that manifest declared that day: its
+# primary category ("" for none) and its integration type.
+COMMUNITY: dict[tuple[str, str | None], list[str]] = {
+    ("", "device"): (
+        "bermuda better_thermostat hikvision_next landroid_cloud midea_ac_lan "
+        "philips_airpurifier_coap samsungtv_smart sigen solarman tapo versatile_thermostat"
+    ).split(),
+    ("", "hub"): (
+        "bhyve eufy_security evcc_intg fusion_solar homematicip_local kia_uvo meross_lan "
+        "mypyllant navimow panasonic_cc smartthinq_sensors waste_collection_schedule "
+        "xiaomi_home xtend_tuya"
+    ).split(),
+    ("", "service"): (
+        "afvalbeheer chime_tts extended_openai_conversation llmvision mass_queue neonplan3d "
+        "network_scanner open_meteo_solar_forecast pirateweather spook spotcast uix"
+    ).split(),
+    ("", None): (
+        "adaptive_lighting alarmo alexa_media auto_backup bambu_lab ble_monitor browser_mod "
+        "bubble_card_tools custom_icons dahua dreo dwains_dashboard dwd_pollenflug "
+        "dwd_weather dyson_local ecoflow_cloud energidataservice epex_spot f1_sensor "
+        "flightradar24 frigate govee ha_washdata hacs haghs home_connect_alt hon huawei_solar "
+        "icloud3 localthings localtuya material_symbols meross_cloud moonraker nordpool ocpp "
+        "octopus_energy presence_simulation pyscript scheduler sonoff tapo_control "
+        "teamtracker tesla_custom tplink_router watchman webrtc wyzeapi "
+        "xiaomi_cloud_map_extractor xiaomi_gateway3 xiaomi_miot yandex_smart_home "
+        "yandex_station zendure_ha"
+    ).split(),
+    ("ai_voice", None): "ha_mcp_tools".split(),
+    ("ai_voice.voice_assistants", None): "google_home".split(),
+    ("appliances_cleaning", "device"): "homeconnect_ws".split(),
+    ("appliances_cleaning", "hub"): "connectlife".split(),
+    ("appliances_cleaning.cleaning", None): "dreame_vacuum".split(),
+    ("climate", None): "midea_ac".split(),
+    ("climate.air_purifiers_humidifiers", "hub"): "daikin_onecta".split(),
+    ("climate.thermostats_heating", None): "ariston".split(),
+    ("computers_network", "device"): "hass_agent".split(),
+    ("computers_network.monitoring", None): "proxmoxve_custom".split(),
+    ("computers_network.routers_network", "hub"): "asusrouter tplink_deco".split(),
+    ("energy", "hub"): "anker_solix".split(),
+    ("energy.ev_charging", "hub"): "easee myenergi".split(),
+    ("energy.solar_batteries", "hub"): "solaredge_modbus_multi solax_modbus".split(),
+    ("energy.solar_batteries", "service"): "solcast_solar".split(),
+    ("garden_plants", "device"): "gardena_smart_system mammotion".split(),
+    ("garden_plants", None): "openplantbook".split(),
+    ("health_wellbeing", "service"): "garmin_connect".split(),
+    ("helpers", "service"): "battery_notes".split(),
+    ("helpers.calculate_value", None): "powercalc thermal_comfort".split(),
+    ("hubs_protocols.smart_home_hubs", "hub"): "remote_homeassistant".split(),
+    ("hubs_protocols.wireless_protocols", None): "zha_toolkit".split(),
+    ("other_ecosystems", None): "nodered".split(),
+    ("vehicles_transport.cars_evs", "hub"): "mbapi2020 vag_connect".split(),
+    ("weather_alerts", None): "blitzortung".split(),
+    ("weather_alerts.forecasts", "service"): "bureau_of_meteorology".split(),
+}
+
+# Those that start under Rooms although they serve the Home or a Person: they declare no
+# category, and their devices are not marked as services. A device in an Area is its Room's
+# either way, and the household can choose another place (DL-247).
+COMMUNITY_STARTS_IN_ROOMS = (
+    "ecoflow_cloud energidataservice evcc_intg flightradar24 fusion_solar huawei_solar icloud3 "
+    "kia_uvo nordpool ocpp sigen solarman teamtracker tesla_custom zendure_ha"
+).split()

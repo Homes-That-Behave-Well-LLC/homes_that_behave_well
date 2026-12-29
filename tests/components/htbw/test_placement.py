@@ -22,7 +22,7 @@ from custom_components.htbw.placement import (
 )
 from custom_components.htbw.subjects import _capability_candidates, room_capabilities
 
-from .most_used_integrations import HOME, PERSON, ROOM
+from .most_used_integrations import COMMUNITY, COMMUNITY_STARTS_IN_ROOMS, HOME, PERSON, ROOM
 
 _COMPONENTS = Path(components.__path__[0])
 
@@ -152,6 +152,21 @@ def test_the_200_most_used_integrations_have_their_reviewed_place() -> None:
         kind = str(manifest.get("integration_type", "hub"))
         found[domain] = suggested_place(categories, kind, device=True, marked=False)
     assert found == expected
+
+
+def test_popular_community_integrations_all_have_a_place() -> None:
+    """DL-246 clause 5: every one is placed; those that start in the wrong place are known."""
+    found: dict[str, str] = {}
+    for (category, kind), domains in COMMUNITY.items():
+        assert not category or category.partition(".")[0] in CATEGORY_PLACES
+        place = suggested_place([category] if category else [], kind, device=True, marked=False)
+        found.update(dict.fromkeys(domains, place))
+    assert len(found) == 123
+    counts = {place: list(found.values()).count(place) for place in ("place", "home", "person")}
+    assert counts == {"place": 110, "home": 10, "person": 3}
+    # A device its integration marks as a service starts under the Home instead.
+    assert suggested_place([], None, device=True, marked=True) == "home"
+    assert {found[domain] for domain in COMMUNITY_STARTS_IN_ROOMS} == {"place"}
 
 
 def test_every_home_assistant_category_is_mapped() -> None:

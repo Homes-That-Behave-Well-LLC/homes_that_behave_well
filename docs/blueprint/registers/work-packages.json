@@ -2067,7 +2067,7 @@
      ],
      "from": "DL-246 clauses 1 to 5",
      "decision": "DL-246",
-     "status": "PARTIAL: built (placement.py; the administrator's choice under DL-247); not built: setting up Home and Person items placed by it (WP-25, WP-26), and the check of popular community integrations",
+     "status": "BUILT, not Owner accepted (placement.py; the administrator's choice under DL-247; Home and Person setup, WP-26 and WP-25). Popular community integrations checked 2026-12-29: 15 of 123 start under Rooms although they serve the Home or a Person (tests/components/htbw/most_used_integrations.py)",
      "tracked_in": "#251"
     },
     {

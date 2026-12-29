@@ -245,8 +245,8 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 |---|---|
 | REQUIREMENT | 349 |
 | FEATURE-LEVEL ONLY | 632 |
-| UNRESOLVED | 160 |
-| Total | 1141 |
+| UNRESOLVED | 161 |
+| Total | 1142 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.
