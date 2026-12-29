@@ -543,7 +543,7 @@ at home-assistant/frontend `119e077` (§5). Single-ink variants are in `subjects
   - *Home Assistant First.* This is the native mechanism: Home Assistant 2026.3 and later serve a custom
     integration's own `brand/` images through the brands proxy, and a missing logo falls back to the
     icon
-    (https://developers.home-assistant.io/blog/2026/02/24/brands-proxy-api,
+    (https://contributors.home-assistant.io/blog/2026/02/24/brands-proxy-api/,
     https://contributors.home-assistant.io/core/integrations/brands/). Core integrations get the same
     images from `home-assistant/brands`. No frontend code and no new dependency is involved.
   - *Packaging.* `scripts/deploy-to-ha.ps1` copies the committed `custom_components/htbw` tree, and the

@@ -2011,6 +2011,8 @@ bringing the total to 186: `../models/communication.md` and
 **Updated 2026-12-23 (WP-20 People lifecycle and Guest alignment; DL-228)**: `decision-ledger.md` (Canonical governance) gains **DL-228**, the Owner's Guest semantics, native Person ownership (no native Person deletion from Core) and the Remove BehavesWell Setup reset contract. `../patterns/ui-patterns.md` (Active — subordinate) records DL-228 under People and in the Unsaved Changes surface inventory. `../patterns/core-object-experience-standard.md` (Active — subordinate, 0.5.0) records the approved Guest wording, the native Person ownership rule and the Remove BehavesWell Setup standard, not yet built.
 
 
+**Updated 2026-12-29 (Home Assistant contributors site review)**: `home-assistant-distribution-and-quality-standard.md` (Operational) gains §1.1, which part of Home Assistant's current documentation to read for each kind of change; `home-assistant-quality.md` (Operational) gains §7.1, the review findings. Old documentation addresses are replaced in `../architecture/home-assistant-boundary.md`, `../architecture/performance-aware-voice-processing-specification.md`, `../architecture/behaveswell-visual-identity-and-iconography.md` and the blueprint registers; accepted ADRs and ledger rows are unchanged.
+
 ---
 
 ## Related documents

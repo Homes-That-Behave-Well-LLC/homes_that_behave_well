@@ -298,6 +298,28 @@ must be re-assessed in that change.
 | Private vulnerability reporting, secret scanning | Disabled (recommend enabling both) |
 | Releases | None (see section 4) |
 
+## 7.1 Review of the new Home Assistant contributors site (2026-12-29)
+
+Requested by the Owner. The site's text was downloaded on 2026-12-29 and compared with Integration `htbw` **0.19.0** plus the
+unreleased work on `main`, and App **0.1.5**. The 54 Quality Scale rules and their tiers are unchanged
+from section 2. This is a targeted comparison, not a new rule-by-rule assessment, and claims no tier. Pages that
+set rules for an integration, a panel or an App were compared with the code; pages about contributing to
+Home Assistant itself were only checked for obligations on this repository.
+
+| Area | Finding | Result |
+|---|---|---|
+| Quality Scale `test-coverage` (Silver) | More than 95 % of every module is required. The 100 % in section 6 was measured on 2026-11-08; coverage is not measured in CI, and many modules were added since. | **Gap: current evidence missing** |
+| UI text and translation | All text people see is expected to go through translations. Integration text does (`translations/en.json`). The panel's text is English only, in `frontend/strings.js`; the site says never to put user-facing text directly in code. | **Gap** |
+| UI text, *Remove or delete* | "Delete" is for what is gone for good. *Remove my voice profile* permanently deletes the voice profile. | **Wording gap** |
+| Right to left | Logical CSS properties are expected. Some panel styles use left and right. | **Gap, small** |
+| Apps | A custom `apparmor.txt` raises the security rating by 1, to the maximum of 8 (7 now by the published formula). `icon.png` and `logo.png` are still absent. | Optional improvement |
+| Marketplace | The new optional manifest key `connectivity` is not set. Structure, manifest, `hacs.json`, brand images and validation are unchanged. | Optional |
+| Backup | Pre-backup and post-backup hooks in `backup.py` are the documented mechanism, as WP-24 plans. | Conforms to plan |
+| Confirmations, escaping, redaction, schemas, frontend serving | Safe choice focused first, specific button words, no closing by selecting outside; values escaped; `async_redact_data`; Probatio; versioned static files. | Meets |
+| Brand, Writing, Releases, Architecture, Data, Roadmap | No new obligation for this repository found. Companion apps and OS do not apply today. | No change |
+
+The gaps are carried by WP-70 (Issue #259).
+
 ## 8. Owner decisions recorded
 
 1. Publish the first GitHub release of the Integration (prerequisite for catalog and version display).

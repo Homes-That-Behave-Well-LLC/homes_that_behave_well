@@ -323,12 +323,12 @@ WSL must not access H:, deploy, relocate/clone the repository, reuse the Windows
 `.venv`, or perform Git branch/commit/push/reset/clean operations. Git publication
 and deployment remain Windows-only.
 
-The test target is **Home Assistant Core 2026.11.0**, using **Python 3.14.2 or
+The test target is **Home Assistant Core 2026.12.4**, using **Python 3.14.2 or
 newer in the 3.14 series**. On Windows, select an **x64 Python interpreter**, even
 on an ARM64 host; the setup script checks the interpreter's actual wheel platform.
 Do not use the former ARM64 dependency overrides or replacement modules.
 
-**Native Windows test blocker:** the genuine 2026.11.0 dependencies install, but
+**Native Windows test blocker:** the genuine Core dependencies install, but
 the official pytest plugin imports `homeassistant.runner`, which unconditionally
 imports the Unix-only `fcntl` module. Test collection therefore fails on Windows,
 including x64 Python. Installing another package or substituting a fake `fcntl`
@@ -338,12 +338,12 @@ The Windows setup script validates dependencies, not test readiness.
 
 [requirements-dev.txt](requirements-dev.txt) pins Core and the official
 `pytest-homeassistant` package to the same release. The
-[upstream test package](https://github.com/home-assistant/core/tree/2026.11.0/packages/pytest-homeassistant)
+[upstream test package](https://github.com/home-assistant/core/tree/2026.12.4/packages/pytest-homeassistant)
 replaces `pytest-homeassistant-custom-component`; do not install both.
 Dependencies must resolve normally, without `--no-deps` or metadata overrides.
 The pytest settings follow the official package's instructions, including disabling
 the separate respx plugin so Home Assistant can install its HTTP client alias first.
-The integration's form schemas use Probatio, as required by the 2026.11.0 form API.
+The integration's form schemas use Probatio, as required by the form API since 2026.11.0.
 
 In PowerShell, from the repository root, supply the full path of an existing
 Python interpreter:

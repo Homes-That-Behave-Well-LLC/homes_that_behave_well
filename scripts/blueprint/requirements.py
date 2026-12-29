@@ -33,7 +33,7 @@ BLUEPRINT = ROOT / "docs" / "blueprint"
 REGISTERS = BLUEPRINT / "registers"
 LEDGER = ROOT / "docs" / "governance" / "decision-ledger.md"
 QUALITY = ROOT / "docs" / "governance" / "home-assistant-quality.md"
-RULE_URL = "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/{}/"
+RULE_URL = "https://contributors.home-assistant.io/core/quality-scale/{}/"
 BASELINE_SHA = "7c43fd3"
 
 # Canonical contracts (and the Active performance contract that governs CAP-190): default feature,

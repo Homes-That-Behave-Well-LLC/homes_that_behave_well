@@ -142,7 +142,7 @@ release before treating any version-sensitive detail as permanent.
 | DL-30 element | Finding |
 |---|---|
 | Capability evaluated | `homeassistant.helpers.floor_registry.FloorRegistry` |
-| Source | `homeassistant/helpers/floor_registry.py` (`async_create`, `async_update`, `async_delete`, `async_reorder`, `async_get_floor`, `async_get_floor_by_name`, `async_get_floors_by_alias`, `async_list_floors`, `EVENT_FLOOR_REGISTRY_UPDATED`), commit `c571d9d3a96e6fda0a23e754ca0f2906ae63ee84`; `https://developers.home-assistant.io/docs/area_registry_index/` (official, current) |
+| Source | `homeassistant/helpers/floor_registry.py` (`async_create`, `async_update`, `async_delete`, `async_reorder`, `async_get_floor`, `async_get_floor_by_name`, `async_get_floors_by_alias`, `async_list_floors`, `EVENT_FLOOR_REGISTRY_UPDATED`), commit `c571d9d3a96e6fda0a23e754ca0f2906ae63ee84`; `https://contributors.home-assistant.io/core/integrations/area-registry/` (official, current) |
 | Constitutional requirement served | OD-10 (scope hierarchy; whether Floors are first-class) |
 | Verified | Full read and CRUD API exists for integrations; every create/update/delete/reorder fires `EVENT_FLOOR_REGISTRY_UPDATED` with `{action, floor_id}` on the event bus, so an integration may observe Floor registry changes without polling; **a Floor does not hold a membership list** — each Area registry entry instead carries its own `floor_id`, so "which Areas belong to this Floor" is answered by querying Areas, not the Floor registry |
 | Remaining gap | None for the literal item-2 question (read, membership, change-notification) |
@@ -185,7 +185,7 @@ release before treating any version-sensitive detail as permanent.
 | DL-30 element | Finding |
 |---|---|
 | Capability evaluated | Recorder long-term statistics for `sensor` entities |
-| Source | `https://developers.home-assistant.io/docs/core/entity/sensor/#long-term-statistics` (official, current) |
+| Source | `https://contributors.home-assistant.io/core/entities/sensor/#long-term-statistics` (official, current) |
 | Constitutional requirement served | OD-35 (historical retrieval and access), resolved as **DL-130** |
 | Verified | For `state_class: MEASUREMENT`, Home Assistant compiles **hourly min/max/mean every 5 minutes**; for `TOTAL`/`TOTAL_INCREASING`, it compiles a **sum** on the same cadence. The mechanism and its hourly resolution for a "brightest today"-style query are documented and current |
 | Remaining gap | Whether the statistics **retrieval** function reports an unreported interval **coverage gap** explicitly, or silently omits/interpolates it, is **not established** by this citation — this is the constitutionally load-bearing half of item 12 under `temporal-record.md`'s "a reconstruction containing an unreported gap is a defect" |
@@ -284,7 +284,7 @@ only where documentation was insufficient). **No architecture decision is made h
 | DL-30 element | Finding |
 |---|---|
 | Capability evaluated | Satellite/pipeline voice activity detection (VAD), wake-word engine configuration, per-Room media-player-state availability, and documented Assist pipeline extension points |
-| Source | [Assist pipelines](https://developers.home-assistant.io/docs/voice/pipelines/) (official developer docs, current); [The Home Assistant approach to wake words](https://www.home-assistant.io/voice_control/about_wake_word/) (official, current) |
+| Source | [Assist pipelines](https://contributors.home-assistant.io/core/internals/assist-pipelines/) (official developer docs, current); [The Home Assistant approach to wake words](https://www.home-assistant.io/voice_control/about_wake_word/) (official, current) |
 | Verified | **Wake word:** three engine families documented — openWakeWord (server-side default), microWakeWord (on-device, ESP32-S3 class and Android Companion App), Porcupine (29 words, alternative). Per-satellite wake word is user-selectable ("Users can pick per configured voice assistant what wake word to listen for"). **VAD:** two distinct, both documented — client-side VAD ("Clients should avoid unnecessary audio streaming by using a local voice activity detector") and Home Assistant's own internal VAD, which extends the wake-word timeout while speech continues; the pipeline additionally emits explicit `stt-vad-start`/`stt-vad-end` events with millisecond-relative timestamps marking a voice command's observed start and end. **Audio-enhancement configuration** (closest documented analogue to "sensitivity"): `noise_suppression_level` (0–4), `auto_gain_dbfs` (0–31), `volume_multiplier`, all documented `input` fields of the `wake_word` pipeline stage. **Pipeline extension points:** the four-stage sequence (`wake_word` → `stt` → `intent` → `tts`) is run via the documented `assist_pipeline/run` WebSocket command with a full documented event stream (`run-start`/`run-end`, per-stage start/end events) and a complete documented error-code taxonomy (`wake-engine-missing`, `wake-word-timeout`, `stt-no-text-recognized`, etc.) |
 | Remaining gap | Per-Room `media_player` state availability was not re-fetched this session; it is already established via this document's existing Area/entity-registry evidence (an entity's Area assignment makes its state queryable per-Room) and `truth.md`'s existing acceptance of *"the television is in use"* as a Fact |
 | Why a lower layer cannot satisfy it | Not applicable — Step A is a native-capability inventory, not a justification for building anything |
@@ -916,7 +916,7 @@ had a canonical, implemented requirement for a native projection.**
 
 | Native construct | Disposition |
 |---|---|
-| **Area** | Rejected. No native "Area composed of Areas" concept is documented (`https://developers.home-assistant.io/docs/area_registry_index/`); inventing one risks a second physical-topology authority competing with the constituent Areas, which **DL-31** forbids |
+| **Area** | Rejected. No native "Area composed of Areas" concept is documented (`https://contributors.home-assistant.io/core/integrations/area-registry/`); inventing one risks a second physical-topology authority competing with the constituent Areas, which **DL-31** forbids |
 | **Floor** | Rejected for this purpose. Floor already exists for native physical hierarchy ("Downstairs", "Upstairs"), independently satisfying the household's broader-grouping need per **DL-67** — reusing it for a curated conversational context would blur that distinction |
 | **Group** | Rejected as a representation. An entity group carries targets, never vocabulary, participation, or interaction context; Concierge's own execution may still use a native group internally as a target-set optimization (**DL-31**, **DL-55**), which represents nothing about the Merged Room itself |
 | **Scene** | Rejected. A Merged Room's configured outcome may resolve to a Scene or script as its execution target (**DL-55**), but a Merged Room is never itself a Scene |
@@ -927,7 +927,7 @@ is needed, but because one would be unsafe: [contextual-vocabulary.md](../models
 "resolution compiles down to native targets" rule means HTBW's vocabulary layer already resolves a
 term to a concrete, governed entity/device target set **before** any native targeting occurs. A native
 Area or Label standing in for a Merged Room would let Home Assistant's own **built-in** conversation
-agent resolve it directly through native area-slot matching (`https://developers.home-assistant.io/docs/voice/overview/`,
+agent resolve it directly through native area-slot matching (`https://contributors.home-assistant.io/core/internals/assist-pipelines/`,
 `https://www.home-assistant.io/voice_control/aliases/`), bypassing HTBW's curated participation,
 exclusions, and the **DL-66** Exposure ceiling for exactly the interaction context **DL-67** exists to
 curate.
@@ -954,10 +954,10 @@ targeting occurs.**
 
 | Claim | Documentation | Proves | Does not prove |
 |---|---|---|---|
-| The Assist Pipeline runs wake word, Speech-to-Text, Conversation/Intent, Text-to-Speech in order | `https://developers.home-assistant.io/docs/voice/overview/`, `https://developers.home-assistant.io/docs/voice/pipelines/` | The documented stage sequence and WebSocket run API | Nothing about HTBW-specific vocabulary or command semantics |
-| A Conversation entity implements `async_handle_message(user_input: ConversationInput, chat_log)` and receives `text`, `context`, `conversation_id`, `language` | `https://developers.home-assistant.io/docs/core/entity/conversation` | The documented custom-agent extension point and its documented input fields | That any additional metadata (confidence, Area, device beyond an optional pipeline-level `device_id`) is available |
-| An Intent carries `hass`, `platform`, `intent_type`, `slots`, `text_input`, `language` | `https://developers.home-assistant.io/docs/intent_index/` | The documented Intent object shape | A confidence score or alternative transcript |
-| The Conversation API returns `continue_conversation`, a `conversation_id`, and a `response` of type `action_done`, `query_answer`, or `error` (`no_intent_match`, `no_valid_targets`, `failed_to_handle`, `unknown`) | `https://developers.home-assistant.io/docs/intent_conversation_api` | Home Assistant's own documented no-match/error taxonomy and multi-turn tracking | That a custom agent may see recognition confidence or a ranked alternative-candidate list |
+| The Assist Pipeline runs wake word, Speech-to-Text, Conversation/Intent, Text-to-Speech in order | `https://contributors.home-assistant.io/core/internals/assist-pipelines/`, `https://contributors.home-assistant.io/core/internals/assist-pipelines/` | The documented stage sequence and WebSocket run API | Nothing about HTBW-specific vocabulary or command semantics |
+| A Conversation entity implements `async_handle_message(user_input: ConversationInput, chat_log)` and receives `text`, `context`, `conversation_id`, `language` | `https://contributors.home-assistant.io/core/entities/conversation/` | The documented custom-agent extension point and its documented input fields | That any additional metadata (confidence, Area, device beyond an optional pipeline-level `device_id`) is available |
+| An Intent carries `hass`, `platform`, `intent_type`, `slots`, `text_input`, `language` | `https://contributors.home-assistant.io/core/internals/intents/` | The documented Intent object shape | A confidence score or alternative transcript |
+| The Conversation API returns `continue_conversation`, a `conversation_id`, and a `response` of type `action_done`, `query_answer`, or `error` (`no_intent_match`, `no_valid_targets`, `failed_to_handle`, `unknown`) | `https://contributors.home-assistant.io/core/internals/conversation-api/` | Home Assistant's own documented no-match/error taxonomy and multi-turn tracking | That a custom agent may see recognition confidence or a ranked alternative-candidate list |
 | Custom sentences may extend or create an intent, with slots and a templated conversation response, via a sentence trigger | `https://www.home-assistant.io/voice_control/custom_sentences/` | A native, documented mechanism for household-declared phrases and responses | That native sentence matching can be intercepted, re-ranked, or confirmed by an external agent |
 | `light.turn_on` accepts brightness, color, color temperature, effect, and transition as **optional** parameters | `https://www.home-assistant.io/integrations/light/` | That omitting these parameters is supported | That omission universally restores a previously set brightness — actual behaviour is device/integration-specific |
 
@@ -1331,10 +1331,10 @@ thing**; this one says **how each is referenced, extended, and projected**.
 
 | Claim | Documentation |
 |---|---|
-| Device properties, and manual device registration by an integration against a config entry | `https://developers.home-assistant.io/docs/device_registry_index/` |
-| Integration-initiated device removal is opt-in through `async_remove_config_entry_device` | `https://developers.home-assistant.io/docs/device_registry_index/` |
-| `entry_type` accepts only `None` or the `service` member — **there is no extensible device-level classification field** | `https://developers.home-assistant.io/docs/device_registry_index/` |
-| Entity registration requires a stable `unique_id`, with documented acceptable and unacceptable sources | `https://developers.home-assistant.io/docs/entity_registry_index/` |
+| Device properties, and manual device registration by an integration against a config entry | `https://contributors.home-assistant.io/core/integrations/device-registry/` |
+| Integration-initiated device removal is opt-in through `async_remove_config_entry_device` | `https://contributors.home-assistant.io/core/integrations/device-registry/` |
+| `entry_type` accepts only `None` or the `service` member — **there is no extensible device-level classification field** | `https://contributors.home-assistant.io/core/integrations/device-registry/` |
+| Entity registration requires a stable `unique_id`, with documented acceptable and unacceptable sources | `https://contributors.home-assistant.io/core/entities/registry/` |
 | Labels apply to areas, devices, entities, automations, scenes, scripts, and helpers, and can be used as targets | `https://www.home-assistant.io/docs/organizing/labels/` |
 | A configuration entry can be selected, returning its entry ID, optionally filtered to one integration | `https://www.home-assistant.io/docs/blueprint/selectors/` |
 | A conversation agent can be selected, returning its ID; an Assist pipeline can be selected | `https://www.home-assistant.io/docs/blueprint/selectors/` |
@@ -1541,12 +1541,12 @@ review. It records what was evaluated, what remains, and which decision each fin
 
 | Capability | Documentation | Verified |
 |---|---|---|
-| Architecture overview | `https://developers.home-assistant.io/docs/architecture_index/` | Yes |
-| Entity registry | `https://developers.home-assistant.io/docs/entity_registry_index/` | Yes |
-| Device registry | `https://developers.home-assistant.io/docs/device_registry_index/` | Yes |
-| Area registry | `https://developers.home-assistant.io/docs/area_registry_index/` | Yes |
-| Built-in intents | `https://developers.home-assistant.io/docs/intent_builtin/` | Yes |
-| Repairs platform | `https://developers.home-assistant.io/docs/core/platform/repairs/` | Yes |
+| Architecture overview | `https://contributors.home-assistant.io/architecture/big-picture/` | Yes |
+| Entity registry | `https://contributors.home-assistant.io/core/entities/registry/` | Yes |
+| Device registry | `https://contributors.home-assistant.io/core/integrations/device-registry/` | Yes |
+| Area registry | `https://contributors.home-assistant.io/core/integrations/area-registry/` | Yes |
+| Built-in intents | `https://contributors.home-assistant.io/core/internals/built-in-intents/` | Yes |
+| Repairs platform | `https://contributors.home-assistant.io/core/integrations/repairs/` | Yes |
 | Repairs | `https://www.home-assistant.io/integrations/repairs/` | Yes |
 | Recorder | `https://www.home-assistant.io/integrations/recorder/` | Yes |
 | Activity | `https://www.home-assistant.io/integrations/logbook/` | Yes |

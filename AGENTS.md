@@ -211,7 +211,8 @@ curated links live in `docs/blueprint/registers/test-requirement-map.json`.
   the issue conflicts with higher authority: **stop**, document the conflict, recommend a correction.
 - **Home Assistant First** (P21, DL-30, DL-155 in [docs/architecture/principles.md](docs/architecture/principles.md)):
   record the native-first evaluation with the official documentation consulted and a Core integration
-  that uses the pattern.
+  that uses the pattern. The official documentation is <https://contributors.home-assistant.io/>; section
+  1.1 of the quality standard below says which part to read for each kind of change.
 - **Gold quality gate:** section 6.1 of
   [docs/governance/home-assistant-distribution-and-quality-standard.md](docs/governance/home-assistant-distribution-and-quality-standard.md).
   Gold is the minimum release gate; Platinum is the engineering north star (DL-155, DL-172 §2). Never

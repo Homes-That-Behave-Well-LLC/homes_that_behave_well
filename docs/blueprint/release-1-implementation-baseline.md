@@ -672,7 +672,7 @@ Automated tests are never acceptance.
 #### WP-70 — Gold evidence completion and External Storage documentation
 
 - **Objective:** Gold evidence completion (all rules, including those that lose their exemption when entities and devices appear) and External Storage documentation (#213).
-- **Deliverables:** Quality checklist evidence
+- **Deliverables:** Quality checklist evidence, Current test coverage for every module, measured (test-coverage, Silver; last measured 2026-11-08), Panel text through a translation mechanism, and right-to-left layout (home-assistant-quality.md section 7.1), Delete, not Remove, for the permanent deletion of a voice profile (wording needs Owner approval), Optional: App AppArmor profile, App icon and logo, manifest connectivity
 - **Automated tests:** Quality checklist
 - **HA-DEV validation:** Owner Gold review
 - **Owner acceptance / definition of done:** Owner Gold review; Platinum gaps recorded

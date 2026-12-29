@@ -25,6 +25,34 @@ apply:
 Blogs, forum posts, and third-party tutorials are not authority. Remembered rule lists are not
 authority: re-read the rules when you assess.
 
+### 1.1 Where to look first
+
+The site above replaced `developers.home-assistant.io` and `design.home-assistant.io`. **Read the live
+page each time a rule is applied.** Do not keep a copy of the site in a repository or treat a saved copy
+as current: any copy made for searching is temporary and is downloaded again for the next review. Every
+page is also Markdown at its address plus `index.md`; <https://contributors.home-assistant.io/llms.txt>
+lists every page.
+
+| Before you change | Read |
+|---|---|
+| Any integration code | [Core](https://contributors.home-assistant.io/core/), [Quality Scale rules](https://contributors.home-assistant.io/core/quality-scale/rules/), [deprecations](https://contributors.home-assistant.io/core/development/deprecating/) |
+| A screen, dialog, control or its words | [Design](https://contributors.home-assistant.io/design/), [accessibility](https://contributors.home-assistant.io/design/foundations/accessibility/), [UI text](https://contributors.home-assistant.io/design/ui-text/) |
+| Panel code | [Frontend](https://contributors.home-assistant.io/frontend/), [custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/) |
+| Text people read in more than one language | [Translate](https://contributors.home-assistant.io/translate/), [integration translations](https://contributors.home-assistant.io/core/integrations/translations/) |
+| Access, secrets, diagnostics, WebSocket commands or file paths | [Security](https://contributors.home-assistant.io/security/) |
+| Statistics, history or stored data | [Data](https://contributors.home-assistant.io/data/) |
+| A Home Assistant App | [Apps](https://contributors.home-assistant.io/apps/), [security rating](https://contributors.home-assistant.io/apps/reference/security-rating/) |
+| Packaging, a release or a catalog submission | [Marketplace](https://contributors.home-assistant.io/marketplace/), [Releases](https://contributors.home-assistant.io/releases/) |
+| Use of the Home Assistant name, logo or images | [Brand](https://contributors.home-assistant.io/brand/) |
+| User documentation | [Writing](https://contributors.home-assistant.io/writing/), [glossary](https://contributors.home-assistant.io/glossary/) |
+| An architectural choice Home Assistant may already have made or planned | [Architecture](https://contributors.home-assistant.io/architecture/), [Roadmap](https://contributors.home-assistant.io/roadmap/) |
+| Anything contributed to Home Assistant's own repositories | [AI policy](https://contributors.home-assistant.io/start/ai-policy/): a person must understand and explain every change; autonomous agents may not contribute |
+
+[Companion apps](https://contributors.home-assistant.io/companion/) and
+[OS and Supervisor](https://contributors.home-assistant.io/os/) apply only when a change depends on them.
+Accepted ADRs and decision-ledger rows keep the addresses they were approved with; the old addresses
+they cite redirected to the matching new pages when checked on 2026-12-29.
+
 **Home Assistant first** (principle **P21**): before building a mechanism, find the official Home
 Assistant pattern (config entries, subentries, options, reconfigure, Repairs, diagnostics, discovery,
 selectors, translations, registries, exception hierarchy) and a Core integration that uses it.

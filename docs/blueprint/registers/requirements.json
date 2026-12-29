@@ -135313,7 +135313,7 @@
    "quality": {
     "rule": "action-setup",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/action-setup/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/action-setup/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No actions registered.",
     "gate": "GOLD GATE",
@@ -135387,7 +135387,7 @@
    "quality": {
     "rule": "appropriate-polling",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/appropriate-polling/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/appropriate-polling/",
     "assessed_status": "PASS",
     "assessment_evidence": "Only the optional App status is pulled: every 300 s, 10 s timeout (const.py). No polled entities.",
     "gate": "GOLD GATE",
@@ -135461,7 +135461,7 @@
    "quality": {
     "rule": "brands",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/brands/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/brands/",
     "assessed_status": "PASS",
     "assessment_evidence": "custom_components/htbw/brand/",
     "gate": "GOLD GATE",
@@ -135535,7 +135535,7 @@
    "quality": {
     "rule": "common-modules",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/common-modules/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/common-modules/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No coordinator and no entity base class.",
     "gate": "GOLD GATE",
@@ -135609,7 +135609,7 @@
    "quality": {
     "rule": "config-flow",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/config-flow/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/config-flow/",
     "assessed_status": "PASS",
     "assessment_evidence": "UI-only setup; data_description on every field; retention in options, App connection in data.",
     "gate": "GOLD GATE",
@@ -135683,7 +135683,7 @@
    "quality": {
     "rule": "config-flow-test-coverage",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/config-flow-test-coverage/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/config-flow-test-coverage/",
     "assessed_status": "PASS",
     "assessment_evidence": "config_flow.py 100 %; error-then-recovery (test_add_room_area_not_found_shows_error), duplicate abort, invalid discovery, options, discovery reconcile.",
     "gate": "GOLD GATE",
@@ -135757,7 +135757,7 @@
    "quality": {
     "rule": "dependency-transparency",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/dependency-transparency/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/dependency-transparency/",
     "assessed_status": "PASS",
     "assessment_evidence": "requirements: []; uses Home Assistant's aiohttp session only.",
     "gate": "GOLD GATE",
@@ -135831,7 +135831,7 @@
    "quality": {
     "rule": "docs-actions",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-actions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-actions/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No actions; the user guide states so.",
     "gate": "GOLD GATE",
@@ -135905,7 +135905,7 @@
    "quality": {
     "rule": "docs-conditions",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-conditions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-conditions/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No conditions; stated.",
     "gate": "GOLD GATE",
@@ -135979,7 +135979,7 @@
    "quality": {
     "rule": "docs-high-level-description",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-high-level-description/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-high-level-description/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"What HTBW is\".",
     "gate": "GOLD GATE",
@@ -136053,7 +136053,7 @@
    "quality": {
     "rule": "docs-installation-instructions",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-installation-instructions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-installation-instructions/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Prerequisites\", \"Install the Integration\".",
     "gate": "GOLD GATE",
@@ -136127,7 +136127,7 @@
    "quality": {
     "rule": "docs-removal-instructions",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-removal-instructions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-removal-instructions/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Remove HTBW\". DL-179: the section states that removing the entry also deletes its Merged Place recovery evidence (M-6 Option A, Owner decision 2026-12-11; deleting one Merged Place keeps it).",
     "gate": "GOLD GATE",
@@ -136201,7 +136201,7 @@
    "quality": {
     "rule": "docs-triggers",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-triggers/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-triggers/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No triggers; stated.",
     "gate": "GOLD GATE",
@@ -136275,7 +136275,7 @@
    "quality": {
     "rule": "entity-event-setup",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-event-setup/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-event-setup/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -136349,7 +136349,7 @@
    "quality": {
     "rule": "entity-unique-id",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-unique-id/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-unique-id/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -136423,7 +136423,7 @@
    "quality": {
     "rule": "has-entity-name",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/has-entity-name/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/has-entity-name/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -136497,7 +136497,7 @@
    "quality": {
     "rule": "runtime-data",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/runtime-data/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/runtime-data/",
     "assessed_status": "PASS",
     "assessment_evidence": "entry.runtime_data = HTBWRuntimeData(...)",
     "gate": "GOLD GATE",
@@ -136571,7 +136571,7 @@
    "quality": {
     "rule": "test-before-configure",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/test-before-configure/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/test-before-configure/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "Setup connects to nothing: the household entry needs no connection, and the App is an optional DL-41 dependency whose discovery payload is validated (_discovery_connection) before use.",
     "gate": "GOLD GATE",
@@ -136645,7 +136645,7 @@
    "quality": {
     "rule": "test-before-setup",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/test-before-setup/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/test-before-setup/",
     "assessed_status": "PASS",
     "assessment_evidence": "Invalid stored Room data raises a translated ConfigEntryError. App absence or failure is deliberately not a setup failure (DL-41).",
     "gate": "GOLD GATE",
@@ -136719,7 +136719,7 @@
    "quality": {
     "rule": "unique-config-entry",
     "tier": "Bronze",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/unique-config-entry/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/unique-config-entry/",
     "assessed_status": "PASS",
     "assessment_evidence": "HOUSEHOLD_UNIQUE_ID; one Room per Area.",
     "gate": "GOLD GATE",
@@ -136793,7 +136793,7 @@
    "quality": {
     "rule": "action-exceptions",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/action-exceptions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/action-exceptions/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No actions.",
     "gate": "GOLD GATE",
@@ -136867,7 +136867,7 @@
    "quality": {
     "rule": "config-entry-unloading",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/config-entry-unloading/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/config-entry-unloading/",
     "assessed_status": "PASS",
     "assessment_evidence": "async_unload_entry; every listener via entry.async_on_unload; test_setup_and_unload_entry, reload tests.",
     "gate": "GOLD GATE",
@@ -136943,7 +136943,7 @@
    "quality": {
     "rule": "docs-configuration-parameters",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-configuration-parameters/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-configuration-parameters/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide documents the one option.",
     "gate": "GOLD GATE",
@@ -137017,7 +137017,7 @@
    "quality": {
     "rule": "docs-installation-parameters",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-installation-parameters/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-installation-parameters/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide tables for setup and Room fields.",
     "gate": "GOLD GATE",
@@ -137091,7 +137091,7 @@
    "quality": {
     "rule": "entity-unavailable",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-unavailable/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-unavailable/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -137165,7 +137165,7 @@
    "quality": {
     "rule": "integration-owner",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/integration-owner/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/integration-owner/",
     "assessed_status": "PASS",
     "assessment_evidence": "codeowners: [\"@tom-tagmdl\"], .github/CODEOWNERS.",
     "gate": "GOLD GATE",
@@ -137239,7 +137239,7 @@
    "quality": {
     "rule": "log-when-unavailable",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/log-when-unavailable/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/log-when-unavailable/",
     "assessed_status": "PASS",
     "assessment_evidence": "One info log per App outcome transition (VoiceEvidenceManager._set), not per poll.",
     "gate": "GOLD GATE",
@@ -137313,7 +137313,7 @@
    "quality": {
     "rule": "parallel-updates",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/parallel-updates/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/parallel-updates/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entity platforms.",
     "gate": "GOLD GATE",
@@ -137387,7 +137387,7 @@
    "quality": {
     "rule": "reauthentication-flow",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/reauthentication-flow/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/reauthentication-flow/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No user-entered credential. The App secret is generated by the App and re-provisioned by Supervisor Discovery; a Repair tells the user to restart the App.",
     "gate": "GOLD GATE",
@@ -137461,7 +137461,7 @@
    "quality": {
     "rule": "test-coverage",
     "tier": "Silver",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/test-coverage/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/test-coverage/",
     "assessed_status": "PASS",
     "assessment_evidence": "100 % of every module (official pytest harness, 2026-11-08; External Storage Foundation module added 2026-11-10, tests/components/htbw/test_external_storage.py, including idempotence and sibling-ownership-safety coverage per DL-151 SS2.6). #212 adds tests/components/htbw/test_voice_identity.py, which tests each readiness prerequisite, each App outcome, enable/disable, file-safe removal, and diagnostics. The line-coverage percentage was not re-measured for #212 (pytest-cov is not installed in the standing WSL environment).",
     "gate": "GOLD GATE",
@@ -137535,7 +137535,7 @@
    "quality": {
     "rule": "devices",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/devices/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/devices/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No devices. HTBW Rooms are configuration, not HA Devices (README \"Object distinctions are preserved\").",
     "gate": "GOLD GATE",
@@ -137609,7 +137609,7 @@
    "quality": {
     "rule": "diagnostics",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/diagnostics/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/diagnostics/",
     "assessed_status": "PASS",
     "assessment_evidence": "diagnostics.py with async_redact_data; secret never read; person IDs redacted (tests). External Storage (#211) reports configured/outcome/root-initialized only — never the configured path (test_external_storage.py). #212: voice_identity reports enabled and the household-wide enrollment blocker only. It never includes a path, a per-Person consent, or biometric data (test_voice_identity.py). DL-179: merged_place_recovery reports loaded/protected, counts and event kinds only, with no identifiers, names or configuration (test_merged_recovery.py).",
     "gate": "GOLD GATE",
@@ -137688,7 +137688,7 @@
    "quality": {
     "rule": "discovery",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/discovery/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/discovery/",
     "assessed_status": "PASS",
     "assessment_evidence": "Supervisor (hassio) discovery of the App: async_step_hassio.",
     "gate": "GOLD GATE",
@@ -137762,7 +137762,7 @@
    "quality": {
     "rule": "discovery-update-info",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/discovery-update-info/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/discovery-update-info/",
     "assessed_status": "PASS",
     "assessment_evidence": "_abort_if_unique_id_configured(updates=...); test_repeated_discovery_reconciles_the_one_household_entry.",
     "gate": "GOLD GATE",
@@ -137838,7 +137838,7 @@
    "quality": {
     "rule": "docs-data-update",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-data-update/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-data-update/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"How data is updated\".",
     "gate": "GOLD GATE",
@@ -137912,7 +137912,7 @@
    "quality": {
     "rule": "docs-examples",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-examples/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-examples/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities, actions, or triggers to automate; stated in the user guide.",
     "gate": "GOLD GATE",
@@ -137986,7 +137986,7 @@
    "quality": {
     "rule": "docs-known-limitations",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-known-limitations/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-known-limitations/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Known limitations\".",
     "gate": "GOLD GATE",
@@ -138060,7 +138060,7 @@
    "quality": {
     "rule": "docs-supported-devices",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-supported-devices/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-supported-devices/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Supported devices\".",
     "gate": "GOLD GATE",
@@ -138134,7 +138134,7 @@
    "quality": {
     "rule": "docs-supported-functions",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-supported-functions/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-supported-functions/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"What HTBW provides\".",
     "gate": "GOLD GATE",
@@ -138208,7 +138208,7 @@
    "quality": {
     "rule": "docs-troubleshooting",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-troubleshooting/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-troubleshooting/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Troubleshooting\" (every Repair) plus a dedicated \"Authorizing External Storage for HTBW\" walkthrough (#211 remediation, Owner Decision 2026-11-09) covering every configuration.yaml state a household may already be in. #212: Voice Identity setup section and a row for each new Repair.",
     "gate": "GOLD GATE",
@@ -138282,7 +138282,7 @@
    "quality": {
     "rule": "docs-use-cases",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-use-cases/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/docs-use-cases/",
     "assessed_status": "PASS",
     "assessment_evidence": "User guide, \"Use cases\".",
     "gate": "GOLD GATE",
@@ -138356,7 +138356,7 @@
    "quality": {
     "rule": "dynamic-devices",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/dynamic-devices/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/dynamic-devices/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No devices.",
     "gate": "GOLD GATE",
@@ -138430,7 +138430,7 @@
    "quality": {
     "rule": "entity-category",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-category/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-category/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -138504,7 +138504,7 @@
    "quality": {
     "rule": "entity-device-class",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-device-class/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-device-class/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -138578,7 +138578,7 @@
    "quality": {
     "rule": "entity-disabled-by-default",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-disabled-by-default/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-disabled-by-default/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -138652,7 +138652,7 @@
    "quality": {
     "rule": "entity-translations",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/entity-translations/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/entity-translations/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities.",
     "gate": "GOLD GATE",
@@ -138726,7 +138726,7 @@
    "quality": {
     "rule": "exception-translations",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/exception-translations/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/exception-translations/",
     "assessed_status": "PASS",
     "assessment_evidence": "ConfigEntryError(translation_domain=..., translation_key=\"invalid_room_data\"); flow errors and aborts are translated.",
     "gate": "GOLD GATE",
@@ -138800,7 +138800,7 @@
    "quality": {
     "rule": "icon-translations",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/icon-translations/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/icon-translations/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No entities or actions.",
     "gate": "GOLD GATE",
@@ -138874,7 +138874,7 @@
    "quality": {
     "rule": "reconfiguration-flow",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/reconfiguration-flow/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/reconfiguration-flow/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "DL-216 (DEC-07 outcome C, Owner approved 2026-12-22; WP-14). Official exception: \"Integrations without settings in their config flow are exempt from this rule.\" Applies to the current configuration model only. The entry holds no household-entered setup data: async_step_user creates it with empty data, and async_step_hassio_confirm stores only the Voice Evidence connection Supervisor Discovery supplies, which discovery reconciles (test_repeated_discovery_reconciles_the_one_household_entry); the rest is Store initialization markers. The one setup question, the DL-145 retention choice, is an opti",
     "gate": "GOLD GATE",
@@ -138951,7 +138951,7 @@
    "quality": {
     "rule": "repair-issues",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/repair-issues/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/repair-issues/",
     "assessed_status": "PASS",
     "assessment_evidence": "Missing reference, migration conflict, App outcomes, retention sync, External Storage outcomes (#211: path_not_allowed — the primary first-run guided-authorization state, reported immediately with the exact selected path and a learn_more_url, not after a 3-miss threshold — plus media_path_not_supported, unavailable, read_only, write_failed, invalid_root, each of the latter raised only after it persists) — all actionable, none for transient states. #212 adds distinct App outcomes not_configured, not_ready, model_unavailable, encoder_unavailable, and external_storage_unavailable. not_configured ",
     "gate": "GOLD GATE",
@@ -139025,7 +139025,7 @@
    "quality": {
     "rule": "stale-devices",
     "tier": "Gold",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/stale-devices/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/stale-devices/",
     "assessed_status": "EXEMPT",
     "assessment_evidence": "No devices. Stale *references* are surfaced as Repairs instead.",
     "gate": "GOLD GATE",
@@ -139099,7 +139099,7 @@
    "quality": {
     "rule": "async-dependency",
     "tier": "Platinum",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/async-dependency/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/async-dependency/",
     "assessed_status": "PASS",
     "assessment_evidence": "A — already satisfied: no library; uses Home Assistant's aiohttp.",
     "gate": "NORTH STAR (not release-blocking)",
@@ -139173,7 +139173,7 @@
    "quality": {
     "rule": "inject-websession",
     "tier": "Platinum",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/inject-websession/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/inject-websession/",
     "assessed_status": "PASS",
     "assessment_evidence": "A — already satisfied: async_get_clientsession(hass).",
     "gate": "NORTH STAR (not release-blocking)",
@@ -139247,7 +139247,7 @@
    "quality": {
     "rule": "strict-typing",
     "tier": "Platinum",
-    "official_reference": "https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/strict-typing/",
+    "official_reference": "https://contributors.home-assistant.io/core/quality-scale/strict-typing/",
     "assessed_status": "PASS",
     "assessment_evidence": "B — adopted (one annotation fix); pyproject.toml sets mypy strict = true.",
     "gate": "NORTH STAR (not release-blocking)",
