@@ -23,7 +23,7 @@ body:
     attributes:
       label: Versions
       description: Home Assistant version, HTBW Integration version, and App version if installed.
-      placeholder: "Home Assistant 2026.11.0, HTBW 0.2.0, App 0.1.0"
+      placeholder: "Home Assistant 2026.12.4, HTBW 0.2.0, App 0.1.0"
     validations:
       required: true
   - type: textarea
