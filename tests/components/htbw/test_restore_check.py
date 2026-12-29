@@ -42,6 +42,7 @@ from custom_components.htbw.household import async_commit_settings
 from custom_components.htbw.person_connections import connections
 from custom_components.htbw.repairs import async_create_fix_flow
 from custom_components.htbw.restore_check import (
+    ISSUE_CHANGES,
     ISSUE_CONSENT,
     ISSUE_NOTICE,
     ISSUE_PAUSED,
@@ -68,7 +69,14 @@ from .test_stores import _issue, _restart
 from .test_voice_identity import URL, _branch, _options, _storage
 
 CARETAKER = "synthetic_alex"
-ISSUES = (ISSUE_WAITING, ISSUE_NOTICE, ISSUE_PAUSED, ISSUE_CONSENT, ISSUE_REFERENCE)
+ISSUES = (
+    ISSUE_WAITING,
+    ISSUE_NOTICE,
+    ISSUE_CHANGES,
+    ISSUE_PAUSED,
+    ISSUE_CONSENT,
+    ISSUE_REFERENCE,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -213,19 +221,115 @@ async def test_what_was_removed_after_the_backup_stays_removed(home: Home, app: 
     assert _calendar_view(home) == ("household",)
     assert not any(c.active for c in connections(home.trust))
     assert all(g["status"] != "active" for g in home.trust["grants"].values())
-    assert home.issues == {ISSUE_NOTICE}
+    assert home.issues == {ISSUE_CHANGES}
     shown = await _voice(home.admin)
     assert shown["consent"]["decided_by"]["acting"] == "restore_check"
     # The next ordinary start changes nothing and repeats nothing.
     checks = copy.deepcopy(integrity(home.trust)["checks"])
     await _restart(home.hass, home.entry)
-    assert integrity(home.trust)["checks"] == checks and home.issues == {ISSUE_NOTICE}
-    form = await home.fix(ISSUE_NOTICE)
-    assert form["step_id"] == "confirm" and form["description_placeholders"]["revoked"] == "6"
-    assert home.issues == {ISSUE_NOTICE}, "opening the notice is not reading it"
+    assert integrity(home.trust)["checks"] == checks and home.issues == {ISSUE_CHANGES}
+    form = await home.fix(ISSUE_CHANGES)
+    assert form["step_id"] == "confirm"
+    # One line for each thing that changed, and no word about anybody's consent (DL-254).
+    listed = form["description_placeholders"]["changes"].splitlines()
+    assert len(listed) == 4 and all("removed after the backup" in line for line in listed)
+    assert any("Guest can view Calendar" in line for line in listed)
+    assert any("uses Own (Calendar)" in line for line in listed)
+    assert sum("as their caretaker" in line for line in listed) == 1
+    assert home.issues == {ISSUE_CHANGES}, "opening the notice is not reading it"
     done = await process_repair_fix_flow(home.http, form["flow_id"], {})
     assert done["type"] == FlowResultType.CREATE_ENTRY
     assert not home.issues and not under_review(home.trust)
+
+
+async def test_what_was_given_again_waits_for_confirmation(home: Home, app: FakeApp) -> None:
+    """DL-254: paused, never ended; the voice profile stays, and each is decided on its own."""
+    copied = await home.backup()
+    for decision in ("withdraw", "grant"):
+        assert (await _consent(home.admin, decision))["success"]
+        await home.hass.async_block_till_done()
+    await _permit(home.admin, "household")
+    await _permit(home.admin, "household", "guest")
+    calendar = connections(home.trust)[0].resource
+    for vocabulary in ([], [{"name": "Own", "capability": "calendar", "resources": [calendar]}]):
+        saved = await _ws(
+            home.admin,
+            {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": vocabulary},
+        )
+        assert saved["success"], saved
+    person = await _ws(home.admin, {"type": "htbw/people/get", "person_id": OTHER})
+    relationship = _caretakers(person["result"])[CARETAKER]["relationship_id"]
+    for message in (
+        {"type": COMMAND_CARETAKER_REVOKE, "relationship_id": relationship},
+        {"type": COMMAND_CARETAKER_ASSIGN, "caretaker_id": CARETAKER},
+    ):
+        assert (await _ws(home.admin, {**message, "person_id": OTHER}))["success"]
+    await home.hass.async_block_till_done()
+    app.people, app.deletes = [SELF], []
+
+    await home.restore(copied)
+
+    assert app.deletes == [], "the voice profile is kept"
+    assert home.issues == {ISSUE_PAUSED, ISSUE_CONSENT}, "nothing else changed, so no list"
+    voice = await _voice(home.admin)
+    assert voice["consent"]["paused"] is True and voice["blocker"] == "consent_unconfirmed"
+    assert voice_identity_consent(home.entry, SELF) is ConsentState.NOT_GIVEN
+    form = await home.fix(ISSUE_PAUSED)
+    assert form["step_id"] == "choose" and form["description_placeholders"]["count"] == "5"
+    options = form["data_schema"][0]["selector"]["select"]["options"]
+    labels = [o["label"] for o in options]
+    assert "Guest can view Calendar" in labels and "Guest can view Mail" in labels
+    assert len(options) == 4, "a caretaker's permissions are one choice"
+    chosen = [o["value"] for o in options if o["label"] != "Guest can view Mail"]
+    done = await process_repair_fix_flow(home.http, form["flow_id"], {"turn_on": chosen})
+    assert done["type"] == FlowResultType.CREATE_ENTRY
+    await home.hass.async_block_till_done()
+    assert _calendar_view(home) == ("household", "guest")
+    assert function_permissions(home.trust)["mail"].view == ("household",)
+    assert [c.active for c in connections(home.trust)] == [True]
+    assert [g["status"] for g in home.trust["grants"].values()] == ["active"]
+    assert home.issues == {ISSUE_CONSENT}, "a Person's consent is theirs to confirm"
+    assert (await _consent(home.admin, "confirm"))["success"]
+    assert voice_identity_consent(home.entry, SELF) is ConsentState.GRANTED
+    assert not paused(home.trust) and not home.issues
+
+
+async def test_a_changed_role_or_minor_is_listed_and_an_unchanged_one_is_not(home: Home) -> None:
+    """DL-254: the restored value stays, the reference holds no value, exceptions only."""
+    copied = await home.backup()
+
+    async def _set(person_id: str, **changes: Any) -> None:
+        message = {"type": COMMAND_SETUP_UPDATE, "person_id": person_id, **changes}
+        result = await _ws(home.admin, message)
+        if not result["success"]:
+            message["confirmed"] = result["error"]["translation_placeholders"]["review"]
+            result = await _ws(home.admin, message)
+        assert result["success"], result
+        await home.hass.async_block_till_done()
+
+    await _set(OTHER, minor=True)
+    await _set(OTHER, household_role="household")
+    await _set(CARETAKER, minor=True)
+    await _set(CARETAKER, minor=False)
+    assert b'"household"' not in home.log.read_bytes()
+    await home.restore(copied)
+    assert home.issues == {ISSUE_CHANGES, ISSUE_CONSENT}
+    form = await home.fix(ISSUE_CHANGES)
+    listed = form["description_placeholders"]["changes"].splitlines()
+    assert len(listed) == 2, listed
+    assert any("the role is Guest again" in line for line in listed)
+    assert any("Minor is off again" in line for line in listed)
+
+
+async def test_a_restore_that_changed_nothing_lists_nothing(home: Home) -> None:
+    """Something was only added since: no list, and no general review either."""
+    copied = await home.backup()
+    assert (await _consent(home.admin, "withdraw"))["success"]
+    await home.hass.async_block_till_done()
+    await home.restore(copied)
+    assert not home.issues, "the Person is told on their own page"
+    voice = await _voice(home.admin)
+    assert voice["consent"]["decided_by"]["acting"] == "restore_check"
 
 
 async def test_without_connected_storage_the_household_is_asked_to_review(home: Home) -> None:
@@ -310,7 +414,7 @@ async def test_nothing_sensitive_is_served_until_the_storage_answers(home: Home)
     record = _record(home.entry)
     assert record is not None and record.state is ConsentState.WITHDRAWN
     assert _branch(home.root).is_dir()
-    assert home.issues == {ISSUE_NOTICE}
+    assert home.issues == {ISSUE_CHANGES}
 
 
 async def test_an_administrator_may_continue_without_the_storage(home: Home) -> None:
@@ -351,7 +455,10 @@ async def test_a_reference_that_cannot_be_trusted_pauses_for_review(home: Home, 
     }
     assert home.log.with_name(UNVERIFIED_FILE).read_bytes().endswith(b"damaged\n")
     assert b"damaged" not in home.log.read_bytes(), "a new reference was started"
-    done = await home.fix(ISSUE_PAUSED, {"next_step_id": "turn_on" if keep else "turn_off"})
+    form = await home.fix(ISSUE_PAUSED)
+    chosen = [f"function~{f}|view|guest" for f in ("calendar", "mail")] if keep else []
+    done = await process_repair_fix_flow(home.http, form["flow_id"], {"turn_on": chosen})
+    await home.hass.async_block_till_done()
     assert done["type"] == FlowResultType.CREATE_ENTRY
     assert _calendar_view(home) == (("household", "guest") if keep else ("household",))
     # A Person's own consent is never decided by an administrator's review.
@@ -396,7 +503,9 @@ async def test_turning_voice_identity_off_survives_a_restore(home: Home) -> None
     await home.restore(copied)
     assert not voice_identity_enabled(home.entry)
     assert not _branch(home.root).exists(), "its branch is not created again"
-    assert ISSUE_NOTICE in home.issues
+    assert home.issues == {ISSUE_CHANGES, ISSUE_CONSENT}
+    form = await home.fix(ISSUE_CHANGES)
+    assert "Voice Identity: turned off" in form["description_placeholders"]["changes"]
 
 
 async def test_no_longer_keeping_recordings_survives_a_restore(home: Home) -> None:
@@ -410,6 +519,8 @@ async def test_no_longer_keeping_recordings_survives_a_restore(home: Home) -> No
     await home.restore(copied)
     settings = home.entry.runtime_data.stores.household.document["content"]["settings"]
     assert settings["retain_enrollment_recordings"] == "delete"
+    form = await home.fix(ISSUE_CHANGES)
+    assert "Keeping voice recordings" in form["description_placeholders"]["changes"]
 
 
 async def test_a_reference_that_cannot_be_written_is_retried(
@@ -530,7 +641,7 @@ async def test_diagnostics_report_the_check_and_never_its_key(home: Home) -> Non
         (ISSUE_WAITING, "retry"),
         (ISSUE_WAITING, "continue_without"),
         (ISSUE_PAUSED, "init"),
-        (ISSUE_PAUSED, "turn_on"),
+        (ISSUE_PAUSED, "choose"),
     ],
 )
 async def test_an_answered_issue_asks_nothing(home: Home, issue: str, step: str) -> None:

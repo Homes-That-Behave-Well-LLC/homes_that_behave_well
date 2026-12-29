@@ -12,7 +12,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.htbw.consent import ConsentDecision, apply_decision
+from custom_components.htbw.consent import (
+    ConsentDecision,
+    DeletionStatus,
+    apply_decision,
+    record_deletion_result,
+)
 from custom_components.htbw.delegated_access import (
     CONSENT_OPERATIONS,
     apply_operations,
@@ -22,6 +27,7 @@ from custom_components.htbw.delegated_access import (
 )
 from custom_components.htbw.function_permissions import apply_function_permissions
 from custom_components.htbw.restore_integrity import (
+    KIND_GIVEN_AGAIN,
     KIND_HEADER,
     KIND_NARROWING,
     KIND_REVOCATION,
@@ -206,6 +212,38 @@ def test_known_later_revocations_are_named_exactly(home: Home) -> None:
     assert result.paused == () and result.narrowed == {NARROWED_RETENTION}
     # The running records already know all of it.
     assert not compare(home.content, home.reference).restored
+
+
+def test_what_was_given_again_is_paused_and_what_ended_once_more_is_not(home: Home) -> None:
+    """DL-254: given again under a new record, it stands or falls with that record."""
+    copied = home.backup()
+    home.change(_consent, ConsentDecision.WITHDRAW)
+    (record,) = home.content["consent"]
+    record_deletion_result(
+        home.content, key=record, status=DeletionStatus.DELETED, at=AT, reason=None
+    )
+    home.change(_consent, ConsentDecision.GRANT)
+    home.change(lambda content: _connect(content, ALEX))
+    home.change(lambda content: _connect(content, ALEX, calendar=["c1"]))
+    home.append()
+    again = [e for e in home.reference.entries if e["kind"] == KIND_GIVEN_AGAIN]
+    assert [e["purpose"] for e in again] == ["voice_enrollment", "use"]
+    assert '"c1"' not in json.dumps(again)
+    result = compare(copied, home.reference)
+    assert result.revoked == ()
+    assert {(s, e["purpose"]) for s, e in result.paused} == {
+        (ReviewState.GIVEN_AGAIN, "voice_enrollment"),
+        (ReviewState.GIVEN_AGAIN, "use"),
+    }
+    home.change(lambda content: _connect(content, ALEX))
+    home.append()
+    result = compare(copied, home.reference)
+    assert [e["purpose"] for e in result.revoked] == ["use"]
+    assert result.revoked[0]["record"] in copied["connections"]
+    # Something given for the first time is not noted at all: the reference names no grant.
+    home.change(lambda content: _connect(content, SAM, calendar=["c2"]))
+    home.append()
+    assert len([e for e in home.reference.entries if e["kind"] == KIND_GIVEN_AGAIN]) == 2
 
 
 def test_a_change_still_waiting_at_the_backup_is_placed(home: Home) -> None:

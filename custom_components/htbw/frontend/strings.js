@@ -1319,8 +1319,13 @@ export const STRINGS = Object.freeze({
           `Withdrawn when an administrator removed BehavesWell Setup${when ? `, ${when}` : ""}.`,
         // Withdrawn again after a restore, because it was withdrawn after the backup (DL-190).
         decidedByRestoreCheck: (when) =>
-          "Withdrawn again after a backup was restored, because it was withdrawn after that " +
-          `backup was made${when ? `. Recorded ${when}` : ""}.`,
+          "A backup was restored. Your withdrawal still stands, so there's nothing you need to " +
+          `do${when ? `. Recorded ${when}` : ""}.`,
+        // Withdrawn after the backup, then given again: paused, with the voice profile kept (DL-254).
+        confirmPaused:
+          "A backup was restored. After it was made, you withdrew your consent and then gave it " +
+          "again, so Voice Identity is paused for you until you confirm. Your voice profile " +
+          "hasn't been deleted.",
         confirmNeeded:
           "BehavesWell was restored from a backup. Please confirm your consent before a new voice " +
           "profile is made, or withdraw it.",
@@ -1358,6 +1363,13 @@ export const STRINGS = Object.freeze({
               `This household deletes ${name}'s ten enrollment recordings as soon as the voice ` +
               "profile is created.",
           }),
+          decidedByRestoreCheck: (when) =>
+            "A backup was restored. The withdrawal still stands, so there's nothing you need to " +
+            `do${when ? `. Recorded ${when}` : ""}.`,
+          confirmPaused: (name) =>
+            `A backup was restored. After it was made, consent for ${name} was withdrawn and then ` +
+            `given again, so Voice Identity is paused for ${name} until you confirm. Their voice ` +
+            "profile hasn't been deleted.",
           confirmNeeded: (name) =>
             `BehavesWell was restored from a backup. Please confirm consent for ${name} before a ` +
             "new voice profile is made, or withdraw it.",

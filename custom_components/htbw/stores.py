@@ -68,7 +68,7 @@ from .models import HTBWConfigEntry
 from .recovery import STORAGE_KEY as RECOVERY_KEY
 from .recovery import STORAGE_VERSION as RECOVERY_VERSION
 from .recovery import ConfigurationRecovery
-from .restore_integrity import record_change
+from .restore_integrity import NO_SETTINGS, person_settings, record_change, setting_digest
 from .restore_state import integrity
 
 _LOGGER = logging.getLogger(__name__)
@@ -674,17 +674,51 @@ class StoreSet:
         follow_ups: tuple[Mapping[str, Any], ...] = (),
     ) -> CommitResult:
         """Commit to one Store, then report its condition in Repairs (CR-2, C9)."""
+        settings: dict[tuple[str, str], str] = {}
         if key == STORE_TRUST:
             change = self._recorded(change)
+        elif key == STORE_HOUSEHOLD:
+            change = self._noting_settings(change, settings)
         result = await self.stores[key].async_commit(change, follow_ups)
         self._remember_blocked()
         self.project_issues()
         if key == STORE_TRUST and result.verified and self.on_trust_saved is not None:
             self.on_trust_saved()
+        if (
+            settings
+            and result.verified
+            and not await self.async_record_narrowing((), settings=settings)
+        ):
+            _LOGGER.warning(
+                "BehavesWell Core could not record a changed role for a later restore check"
+            )
         return result
 
+    @staticmethod
+    def _noting_settings(
+        change: Callable[[dict[str, Any]], None], changed: dict[tuple[str, str], str]
+    ) -> Callable[[dict[str, Any]], None]:
+        """``change``, noting in ``changed`` each Person's new Role or Minor (DL-254)."""
+
+        def _change(content: dict[str, Any]) -> None:
+            before = copy.deepcopy(content)
+            change(content)
+            try:
+                held, now = person_settings(before), person_settings(content)
+            except ValueError:
+                return  # The Store's own validation reports malformed records.
+            changed.clear()
+            for person in held.keys() | now.keys():
+                was, new = held.get(person, NO_SETTINGS), now.get(person, NO_SETTINGS)
+                changed.update({(person, s): new[s] for s in new if new[s] != was[s]})
+
+        return _change
+
     def _recorded(
-        self, change: Callable[[dict[str, Any]], None], narrowed: Iterable[str] = ()
+        self,
+        change: Callable[[dict[str, Any]], None],
+        narrowed: Iterable[str] = (),
+        settings: Iterable[tuple[str, str, str]] = (),
     ) -> Callable[[dict[str, Any]], None]:
         """``change``, with what the revocation reference must learn saved beside it (DL-190)."""
 
@@ -698,16 +732,25 @@ class StoreSet:
                 anchor=self.reference_anchor,
                 at=dt_util.utcnow().isoformat(),
                 narrowed=narrowed,
+                settings=settings,
             )
 
         return _change
 
-    async def async_record_narrowing(self, narrowed: Iterable[str]) -> bool:
-        """Tell the reference the household turned sensitive processing down (DL-190)."""
+    async def async_record_narrowing(
+        self, narrowed: Iterable[str], *, settings: Mapping[tuple[str, str], str] | None = None
+    ) -> bool:
+        """Tell the reference the household turned sensitive processing down (DL-190), or
+        changed a Person's Role or Minor (DL-254)."""
         if not self.entry.options.get(CONF_EXTERNAL_STORAGE_PATH):
             return True
         store = self.stores[STORE_TRUST]
-        result = await store.async_commit(self._recorded(lambda _content: None, narrowed))
+        key = str(self.entry.data[CONF_RESTORE_KEY])
+        digests = [
+            (person, setting, setting_digest(key, person, setting, value))
+            for (person, setting), value in sorted((settings or {}).items())
+        ]
+        result = await store.async_commit(self._recorded(lambda _content: None, narrowed, digests))
         self._remember_blocked()
         self.project_issues()
         if result.verified and self.on_trust_saved is not None:

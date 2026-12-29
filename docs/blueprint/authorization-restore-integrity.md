@@ -547,6 +547,7 @@ Automated tests only. None of the section 13 scenarios has run on HA-DEV, and no
 | Restore marker, written and cleared by Home Assistant's backup hooks, which never fail a backup | `backup.py` |
 | Rules: the reference's chain, what each change records, comparison and review | `restore_integrity.py`, `restore_state.py` |
 | Gate, re-applied revocations, reference file, Repairs and diagnostics | `restore_check.py`, `repairs.py` |
+| What changed, in the household's words, and one choice for each paused permission (DL-254) | `restore_report.py` |
 | G-1: the check runs before any storage branch is provisioned | `__init__.py`, `external_storage.py` |
 | G-2: consent is confirmed anew before a new Voiceprint | `consent.py`, `person_lifecycle.py`, `voice_enrollment.py`, `people.py` |
 | RM-9: the reference is removed with the Integration, or after confirmation when its location is left | `config_flow.py`, `__init__.py` |
@@ -560,15 +561,16 @@ HA-DEV. Tests: `test_restore_integrity.py` and `test_restore_check.py`.
 - A restored record is placed by the last entry both sides know. If it cannot be placed, the permissions
   the reference names are paused, not revoked.
 - A withdrawal is accepted while the check waits for Connected Storage; every other decision waits.
-- An administrator decides paused household permissions, all together. A Person's consent is decided only
+- An administrator decides each paused household permission on its own (DL-254). A Person's consent is decided only
   by that Person or their caretaker (DL-245).
 - A reference that fails its check is kept beside the new one as `revocations.unverified.jsonl`.
 
 **Limits.**
-- The reference holds no grants. If a permission was removed after the backup and given again before the
-  restore, the restore removes it again, and it must be given once more. For voice consent this also
-  deletes the Voiceprint. Changing this needs an Owner decision.
-- Roles, Minor and other household configuration return to the backup's state; the notice asks for review.
+- A permission removed after the backup and given again before the restore is paused until it is confirmed,
+  and a Voiceprint is kept (DL-254). The reference notes only that the removal was reversed, so what was
+  given for the first time after the backup is lost with the restore and is not listed.
+- Roles, Minor and other household configuration return to the backup's state. A changed Role or Minor is
+  listed (DL-254); other household configuration, such as names and vocabulary, is not.
 - A backup made before this was built carries no marker. It is recognized only where a reference exists;
   the permissions that reference names as removed are then paused for review.
 - The notice is in Repairs only; spoken and other communication (DL-142) is not built.

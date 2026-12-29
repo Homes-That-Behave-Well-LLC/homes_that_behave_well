@@ -15,6 +15,8 @@ from typing import Any
 
 import pytest
 
+from custom_components.htbw.vocabulary import CATALOG
+
 INTEGRATION = Path(__file__).parents[3] / "custom_components" / "htbw"
 STRINGS: dict[str, Any] = json.loads((INTEGRATION / "strings.json").read_text(encoding="utf-8"))
 AREA_CASES = ("place_area_missing", "merged_place_area_missing")
@@ -40,6 +42,14 @@ CHECKBOX = "I understand that this saved BehavesWell configuration will be perma
 
 def _fields(text: str) -> set[str]:
     return set(re.findall(r"{(\w+)}", text))
+
+
+def test_every_capability_has_a_name_in_repairs() -> None:
+    """The restore list names capabilities as the panel does (DL-254)."""
+    names = STRINGS["selector"]["capability"]["options"]
+    assert set(names) == set(CATALOG)
+    panel = (INTEGRATION / "frontend" / "strings.js").read_text("utf-8")
+    assert all(f'    {key}: "{name}",' in panel for key, name in names.items())
 
 
 def test_translations_match_strings() -> None:

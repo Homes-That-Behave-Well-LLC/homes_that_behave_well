@@ -47,11 +47,19 @@ from .recovery import (
 from .recovery import (
     STORAGE_KEY as RECOVERY_KEY,
 )
-from .restore_check import ISSUE_NOTICE, ISSUE_PAUSED, ISSUE_WAITING, RestoreCheck
+from .restore_check import (
+    ISSUE_CHANGES,
+    ISSUE_NOTICE,
+    ISSUE_PAUSED,
+    ISSUE_WAITING,
+    RestoreCheck,
+)
+from .restore_report import PausedChoice
 from .stores import ISSUE_PREFIX as STORE_ISSUE_PREFIX
 from .stores import issue_id, spec_for, store_for
 
 CONFIRM = "confirm"
+TURN_ON = "turn_on"
 AREA = "area_id"
 
 
@@ -402,8 +410,11 @@ class RestoreNoticeFlow(_RestoreFlow):
         return self.async_show_form(
             step_id="confirm",
             data_schema=probatio.Schema({}),
-            description_placeholders=self._placeholders(),
+            description_placeholders=await self._async_placeholders(check),
         )
+
+    async def _async_placeholders(self, check: RestoreCheck) -> dict[str, str]:
+        return self._placeholders()
 
 
 class RestoreWaitingFlow(_RestoreFlow):
@@ -445,40 +456,59 @@ class RestoreWaitingFlow(_RestoreFlow):
         )
 
 
+class RestoreChangesFlow(RestoreNoticeFlow):
+    """What the restore changed, and only that (DL-254)."""
+
+    async def _async_placeholders(self, check: RestoreCheck) -> dict[str, str]:
+        return {**self._placeholders(), "changes": await check.async_changes()}
+
+
 class RestorePausedFlow(_RestoreFlow):
-    """Permissions paused after a restore: turn them on again, or end them."""
+    """Permissions paused after a restore: an administrator decides each one."""
+
+    _choices: list[PausedChoice]
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
-        """Offer the two choices."""
-        if self._check() is None:
-            return self.async_abort(reason="already_resolved")
-        return self.async_show_menu(
-            step_id="init",
-            menu_options=["turn_on", "turn_off"],
-            description_placeholders=self._placeholders(),
-        )
+        """Home Assistant starts every fix flow here, with its own data: show the choices."""
+        return await self.async_step_choose()
 
-    async def _async_decide(self, *, keep: bool) -> RepairsFlowResult:
+    async def async_step_choose(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Turn on what is chosen; what isn't chosen stays off."""
         if (check := self._check()) is None:
             return self.async_abort(reason="already_resolved")
-        return self._done(await check.async_review(keep=keep))
-
-    async def async_step_turn_on(
-        self, user_input: dict[str, Any] | None = None
-    ) -> RepairsFlowResult:
-        """They apply again."""
-        return await self._async_decide(keep=True)
-
-    async def async_step_turn_off(
-        self, user_input: dict[str, Any] | None = None
-    ) -> RepairsFlowResult:
-        """They end."""
-        return await self._async_decide(keep=False)
+        if user_input is not None:
+            chosen = user_input.get(TURN_ON, [])
+            return self._done(
+                await check.async_review(
+                    {key for choice in self._choices for key in choice.keys},
+                    {key for c in self._choices if c.value in chosen for key in c.keys},
+                )
+            )
+        self._choices = await check.async_choices()
+        options = [selector.SelectOptionDict(value=c.value, label=c.label) for c in self._choices]
+        return self.async_show_form(
+            step_id="choose",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Optional(TURN_ON, default=[]): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=options,
+                            multiple=True,
+                            mode=selector.SelectSelectorMode.LIST,
+                        )
+                    )
+                }
+            ),
+            description_placeholders=self._placeholders(),
+        )
 
 
 _RESTORE_FLOWS: dict[str, type[_RestoreFlow]] = {
     ISSUE_WAITING: RestoreWaitingFlow,
     ISSUE_NOTICE: RestoreNoticeFlow,
+    ISSUE_CHANGES: RestoreChangesFlow,
     ISSUE_PAUSED: RestorePausedFlow,
 }
 

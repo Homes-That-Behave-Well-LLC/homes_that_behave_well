@@ -314,6 +314,14 @@ test("unreadable consent is unknown and offers nothing; a choice in progress or 
   assert.ok(!elsewhere.includes("Saving…"), "another Person's state is not shown here");
 });
 
+test("DL-254: consent given again after the backup says it is paused and the voice profile kept", () => {
+  const paused = { state: "granted", confirm: true, paused: true, actions: ["confirm", "withdraw"] };
+  const own = renderPersonSetup(OWN(CONSENT(paused)), { isAdmin: false }).value;
+  assert.match(own, /data-consent-restored>A backup was restored\..*paused for you until you confirm\. Your voice profile hasn&#39;t been deleted/);
+  const theirs = renderPersonSetup(OWN(CONSENT({ ...paused, delegated: true })), { isAdmin: false }).value;
+  assert.match(theirs, /Their voice profile hasn&#39;t been deleted/);
+});
+
 test("DL-190: after a restored backup, consent is confirmed with its disclosure, or withdrawn", () => {
   const view = renderPersonSetup(OWN(CONSENT({ state: "granted", confirm: true, actions: ["confirm", "withdraw"] }), "consent_unconfirmed"), { isAdmin: false }).value;
   assert.match(view, /data-consent-restored>BehavesWell was restored from a backup\. Please confirm your consent/);
@@ -329,7 +337,7 @@ test("DL-190: while a backup is being checked, the page says so and still offers
   assert.match(view, /data-consent-restored>BehavesWell is checking a restored backup/);
   assert.match(view, /data-decision="withdraw"/);
   const again = renderPersonSetup(OWN(CONSENT({ state: "withdrawn", decided_at: "2026-01-02T03:04:05+00:00", decided_by: { acting: "restore_check" }, actions: ["grant"] })), { isAdmin: false }).value;
-  assert.match(again, /Withdrawn again after a backup was restored/);
+  assert.match(again, /A backup was restored\. Your withdrawal still stands/);
   assert.ok(!again.includes("data-consent-restored"));
 });
 

@@ -113,6 +113,76 @@
         "retain": "Retain — keep the ten recordings for possible future automatic rebuild",
         "delete": "Delete — remove the ten recordings after the Voiceprint is created"
       }
+    },
+    "capability": {
+      "options": {
+        "lighting": "Lighting",
+        "covers": "Shades and covers",
+        "climate": "Climate (HVAC)",
+        "media": "Media",
+        "temperature": "Temperature",
+        "humidity": "Humidity",
+        "weather": "Weather",
+        "news": "News",
+        "calendar": "Calendar",
+        "voice_assistant": "Voice Assistant",
+        "remote": "Remote",
+        "interface": "Interface",
+        "dew_point": "Dew Point",
+        "illuminance": "Illuminance",
+        "carbon_dioxide": "Carbon Dioxide (CO₂)",
+        "carbon_monoxide": "Carbon Monoxide (CO)",
+        "voc": "Volatile Organic Compounds (VOC)",
+        "formaldehyde": "Formaldehyde",
+        "ozone": "Ozone",
+        "nitrogen_dioxide": "Nitrogen Dioxide",
+        "pm1": "PM1",
+        "pm25": "PM2.5",
+        "pm10": "PM10",
+        "noise": "Noise",
+        "pressure": "Pressure",
+        "leak": "Leak",
+        "vibration": "Vibration",
+        "occupancy": "Occupancy",
+        "airq_mold_index": "air-Q Mold-Free Index",
+        "todo": "To-do lists",
+        "assets": "Assets (Asset Intelligence)",
+        "mail": "Mail",
+        "ai_conversation": "AI Conversation",
+        "ai_tasks": "AI Tasks",
+        "notifications": "Phone notifications",
+        "speech_to_text": "Speech-to-text",
+        "text_to_speech": "Text-to-speech",
+        "scenes": "Scenes",
+        "alarm_control_panel": "Alarm control panel",
+        "camera": "Camera",
+        "fan": "Fan",
+        "humidifier": "Humidifier",
+        "lawn_mower": "Lawn mower",
+        "lock": "Lock",
+        "siren": "Siren",
+        "switch": "Switch",
+        "vacuum": "Vacuum",
+        "valve": "Valve",
+        "water_heater": "Water heater",
+        "household_energy": "Energy, water and gas use",
+        "room_posture": "Room Posture"
+      }
+    },
+    "restore_change": {
+      "options": {
+        "removed": "{permission}: removed after the backup, so it stays off.",
+        "role_view": "{role} can view {capability}",
+        "role_control": "{role} can control {capability}",
+        "caretaker": "{caretaker} can decide voice consent for {person}, as their caretaker",
+        "connection": "{person} uses {name} ({capability}) as their own",
+        "role": "{person}: the role is {role} again. It was changed after the backup.",
+        "minor_on": "{person}: Minor is on again. It was turned off after the backup.",
+        "minor_off": "{person}: Minor is off again. It was turned on after the backup.",
+        "voice_identity_off": "Voice Identity: turned off after the backup, so it stays off.",
+        "recordings_off": "Keeping voice recordings: turned off after the backup, so it stays off.",
+        "nobody": "Someone who is no longer here"
+      }
     }
   },
   "exceptions": {
@@ -643,7 +713,22 @@
         "step": {
           "confirm": {
             "title": "Please review permissions",
-            "description": "BehavesWell was restored from a backup made on {date}, or a backup was interrupted then. Permissions are as they were at that time.\n\nRemoved after the backup and turned off again now: {revoked}.\n\nOther changes made after the backup may not be shown here. Please review the role, caretaker and consent of each person, and Capability settings and permissions in Core Settings.\n\nChoose Submit once you've read this."
+            "description": "BehavesWell was restored from a backup made on {date}, or a backup was interrupted then. Permissions are as they were at that time.\n\nBehavesWell couldn't tell for certain what was changed after the backup, so it can't list it here. Please review the role, caretaker and consent of each person, and Capability settings and permissions in Core Settings.\n\nChoose Submit once you've read this."
+          }
+        },
+        "abort": {
+          "already_resolved": "This no longer needs attention.",
+          "storage_failed": "BehavesWell Core could not save, so nothing was changed. Try again, or check the Home Assistant log."
+        }
+      }
+    },
+    "restore_changes": {
+      "title": "A restored backup changed some settings",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "What the restore changed",
+            "description": "BehavesWell was restored from a backup made on {date}. These are the only role, Minor and permission changes it found:\n\n{changes}\n\nChange anything that isn't right in Person Setup or Core Settings. Choose Submit once you've read this."
           }
         },
         "abort": {
@@ -656,12 +741,11 @@
       "title": "Permissions are paused after a restore",
       "fix_flow": {
         "step": {
-          "init": {
+          "choose": {
             "title": "Permissions paused: {count}",
-            "description": "After a restore, BehavesWell found information that some permissions may have been removed, but it couldn't be sure. They are paused, and nothing was deleted. Number paused: {count}.\n\nYou can turn them all on again, or turn them all off. You can change each one afterwards in Core Settings or Person Setup. A person's own voice consent is never decided here.",
-            "menu_options": {
-              "turn_on": "Turn them on again",
-              "turn_off": "Turn them off"
+            "description": "After a restore, these permissions are paused. Each was removed after the backup and then given again, or BehavesWell couldn't be sure whether it was removed. Nothing was deleted.\n\nChoose the ones to turn on again. Any you don't choose are turned off. You can change each one later in Core Settings or Person Setup. A person's own voice consent is never decided here.",
+            "data": {
+              "turn_on": "Turn on again"
             }
           }
         },

@@ -2017,6 +2017,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (restored backups, DL-190; WP-24; Issues #251, #226 and #225).** No new Markdown file and no new decision. `../contracts/operational-trust-contract.md` and `../blueprint/authorization-restore-integrity.md` record the authorization restore integrity contract as implemented with automated tests only; the latter gains section 19, what is built and its limits. `../blueprint/foundation-architecture.md` names G-3 as the open obligation. `../blueprint/release-1-implementation-baseline.md` is 0.52.0.
 
+**Revised 2026-12-29 (what a restore changed, DL-254; WP-24; Issues #251 and #225).** No new Markdown file. `decision-ledger.md` adds DL-254 and two supersessions. `../contracts/operational-trust-contract.md` adds the reversed revocation, the exceptions-only list and the item-by-item decision; `../blueprint/authorization-restore-integrity.md` section 19 follows. `../blueprint/release-1-implementation-baseline.md` is 0.53.0.
+
 ---
 
 ## Related documents

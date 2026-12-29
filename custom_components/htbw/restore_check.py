@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -60,6 +60,7 @@ from .person_lifecycle import ACTOR_HOME_ASSISTANT, KIND_VOICE_CONTRACT_D
 from .restore_integrity import (
     NARROWED_RETENTION,
     NARROWED_VOICE_IDENTITY,
+    NO_SETTINGS,
     SOURCE_VOICE,
     Coverage,
     Reference,
@@ -72,9 +73,12 @@ from .restore_integrity import (
     mark_backup,
     opening_entries,
     parse,
+    person_settings,
     resolve,
+    setting_digest,
     settle_comparison,
 )
+from .restore_report import PausedChoice, async_describe_changes, async_paused_choices
 from .restore_state import FUNCTION_RECORD_PREFIX, AuthorizationKey, integrity, paused
 from .storage import household_setting
 from .voice_evidence import voice_identity_enabled
@@ -92,6 +96,7 @@ BACKUP_APPEND_TIMEOUT = 10
 
 ISSUE_WAITING = "restore_waiting"
 ISSUE_NOTICE = "restore_notice"
+ISSUE_CHANGES = "restore_changes"
 ISSUE_PAUSED = "restore_paused"
 ISSUE_CONSENT = "restore_consent"
 ISSUE_REFERENCE = "restore_reference_not_saved"
@@ -191,6 +196,11 @@ class RestoreCheck:
         document = self.stores.stores[STORE_TRUST].document
         return document["content"] if document is not None else None
 
+    def _household(self) -> dict[str, Any]:
+        """``htbw.household`` as loaded, for each Person's Role and Minor and for names."""
+        document = self.stores.household.document
+        return document["content"] if document is not None else {}
+
     async def _async_read(self) -> Reference | None:
         """The reference, or None if there is none; ``OSError`` if it cannot be reached."""
         if not self.storage.is_available() or self.storage.root is None:
@@ -226,7 +236,14 @@ class RestoreCheck:
             except OSError:
                 return False
         try:
-            comparison = compare(content, reference)
+            settings = person_settings(self._household())
+            comparison = compare(
+                content,
+                reference,
+                lambda person, setting: setting_digest(
+                    self._key, person, setting, settings.get(person, NO_SETTINGS)[setting]
+                ),
+            )
         except ValueError:
             _LOGGER.error("BehavesWell Core trust records could not be compared after a restore")
             return False
@@ -238,13 +255,13 @@ class RestoreCheck:
                 "BehavesWell Core could not verify its record of removed permissions on "
                 "Connected Storage; it is set aside and started again"
             )
-        settings = self._narrowed_settings(comparison.narrowed)
-        comparison = replace(comparison, narrowed=frozenset(settings))
+        narrowed = self._narrowed_settings(comparison.narrowed)
+        comparison = replace(comparison, narrowed=frozenset(narrowed))
         marked = integrity(content).get("backup") is not None
         if not comparison.restored and not marked:
             return True
-        if settings:
-            values = dict(settings.values())
+        if narrowed:
+            values = dict(narrowed.values())
             try:
                 await async_commit_settings(self.hass, self.entry, values, record=False)
             except CommissioningError:
@@ -262,7 +279,7 @@ class RestoreCheck:
             _LOGGER.warning(
                 "BehavesWell Core was restored from a backup: %s later removals were applied "
                 "again and %s permissions are paused for review",
-                len(comparison.revoked) + len(settings),
+                len(comparison.revoked) + len(narrowed),
                 len(comparison.paused),
             )
         return result.verified
@@ -427,23 +444,39 @@ class RestoreCheck:
         """What an administrator may decide: never a Person's own consent."""
         return frozenset(k for k in paused(content) if k[2] != SOURCE_VOICE)
 
-    async def async_review(self, *, keep: bool) -> bool:
-        """Turn every paused household permission on again, or end it."""
+    async def async_choices(self) -> list[PausedChoice]:
+        """Each paused household permission, for an administrator to decide."""
+        content = self._content() or {}
+        return await async_paused_choices(
+            self.hass, self._household(), content, self._reviewable(content)
+        )
+
+    async def async_changes(self) -> str:
+        """What the restore changed, as the notice lists it."""
+        content = self._content() or {}
+        notice = integrity(content).get("notice") or {"changes": []}
+        return await async_describe_changes(
+            self.hass, self._household(), content, notice["changes"]
+        )
+
+    async def async_review(
+        self, shown: Collection[AuthorizationKey], turned_on: Collection[AuthorizationKey]
+    ) -> bool:
+        """Of the paused permissions shown, turn the chosen ones on again and end the others."""
         at = _now()
 
         def _decide(content: dict[str, Any]) -> None:
-            keys = self._reviewable(content)
-            if not keep:
-                held = active_authorizations(content)
-                _apply_revocations(
-                    content,
-                    [
-                        {"record": k[0], "purpose": k[1], "source": k[2]}
-                        for k in sorted(keys)
-                        if k in held
-                    ],
-                    at=at,
-                )
+            keys = self._reviewable(content) & frozenset(shown)
+            held = active_authorizations(content)
+            _apply_revocations(
+                content,
+                [
+                    {"record": k[0], "purpose": k[1], "source": k[2]}
+                    for k in sorted(keys)
+                    if k in held and k not in turned_on
+                ],
+                at=at,
+            )
             resolve(content, keys, at=at)
 
         return (await self.stores.async_commit(STORE_TRUST, _decide)).verified
@@ -479,12 +512,9 @@ class RestoreCheck:
             wanted[ISSUE_WAITING] = (True, {})
         if notice is not None:
             made = dt_util.parse_datetime(notice["backup_at"] or "")
-            wanted[ISSUE_NOTICE] = (
+            wanted[ISSUE_CHANGES if notice["changes"] else ISSUE_NOTICE] = (
                 True,
-                {
-                    "date": dt_util.as_local(made).strftime("%Y-%m-%d %H:%M") if made else "?",
-                    "revoked": str(notice["revoked"]),
-                },
+                {"date": dt_util.as_local(made).strftime("%Y-%m-%d %H:%M") if made else "?"},
             )
         if count := len(self._reviewable(content)):
             wanted[ISSUE_PAUSED] = (True, {"count": str(count)})
@@ -492,7 +522,14 @@ class RestoreCheck:
             wanted[ISSUE_CONSENT] = (False, {"count": str(count)})
         if self.append_failed:
             wanted[ISSUE_REFERENCE] = (False, {})
-        for issue in (ISSUE_WAITING, ISSUE_NOTICE, ISSUE_PAUSED, ISSUE_CONSENT, ISSUE_REFERENCE):
+        for issue in (
+            ISSUE_WAITING,
+            ISSUE_NOTICE,
+            ISSUE_CHANGES,
+            ISSUE_PAUSED,
+            ISSUE_CONSENT,
+            ISSUE_REFERENCE,
+        ):
             if issue not in wanted:
                 ir.async_delete_issue(self.hass, DOMAIN, issue)
                 continue

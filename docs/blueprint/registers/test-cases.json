@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1178,
-  "cited": 107,
-  "file_level_only": 1071
+  "cases": 1184,
+  "cited": 112,
+  "file_level_only": 1072
  },
  "entries": [
   {
@@ -10299,6 +10299,33 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_repairs_presentation.py::test_every_capability_has_a_name_in_repairs",
+   "file": "tests/components/htbw/test_repairs_presentation.py",
+   "runner": "pytest",
+   "behaviour": "The restore list names capabilities as the panel does (DL-254).",
+   "cites": [
+    "DL-254"
+   ],
+   "components": [
+    "CMP-REC",
+    "CMP-PRJ"
+   ],
+   "capabilities": [
+    "CAP-009",
+    "CAP-121"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_repairs_presentation.py::test_translations_match_strings",
    "file": "tests/components/htbw/test_repairs_presentation.py",
    "runner": "pytest",
@@ -10929,6 +10956,67 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_restore_check.py::test_what_was_given_again_waits_for_confirmation",
+   "file": "tests/components/htbw/test_restore_check.py",
+   "runner": "pytest",
+   "behaviour": "DL-254: paused, never ended; the voice profile stays, and each is decided on its own.",
+   "cites": [
+    "DL-254"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_restore_check.py::test_a_changed_role_or_minor_is_listed_and_an_unchanged_one_is_not",
+   "file": "tests/components/htbw/test_restore_check.py",
+   "runner": "pytest",
+   "behaviour": "DL-254: the restored value stays, the reference holds no value, exceptions only.",
+   "cites": [
+    "DL-254"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_restore_check.py::test_a_restore_that_changed_nothing_lists_nothing",
+   "file": "tests/components/htbw/test_restore_check.py",
+   "runner": "pytest",
+   "behaviour": "Something was only added since: no list, and no general review either.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_restore_check.py::test_without_connected_storage_the_household_is_asked_to_review",
    "file": "tests/components/htbw/test_restore_check.py",
    "runner": "pytest",
@@ -11424,6 +11512,27 @@
     "BW-REQ-2012",
     "BW-REQ-2014"
    ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_restore_integrity.py::test_what_was_given_again_is_paused_and_what_ended_once_more_is_not",
+   "file": "tests/components/htbw/test_restore_integrity.py",
+   "runner": "pytest",
+   "behaviour": "DL-254: given again under a new record, it stands or falls with that record.",
+   "cites": [
+    "DL-254"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -21552,6 +21661,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people.test.mjs::DL-254: consent given again after the backup says it is paused and the voice profile kept",
+   "file": "tests/frontend/people.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-254: consent given again after the backup says it is paused and the voice profile kept",
+   "cites": [
+    "DL-254"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people.test.mjs::DL-190: after a restored backup, consent is confirmed with its disclosure, or withdrawn",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
@@ -27024,7 +27154,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 360,
-  "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 186
+  "FEATURE-LEVEL ONLY": 633,
+  "UNRESOLVED": 191
  }
 }

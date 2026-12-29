@@ -8,7 +8,8 @@ or knows Home Assistant; ``restore_check`` does the reading, writing and reporti
   still to be appended to the revocation reference, and what a restore left for review.
 - **The revocation reference** is an append-only log on the household's Connected Storage, which
   no Home Assistant restore replaces. Each entry is authenticated and chained to the one before.
-  It names revocations, never grants, and holds identifiers only.
+  It names revocations, never grants, and holds identifiers only. That something revoked was
+  given again is noted too, and only ever turns its revocation into a pause (DL-254).
 - **Order is the log's own order.** A restored record is placed by the last entry both sides
   know; times are kept for display and never compared (DL-104).
 """
@@ -19,7 +20,7 @@ import hashlib
 import hmac
 import json
 import uuid
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Hashable, Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -29,6 +30,7 @@ from .consent import records as consent_records
 from .delegated_access import grants
 from .function_permissions import OPERATIONS, SECTION_FUNCTION_PERMISSIONS, function_permissions
 from .person_connections import connections
+from .person_setup import NO_SETUP, PersonSetup, people_setup
 from .restore_state import (
     FUNCTION_RECORD_PREFIX,
     SECTION_INTEGRITY,
@@ -41,6 +43,11 @@ KIND_HEAD = "head"
 KIND_REVOCATION = "revocation"
 KIND_NARROWING = "narrowing"
 KIND_BACKUP = "backup"
+KIND_GIVEN_AGAIN = "given_again"
+KIND_PERSON_SETTING = "person_setting"
+
+SETTING_ROLE = "household_role"
+SETTING_MINOR = "minor"
 
 NARROWED_VOICE_IDENTITY = "voice_identity_disabled"
 NARROWED_RETENTION = "recording_retention_delete"
@@ -66,6 +73,7 @@ class ReviewState(StrEnum):
 
     CONTRADICTORY = "contradictory"
     UNTRUSTWORTHY = "untrustworthy"
+    GIVEN_AGAIN = "given_again"  # revoked after the backup, then given again (DL-254)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +94,8 @@ class Comparison:
     revoked: tuple[dict[str, Any], ...] = ()
     paused: tuple[tuple[ReviewState, dict[str, Any]], ...] = ()
     narrowed: frozenset[str] = field(default_factory=frozenset)
+    # The Person settings, as (person, setting), that the restore put back to an earlier value.
+    changed: tuple[tuple[str, str], ...] = ()
 
 
 # --- The reference --------------------------------------------------------------------------
@@ -148,6 +158,28 @@ def parse(data: bytes, key: str) -> Reference:
         tuple(entries),
         intact and header is not None,
     )
+
+
+# --- A Person's Role and Minor --------------------------------------------------------------
+
+
+def person_settings(content: Mapping[str, Any]) -> dict[str, dict[str, str]]:
+    """Each Person's Role and Minor in ``htbw.household``; ``ValueError`` if malformed."""
+    return {person: _settings(setup) for person, setup in people_setup(content).items()}
+
+
+def _settings(setup: PersonSetup) -> dict[str, str]:
+    return {SETTING_ROLE: setup.effective_role, SETTING_MINOR: str(setup.minor)}
+
+
+NO_SETTINGS = _settings(NO_SETUP)
+
+
+def setting_digest(key: str, person: str, setting: str, value: str) -> str:
+    """What the reference holds of a value: enough to tell a change, never the value itself."""
+    return hmac.new(
+        key.encode(), json.dumps([person, setting, value]).encode(), hashlib.sha256
+    ).hexdigest()
 
 
 # --- The integrity section ------------------------------------------------------------------
@@ -258,6 +290,77 @@ def _revocation(
     )
 
 
+def _once_held(content: Mapping[str, Any]) -> dict[AuthorizationKey, str | None]:
+    """Every authorization these records show was ever given, with its Person."""
+    held: dict[AuthorizationKey, str | None] = {}
+    for consent in consent_records(content):
+        # A declined consent was never an authorization.
+        if consent.state in (ConsentState.GRANTED, ConsentState.WITHDRAWN):
+            held[(consent.key, consent.purpose, SOURCE_VOICE)] = consent.person_id
+    for grant in grants(content):
+        for event in grant.history:
+            for operation in event.get("operations", []):
+                held[(grant.key, operation, grant.relationship_id)] = grant.subject_id
+    for connection in connections(content):
+        held[(connection.key, PURPOSE_CONNECTION, connection.capability)] = connection.person_id
+    for function in function_permissions(content):
+        raw = content[SECTION_FUNCTION_PERMISSIONS].get(function, {"history": []})
+        for event in raw["history"]:
+            for operation in OPERATIONS:
+                for role in event[operation]:
+                    held[(f"{FUNCTION_RECORD_PREFIX}{function}", operation, role)] = None
+    return held
+
+
+def _what(content: Mapping[str, Any]) -> dict[AuthorizationKey, Hashable]:
+    """What a grant or connection is about: given again, it is a new record about the same."""
+    about: dict[AuthorizationKey, Hashable] = {}
+    for grant in grants(content):
+        for event in grant.history:
+            for operation in event.get("operations", []):
+                about[(grant.key, operation, grant.relationship_id)] = (
+                    grant.subject_id,
+                    grant.grantee_id,
+                    grant.capability,
+                    operation,
+                )
+    for held in connections(content):
+        about[(held.key, PURPOSE_CONNECTION, held.capability)] = (
+            held.person_id,
+            held.capability,
+            held.resource,
+        )
+    return about
+
+
+def _given_again(
+    before: Mapping[str, Any],
+    content: Mapping[str, Any],
+    held: Collection[AuthorizationKey],
+    still: Collection[AuthorizationKey],
+    at: str,
+) -> list[dict[str, Any]]:
+    """For each authorization given now: the earlier, ended ones it gives again."""
+    new = [key for key in still if key not in held]
+    if not new:
+        return []
+    earlier, about = _once_held(before), _what(content)
+    return [
+        _entry(
+            KIND_GIVEN_AGAIN,
+            record=old[0],
+            purpose=old[1],
+            source=old[2],
+            person=person,
+            by=list(key),
+            at=at,
+        )
+        for key in new
+        for old, person in earlier.items()
+        if old == key or (old not in still and old in about and about[old] == about.get(key))
+    ]
+
+
 def record_change(
     before: Mapping[str, Any],
     content: dict[str, Any],
@@ -266,15 +369,23 @@ def record_change(
     anchor: str | None,
     at: str,
     narrowed: Iterable[str] = (),
+    settings: Iterable[tuple[str, str, str]] = (),
 ) -> None:
     """Give a changed record its new head, and queue what the reference must be told.
 
     Runs inside the write of every change to ``htbw.trust``, so the queue is saved with the
     change it describes. ``referenced`` is whether the household has Connected Storage;
     without it there is no reference and nothing waits. ``anchor`` is the last entry known to
-    be in the reference.
+    be in the reference. ``settings`` are Person settings changed in ``htbw.household``, each
+    with the digest of its new value.
     """
-    narrowings = [_entry(KIND_NARROWING, setting=name, at=at) for name in narrowed]
+    narrowings = [
+        *(_entry(KIND_NARROWING, setting=name, at=at) for name in narrowed),
+        *(
+            _entry(KIND_PERSON_SETTING, person=person, setting=setting, digest=digest, at=at)
+            for person, setting, digest in settings
+        ),
+    ]
     rest = {k: v for k, v in content.items() if k != SECTION_INTEGRITY}
     if not narrowings and rest == {k: v for k, v in before.items() if k != SECTION_INTEGRITY}:
         return
@@ -289,6 +400,7 @@ def record_change(
         return
     section["outbox"] += [
         *(_revocation(content, key, held[key], at) for key in held if key not in still),
+        *_given_again(before, content, held, still, at),
         *narrowings,
         head_entry(section),
     ]
@@ -319,50 +431,16 @@ def opening_entries(content: Mapping[str, Any], at: str) -> list[dict[str, Any]]
     backup would bring back.
     """
     active = active_authorizations(content)
-    ended: dict[AuthorizationKey, dict[str, Any]] = {}
-    for consent in consent_records(content):
-        ended[(consent.key, consent.purpose, SOURCE_VOICE)] = {
-            "person": consent.person_id,
-            "version": None,
-        }
-    for grant in grants(content):
-        for event in grant.history:
-            for operation in event.get("operations", []):
-                ended[(grant.key, operation, grant.relationship_id)] = {
-                    "person": grant.subject_id,
-                    "version": None,
-                }
-    for connection in connections(content):
-        ended[(connection.key, PURPOSE_CONNECTION, connection.capability)] = {
-            "person": connection.person_id,
-            "version": None,
-        }
-    for function in function_permissions(content):
-        raw = content[SECTION_FUNCTION_PERMISSIONS].get(function, {"history": []})
-        for event in raw["history"]:
-            for operation in OPERATIONS:
-                for role in event[operation]:
-                    ended[(f"{FUNCTION_RECORD_PREFIX}{function}", operation, role)] = {
-                        "person": None,
-                        "version": None,
-                    }
     waiting = {
         (e["record"], e["purpose"], e["source"])
         for e in integrity(content).get("outbox", [])
         if e["kind"] == KIND_REVOCATION
     }
     return [
-        _revocation(content, key, held, at)
-        for key, held in ended.items()
-        if key not in active and key not in waiting and _was_granted(content, key)
+        _revocation(content, key, {"person": person, "version": None}, at)
+        for key, person in _once_held(content).items()
+        if key not in active and key not in waiting
     ]
-
-
-def _was_granted(content: Mapping[str, Any], key: AuthorizationKey) -> bool:
-    """A declined consent was never an authorization, so it is not a revocation."""
-    return all(
-        r.key != key[0] or r.state is ConsentState.WITHDRAWN for r in consent_records(content)
-    )
 
 
 # --- The comparison -------------------------------------------------------------------------
@@ -400,9 +478,32 @@ def _position(section: Mapping[str, Any], entries: tuple[dict[str, Any], ...]) -
     return found[-1] if found else None
 
 
-def compare(content: Mapping[str, Any], reference: Reference | None) -> Comparison:
+def _standing(
+    named: Mapping[AuthorizationKey, dict[str, Any]], entry: dict[str, Any]
+) -> dict[str, Any] | None:
+    """The revocation that stands for this entry; None if what it names was given again.
+
+    Given again under a new record, it stands or falls with what became of that record.
+    """
+    for _ in named:
+        if entry["kind"] == KIND_REVOCATION:
+            return entry
+        record, purpose, source = entry["by"]
+        following = named.get((record, purpose, source))
+        if following is None or following is entry:
+            return None
+        entry = following
+    return None
+
+
+def compare(
+    content: Mapping[str, Any],
+    reference: Reference | None,
+    digest: Callable[[str, str], str] | None = None,
+) -> Comparison:
     """Compare the loaded records with the reference (contract, *Knowledge-aware restoration*).
 
+    ``digest`` gives the digest of a Person setting as restored (``setting_digest``).
     Raises ``ValueError`` for malformed records: the caller keeps them unused.
     """
     section = integrity(content)
@@ -429,7 +530,7 @@ def compare(content: Mapping[str, Any], reference: Reference | None) -> Comparis
         if all(e["kind"] == KIND_BACKUP for e in later):
             return Comparison(False, coverage)
     for entry in later:
-        if entry.get("kind") == KIND_REVOCATION:
+        if entry.get("kind") in (KIND_REVOCATION, KIND_GIVEN_AGAIN):
             named[_key(entry)] = entry
     if coverage is not Coverage.COMPLETE:
         # The order is unknown, so nothing is called a later revocation: what the entries
@@ -443,12 +544,28 @@ def compare(content: Mapping[str, Any], reference: Reference | None) -> Comparis
                 if k in active or _contradicts(active, e)
             ),
         )
+    revoked: list[dict[str, Any]] = []
+    pauses: list[tuple[ReviewState, dict[str, Any]]] = []
+    for key, entry in named.items():
+        if _contradicts(active, entry):
+            pauses.append((ReviewState.CONTRADICTORY, entry))
+        elif key in active:
+            if (standing := _standing(named, entry)) is None:
+                pauses.append((ReviewState.GIVEN_AGAIN, entry))
+            else:
+                revoked.append({**entry, "actor": standing["actor"]})
+    settings = {
+        (e["person"], e["setting"]): e["digest"]
+        for e in later
+        if e.get("kind") == KIND_PERSON_SETTING
+    }
     return Comparison(
         True,
         coverage,
-        revoked=tuple(e for k, e in named.items() if k in active and not _contradicts(active, e)),
-        paused=tuple(
-            (ReviewState.CONTRADICTORY, e) for e in named.values() if _contradicts(active, e)
+        revoked=tuple(revoked),
+        paused=tuple(pauses),
+        changed=tuple(
+            name for name, last in settings.items() if digest is not None and digest(*name) != last
         ),
         narrowed=frozenset(str(e.get("setting")) for e in later if e.get("kind") == KIND_NARROWING),
     )
@@ -512,14 +629,25 @@ def settle_comparison(
         ],
         "narrowed": sorted(comparison.narrowed),
         "paused": len(comparison.paused),
+        "changed": [{"person": p, "setting": s} for p, s in comparison.changed],
     }
     section["checks"].append(outcome)
-    if active or comparison.revoked or comparison.narrowed:
-        section["notice"] = {
-            "at": at,
-            "backup_at": outcome["backup_at"],
-            "revoked": len(comparison.revoked) + len(comparison.narrowed),
-        }
+    # Only what changed is told (DL-254); a Person's own consent is told to them, not here.
+    changes = [
+        *(
+            {"kind": KIND_REVOCATION, "record": k[0], "purpose": k[1], "source": k[2]}
+            for k in map(_key, comparison.revoked)
+            if k[2] != SOURCE_VOICE
+        ),
+        *({"kind": KIND_NARROWING, "setting": name} for name in sorted(comparison.narrowed)),
+        *(
+            {"kind": KIND_PERSON_SETTING, "person": person, "setting": setting}
+            for person, setting in comparison.changed
+        ),
+    ]
+    # Without a complete comparison nothing can be listed: a general review is asked for.
+    if changes or (active and comparison.coverage is not Coverage.COMPLETE):
+        section["notice"] = {"at": at, "backup_at": outcome["backup_at"], "changes": changes}
 
 
 # --- What the household decides afterwards ---------------------------------------------------

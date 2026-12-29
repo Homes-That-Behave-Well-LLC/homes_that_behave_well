@@ -543,6 +543,8 @@ would change the outcome.
   never verified.
 - Without Connected Storage, every restore is treated as having no surviving later revocation evidence
   (Scenario A).
+- The revocation reference also notes that a revocation it names was later reversed, and that a Person's
+  Role or Minor changed, as a keyed digest and never the value (**DL-254**); neither grants anything.
 - The revocation reference is removed with the integration, and with the household's Connected Storage
   selection after confirmation (removal matrix RM-9).
 
@@ -554,11 +556,19 @@ would change the outcome.
   and ordinary home control continues.
 - Each reconciliation outcome is committed as a governed change in `htbw.trust` history, and each
   household review decision is a new event made by the subject for their own records (DL-56, DL-57).
+- After a complete comparison, administrators are told in Repairs only what the restore changed: removals
+  applied again, household settings turned down again, and each Role or Minor that returned to an earlier
+  value; with nothing changed no list is shown (**DL-254**).
+- A Person is told on their own page that their withdrawal still stands or that their consent waits for
+  confirmation, and the administrators' list never names a Person's consent (**DL-254**).
+- An administrator decides each paused household permission on its own, and one not chosen is turned off
+  (**DL-254**).
 
 | Reconciliation state | Authorization active | Required behaviour |
 |---|---|---|
 | No later revocation evidence | Yes, as restored | Household notice and review |
 | Verified later revocation | No | Ordinary revocation lifecycle runs at once, then verification and a reconciliation record |
+| Revoked after the backup, then given again (DL-254) | No, until confirmed | Paused; the Person or their caretaker confirms consent, an administrator decides each other permission; a Voiceprint is kept |
 | Contradictory evidence | No, for the authorization concerned | Paused for household review; nothing is deleted |
 | Untrustworthy evidence | No, for the authorizations the evidence names | Paused for household review; nothing is deleted |
 | Cleanup in progress | No | Automatic retry until the cleanup is verified or fails |

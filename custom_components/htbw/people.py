@@ -45,6 +45,7 @@ from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
 from .models import HTBWConfigEntry
 from .person_lifecycle import (
     confirmation_needed,
+    consent_paused,
     consent_waiting,
     delegated_authority,
     person_exists,
@@ -190,6 +191,7 @@ def _own_consent(
     if state is ConsentState.NOT_GIVEN and not caretaker:
         actions.append("decline")
     result["confirm"] = confirmation_needed(entry, record)
+    result["paused"] = consent_paused(entry, record)
     if result["confirm"] and not caretaker:
         actions.append("confirm")
     if state is ConsentState.GRANTED:
@@ -229,6 +231,7 @@ def _delegated_consent(
     if state is ConsentState.NOT_GIVEN:
         offered.append(ConsentDecision.DECLINE)
     result["confirm"] = confirmation_needed(entry, record)
+    result["paused"] = consent_paused(entry, record)
     if result["confirm"]:
         offered.append(ConsentDecision.CONFIRM)
     if state is ConsentState.GRANTED:

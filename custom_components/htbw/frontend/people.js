@@ -187,7 +187,7 @@ function decidedAtText(consent) {
     return C.decidedByAdministrator(date);
   }
   if (by && by.acting === "restore_check") {
-    return C.decidedByRestoreCheck(date);
+    return (consent.delegated ? C.delegated : C).decidedByRestoreCheck(date);
   }
   return date ? C.decidedAt(date) : "";
 }
@@ -216,7 +216,8 @@ function consentBlock(consent, person, voice) {
     ? html`<p class="subject-meta" data-consent-disclosure>${delegated ? D.disclosure(person.name) : C.disclosure}</p>${consent.recordings ? html`<p class="subject-meta" data-consent-recordings="${consent.recordings}">${delegated ? D.recordings[consent.recordings](person.name) : C.recordings[consent.recordings]}</p>` : ""}`
     : "";
   // After a restored backup (DL-190): why it must be confirmed, or that it's being checked.
-  const restored = consent.restore_check ? C.restoreCheck : consent.confirm ? (delegated ? D.confirmNeeded(person.name) : C.confirmNeeded) : null;
+  const ask = consent.paused ? "confirmPaused" : "confirmNeeded";
+  const restored = consent.restore_check ? C.restoreCheck : consent.confirm ? (delegated ? D[ask](person.name) : C[ask]) : null;
   const forName = delegated ? html` data-for-name="${person.name}"` : "";
   const buttons = consent.actions
     .filter((action) => CONSENT_BUTTONS[action])

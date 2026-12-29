@@ -1641,7 +1641,8 @@
     "DL-240",
     "DL-241",
     "DL-244",
-    "DL-245"
+    "DL-245",
+    "DL-254"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1977,7 +1978,8 @@
     "DL-248",
     "DL-249",
     "DL-250",
-    "DL-251"
+    "DL-251",
+    "DL-254"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",

@@ -137,11 +137,12 @@ def evaluate_enrollment_readiness(
         # authorization (DL-231), which needs a DL-57 grant that does not exist yet:
         # their own consent alone never opens enrollment.
         return EnrollmentReadiness(EnrollmentBlocker.CARETAKER_REQUIRED)
+    if consent_unconfirmed:
+        # Restored consent never permits a new Voiceprint until given anew (DL-190). Asked
+        # first: a consent paused after a restore reads as not given.
+        return EnrollmentReadiness(EnrollmentBlocker.CONSENT_UNCONFIRMED)
     if consent is not ConsentState.GRANTED:
         return EnrollmentReadiness(EnrollmentBlocker.CONSENT_NOT_GRANTED)
-    if consent_unconfirmed:
-        # Restored consent never permits a new Voiceprint until given anew (DL-190).
-        return EnrollmentReadiness(EnrollmentBlocker.CONSENT_UNCONFIRMED)
     if deletion_outstanding:
         # Re-enrollment only after deletion is confirmed (Contract D; I1).
         return EnrollmentReadiness(EnrollmentBlocker.DELETION_PENDING)
