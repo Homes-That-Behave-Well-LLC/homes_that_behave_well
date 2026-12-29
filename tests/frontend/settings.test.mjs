@@ -388,7 +388,7 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
 });
 
 test("BW-REQ-2421: what the Home has set up shows how sure to be who asks", () => {
-  const entries = [{ key: "weather|Outside", name: "Outside", capability: "weather", levels: { view: { level: "none", suggested: "fairly_sure" } } }];
+  const entries = [{ key: "weather|Outside", name: "Outside", capability: "weather", levels: { view: { level: "none", suggested: "moderate" } } }];
   const shown = renderSettings(READY(VIEW()), { isAdmin: true, settings: {}, form: FORM(), trust: { entries } }).value;
   assert.match(shown, /<option value="none" selected>None<\/option>/);
   assert.match(shown, /aria-label="How sure, to view, Outside"/);

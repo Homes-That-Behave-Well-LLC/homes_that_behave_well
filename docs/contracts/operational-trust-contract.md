@@ -138,13 +138,13 @@ Operation Type answers *"what kind of action is occurring?"*. No matrix is requi
 verified confirmation mechanism exists — Issue #146 item 10 remains `VERIFIED_NOT_SUPPORTED` for every
 mechanism above Verbal, and **DL-40**'s `Unavailable` outcome governs unchanged.
 
-**Confirming who asks by voice** (**DL-257**, **DL-258**, **DL-259**). For voice requests this replaces the
+**Confirming who asks by voice** (**DL-257** to **DL-260**). For voice requests this replaces the
 table's confirmation column: evidence is enough or the person approves on their own device, and no class
 asks for a spoken confirmation. A capability's Confirm person choice decides whether the question is asked;
 the level belongs to each thing protected. All of it applies to voice requests only:
 
 - Each operation on a capability must have a Confirm person choice, on or off, starting where BehavesWell suggests, and an administrator must be able to change it.
-- Where Confirm person is on, everything of that capability set up for the Home, a Room, a Person or Guest must show in Operational Trust how sure to be who asks (None, Fairly sure or Very sure) and whether a 2nd approval is needed.
+- Where Confirm person is on, everything of that capability set up for the Home, a Room, a Person or Guest must show in Operational Trust how sure to be who asks (None, Low, Moderate, High or Very High) and whether a 2nd approval is needed.
 - Where Confirm person is off, a voice request must need only the role permission.
 - Evidence that reaches the level must be enough by itself, with nothing more asked.
 - When the evidence falls short of the level, or a 2nd approval is needed, the requesting Person must approve on their own device, and one approval must cover both.

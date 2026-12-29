@@ -1,4 +1,4 @@
-// Operational Trust where something is set up (WP-24, CAP-023; DL-248, DL-258, DL-259): how sure to be
+// Operational Trust where something is set up (WP-24, CAP-023; DL-248, DL-259, DL-260): how sure to be
 // who asks by voice for each device or service the Home, a Room, a Person or Guest has, and
 // whether they must also approve on their own phone or tablet. One card for all four.
 // Pure functions from the backend's view and the unsaved input to escaped markup.
@@ -13,7 +13,8 @@ import { capabilityLabel } from "./vocabulary.js";
 
 const L = STRINGS.securityLevels;
 const OPERATIONS = ["view", "control"];
-const SURE = ["none", "fairly_sure", "very_sure"];
+// The Required Identity Bands (DL-39), weakest first.
+const SURE = ["none", "low", "moderate", "high", "very_high"];
 const APPROVAL = "+approval";
 
 // A level as the backend keeps it, taken apart and put together again.
@@ -119,6 +120,6 @@ export function securityLevelsCard(trust, state, { editable }) {
     title,
     L.title,
     L.intro,
-    html`<p class="subject-meta">${L.help}</p>${list}${outcome}${pending ? html`<p role="status" class="subject-meta">${L.working}</p>` : ""}<p class="care-actions"><button type="button" class="${idle ? "button outlined" : "button accent"}" data-action="security-levels-save"${idle ? html` disabled` : ""}>${L.save}</button> <button type="button" class="button outlined" data-action="security-levels-cancel" aria-label="${L.cancelLabel}"${idle ? html` disabled` : ""}>${L.cancel}</button></p>`,
+    html`<p class="subject-meta">${L.help}</p><p class="subject-meta">${L.levelsHelp}</p>${list}${outcome}${pending ? html`<p role="status" class="subject-meta">${L.working}</p>` : ""}<p class="care-actions"><button type="button" class="${idle ? "button outlined" : "button accent"}" data-action="security-levels-save"${idle ? html` disabled` : ""}>${L.save}</button> <button type="button" class="button outlined" data-action="security-levels-cancel" aria-label="${L.cancelLabel}"${idle ? html` disabled` : ""}>${L.cancel}</button></p>`,
   );
 }

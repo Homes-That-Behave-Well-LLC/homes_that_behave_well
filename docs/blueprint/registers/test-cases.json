@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1313,
-  "cited": 178,
+  "cases": 1314,
+  "cited": 179,
   "file_level_only": 1135
  },
  "entries": [
@@ -11032,6 +11032,28 @@
    "runner": "pytest",
    "behaviour": "test_the_level_set_for_it_is_the_one_that_counts",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_each_established_level_is_met_at_that_level_and_above",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "DL-39, DL-260: the setting and the evidence are rated on one scale.",
+   "cites": [
+    "DL-260",
+    "DL-39"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -29752,7 +29774,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 362,
-  "UNRESOLVED": 318,
+  "UNRESOLVED": 319,
   "FEATURE-LEVEL ONLY": 633
  }
 }

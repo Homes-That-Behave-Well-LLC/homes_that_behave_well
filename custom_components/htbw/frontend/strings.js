@@ -539,7 +539,7 @@ export const STRINGS = Object.freeze({
   // out as Places are (DL-227), and the household's Guest setting.
   // Core Settings (DL-235): the household's roles and, function by function, which roles may
   // view and control each function Home Assistant has. Administrators only.
-  // How sure to be who asks by voice, where something is set up (DL-248, DL-258, DL-259).
+  // How sure to be who asks by voice, where something is set up (DL-39, DL-248, DL-259, DL-260).
   securityLevels: Object.freeze({
     title: "Confirm who is asking",
     intro: "How sure BehavesWell must be who is asking by voice before it uses each of these. The role's permission still applies.",
@@ -547,13 +547,16 @@ export const STRINGS = Object.freeze({
       "When the evidence in the room, such as a watch, a phone and a voiceprint, is enough, nothing more is asked. When " +
       "it isn't, the person approves on their own phone or tablet. With 2nd approval, they always do. Someone signed in to " +
       "the app is already known, so none of this applies to them.",
+    levelsHelp:
+      "None accepts anyone whose role allows it. From Low to Very high, the evidence of who is asking must be stronger, " +
+      "so the higher the level, the more often their phone is asked.",
     later: "Voice requests don't use these yet: they take effect in a later update.",
     administrators: "Only an administrator can change these.",
     unavailable: "These can't be read right now.",
     view: "How sure, to view",
     control: "How sure, to change or control",
     levelFor: (operation, name) => `${operation}, ${name}`,
-    levels: Object.freeze({ none: "None", fairly_sure: "Fairly sure", very_sure: "Very sure" }),
+    levels: Object.freeze({ none: "None", low: "Low", moderate: "Moderate", high: "High", very_high: "Very high" }),
     approval: "2nd approval on their phone",
     approvalFor: (operation, name) => `2nd approval on their phone. ${operation}, ${name}`,
     withApproval: (level) => `${level}, with 2nd approval`,

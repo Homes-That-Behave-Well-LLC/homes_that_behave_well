@@ -210,14 +210,27 @@ def test_enough_evidence_is_enough_and_too_little_asks_their_phone(
 
 
 def test_the_level_set_for_it_is_the_one_that_counts(household: Any, trust: Any) -> None:
-    _set(trust, "very_sure")
+    _set(trust, "high")
     assert _access(household, trust, _known(band="moderate")).approver == ALEX
     assert _access(household, trust, _known(band="high")).outcome is Outcome.PERMITTED
     _set(trust, "none")
     assert _access(household, trust, _known(band="low")).outcome is Outcome.PERMITTED
     apply_confirms(trust, changes={"calendar": {"view": False}}, actor="s", at=AT)
-    _set(trust, "very_sure+approval")
+    _set(trust, "high+approval")
     assert _access(household, trust, _known(band="low")).outcome is Outcome.PERMITTED
+
+
+@pytest.mark.parametrize("required", ["low", "moderate", "high", "very_high"])
+def test_each_established_level_is_met_at_that_level_and_above(
+    household: Any, trust: Any, required: str
+) -> None:
+    """DL-39, DL-260: the setting and the evidence are rated on one scale."""
+    _set(trust, required)
+    scale = ("low", "moderate", "high", "very_high")
+    for band in scale:
+        enough = scale.index(band) >= scale.index(required)
+        outcome = _access(household, trust, _known(band=band)).outcome
+        assert outcome is (Outcome.PERMITTED if enough else Outcome.WITH_CONFIRMATION)
 
 
 def test_a_second_approval_is_asked_however_sure_the_room_is(household: Any, trust: Any) -> None:
@@ -226,7 +239,7 @@ def test_a_second_approval_is_asked_however_sure_the_room_is(household: Any, tru
         decision = _access(household, trust, _known(band=band), "lock", operation="control")
         assert decision.confirmations == ("authenticated",) and decision.approver == ALEX
         assert _reasons(decision) == {Reason.APPROVAL_REQUIRED}
-    _set(trust, "very_sure", "control", "lock")
+    _set(trust, "high", "control", "lock")
     sure = _access(household, trust, _known(band="high"), "lock", operation="control")
     assert sure.outcome is Outcome.PERMITTED
 

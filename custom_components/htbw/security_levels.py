@@ -1,13 +1,14 @@
 """Confirming who asks by voice: whether to, and how sure to be (WP-24, CAP-023, CAP-025; DL-36,
-DL-40, DL-76, DL-248, DL-257, DL-258, DL-259).
+DL-39, DL-40, DL-76, DL-248, DL-257 to DL-260).
 
 Two choices, each made in one place:
 
 - **Confirm person**, on a capability's card, for viewing and for controlling. Off, the role's
   permission is enough. On, everything of that capability asks the Operational Trust question.
 - **The level**, where each thing is set up: the Home, a Room, a Person or Guest. It is how sure
-  to be who is asking (``none``, ``fairly_sure`` or ``very_sure``) and whether the person must
-  also approve on their own phone or tablet (``+approval``).
+  to be who is asking, as the Required Identity Band (``none``, ``low``, ``moderate``, ``high`` or
+  ``very_high``; DL-39), and whether the person must also approve on their own phone or tablet
+  (``+approval``).
 
 Evidence that reaches the level is enough. When it falls short the person approves on their own
 device; with ``+approval`` they always do. Somebody signed in to Home Assistant is already known, so
@@ -68,14 +69,6 @@ _VOICE_CAPABILITY = "voice_assistant"
 CONFIRM_ON = "on"
 CONFIRM_OFF = "off"
 
-SURE_NONE = "none"
-SURE_FAIRLY = "fairly_sure"
-SURE_VERY = "very_sure"
-# Least sure first.
-SURENESS = (SURE_NONE, SURE_FAIRLY, SURE_VERY)
-APPROVAL = "+approval"
-LEVELS = frozenset({*SURENESS, *(f"{sure}{APPROVAL}" for sure in SURENESS)})
-
 BAND_NONE = "none"
 BAND_LOW = "low"
 BAND_MODERATE = "moderate"
@@ -83,12 +76,8 @@ BAND_HIGH = "high"
 BAND_VERY_HIGH = "very_high"
 # Weakest first.
 BANDS = (BAND_NONE, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH)
-# The Required Identity Band of each (DL-76 clause 3).
-SURE_BANDS: dict[str, str] = {
-    SURE_NONE: BAND_NONE,
-    SURE_FAIRLY: BAND_MODERATE,
-    SURE_VERY: BAND_HIGH,
-}
+APPROVAL = "+approval"
+LEVELS = frozenset({*BANDS, *(f"{band}{APPROVAL}" for band in BANDS)})
 
 CONFIRM_NONE = "none"
 CONFIRM_VERBAL = "verbal"
@@ -237,20 +226,20 @@ def suggested_level(capability: str, operation: str) -> str:
     definition = capability_definition(capability)
     risk = operation_risk(capability, operation)
     if risk in (RISK_CONVENIENCE, RISK_DISCLOSURE) or (definition and definition.evidence_enough):
-        return SURE_FAIRLY
-    return f"{SURE_VERY}{APPROVAL}" if risk in (RISK_SECURITY, RISK_FINANCIAL) else SURE_VERY
+        return BAND_MODERATE
+    return f"{BAND_HIGH}{APPROVAL}" if risk in (RISK_SECURITY, RISK_FINANCIAL) else BAND_HIGH
 
 
 def split_level(level: str) -> tuple[str, bool]:
-    """How sure to be, and whether an approval is always needed."""
+    """The Required Identity Band, and whether an approval is always needed."""
     return level.removesuffix(APPROVAL), level.endswith(APPROVAL)
 
 
 def strictest(levels: Iterable[str]) -> str:
-    """The surest of these, with an approval if any of them needs one."""
+    """The highest of these, with an approval if any of them needs one."""
     parts = [split_level(level) for level in levels]
-    sure = max((sure for sure, _ in parts), key=SURENESS.index)
-    return f"{sure}{APPROVAL}" if any(approval for _, approval in parts) else sure
+    band = max((band for band, _ in parts), key=BANDS.index)
+    return f"{band}{APPROVAL}" if any(approval for _, approval in parts) else band
 
 
 def chosen_level(
@@ -271,7 +260,7 @@ def required_level(
     ``ValueError`` for malformed content.
     """
     if not confirms(content, capability, operation):
-        return SURE_NONE
+        return BAND_NONE
     return chosen_level(content, owner, capability, resource, operation)
 
 

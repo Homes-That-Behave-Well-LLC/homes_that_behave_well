@@ -358,20 +358,20 @@ async def test_a_security_level_the_restore_put_back_is_listed(home: Home) -> No
     assert saved["success"], saved
     await _level(home, SELF, "Own", "none+approval")
     copied = await home.backup()
-    await _level(home, SELF, "Own", "very_sure")
-    await _level(home, None, "Family", "very_sure")
-    assert b"very_sure" not in home.log.read_bytes()
+    await _level(home, SELF, "Own", "high")
+    await _level(home, None, "Family", "high")
+    assert b"high" not in home.log.read_bytes()
     await home.restore(copied)
     listed = await _changes(home)
     assert len(listed) == 2, listed
     assert any("Own" in line and "is None, with 2nd approval again" in line for line in listed)
-    assert any("Family (Home)" in line and "is Fairly sure again" in line for line in listed)
+    assert any("Family (Home)" in line and "is Moderate again" in line for line in listed)
 
 
 async def test_a_security_level_that_ends_the_same_is_not_listed(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "very_sure")
-    await _level(home, SELF, "Own", "fairly_sure")
+    await _level(home, SELF, "Own", "high")
+    await _level(home, SELF, "Own", "moderate")
     await home.restore(copied)
     assert ISSUE_CHANGES not in home.issues
 
@@ -420,7 +420,7 @@ async def test_a_rooms_and_guests_levels_the_restore_put_back_are_listed(home: H
     await home.hass.async_block_till_done()
     copied = await home.backup()
     for subject, key, level in (
-        (f"place:{hall}", "lock|Front door", "very_sure"),
+        (f"place:{hall}", "lock|Front door", "high"),
         ("guest", "ai_conversation|", "none"),
     ):
         saved = await _ws(
@@ -436,15 +436,15 @@ async def test_a_rooms_and_guests_levels_the_restore_put_back_are_listed(home: H
     await home.restore(copied)
     listed = await _changes(home)
     assert len(listed) == 2, listed
-    assert any("Front door (Rooms)" in x and "Very sure, with 2nd approval" in x for x in listed)
-    assert any("(Guest)" in x and "is Fairly sure again" in x for x in listed)
+    assert any("Front door (Rooms)" in x and "High, with 2nd approval" in x for x in listed)
+    assert any("(Guest)" in x and "is Moderate again" in x for x in listed)
 
 
 async def test_a_security_level_goes_with_its_removed_connection(home: Home) -> None:
     """The removal is told, the level of what is no longer theirs is not."""
     await _level(home, SELF, "Own", "none")
     copied = await home.backup()
-    await _level(home, SELF, "Own", "very_sure")
+    await _level(home, SELF, "Own", "high")
     removed = await _ws(
         home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []}
     )
@@ -457,7 +457,7 @@ async def test_a_security_level_goes_with_its_removed_connection(home: Home) -> 
 
 async def test_a_listed_level_can_lose_its_device_before_it_is_read(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "very_sure")
+    await _level(home, SELF, "Own", "high")
     await home.restore(copied)
     await _ws(home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []})
     await home.hass.async_block_till_done()

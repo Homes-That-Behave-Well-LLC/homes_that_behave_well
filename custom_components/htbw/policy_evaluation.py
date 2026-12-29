@@ -58,7 +58,6 @@ from .security_levels import (
     CONFIRM_VERBAL,
     OWNER_HOME,
     SHARED_OWNERS,
-    SURE_BANDS,
     operation_risk,
     own_resource,
     required_level,
@@ -224,14 +223,14 @@ def _unresolved(who: CurrentIdentity) -> Reason:
 
 def _certainty_ruling(level: str, who: CurrentIdentity, approver: str | None) -> Ruling:
     """Enough evidence permits; too little asks ``approver`` to approve on their own device."""
-    sure, approval = split_level(level)
+    band, approval = split_level(level)
     if approval:
         reason = Reason.APPROVAL_REQUIRED if who.band is not None else _unresolved(who)
     elif who.band is not None:
-        if BANDS.index(who.band) >= BANDS.index(SURE_BANDS[sure]):
+        if BANDS.index(who.band) >= BANDS.index(band):
             return Ruling(Scope.ACTION_RISK, Outcome.PERMITTED)
         reason = Reason.IDENTITY_BELOW_LEVEL
-    elif approver is None and SURE_BANDS[sure] == BAND_NONE:
+    elif approver is None and band == BAND_NONE:
         return Ruling(Scope.ACTION_RISK, Outcome.PERMITTED)
     else:
         reason = _unresolved(who)

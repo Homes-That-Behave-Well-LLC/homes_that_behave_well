@@ -193,8 +193,10 @@
         "owner_place": "Rooms",
         "owner_guest": "Guest",
         "security_none": "None",
-        "security_fairly_sure": "Fairly sure",
-        "security_very_sure": "Very sure",
+        "security_low": "Low",
+        "security_moderate": "Moderate",
+        "security_high": "High",
+        "security_very_high": "Very high",
         "with_approval": "{level}, with 2nd approval",
         "nobody": "Someone who is no longer here"
       }

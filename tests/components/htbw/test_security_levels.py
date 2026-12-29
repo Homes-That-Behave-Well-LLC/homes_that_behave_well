@@ -102,20 +102,17 @@ def _level(content: dict[str, Any], owner: str = ALEX, resource: str = "c1") -> 
         *((c, "control", None) for c in ("lighting", "climate", "covers", "ai_conversation")),
         *((c, "view", None) for c in ("weather", "news", "temperature", "humidity", "pm25")),
         *((c, "view", None) for c in ("occupancy", "binary_sensor.motion")),
-        *((c, "view", "fairly_sure") for c in ("calendar", "mail", "lists", "lock")),
-        *((c, "view", "fairly_sure") for c in ("sensor.battery", "not a capability!")),
-        *((c, "control", "fairly_sure") for c in ("valve", "water_heater")),
-        *((c, "control", "very_sure") for c in ("siren", "lawn_mower")),
-        *(
-            (c, "control", "very_sure+approval")
-            for c in ("lock", "alarm_control_panel", "door_access")
-        ),
+        *((c, "view", "moderate") for c in ("calendar", "mail", "lists", "lock")),
+        *((c, "view", "moderate") for c in ("sensor.battery", "not a capability!")),
+        *((c, "control", "moderate") for c in ("valve", "water_heater")),
+        *((c, "control", "high") for c in ("siren", "lawn_mower")),
+        *((c, "control", "high+approval") for c in ("lock", "alarm_control_panel", "door_access")),
     ],
 )
 def test_where_each_capability_starts(capability: str, operation: str, level: str | None) -> None:
     """DL-259: None is Confirm person off; what declares nothing is always confirmed."""
     assert suggested_confirm(capability, operation) is (level is not None)
-    assert suggested_level(capability, operation) == (level or "fairly_sure")
+    assert suggested_level(capability, operation) == (level or "moderate")
 
 
 def test_every_capability_declares_a_class() -> None:
@@ -134,15 +131,15 @@ def test_confirm_person_decides_whether_a_level_is_asked_at_all() -> None:
     def _confirm(on: bool | None) -> None:
         apply_confirms(content, changes={"calendar": {"view": on}}, actor="synthetic", at=AT)
 
-    assert _level(content) == "fairly_sure"
-    _set(content, {WORK_KEY: {"view": "very_sure"}})
+    assert _level(content) == "moderate"
+    _set(content, {WORK_KEY: {"view": "high"}})
     _confirm(False)
     assert not confirms(content, "calendar", "view")
     assert _level(content) == "none"
     (shown,) = levels_view(content, ALEX, [WORK])
     assert set(shown["levels"]) == {"control"}, "controlling it is a choice of its own"
     _confirm(True)
-    assert _level(content) == "very_sure", "the level was kept"
+    assert _level(content) == "high", "the level was kept"
     _confirm(None)
     assert confirm_view(content, "calendar")["view"] == {"on": True, "suggested": True}
     assert list(content["security_levels"]) == ["c1", "c2"]
@@ -166,7 +163,7 @@ def test_general_knowledge_can_be_confirmed_for_people_and_not_for_guest() -> No
         actor="synthetic",
         at=AT,
     )
-    assert required_level(content, owner=ALEX, resource=alex, **ask) == "fairly_sure"
+    assert required_level(content, owner=ALEX, resource=alex, **ask) == "moderate"
     assert required_level(content, owner=OWNER_GUEST, resource=guest, **ask) == "none"
 
 
@@ -183,38 +180,38 @@ def test_confirm_person_is_only_for_what_applies(bad: Any) -> None:
 def test_a_choice_is_kept_for_each_operation_with_who_and_when() -> None:
     """DL-36: viewing and controlling are separate; saving the same again records nothing."""
     content: dict[str, Any] = {}
-    _set(content, {WORK_KEY: {"view": "very_sure"}})
-    assert _level(content) == _level(content, resource="c2") == "very_sure"
-    _set(content, {WORK_KEY: {"view": "very_sure"}})
+    _set(content, {WORK_KEY: {"view": "high"}})
+    assert _level(content) == _level(content, resource="c2") == "high"
+    _set(content, {WORK_KEY: {"view": "high"}})
     assert len(content["security_levels"]["c1"]["history"]) == 1
     _set(content, {WORK_KEY: {"control": "none+approval"}})
     held = content["security_levels"]["c1"]
-    assert held["levels"] == {"view": "very_sure", "control": "none+approval"}
-    assert [h["levels"] for h in held["history"]] == [{"view": "very_sure"}, held["levels"]]
+    assert held["levels"] == {"view": "high", "control": "none+approval"}
+    assert [h["levels"] for h in held["history"]] == [{"view": "high"}, held["levels"]]
     assert held["changed"] == {"at": AT, "actor": "synthetic"}
     _set(content, {WORK_KEY: {"view": None, "control": None}})
-    assert content["security_levels"] == {} and _level(content) == "fairly_sure"
+    assert content["security_levels"] == {} and _level(content) == "moderate"
 
 
 def test_another_owners_level_is_never_used() -> None:
     """What was chosen for one owner says nothing about the next."""
     content: dict[str, Any] = {}
-    _set(content, {WORK_KEY: {"view": "very_sure"}}, OWNER_HOME)
-    assert _level(content, OWNER_HOME) == "very_sure"
-    assert _level(content) == "fairly_sure"
+    _set(content, {WORK_KEY: {"view": "high"}}, OWNER_HOME)
+    assert _level(content, OWNER_HOME) == "high"
+    assert _level(content) == "moderate"
     _set(content, {WORK_KEY: {"view": "none"}})
     assert content["security_levels"]["c1"]["owner"] == ALEX
     assert len(content["security_levels"]["c1"]["history"]) == 1
-    assert _level(content, OWNER_HOME) == "fairly_sure"
+    assert _level(content, OWNER_HOME) == "moderate"
 
 
 def test_an_entry_is_as_strict_as_its_strictest() -> None:
     """Something added to an entry later never lowers what the entry shows."""
-    assert strictest(["none+approval", "very_sure", "fairly_sure"]) == "very_sure+approval"
+    assert strictest(["none+approval", "high", "moderate"]) == "high+approval"
     content: dict[str, Any] = {}
     _set(content, {WORK_KEY: {"view": "none"}}, group=NamedResources("Work", "calendar", ("c1",)))
     (shown,) = levels_view(content, ALEX, [WORK])
-    assert shown["levels"]["view"] == {"level": "fairly_sure", "suggested": "fairly_sure"}
+    assert shown["levels"]["view"] == {"level": "moderate", "suggested": "moderate"}
     odd = [NamedResources("Odd", "not a capability!", ("x",)), NamedResources("E", "mail", ())]
     assert levels_view(content, ALEX, odd) == []
 
@@ -243,8 +240,8 @@ def test_a_refused_change_changes_nothing(changes: Any) -> None:
 def test_malformed_levels_are_never_read_in_part() -> None:
     """Fail closed: nothing falls back to a weaker default."""
     good: dict[str, Any] = {}
-    _set(good, {WORK_KEY: {"view": "very_sure"}})
-    broken: list[Any] = [[], {"c1": "very_sure"}]
+    _set(good, {WORK_KEY: {"view": "high"}})
+    broken: list[Any] = [[], {"c1": "high"}]
     for field, value in (
         ("owner", ""),
         ("levels", {}),
@@ -261,7 +258,8 @@ def test_malformed_levels_are_never_read_in_part() -> None:
     for section in broken:
         with pytest.raises(ValueError):
             _level({"security_levels": section})
-    assert len(LEVELS) == 6
+    bands = {"none", "low", "moderate", "high", "very_high"}
+    assert bands | {f"{band}+approval" for band in bands} == LEVELS
 
 
 # With Home Assistant ------------------------------------------------------------------------
@@ -293,16 +291,16 @@ async def test_an_administrator_sets_what_a_persons_calendar_needs(home: Home) -
     calendar = home.ids["alex"]
     await _save_groups(home.alex, [_group("Work", "calendar", calendar)])
     (entry,) = await _get(home.alex, ALEX_PAGE)
-    assert entry["levels"]["view"] == {"level": "fairly_sure", "suggested": "fairly_sure"}
+    assert entry["levels"]["view"] == {"level": "moderate", "suggested": "moderate"}
     refused = await _put(home.alex, ALEX_PAGE, {WORK_KEY: {"view": "none"}})
     assert refused["error"]["code"] == "unauthorized"
     before = copy.deepcopy(_content(home.entry, STORE_HOUSEHOLD))
-    saved = await _put(home.admin, ALEX_PAGE, {WORK_KEY: {"view": "very_sure+approval"}})
-    assert saved["result"]["entries"][0]["levels"]["view"]["level"] == "very_sure+approval"
+    saved = await _put(home.admin, ALEX_PAGE, {WORK_KEY: {"view": "high+approval"}})
+    assert saved["result"]["entries"][0]["levels"]["view"]["level"] == "high+approval"
     assert _content(home.entry, STORE_HOUSEHOLD) == before, "kept with the permissions"
     await _save_groups(home.alex, [_group("Office", "calendar", calendar)])
     (entry,) = await _get(home.alex, ALEX_PAGE)
-    assert (entry["name"], entry["levels"]["view"]["level"]) == ("Office", "very_sure+approval")
+    assert (entry["name"], entry["levels"]["view"]["level"]) == ("Office", "high+approval")
     stale = await _put(home.admin, ALEX_PAGE, {WORK_KEY: {"view": "none"}})
     assert stale["error"]["code"] == "invalid_security_level"
     for subject in (f"person:{SAM}", OWNER_HOME, OWNER_GUEST, "place:den", "elsewhere"):
@@ -340,9 +338,9 @@ async def test_the_home_asks_only_where_confirm_person_is_on(home: Home) -> None
     shown = next(f for f in saved["result"]["functions"] if f["function"] == "weather")
     assert shown["confirm"] == {"view": {"on": True, "suggested": False}}
     (entry,) = await _get(home.admin, OWNER_HOME)
-    assert (entry["key"], entry["levels"]["view"]["level"]) == ("weather|Outside", "fairly_sure")
-    saved = await _put(home.admin, OWNER_HOME, {"weather|Outside": {"view": "very_sure"}})
-    assert saved["result"]["entries"][0]["levels"]["view"]["level"] == "very_sure"
+    assert (entry["key"], entry["levels"]["view"]["level"]) == ("weather|Outside", "moderate")
+    saved = await _put(home.admin, OWNER_HOME, {"weather|Outside": {"view": "high"}})
+    assert saved["result"]["entries"][0]["levels"]["view"]["level"] == "high"
     with patch("custom_components.htbw.role_settings._trust", return_value=None):
         refused = await _confirm(home.admin, "weather", view=False)
         assert refused["error"]["code"] == "permissions_not_saved"
@@ -375,16 +373,16 @@ async def test_a_rooms_lock_has_one_level_wherever_it_is_shown(
     assert created["success"], created
     page = f"place:{hall}"
     (entry,) = await _get(home.admin, page)
-    assert entry["levels"]["control"]["level"] == "very_sure+approval"
-    assert entry["levels"]["view"]["level"] == "fairly_sure"
-    saved = await _put(home.admin, page, {"lock|Front door": {"control": "very_sure"}})
+    assert entry["levels"]["control"]["level"] == "high+approval"
+    assert entry["levels"]["view"]["level"] == "moderate"
+    saved = await _put(home.admin, page, {"lock|Front door": {"control": "high"}})
     assert saved["success"], saved
     assert _content(home.entry)["security_levels"][lock]["owner"] == "place"
     merged = await _ok(
         home.admin, {"type": COMMAND_MERGED_CREATE, "area_ids": [hall, porch], "name": "Entry"}
     )
     (entry,) = await _get(home.admin, f"place:{merged['merged_id']}")
-    assert entry["levels"]["control"]["level"] == "very_sure"
+    assert entry["levels"]["control"]["level"] == "high"
     assert await _get(home.admin, "place:nowhere") == []
     assert lock in {r for group in shared_devices(hass, home.entry) for r in group.resources}
 
@@ -421,12 +419,12 @@ async def test_guest_and_each_person_have_general_knowledge_of_their_own(
     saved = await _put(home.admin, OWNER_GUEST, {"ai_conversation|": {"control": "none"}})
     assert saved["result"]["entries"][0]["levels"]["control"]["level"] == "none"
     (alex,) = await _get(home.alex, ALEX_PAGE)
-    assert alex["levels"]["control"]["level"] == "fairly_sure"
-    saved = await _put(home.admin, ALEX_PAGE, {"ai_conversation|": {"control": "very_sure"}})
+    assert alex["levels"]["control"]["level"] == "moderate"
+    saved = await _put(home.admin, ALEX_PAGE, {"ai_conversation|": {"control": "high"}})
     assert saved["success"], saved
     await _save(home.alex, calendar=[home.ids["alex"]])
     kept = next(e for e in await _get(home.alex, ALEX_PAGE) if not e["name"])
-    assert kept["levels"]["control"]["level"] == "very_sure", "another change keeps it"
+    assert kept["levels"]["control"]["level"] == "high", "another change keeps it"
 
 
 async def test_without_a_voice_assistant_nothing_is_asked(

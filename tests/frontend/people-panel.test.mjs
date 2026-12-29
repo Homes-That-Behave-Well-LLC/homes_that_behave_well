@@ -1257,9 +1257,9 @@ test("the confirmation lists its details, and none when there are none", async (
 
 // --- How sure to be who asks, where it is set up (WP-24, DL-248, DL-259) --------------------------------
 const TRUST = [
-  { key: "calendar|Work <b>", name: "Work <b>", capability: "calendar", levels: { view: { level: "fairly_sure", suggested: "fairly_sure" }, control: { level: "very_sure+approval", suggested: "fairly_sure" } } },
-  { key: "mail|Inbox", name: "Inbox", capability: "mail", levels: { view: { level: "fairly_sure", suggested: "fairly_sure" } } },
-  { key: "ai_conversation|", name: "", capability: "ai_conversation", levels: { control: { level: "fairly_sure", suggested: "fairly_sure" } } },
+  { key: "calendar|Work <b>", name: "Work <b>", capability: "calendar", levels: { view: { level: "moderate", suggested: "moderate" }, control: { level: "high+approval", suggested: "moderate" } } },
+  { key: "mail|Inbox", name: "Inbox", capability: "mail", levels: { view: { level: "moderate", suggested: "moderate" } } },
+  { key: "ai_conversation|", name: "", capability: "ai_conversation", levels: { control: { level: "moderate", suggested: "moderate" } } },
 ];
 async function withTrust(path, { isAdmin = true, fail = null, entries = TRUST } = {}) {
   const opened = await openAt(path, { isAdmin });
@@ -1298,20 +1298,23 @@ test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, 
   assert.match(html(), /Work &lt;b&gt;/);
   assert.match(html(), /<h4 class="care-heading">AI Conversation<\/h4>/);
   assert.match(html(), /Voice requests don&#39;t use these yet/);
-  assert.match(html(), /data-level-note>Suggested: Fairly sure\./);
+  assert.match(html(), /data-level-note>Suggested: Moderate\./);
+  // DL-260: the established identity levels, by their own names.
+  const offered = html().match(/<select[^>]*data-security-level[^>]*>(.*?)<\/select>/s)[1];
+  assert.deepEqual([...offered.matchAll(/value="(\w+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]), [["none", "None"], ["low", "Low"], ["moderate", "Moderate"], ["high", "High"], ["very_high", "Very high"]]);
   chooseSure(panel, "mail|Inbox", "view", "none");
   assert.match(html(), /class="notice"[^>]*data-level-note>Less strict than suggested\./);
-  chooseSure(panel, "mail|Inbox", "view", "very_sure");
+  chooseSure(panel, "mail|Inbox", "view", "high");
   chooseApproval(panel, "mail|Inbox", "view", true);
   assert.equal(trustSaves(ha).length, 0, "a choice is unsaved until Save");
   assert.equal(panel._levelsSource.isDirty(), true);
   chooseSure(panel, "gone|Gone", "view", "none");
   click(panel, { tag: "button", "data-action": "security-levels-save" });
   await settle();
-  assert.deepEqual(trustSaves(ha), [{ type: "htbw/operational_trust/save", subject: "person:alex", changes: { "mail|Inbox": { view: "very_sure+approval" } } }]);
+  assert.deepEqual(trustSaves(ha), [{ type: "htbw/operational_trust/save", subject: "person:alex", changes: { "mail|Inbox": { view: "high+approval" } } }]);
   assert.match(html(), /data-security-levels-saved/);
   assert.equal(panel._levelsSource.isDirty(), false);
-  chooseSure(panel, "mail|Inbox", "view", "fairly_sure");
+  chooseSure(panel, "mail|Inbox", "view", "moderate");
   chooseApproval(panel, "mail|Inbox", "view", false);
   assert.equal(await panel._saveLevels(), true);
   assert.deepEqual(trustSaves(ha)[1].changes, { "mail|Inbox": { view: null } }, "what is suggested is not kept as a choice");
@@ -1324,11 +1327,11 @@ test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, 
 
 test("BW-REQ-2421: the Person sees the level and nothing to change; a failed save keeps the choice", async () => {
   const own = await withTrust("/people/alex/setup", { isAdmin: false });
-  assert.match(own.html(), /data-security-level="very_sure\+approval">Very sure, with 2nd approval</);
+  assert.match(own.html(), /data-security-level="high\+approval">High, with 2nd approval</);
   assert.ok(!own.html().includes("security-levels-save"));
   assert.match(own.html(), /Only an administrator can change these\./);
   const failed = await withTrust("/people/alex/setup", { fail: "security_levels_not_saved" });
-  chooseSure(failed.panel, "mail|Inbox", "view", "very_sure");
+  chooseSure(failed.panel, "mail|Inbox", "view", "high");
   assert.equal(await failed.panel._levelsSource.save(), false);
   assert.match(failed.html(), /data-security-levels-error>The change couldn&#39;t be saved\. Nothing changed\./);
   assert.equal(failed.panel._levelsSource.isDirty(), true);

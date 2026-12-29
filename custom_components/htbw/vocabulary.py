@@ -187,7 +187,7 @@ class Capability:
     # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
     # one that needs no identity (``security_levels``).
     risk: str = RISK_DISCLOSURE
-    # Operating it starts at ``fairly_sure``, not ``very_sure`` as its class does
+    # Operating it starts at ``moderate``, not ``high`` as its class does
     # (Owner, DL-257: water and gas are not as strict as security).
     evidence_enough: bool = False
 
