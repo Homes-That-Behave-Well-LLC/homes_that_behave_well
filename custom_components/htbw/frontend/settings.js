@@ -14,7 +14,7 @@
 // an administrator's intentional reconciliation with Home Assistant; it changes nothing saved.
 
 import { html } from "./html.js";
-import { identityLevelsCard } from "./identity-levels.js";
+import { levelChanges, levelSelect, securityLevelsCard } from "./security-levels.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
 import { ownerPlace, ownerVocabulary } from "./vocabulary.js";
@@ -153,7 +153,7 @@ export function shownPlace(fn, draft) {
 }
 
 export function permissionsPayload(view, draft) {
-  const payload = { permissions: {}, placements: {} };
+  const payload = { permissions: {}, placements: {}, levels: {} };
   if (!view || !view.available || !draft) {
     return payload;
   }
@@ -162,6 +162,10 @@ export function permissionsPayload(view, draft) {
     const stored = (view.functions ?? []).find((f) => f.function === fn) ?? { view: [], control: [] };
     if (ops.place !== undefined && ops.place !== (stored.place ?? "")) {
       payload.placements[fn] = ops.place || null;
+    }
+    const levels = levelChanges(stored.levels, ops.levels);
+    if (Object.keys(levels).length) {
+      payload.levels[fn] = levels;
     }
     for (const op of OPERATIONS) {
       if (!ops[op]) {
@@ -210,7 +214,7 @@ export function cardDirty(view, drafts, card) {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
-    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0;
+    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0 || Object.keys(p.levels).length > 0;
   }
   return (
     Object.keys(p.adds).length > 0 ||
@@ -375,6 +379,7 @@ function capabilityTitle(fn, view, heading) {
     ...(own ? [] : [[S.place.label, H.belongsTo]]),
     [H.view, op("view")],
     [H.control, op("control")],
+    ...(Object.keys(fn.levels ?? {}).length ? [[STRINGS.securityLevels.label, H.securityLevel]] : []),
     [H.notAuthorized, H.notAuthorizedText],
     [H.now, now],
   ].map(([term, value]) => html`<dt>${term}</dt><dd>${value}</dd>`);
@@ -398,6 +403,23 @@ function domId(value) {
   return value.replace(/[^A-Za-z0-9_-]/g, "_");
 }
 
+// How sensitive the operation is to a voice request (DL-258); absent without a voice assistant.
+function levelChoice(fn, op, draft, disabled) {
+  const held = fn.levels?.[op];
+  if (!held) {
+    return "";
+  }
+  return levelSelect({
+    id: `settings-level-${domId(fn.function)}-${op}`,
+    held,
+    draft: draft?.[fn.function]?.levels?.[op],
+    label: STRINGS.securityLevels.label,
+    name: STRINGS.securityLevels.levelFor(S[op], functionName(fn)),
+    marker: html`data-settings-level="${fn.function}" data-operation="${op}"`,
+    disabled,
+  });
+}
+
 // The roles one operation of a capability is allowed to, or Not applicable when the capability
 // cannot do it. Every checkbox names the capability, the role and the operation for assistive
 // technology.
@@ -412,7 +434,7 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}</fieldset>`;
+  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}${levelChoice(fn, op, draft, busy || !editable)}</fieldset>`;
 }
 
 // One capability's own card (DL-249): its name, with what it is, and where it belongs; then,
@@ -528,5 +550,5 @@ export function renderSettings(state, { isAdmin, settings, form = null, levels =
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${identityLevelsCard(view.identity_levels, levels, { personal: false, editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${securityLevelsCard(view.security_levels, levels, { editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

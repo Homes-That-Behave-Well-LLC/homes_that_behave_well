@@ -55,12 +55,6 @@ from .external_storage import (
 from .function_permissions import OPERATIONS, apply_function_permissions, function_permissions
 from .home_resources import NamedResources, home_resources
 from .household import async_commit_settings
-from .identity_levels import (
-    OWNER_HOME,
-    applicable_operations,
-    required_band,
-    starting_band,
-)
 from .models import HTBWConfigEntry
 from .person_connections import CONNECTION_ID_PREFIX, connections, end_after_restore
 from .person_lifecycle import ACTOR_HOME_ASSISTANT, KIND_VOICE_CONTRACT_D
@@ -89,6 +83,14 @@ from .restore_integrity import (
 )
 from .restore_report import PausedChoice, async_describe_changes, async_paused_choices
 from .restore_state import FUNCTION_RECORD_PREFIX, AuthorizationKey, integrity, paused
+from .security_levels import (
+    OWNER_CAPABILITY,
+    OWNER_HOME,
+    applicable_operations,
+    keyed_capability,
+    required_level,
+    starting_level,
+)
 from .storage import household_setting
 from .voice_evidence import voice_identity_enabled
 
@@ -191,14 +193,19 @@ def changed_levels(
         for c in connections(trust)
         if c.active and c.key not in ended
     }
+    capabilities |= {
+        (owner, resource): capability
+        for owner, resource, _ in levels
+        if owner == OWNER_CAPABILITY and (capability := keyed_capability(resource)) is not None
+    }
     changed: dict[LevelKey, str] = {}
     for level, last in levels.items():
         owner, resource, operation = level
         capability = capabilities.get((owner, resource))
         if capability is None or operation not in applicable_operations(capability):
             continue
-        start = starting_band(capability, operation, owner)
-        restored = required_band(
+        start = starting_level(trust, capability, operation, owner)
+        restored = required_level(
             trust, owner=owner, capability=capability, resource=resource, operation=operation
         )
         # A level that was cleared, and one set to where it starts, are the same level.

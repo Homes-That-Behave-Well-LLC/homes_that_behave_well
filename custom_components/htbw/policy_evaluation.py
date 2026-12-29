@@ -22,6 +22,10 @@ not mean it may be said where others can hear it. The audience identifies nobody
 uncertainty; nothing detected is never taken as nobody there. Uncertainty changes how the
 content may be delivered, never who may have it.
 
+**A request made by voice** is what this evaluates. Somebody signed in to Home Assistant is known
+without evidence from a Room, so the app and the panel ask for the role's permission and nothing
+more (DL-258).
+
 **A required strength is never lowered.** No confirmation above a spoken one has a verified
 mechanism (DL-40), so an operation that needs one cannot be confirmed now
 (``AccessDecision.confirmable``).
@@ -38,25 +42,21 @@ from typing import Any
 
 from .function_permissions import OPERATION_VIEW, FunctionOutcome, evaluate_function
 from .home_resources import home_resources
-from .identity_levels import (
-    BAND_NONE,
-    BANDS,
-    OWNER_HOME,
-    operation_risk,
-    required_band,
-    spoken_confirmation,
-)
 from .person_connections import connections
 from .restore_integrity import PURPOSE_CONNECTION
 from .restore_state import paused
-from .vocabulary import (
-    RISK_CONVENIENCE,
-    RISK_DISCLOSURE,
-    RISK_FINANCIAL,
-    RISK_GOVERNANCE,
-    RISK_SAFETY,
-    RISK_SECURITY,
+from .security_levels import (
+    BAND_NONE,
+    BANDS,
+    CONFIRM_NONE,
+    CONFIRM_VERBAL,
+    LEVEL_BANDS,
+    LEVEL_CONFIRMATIONS,
+    OWNER_HOME,
+    operation_risk,
+    required_level,
 )
+from .vocabulary import RISK_CONVENIENCE
 
 
 class Outcome(StrEnum):
@@ -95,19 +95,6 @@ class Reason(StrEnum):
     NOT_APPLICABLE = "not_applicable"
 
 
-CONFIRM_NONE = "none"
-CONFIRM_VERBAL = "verbal"
-CONFIRM_AUTHENTICATED = "authenticated"
-CONFIRM_STRONG = "strong"
-# The default Required Confirmation Strength of each Action-Risk Class (DL-76 clause 4).
-CLASS_CONFIRMATIONS: dict[str, str] = {
-    RISK_CONVENIENCE: CONFIRM_NONE,
-    RISK_DISCLOSURE: CONFIRM_VERBAL,
-    RISK_FINANCIAL: CONFIRM_AUTHENTICATED,
-    RISK_SAFETY: CONFIRM_AUTHENTICATED,
-    RISK_SECURITY: CONFIRM_AUTHENTICATED,
-    RISK_GOVERNANCE: CONFIRM_STRONG,
-}
 # The strengths a verified mechanism exists for (DL-40; Issue #146 item 10). Approval on the
 # person's own phone or tablet is the approved mechanism for ``authenticated`` (DL-257). It is
 # added here only once it is built and has passed a test on real devices.
@@ -190,13 +177,6 @@ def combine(rulings: Iterable[Ruling]) -> AccessDecision:
         if outcome in outcomes:
             return AccessDecision(outcome, given)
     return AccessDecision(Outcome.UNDECIDABLE)
-
-
-def required_confirmation(capability: str, operation: str) -> str:
-    """The Required Confirmation Strength of one operation on the capability."""
-    if spoken_confirmation(capability, operation):
-        return CONFIRM_VERBAL
-    return CLASS_CONFIRMATIONS[operation_risk(capability, operation)]
 
 
 def _unavailable(reason: Reason) -> AccessDecision:
@@ -304,15 +284,15 @@ def evaluate_access(
             held = connection is not None
             if connection is not None:
                 rulings.append(_owner_ruling(trust, owner, connection, capability, who))
-        required = required_band(
+        level = required_level(
             trust, owner=owner, capability=capability, resource=resource, operation=operation
         )
     except ValueError:
         return unreadable
     if not held:
         return _unavailable(Reason.NOT_SET_UP)
-    confirmation = required_confirmation(capability, operation)
-    return combine([*rulings, _risk_ruling(required, confirmation, who)])
+    needs = _risk_ruling(LEVEL_BANDS[level], LEVEL_CONFIRMATIONS[level], who)
+    return combine([*rulings, needs])
 
 
 # --- Disclosure ------------------------------------------------------------------------------

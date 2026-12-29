@@ -185,11 +185,9 @@ class Capability:
     # Derived from Home Assistant's classification, not described in ``CATALOG``.
     derived: bool = False
     # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
-    # one that needs no identity (``identity_levels``).
+    # one that needs no identity (``security_levels``).
     risk: str = RISK_DISCLOSURE
-    # The class of seeing it, when that is not what ``identity_levels.operation_risk`` derives.
-    view_risk: str | None = None
-    # Operating it needs somebody recognized and a spoken yes, not the class's own defaults
+    # Operating it starts at the ``confirm`` level, not its class's own
     # (Owner, DL-257: water and gas are not as strict as security).
     spoken_control: bool = False
 
@@ -282,11 +280,11 @@ CATALOG: dict[str, Capability] = {
     "pressure": Capability(_sensor("pressure", "atmospheric_pressure"), category=_ENV),
     "leak": Capability((CapabilityRule("binary_sensor", "moisture"),), category=_ENV),
     "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),), category=_ENV),
-    # Who is home is as strict as a lock, even to ask (Owner, DL-257).
+    # Somebody is there, never who: comfort (Owner, DL-258). Naming who is home is not a capability.
     "occupancy": Capability(
         (CapabilityRule("binary_sensor", "occupancy"), CapabilityRule("binary_sensor", "presence")),
         category=_ENV,
-        view_risk=RISK_SECURITY,
+        risk=RISK_CONVENIENCE,
     ),
     "airq_mold_index": _comfort(CapabilityRule("sensor", platform="airq", translation_key="mold")),
     # Person capabilities (DL-242): they follow the Person, not a Room, and are set up in
@@ -572,6 +570,11 @@ def _is_slug(value: str) -> bool:
     return bool(value) and all(c.islower() or c.isdigit() or c == "_" for c in value)
 
 
+# Derived capabilities whose class is not the undeclared one: motion, like occupancy, says that
+# somebody is there and not who (Owner, DL-258).
+_DERIVED_RISKS = {"binary_sensor.motion": RISK_CONVENIENCE}
+
+
 def capability_definition(capability: str) -> Capability | None:
     """The definition of any capability identifier: described in ``CATALOG``, or derived."""
     if capability in CATALOG:
@@ -580,7 +583,10 @@ def capability_definition(capability: str) -> Capability | None:
         return None
     domain, _, device_class = capability.partition(".")
     return Capability(
-        (CapabilityRule(domain, device_class or None),), room_vocabulary=False, derived=True
+        (CapabilityRule(domain, device_class or None),),
+        room_vocabulary=False,
+        derived=True,
+        risk=_DERIVED_RISKS.get(capability, RISK_DISCLOSURE),
     )
 
 

@@ -60,7 +60,6 @@ from .foundation import reference_exists
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
-from .identity_levels import IdentityLevelError, async_save_identity_levels
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
@@ -97,6 +96,7 @@ from .role_settings import (
     async_settings_view,
 )
 from .room_config import unsupported_assignments, validate_selections
+from .security_levels import SecurityLevelError, async_save_security_levels
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -138,7 +138,7 @@ COMMAND_CONCIERGE_GET = "htbw/concierge/get"
 COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
 COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
 COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
-COMMAND_IDENTITY_LEVELS_SAVE = "htbw/identity_levels/save"
+COMMAND_SECURITY_LEVELS_SAVE = "htbw/security_levels/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -196,7 +196,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_concierge_save,
         ws_connections_get,
         ws_connections_save,
-        ws_identity_levels_save,
+        ws_security_levels_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -994,6 +994,8 @@ async def ws_settings_roles_get(
         probatio.Optional("placements", default=dict): {
             str: probatio.Any(probatio.In(PLACE_CHOICES), None)
         },
+        # How sensitive capabilities are; null goes back to what is suggested (DL-258).
+        probatio.Optional("levels", default=dict): {str: {str: probatio.Any(str, None)}},
         # The access review the administrator confirmed (DL-239 clause 8).
         probatio.Optional("confirmed_review"): str,
     }
@@ -1022,6 +1024,7 @@ async def ws_settings_roles_save(
             permissions=msg["permissions"],
             eligibility=msg["eligibility"],
             placed=msg["placements"],
+            levels=msg["levels"],
             confirmed=msg.get("confirmed_review"),
         )
     except AccessReviewRequired as err:
@@ -1220,20 +1223,20 @@ async def ws_connections_save(
 
 @websocket_api.websocket_command(
     {
-        probatio.Required("type"): COMMAND_IDENTITY_LEVELS_SAVE,
+        probatio.Required("type"): COMMAND_SECURITY_LEVELS_SAVE,
         probatio.Required("person_id"): probatio.Any(str, None),
-        probatio.Required("changes"): {str: {str: str}},
+        probatio.Required("changes"): {str: {str: probatio.Any(str, None)}},
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
 @websocket_api.async_response
-async def ws_identity_levels_save(
+async def ws_security_levels_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Save the identity level services need: a Person's, or the Home's when null (DL-248).
+    """Save the security level of services: a Person's, or the Home's when null (DL-248, DL-258).
 
-    Administrators only, enforced again in ``identity_levels``. Returns the Person's
+    Administrators only, enforced again in ``security_levels``. Returns the Person's
     connections, or the settings, again.
     """
     if (entry := household_entry(hass)) is None:
@@ -1241,8 +1244,8 @@ async def ws_identity_levels_save(
         return
     person_id = msg["person_id"]
     try:
-        await async_save_identity_levels(hass, entry, connection.user, person_id, msg["changes"])
-    except IdentityLevelError as err:
+        await async_save_security_levels(hass, entry, connection.user, person_id, msg["changes"])
+    except SecurityLevelError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(

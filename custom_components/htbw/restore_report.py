@@ -19,17 +19,23 @@ from .const import DOMAIN
 from .delegated_access import GRANT_ID_PREFIX, grants
 from .home_resources import home_resources
 from .household_roles import SEED_NAMES, role_registry
-from .identity_levels import OWNER_HOME, required_band
 from .person_connections import CONNECTION_ID_PREFIX, connections
 from .person_setup import NO_SETUP, people_setup
 from .restore_integrity import (
-    KIND_IDENTITY_LEVEL,
     KIND_NARROWING,
     KIND_REVOCATION,
+    KIND_SECURITY_LEVEL,
     NARROWED_VOICE_IDENTITY,
     SETTING_ROLE,
 )
 from .restore_state import FUNCTION_RECORD_PREFIX, AuthorizationKey
+from .security_levels import (
+    OWNER_CAPABILITY,
+    OWNER_HOME,
+    keyed_capability,
+    required_level,
+    security_levels,
+)
 from .vocabulary import is_derived_id
 
 
@@ -118,11 +124,13 @@ class _Words:
         )
 
     def level(self, owner: str, resource: str, operation: str) -> str:
-        """The identity level one device or service has again."""
-        if (held := self._held.get((owner, resource))) is None:
+        """The security level one device or service has again."""
+        whole = keyed_capability(resource) if owner == OWNER_CAPABILITY else None
+        held = (self.capability(whole), whole) if whole else self._held.get((owner, resource))
+        if held is None:
             return self.phrase("level_gone")
         name, capability = held
-        band = required_band(
+        level = required_level(
             self._trust,
             owner=owner,
             capability=capability,
@@ -130,15 +138,15 @@ class _Words:
             operation=operation,
         )
         return self.phrase(
-            f"level_{operation}",
+            f"capability_level_{operation}" if whole else f"level_{operation}",
             name=name,
             owner=self.phrase("home") if owner == OWNER_HOME else self.person(owner),
-            level=self.phrase(f"band_{band}"),
+            level=self.phrase(f"security_{level}"),
         )
 
     def change(self, item: Mapping[str, str]) -> str:
         """One line for one thing the restore changed."""
-        if item["kind"] == KIND_IDENTITY_LEVEL:
+        if item["kind"] == KIND_SECURITY_LEVEL:
             return self.level(item["owner"], item["resource"], item["operation"])
         if item["kind"] == KIND_REVOCATION:
             key = (item["record"], item["purpose"], item["source"])
@@ -165,6 +173,7 @@ async def _async_words(
     named = {
         *(r.removeprefix(FUNCTION_RECORD_PREFIX) for r in records),
         *(c.capability for c in connections(trust)),
+        *(c for key in security_levels(trust) if (c := keyed_capability(key)) is not None),
     }
     return _Words(
         await translation.async_get_translations(hass, hass.config.language, "selector", [DOMAIN]),

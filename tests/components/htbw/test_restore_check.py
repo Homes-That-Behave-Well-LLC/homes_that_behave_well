@@ -58,8 +58,9 @@ from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_ASSIGN,
     COMMAND_CARETAKER_REVOKE,
     COMMAND_CONNECTIONS_SAVE,
-    COMMAND_IDENTITY_LEVELS_SAVE,
+    COMMAND_SECURITY_LEVELS_SAVE,
     COMMAND_SETTINGS_HOME_SAVE,
+    COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_UPDATE,
 )
 
@@ -325,7 +326,7 @@ async def test_a_changed_role_or_minor_is_listed_and_an_unchanged_one_is_not(hom
 
 async def _level(home: Home, person_id: str | None, name: str, level: str) -> None:
     message = {
-        "type": COMMAND_IDENTITY_LEVELS_SAVE,
+        "type": COMMAND_SECURITY_LEVELS_SAVE,
         "person_id": person_id,
         "changes": {name: {"view": level}},
     }
@@ -340,7 +341,7 @@ async def _changes(home: Home) -> list[str]:
     return listed
 
 
-async def test_an_identity_level_the_restore_put_back_is_listed(home: Home) -> None:
+async def test_a_security_level_the_restore_put_back_is_listed(home: Home) -> None:
     """DL-248 clause 7 and DL-254: the Home's and a Person's, each with the level it has again."""
     shared = _entity(home.hass, "calendar.shared")
     saved = await _ws(
@@ -353,31 +354,47 @@ async def test_an_identity_level_the_restore_put_back_is_listed(home: Home) -> N
         },
     )
     assert saved["success"], saved
-    await _level(home, SELF, "Own", "low")
+    await _level(home, SELF, "Own", "open")
     copied = await home.backup()
-    await _level(home, SELF, "Own", "very_high")
-    await _level(home, None, "Family", "high")
-    assert b"very_high" not in home.log.read_bytes()
+    await _level(home, SELF, "Own", "strict")
+    await _level(home, None, "Family", "strict")
+    assert b"strict" not in home.log.read_bytes()
     await home.restore(copied)
     listed = await _changes(home)
     assert len(listed) == 2, listed
-    assert any("Own" in line and "is Low again" in line for line in listed)
-    assert any("Family (Home)" in line and "is Moderate again" in line for line in listed)
+    assert any("Own" in line and "is Open again" in line for line in listed)
+    assert any("Family (Home)" in line and "is Confirm again" in line for line in listed)
 
 
-async def test_an_identity_level_that_ends_the_same_is_not_listed(home: Home) -> None:
+async def test_a_security_level_that_ends_the_same_is_not_listed(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "high")
-    await _level(home, SELF, "Own", "moderate")
+    await _level(home, SELF, "Own", "strict")
+    await _level(home, SELF, "Own", "confirm")
     await home.restore(copied)
     assert ISSUE_CHANGES not in home.issues
 
 
-async def test_an_identity_level_goes_with_its_removed_connection(home: Home) -> None:
-    """The removal is told, the level of what is no longer theirs is not."""
-    await _level(home, SELF, "Own", "low")
+async def test_a_capabilitys_level_the_restore_put_back_is_listed(home: Home) -> None:
+    """DL-254 and DL-258: named as the capability, not as a device."""
     copied = await home.backup()
-    await _level(home, SELF, "Own", "high")
+    for level in ("strict", "open"):
+        saved = await _ws(
+            home.admin,
+            {"type": COMMAND_SETTINGS_ROLES_SAVE, "levels": {"calendar": {"view": level}}},
+        )
+        assert saved["success"], saved
+        await home.hass.async_block_till_done()
+    await home.restore(copied)
+    (listed,) = await _changes(home)
+    assert "the security level for viewing it is Confirm again" in listed
+    assert "Home)" not in listed
+
+
+async def test_a_security_level_goes_with_its_removed_connection(home: Home) -> None:
+    """The removal is told, the level of what is no longer theirs is not."""
+    await _level(home, SELF, "Own", "open")
+    copied = await home.backup()
+    await _level(home, SELF, "Own", "strict")
     removed = await _ws(
         home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []}
     )
@@ -390,7 +407,7 @@ async def test_an_identity_level_goes_with_its_removed_connection(home: Home) ->
 
 async def test_a_listed_level_can_lose_its_device_before_it_is_read(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "high")
+    await _level(home, SELF, "Own", "strict")
     await home.restore(copied)
     await _ws(home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []})
     await home.hass.async_block_till_done()

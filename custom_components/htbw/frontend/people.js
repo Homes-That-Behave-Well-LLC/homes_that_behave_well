@@ -17,7 +17,7 @@ import { mdiIcon } from "./combobox.js";
 import { conciergeCard } from "./concierge.js";
 import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
-import { identityLevelsCard } from "./identity-levels.js";
+import { securityLevelsCard } from "./security-levels.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { activityColumn, loading, overviewCard, retryBlock, safePicture, statusRow } from "./places.js";
@@ -650,8 +650,8 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
       concierge: isAdmin ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
-      // How sure of who is asking each of their own services needs (DL-248).
-      "operational-trust": identityLevelsCard(connections?.view?.identity_levels, levels, { personal: true, editable: isAdmin }),
+      // How sensitive each of their own services is to a voice request (DL-248, DL-258).
+      "operational-trust": securityLevelsCard(connections?.view?.security_levels, levels, { editable: isAdmin }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,
     },
     collapsed,

@@ -14,7 +14,6 @@ import pytest
 from custom_components.htbw import policy_evaluation as policy
 from custom_components.htbw.function_permissions import apply_function_permissions
 from custom_components.htbw.home_resources import NamedResources
-from custom_components.htbw.identity_levels import OWNER_HOME, apply_identity_levels
 from custom_components.htbw.policy_evaluation import (
     AccessDecision,
     Audience,
@@ -31,7 +30,11 @@ from custom_components.htbw.policy_evaluation import (
     evaluate_access,
     evaluate_disclosure,
     is_private,
-    required_confirmation,
+)
+from custom_components.htbw.security_levels import (
+    OWNER_HOME,
+    apply_capability_levels,
+    apply_security_levels,
 )
 
 AT = "2026-01-01T00:00:00+00:00"
@@ -166,29 +169,6 @@ def test_something_convenient_needs_no_identity(household: Any, trust: Any) -> N
         assert _access(household, trust, who, "weather").outcome is Outcome.PERMITTED
 
 
-@pytest.mark.parametrize(
-    ("capability", "operation", "strength"),
-    [
-        ("temperature", "view", "none"),
-        ("humidity", "view", "none"),
-        ("carbon_dioxide", "view", "none"),
-        ("occupancy", "view", "authenticated"),
-        ("lock", "control", "authenticated"),
-        ("alarm_control_panel", "control", "authenticated"),
-        ("door_access", "control", "authenticated"),
-        ("valve", "control", "verbal"),
-        ("water_heater", "control", "verbal"),
-        ("siren", "control", "authenticated"),
-        ("lawn_mower", "control", "authenticated"),
-    ],
-)
-def test_the_confirmation_each_kind_of_thing_needs(
-    capability: str, operation: str, strength: str
-) -> None:
-    """DL-257: security and who is home need more than a spoken yes; water and gas do not."""
-    assert required_confirmation(capability, operation) == strength
-
-
 def test_a_phone_approval_is_not_counted_before_it_is_verified() -> None:
     """DL-257 clause 5: approved is not built; until it is proven nothing above spoken counts."""
     assert frozenset({"verbal"}) == policy.VERIFIED_CONFIRMATIONS
@@ -215,16 +195,27 @@ def test_private_information_needs_the_level_and_a_spoken_confirmation(
 
 
 def test_a_household_level_replaces_the_starting_one(household: Any, trust: Any) -> None:
-    apply_identity_levels(
+    apply_security_levels(
         trust,
         owner=OWNER_HOME,
         groups=[NamedResources("calendar", "calendar", ("c1",))],
-        changes={"calendar": {"view": "very_high"}},
+        changes={"calendar": {"view": "strict"}},
         actor="synthetic",
         at=AT,
     )
-    assert _access(household, trust, _known(band="high")).outcome is Outcome.UNDECIDABLE
-    assert _access(household, trust, _known(band="very_high")).confirmable
+    assert _access(household, trust, _known(band="moderate")).outcome is Outcome.UNDECIDABLE
+    strict = _access(household, trust, _known(band="high"))
+    assert strict.confirmations == ("authenticated",) and not strict.confirmable
+
+
+def test_a_persons_own_stays_theirs_when_it_is_open(household: Any, trust: Any) -> None:
+    """DL-258: an open level drops the confirmation, never whose it is or who may hear it."""
+    apply_capability_levels(trust, changes={"calendar": {"view": "open"}}, actor="s", at=AT)
+    own = {"owner": ALEX, "resource": "own"}
+    assert _access(household, trust, _known(band="low"), **own).outcome is Outcome.PERMITTED
+    assert _access(household, trust, _known(SAM), **own).outcome is Outcome.PROHIBITED
+    assert _access(household, trust, UNKNOWN, **own).outcome is not Outcome.PERMITTED
+    assert is_private("calendar")
 
 
 def test_a_required_strength_is_never_lowered(household: Any, trust: Any) -> None:
@@ -285,7 +276,7 @@ def test_what_cannot_happen_is_never_a_refusal(household: Any, trust: Any) -> No
 
 
 def test_unreadable_records_permit_nothing(household: Any, trust: Any) -> None:
-    malformed = {**trust, "identity_levels": {"c1": "low"}}
+    malformed = {**trust, "security_levels": {"c1": "low"}}
     for house, records in ((None, trust), (household, None), (household, malformed)):
         decision = _access(house, records, _known())
         assert decision.outcome is Outcome.UNDECIDABLE
@@ -362,7 +353,7 @@ def test_without_access_no_surface_helps() -> None:
 def test_an_unmarked_item_is_not_public_and_a_marked_one_is_private() -> None:
     assert is_private("calendar") and is_private("lock")
     assert not is_private("weather") and not is_private("climate")
-    assert is_private("occupancy") and not is_private("temperature")
+    assert not is_private("occupancy") and not is_private("temperature")
     assert is_private("weather", marked_private=True)
 
 

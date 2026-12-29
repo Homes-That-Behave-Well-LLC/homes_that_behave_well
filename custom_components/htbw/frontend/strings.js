@@ -539,38 +539,38 @@ export const STRINGS = Object.freeze({
   // out as Places are (DL-227), and the household's Guest setting.
   // Core Settings (DL-235): the household's roles and, function by function, which roles may
   // view and control each function Home Assistant has. Administrators only.
-  // The identity level each service needs (DL-39, DL-76, DL-248), on a Person's Setup and in Settings.
-  identityLevels: Object.freeze({
-    title: "Identity level",
-    intro: "How sure BehavesWell must be of who is asking before it uses each of these.",
-    bandsHelp:
-      "A higher level is stricter. Suggested is where each one starts. This is one check among " +
-      "several: a role must still be allowed to use the capability.",
-    later: "Voice requests don't use these yet, so this level isn't checked until a later update.",
+  // How sensitive a capability or service is to a voice request (DL-248, DL-258).
+  securityLevels: Object.freeze({
+    title: "Security levels",
+    intro: "What a voice request needs before BehavesWell uses each of these, besides the role's permission.",
+    help:
+      "Open: nothing more. Confirm: BehavesWell recognizes the person and they say yes. Strict: it is very sure who is " +
+      "asking, and they approve on their own phone or tablet. Each one follows its capability's level unless you choose " +
+      "another here. Using the app while signed in asks for nothing more.",
+    later: "Voice requests don't use these yet: they take effect in a later update.",
     administrators: "Only an administrator can change these.",
     unavailable: "These can't be read right now.",
+    label: "Security level for voice",
     view: "To view",
     control: "To change or control",
-    levelFor: (operation, name) => `${operation}, ${name}: identity level`,
-    bands: Object.freeze({
-      none: "No identity needed",
-      low: "Low",
-      moderate: "Moderate",
-      high: "High",
-      very_high: "Very high",
+    levelFor: (operation, name) => `${operation}, ${name}: security level`,
+    levels: Object.freeze({ open: "Open", confirm: "Confirm", strict: "Strict" }),
+    suggested: (level) => `Suggested (${level})`,
+    lower: Object.freeze({
+      open: "Less strict than suggested: a voice request needs only the role's permission. BehavesWell won't ask for a yes or an approval.",
+      confirm: "Less strict than suggested: a spoken yes is enough, without approval on a phone or tablet.",
     }),
-    suggested: (band) => `${band} (suggested)`,
-    save: "Save identity levels",
+    save: "Save security levels",
     cancel: "Cancel",
-    cancelLabel: "Cancel changes to identity levels",
+    cancelLabel: "Cancel changes to security levels",
     saved: "Saved.",
     working: "Saving…",
     errors: Object.freeze({
       not_authorized: "Only an administrator can change these settings.",
       unauthorized: "Only an administrator can change these settings.",
-      invalid_identity_level: "What's set up here has changed since this page was opened. Nothing changed. Open the page again.",
-      identity_levels_unavailable: "Permissions can't be read right now, so nothing was changed. Home Assistant's Repairs says why.",
-      identity_levels_not_saved: "The change couldn't be saved. Nothing changed.",
+      invalid_security_level: "What's set up here has changed since this page was opened. Nothing changed. Open the page again.",
+      security_levels_unavailable: "Permissions can't be read right now, so nothing was changed. Home Assistant's Repairs says why.",
+      security_levels_not_saved: "The change couldn't be saved. Nothing changed.",
       unknown: "The change couldn't be saved. Try again.",
     }),
   }),
@@ -781,6 +781,11 @@ export const STRINGS = Object.freeze({
         "Person's Setup. Room: in each Place's Setup. Ignore: BehavesWell doesn't offer or use it, and " +
         "its permissions are kept. Suggested is BehavesWell's own starting point, from the kind of " +
         "integration that provides it. Choosing a place gives nobody access.",
+      securityLevel:
+        "How sensitive it is when somebody asks by voice. Open: the role's permission is enough. Confirm: " +
+        "BehavesWell recognizes the person and they say yes. Strict: it is very sure who is asking, and they " +
+        "approve on their own phone or tablet. Someone signed in to the app is asked for nothing more. Voice " +
+        "requests don't use it yet.",
       viewPermits: "Seeing its state and readings in BehavesWell Core.",
       controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
       notApplicable: "Not applicable: it can't be done with this capability.",

@@ -69,10 +69,10 @@ from .home_resources import (
     home_resources,
     owner_offers,
 )
-from .identity_levels import drop_unheld, levels_view
 from .models import HTBWConfigEntry
 from .person_setup import household_content
 from .placement import placements
+from .security_levels import drop_unheld, levels_view, voice_available
 from .vocabulary import SCOPE_PERSON
 
 SECTION_CONNECTIONS = "connections"
@@ -222,7 +222,7 @@ def held_vocabulary(content: Mapping[str, Any], person_id: str) -> list[NamedRes
 
 
 def _drop_levels(content: dict[str, Any]) -> None:
-    """A Person's identity level goes when the service stops being theirs (DL-248)."""
+    """A Person's security level goes when the service stops being theirs (DL-248)."""
     drop_unheld(content, {(c.person_id, c.resource) for c in connections(content) if c.active})
 
 
@@ -373,6 +373,10 @@ def connections_view(
     trust = trust_content(entry.runtime_data.stores)
     if household is None or trust is None:
         return {"available": False, "access": access}
+    # Imported here: posture_control imports modules that import this one.
+    from .posture_control import live_capabilities  # noqa: PLC0415
+
+    voice = voice_available(live_capabilities(entry))
     managed = access == ACCESS_SELF and self_consent_blocked(entry, person_id)
     try:
         held = held_vocabulary(trust, person_id)
@@ -387,14 +391,14 @@ def connections_view(
             permitted=lambda capability: _permitted(household, trust, person_id, capability),
             readable=lambda identifier: _may_read(hass, user, identifier),
         )
-        levels = levels_view(trust, person_id, held)
+        levels = levels_view(trust, person_id, held) if voice else []
     except ValueError:
         return {"available": False, "access": access}
     return {
         "available": True,
         "access": access,
         "caretaker_managed": managed,
-        "identity_levels": levels,
+        "security_levels": levels,
         **setup,
     }
 

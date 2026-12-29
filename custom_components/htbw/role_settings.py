@@ -73,7 +73,6 @@ from .household_roles import (
     new_role_id,
     role_registry,
 )
-from .identity_levels import OWNER_HOME, levels_view
 from .models import HTBWConfigEntry
 from .people import person_names
 from .permission_impact import async_require_confirmation
@@ -95,6 +94,15 @@ from .room_postures import (
     active_postures,
     apply_posture_changes,
     new_posture_id,
+)
+from .security_levels import (
+    OWNER_HOME,
+    SecurityLevelError,
+    apply_capability_levels,
+    capability_levels,
+    levels_view,
+    security_levels,
+    voice_available,
 )
 from .subjects import owner_setup
 from .vocabulary import CATALOG, capability_definition
@@ -175,9 +183,13 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
+    voice = voice_available(live)
     try:
         stored = function_permissions(trust) if trust is not None else {}
-        levels = levels_view(trust, OWNER_HOME, vocabulary) if trust is not None else None
+        levels = None
+        if trust is not None:
+            security_levels(trust)  # Malformed levels are never read in part.
+            levels = levels_view(trust, OWNER_HOME, vocabulary) if voice else []
     except ValueError:
         trust = None
         stored = {}
@@ -283,6 +295,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
                 "place": placed.get(function),
                 "applies": _applies(function),
                 "available": function in catalog,
+                # How sensitive it is (DL-258); nothing to choose without a voice assistant.
+                "levels": capability_levels(trust, function) if voice and trust is not None else {},
                 # For its information popover (DL-240): what provides it now, and where the
                 # household sets it up. Read from what Home Assistant reported, never assumed.
                 "sources": _sources(function),
@@ -311,8 +325,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "posture_places": place_names(hass, list(participating_places(entry))),
         # What belongs to the Home (DL-247), and its AI source (DL-243).
         "home": home,
-        # The identity level each needs (DL-248); None while permissions can't be read.
-        "identity_levels": levels,
+        # The security level of each (DL-248, DL-258); None while permissions can't be read.
+        "security_levels": levels,
         # The household's meters, chosen in Home Assistant and only read here (DL-252).
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
@@ -330,6 +344,7 @@ async def async_save_settings(
     permissions: Mapping[str, Mapping[str, list[str]]],
     eligibility: Mapping[str, bool] | None = None,
     placed: Mapping[str, str | None] | None = None,
+    levels: Mapping[str, Mapping[str, str | None]] | None = None,
     confirmed: str | None = None,
 ) -> None:
     """Save role and function permission changes (administrators only).
@@ -337,15 +352,17 @@ async def async_save_settings(
     ``adds`` maps the panel's key for each new role (``new:<n>``) to its name;
     ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
     keys. ``placed`` is where capabilities belong, None going back to what is suggested
-    (DL-247). Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
+    (DL-247), and ``levels`` how sensitive they are, likewise (DL-258).
+    Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
     somebody has now and ``confirmed`` does not name that review.
     """
     _require_admin(user)
     eligibility = dict(eligibility or {})
     placed = dict(placed or {})
+    levels = dict(levels or {})
     if (
         not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds)
-        or not all(is_capability(function) for function in {*permissions, *placed})
+        or not all(is_capability(function) for function in {*permissions, *placed, *levels})
         or any(is_behaveswell(function) for function in placed)
     ):
         raise SettingsError(ERR_INVALID)
@@ -398,15 +415,22 @@ async def async_save_settings(
         raise SettingsError(ERR_INVALID) from err
     role_change = bool(new_roles or renames or retiring or eligible)
     trust = _trust(entry)
-    if (changes or retiring) and trust is None:
+    if (changes or retiring or levels) and trust is None:
         raise SettingsError(ERR_PERMISSIONS_NOT_SAVED)
     changed_trust = _copy(trust or {})
-    if changes or retiring:
-        try:
+
+    def _permissions(content: dict[str, Any]) -> None:
+        if changes or retiring:
             apply_function_permissions(
-                changed_trust, changes=changes, roles=allowed, actor=user.id, at=at
+                content, changes=changes, roles=allowed, actor=user.id, at=at
             )
-        except (FunctionPermissionError, ValueError) as err:
+        if levels:
+            apply_capability_levels(content, changes=levels, actor=user.id, at=at)
+
+    if changes or retiring or levels:
+        try:
+            _permissions(changed_trust)
+        except (FunctionPermissionError, SecurityLevelError, ValueError) as err:
             raise SettingsError(ERR_INVALID) from err
     try:
         await async_require_confirmation(
@@ -414,16 +438,10 @@ async def async_save_settings(
         )
     except ValueError as err:
         raise SettingsError(ERR_UNAVAILABLE) from err
-    if changes or retiring:
-
-        def _permissions(content: dict[str, Any]) -> None:
-            apply_function_permissions(
-                content, changes=changes, roles=allowed, actor=user.id, at=at
-            )
-
+    if changes or retiring or levels:
         try:
             result = await stores.async_commit(STORE_TRUST, _permissions)
-        except (FunctionPermissionError, ValueError) as err:
+        except (FunctionPermissionError, SecurityLevelError, ValueError) as err:
             raise SettingsError(ERR_PERMISSIONS_NOT_SAVED) from err
         if not result.verified:
             raise SettingsError(ERR_PERMISSIONS_NOT_SAVED)

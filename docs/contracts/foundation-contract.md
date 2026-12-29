@@ -481,7 +481,7 @@ Owner-approved 2026-12-28 (DL-239); built in Core 0.18.0 and Owner accepted on H
 
 ### Rules in Setup, current values in Overview
 
-Owner-approved 2026-12-29 (DL-248). Built: the identity level (WP-24). Not built: the rest
+Owner-approved 2026-12-29 (DL-248). Built: the security level (WP-24). Not built: the rest
 arrives with the capability that owns it.
 
 - A device or service is chosen once, in Foundation, for a Place, a Person or the Home. Every other
@@ -490,7 +490,7 @@ arrives with the capability that owns it.
 - Setup holds the rules and Overview shows the current values, which an authorized Person can change
   there. A change made by voice or in Home Assistant shows as the same value.
 - Each protected service a Person or the Home has set up, such as a mailbox or calendar, shows in
-  Operational Trust the identity level it requires, starting from its risk class, and an administrator
+  Operational Trust the security level it requires, starting from its capability's, and an administrator
   can change it.
 
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)

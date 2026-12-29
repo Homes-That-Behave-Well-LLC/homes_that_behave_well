@@ -29,7 +29,6 @@ from .consent import ConsentState
 from .consent import records as consent_records
 from .delegated_access import grants
 from .function_permissions import OPERATIONS, SECTION_FUNCTION_PERMISSIONS, function_permissions
-from .identity_levels import identity_levels
 from .person_connections import connections
 from .person_setup import NO_SETUP, PersonSetup, people_setup
 from .restore_state import (
@@ -38,6 +37,7 @@ from .restore_state import (
     AuthorizationKey,
     integrity,
 )
+from .security_levels import security_levels
 
 KIND_HEADER = "header"
 KIND_HEAD = "head"
@@ -46,7 +46,7 @@ KIND_NARROWING = "narrowing"
 KIND_BACKUP = "backup"
 KIND_GIVEN_AGAIN = "given_again"
 KIND_PERSON_SETTING = "person_setting"
-KIND_IDENTITY_LEVEL = "identity_level"
+KIND_SECURITY_LEVEL = "security_level"
 
 SETTING_ROLE = "household_role"
 SETTING_MINOR = "minor"
@@ -59,7 +59,7 @@ PURPOSE_CONNECTION = "use"
 
 _CHAIN_START = "0" * 64
 
-# One identity level: whose the device or service is, its stable identifier, and the operation.
+# One security level: whose the device or service is, its stable identifier, and the operation.
 type LevelKey = tuple[str, str, str]
 
 
@@ -101,7 +101,7 @@ class Comparison:
     narrowed: frozenset[str] = field(default_factory=frozenset)
     # The Person settings, as (person, setting), that the restore put back to an earlier value.
     changed: tuple[tuple[str, str], ...] = ()
-    # The digest of the last identity level set after the backup, by what it protects.
+    # The digest of the last security level set after the backup, by what it protects.
     levels: Mapping[LevelKey, str] = field(default_factory=dict)
 
 
@@ -189,23 +189,23 @@ def setting_digest(key: str, person: str, setting: str, value: str) -> str:
     ).hexdigest()
 
 
-# --- Identity levels -----------------------------------------------------------------------
+# --- Security levels -----------------------------------------------------------------------
 
 
 def level_digest(key: str, level: LevelKey, band: str | None) -> str:
-    """What the reference holds of an identity level; None is the level it starts with."""
+    """What the reference holds of a security level; None is the level it starts with."""
     owner, resource, operation = level
-    return setting_digest(key, owner, f"{KIND_IDENTITY_LEVEL}|{resource}|{operation}", band or "")
+    return setting_digest(key, owner, f"{KIND_SECURITY_LEVEL}|{resource}|{operation}", band or "")
 
 
 def _level_changes(
     before: Mapping[str, Any], content: Mapping[str, Any]
 ) -> list[tuple[LevelKey, str | None]]:
-    """Each identity level this change set or cleared, with what it is now."""
+    """Each security level this change set or cleared, with what it is now."""
 
     def _held(records: Mapping[str, Any]) -> dict[LevelKey, str]:
         try:
-            levels = identity_levels(records)
+            levels = security_levels(records)
         except ValueError:
             return {}  # Unreadable levels permit nothing; they never block a withdrawal.
         return {
@@ -414,7 +414,7 @@ def record_change(
     change it describes. ``referenced`` is whether the household has Connected Storage;
     without it there is no reference and nothing waits. ``anchor`` is the last entry known to
     be in the reference. ``settings`` are Person settings changed in ``htbw.household``, each
-    with the digest of its new value. ``key`` makes the digest of each identity level changed.
+    with the digest of its new value. ``key`` makes the digest of each security level changed.
     """
     narrowings = [
         *(_entry(KIND_NARROWING, setting=name, at=at) for name in narrowed),
@@ -440,7 +440,7 @@ def record_change(
         *_given_again(before, content, held, still, at),
         *(
             _entry(
-                KIND_IDENTITY_LEVEL,
+                KIND_SECURITY_LEVEL,
                 owner=level[0],
                 resource=level[1],
                 operation=level[2],
@@ -619,7 +619,7 @@ def compare(
         levels={
             (e["owner"], e["resource"], e["operation"]): e["digest"]
             for e in later
-            if e.get("kind") == KIND_IDENTITY_LEVEL
+            if e.get("kind") == KIND_SECURITY_LEVEL
         },
     )
 
@@ -699,7 +699,7 @@ def settle_comparison(
             for person, setting in comparison.changed
         ),
         *(
-            {"kind": KIND_IDENTITY_LEVEL, "owner": o, "resource": r, "operation": op}
+            {"kind": KIND_SECURITY_LEVEL, "owner": o, "resource": r, "operation": op}
             for o, r, op in sorted(comparison.levels)
         ),
     ]
