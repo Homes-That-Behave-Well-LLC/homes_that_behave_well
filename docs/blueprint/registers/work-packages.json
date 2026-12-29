@@ -1972,7 +1972,8 @@
     "DL-241",
     "DL-245",
     "DL-246",
-    "DL-247"
+    "DL-247",
+    "DL-248"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2077,6 +2078,18 @@
      "decision": "DL-247",
      "status": "BUILT, not Owner accepted",
      "tracked_in": "#251"
+    },
+    {
+     "obligation": "A device or service chosen once is referred to by every Framework section that applies to it; rules are in Setup and current values in Overview; each protected service shows the identity level it requires and an administrator can change it",
+     "requirements": [
+      "BW-REQ-2419",
+      "BW-REQ-2420",
+      "BW-REQ-2421"
+     ],
+     "from": "DL-248 clauses 1, 2 and 7",
+     "decision": "DL-248",
+     "status": "NOT BUILT",
+     "tracked_in": "#251"
     }
    ],
    "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT IMPLEMENTATION, BOUNDED UI AND CONFIGURATION CORRECTION, 2026-12-28; recorded by DL-237): \"I, Tom Grounds, approve implementation of the consolidated configuration corrections in this directive.\" Not authorized: Production changes; a new Store, Trust architecture or Person ownership model; real Voice Identity enrollment; new LLM safety policy; new Concierge behaviour; Release 2.0; broad UI redesign.",
@@ -2170,7 +2183,8 @@
     "DL-242",
     "DL-243",
     "DL-244",
-    "DL-247"
+    "DL-247",
+    "DL-248"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -2240,6 +2254,17 @@
      "decision": "DL-247",
      "status": "NOT BUILT: calendars, lists and mailboxes are connected with fixed kinds",
      "tracked_in": "#248"
+    },
+    {
+     "obligation": "A Person's chosen services keep one lasting identity that the other Framework sections refer to, including the identity level in Operational Trust",
+     "requirements": [
+      "BW-REQ-2419",
+      "BW-REQ-2421"
+     ],
+     "from": "DL-248 clauses 1 and 7",
+     "decision": "DL-248",
+     "status": "NOT BUILT",
+     "tracked_in": "#248"
     }
    ]
   },
@@ -2261,7 +2286,8 @@
     "DL-242",
     "DL-243",
     "DL-246",
-    "DL-247"
+    "DL-247",
+    "DL-248"
    ],
    "issues": [
     "#242"
@@ -2311,6 +2337,16 @@
      "from": "DL-247 clause 3",
      "decision": "DL-247",
      "status": "NOT BUILT: the fixed kinds of DL-243 are",
+     "tracked_in": "#242"
+    },
+    {
+     "obligation": "The Home's chosen devices and services keep one lasting identity that the other Framework sections refer to",
+     "requirements": [
+      "BW-REQ-2419"
+     ],
+     "from": "DL-248 clause 1",
+     "decision": "DL-248",
+     "status": "NOT BUILT",
      "tracked_in": "#242"
     }
    ]
@@ -3036,7 +3072,8 @@
     "WP-60"
    ],
    "decisions": [
-    "DL-239"
+    "DL-239",
+    "DL-248"
    ],
    "scope": "DL-122, DL-127, DL-128",
    "tests": "Restoration tests",
@@ -3069,9 +3106,24 @@
      "tracked_in": "#257"
     },
     {
-     "obligation": "Continuity section placement (UI standard; requirement IDs follow this package's contract text, standard L-8): per configured speaker the music, announcement and duck volumes, resume state and learned or retained speaker values; per configured light the preferred return-to brightness, learned stable brightness and restore state; current, learned, configured default and historical values kept distinct",
+     "obligation": "Continuity section placement (UI standard; requirement IDs follow this package's contract text, standard L-8): per Room the music, announcement and duck volumes, applied to every speaker in it (DL-248), resume state and learned or retained values; per configured light the preferred return-to brightness, learned stable brightness and restore state; current, learned, configured default and historical values kept distinct",
      "requirements": [],
      "from": "DL-239 (governance reconciliation, 2026-12-28)"
+    },
+    {
+     "obligation": "Household control of learned values: on or off per capability in Capability permissions, a learning time per category in Core Settings starting at 2 minutes, temporary changes never learned, brightness per light, volume per Room and one Room's volume for a Merged Place. Which capabilities start with learning on is open for the Owner",
+     "requirements": [
+      "BW-REQ-2422",
+      "BW-REQ-2423",
+      "BW-REQ-2424",
+      "BW-REQ-2425",
+      "BW-REQ-2426",
+      "BW-REQ-2427"
+     ],
+     "from": "DL-248 clauses 3 to 6 and 8",
+     "decision": "DL-248",
+     "status": "NOT BUILT",
+     "tracked_in": "#257"
     }
    ]
   },

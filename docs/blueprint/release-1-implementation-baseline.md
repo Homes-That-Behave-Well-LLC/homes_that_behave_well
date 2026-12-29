@@ -10,7 +10,7 @@
 > [registers/work-packages.json](registers/work-packages.json) and
 > [registers/code-map.json](registers/code-map.json) into
 > [registers/release-1-baseline.json](registers/release-1-baseline.json) by `python
-> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.45.0, 2026-12-29 (DL-247: an administrator chooses Home, Person, Room or Ignore beside each capability in Capability permissions, and one vocabulary pattern for Rooms, People and the Home; BW-REQ-2415 to BW-REQ-2418; nothing accepted); 0.44.0, 2026-12-28 (DL-246: the household's Areas, then Home Assistant's integration categories, decide the suggested Room, Person or Home, and household energy, water and gas use is a Home capability; every Place device offered to Rooms; nothing accepted); 0.43.0, 2026-12-28 (WP-24: the Permission Change Impact Review, BW-REQ-2343; DL-245: voice consent and capture only for the Person or their caretaker; nothing accepted); 0.42.0, 2026-12-28 (DL-244: an administrator may reset any Person's BehavesWell setup and set up any Person's calendars, lists and mailboxes, never their voice consent; WP-21 and WP-25; nothing accepted); 0.41.0, 2026-12-28 (WP-25 IN PROGRESS: a Person's own calendars, lists and mailboxes in htbw.trust, connected and seen only by that Person; DL-139, DL-242, DL-243; nothing accepted); 0.40.0, 2026-12-28 (DL-243: Persona, preferred voice, Minor instructions and one conversation agent per permitted Person and Guest in htbw.household, WP-83 IN PROGRESS; defect corrected: consent withdrawal after a native Person deletion no longer depends on the order Home Assistant removes its records; nothing accepted); 0.39.0, 2026-12-28 (DL-243: Home resources in htbw.household managed in Core Settings (WP-26 IN PROGRESS), conversation agents allocated to WP-83; BW-REQ-2390 to BW-REQ-2405; nothing accepted); 0.38.0, 2026-12-28 (DL-242: capability catalog derived from installed integrations, Person- and Place-scoped capabilities, Capability permissions, the Home mailbox and calendar in Core Settings, CAP-012 and the Person Setup part of WP-83 moved to MS-2; nothing accepted); 0.37.0, 2026-12-28 (DL-241: Core 0.18.0 Framework pages and Room Posture Owner accepted at requirement level (WP-24, WP-21); BW-REQ-2371 to BW-REQ-2378; Room Status refinement in Core 0.19.0, not accepted); 0.36.0, 2026-12-28 (DL-240: BW-REQ-2345 to BW-REQ-2370; GAP-54 corrected in Core 0.17.0 (a Place Overview that cannot change the Posture says why), function information popovers, explained Repairs recovery, Voice Identity consent disclosure; GAP-44, GAP-49, GAP-50 and GAP-55 resolved, their building left with the owning packages; nothing accepted); 0.35.0,
+> scripts/blueprint/blueprint.py inventory`; edit the registers, not the tables. Version 0.46.0, 2026-12-29 (DL-248: a device or service chosen once appears in every Framework section that applies, rules in Setup and current values in Overview, and household control of learned behavior; nothing built or accepted); 0.45.0, 2026-12-29 (DL-247: an administrator chooses Home, Person, Room or Ignore beside each capability in Capability permissions, and one vocabulary pattern for Rooms, People and the Home; BW-REQ-2415 to BW-REQ-2418; nothing accepted); 0.44.0, 2026-12-28 (DL-246: the household's Areas, then Home Assistant's integration categories, decide the suggested Room, Person or Home, and household energy, water and gas use is a Home capability; every Place device offered to Rooms; nothing accepted); 0.43.0, 2026-12-28 (WP-24: the Permission Change Impact Review, BW-REQ-2343; DL-245: voice consent and capture only for the Person or their caretaker; nothing accepted); 0.42.0, 2026-12-28 (DL-244: an administrator may reset any Person's BehavesWell setup and set up any Person's calendars, lists and mailboxes, never their voice consent; WP-21 and WP-25; nothing accepted); 0.41.0, 2026-12-28 (WP-25 IN PROGRESS: a Person's own calendars, lists and mailboxes in htbw.trust, connected and seen only by that Person; DL-139, DL-242, DL-243; nothing accepted); 0.40.0, 2026-12-28 (DL-243: Persona, preferred voice, Minor instructions and one conversation agent per permitted Person and Guest in htbw.household, WP-83 IN PROGRESS; defect corrected: consent withdrawal after a native Person deletion no longer depends on the order Home Assistant removes its records; nothing accepted); 0.39.0, 2026-12-28 (DL-243: Home resources in htbw.household managed in Core Settings (WP-26 IN PROGRESS), conversation agents allocated to WP-83; BW-REQ-2390 to BW-REQ-2405; nothing accepted); 0.38.0, 2026-12-28 (DL-242: capability catalog derived from installed integrations, Person- and Place-scoped capabilities, Capability permissions, the Home mailbox and calendar in Core Settings, CAP-012 and the Person Setup part of WP-83 moved to MS-2; nothing accepted); 0.37.0, 2026-12-28 (DL-241: Core 0.18.0 Framework pages and Room Posture Owner accepted at requirement level (WP-24, WP-21); BW-REQ-2371 to BW-REQ-2378; Room Status refinement in Core 0.19.0, not accepted); 0.36.0, 2026-12-28 (DL-240: BW-REQ-2345 to BW-REQ-2370; GAP-54 corrected in Core 0.17.0 (a Place Overview that cannot change the Posture says why), function information popovers, explained Repairs recovery, Voice Identity consent disclosure; GAP-44, GAP-49, GAP-50 and GAP-55 resolved, their building left with the owning packages; nothing accepted); 0.35.0,
 > 2026-12-28 (DL-239, documentation only: BW-REQ-2339 to BW-REQ-2344 not started under CAP-041 and WP-24; defect GAP-54 recorded, Room Posture not accepted; no runtime change); 0.34.0, 2026-12-28 (DL-238: htbw.truth built in its minimum portion, each Physical Place's current Room Posture with history, restored at a restart without replay; Merged Place Room Posture synchronization and Unmerge preservation, BW-REQ-2336 to BW-REQ-2338, Core 0.16.0, WP-24 IN PROGRESS; 0.33.0,
 > 2026-12-28 (DL-237: the capability catalog snapshot in htbw.household written only by Refresh Capabilities, function permissions keyed by catalog identifier, Guest the default role, role-level caretaker eligibility, Core 0.15.0, WP-24 and WP-21 IN PROGRESS; 0.32.0,
 > 2026-12-28 (DL-236: Room Posture vocabulary and per-Place participation in htbw.household, the current Posture in runtime memory, the Room Posture BehavesWell function in the function-first permissions, independent Core Settings saves, BW-REQ-2323 to BW-REQ-2329, Core 0.14.0, WP-24 IN PROGRESS; 0.31.0,
@@ -122,11 +122,11 @@ R2-DEPENDENCY interface, DL-181), not every active requirement.
 <!-- generated:metrics -->
 | # | Metric | Value | Source | Counting rule |
 |---|---|---|---|---|
-| 1 | Total active requirements | 2418 | requirements.json | status ACTIVE |
-| 2 | Release 1.0 requirements | 2381 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
-| 3 | Release 1.0 requirements already implemented (in whole or part) | 1186 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
+| 1 | Total active requirements | 2427 | requirements.json | status ACTIVE |
+| 2 | Release 1.0 requirements | 2390 | requirements.json | release 1.0 (R1-FOUNDATION, R1-COMMITTED, R2-DEPENDENCY) |
+| 3 | Release 1.0 requirements already implemented (in whole or part) | 1189 | requirements.json implementation.status | implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table) |
 | 4 | Requirements needing refactoring | 269 | this register | implemented, and a module of its feature is REFACTOR or REPLACE in code-map.json while a work package making that change is not COMPLETED (DL-221) |
-| 5 | Requirements not yet implemented | 1033 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
+| 5 | Requirements not yet implemented | 1039 | this register | delivery NOT YET IMPLEMENTED (excludes blocked, verification-only and R2 dependency) |
 | 6 | Requirements blocked by open decisions or definition | 121 | this register | a definition gap or a decision condition on the requirement itself |
 | 7 | Cross-cutting or shared requirements | 703 | this register | mapped to more than one Release 1.0 work package |
 | 8 | Requirements without work-package coverage | 0 | this register | no Release 1.0 work package |
@@ -154,13 +154,13 @@ column below shows how (planning correction recorded in DL-199):
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
 | IMPLEMENTED - RETAIN (RE-VERIFY) | 363 | 363 |
-| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 390 | 390 |
-| NOT YET IMPLEMENTED | 1033 | 0 |
+| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 393 | 393 |
+| NOT YET IMPLEMENTED | 1039 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 5 |
 | VERIFICATION ONLY | 63 | 61 |
 | RELEASE 2.0 DEPENDENCY (BUILT IN 1.0) | 44 | 0 |
 | OWNER ACCEPTED (REQUIREMENT LEVEL) | 98 | 98 |
-| **Total (metric 2)** | 2381 | 1186 |
+| **Total (metric 2)** | 2390 | 1189 |
 
 Delivery statuses are mutually exclusive and add up to metric 2. Metric 3 counts implementation evidence, not a delivery status, so it overlaps them as the last column shows; adding metric 3 to metrics 4 to 6 counts those requirements twice.
 <!-- /generated:delivery -->
@@ -254,7 +254,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-032 | Voice Evidence App runtime and Core connection | yes | partial | REFACTOR | WP-22, WP-76 | 209 |
 | CAP-033 | Runtime voice matching, channel-aware enrollment, multi-speaker evidence | no | no | NOT YET IMPLEMENTED | WP-91 | 17 |
 | CAP-040 | Command authorization (authenticated, admin writes, self; proxy fails closed) | yes | no | RETAIN | WP-10 | 1 |
-| CAP-041 | Policy, disclosure and autonomy evaluation | partial | partial | NOT YET IMPLEMENTED | WP-24 | 190 |
+| CAP-041 | Policy, disclosure and autonomy evaluation | partial | partial | NOT YET IMPLEMENTED | WP-24 | 193 |
 | CAP-042 | General Reasoning authorization and provider fallback | partial | no | NOT YET IMPLEMENTED | WP-83 | 27 |
 | CAP-050 | Truth current-state Facts (including Room Environment Facts) | no | no | NOT YET IMPLEMENTED | WP-40 | 81 |
 | CAP-051 | Historical Truth and temporal records | no | no | NOT YET IMPLEMENTED | WP-40 | 78 |
@@ -265,7 +265,7 @@ Also RETAIN, re-verified in their work packages: 37 panel and Voice Evidence App
 | CAP-063 | Custody, loans and care evidence | no | no | NOT YET IMPLEMENTED | WP-50 | 9 |
 | CAP-064 | Stewardship obligations | no | no | NOT YET IMPLEMENTED | WP-53 | 74 |
 | CAP-065 | Asset Intelligence adoption (one-time, authoritative, terminating) | no | no | NOT YET IMPLEMENTED | WP-51 | 12 |
-| CAP-070 | Experience restoration and Follow-Me | no | no | NOT YET IMPLEMENTED | WP-62 | 55 |
+| CAP-070 | Experience restoration and Follow-Me | no | no | NOT YET IMPLEMENTED | WP-62 | 61 |
 | CAP-080 | Concierge request routing and command resolution (Room Capability Model) | no | no | NOT YET IMPLEMENTED | WP-60 | 96 |
 | CAP-081 | Communication and delivery lifecycle (the directive's 'messaging') | no | no | NOT YET IMPLEMENTED | WP-61 | 85 |
 | CAP-082 | Delivery Surface capability declarations (voice assistants, Sonos, kiosks, phones, remotes) | no | no | NOT YET IMPLEMENTED | WP-61 | 10 |
@@ -342,7 +342,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 37 | WP-52 | Person Environmental Requirements | T3 | CAP-024 | #249 | 7 | WP-21, WP-40 | DEC-20 | BLOCKED | — |
 | 38 | WP-53 | Stewardship obligations | T3 | CAP-064 | #250 | 74 | WP-50 | — | WAITING | G-D |
 | 39 | WP-70 | Gold evidence completion and External Storage documentation | G | CAP-100, CAP-120, CAP-121, CAP-140 | #259, #213 | 88 | WP-15, WP-14, WP-41, WP-50, WP-72 | — | WAITING | G-C |
-| 40 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 227 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
+| 40 | WP-24 | Policy and disclosure evaluation; Delegated Access Grants | T3 | CAP-025, CAP-041, CAP-125 | #251 | 230 | WP-23 | — | WAITING (critical chain) | G-D, G-E |
 | 41 | WP-76 | Specialized App Standard conformance for Voice Evidence and Explainability (GAP-37) | T1 | CAP-032, CAP-091 | #252 | 260 | WP-22, WP-30C | — | WAITING | — |
 | 42 | WP-91 | Runtime voice matching and speaker plurality (DL-144, DL-147) | T3 | CAP-033 | #164, #165, #166, #167 | 17 | WP-22, WP-23 | — | WAITING | — |
 | 43 | WP-32 | Explanation through Assist and governed retrieval | T3 | CAP-092 | #253 | 42 | WP-31, WP-24 | — | WAITING | — |
@@ -350,7 +350,7 @@ T3 complete remaining Release 1.0 capabilities; G governance, verification and r
 | 45 | WP-83 | General Reasoning authorization model (DL-93; OD-100) | T3 | CAP-042 | #261, #223 | 27 | WP-24 | — | WAITING (critical chain) | G-E |
 | 46 | WP-33 | Evidence Packages (DL-135) | T3 | CAP-093 | #255 | 14 | WP-32 | — | WAITING | — |
 | 47 | WP-61 | Communication and delivery across surfaces | T3 | CAP-081, CAP-082 | #256 | 95 | WP-60 | — | WAITING | — |
-| 48 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 113 | WP-60 | — | WAITING | G-D |
+| 48 | WP-62 | Continuity: preferences, restoration, Follow-Me | T3 | CAP-023, CAP-070 | #257 | 119 | WP-60 | — | WAITING | G-D |
 | 49 | WP-75 | Predecessor retirement criteria | G | — | #258 | 0 | WP-51, WP-60 | DEC-18 | BLOCKED | — |
 | 50 | WP-80 | Core-side Extended Intelligence boundary and IF-11 contract acceptance (Release 1.0 deliverable) | T3 | CAP-162 | #260 | 44 | WP-31, WP-23, WP-24, WP-25, WP-83 | — | WAITING (critical chain) | G-I |
 <!-- /generated:plan -->
@@ -990,7 +990,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-52 | — | BW-REQ-1223, BW-REQ-1227, BW-REQ-1235, BW-REQ-1238 to BW-REQ-1240, BW-REQ-1242 | 0 | — |
 | WP-53 | stewardship-contract.md | BW-REQ-0396 to BW-REQ-0438, BW-REQ-0447 to BW-REQ-0477 | 0 | — |
 | WP-70 | — | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1246 to BW-REQ-1253, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1794 to BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1922 to BW-REQ-1975, BW-REQ-1978 | 7 | — |
-| WP-24 | foundation-contract.md, operational-trust-contract.md | BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317, BW-REQ-2320 to BW-REQ-2322, BW-REQ-2331 to BW-REQ-2335, BW-REQ-2339 to BW-REQ-2353, BW-REQ-2371 to BW-REQ-2377, BW-REQ-2379 to BW-REQ-2385, BW-REQ-2410 to BW-REQ-2413, BW-REQ-2415 to BW-REQ-2416 | 1 | — |
+| WP-24 | foundation-contract.md, operational-trust-contract.md | BW-REQ-0479 to BW-REQ-0523, BW-REQ-0532 to BW-REQ-0602, BW-REQ-1221 to BW-REQ-1222, BW-REQ-1224 to BW-REQ-1226, BW-REQ-1480 to BW-REQ-1493, BW-REQ-1525 to BW-REQ-1536, BW-REQ-2005 to BW-REQ-2037, BW-REQ-2314 to BW-REQ-2317, BW-REQ-2320 to BW-REQ-2322, BW-REQ-2331 to BW-REQ-2335, BW-REQ-2339 to BW-REQ-2353, BW-REQ-2371 to BW-REQ-2377, BW-REQ-2379 to BW-REQ-2385, BW-REQ-2410 to BW-REQ-2413, BW-REQ-2415 to BW-REQ-2416, BW-REQ-2419 to BW-REQ-2421 | 1 | — |
 | WP-76 | foundation-contract.md, identity-contract.md | BW-REQ-0641 to BW-REQ-0817, BW-REQ-1345 to BW-REQ-1347, BW-REQ-1537 to BW-REQ-1548, BW-REQ-1586, BW-REQ-1588, BW-REQ-1596 to BW-REQ-1599, BW-REQ-1682 to BW-REQ-1688, BW-REQ-1791 to BW-REQ-1793, BW-REQ-1804 to BW-REQ-1806, BW-REQ-1991 to BW-REQ-2004, BW-REQ-2128 to BW-REQ-2139, BW-REQ-2145 to BW-REQ-2157, BW-REQ-2176 to BW-REQ-2185 | 20 | apps/htbw_voice_evidence/htbw_voice_evidence/storage.py |
 | WP-91 | — | BW-REQ-1723, BW-REQ-1725, BW-REQ-1728, BW-REQ-1730, BW-REQ-1751 to BW-REQ-1763 | 0 | — |
 | WP-32 | foundation-contract.md | BW-REQ-1604 to BW-REQ-1613, BW-REQ-1616 to BW-REQ-1624, BW-REQ-1639 to BW-REQ-1648, BW-REQ-1707 to BW-REQ-1709, BW-REQ-2140 to BW-REQ-2144, BW-REQ-2354 to BW-REQ-2358 | 0 | — |
@@ -998,7 +998,7 @@ are not double-counted. Contracts are those of the requirements mapped to the pa
 | WP-83 | concierge-contract.md | BW-REQ-1362 to BW-REQ-1365, BW-REQ-1367 to BW-REQ-1372, BW-REQ-2364 to BW-REQ-2370, BW-REQ-2396 to BW-REQ-2405 | 0 | — |
 | WP-33 | — | BW-REQ-1416, BW-REQ-1649 to BW-REQ-1661 | 0 | — |
 | WP-61 | concierge-contract.md | BW-REQ-0986 to BW-REQ-0992, BW-REQ-1134 to BW-REQ-1135, BW-REQ-1197 to BW-REQ-1210, BW-REQ-1264 to BW-REQ-1277, BW-REQ-1313 to BW-REQ-1322, BW-REQ-1373 to BW-REQ-1388, BW-REQ-1397 to BW-REQ-1402, BW-REQ-1689 to BW-REQ-1702, BW-REQ-1710 to BW-REQ-1721 | 0 | — |
-| WP-62 | continuity-contract.md | BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990 | 0 | — |
+| WP-62 | continuity-contract.md | BW-REQ-0321 to BW-REQ-0394, BW-REQ-1389 to BW-REQ-1396, BW-REQ-1455 to BW-REQ-1464, BW-REQ-1560 to BW-REQ-1573, BW-REQ-1984 to BW-REQ-1990, BW-REQ-2422 to BW-REQ-2427 | 0 | — |
 | WP-75 | — | none mapped (governance) | 0 | — |
 | WP-80 | foundation-contract.md | BW-REQ-1143, BW-REQ-1614 to BW-REQ-1615, BW-REQ-2186 to BW-REQ-2218, BW-REQ-2234 to BW-REQ-2241 | 0 | — |
 <!-- /generated:wp_requirements -->

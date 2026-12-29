@@ -109,6 +109,27 @@ retention plus **DL-46**'s provider-owned availability, requiring no separate du
 
 ---
 
+## Household control of learned values
+
+Owner-approved 2026-12-29 (DL-248), within DL-124. Not built (WP-62).
+
+- The household turns learned behavior on or off for each capability that has a level to learn, in
+  Capability permissions. Turned off, nothing new is learned and the default from Setup is used. It is
+  not a permission: it gives nobody access and takes none away.
+- How long a level must hold before it is remembered is set by the household for each category in Core
+  Settings, starts at 2 minutes, and is the same in every Room.
+- A temporary change, such as music ducked for an announcement or lights dimmed by an automation, is
+  never learned.
+- The learned level and the default from Setup are shown as two values. The learned level is what
+  resumes; the default is used until something has been learned or after a reset.
+- Brightness is remembered per light. Music, duck and message volume are remembered per Room and applied
+  to every speaker in the Room.
+- A Merged Place uses the volume of one constituent Room, chosen by the household, for all its speakers.
+  A volume learned while merged is saved to that Room only, and the other Rooms use their own again after
+  Unmerge.
+
+---
+
 ## Three modes
 
 | Mode | Example |

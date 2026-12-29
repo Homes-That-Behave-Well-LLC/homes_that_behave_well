@@ -469,6 +469,19 @@ Owner-approved 2026-12-28 (DL-239); built in Core 0.18.0 and Owner accepted on H
   configuration are in Operational Trust and Guest Status in Identity. Existing People configuration,
   its Save and Cancel, and native Person ownership are unchanged.
 
+### Rules in Setup, current values in Overview
+
+Owner-approved 2026-12-29 (DL-248). Not built: each part arrives with the capability that owns it.
+
+- A device or service is chosen once, in Foundation, for a Place, a Person or the Home. Every other
+  Framework section that applies to it refers to that choice, shows its own settings and values for it,
+  and never asks for the device or service again; renaming it loses none of them.
+- Setup holds the rules and Overview shows the current values, which an authorized Person can change
+  there. A change made by voice or in Home Assistant shows as the same value.
+- Each protected service a Person or the Home has set up, such as a mailbox or calendar, shows in
+  Operational Trust the identity level it requires, starting from its risk class, and an administrator
+  can change it.
+
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)
 
 Owner-approved 2026-12-22 (DL-211). This extends *Configuration surfaces* for the Core Integration UI.

@@ -9,7 +9,7 @@
 > [../architecture/htbw-framework-aligned-ux-and-information-architecture.md](../architecture/htbw-framework-aligned-ux-and-information-architecture.md)
 > (subject-first navigation, §18 to §20). **It authorizes no implementation**: the Owner direction is
 > "approved for inclusion in UI standards" and "is not authorization to implement the complete UI".
-> Nothing described here is built unless section 12 says so. Version 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
+> Nothing described here is built unless section 12 says so. Version 0.9.0, 2026-12-29 (section 14: a device or service chosen once appears in every section that applies, rules in Setup and current values in Overview, volumes per Room, DL-248; nothing built); 0.8.0, 2026-12-28 (section 14 Owner accepted on HA-DEV for Places and People, Core 0.18.0 (DL-241); its obligations are BW-REQ-2371 to BW-REQ-2378 in the Foundation contract; Room Status shows the current Room Posture once, as the selected value of *Change Room Posture* (Core 0.19.0, not accepted)); 0.7.0, 2026-12-28 (section 14 implemented for Places and People Overview and Setup in Core 0.18.0, with the placements in 14.9; not accepted); 0.6.0, 2026-12-28 (section 14: Framework-aligned section organization of Places and People, collapsible Framework sections, Core Settings ownership, DL-239; L-1 resolved; nothing implemented); 0.5.0, 2026-12-23 (People lifecycle and Guest alignment: no native Person deletion from Core, approved Guest wording, the Remove BehavesWell Setup reset standard, DL-228, WP-20); 0.4.0, 2026-12-23 (People cards, Guest, Person Overview and Setup and native Person administration implemented, DL-227, WP-20); 0.3.2, 2026-12-22 (Places Phase 1 Owner accepted, DL-220); 0.3.1, 2026-12-22 (Room Environment Primary Authority Owner accepted, DL-219); 0.3.0, 2026-12-22 (section 12:
 > WP-19 Phase 1 for Places, DL-215; Room Environment Primary Authority, DEC-13 approved, DL-217,
 > implemented by WP-12 in Core 0.6.0, not accepted).
 
@@ -433,7 +433,7 @@ visual canon, `icons.js`); no second Framework vocabulary is created.
 | Section | Overview | Setup |
 |---|---|---|
 | Concierge | **Room Status**: the household's operational summary, which may summarize facts owned by other sections; a summary is never a second configuration mechanism | Concierge behaviour settings, when built (WP-60) |
-| Continuity | Speaker music, announcement and duck volumes, resume state and learned or retained speaker values; each light's return-to brightness, learned stable brightness and restore state. Current, learned, configured default and historical values stay distinct (WP-62) | Their configured defaults (WP-62; L-5, L-7) |
+| Continuity | The Room's music, announcement and duck volumes, applied to every speaker in it (DL-248), resume state and learned or retained values; each light's return-to brightness, learned stable brightness and restore state. Current, learned, configured default and historical values stay distinct (WP-62) | Their configured defaults (WP-62; L-5, L-7) |
 | Stewardship | The solar-exposure state of configured covers, when built | Each cover's solar-exposure configuration: window orientation; azimuth lower and upper bounds; solar elevation lower and upper bounds; Factor in Weather and Factor in Room light level, each offered only where that capability is configured and available. Orientation may be captured with a phone compass where the device and its permissions support it, with a manual entry alternative; a phone heading is never treated as true north and the capture records its reference (DL-168). No capability, work package or release assignment yet (GAP-56) |
 | Operational Trust | What the viewer may do in this Place, when built (WP-24) | Not Place-scoped: roles and permissions are household settings (Core Settings) |
 | Identity | Resolved People, where authorized (WP-23) | None |
@@ -443,6 +443,12 @@ visual canon, `icons.js`); no second Framework vocabulary is created.
 The Reference Home's exposure notes are kept for the future solar-exposure work, without a model: the
 southwest first-floor windows are shaded by an overhang, the southwest second-floor windows have
 different exposure, and the northeast windows share exposure behaviour where the architecture permits.
+
+**Chosen once, shown where it applies (DL-248).** A device or service chosen in Foundation appears in each
+other section that applies to it once that section's capability is built. Setup is where the household
+sets the rules; Overview is the operational plane, where current values are seen and an authorized Person
+changes them. A furnace filter's change interval is in Setup and the countdown to the next change in
+Overview, under Stewardship.
 
 **5. People placement.** Home Assistant stays the native Person authority and BehavesWell the extended
 Person configuration (DL-228).

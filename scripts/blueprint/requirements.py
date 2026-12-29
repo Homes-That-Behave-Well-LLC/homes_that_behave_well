@@ -59,6 +59,8 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ("Home and Person resources", "CAP-012"),
             ("Home resources and the Home's AI source", "CAP-012"),
             ("Framework-aligned object presentation", "CAP-041"),
+            # DL-248: one rule for every page; its first use is the identity level (WP-24).
+            ("Rules in Setup, current values in Overview", "CAP-041"),
             ("Framework-aligned People presentation", "CAP-021"),
             ("Recovery adaptation", "CAP-009"),
             ("Removal (DEC-04", "CAP-131"),
