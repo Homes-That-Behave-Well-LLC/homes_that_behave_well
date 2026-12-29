@@ -484,6 +484,18 @@ def concierge_view(
     }
 
 
+def may_change_concierge(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str | None
+) -> bool:
+    """Guest's is an administrator's; a Person's is whoever's may change their page (DL-262)."""
+    # Imported here: person_access imports modules that import this one.
+    from .person_access import is_administrator, may_change  # noqa: PLC0415
+
+    if person_id is None:
+        return is_administrator(user)
+    return may_change(hass, entry, user, person_id)
+
+
 async def async_save_concierge(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
@@ -493,12 +505,12 @@ async def async_save_concierge(
     changes: Mapping[str, str | None],
     apply: bool = False,
 ) -> None:
-    """Save one Persona (administrators only), then bring its agent in step.
+    """Save one Persona, for whoever may change it, then bring its agent in step.
 
     ``apply`` puts BehavesWell's settings back on an agent changed or removed in Home
     Assistant; it may be asked for on its own. Raises ``ConciergeError``.
     """
-    if not (user.is_active and not user.system_generated and user.is_admin):
+    if not may_change_concierge(hass, entry, user, person_id):
         raise ConciergeError(ERR_NOT_ADMIN)
     if person_id is not None and not person_exists(hass, person_id):
         raise ConciergeError(ERR_NO_PERSON)
@@ -510,14 +522,14 @@ async def async_save_concierge(
                 raise ConciergeError(ERR_VOICE)
             stored["voice"] = offer["stored"]
         at = dt_util.utcnow().isoformat()
+
+        def _change(content: dict[str, Any]) -> None:
+            if not may_change_concierge(hass, entry, user, person_id):
+                raise ConciergeError(ERR_NOT_ADMIN)
+            apply_profile(content, key=key, changes=stored, actor=user.id, at=at)
+
         try:
-            await async_commit_household(
-                hass,
-                entry,
-                lambda content: apply_profile(
-                    content, key=key, changes=stored, actor=user.id, at=at
-                ),
-            )
+            await async_commit_household(hass, entry, _change)
         except (PersonSetupError, ValueError) as err:
             raise ConciergeError(ERR_NOT_SAVED) from err
     await async_sync_agents(hass, entry, actor=user.id, apply=(key,) if apply else ())

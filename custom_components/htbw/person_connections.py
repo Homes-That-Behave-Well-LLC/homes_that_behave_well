@@ -52,7 +52,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .authorization import SubjectRelationship, is_household_user, subject_relationship
 from .capability_catalog import async_capability_names
 from .const import STORE_TRUST
 from .function_permissions import OPERATIONS, FunctionOutcome, evaluate_function
@@ -95,9 +94,6 @@ ERR_UNAVAILABLE = "connections_unavailable"
 ERR_NOT_SAVED = "connections_not_saved"
 
 # Who is acting, as the panel is told it.
-ACCESS_SELF = "self"
-ACCESS_ADMINISTRATOR = "administrator"
-ACCESS_NONE = "none"
 
 _FIELDS = {
     "type",
@@ -314,17 +310,6 @@ def end_for_people(
 # --- With Home Assistant -------------------------------------------------------------------
 
 
-def setup_access(hass: HomeAssistant, user: User, person_id: str) -> str:
-    """Whether this user acts as the Person, as an administrator, or not at all (DL-244)."""
-    from .person_lifecycle import person_exists  # noqa: PLC0415
-
-    if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
-        return ACCESS_SELF
-    if is_household_user(user) and user.is_admin and person_exists(hass, person_id):
-        return ACCESS_ADMINISTRATOR
-    return ACCESS_NONE
-
-
 def _permitted(
     household: Mapping[str, Any], trust: Mapping[str, Any], person_id: str, capability: str
 ) -> bool:
@@ -357,16 +342,17 @@ def _may_read(hass: HomeAssistant, user: User, identifier: str) -> bool:
 def connections_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
-    """The Person's own vocabulary, for the Person or an administrator, as a Place's is given.
+    """The Person's own vocabulary, for whoever may see their page, as a Place's is given.
 
     Anyone else gets ``access: none`` and nothing more.
     """
     # Imported here: person_lifecycle ends a deleted Person's connections with this module,
     # and subjects reads what these modules hold.
+    from .person_access import ACCESS_NONE, ACCESS_SELF, page_access  # noqa: PLC0415
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
     from .subjects import owner_setup  # noqa: PLC0415
 
-    access = setup_access(hass, user, person_id)
+    access = page_access(hass, entry, user, person_id)
     if access == ACCESS_NONE:
         return {"available": True, "access": access}
     household = household_content(entry)
@@ -422,10 +408,11 @@ async def async_save_connections(
     Authority, role and ownership are evaluated inside the write, under the configuration
     lock the Home's resources are saved under too, so one resource never gains two owners.
     """
+    from .person_access import ACCESS_NONE, ACCESS_SELF, page_access  # noqa: PLC0415
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
 
-    def _require_access() -> str:
-        if (access := setup_access(hass, user, person_id)) == ACCESS_NONE:
+    def _require_access(trust: Mapping[str, Any] | None = None) -> str:
+        if (access := page_access(hass, entry, user, person_id, trust)) == ACCESS_NONE:
             raise ConnectionsError(ERR_NOT_AUTHORIZED)
         return access
 
@@ -436,7 +423,7 @@ async def async_save_connections(
     at = dt_util.utcnow().isoformat()
 
     def _change(content: dict[str, Any]) -> None:
-        access = _require_access()
+        access = _require_access(content)
         household = household_content(entry)
         if household is None:
             raise ConnectionsError(ERR_UNAVAILABLE)

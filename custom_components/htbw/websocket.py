@@ -53,7 +53,12 @@ from .commissioning import (
 from .concierge_profiles import ConciergeError
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
-from .conversation_agents import async_save_concierge, concierge_view
+from .conversation_agents import (
+    ERR_NOT_ADMIN,
+    async_save_concierge,
+    concierge_view,
+    may_change_concierge,
+)
 from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
@@ -310,8 +315,8 @@ async def _async_person_change(
 
     Voice Identity changes are self only (DL-187 clause 3), not administrator-gated,
     because they are the Person's own decisions and an administrator is never their
-    proxy. Person Setup and caretaker changes are administrative (DL-231) and enforced
-    again in ``person_lifecycle``. ``extra`` adds what only this change's answer says.
+    proxy. The Role and Minor are administrative (DL-231); who may change caretakers is
+    decided in ``person_access`` (DL-262). ``extra`` adds what only this change's answer says.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
@@ -451,7 +456,6 @@ async def ws_setup_reset(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_caretaker_assign(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -480,7 +484,6 @@ async def ws_caretaker_assign(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_caretaker_revoke(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -490,7 +493,9 @@ async def ws_caretaker_revoke(
         hass,
         connection,
         msg,
-        lambda entry: async_revoke_caretaker(hass, entry, connection.user, msg["relationship_id"]),
+        lambda entry: async_revoke_caretaker(
+            hass, entry, connection.user, msg["person_id"], msg["relationship_id"]
+        ),
     )
 
 
@@ -503,7 +508,6 @@ async def ws_caretaker_revoke(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_caretaker_permissions(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -1121,7 +1125,6 @@ async def ws_settings_home_save(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @callback
 def ws_concierge_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -1129,6 +1132,9 @@ def ws_concierge_get(
     """The Concierge settings of one Person, or of Guest when ``person_id`` is null (DL-243)."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    if not may_change_concierge(hass, entry, connection.user, msg["person_id"]):
+        connection.send_error(msg["id"], ERR_NOT_ADMIN, "This is not available")
         return
     connection.send_result(msg["id"], concierge_view(hass, entry, msg["person_id"]))
 
@@ -1144,14 +1150,13 @@ def ws_concierge_get(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_concierge_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Save a Persona or a Minor's instructions; returns the Concierge settings again.
 
-    Administrators only, enforced again in ``conversation_agents``. The save stands even when
+    Who may is decided in ``conversation_agents`` (DL-262). The save stands even when
     the AI provider can't be reached; the view then says what is left to do.
     """
     if (entry := household_entry(hass)) is None:
@@ -1232,14 +1237,13 @@ async def ws_connections_save(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_operational_trust_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Save how sure to be who asks, for what is set up there (DL-259); returns it again.
 
-    Administrators only, enforced again in ``operational_trust_setup``.
+    Who may is decided in ``operational_trust_setup`` (DL-262).
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")

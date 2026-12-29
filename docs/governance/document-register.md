@@ -2039,6 +2039,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (which capabilities start with Confirm person on, DL-261; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-261 and what it supersedes; `../contracts/operational-trust-contract.md` adds the everyday readings and Room Posture. `../blueprint/release-1-implementation-baseline.md` is version 0.62.0.
 
+**Revised 2026-12-29 (who changes a Person's page, DL-262; WP-21, WP-24, WP-25, WP-83; Issues #225, #251, #248, #261).** No new Markdown file. `decision-ledger.md` records DL-262 and what it supersedes; `../contracts/foundation-contract.md` says who changes what; `../patterns/ui-patterns.md` names who sees a Person's own devices and services. `../blueprint/release-1-implementation-baseline.md` is version 0.63.0.
+
 ---
 
 ## Related documents

@@ -1796,7 +1796,7 @@ class HtbwPanel extends HTMLElement {
   // --- Concierge (WP-83, DL-243) ------------------------------------------------------------
   //
   // One Person's Persona and Minor instructions, or Guest's Persona, held as unsaved input
-  // until Save. Read separately from the Person: only administrators may read them.
+  // until Save. Read separately from the Person: the backend refuses whoever may not change them.
   _conciergeSubject() {
     const key = this._data.key;
     if (key === "guest") {
@@ -1808,7 +1808,7 @@ class HtbwPanel extends HTMLElement {
   async _loadConcierge() {
     const subject = this._conciergeSubject();
     await Promise.resolve(this._appInfoLoaded);
-    if (!subject || !this._isAdmin() || this._data.key !== subject.key) {
+    if (!subject || (subject.personId === null && !this._isAdmin()) || this._data.key !== subject.key) {
       return;
     }
     let result;
@@ -1914,7 +1914,7 @@ class HtbwPanel extends HTMLElement {
 
   // --- What is a Person's own (WP-25, DL-139, DL-247) ---------------------------------------
   //
-  // Read for every viewer: the backend answers anybody but the Person or an administrator with
+  // Read for every viewer: the backend answers whoever may not see the page (DL-262) with
   // nothing but that they have no access (DL-244). It is edited in the vocabulary editor, whose
   // unsaved input is the page's workspace.
   async _loadConnections() {

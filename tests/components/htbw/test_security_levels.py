@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
+from pytest_homeassistant.common import MockUser
 
 from custom_components.htbw import operational_trust_setup
 from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
@@ -302,14 +303,14 @@ async def _confirm(client: Any, capability: str, **on: bool | None) -> dict[str,
     return await _call(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "confirms": {capability: on}})
 
 
-async def test_an_administrator_sets_what_a_persons_calendar_needs(home: Home) -> None:  # noqa: F811
-    """BW-REQ-2421: shown to the Person, changed only by an administrator, kept on a rename."""
+async def test_who_sets_what_a_persons_calendar_needs(home: Home) -> None:  # noqa: F811
+    """BW-REQ-2421: changed by the Person or an administrator (DL-262), kept on a rename."""
     calendar = home.ids["alex"]
     await _save_groups(home.alex, [_group("Work", "calendar", calendar)])
     (entry,) = await _get(home.alex, ALEX_PAGE)
     assert entry["levels"]["view"] == {"level": "moderate", "suggested": "moderate"}
-    refused = await _put(home.alex, ALEX_PAGE, {WORK_KEY: {"view": "none"}})
-    assert refused["error"]["code"] == "unauthorized"
+    own = await _put(home.alex, ALEX_PAGE, {WORK_KEY: {"view": "none"}})
+    assert own["result"]["entries"][0]["levels"]["view"]["level"] == "none"
     before = copy.deepcopy(_content(home.entry, STORE_HOUSEHOLD))
     saved = await _put(home.admin, ALEX_PAGE, {WORK_KEY: {"view": "high+approval"}})
     assert saved["result"]["entries"][0]["levels"]["view"]["level"] == "high+approval"
@@ -494,7 +495,7 @@ async def test_nothing_is_saved_when_it_cannot_be_read_or_confirmed(
             )
         return err.value.code
 
-    assert await _refused(home.alex_user) == "not_authorized"
+    assert await _refused(MockUser(name="Synthetic", is_owner=False)) == "not_authorized"
     for name, given in (
         ("trust_content", {"return_value": None}),
         ("household_content", {"return_value": None}),

@@ -551,7 +551,7 @@ export const STRINGS = Object.freeze({
       "None accepts anyone whose role allows it. From Low to Very high, the evidence of who is asking must be stronger, " +
       "so the higher the level, the more often their phone is asked.",
     later: "Voice requests don't use these yet: they take effect in a later update.",
-    administrators: "Only an administrator can change these.",
+    administrators: "You can see these, but not change them.",
     unavailable: "These can't be read right now.",
     view: "How sure, to view",
     control: "How sure, to change or control",
@@ -568,8 +568,8 @@ export const STRINGS = Object.freeze({
     saved: "Saved.",
     working: "Saving…",
     errors: Object.freeze({
-      not_authorized: "Only an administrator can change these settings.",
-      unauthorized: "Only an administrator can change these settings.",
+      not_authorized: "You can't change these settings. Nothing changed.",
+      unauthorized: "You can't change these settings. Nothing changed.",
       invalid_security_level: "What's set up here has changed since this page was opened. Nothing changed. Open the page again.",
       security_levels_unavailable: "Permissions can't be read right now, so nothing was changed. Home Assistant's Repairs says why.",
       security_levels_not_saved: "The change couldn't be saved. Nothing changed.",
@@ -1022,11 +1022,19 @@ export const STRINGS = Object.freeze({
     care: Object.freeze({
       title: "Care and responsibility",
       intro:
-        "This Person's role, whether they're a minor, and who their caretakers are. These are " +
-        "household settings set by an administrator, not legal determinations.",
+        "This Person's role, whether they're a minor, and who their caretakers are. Only an " +
+        "administrator changes the role and minor. These are household settings, not legal determinations.",
       ownIntro:
-        "Your role, whether you're set up as a minor, and who your caretakers are. An " +
-        "administrator sets these.",
+        "Your role, whether you're set up as a minor, and who your caretakers are. Only an " +
+        "administrator changes the role and minor.",
+      // The Person's own page while a caretaker or administrator looks after it (DL-262).
+      managed:
+        "A caretaker or an administrator looks after this page for you. You can still rename or " +
+        "remove your own devices and services.",
+      // Before the Person chooses their first caretaker (DL-262).
+      choosingFirst:
+        "Once you have a caretaker, they or an administrator look after this page for you, and only " +
+        "they can remove a caretaker.",
       unavailable: "Care and responsibility can't be read right now.",
       role: "Role",
       // Default names of the two seeded roles (DL-235); the household may rename them.
@@ -1071,7 +1079,8 @@ export const STRINGS = Object.freeze({
       permissionsUnavailable: "Permissions can't be read right now.",
       assignmentNote:
         "A caretaker you choose manages this Person's Voice Identity consent: giving, " +
-        "declining and withdrawing it. Being a caretaker gives nothing else.",
+        "declining and withdrawing it. They can also see and change everything on this page except " +
+        "the role and minor.",
       notYetGrantable:
         "Managing voice enrollment and asking to remove a Voiceprint aren't part of it yet. " +
         "They arrive with voice enrollment.",
@@ -1103,7 +1112,7 @@ export const STRINGS = Object.freeze({
           confirm: names.length === 1 ? "Remove caretaker" : "Remove caretakers",
         }),
       errors: Object.freeze({
-        not_authorized: "Only an administrator can change this.",
+        not_authorized: "You can't change this. Nothing changed.",
         unauthorized: "Only an administrator can change this.",
         no_such_person: "That Person no longer exists in Home Assistant.",
         self_assignment: "A Person can't be their own caretaker.",
@@ -1193,8 +1202,8 @@ export const STRINGS = Object.freeze({
         agent_not_recorded: "The conversation agent couldn't be recorded.",
       }),
       errors: Object.freeze({
-        not_authorized: "Only an administrator can change these settings.",
-        unauthorized: "Only an administrator can change these settings.",
+        not_authorized: "You can't change these settings. Nothing changed.",
+        unauthorized: "You can't change these settings. Nothing changed.",
         no_such_person: "This Person is no longer in Home Assistant.",
         invalid_concierge: "The text can't be empty or longer than 4,000 characters. Nothing changed.",
         persona_template: "The text can't contain {{, {% or {#. Nothing changed.",
@@ -1235,11 +1244,11 @@ export const STRINGS = Object.freeze({
     }),
     connections: Object.freeze({
       title: "Personal devices and services",
-      // Worded for the Person themselves, or for an administrator setting them up (DL-244).
+      // Worded for the Person themselves, or for whoever sets them up for them (DL-244, DL-262).
       self: Object.freeze({
         intro:
           "What is yours rather than the Home's, such as your calendars, lists and mailboxes. Only " +
-          "you and an administrator can see or change it.",
+          "you, a caretaker of yours and an administrator can see or change it.",
         noneOffered:
           "There is nothing you can set up yet. Your role has to be allowed to use a capability that " +
           "belongs to a Person: an administrator chooses that under Capability settings and permissions in Settings.",
@@ -1250,14 +1259,14 @@ export const STRINGS = Object.freeze({
             "Your role no longer allows this capability, or it no longer belongs to People, so it isn't used. It's kept until you remove it.",
         }),
       }),
-      administrator: (name) =>
+      other: (name) =>
         Object.freeze({
           intro:
             `What is ${name}'s own rather than the Home's, such as calendars, lists and mailboxes. Only ` +
-            `${name} and an administrator can see or change it.`,
+            `${name}, their caretakers and an administrator can see or change it.`,
           noneOffered:
             `There is nothing to set up yet. ${name}'s role has to be allowed to use a capability that belongs to ` +
-            "a Person: choose that under Capability settings and permissions in Settings.",
+            "a Person: an administrator chooses that under Capability settings and permissions in Settings.",
           words: Object.freeze({
             ...PERSONAL_WORDS,
             vocabularyIntro: `Choose a capability, say what ${name} calls it, then choose the devices or services that answer to that name.`,
@@ -1266,10 +1275,10 @@ export const STRINGS = Object.freeze({
         }),
       loading: "Loading…",
       cannotRead: "These settings can't be read right now.",
-      noAccess: (name) => `${name}'s own devices and services are private. Only ${name} and an administrator can see or change them.`,
+      noAccess: (name) => `${name}'s own devices and services are private. Only ${name}, their caretakers and an administrator can see or change them.`,
       managed:
-        "A caretaker manages consent for you, so you can't add something new yourself. An " +
-        "administrator can do it for you, and you can still rename or remove something.",
+        "You can't add something new yourself. A caretaker or an administrator can do it for you, " +
+        "and you can still rename or remove something.",
       disclosure:
         "Removing something here deletes nothing from the device or from the account with the provider. " +
         "The home doesn't use these yet: that arrives in a later update.",
@@ -1619,9 +1628,9 @@ export const STRINGS = Object.freeze({
     vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
     vocabulary_ineligible:
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
-    connection_not_authorized: "Only the Person or an administrator can change these. Nothing was changed.",
+    connection_not_authorized: "Only the Person, their caretakers or an administrator can change these. Nothing was changed.",
     connection_caretaker_required:
-      "A caretaker manages consent for you, so an administrator has to add something new. Nothing was changed.",
+      "A caretaker or an administrator has to add something new for you. Nothing was changed.",
     connection_not_permitted: "This Person's role isn't allowed to use this capability. Nothing was changed.",
     connection_not_offered:
       "Something chosen can't be used for this Person any more. Open this page again to see what can. Nothing was changed.",

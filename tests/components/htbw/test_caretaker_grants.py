@@ -503,24 +503,24 @@ async def test_a_removal_whose_grant_record_cannot_be_written_still_ends_authori
     )
 
 
-async def test_permissions_need_a_caretaker_with_standing_and_an_administrator(
+async def test_permissions_need_a_caretaker_with_standing_and_who_may_change_them(
     hass: HomeAssistant,
     tmp_path: Path,
     hass_ws_client: WebSocketGenerator,
     hass_admin_user: MockUser,
 ) -> None:
-    """Household eligibility and native administrator authority (DL-233 clauses 1, 3)."""
+    """Household eligibility, and who may change the page (DL-233 clauses 1, 3; DL-262)."""
     entry, admin, members = await _family(hass, tmp_path, hass_ws_client, hass_admin_user)
     _, robin = members[ROBIN]
     await _assign(admin, ALEX, "provide_consent")
     relationship = _relationship(entry, ALEX).key
-    # Only an administrator may manage grants; Home Assistant refuses anyone else.
+    # Robin is neither an administrator nor this Person's caretaker.
     refused = await _permit(robin, relationship, "withdraw_consent")
-    assert refused["error"]["code"] == "unauthorized"
+    assert refused["error"]["code"] == "not_authorized"
     refused = await _ws(
         robin, {"type": COMMAND_CARETAKER_ASSIGN, "person_id": CHILD, "caretaker_id": ROBIN}
     )
-    assert refused["error"]["code"] == "unauthorized"
+    assert refused["error"]["code"] == "not_authorized"
     # Without the Household role, Alex cannot be granted more; removing stays possible.
     unset = {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "household_role": None}
     assert (await confirming(_ws, admin, unset))["success"]

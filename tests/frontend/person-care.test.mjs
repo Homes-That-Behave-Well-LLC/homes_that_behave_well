@@ -138,7 +138,7 @@ test("a minor with two caretakers: choosing a caretaker is what gives consent re
   assert.ok(!view.includes("data-care-op"), "no permission-selection step");
   assert.ok(!view.includes("data-care-add-op"));
   assert.ok(!view.includes("manage_enrollment") && !view.includes("request_voiceprint_removal"));
-  assert.match(view, /data-care-assignment>A caretaker you choose manages this Person&#39;s Voice Identity consent: giving, declining and withdrawing it\. Being a caretaker gives nothing else\./);
+  assert.match(view, /data-care-assignment>A caretaker you choose manages this Person&#39;s Voice Identity consent: giving, declining and withdrawing it\. They can also see and change everything on this page except the role and minor\./);
   assert.match(view, /data-care-later>Managing voice enrollment and asking to remove a Voiceprint aren&#39;t part of it yet/);
   // Kim may be chosen, and is not ticked.
   assert.match(view, /data-candidate="kim"><label class="care-permission" for="care-select-kim"><input type="checkbox" id="care-select-kim" data-care-select="kim" data-person-id="sam"> <span class="setup-value">Kim<\/span><\/label><\/li>/);
@@ -234,12 +234,31 @@ test("a caretaker without standing says why, and losing every caretaker is a vis
 test("the Person sees their own care read only; another viewer sees no card at all", () => {
   const care = CARE({ setup: SETUP({ minor: true, caretaker_required: true }), caretakers: [CARETAKER()] });
   const own = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false }).value;
-  assert.match(own, /An administrator sets these\./);
+  assert.match(own, /Only an administrator changes the role and minor\./);
+  assert.match(own, /data-care-managed>A caretaker or an administrator looks after this page for you/);
   assert.match(own, /data-caretaker="alex"/);
   assert.ok(!own.includes('data-action="care-'), "no change controls for the Person themself");
   const other = renderPersonSetup(PERSON(undefined), { isAdmin: false }).value;
   assert.ok(!other.includes("person-care-title"));
   assert.ok(!other.includes("data-care"));
+});
+
+test("DL-262: the Person or a caretaker changes caretakers; the Role and Minor stay an administrator's", () => {
+  const care = ADMIN_CARE({ can_change: true, candidates: [{ person_id: "kim", name: "Kim" }] });
+  const own = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false }).value;
+  assert.match(own, /data-care-role>Guest/);
+  assert.match(own, /data-care-minor="false">No/);
+  assert.ok(!own.includes("data-care-role-select") && !own.includes('type="radio"'));
+  assert.match(own, /data-care-select="kim"/);
+  assert.match(own, /data-care-first>Once you have a caretaker, they or an administrator look after this page/);
+  const draft = DRAFT({ selected: { kim: true } });
+  const chosen = renderPersonSetup(PERSON(care, { is_self: true }), { isAdmin: false, care: { personId: "sam", pending: false, error: null, draft } }).value;
+  assert.match(chosen, /class="button accent" data-action="care-save"/);
+  const caretaker = renderPersonSetup(PERSON({ ...care, setup: SETUP({ requires_caretaker: true }) }), { isAdmin: false }).value;
+  assert.match(caretaker, /This Person&#39;s role, whether/);
+  assert.match(caretaker, /data-care-select="kim"/);
+  assert.ok(!caretaker.includes("data-care-first") && !caretaker.includes("data-care-managed"));
+  assert.ok(!caretaker.includes("data-care-clear-mark"), "the earlier mark is an administrator's to clear");
 });
 
 test("the Overview summarizes care; a busy or refused change says so", () => {

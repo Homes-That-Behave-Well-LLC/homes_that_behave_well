@@ -14,8 +14,9 @@ obligation, Contract D with the Voice Evidence App (identity-contract.md):
   server for every action, against the actor's current relationship, the Household
   role, the Voice Identity scope and a current DL-57 grant (``delegated_authority``);
   administrator status is never consulted.
-- **Caretaker relationships and their grants** (DL-233) are managed by an administrator in
-  one workflow: assign a caretaker with explicitly selected operations, change those
+- **Caretaker relationships and their grants** (DL-233) are managed by whoever may change the
+  Person's page (``person_access``, DL-262) in one workflow: assign a caretaker with
+  explicitly selected operations, change those
   operations, remove the caretaker. The relationship is written to ``htbw.household``
   first and its grant to ``htbw.trust`` second, so a save that stops half way leaves a
   relationship that grants nothing, never a grant without its relationship; removal ends
@@ -101,6 +102,7 @@ from .person_setup import (
 )
 from .person_setup import (
     SCOPE_VOICE_IDENTITY,
+    CaretakerRelationship,
     PersonSetupError,
     apply_assignment,
     apply_revocation,
@@ -347,28 +349,10 @@ async def async_commit_with_deletion(
     return keys[0], result.operation_ids[0] if result.operation_ids else None
 
 
-def delegated_authority(
-    hass: HomeAssistant,
-    entry: HTBWConfigEntry,
-    user: User,
-    person_id: str,
-    decision: ConsentDecision,
-    trust_content: Mapping[str, Any] | None = None,
-) -> DelegatedAuthority:
-    """The actor's current authority to make ``decision`` for another Person, or refuse.
-
-    Evaluated now, from the records as they stand, never from what a page showed
-    (DL-232 clause 4): the actor is a household user linked to a Person; the subject
-    exists and their consent is caretaker-managed (DL-234); the actor holds an active
-    caretaker relationship to the subject with standing now (the Household role and not a
-    Minor, DL-231 clause 3, DL-234) and the Voice
-    Identity scope; and a current DL-57 grant in ``htbw.trust``, resting on that
-    relationship, names the operation (BW-REQ-1221, 2305; DL-233). ``trust_content`` is
-    the content being written when this runs inside a trust write; otherwise the loaded
-    Store is read, and an unreadable one refuses (fail closed, C3). Administrator status
-    is never consulted: managing grants is not holding one. A former caretaker has no
-    active relationship, so they are refused, whatever they did before.
-    """
+def _current_relationship(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> CaretakerRelationship:
+    """The actor's caretaker relationship to the Person with standing now, or refuse."""
     if not is_household_user(user):
         raise DelegationRefused(REFUSED_NOT_HOUSEHOLD_USER)
     actor = linked_person_id(hass, user)
@@ -400,6 +384,64 @@ def delegated_authority(
         raise DelegationRefused(REFUSED_NO_STANDING)
     if SCOPE_VOICE_IDENTITY not in relationship.scopes:
         raise DelegationRefused(REFUSED_SCOPE)
+    return relationship
+
+
+def acts_as_caretaker(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    trust: Mapping[str, Any] | None = None,
+) -> bool:
+    """Whether this user looks after the Person's page now (DL-262).
+
+    A caretaker with standing whose DL-57 grant is current for at least one operation: a
+    grant an administrator emptied, or a restored backup paused, looks after nothing.
+    Whatever cannot be read says no.
+    """
+    try:
+        relationship = _current_relationship(hass, entry, user, person_id)
+        content = trust if trust is not None else _trust_content(_stores(entry))
+        return content is not None and any(
+            current_grant(
+                content,
+                relationship_id=relationship.key,
+                subject_id=person_id,
+                grantee_id=relationship.caretaker_id,
+                operation=operation,
+            )
+            is not None
+            for operation in GRANTABLE_OPERATIONS
+        )
+    except DelegationRefused, ValueError:
+        return False
+
+
+def delegated_authority(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    decision: ConsentDecision,
+    trust_content: Mapping[str, Any] | None = None,
+) -> DelegatedAuthority:
+    """The actor's current authority to make ``decision`` for another Person, or refuse.
+
+    Evaluated now, from the records as they stand, never from what a page showed
+    (DL-232 clause 4): the actor is a household user linked to a Person; the subject
+    exists and their consent is caretaker-managed (DL-234); the actor holds an active
+    caretaker relationship to the subject with standing now (the Household role and not a
+    Minor, DL-231 clause 3, DL-234) and the Voice
+    Identity scope; and a current DL-57 grant in ``htbw.trust``, resting on that
+    relationship, names the operation (BW-REQ-1221, 2305; DL-233). ``trust_content`` is
+    the content being written when this runs inside a trust write; otherwise the loaded
+    Store is read, and an unreadable one refuses (fail closed, C3). Administrator status
+    is never consulted: managing grants is not holding one. A former caretaker has no
+    active relationship, so they are refused, whatever they did before.
+    """
+    relationship = _current_relationship(hass, entry, user, person_id)
+    actor = relationship.caretaker_id
     trust = trust_content if trust_content is not None else _trust_content(_stores(entry))
     if trust is None:
         raise DelegationRefused(REFUSED_TRUST_UNAVAILABLE)
@@ -568,12 +610,23 @@ def person_exists(hass: HomeAssistant, person_id: str) -> bool:
 
 
 def _require_admin(user: User) -> None:
-    """Person Setup and caretaker assignment are administrative (DL-231 clauses 1 and 3).
+    """The Role and Minor are an administrator's alone (DL-231 clause 1, DL-262).
 
     Home Assistant's native administrator, as for every other administrative change
     (DL-227); never a parallel BehavesWell role.
     """
     if not (user.is_active and not user.system_generated and user.is_admin):
+        raise PersonSetupError(ERR_NOT_ADMIN)
+
+
+def _require_change(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
+) -> None:
+    """Caretakers are changed by whoever may change the Person's page (DL-262)."""
+    # Imported here: person_access asks this module who is a caretaker.
+    from .person_access import may_change  # noqa: PLC0415
+
+    if not may_change(hass, entry, user, person_id):
         raise PersonSetupError(ERR_NOT_ADMIN)
 
 
@@ -741,15 +794,16 @@ async def async_assign_caretaker(
 ) -> str:
     """Assign a Person's caretaker, responsible for the Person's consent (DL-235).
 
-    Administrators only. The relationship records accountability; with the Voice Identity
-    scope, the same save issues its DL-57 grant for exactly the consent operations
-    (``CONSENT_OPERATIONS``), attributed to this administrator. Nothing else is granted.
+    Whoever may change the Person's page (DL-262). The relationship records
+    accountability; with the Voice Identity scope, the same save issues its
+    DL-57 grant for exactly the consent operations (``CONSENT_OPERATIONS``),
+    attributed to this user. Nothing else is granted.
     The relationship is saved first: if the grant cannot then be saved, the caretaker
     stays assigned with no permissions and ``permissions_not_saved`` is raised, so no
     grant ever exists without its relationship and the card offers to give it again.
     Returns the relationship key.
     """
-    _require_admin(user)
+    _require_change(hass, entry, user, person_id)
     _require_person(hass, person_id)
     _require_person(hass, caretaker_id)
     chosen = list(CONSENT_OPERATIONS) if SCOPE_VOICE_IDENTITY in scopes else []
@@ -758,18 +812,19 @@ async def async_assign_caretaker(
         # Refused before anything is written: the caretaker is not half saved.
         raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED)
     at = _now()
-    key: str = await async_commit_household(
-        hass,
-        entry,
-        lambda content: apply_assignment(
+
+    def _assign(content: dict[str, Any]) -> str:
+        _require_change(hass, entry, user, person_id)
+        return apply_assignment(
             content,
             subject_id=person_id,
             caretaker_id=caretaker_id,
             scopes=scopes,
             actor=user.id,
             at=at,
-        ),
-    )
+        )
+
+    key: str = await async_commit_household(hass, entry, _assign)
     if chosen:
         relationship, _ = _relationship_for(entry, person_id, key)
         await _async_write_operations(
@@ -786,13 +841,14 @@ async def async_set_caretaker_operations(
     relationship_id: str,
     operations: list[str],
 ) -> None:
-    """Change the operations a caretaker holds for the Person (administrators only).
+    """Change the operations a caretaker holds for the Person (DL-262).
 
     Removing an operation takes effect at once; removing every operation revokes the
     grant. Adding one needs a relationship that gives standing now (the caretaker holds
-    the Household role and is not a Minor, DL-233 clause 3, DL-234).
+    the Household role and is not a Minor, DL-233 clause 3, DL-234). A caretaker never adds
+    one to their own: an administrator who took it away would otherwise be undone.
     """
-    _require_admin(user)
+    _require_change(hass, entry, user, person_id)
     chosen = _operations_chosen(operations)
     relationship, setups = _relationship_for(entry, person_id, relationship_id)
     stores = _stores(entry)
@@ -808,6 +864,12 @@ async def async_set_caretaker_operations(
         }
     except ValueError as err:
         raise PersonSetupError(ERR_PERMISSIONS_NOT_SAVED) from err
+    if (
+        set(chosen) - held
+        and not user.is_admin
+        and (relationship.caretaker_id == linked_person_id(hass, user))
+    ):
+        raise PersonSetupError(ERR_NOT_ADMIN)
     if set(chosen) - held and (
         inactive_reason(
             relationship, setups, lambda pid: person_exists(hass, pid), _eligible_roles(entry)
@@ -852,22 +914,28 @@ async def _async_end_grants(
 
 
 async def async_revoke_caretaker(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, relationship_id: str
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str,
+    relationship_id: str,
 ) -> None:
-    """Remove one caretaker (administrators only); every other caretaker is untouched.
+    """Remove one of the Person's caretakers (DL-262); every other caretaker is untouched.
 
     The relationship ends first, which ends its grant's effect at once; then the grant's
     revocation is recorded. If that second write fails, the caretaker still cannot act,
     ``permissions_revocation_pending`` is raised, and reconciliation records it later.
     The Person's consent is never changed (DL-232 clause 3).
     """
-    _require_admin(user)
+    _require_change(hass, entry, user, person_id)
+    _relationship_for(entry, person_id, relationship_id)
     at = _now()
-    await async_commit_household(
-        hass,
-        entry,
-        lambda content: apply_revocation(content, key=relationship_id, actor=user.id, at=at),
-    )
+
+    def _revoke(content: dict[str, Any]) -> None:
+        _require_change(hass, entry, user, person_id)
+        apply_revocation(content, key=relationship_id, actor=user.id, at=at)
+
+    await async_commit_household(hass, entry, _revoke)
     if not await _async_end_grants(entry, [relationship_id], user.id, REVOKED_RELATIONSHIP_ENDED):
         raise PersonSetupError(ERR_REVOCATION_PENDING)
 

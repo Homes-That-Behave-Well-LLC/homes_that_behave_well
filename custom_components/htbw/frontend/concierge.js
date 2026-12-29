@@ -1,7 +1,7 @@
 // The Concierge card of Person Setup and Guest Setup (WP-83, CAP-042; DL-240, DL-243).
 // Pure functions from the backend's view and the unsaved input to escaped markup.
 //
-// Administrators only, enforced by the backend. The Persona and a Minor's instructions are
+// Shown to whoever may change it, which the backend decides (DL-262). The Persona and a Minor's instructions are
 // words that guide how the AI talks; they grant nothing. The household is told, where it
 // edits them, that they go to the AI provider and that administrators can read them.
 

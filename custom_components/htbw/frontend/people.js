@@ -465,56 +465,52 @@ function caretakerReadOnly(c, readable, care) {
 }
 
 // Care and responsibility (WP-21, DL-231 to DL-235): three direct controls, Role, Minor and
-// Caretaker, and one Save. An administrator chooses the Role from the household's roles,
-// answers Minor Yes or No, and ticks the People who are this Person's caretakers, each then
+// Caretaker, and one Save. An administrator chooses the Role from the household's roles and
+// answers Minor Yes or No; whoever may change the page (DL-262) ticks the People who are this Person's caretakers, each then
 // responsible for the Person's consent; the card holds those choices as unsaved input
 // (Unsaved Changes Protection, DL-223) until Save. Having a caretaker is what says the Person has
-// one: there is no separate Needs a caretaker step. The Person sees their own, read only;
+// one: there is no separate Needs a caretaker step. Whoever may only see it sees it read only;
 // nobody else sees it. A caretaker can act only with standing and a permission (DL-57).
-function careCard(person, isAdmin, careState) {
+function careCard(person, isAdmin, canChange, careState) {
   const K = P.care;
   const care = person.care;
   if (!care) {
     return "";
   }
-  const intro = isAdmin ? K.intro : K.ownIntro;
+  const intro = person.is_self && !isAdmin ? K.ownIntro : K.intro;
   if (!care.available) {
     return overviewCard("person-care-title", K.title, intro, html`<p class="notice">${K.unavailable}</p>`);
   }
   const busy = Boolean(careState && careState.pending);
   const draft = careState && careState.draft ? careState.draft : emptyCareDraft();
-  const shown = isAdmin ? draftSetup(care.setup, draft) : draftSetup(care.setup, null);
+  const shown = draftSetup(care.setup, isAdmin ? draft : null);
   const readable = care.grants_available !== false;
   const active = activeCaretakers(care);
   const earlier = care.caretakers.filter((c) => c.status !== "active");
-  let rows;
-  if (isAdmin) {
-    rows = [
-      statusRow(K.role, roleControl(person, care, shown, busy)),
-      statusRow(K.minor, minorControl(person, shown, busy)),
-      statusRow(K.caretaker, caretakerControl(person, care, draft, { busy, readable })),
-    ];
-  } else {
-    rows = [
-      statusRow(K.role, html`<span class="setup-value" data-care-role>${roleName(shown.household_role, care.roles)}</span>`),
-      statusRow(K.minor, html`<span class="setup-value" data-care-minor="${String(shown.minor)}">${shown.minor ? K.yes : K.no}</span>`),
-      statusRow(
-        K.caretaker,
-        active.length ? html`<ul class="care-list">${active.map((c) => caretakerReadOnly(c, readable, care))}</ul>` : html`<span class="subject-meta">${K.noCaretakers}</span>`,
-      ),
-    ];
-  }
+  // The Role and Minor are an administrator's alone (DL-262).
+  const rows = isAdmin
+    ? [statusRow(K.role, roleControl(person, care, shown, busy)), statusRow(K.minor, minorControl(person, shown, busy))]
+    : [
+        statusRow(K.role, html`<span class="setup-value" data-care-role>${roleName(shown.household_role, care.roles)}</span>`),
+        statusRow(K.minor, html`<span class="setup-value" data-care-minor="${String(shown.minor)}">${shown.minor ? K.yes : K.no}</span>`),
+      ];
+  const readOnly = () =>
+    active.length ? html`<ul class="care-list">${active.map((c) => caretakerReadOnly(c, readable, care))}</ul>` : html`<span class="subject-meta">${K.noCaretakers}</span>`;
+  rows.push(statusRow(K.caretaker, canChange ? caretakerControl(person, care, draft, { busy, readable }) : readOnly()));
   const legacy =
     care.setup.requires_caretaker
       ? html`<p class="notice" data-care-legacy>${K.legacyMark}</p>${isAdmin ? html`<p><label class="care-permission" for="care-clear-mark"><input type="checkbox" id="care-clear-mark" data-care-clear-mark data-person-id="${person.person_id}"${shown.requires_caretaker ? "" : html` checked`}${busy ? html` disabled` : ""}> ${K.clearMark}</label></p>` : ""}`
       : "";
   const effective = active.some((c) => c.delegated_authority === "established");
   const gap = care.setup.caretaker_required && !effective ? html`<p class="notice warning-box" data-care-gap>${K.lostAll}</p>` : "";
-  const dirty = isAdmin ? careDirty(care, draft) : [];
-  const guidance = isAdmin
-    ? html`<p class="subject-meta" data-care-assignment>${K.assignmentNote}</p><p class="subject-meta" data-care-later>${K.notYetGrantable}</p>`
+  const dirty = canChange ? careDirty(care, draft) : [];
+  const own = person.is_self && !isAdmin;
+  const managed = own && !canChange ? html`<p class="notice" data-care-managed>${K.managed}</p>` : "";
+  const first = own && canChange && !active.length ? html`<p class="notice" data-care-first>${K.choosingFirst}</p>` : "";
+  const guidance = canChange
+    ? html`${first}<p class="subject-meta" data-care-assignment>${K.assignmentNote}</p><p class="subject-meta" data-care-later>${K.notYetGrantable}</p>`
     : "";
-  const save = isAdmin
+  const save = canChange
     ? html`<p class="care-actions"><button type="button" class="${dirty.length ? "button accent" : "button outlined"}" data-action="care-save" data-person-id="${person.person_id}" aria-label="${K.saveLabel(person.name)}"${busy || !dirty.length ? html` disabled` : ""}>${K.save}</button></p>`
     : "";
   const history = earlier.length
@@ -528,7 +524,7 @@ function careCard(person, isAdmin, careState) {
     "person-care-title",
     K.title,
     intro,
-    html`<dl class="setup-rows">${rows}</dl>${legacy}${gap}${guidance}${error}${busy ? html`<p role="status" class="subject-meta">${K.working}</p>` : ""}${save}${history}${caretakerOf}`,
+    html`<dl class="setup-rows">${rows}</dl>${managed}${legacy}${gap}${guidance}${error}${busy ? html`<p role="status" class="subject-meta">${K.working}</p>` : ""}${save}${history}${caretakerOf}`,
   );
 }
 
@@ -616,9 +612,9 @@ function signInText(account) {
 
 // A Person's Setup tab, in Framework sections (DL-239, standard section 14.5): Care and
 // responsibility (Role, Minor and Caretaker, one form with one protected Save) under
-// Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
+// Stewardship, the Persona and its conversation agent under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
-// built has no section. Sign-in details are shown to administrators only.
+// built has no section. The backend says who may change the page (DL-262). Sign-in details are shown to administrators only.
 export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
@@ -626,6 +622,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
   }
   const person = state.data;
   const S = P.setup;
+  const canChange = isAdmin || Boolean(person.care && person.care.can_change);
   const mode = personEditMode(person, isAdmin);
   const edit = mode
     ? html`<button type="button" class="button outlined" data-action="edit-person" data-person-id="${person.person_id}" data-mode="${mode}">${mode === "self" ? S.editSelf : S.edit}</button>`
@@ -647,11 +644,11 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
   const sections = frameworkSections(
     "person-setup",
     {
-      concierge: isAdmin ? conciergeCard(concierge) : "",
-      stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
+      concierge: canChange ? conciergeCard(concierge) : "",
+      stewardship: careCard(person, isAdmin, canChange, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
       // How sure to be who asks for each of their own (DL-248, DL-259).
-      "operational-trust": securityLevelsCard(trust, levels, { editable: isAdmin }),
+      "operational-trust": securityLevelsCard(trust, levels, { editable: canChange }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,
     },
     collapsed,

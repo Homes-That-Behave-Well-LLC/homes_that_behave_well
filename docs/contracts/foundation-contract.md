@@ -399,17 +399,25 @@ paragraph first placed them in the Person partition, against that boundary; noth
 - Who may view or act on the Home's mailbox and calendar is decided by Capability permissions for Mail
   and Calendar, role by role; nothing is granted by defining them.
 - A Person's own mailbox and calendar are connected in that Person's Setup, offered only where the
-  Person's role may use the capability, and stay private to that Person and administrators unless shared
-  through a delegated grant (DL-244).
-- Only the Person, signed in to their own Home Assistant account, or an administrator (DL-244) connects,
-  disconnects or sees their own calendars, lists and mailboxes; anyone else is not told whether any is
+  Person's role may use the capability, and stay private to that Person, their caretakers and administrators
+  unless shared through a delegated grant (DL-244, DL-262).
+- Only the Person, signed in to their own Home Assistant account, their caretaker (DL-262) or an
+  administrator (DL-244) connects, disconnects or sees their own calendars, lists and mailboxes; anyone else is not told whether any is
   connected (DL-139).
 - Only what the Home Assistant account making the choice may already read is offered to connect. A Person
-  whose consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect; an
-  administrator may connect for them, and for a Person without a Home Assistant account (DL-244).
+  whose consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect; their
+  caretaker (DL-262) or an administrator may connect for them, and for a Person without a Home Assistant account (DL-244).
 - A Person's own devices and services of every Person capability are set up in one pattern, the one Room
   vocabulary uses: the category, what it is called, then the entities that belong, with Labels as a filter
   (DL-247).
+- Only an administrator must be able to change a Person's Role or Minor designation, or remove their
+  BehavesWell Setup (DL-262).
+- A Person signed in as themselves must be able to change everything else on their own page: their caretakers,
+  Personal Concierge, own devices and services their role permits, and how sure to be who asks for each (DL-262).
+- A caretaker with standing and a current grant must be able to see and change the same for the Person they
+  care for, and never add to their own permissions (DL-262).
+- While a Person is a Minor or has a caretaker, their page must be changed by the caretaker or an
+  administrator; the Person must still be able to rename or remove their own devices and services (DL-262).
 - Disconnecting, or deleting the Person in Home Assistant, ends the connection and keeps its history; it
   changes nothing at the provider and never claims to.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
@@ -491,7 +499,7 @@ arrives with the capability that owns it.
   there. A change made by voice or in Home Assistant shows as the same value.
 - Each protected service a Person, Guest, a Room or the Home has set up, such as a mailbox or calendar, shows
   in Operational Trust the security level it requires, starting where BehavesWell suggests, and an administrator
-  can change it.
+  can change it; a Person's own also by whoever may change their page (DL-262).
 
 ### Integration Settings and the Connected Storage Dependency Lock (DL-211)
 
@@ -654,10 +662,10 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 | Native Person | Native | Home Assistant person registry | Household through Home Assistant's own person API | Core stores person_id only and reads the name live. |
 | Native User | Native | Home Assistant auth | Household through Home Assistant | Core reads is_admin; never writes users or privileges. |
 | Person Setup | Household (Person partition) | FR-04 | Admin; the Person for self-service fields | Setup status, household role (Role: one of the household's roles, DL-234, DL-235; a Person with none has the Guest role, DL-237), display choices; the explicit Minor designation (DL-231, DL-234), set by an administrator and never inferred; caretaker-managed consent is derived, never a Requires Caretaker step (DL-234). |
-| Caretaker relationships | Household (Person partition) | FR-04 (DL-231, DL-232, DL-234) | Admin | One `caretaker_of` record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): the caretaker's role and capability scope for a Person subject, whose caretaker holds a role marked eligible as caretaker (DL-237) and is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies. |
+| Caretaker relationships | Household (Person partition) | FR-04 (DL-231, DL-232, DL-234) | Admin; the Person or their caretaker (DL-262) | One `caretaker_of` record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): the caretaker's role and capability scope for a Person subject, whose caretaker holds a role marked eligible as caretaker (DL-237) and is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies. |
 | Consent | Trust | FR-08 (DL-56, DL-232) | The Person, or their currently authorized caretaker | Governed record with history, one per Person; never recovered. |
 | Preferences | Household (Person partition) | FR-04 | The Person; admin | Interaction and Continuity preferences; learned Continuity records stay in htbw.truth. |
-| External-resource associations | Trust | FR-08 | The Person, or a Home Assistant administrator (DL-244) | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |
+| External-resource associations | Trust | FR-08 | The Person, their caretaker (DL-262), or a Home Assistant administrator (DL-244) | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |
 | General Questions authorization | Trust | FR-08 (DL-93, DL-240, CAP-042) | Admin | Person-only scope; no Room scope (DL-240 resolved OD-100). Held as the role's AI Conversation permission. |
 | Identity evidence | Explainability | FR-07 (Identity Assertions in htbw.identity, short retention) | Core | Identity Assertions in htbw.identity (short retention); captured into Explainability as evidence, never configuration or authorization. |
 | Voiceprint associations (identity association) | Household (Person partition) | FR-04; Voiceprints in App storage (FR-07) | Enrollment flow (OP-08) | Core-minted voice subject identifier to Person: says whose voice it is, confers no authority. Recovered only with explicit household confirmation; the App holds the Voiceprint. |

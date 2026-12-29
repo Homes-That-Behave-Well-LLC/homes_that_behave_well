@@ -539,7 +539,7 @@ async def test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_repla
     assert (await _save(client, ALEX, changes={"voice": None}))["voice"]["chosen"] is None
 
 
-async def test_only_an_administrator_reads_or_saves_a_persona(
+async def test_nobody_else_reads_or_saves_a_persona(
     hass: HomeAssistant,
     client: Any,
     ai: MockConfigEntry,
@@ -552,7 +552,7 @@ async def test_only_an_administrator_reads_or_saves_a_persona(
         {"type": COMMAND_CONCIERGE_GET, "person_id": ALEX},
         {"type": COMMAND_CONCIERGE_SAVE, "person_id": ALEX, "changes": {"persona": "Mine"}},
     ):
-        assert (await _call(member, message))["error"]["code"] == "unauthorized"
+        assert (await _call(member, message))["error"]["code"] == "not_authorized"
     unknown = await _call(
         client, {"type": COMMAND_CONCIERGE_SAVE, "person_id": "nobody", "changes": {"persona": "x"}}
     )

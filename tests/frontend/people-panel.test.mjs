@@ -972,10 +972,29 @@ test("BW-REQ-2365: a preferred voice is chosen from Home Assistant's own; a miss
   assert.deepEqual(conciergeSaves(ha).map((c) => c.changes), [{ voice: "e1|en|amy" }, { voice: null }]);
 });
 
-test("the Persona is read and offered to administrators only", async () => {
-  const { ha, html } = await withConcierge("/people/alex/setup", { isAdmin: false });
-  assert.ok(!ha.calls.some((c) => c.type.startsWith("htbw/concierge/")));
-  assert.ok(!html().includes("concierge-title"));
+// The backend says whether the viewer may change the page (DL-262): the Person or a caretaker.
+const mayChange = async ({ ha, panel }) => {
+  const original = ha.hass.callWS;
+  ha.hass.callWS = async (msg) => {
+    const result = await original(msg);
+    const care = { available: true, can_change: true, setup: { household_role: null, minor: false }, caretakers: [], caretaker_of: [], roles: [], candidates: [], consent_operations: [] };
+    return msg.type === "htbw/people/get" ? { ...result, care } : result;
+  };
+  await panel._loadData();
+  await settle();
+};
+
+test("DL-262: the Personal Concierge is offered to whoever the backend lets change the page", async () => {
+  const opened = await withConcierge("/people/alex/setup", { isAdmin: false });
+  assert.ok(!opened.html().includes("concierge-title"), "not to anybody else");
+  await mayChange(opened);
+  assert.match(opened.html(), /id="concierge-title"/);
+  type(opened.panel, "persona", "Mine.");
+  press(opened.panel, "save");
+  await settle();
+  assert.equal(conciergeSaves(opened.ha).length, 1);
+  const guest = await withConcierge("/people/~guest/setup", { isAdmin: false });
+  assert.ok(!guest.ha.calls.some((c) => c.type.startsWith("htbw/concierge/")), "Guest's is an administrator's");
 });
 
 test("BW-REQ-2403: a new AI source moves the agents only after the household confirms", async () => {
@@ -1079,7 +1098,7 @@ test("BW-REQ-2406: an administrator sets up another Person's own, worded about t
 
 test("BW-REQ-2406: anybody else is told only who can see these", async () => {
   const { panel, html } = await withConnections("/people/sam/setup");
-  assert.match(html(), /data-connections-private>Sam&#39;s own devices and services are private\. Only Sam and an administrator can see/);
+  assert.match(html(), /data-connections-private>Sam&#39;s own devices and services are private\. Only Sam, their caretakers and an administrator can see/);
   assert.ok(!html().includes("Personal vocabulary") && !html().includes('data-action="add-group"'));
   assert.equal(panel._form, null, "there is nothing to edit");
 });
@@ -1105,7 +1124,7 @@ test("BW-REQ-2342: with no permission nothing is offered; what is kept is said t
   const lost = await withConnections("/people/alex/setup", { view: nothing });
   assert.match(lost.html(), /data-capability-retired>Your role no longer allows this capability/);
   const minor = await withConnections("/people/alex/setup", { view: { capabilities: {}, capability_ids: ["calendar"], caretaker_managed: true } });
-  assert.match(minor.html(), /data-connections-managed>A caretaker manages consent for you/);
+  assert.match(minor.html(), /data-connections-managed>You can&#39;t add something new yourself\. A caretaker or an administrator can do it for you/);
   assert.ok(!minor.html().includes('data-action="add-group"'), "adding is not offered");
   assert.match(minor.html(), /data-action="remove-group"/);
 });
@@ -1329,7 +1348,9 @@ test("BW-REQ-2421: the Person sees the level and nothing to change; a failed sav
   const own = await withTrust("/people/alex/setup", { isAdmin: false });
   assert.match(own.html(), /data-security-level="high\+approval">High, with 2nd approval</);
   assert.ok(!own.html().includes("security-levels-save"));
-  assert.match(own.html(), /Only an administrator can change these\./);
+  assert.match(own.html(), /You can see these, but not change them\./);
+  await mayChange(own);
+  assert.match(own.html(), /data-action="security-levels-save"/, "DL-262: the Person may change their own");
   const failed = await withTrust("/people/alex/setup", { fail: "security_levels_not_saved" });
   chooseSure(failed.panel, "mail|Inbox", "view", "high");
   assert.equal(await failed.panel._levelsSource.save(), false);

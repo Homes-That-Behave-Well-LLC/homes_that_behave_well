@@ -43,6 +43,7 @@ from .const import CONF_RETAIN_ENROLLMENT_RECORDINGS, RETENTION_RETAIN
 from .delegated_access import CONSENT_OPERATIONS
 from .household_roles import GUEST_ROLE, active_roles, caretaker_eligible_roles
 from .models import HTBWConfigEntry
+from .person_access import ACCESS_CARETAKER, ACCESS_SELF, may_change, page_access
 from .person_lifecycle import (
     confirmation_needed,
     consent_paused,
@@ -289,7 +290,7 @@ def _setup_view(
 def _care(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
-    """Person Setup and caretaker relationships (DL-231), for an administrator or the Person.
+    """Person Setup and caretaker relationships (DL-231), for whoever may see the page (DL-262).
 
     Both projections, the Person's caretakers and whom the Person cares for, read the
     one relationship record set (DL-71). Names are read live; no user identifier is
@@ -365,7 +366,9 @@ def _care(
         care["default_role"] = GUEST_ROLE
     except ValueError:
         return {"available": False}
-    if user.is_admin:
+    # Whether the viewer may change this page, except the Role and Minor (DL-262).
+    care["can_change"] = may_change(hass, entry, user, person_id)
+    if care["can_change"]:
         # Exactly what assigning a caretaker gives (DL-235), so the card can say so and
         # give it to a caretaker assigned before.
         care["consent_operations"] = list(CONSENT_OPERATIONS)
@@ -413,7 +416,10 @@ async def get_person(
         "device_trackers": trackers,
         "voice_identity": _voice_identity(hass, entry, user, person_id),
     }
-    if user.is_admin or subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
+    if user.is_admin or page_access(hass, entry, user, person_id) in (
+        ACCESS_SELF,
+        ACCESS_CARETAKER,
+    ):
         person["care"] = _care(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)

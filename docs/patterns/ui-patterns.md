@@ -360,7 +360,7 @@ same editor (`vocabulary.js`): one card for each entry with its capability, *Wha
 optional Label filter and the devices or services, each entry with its own Save and Delete. The Home's is
 the first card of Core Settings. It has no *Show all*, because everything it offers belongs to the Home. The
 Home's AI source is a separate card with one choice. A Person's is under Foundation in Person Setup, for that
-Person and administrators only; it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
+Person, their caretakers and administrators only (DL-262); it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
 that Person's consent and they are the one signed in.
 
 **Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such

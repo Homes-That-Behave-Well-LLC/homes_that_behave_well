@@ -592,7 +592,7 @@ async def test_only_an_administrator_changes_person_setup_and_others_see_nothing
     ):
         response = await _ws(reader, message)
         assert not response["success"]
-        assert response["error"]["code"] == "unauthorized"
+        assert response["error"]["code"] in {"unauthorized", "not_authorized"}
     assert repr(_household_content(entry)) == before
     # Whether a Person is a minor, and who cares for them, is not shown to other users.
     assert "care" not in await _get(reader, OTHER)

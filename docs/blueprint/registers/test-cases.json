@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1315,
-  "cited": 180,
-  "file_level_only": 1135
+  "cases": 1323,
+  "cited": 187,
+  "file_level_only": 1136
  },
  "entries": [
   {
@@ -1303,12 +1303,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_caretaker_grants.py::test_permissions_need_a_caretaker_with_standing_and_an_administrator",
+   "id": "tests/components/htbw/test_caretaker_grants.py::test_permissions_need_a_caretaker_with_standing_and_who_may_change_them",
    "file": "tests/components/htbw/test_caretaker_grants.py",
    "runner": "pytest",
-   "behaviour": "Household eligibility and native administrator authority (DL-233 clauses 1, 3).",
+   "behaviour": "Household eligibility, and who may change the page (DL-233 clauses 1, 3; DL-262).",
    "cites": [
-    "DL-233"
+    "DL-233",
+    "DL-262"
    ],
    "components": [],
    "capabilities": [],
@@ -3105,7 +3106,7 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_conversation_agents.py::test_only_an_administrator_reads_or_saves_a_persona",
+   "id": "tests/components/htbw/test_conversation_agents.py::test_nobody_else_reads_or_saves_a_persona",
    "file": "tests/components/htbw/test_conversation_agents.py",
    "runner": "pytest",
    "behaviour": "BW-REQ-2397: anyone else is refused, and an unknown Person has no Concierge.",
@@ -8220,6 +8221,154 @@
    "behaviour": "DL-239 clause 8: when who loses what can't be told, the role is not changed.",
    "cites": [
     "DL-239"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_a_caretaker_changes_everything_but_the_role_and_minor",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2460, BW-REQ-2462: items, how sure to be, Personal Concierge and caretakers.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2460",
+    "BW-REQ-2462"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_a_caretakers_access_ends_with_what_it_rests_on",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "DL-57, DL-262: no grant, no relationship or no eligible role, and the page is closed.",
+   "cites": [
+    "DL-262",
+    "DL-57"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_a_caretaker_never_adds_to_their_own_permissions",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "DL-262: what an administrator took away stays away; another Person's is out of reach.",
+   "cites": [
+    "DL-262"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_a_person_changes_their_own_until_somebody_looks_after_it",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2461, BW-REQ-2463: all but the Role and Minor, until a caretaker does it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2461",
+    "BW-REQ-2463"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_a_minor_with_no_caretaker_changes_nothing_alone",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "DL-262: only an administrator, until the Minor has a caretaker.",
+   "cites": [
+    "DL-262"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_records_that_cannot_be_read_open_no_page",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "C3: neither the Person nor a caretaker changes what can't be checked.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_access.py::test_access_lost_while_a_change_waited_is_not_used",
+   "file": "tests/components/htbw/test_person_access.py",
+   "runner": "pytest",
+   "behaviour": "DL-262: asked again inside the write, which then writes nothing.",
+   "cites": [
+    "DL-262"
    ],
    "components": [],
    "capabilities": [],
@@ -14270,11 +14419,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_security_levels.py::test_an_administrator_sets_what_a_persons_calendar_needs",
+   "id": "tests/components/htbw/test_security_levels.py::test_who_sets_what_a_persons_calendar_needs",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2421: shown to the Person, changed only by an administrator, kept on a rename.",
-   "cites": [],
+   "behaviour": "BW-REQ-2421: changed by the Person or an administrator (DL-262), kept on a rename.",
+   "cites": [
+    "DL-262"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -23541,11 +23692,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::the Persona is read and offered to administrators only",
+   "id": "tests/frontend/people-panel.test.mjs::DL-262: the Personal Concierge is offered to whoever the backend lets change the page",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "the Persona is read and offered to administrators only",
-   "cites": [],
+   "behaviour": "DL-262: the Personal Concierge is offered to whoever the backend lets change the page",
+   "cites": [
+    "DL-262"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -24575,6 +24728,27 @@
    "runner": "node:test",
    "behaviour": "the Person sees their own care read only; another viewer sees no card at all",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/person-care.test.mjs::DL-262: the Person or a caretaker changes caretakers; the Role and Minor stay an administrator's",
+   "file": "tests/frontend/person-care.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-262: the Person or a caretaker changes caretakers; the Role and Minor stay an administrator's",
+   "cites": [
+    "DL-262"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -29794,8 +29968,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 362,
-  "UNRESOLVED": 320,
+  "REQUIREMENT": 364,
+  "UNRESOLVED": 326,
   "FEATURE-LEVEL ONLY": 633
  }
 }

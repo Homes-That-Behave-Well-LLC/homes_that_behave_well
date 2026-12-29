@@ -3,7 +3,7 @@
 // CAP-022; DL-139, DL-242, DL-244, DL-247). Pure functions from the backend's view and the
 // unsaved input to escaped markup.
 //
-// The Person and administrators see and change them. Anybody else is told by the backend only
+// The Person, their caretakers and administrators see and change them (DL-262). Anybody else is told by the backend only
 // that they have no access, and the card says who has.
 
 import { html } from "./html.js";
@@ -14,14 +14,14 @@ import { ownerPlace, ownerVocabulary } from "./vocabulary.js";
 const C = STRINGS.people.connections;
 
 function wordsFor(view, name) {
-  return view.access === "self" ? C.self : C.administrator(name);
+  return view.access === "self" ? C.self : C.other(name);
 }
 
 // What this viewer may set up for the Person, as the vocabulary editor's owner; null when they
 // may not or it can't be read. While a caretaker manages the Person's consent, the Person
 // themselves adds nothing (DL-234).
 export function personPlace(view, personId, name) {
-  if (!view || !view.available || !["self", "administrator"].includes(view.access)) {
+  if (!view || !view.available || !["self", "administrator", "caretaker"].includes(view.access)) {
     return null;
   }
   return {

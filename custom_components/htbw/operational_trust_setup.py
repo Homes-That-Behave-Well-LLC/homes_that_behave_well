@@ -4,7 +4,8 @@ One reader and one writer for every place something is set up: the Home (Core Se
 Room or Merged Place, a Person, and Guest. What is asked is in ``security_levels``; this finds
 what each of them has.
 
-- **Administrators change it.** A Person sees what their own need, and nobody else's.
+- **Administrators change it** for the Home, Rooms and Guest. A Person's own is changed by
+  whoever may change their page (``person_access``, DL-262), and nobody else sees it.
 - **General Knowledge** has no device or service of its own: each Person and Guest the role
   permits has one entry. So have the Home's energy, and Room Posture in a Place that uses it.
 """
@@ -34,7 +35,8 @@ from .const import STORE_TRUST
 from .conversation_agents import permitted
 from .home_resources import NamedResources, home_resources
 from .models import HTBWConfigEntry
-from .person_connections import ACCESS_NONE, held_vocabulary, setup_access
+from .person_access import ACCESS_NONE, is_administrator, may_change, page_access
+from .person_connections import held_vocabulary
 from .person_lifecycle import trust_content
 from .person_setup import household_content
 from .placement import placements
@@ -138,20 +140,28 @@ def _subject(
     ]
 
 
-def _administrator(user: User) -> bool:
-    return bool(user.is_active and not user.system_generated and user.is_admin)
+def _may_save(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    subject: str,
+    trust: Mapping[str, Any] | None = None,
+) -> bool:
+    if subject.startswith(_PERSON):
+        return may_change(hass, entry, user, subject.removeprefix(_PERSON), trust)
+    return is_administrator(user)
 
 
 def operational_trust_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, subject: str
 ) -> dict[str, Any]:
-    """What confirms who asks there, for an administrator or the Person themselves.
+    """What confirms who asks there, for whoever may see that page.
 
     ``entries`` is None when it cannot be read. Anybody else is told of nothing.
     """
-    if not _administrator(user) and (
+    if not is_administrator(user) and (
         not subject.startswith(_PERSON)
-        or setup_access(hass, user, subject.removeprefix(_PERSON)) == ACCESS_NONE
+        or page_access(hass, entry, user, subject.removeprefix(_PERSON)) == ACCESS_NONE
     ):
         return {"entries": []}
     trust = trust_content(entry.runtime_data.stores)
@@ -174,9 +184,9 @@ async def async_save_operational_trust(
 ) -> None:
     """Save levels for what is set up there: one verified ``htbw.trust`` write.
 
-    Administrators only. Raises ``SecurityLevelError``.
+    Raises ``SecurityLevelError``; ``not_authorized`` for whoever may not change them.
     """
-    if not _administrator(user):
+    if not _may_save(hass, entry, user, subject):
         raise SecurityLevelError(ERR_NOT_ADMIN)
     stores = entry.runtime_data.stores
     if stores is None or trust_content(stores) is None:
@@ -184,6 +194,8 @@ async def async_save_operational_trust(
     at = datetime.now(UTC).isoformat()
 
     def _change(content: dict[str, Any]) -> None:
+        if not _may_save(hass, entry, user, subject, content):
+            raise SecurityLevelError(ERR_NOT_ADMIN)
         owner, groups = _subject(hass, entry, content, subject)
         apply_security_levels(
             content, owner=owner, groups=groups, changes=changes, actor=user.id, at=at

@@ -171,7 +171,7 @@ async def test_a_caretaker_change_that_cannot_be_made_grants_nothing(
     outsider = MockUser(name="Synthetic", is_owner=False)
     await refused(
         lifecycle.ERR_NOT_ADMIN,
-        lifecycle.async_revoke_caretaker(hass, household, outsider, key),
+        lifecycle.async_revoke_caretaker(hass, household, outsider, ALEX, key),
     )
     with _setup(DAMAGED_HOUSEHOLD):
         await refused(lifecycle.ERR_NOT_SAVED, permit(operations))
