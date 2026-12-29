@@ -11,6 +11,7 @@ import {
   assignCaretaker,
   createMergedPlace,
   decideVoiceConsent,
+  getConcierge,
   getPerson,
   getPlace,
   getSettings,
@@ -20,6 +21,7 @@ import {
   removeVoiceprint,
   retryVoiceDeletion,
   revokeCaretaker,
+  saveConcierge,
   saveMergedPlace,
   saveRoom,
   saveHomeResources,
@@ -41,6 +43,7 @@ import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
+import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import {
   describeWriteError,
   authorityChanges,
@@ -353,6 +356,9 @@ section.vocabulary { max-width: 720px; }
 }
 .room-form fieldset.group > legend { font-size: 16px; padding: 0 6px; }
 .role-status { margin: 4px 0 0; font-size: 14px; }
+.concierge-field { margin: 0 0 16px; }
+.concierge-text { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 8px 12px; font: inherit; line-height: 1.5; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; }
+.concierge-text:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
 /* Room Setup (#226): the page heading, then one card per part, each with its own heading,
    description and two-column rows that stack on narrow screens. */
 .setup-title, .card-title {
@@ -615,6 +621,7 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
+    this._concierge = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
@@ -654,6 +661,14 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardCareDraft(),
       afterFailure: () => this._focus("[data-care-error]") ?? this._focus("#person-care-title"),
     };
+    // The Persona and a Minor's instructions, on a Person's or Guest's Setup page (DL-243).
+    this._conciergeSource = {
+      isDirty: () => this._conciergeDirty(),
+      save: () => this._saveConcierge(),
+      discard: () => this._discardConcierge(),
+      afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
+    };
+    this._guard.register(this._conciergeSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
@@ -820,6 +835,7 @@ class HtbwPanel extends HTMLElement {
       }
       const keepForm = this._form && key === `place:${this._form.areaId}`;
       this._data = { key, state: INITIAL };
+      this._concierge = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
       // A notice meant for the view being opened (a Person just added) is kept.
@@ -853,6 +869,7 @@ class HtbwPanel extends HTMLElement {
           : key.startsWith("person:")
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
+    this._loadConcierge();
     return loadWith(request, (event) => {
       if (this._data.key !== key) {
         return; // The user has moved on; this result belongs to another view.
@@ -1301,6 +1318,7 @@ class HtbwPanel extends HTMLElement {
       notice: this._notice,
       voice: this._voice,
       care: this._care,
+      concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       settings: this._settings,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
@@ -1627,6 +1645,7 @@ class HtbwPanel extends HTMLElement {
       if (this._data.key === key) {
         this._data = { key, state: { ...this._data.state, status: "ready", data: person } };
       }
+      this._loadConcierge(); // A role or Minor change can change the Concierge card.
     } catch (err) {
       ok = false;
       this._careState(personId, { pending: false, error: (err && err.code) || "unknown" });
@@ -1691,6 +1710,125 @@ class HtbwPanel extends HTMLElement {
     this._careState(person.person_id, { draft, error: null });
     this._render();
     this._focus(`input[data-care-select="${person.care.caretakers.find((c) => c.relationship_id === relationship)?.person_id}"]`);
+  }
+
+  // --- Concierge (WP-83, DL-243) ------------------------------------------------------------
+  //
+  // One Person's Persona and Minor instructions, or Guest's Persona, held as unsaved input
+  // until Save. Read separately from the Person: only administrators may read them.
+  _conciergeSubject() {
+    const key = this._data.key;
+    if (key === "guest") {
+      return { key, personId: null };
+    }
+    return key && key.startsWith("person:") ? { key, personId: key.slice("person:".length) } : null;
+  }
+
+  async _loadConcierge() {
+    const subject = this._conciergeSubject();
+    await Promise.resolve(this._appInfoLoaded);
+    if (!subject || !this._isAdmin() || this._data.key !== subject.key) {
+      return;
+    }
+    let result;
+    try {
+      result = { view: await getConcierge(this._hass, subject.personId), failed: false };
+    } catch (_err) {
+      result = { failed: true };
+    }
+    if (this._data.key !== subject.key || (this._concierge && this._concierge.pending)) {
+      return;
+    }
+    // Unsaved input is kept; a failed read keeps what was already shown.
+    this._concierge = { view: null, draft: {}, pending: false, error: null, saved: false, ...(this._concierge ?? {}), key: subject.key, ...result };
+    this._renderKeepingFocus();
+  }
+
+  _conciergeDirty() {
+    const c = this._concierge;
+    return Boolean(c && c.view && c.key === this._data.key) && conciergeDirty(c.view, c.draft);
+  }
+
+  // Typing keeps the field as it is: only the buttons follow.
+  _onConciergeInput(target) {
+    const c = this._concierge;
+    if (!c || !c.view || c.pending) {
+      return;
+    }
+    const field = target.dataset.conciergeText;
+    this._concierge = { ...c, draft: { ...c.draft, [field]: target.value }, saved: false };
+    const idle = !this._conciergeDirty();
+    for (const action of ["concierge-save", "concierge-cancel"]) {
+      const button = this.shadowRoot.querySelector(`[data-action="${action}"]`);
+      if (button) {
+        button.disabled = idle;
+      }
+    }
+    const restore = this.shadowRoot.querySelector(`[data-action="concierge-restore"][data-field="${field}"]`);
+    if (restore) {
+      restore.disabled = conciergeText(c.view, this._concierge.draft, field).trim() === c.view[`default_${field}`];
+    }
+    this._guard.sync();
+  }
+
+  _discardConcierge() {
+    if (this._concierge) {
+      this._concierge = { ...this._concierge, draft: {}, error: null, saved: false };
+    }
+    this._render();
+  }
+
+  // Resolves true once the backend has confirmed the save. What the AI provider did with it
+  // is in the view it answers with: a provider problem never undoes the household's save.
+  async _saveConcierge({ apply = false } = {}) {
+    const c = this._concierge;
+    const subject = this._conciergeSubject();
+    if (!c || !c.view || c.pending || !subject || c.key !== subject.key) {
+      return false;
+    }
+    const changes = apply ? {} : conciergePayload(c.view, c.draft);
+    if (!apply && Object.keys(changes).length === 0) {
+      return true;
+    }
+    this._concierge = { ...c, pending: true, error: null, saved: false };
+    this._render();
+    let result;
+    try {
+      const view = await saveConcierge(this._hass, subject.personId, { changes, apply });
+      result = { view, draft: apply ? c.draft : {}, error: null, saved: !apply };
+    } catch (err) {
+      result = { error: (err && err.code) || "unknown" };
+    }
+    if (this._concierge && this._concierge.key === subject.key) {
+      this._concierge = { ...this._concierge, pending: false, ...result };
+      this._render();
+    }
+    return !result.error;
+  }
+
+  _conciergeAction(action) {
+    const c = this._concierge;
+    if (!c || !c.view || c.pending) {
+      return;
+    }
+    const kind = action.dataset.action;
+    if (kind === "concierge-restore") {
+      const field = action.dataset.field;
+      this._concierge = { ...c, draft: { ...c.draft, [field]: c.view[`default_${field}`] }, saved: false };
+      this._render();
+      this._focus(`[data-concierge-text="${field}"]`);
+    } else if (kind === "concierge-cancel") {
+      this._discardConcierge();
+      this._focus('[data-concierge-text="persona"]');
+    } else if (kind === "concierge-save") {
+      this._saveConcierge().then((saved) =>
+        this._focusQuietly(saved ? "[data-concierge-saved]" : "[data-concierge-error]", "#concierge-title"),
+      );
+    } else if (kind === "concierge-apply") {
+      this._saveConcierge({ apply: true }).then((saved) =>
+        this._focusQuietly(saved ? '[data-action="concierge-apply"]' : "[data-concierge-error]", "#concierge-title"),
+      );
+    }
   }
 
   // --- Core Settings (DL-235, DL-236) -------------------------------------------------------
@@ -1901,7 +2039,7 @@ class HtbwPanel extends HTMLElement {
     try {
       const saved =
         card === "home"
-          ? await saveHomeResources(this._hass, payload)
+          ? await this._saveHome(payload)
           : card === "postures"
           ? await savePostureSettings(this._hass, payload)
           : await saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload });
@@ -1925,6 +2063,19 @@ class HtbwPanel extends HTMLElement {
       this._render();
       return false;
     }
+  }
+
+  // A new AI source moves BehavesWell's conversation agents: the backend says so, and the
+  // household confirms before the same change is sent again (DL-243 clause 7).
+  async _saveHome(payload) {
+    try {
+      return await saveHomeResources(this._hass, payload);
+    } catch (err) {
+      if (!err || err.code !== "agents_move_unconfirmed" || !(await this._confirm.ask(STRINGS.settings.confirmMoveAgents))) {
+        throw err;
+      }
+    }
+    return saveHomeResources(this._hass, payload, { moveAgents: true });
   }
 
   _personDialogClosed() {
@@ -2052,6 +2203,8 @@ class HtbwPanel extends HTMLElement {
         this._careAction(action);
       } else if (action.dataset.action === "care-grant") {
         this._careGrant(action);
+      } else if (action.dataset.action.startsWith("concierge-")) {
+        this._conciergeAction(action);
       } else if (action.dataset.action.startsWith("settings-")) {
         this._settingsAction(action);
       } else if (action.dataset.action === "add-person") {
@@ -2145,6 +2298,10 @@ class HtbwPanel extends HTMLElement {
     const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
     if (!samePerson) {
       sources.push(this._careSource);
+    }
+    const concierge = this._conciergeSubject();
+    if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
+      sources.push(this._conciergeSource);
     }
     if (!(Boolean(target?.valid) && target.destination === "settings")) {
       sources.push(...Object.values(this._settingsSources));
@@ -2398,6 +2555,10 @@ class HtbwPanel extends HTMLElement {
     const target = event.target;
     if (target instanceof Element && target.matches("input[data-settings-rename], input[data-settings-new]")) {
       this._settingsName(target);
+      return;
+    }
+    if (target instanceof Element && target.matches("textarea[data-concierge-text]")) {
+      this._onConciergeInput(target);
       return;
     }
     if (target instanceof Element && target.matches("input[data-group-name]")) {

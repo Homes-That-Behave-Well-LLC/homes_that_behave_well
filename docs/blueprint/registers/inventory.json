@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 20,
+   "ORPHANED": 23,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 21,
+   "ORPHANED": 22,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -4948,6 +4948,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/concierge_profiles.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/config_flow.py",
    "status": "present",
    "classification": "MAPPED"
@@ -4963,6 +4969,12 @@
    "id": "custom_components/htbw/const.py",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/conversation_agents.py",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5197,6 +5209,12 @@
    "id": "custom_components/htbw/frontend/combobox.js",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/concierge.js",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5473,6 +5491,12 @@
    "id": "tests/components/htbw/test_contract_d.py",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_conversation_agents.py",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "test",

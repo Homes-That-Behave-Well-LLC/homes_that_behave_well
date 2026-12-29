@@ -1,0 +1,486 @@
+"""One conversation agent per permitted Person and one for Guest (WP-83; DL-243).
+
+The Native-First deviation the Owner approved for this use case only
+(docs/blueprint/authorization-conversation-agent-provisioning.md): after an administrator's
+save, BehavesWell starts and completes the AI provider's own *conversation agent* flow in
+code, so a household never sets one up by hand.
+
+- **The provider's flow, never its records.** Agents are created and changed only through
+  ``hass.config_entries.subentries``. A form BehavesWell does not recognize stops the change
+  and is reported (``provider_unsupported``); nothing is guessed.
+- **No Home Assistant control access.** The field is never filled in, and what the provider
+  stored is read back after every write. An agent found with control access is removed.
+- **Only BehavesWell's own agents.** Each is recorded by its stable identifier; no other
+  agent is read, changed or removed.
+- **The household's changes in Home Assistant stand.** An agent edited or removed there is
+  shown as such and left alone until the household chooses to apply its settings again.
+- **Role first.** An agent exists only while the role may use AI Conversation. When it no
+  longer may, the agent is removed and the Persona is kept.
+
+Voice does not use these agents yet (MS-4). A failure here never undoes the household's own
+save: what was chosen is kept, the reason is shown, and the next save or *Apply again* retries.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Collection, Mapping
+from typing import Any
+
+import probatio
+from homeassistant.auth.models import User
+from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
+    SOURCE_USER,
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigSubentry,
+)
+from homeassistant.const import CONF_LLM_HASS_API, CONF_NAME, CONF_PROMPT
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.util import dt as dt_util
+
+from .concierge_profiles import (
+    DEFAULT_MINOR_INSTRUCTIONS,
+    KEY_GUEST,
+    NO_PROFILE,
+    AgentRecord,
+    ConciergeError,
+    agents,
+    apply_agent,
+    apply_profile,
+    default_persona,
+    digest,
+    instructions,
+    person_key,
+    person_of,
+    profiles,
+)
+from .function_permissions import (
+    OPERATION_CONTROL,
+    OPERATIONS,
+    FunctionOutcome,
+    evaluate_function,
+)
+from .home_resources import KIND_AI_SOURCE, SUBENTRY_CONVERSATION, home_resources
+from .models import HTBWConfigEntry
+from .people import person_names
+from .person_lifecycle import async_commit_household, person_exists, trust_content
+from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
+
+_LOGGER = logging.getLogger(__name__)
+
+FUNCTION_AI_CONVERSATION = "ai_conversation"
+CONF_RECOMMENDED = "recommended"
+
+ERR_NOT_ADMIN = "not_authorized"
+ERR_NO_PERSON = "no_such_person"
+ERR_NOT_SAVED = "concierge_not_saved"
+
+# Why an agent could not be created or changed; shown beside the Persona.
+PROBLEM_UNAVAILABLE = "provider_unavailable"
+PROBLEM_UNSUPPORTED = "provider_unsupported"
+PROBLEM_FAILED = "provider_failed"
+PROBLEM_CONTROL = "control_access_refused"
+PROBLEM_NOT_RECORDED = "agent_not_recorded"
+
+STATUS_READY = "ready"
+STATUS_NOT_PERMITTED = "not_permitted"
+STATUS_NO_SOURCE = "no_source"
+STATUS_SOURCE_UNAVAILABLE = "source_unavailable"
+STATUS_NOT_CREATED = "not_created"
+STATUS_OUT_OF_DATE = "out_of_date"
+STATUS_CHANGED = "changed_in_home_assistant"
+STATUS_REMOVED = "removed_in_home_assistant"
+STATUS_UNKNOWN = "unknown"
+
+
+class AgentError(Exception):
+    """An agent could not be created or changed; ``code`` is one of the problems above."""
+
+    def __init__(self, code: str) -> None:
+        """Keep the problem code."""
+        super().__init__(code)
+        self.code = code
+
+
+# --- What should be ------------------------------------------------------------------------
+
+
+def permitted(entry: HTBWConfigEntry, person_id: str | None) -> bool | None:
+    """Whether the Person's role (Guest's for None) may use AI Conversation.
+
+    None when the configuration cannot be read: then nothing is created or removed. Whether
+    Home Assistant offers the capability right now does not matter here: an unavailable
+    provider never costs a household its agents (DL-240 clause 2).
+    """
+    decision = evaluate_function(
+        household_content(entry),
+        trust_content(entry.runtime_data.stores),
+        {FUNCTION_AI_CONVERSATION: OPERATIONS},
+        resolved_person_id=person_id,
+        function=FUNCTION_AI_CONVERSATION,
+        operation=OPERATION_CONTROL,
+    )
+    if decision.outcome is FunctionOutcome.CONFIGURATION_UNAVAILABLE:
+        return None
+    return decision.outcome is FunctionOutcome.ROLE_PERMITS
+
+
+def _source(content: Mapping[str, Any]) -> str | None:
+    return next(iter(home_resources(content)[KIND_AI_SOURCE]), None)
+
+
+def _instructions(content: Mapping[str, Any], key: str) -> str:
+    person_id = person_of(key)
+    setup = people_setup(content).get(person_id, NO_SETUP) if person_id else NO_SETUP
+    return instructions(key, profiles(content).get(key, NO_PROFILE), minor=setup.minor)
+
+
+def _fingerprint(subentry: ConfigSubentry) -> str:
+    return digest({"title": subentry.title, "data": dict(subentry.data)})
+
+
+# --- The provider's own flow ---------------------------------------------------------------
+
+
+async def _async_loaded(provider: ConfigEntry[Any]) -> None:
+    """Wait for a reload the last change started; raise if the provider is not loaded."""
+    async with provider.setup_lock:
+        pass
+    if provider.state is not ConfigEntryState.LOADED:
+        raise AgentError(PROBLEM_UNAVAILABLE)
+
+
+def _answers(schema: Any, *, prompt: str, name: str | None) -> dict[str, Any]:
+    """The form's answers, or refuse a form BehavesWell does not recognize.
+
+    Only the name, the instructions and the provider's own recommended settings are
+    answered. Every other required field must carry the provider's default.
+    """
+    fields = {str(marker): marker for marker in getattr(schema, "schema", {})}
+    answers: dict[str, Any] = {CONF_PROMPT: prompt}
+    if name is not None:
+        answers[CONF_NAME] = name
+    if not set(answers) <= set(fields):
+        raise AgentError(PROBLEM_UNSUPPORTED)
+    if CONF_RECOMMENDED in fields:
+        answers[CONF_RECOMMENDED] = True
+    for field, marker in fields.items():
+        if (
+            field not in answers
+            and isinstance(marker, probatio.Required)
+            and isinstance(marker.default, probatio.Undefined)
+        ):
+            raise AgentError(PROBLEM_UNSUPPORTED)
+    return answers
+
+
+async def _async_complete_flow(
+    hass: HomeAssistant,
+    provider: ConfigEntry[Any],
+    *,
+    prompt: str,
+    name: str | None = None,
+    subentry_id: str | None = None,
+) -> None:
+    """Run the provider's add flow, or its reconfigure flow, from start to finish."""
+    await _async_loaded(provider)
+    manager = hass.config_entries.subentries
+    context: Any = (
+        {"source": SOURCE_USER}
+        if subentry_id is None
+        else {"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
+    )
+    flow_id: str | None = None
+    done = False
+    try:
+        result = await manager.async_init(
+            (provider.entry_id, SUBENTRY_CONVERSATION), context=context
+        )
+        flow_id = result.get("flow_id")
+        if result["type"] is FlowResultType.ABORT:
+            done = True
+            raise AgentError(PROBLEM_UNAVAILABLE)
+        if result["type"] is not FlowResultType.FORM or flow_id is None:
+            raise AgentError(PROBLEM_UNSUPPORTED)
+        answers = _answers(result["data_schema"], prompt=prompt, name=name)
+        result = await manager.async_configure(flow_id, answers)
+        done = result["type"] in (FlowResultType.CREATE_ENTRY, FlowResultType.ABORT)
+        if not done:
+            # Another step, or the provider refused an answer: not a form we can complete.
+            raise AgentError(PROBLEM_UNSUPPORTED)
+        if result["type"] is FlowResultType.ABORT and (
+            subentry_id is None or result.get("reason") != "reconfigure_successful"
+        ):
+            raise AgentError(PROBLEM_FAILED)
+    except (HomeAssistantError, probatio.Invalid, KeyError, TypeError, ValueError) as err:
+        _LOGGER.warning("The AI provider's conversation agent flow failed: %s", type(err).__name__)
+        raise AgentError(PROBLEM_FAILED) from err
+    finally:
+        if not done and flow_id is not None:
+            try:
+                manager.async_abort(flow_id)
+            except UnknownFlow:
+                pass
+
+
+def _remove(hass: HomeAssistant, provider: ConfigEntry[Any] | None, subentry_id: str) -> None:
+    if provider is not None and subentry_id in provider.subentries:
+        hass.config_entries.async_remove_subentry(provider, subentry_id)
+
+
+def _verified(hass: HomeAssistant, provider: ConfigEntry[Any], subentry_id: str, text: str) -> str:
+    """The stored agent's fingerprint; an agent with control access, or other text, is removed."""
+    subentry = provider.subentries[subentry_id]
+    if subentry.data.get(CONF_LLM_HASS_API):
+        _remove(hass, provider, subentry_id)
+        raise AgentError(PROBLEM_CONTROL)
+    if subentry.data.get(CONF_PROMPT) != text:
+        _remove(hass, provider, subentry_id)
+        raise AgentError(PROBLEM_FAILED)
+    return _fingerprint(subentry)
+
+
+async def _async_create(
+    hass: HomeAssistant, provider: ConfigEntry[Any], name: str, text: str
+) -> AgentRecord:
+    before = set(provider.subentries)
+    await _async_complete_flow(hass, provider, prompt=text, name=name)
+    created = [
+        s
+        for s in provider.subentries.values()
+        if s.subentry_id not in before
+        and s.subentry_type == SUBENTRY_CONVERSATION
+        and s.title == name
+    ]
+    if len(created) != 1:
+        raise AgentError(PROBLEM_FAILED)
+    agent = created[0].subentry_id
+    return AgentRecord(
+        provider.entry_id, agent, _verified(hass, provider, agent, text), digest(text)
+    )
+
+
+async def _async_change(
+    hass: HomeAssistant, provider: ConfigEntry[Any], agent: str, text: str
+) -> AgentRecord:
+    await _async_complete_flow(hass, provider, prompt=text, subentry_id=agent)
+    return AgentRecord(
+        provider.entry_id, agent, _verified(hass, provider, agent, text), digest(text)
+    )
+
+
+# --- Keeping them in step ------------------------------------------------------------------
+
+
+async def _async_record(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    key: str,
+    record: AgentRecord | None,
+    actor: str,
+) -> None:
+    at = dt_util.utcnow().isoformat()
+    await async_commit_household(
+        hass,
+        entry,
+        lambda content: apply_agent(content, key=key, record=record, actor=actor, at=at),
+    )
+
+
+async def _async_sync_one(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    key: str,
+    *,
+    name: str,
+    allowed: bool,
+    apply: bool,
+    actor: str,
+) -> None:
+    """Bring one agent in step with the household's settings; raises ``AgentError``."""
+    content = household_content(entry) or {}
+    held = agents(content).get(key)
+    source = _source(content)
+    holder = hass.config_entries.async_get_entry(held.provider) if held else None
+    if not allowed or source is None:
+        if held is not None:
+            _remove(hass, holder, held.agent)
+            await _async_record(hass, entry, key, None, actor)
+        return
+    provider = hass.config_entries.async_get_entry(source)
+    if provider is None:
+        raise AgentError(PROBLEM_UNAVAILABLE)
+    text = _instructions(content, key)
+    existing = holder.subentries.get(held.agent) if held and holder else None
+    if held is not None and held.provider == source:
+        if existing is None and not apply:
+            return  # Removed in Home Assistant: the household decides.
+        if existing is not None:
+            edited = _fingerprint(existing) != held.digest
+            if (edited and not apply) or (not edited and held.instructions == digest(text)):
+                return
+            try:
+                record = await _async_change(hass, provider, held.agent, text)
+            except AgentError:
+                if held.agent not in provider.subentries:
+                    await _async_record(hass, entry, key, None, actor)
+                raise
+            await _async_record(hass, entry, key, record, actor)
+            return
+    # None yet, removed and asked for again, or the Home's AI source changed. The new agent
+    # is created and recorded before the old one goes.
+    record = await _async_create(hass, provider, name, text)
+    try:
+        await _async_record(hass, entry, key, record, actor)
+    except PersonSetupError:
+        # Nothing BehavesWell can't name later is left behind.
+        _remove(hass, provider, record.agent)
+        raise
+    if held is not None:
+        _remove(hass, holder, held.agent)
+
+
+async def async_sync_agents(
+    hass: HomeAssistant, entry: HTBWConfigEntry, *, actor: str, apply: Collection[str] = ()
+) -> None:
+    """Create, change and remove BehavesWell's agents to match the household's settings.
+
+    ``apply`` names the agents whose BehavesWell settings are to be applied again even
+    though they were changed or removed in Home Assistant. Never raises for a provider: each
+    problem is kept for the view, and the household's own save stands.
+    """
+    data = entry.runtime_data
+    async with data.agents_lock:
+        content = household_content(entry)
+        if content is None:
+            return
+        try:
+            held = agents(content)
+        except ValueError:
+            return
+        names = person_names(hass)
+        wanted = {KEY_GUEST: "Guest", **{person_key(pid): n for pid, n in names.items()}}
+        for key in [*wanted, *(k for k in held if k not in wanted)]:
+            person_id = person_of(key)
+            allowed = permitted(entry, person_id)
+            if person_id is not None and key not in wanted:
+                if person_exists(hass, person_id):
+                    continue  # Not loaded yet: never treated as deleted.
+                allowed = False
+            if allowed is None:
+                continue
+            data.agent_problems.pop(key, None)
+            try:
+                await _async_sync_one(
+                    hass,
+                    entry,
+                    key,
+                    name=f"BehavesWell Concierge: {wanted.get(key, '')}",
+                    allowed=allowed,
+                    apply=key in apply,
+                    actor=actor,
+                )
+            except AgentError as err:
+                data.agent_problems[key] = err.code
+            except PersonSetupError, ValueError:
+                data.agent_problems[key] = PROBLEM_NOT_RECORDED
+
+
+# --- Core's view and save ------------------------------------------------------------------
+
+
+def _status(hass: HomeAssistant, entry: HTBWConfigEntry, key: str) -> str:
+    content = household_content(entry) or {}
+    allowed = permitted(entry, person_of(key))
+    if allowed is None:
+        return STATUS_UNKNOWN
+    if not allowed:
+        return STATUS_NOT_PERMITTED
+    source = _source(content)
+    if source is None:
+        return STATUS_NO_SOURCE
+    provider = hass.config_entries.async_get_entry(source)
+    if provider is None or provider.state is not ConfigEntryState.LOADED:
+        return STATUS_SOURCE_UNAVAILABLE
+    held = agents(content).get(key)
+    if held is None:
+        return STATUS_NOT_CREATED
+    if held.provider != source:
+        return STATUS_OUT_OF_DATE
+    existing = provider.subentries.get(held.agent)
+    if existing is None:
+        return STATUS_REMOVED
+    if _fingerprint(existing) != held.digest:
+        return STATUS_CHANGED
+    if held.instructions != digest(_instructions(content, key)):
+        return STATUS_OUT_OF_DATE
+    return STATUS_READY
+
+
+def concierge_view(
+    hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str | None
+) -> dict[str, Any]:
+    """The Persona, a Minor's instructions and the agent's state, for one Person or Guest."""
+    key = KEY_GUEST if person_id is None else person_key(person_id)
+    try:
+        content = household_content(entry)
+        if content is None:
+            return {"available": False}
+        profile = profiles(content).get(key, NO_PROFILE)
+        minor = person_id is not None and people_setup(content).get(person_id, NO_SETUP).minor
+        source = _source(content)
+        status = _status(hass, entry, key)
+    except ValueError:
+        return {"available": False}
+    provider = hass.config_entries.async_get_entry(source) if source else None
+    return {
+        "available": True,
+        "persona": profile.persona or default_persona(key),
+        "default_persona": default_persona(key),
+        "minor": minor,
+        "minor_instructions": profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS,
+        "default_minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
+        "agent": {
+            "status": status,
+            "source": provider.title if provider else None,
+            "problem": entry.runtime_data.agent_problems.get(key),
+        },
+    }
+
+
+async def async_save_concierge(
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    person_id: str | None,
+    *,
+    changes: Mapping[str, str | None],
+    apply: bool = False,
+) -> None:
+    """Save one Persona (administrators only), then bring its agent in step.
+
+    ``apply`` puts BehavesWell's settings back on an agent changed or removed in Home
+    Assistant; it may be asked for on its own. Raises ``ConciergeError``.
+    """
+    if not (user.is_active and not user.system_generated and user.is_admin):
+        raise ConciergeError(ERR_NOT_ADMIN)
+    if person_id is not None and not person_exists(hass, person_id):
+        raise ConciergeError(ERR_NO_PERSON)
+    key = KEY_GUEST if person_id is None else person_key(person_id)
+    if changes or not apply:
+        at = dt_util.utcnow().isoformat()
+        try:
+            await async_commit_household(
+                hass,
+                entry,
+                lambda content: apply_profile(
+                    content, key=key, changes=changes, actor=user.id, at=at
+                ),
+            )
+        except (PersonSetupError, ValueError) as err:
+            raise ConciergeError(ERR_NOT_SAVED) from err
+    await async_sync_agents(hass, entry, actor=user.id, apply=(key,) if apply else ())

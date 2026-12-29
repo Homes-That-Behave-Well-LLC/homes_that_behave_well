@@ -263,6 +263,7 @@ function renderPeople(route, appState, context) {
   const notice = context.notice ?? null;
   const voice = context.voice ?? null;
   const care = context.care ?? null;
+  const concierge = context.concierge ?? null;
   const collapsed = context.collapsed ?? new Set();
   if (route.subjectId === null) {
     return renderPeopleList(data, { isAdmin });
@@ -272,7 +273,7 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup({ isAdmin, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
+      content: setup ? renderGuestSetup({ isAdmin, concierge, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
     });
   }
   return renderSubject(route, {
@@ -280,7 +281,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }

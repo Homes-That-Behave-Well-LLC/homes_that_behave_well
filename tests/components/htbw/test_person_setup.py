@@ -420,8 +420,10 @@ async def test_remove_my_voiceprint_keeps_consent_and_allows_enrolling_again(
     assert app.deletes == [SELF]
 
 
+@pytest.mark.parametrize("registry_first", [False, True])
 async def test_a_person_deleted_in_home_assistant_has_consent_withdrawn_and_data_deleted(
     hass: HomeAssistant,
+    registry_first: bool,
     app: FakeApp,
     tmp_path: Path,
     hass_ws_client: WebSocketGenerator,
@@ -432,9 +434,14 @@ async def test_a_person_deleted_in_home_assistant_has_consent_withdrawn_and_data
     client = await hass_ws_client(hass)
     await _consent(client, "grant")
 
-    # Home Assistant deletes the Person: its state and its entity registry entry go.
-    hass.states.async_remove(f"person.{SELF}")
+    # Home Assistant deletes the Person: its state and its entity registry entry go. Home
+    # Assistant removes the registry entry first, and the state may still be there then.
+    if not registry_first:
+        hass.states.async_remove(f"person.{SELF}")
     er.async_get(hass).async_remove(f"person.{SELF}")
+    if registry_first:
+        await hass.async_block_till_done()
+        hass.states.async_remove(f"person.{SELF}")
     await hass.async_block_till_done()
 
     record = _record(entry)

@@ -45,6 +45,8 @@ ERR_INVALID = "invalid_settings"
 ERR_UNAVAILABLE = "settings_unavailable"
 ERR_NOT_OFFERED = "home_resource_not_offered"
 ERR_NOT_SAVED = "home_not_saved"
+# The Home's AI source changes while agents exist on it: the household confirms the move first.
+ERR_AGENTS_MOVE = "agents_move_unconfirmed"
 
 # Outdoor readings Home Assistant classifies. Pollen has no device class, so a measurement
 # from a service with no device class is offered too, and the household chooses.
@@ -237,16 +239,36 @@ def apply_home_resources(
 
 
 async def async_save_home_resources(
-    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, changes: Mapping[str, list[str]]
+    hass: HomeAssistant,
+    entry: HTBWConfigEntry,
+    user: User,
+    changes: Mapping[str, list[str]],
+    *,
+    move_agents: bool = False,
 ) -> None:
-    """Save the Home's resources (administrators only): one verified write, granting nothing."""
+    """Save the Home's resources (administrators only): one verified write, granting nothing.
+
+    A new AI source moves the conversation agents BehavesWell created, so it needs
+    ``move_agents``, the household's confirmation (DL-243 clause 7).
+    """
     # Imported here: storage validates this module's section, and the commit path loads it.
+    from .concierge_profiles import agents  # noqa: PLC0415
+    from .conversation_agents import async_sync_agents  # noqa: PLC0415
     from .person_lifecycle import async_commit_household  # noqa: PLC0415
+    from .repairs_support import async_project_ai_source_issue  # noqa: PLC0415
 
     if not (user.is_active and not user.system_generated and user.is_admin):
         raise HomeResourceError(ERR_NOT_ADMIN)
-    if entry.runtime_data.stores is None or household_content(entry) is None:
+    held = household_content(entry)
+    if entry.runtime_data.stores is None or held is None:
         raise HomeResourceError(ERR_UNAVAILABLE)
+    if KIND_AI_SOURCE in changes and not move_agents:
+        try:
+            moves = any(a.provider not in changes[KIND_AI_SOURCE] for a in agents(held).values())
+        except ValueError as err:
+            raise HomeResourceError(ERR_UNAVAILABLE) from err
+        if moves:
+            raise HomeResourceError(ERR_AGENTS_MOVE)
     allowed = {kind: set(choices) for kind, choices in offered(hass).items()}
     at = datetime.now(UTC).isoformat()
     try:
@@ -259,3 +281,6 @@ async def async_save_home_resources(
         )
     except (PersonSetupError, ValueError) as err:
         raise HomeResourceError(ERR_NOT_SAVED) from err
+    if KIND_AI_SOURCE in changes:
+        async_project_ai_source_issue(hass, entry, household_content(entry))
+        await async_sync_agents(hass, entry, actor=user.id)

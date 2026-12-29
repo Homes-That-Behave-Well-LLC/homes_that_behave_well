@@ -1,0 +1,246 @@
+"""Personas, Minor instructions and the agents recorded for them (WP-83; DL-240, DL-243).
+
+Each Person's Concierge configuration and the Guest profile's are household configuration in
+``htbw.household``:
+
+.. code-block:: text
+
+    {"concierge": {
+        "people": {"<person_id>": {"persona": str | null, "minor_instructions": str | null,
+                   "changed": {"at", "actor"}}},
+        "guest": {"persona": str | null, "minor_instructions": null, "changed": {...}} | absent,
+        "agents": {"person:<person_id>" | "guest": {
+            "provider": "<config entry id>", "agent": "<subentry id>",
+            "digest": "<what BehavesWell last wrote there>",
+            "instructions": "<digest of the instructions it carries>",
+            "changed": {"at", "actor"}}}}}
+
+- Text that was never edited is stored as null and read as the Owner-approved suggestion, so
+  *Restore Suggested Default* is simply clearing it.
+- The AI provider's instructions field is a Home Assistant template, so text holding template
+  code is refused: a Persona is only ever words (DL-243 clause 6).
+- A Persona guides how the AI talks. It never grants anything and never overrides Operational
+  Trust.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+SECTION_CONCIERGE = "concierge"
+KEY_GUEST = "guest"
+PERSON_KEY_PREFIX = "person:"
+
+# Owner-approved text: DL-240 clause 18 (a) and DL-243 clause 8.
+DEFAULT_PERSONA = (
+    "Be conversational and friendly. Keep everyday answers brief, but explain technical "
+    "subjects in greater detail. Base your responses on verifiable facts, distinguish facts "
+    "from assumptions, and be honest when you don't know something. Ask follow-up questions "
+    "when you need more information. Help me understand my options rather than making "
+    "decisions for me."
+)
+DEFAULT_GUEST_PERSONA = (
+    "Be friendly, polite and brief. Answer general questions using verifiable facts, and say "
+    "so when you don't know something. Don't assume who is speaking, and don't share "
+    "information about the people who live here or their schedules, messages or habits."
+)
+DEFAULT_MINOR_INSTRUCTIONS = (
+    "Use clear, age-appropriate language. Be patient and encouraging. Help with learning by "
+    "explaining the steps rather than just giving the answer. Avoid mature topics, and "
+    "suggest asking a parent or caretaker about anything sensitive, medical or unsafe."
+)
+
+MAX_TEXT = 4000
+_TEMPLATE_MARKS = ("{{", "{%", "{#")
+_TEXT_FIELDS = ("persona", "minor_instructions")
+
+ERR_INVALID = "invalid_concierge"
+ERR_TEMPLATE = "persona_template"
+
+
+class ConciergeError(Exception):
+    """A Concierge change that is not allowed or not saved; ``code`` says why."""
+
+    def __init__(self, code: str) -> None:
+        """Keep the error code."""
+        super().__init__(code)
+        self.code = code
+
+
+@dataclass(frozen=True, slots=True)
+class ConciergeProfile:
+    """One Person's or Guest's texts; None where the suggestion is used."""
+
+    persona: str | None = None
+    minor_instructions: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AgentRecord:
+    """The conversation agent BehavesWell created for one Person or Guest."""
+
+    provider: str
+    agent: str
+    digest: str
+    instructions: str
+
+
+NO_PROFILE = ConciergeProfile()
+
+
+def person_key(person_id: str) -> str:
+    """The key a Person's agent is recorded under."""
+    return f"{PERSON_KEY_PREFIX}{person_id}"
+
+
+def person_of(key: str) -> str | None:
+    """The Person an agent key names; None for Guest."""
+    return None if key == KEY_GUEST else key.removeprefix(PERSON_KEY_PREFIX)
+
+
+def digest(value: Any) -> str:
+    """A stable fingerprint of a JSON-like value."""
+    text = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _strings(raw: Any, fields: set[str]) -> bool:
+    return (
+        isinstance(raw, dict)
+        and set(raw) == fields
+        and all(isinstance(v, str) and v for v in raw.values())
+    )
+
+
+def _text_problem(text: str) -> str | None:
+    if not text.strip() or len(text) > MAX_TEXT:
+        return ERR_INVALID
+    return ERR_TEMPLATE if any(mark in text for mark in _TEMPLATE_MARKS) else None
+
+
+def _profile(raw: Any) -> ConciergeProfile:
+    if not isinstance(raw, dict) or set(raw) != {*_TEXT_FIELDS, "changed"}:
+        raise ValueError("Malformed Concierge profile")
+    if not _strings(raw["changed"], {"at", "actor"}):
+        raise ValueError("Malformed Concierge evidence")
+    for field in _TEXT_FIELDS:
+        text = raw[field]
+        if text is not None and (not isinstance(text, str) or _text_problem(text)):
+            raise ValueError("Malformed Concierge text")
+    return ConciergeProfile(raw["persona"], raw["minor_instructions"])
+
+
+def _section(content: Mapping[str, Any]) -> Mapping[str, Any]:
+    raw = content.get(SECTION_CONCIERGE, {})
+    if not isinstance(raw, dict) or not set(raw) <= {"people", "guest", "agents"}:
+        raise ValueError("Malformed Concierge section")
+    return raw
+
+
+def profiles(content: Mapping[str, Any]) -> dict[str, ConciergeProfile]:
+    """Every stored profile by agent key; raises ``ValueError`` if malformed (fail closed)."""
+    section = _section(content)
+    people = section.get("people", {})
+    if not isinstance(people, dict) or not all(isinstance(p, str) and p for p in people):
+        raise ValueError("Malformed Concierge people")
+    result = {person_key(person_id): _profile(raw) for person_id, raw in people.items()}
+    if "guest" in section:
+        result[KEY_GUEST] = _profile(section["guest"])
+    return result
+
+
+def agents(content: Mapping[str, Any]) -> dict[str, AgentRecord]:
+    """Every agent BehavesWell created, by key; raises ``ValueError`` if malformed."""
+    raw = _section(content).get("agents", {})
+    if not isinstance(raw, dict):
+        raise ValueError("Malformed Concierge agents")
+    result: dict[str, AgentRecord] = {}
+    for key, record in raw.items():
+        if key != KEY_GUEST and not (
+            isinstance(key, str) and key.startswith(PERSON_KEY_PREFIX) and person_of(key)
+        ):
+            raise ValueError("Malformed Concierge agent key")
+        fields = {"provider", "agent", "digest", "instructions"}
+        if (
+            not isinstance(record, dict)
+            or set(record) != {*fields, "changed"}
+            or not _strings({f: record[f] for f in fields}, fields)
+            or not _strings(record["changed"], {"at", "actor"})
+        ):
+            raise ValueError("Malformed Concierge agent")
+        result[key] = AgentRecord(**{f: record[f] for f in fields})
+    return result
+
+
+def validate_content(content: Mapping[str, Any]) -> None:
+    """Check the whole section (fail closed)."""
+    profiles(content)
+    agents(content)
+
+
+def default_persona(key: str) -> str:
+    """The suggested Persona: a Person's, or Guest's."""
+    return DEFAULT_GUEST_PERSONA if key == KEY_GUEST else DEFAULT_PERSONA
+
+
+def instructions(key: str, profile: ConciergeProfile, *, minor: bool) -> str:
+    """What the agent is told: the Persona, then a Minor's instructions (DL-243 clause 5)."""
+    persona = profile.persona or default_persona(key)
+    if not minor:
+        return persona
+    return f"{persona}\n\n{profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS}"
+
+
+def apply_profile(
+    content: dict[str, Any], *, key: str, changes: Mapping[str, str | None], actor: str, at: str
+) -> None:
+    """Set or restore the named texts; the suggestion's own words are stored as null.
+
+    Raises ``ConciergeError``; ``ValueError`` if what is stored is malformed.
+    """
+    if not changes or not set(changes) <= set(_TEXT_FIELDS):
+        raise ConciergeError(ERR_INVALID)
+    if key == KEY_GUEST and "minor_instructions" in changes:
+        raise ConciergeError(ERR_INVALID)
+    held = profiles(content).get(key, NO_PROFILE)
+    updated: dict[str, Any] = {
+        "persona": held.persona,
+        "minor_instructions": held.minor_instructions,
+    }
+    suggested = {
+        "persona": default_persona(key),
+        "minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
+    }
+    for field, value in changes.items():
+        text = value.strip() if value is not None else None
+        if text is not None and (problem := _text_problem(text)) is not None:
+            raise ConciergeError(problem)
+        updated[field] = None if text == suggested[field] else text
+    stored = {**updated, "changed": {"at": at, "actor": actor}}
+    section = content.setdefault(SECTION_CONCIERGE, {})
+    person_id = person_of(key)
+    if person_id is None:
+        section["guest"] = stored
+    else:
+        section.setdefault("people", {})[person_id] = stored
+
+
+def apply_agent(
+    content: dict[str, Any], *, key: str, record: AgentRecord | None, actor: str, at: str
+) -> None:
+    """Record the agent created or changed for ``key``, or that it has none any more."""
+    recorded = content.setdefault(SECTION_CONCIERGE, {}).setdefault("agents", {})
+    if record is None:
+        recorded.pop(key, None)
+        return
+    recorded[key] = {
+        "provider": record.provider,
+        "agent": record.agent,
+        "digest": record.digest,
+        "instructions": record.instructions,
+        "changed": {"at": at, "actor": actor},
+    }

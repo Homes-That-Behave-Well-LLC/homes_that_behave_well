@@ -52,6 +52,7 @@ from .capability_catalog import (
     stored_catalog,
 )
 from .const import STORE_TRUST
+from .conversation_agents import async_sync_agents
 from .function_permissions import (
     OPERATIONS,
     FunctionPermission,
@@ -392,6 +393,8 @@ async def async_save_settings(
             )
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
+    # A role that gains or loses AI Conversation gains or loses its agents (DL-243).
+    await async_sync_agents(hass, entry, actor=user.id)
 
 
 async def async_save_postures(

@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 185,
+  "with_requirement_level_tests": 192,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1609,
-   "REQUIREMENT-LEVEL": 185
+   "NONE": 1602,
+   "REQUIREMENT-LEVEL": 192
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 976,
@@ -89,8 +89,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1572,
-   "REQUIREMENT-LEVEL": 185
+   "NONE": 1565,
+   "REQUIREMENT-LEVEL": 192
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 84,
@@ -167598,6 +167598,7 @@
    ],
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_missing_ai_source_is_explained_in_repairs_until_it_works_again",
     "tests/components/htbw/test_home_resources.py::test_a_change_that_is_not_valid_is_refused_whole",
     "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_home_assistant_has"
    ],
@@ -168016,8 +168017,13 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_provider_that_does_not_fit_is_reported_and_nothing_is_left",
+    "tests/components/htbw/test_conversation_agents.py::test_an_unavailable_provider_keeps_everything_and_is_retried",
+    "tests/components/htbw/test_conversation_agents.py::test_one_agent_for_each_permitted_person_and_guest",
+    "tests/components/htbw/test_conversation_agents.py::test_only_an_administrator_reads_or_saves_a_persona"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168085,8 +168091,12 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_minor_is_told_the_persona_first_then_their_own_instructions",
+    "tests/components/htbw/test_conversation_agents.py::test_a_persona_or_minor_change_updates_the_same_agent",
+    "tests/components/htbw/test_conversation_agents.py::test_text_that_is_not_only_words_is_refused"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168154,8 +168164,12 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_persona_or_minor_change_updates_the_same_agent",
+    "tests/components/htbw/test_conversation_agents.py::test_a_provider_that_does_not_fit_is_reported_and_nothing_is_left",
+    "tests/components/htbw/test_conversation_agents.py::test_one_agent_for_each_permitted_person_and_guest"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168223,8 +168237,10 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_role_that_loses_ai_conversation_loses_the_agent_and_keeps_the_persona"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168292,8 +168308,12 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_deleted_person_takes_their_agent_with_them",
+    "tests/components/htbw/test_conversation_agents.py::test_one_agent_for_each_permitted_person_and_guest",
+    "tests/components/htbw/test_conversation_agents.py::test_only_behaveswells_own_agents_are_touched"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168361,8 +168381,10 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_an_agent_changed_or_removed_in_home_assistant_is_left_alone_until_applied"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",
@@ -168430,8 +168452,10 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_new_ai_source_moves_the_agents_only_once_confirmed"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

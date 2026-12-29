@@ -20,8 +20,11 @@ integration's own configuration/options path.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from hashlib import sha256
+from typing import Any
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
@@ -38,9 +41,51 @@ from .const import (
     VoiceEvidenceOutcome,
 )
 from .foundation import reference_exists
+from .home_resources import KIND_AI_SOURCE, home_resources
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 
 _LOGGER = logging.getLogger(__name__)
+
+ISSUE_AI_SOURCE = "home_ai_source_unavailable"
+# Standing conditions only: a provider Home Assistant is still starting or retrying is not one.
+_AI_SOURCE_FAILED = (ConfigEntryState.SETUP_ERROR, ConfigEntryState.MIGRATION_ERROR)
+
+
+def async_project_ai_source_issue(
+    hass: HomeAssistant, entry: HTBWConfigEntry, content: Mapping[str, Any] | None
+) -> None:
+    """Report the Home's AI source being removed, disabled or failed (DL-240 clause 5).
+
+    Cleared only once the source is loaded again or the household chose another or none; while
+    Home Assistant is still starting it, a standing report stays and none is raised.
+    """
+    try:
+        chosen = home_resources(content)[KIND_AI_SOURCE] if content is not None else ()
+    except ValueError:
+        return  # Unreadable configuration has its own report.
+    provider_id = next(iter(chosen), None)
+    provider = hass.config_entries.async_get_entry(provider_id) if provider_id else None
+    if provider_id is None or (provider is not None and provider.state is ConfigEntryState.LOADED):
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_AI_SOURCE)
+        return
+    if (
+        provider is not None
+        and not provider.disabled_by
+        and provider.state not in _AI_SOURCE_FAILED
+    ):
+        return
+    kind = "removed" if provider is None else "disabled" if provider.disabled_by else "failed"
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_AI_SOURCE,
+        config_entry_id=entry.entry_id,
+        is_fixable=False,
+        is_persistent=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=f"{ISSUE_AI_SOURCE}_{kind}",
+        translation_placeholders={"source": provider.title if provider else ""},
+    )
 
 
 def assignment_issue_id(entry_id: str, assignment: RoomInteractionFunctionAssignment) -> str:

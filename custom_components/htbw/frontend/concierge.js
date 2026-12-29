@@ -1,0 +1,84 @@
+// The Concierge card of Person Setup and Guest Setup (WP-83, CAP-042; DL-240, DL-243).
+// Pure functions from the backend's view and the unsaved input to escaped markup.
+//
+// Administrators only, enforced by the backend. The Persona and a Minor's instructions are
+// words that guide how the AI talks; they grant nothing. The household is told, where it
+// edits them, that they go to the AI provider and that administrators can read them.
+
+import { html } from "./html.js";
+import { overviewCard } from "./places.js";
+import { STRINGS } from "./strings.js";
+
+const C = STRINGS.people.concierge;
+
+export const CONCIERGE_FIELDS = Object.freeze(["persona", "minor_instructions"]);
+
+// What the household can put right by asking for its settings to be applied again.
+const APPLICABLE = new Set(["not_created", "out_of_date", "changed_in_home_assistant", "removed_in_home_assistant"]);
+
+export function conciergeFields(view) {
+  return view && view.available ? CONCIERGE_FIELDS.filter((field) => field === "persona" || view.minor) : [];
+}
+
+export function conciergeText(view, draft, field) {
+  return (draft && draft[field]) ?? view[field];
+}
+
+// The changed texts; the suggestion's own words are sent as null (Restore Suggested Default).
+export function conciergePayload(view, draft) {
+  const changes = {};
+  for (const field of conciergeFields(view)) {
+    const text = conciergeText(view, draft, field).trim();
+    if (text !== view[field].trim()) {
+      changes[field] = text === view[`default_${field}`] ? null : text;
+    }
+  }
+  return changes;
+}
+
+export function conciergeDirty(view, draft) {
+  return Object.keys(conciergePayload(view, draft)).length > 0;
+}
+
+function textField(view, draft, field, busy) {
+  const F = C.fields[field];
+  const id = `concierge-${field}`;
+  const text = conciergeText(view, draft, field);
+  return html`<div class="concierge-field"><label class="care-heading" for="${id}" title="${F.tip}">${F.label}</label><p class="subject-meta" id="${id}-tip">${F.tip}</p><textarea id="${id}" class="concierge-text" rows="6" maxlength="4000" data-concierge-text="${field}" aria-describedby="${id}-tip concierge-disclosure"${busy ? html` disabled` : ""}>
+${text}</textarea><p><button type="button" class="button plain" data-action="concierge-restore" data-field="${field}" aria-label="${C.restoreLabel(F.label)}"${busy || text.trim() === view[`default_${field}`] ? html` disabled` : ""}>${C.restore}</button></p></div>`;
+}
+
+function agentStatus(view, busy) {
+  const { status, source, problem } = view.agent;
+  const text = C.status[status] ?? C.status.unknown;
+  const apply = APPLICABLE.has(status)
+    ? html`<p><button type="button" class="button outlined" data-action="concierge-apply"${busy ? html` disabled` : ""}>${C.apply}</button></p>`
+    : "";
+  return html`<h3 class="care-heading">${C.agentTitle}</h3><p data-concierge-status="${status}">${typeof text === "function" ? text(source) : text}</p>${problem ? html`<p class="notice warning-box" data-concierge-problem="${problem}">${C.problems[problem] ?? C.problems.provider_failed}</p>` : ""}${apply}<p class="subject-meta">${C.later}</p>`;
+}
+
+// ``state``: { view, failed, draft, pending, error, saved } for this Person or Guest.
+export function conciergeCard(state, { guest = false } = {}) {
+  const title = "concierge-title";
+  const intro = guest ? C.guestIntro : C.intro;
+  if (!state || (!state.view && !state.failed)) {
+    return overviewCard(title, C.title, intro, html`<p role="status" class="subject-meta">${C.loading}</p>`);
+  }
+  if (!state.view || !state.view.available) {
+    return overviewCard(title, C.title, intro, html`<p class="notice" data-concierge-unavailable>${C.unavailable}</p>`);
+  }
+  const { view, draft } = state;
+  const busy = Boolean(state.pending);
+  const idle = busy || !conciergeDirty(view, draft);
+  const fields = conciergeFields(view).map((field) => textField(view, draft, field, busy));
+  const error = state.error
+    ? html`<p class="notice warning-box" role="alert" tabindex="-1" data-concierge-error>${C.errors[state.error] ?? C.errors.unknown}</p>`
+    : "";
+  const saved = state.saved ? html`<p class="success" role="status" tabindex="-1" data-concierge-saved>${C.saved}</p>` : "";
+  return overviewCard(
+    title,
+    C.title,
+    intro,
+    html`${fields}<p class="notice" id="concierge-disclosure">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="concierge-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="concierge-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>${agentStatus(view, busy)}`,
+  );
+}

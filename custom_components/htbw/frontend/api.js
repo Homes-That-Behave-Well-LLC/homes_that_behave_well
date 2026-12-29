@@ -74,8 +74,24 @@ export function refreshCapabilities(hass) {
 }
 
 // The Home card's own save (DL-243): each changed kind's whole list; resolves with the settings.
-export function saveHomeResources(hass, { changes }) {
-  return hass.callWS({ type: "htbw/settings/home/save", changes });
+// ``moveAgents`` is the household's confirmation that a new AI source moves the agents.
+export function saveHomeResources(hass, { changes }, { moveAgents = false } = {}) {
+  const message = { type: "htbw/settings/home/save", changes };
+  if (moveAgents) {
+    message.move_agents = true;
+  }
+  return hass.callWS(message);
+}
+
+// A Person's Concierge settings, or Guest's when personId is null (administrators; DL-243).
+export function getConcierge(hass, personId) {
+  return hass.callWS({ type: "htbw/concierge/get", person_id: personId });
+}
+
+// Save changed texts (null restores the suggestion), or put them back on an agent changed or
+// removed in Home Assistant (apply); resolves with the Concierge settings again.
+export function saveConcierge(hass, personId, { changes = {}, apply = false }) {
+  return hass.callWS({ type: "htbw/concierge/save", person_id: personId, changes, apply });
 }
 
 // The Room Postures card's own save (DL-236); resolves with the settings again.

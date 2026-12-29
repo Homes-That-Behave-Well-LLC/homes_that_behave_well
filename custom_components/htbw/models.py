@@ -8,6 +8,7 @@ participating capability per record) are preserved, not improvised.
 
 from __future__ import annotations
 
+from asyncio import Lock
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -119,6 +120,9 @@ class HTBWRuntimeData:
     # the entity registry changes; None until it is first built. Only the administrator's
     # Refresh records them; this live view can only narrow what that record makes available.
     capabilities: dict[str, Any] | None = None
+    # Conversation agents (DL-243): one change at a time, and why one could not be made.
+    agents_lock: Lock = field(default_factory=Lock)
+    agent_problems: dict[str, str] = field(default_factory=dict)
 
 
 # Typed alias for this integration's config entries, per current Home

@@ -50,8 +50,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.auth.models import User
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_removed_domain
 from homeassistant.util import dt as dt_util
 
 from .authorization import (
@@ -579,6 +580,15 @@ async def async_update_setup(
             content, person_id=person_id, changes=changes, actor=user.id, at=at
         ),
     )
+    # The Role decides whether they have an agent, and Minor what it is told (DL-243).
+    await _async_sync_agents(hass, entry, user.id)
+
+
+async def _async_sync_agents(hass: HomeAssistant, entry: HTBWConfigEntry, actor: str) -> None:
+    # Imported here: conversation_agents uses this module's commit path.
+    from .conversation_agents import async_sync_agents  # noqa: PLC0415
+
+    await async_sync_agents(hass, entry, actor=actor)
 
 
 def _operations_chosen(operations: list[str]) -> list[str]:
@@ -908,12 +918,22 @@ async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigE
 
 @callback
 def async_track_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> None:
-    """Reconcile whenever Home Assistant removes a Person's entity registry entry."""
+    """Reconcile whenever Home Assistant deletes a Person.
 
-    async def _async_handle(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+    Home Assistant removes the entity registry entry first, and the Person's state may still
+    be there when that event arrives, so both removals are followed: whichever comes last
+    finds the Person gone. A state that goes while the registry entry stays is a Person who
+    is not loaded, and nothing happens.
+    """
+
+    async def _async_handle(
+        event: Event[er.EventEntityRegistryUpdatedData] | Event[EventStateChangedData],
+    ) -> None:
         if getattr(entry, "runtime_data", None) is None:
             return
         await async_reconcile_removed_people(hass, entry)
+        # Their conversation agent goes with them (DL-243).
+        await _async_sync_agents(hass, entry, ACTOR_HOME_ASSISTANT)
 
     @callback
     def _is_person_removal(event_data: er.EventEntityRegistryUpdatedData) -> bool:
@@ -926,3 +946,4 @@ def async_track_removed_people(hass: HomeAssistant, entry: HTBWConfigEntry) -> N
             er.EVENT_ENTITY_REGISTRY_UPDATED, _async_handle, event_filter=_is_person_removal
         )
     )
+    entry.async_on_unload(async_track_state_removed_domain(hass, PERSON_DOMAIN, _async_handle))

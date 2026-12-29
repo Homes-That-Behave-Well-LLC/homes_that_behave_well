@@ -31,12 +31,18 @@ from __future__ import annotations
 
 import logging
 
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+)
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
@@ -53,8 +59,9 @@ from .household import async_adopt_installation_settings, async_refresh_runtime
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .person_lifecycle import async_reconcile_removed_people, async_track_removed_people
+from .person_setup import household_content
 from .recovery import async_get_recovery, async_remove_recovery
-from .repairs_support import async_check_assignment_health
+from .repairs_support import async_check_assignment_health, async_project_ai_source_issue
 from .stores import StoreSet, async_remove_stores
 from .voice_evidence import async_setup_voice_evidence, voice_identity_enabled
 from .websocket import async_register_websocket_commands
@@ -236,6 +243,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     entry.async_on_unload(
         hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, _async_handle_area_registry_event)
     )
+
+    @callback
+    def _async_config_entry_changed(_change: ConfigEntryChange, _changed: ConfigEntry) -> None:
+        """The Home's AI source removed, disabled, failed or working again (DL-240)."""
+        if getattr(entry, "runtime_data", None) is runtime_data:
+            async_project_ai_source_issue(hass, entry, household_content(entry))
+
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _async_config_entry_changed)
+    )
+    async_project_ai_source_issue(hass, entry, household_content(entry))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await async_register_panel(hass)

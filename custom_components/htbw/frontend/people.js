@@ -14,6 +14,7 @@
 // own, creates nothing in Home Assistant, and shows only what later updates will add.
 
 import { mdiIcon } from "./combobox.js";
+import { conciergeCard } from "./concierge.js";
 import { frameworkSections } from "./framework-section.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
@@ -603,10 +604,10 @@ function signInText(account) {
 
 // A Person's Setup tab, in Framework sections (DL-239, standard section 14.5): Care and
 // responsibility (Role, Minor and Caretaker, one form with one protected Save) under
-// Stewardship, Voice Identity and its consent under Identity, and Home Assistant's own
+// Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -634,6 +635,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
   const sections = frameworkSections(
     "person-setup",
     {
+      concierge: isAdmin ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
       foundation: native,
@@ -677,7 +679,7 @@ export function renderGuestOverview({ isAdmin = false, collapsed = new Set() } =
 
 // The Guest page's Setup: the Guest role it uses, and what is not configurable yet, under
 // Operational Trust (DL-239).
-export function renderGuestSetup({ isAdmin = false, collapsed = new Set() } = {}) {
+export function renderGuestSetup({ isAdmin = false, concierge = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.treatment, guestTreatment(isAdmin)),
@@ -685,7 +687,10 @@ export function renderGuestSetup({ isAdmin = false, collapsed = new Set() } = {}
   ];
   const sections = frameworkSections(
     "guest-setup",
-    { "operational-trust": overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`) },
+    {
+      concierge: isAdmin ? conciergeCard(concierge, { guest: true }) : "",
+      "operational-trust": overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`),
+    },
     collapsed,
   );
   return html`<section class="room setup guest" aria-label="${STRINGS.tabs.setup}">${sections}</section>`;

@@ -42,6 +42,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from .capability_catalog import SECTION_CATALOG, stored_catalog
+from .concierge_profiles import SECTION_CONCIERGE
+from .concierge_profiles import validate_content as validate_concierge
 from .const import (
     CONF_ASSIGNMENTS,
     CONF_RETAIN_ENROLLMENT_RECORDINGS,
@@ -196,6 +198,7 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
         set(content)
         - set(_SECTIONS.values())
         - {SECTION_SETTINGS, SECTION_POSTURES, SECTION_CATALOG, SECTION_HOME_RESOURCES}
+        - {SECTION_CONCIERGE}
         - set(PERSON_SECTIONS)
     )
     if unknown:
@@ -209,6 +212,8 @@ def records_from_content(content: Mapping[str, Any]) -> list[PlaceRecord]:
     stored_catalog(content)
     # The Home's resources (DL-243).
     home_resources(content)
+    # Personas and the conversation agents created for them (DL-243).
+    validate_concierge(content)
     records: list[PlaceRecord] = []
     identities: set[str] = set()
     for kind, section in _SECTIONS.items():

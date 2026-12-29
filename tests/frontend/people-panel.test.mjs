@@ -160,7 +160,7 @@ async function openAt(path, options) {
   return { ha, panel, html: () => panel.shadowRoot.html };
 }
 
-const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && !c.type.startsWith("htbw/people/"));
+const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && c.type !== "htbw/concierge/get" && !c.type.startsWith("htbw/people/"));
 
 test("the People cards read Home Assistant's People, with Guest after them", async () => {
   const { ha, html } = await openAt("/people");
@@ -573,6 +573,9 @@ async function withSettings({ fail = null, answer = true } = {}) {
     }
     if (msg.type === "htbw/settings/home/save") {
       ha.calls.push(msg);
+      if (ha.agentsExist && !msg.move_agents) {
+        throw { code: "agents_move_unconfirmed" };
+      }
       if (fail) {
         throw { code: fail };
       }
@@ -810,4 +813,137 @@ test("Settings: an administrator only; another household member is offered nothi
   await settle();
   assert.match(html(), /data-settings-admin-only/);
   assert.equal(settingsCalls(ha).length, 0, "nothing is read for a non-administrator");
+});
+
+// --- Concierge: Persona, Minor instructions and conversation agent (WP-83, DL-243) --------------
+async function withConcierge(path, { fail = null, isAdmin = true, view = {} } = {}) {
+  const opened = await openAt(path, { isAdmin });
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  ha.concierge = {
+    available: true,
+    persona: "Suggested.",
+    default_persona: "Suggested.",
+    minor: true,
+    minor_instructions: "Be patient.",
+    default_minor_instructions: "Be patient.",
+    agent: { status: "ready", source: "OpenAI", problem: null },
+    ...view,
+  };
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/concierge/get") {
+      ha.calls.push(msg);
+      return structuredClone(ha.concierge);
+    }
+    if (msg.type === "htbw/concierge/save") {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      for (const [field, text] of Object.entries(msg.changes)) {
+        ha.concierge[field] = text ?? ha.concierge[`default_${field}`];
+      }
+      if (msg.apply) {
+        ha.concierge.agent = { status: "ready", source: "OpenAI", problem: null };
+      }
+      return structuredClone(ha.concierge);
+    }
+    return original(msg);
+  };
+  await panel._loadData();
+  await settle();
+  return opened;
+}
+const conciergeSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/concierge/save");
+const type = (panel, field, value) =>
+  panel._onInput({ target: Object.assign(new Element({ tag: "textarea", "data-concierge-text": field }), { value }) });
+const press = (panel, action, extra = {}) => click(panel, { tag: "button", "data-action": `concierge-${action}`, ...extra });
+
+test("BW-REQ-2398, BW-REQ-2405: a Persona is unsaved until Save, says where it goes, and is saved once", async () => {
+  const { ha, panel, html } = await withConcierge("/people/alex/setup");
+  assert.match(html(), /<label class="care-heading" for="concierge-persona" title="Think of this as your personal Concierge&#39;s job description\.">Persona<\/label>/);
+  assert.match(html(), /id="concierge-disclosure">This text is sent to your AI provider with each question, and Home Assistant administrators can read it\./);
+  assert.match(html(), /data-concierge-text="minor_instructions"/);
+  assert.match(html(), /data-concierge-status="ready">Ready in OpenAI/);
+  type(panel, "persona", "Be formal.");
+  assert.equal(conciergeSaves(ha).length, 0, "typing sends nothing");
+  assert.equal(panel._conciergeSource.isDirty(), true);
+  press(panel, "save");
+  await settle();
+  assert.deepEqual(conciergeSaves(ha), [{ type: "htbw/concierge/save", person_id: "alex", changes: { persona: "Be formal." }, apply: false }]);
+  assert.match(html(), /data-concierge-saved/);
+  assert.equal(panel._conciergeSource.isDirty(), false);
+  // Restore Suggested Default is unsaved input too, and is saved as the suggestion itself.
+  press(panel, "restore", { "data-field": "persona" });
+  assert.equal(conciergeSaves(ha).length, 1);
+  assert.match(html(), />\nSuggested\.<\/textarea>/);
+  press(panel, "save");
+  await settle();
+  assert.deepEqual(conciergeSaves(ha)[1].changes, { persona: null });
+});
+
+test("BW-REQ-2396: Guest has a Persona and no Minor instructions; leaving with one unsaved asks first", async () => {
+  const { ha, panel, html } = await withConcierge("/people/~guest/setup", { view: { minor: false } });
+  assert.ok(ha.calls.some((c) => c.type === "htbw/concierge/get" && c.person_id === null));
+  assert.ok(!html().includes('data-concierge-text="minor_instructions"'));
+  type(panel, "persona", "Be brief.");
+  const asked = answering(panel, LEAVE.SAVE);
+  click(panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
+  await settle();
+  assert.equal(asked[0], "ask");
+  assert.deepEqual(conciergeSaves(ha), [{ type: "htbw/concierge/save", person_id: null, changes: { persona: "Be brief." }, apply: false }]);
+  assert.equal(lastPath, "/htbw/people");
+});
+
+test("a refused Persona keeps the words typed and says why, as text and never as markup", async () => {
+  const { panel, html } = await withConcierge("/people/alex/setup", { fail: "persona_template" });
+  type(panel, "persona", "</textarea><img src=x> {{ states }}");
+  press(panel, "save");
+  await settle();
+  assert.match(html(), /role="alert" tabindex="-1" data-concierge-error>The text can&#39;t contain \{\{/);
+  assert.match(html(), /&lt;\/textarea&gt;&lt;img src=x&gt; \{\{ states \}\}<\/textarea>/);
+  assert.ok(!html().includes("<img src=x>"));
+  assert.equal(panel._conciergeSource.isDirty(), true);
+  press(panel, "cancel");
+  assert.equal(panel._conciergeSource.isDirty(), false);
+});
+
+test("BW-REQ-2402: an agent changed in Home Assistant is shown, and only Apply again replaces it", async () => {
+  const { ha, panel, html } = await withConcierge("/people/alex/setup", {
+    view: { agent: { status: "changed_in_home_assistant", source: "OpenAI", problem: null } },
+  });
+  assert.match(html(), /was changed in Home Assistant, and that change was left alone/);
+  type(panel, "persona", "Not saved yet.");
+  press(panel, "apply");
+  await settle();
+  assert.deepEqual(conciergeSaves(ha), [{ type: "htbw/concierge/save", person_id: "alex", changes: {}, apply: true }]);
+  assert.match(html(), /data-concierge-status="ready"/);
+  assert.ok(!html().includes('data-action="concierge-apply"'));
+  assert.equal(panel._conciergeSource.isDirty(), true, "words still being typed are kept");
+});
+
+test("the Persona is read and offered to administrators only", async () => {
+  const { ha, html } = await withConcierge("/people/alex/setup", { isAdmin: false });
+  assert.ok(!ha.calls.some((c) => c.type.startsWith("htbw/concierge/")));
+  assert.ok(!html().includes("concierge-title"));
+});
+
+test("BW-REQ-2403: a new AI source moves the agents only after the household confirms", async () => {
+  const pick = (panel) => change(panel, { tag: "select", "data-settings-home": "weather", value: "w1" });
+  const kept = await withSettings({ answer: false });
+  kept.ha.agentsExist = true;
+  pick(kept.panel);
+  click(kept.panel, CARD_SAVE("home"));
+  await settle();
+  assert.deepEqual(kept.asked, ["Change the Home's AI source?"]);
+  assert.equal(settingsSaves(kept.ha).length, 1, "not sent again");
+  assert.match(kept.html(), /The AI source wasn&#39;t changed\./);
+  assert.equal(kept.panel._settingsSources.home.isDirty(), true);
+  const moved = await withSettings();
+  moved.ha.agentsExist = true;
+  pick(moved.panel);
+  click(moved.panel, CARD_SAVE("home"));
+  await settle();
+  assert.deepEqual(settingsSaves(moved.ha).map((c) => c.move_agents), [undefined, true]);
+  assert.equal(moved.panel._settingsSources.home.isDirty(), false);
 });

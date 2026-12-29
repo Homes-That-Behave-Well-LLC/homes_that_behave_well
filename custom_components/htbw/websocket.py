@@ -50,8 +50,10 @@ from .commissioning import (
     unmerge_items,
     validate_name,
 )
+from .concierge_profiles import ConciergeError
 from .consent import ConsentDecision, ConsentError
 from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
+from .conversation_agents import async_save_concierge, concierge_view
 from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
@@ -117,6 +119,8 @@ COMMAND_SETTINGS_ROLES_SAVE = "htbw/settings/roles/save"
 COMMAND_SETTINGS_POSTURES_SAVE = "htbw/settings/postures/save"
 COMMAND_SETTINGS_CAPABILITIES_REFRESH = "htbw/settings/capabilities/refresh"
 COMMAND_SETTINGS_HOME_SAVE = "htbw/settings/home/save"
+COMMAND_CONCIERGE_GET = "htbw/concierge/get"
+COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -169,6 +173,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_settings_postures_save,
         ws_settings_capabilities_refresh,
         ws_settings_home_save,
+        ws_concierge_get,
+        ws_concierge_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1004,6 +1010,7 @@ async def ws_settings_postures_save(
     {
         probatio.Required("type"): COMMAND_SETTINGS_HOME_SAVE,
         probatio.Required("changes"): {probatio.In(HOME_RESOURCE_KINDS): [str]},
+        probatio.Optional("move_agents", default=False): bool,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1020,11 +1027,67 @@ async def ws_settings_home_save(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     try:
-        await async_save_home_resources(hass, entry, connection.user, msg["changes"])
+        await async_save_home_resources(
+            hass, entry, connection.user, msg["changes"], move_agents=msg["move_agents"]
+        )
     except HomeResourceError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
     connection.send_result(msg["id"], await async_settings_view(hass, entry))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CONCIERGE_GET,
+        probatio.Required("person_id"): probatio.Any(str, None),
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@callback
+def ws_concierge_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The Concierge settings of one Person, or of Guest when ``person_id`` is null (DL-243)."""
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    connection.send_result(msg["id"], concierge_view(hass, entry, msg["person_id"]))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_CONCIERGE_SAVE,
+        probatio.Required("person_id"): probatio.Any(str, None),
+        probatio.Optional("changes", default=dict): {
+            probatio.In(("persona", "minor_instructions")): probatio.Any(str, None)
+        },
+        probatio.Optional("apply", default=False): bool,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_concierge_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save a Persona or a Minor's instructions; returns the Concierge settings again.
+
+    Administrators only, enforced again in ``conversation_agents``. The save stands even when
+    the AI provider can't be reached; the view then says what is left to do.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    person_id = msg["person_id"]
+    try:
+        await async_save_concierge(
+            hass, entry, connection.user, person_id, changes=msg["changes"], apply=msg["apply"]
+        )
+    except ConciergeError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(msg["id"], concierge_view(hass, entry, person_id))
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})

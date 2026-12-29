@@ -770,6 +770,15 @@ export const STRINGS = Object.freeze({
     discardNewPostureLabel: (name) => `Discard the new posture ${name}`,
     posturePlaces: (names) => `Used by ${names.join(", ")}.`,
     noPosturePlaces: "No Place uses Room Postures yet. Turn them on in a Place's Setup.",
+    // A new AI source moves the conversation agents BehavesWell created (DL-243 clause 7).
+    confirmMoveAgents: Object.freeze({
+      title: "Change the Home's AI source?",
+      message:
+        "BehavesWell's conversation agents will be removed from the current AI source. If you " +
+        "chose another one, they are created there. Every Persona is kept.",
+      cancel: "Keep current source",
+      confirm: "Change source",
+    }),
     confirmRemovePosture: (names) =>
       Object.freeze({
         title: names.length === 1 ? `Remove the ${names[0]} posture?` : `Remove ${names.length} postures?`,
@@ -810,6 +819,7 @@ export const STRINGS = Object.freeze({
       no_such_posture: "That posture no longer exists. The settings were read again.",
       postures_not_saved: "The Room Postures couldn't be saved. Nothing changed.",
       home_not_saved: "The Home's resources couldn't be saved. Nothing changed.",
+      agents_move_unconfirmed: "The AI source wasn't changed.",
       home_resource_not_offered: "Home Assistant no longer has something you chose. Nothing changed. Choose again.",
       unknown: "The settings couldn't be saved. Try again.",
     }),
@@ -1000,6 +1010,73 @@ export const STRINGS = Object.freeze({
           "The caretaker was removed and can no longer act. The record of their permissions " +
           "will be updated automatically.",
         not_saved: "The change couldn't be saved. Nothing changed.",
+        unknown: "The change couldn't be saved. Try again.",
+      }),
+    }),
+    // The Concierge card of Person Setup and Guest Setup (DL-240, DL-243).
+    concierge: Object.freeze({
+      title: "Personal Concierge",
+      intro: "How the home's AI talks with this Person. The AI source itself is chosen once for the Home, in Settings.",
+      guestIntro:
+        "How the home's AI talks with someone it hasn't identified. The AI source itself is chosen once for the Home, in Settings.",
+      loading: "Loading…",
+      unavailable: "These settings can't be read right now.",
+      fields: Object.freeze({
+        persona: Object.freeze({
+          label: "Persona",
+          tip: "Think of this as your personal Concierge's job description.",
+        }),
+        minor_instructions: Object.freeze({
+          label: "Instructions for a Minor",
+          tip: "Added after the Persona because this Person is marked as a Minor.",
+        }),
+      }),
+      restore: "Restore Suggested Default",
+      restoreLabel: (field) => `Restore Suggested Default: ${field}`,
+      disclosure:
+        "This text is sent to your AI provider with each question, and Home Assistant " +
+        "administrators can read it. It guides how the AI talks; it doesn't give anyone access " +
+        "to anything.",
+      save: "Save Concierge",
+      cancel: "Cancel",
+      saved: "Saved.",
+      working: "Saving…",
+      agentTitle: "Conversation agent",
+      later: "Voice doesn't use this conversation agent yet. That arrives in a later update.",
+      apply: "Apply again",
+      status: Object.freeze({
+        ready: (source) => `Ready in ${source}, with these instructions and no control of Home Assistant.`,
+        not_permitted:
+          "None: the role used here isn't allowed to control AI Conversation. An administrator " +
+          "chooses that under Capability permissions in Settings. This text is kept.",
+        no_source: "None yet: choose the Home's AI source in Settings.",
+        source_unavailable: "The Home's AI source isn't available in Home Assistant right now. Everything here is kept.",
+        not_created: "Not created yet.",
+        out_of_date: "The conversation agent doesn't have these settings yet.",
+        changed_in_home_assistant:
+          "This conversation agent was changed in Home Assistant, and that change was left alone. " +
+          "Apply again replaces it with the settings here.",
+        removed_in_home_assistant:
+          "This conversation agent was removed in Home Assistant. Apply again creates a new one.",
+        unknown: "The conversation agent can't be checked right now.",
+      }),
+      problems: Object.freeze({
+        provider_unavailable: "The AI source couldn't be reached, so the conversation agent wasn't updated.",
+        provider_unsupported:
+          "BehavesWell can't set up a conversation agent with this AI source: its setup form isn't " +
+          "one BehavesWell recognizes. Nothing was guessed.",
+        provider_failed: "The AI source didn't accept the conversation agent.",
+        control_access_refused:
+          "The AI source gave the conversation agent control of Home Assistant, so BehavesWell removed it.",
+        agent_not_recorded: "The conversation agent couldn't be recorded.",
+      }),
+      errors: Object.freeze({
+        not_authorized: "Only an administrator can change these settings.",
+        unauthorized: "Only an administrator can change these settings.",
+        no_such_person: "This Person is no longer in Home Assistant.",
+        invalid_concierge: "The text can't be empty or longer than 4,000 characters. Nothing changed.",
+        persona_template: "The text can't contain {{, {% or {#. Nothing changed.",
+        concierge_not_saved: "The change couldn't be saved. Nothing changed.",
         unknown: "The change couldn't be saved. Try again.",
       }),
     }),
