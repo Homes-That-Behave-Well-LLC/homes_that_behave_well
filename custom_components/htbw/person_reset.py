@@ -1,4 +1,4 @@
-"""Remove BehavesWell Setup: return one Person to their unconfigured state (DL-228; WP-21).
+"""Remove BehavesWell Setup: return one Person to their unconfigured state (DL-228, DL-244; WP-21).
 
 A reset, never a deletion: Home Assistant's Person, User, picture and trackers are not touched
 (BW-REQ-2293). It clears only what BehavesWell holds for this Person and has built today:
@@ -17,10 +17,10 @@ deletion stays pending, is retried and is never shown as done (BW-REQ-2295).
 assignments where this Person is somebody else's caretaker. Those are the other Person's
 configuration; they give no standing once this Person's role no longer allows it.
 
-**Who may.** Role and Persona are an administrator's to change; consent and connections are the
-Person's own, and no accepted decision lets an administrator end another Person's (DL-57,
-DL-139; DL-240 clause 7 adopted no administrator suspension). So only an administrator
-resetting their own setup has authority over all of it, and only they are offered it.
+**Who may.** An administrator, for any Person (DL-244). A reset only ever ends consent, never
+gives it, and another Person's withdrawal is recorded as the administrator's act, not theirs.
+The administrator is told whether deleting voice data is still outstanding, and nothing else
+about that Person's consent.
 """
 
 from __future__ import annotations
@@ -32,9 +32,11 @@ from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .authorization import SubjectRelationship, subject_relationship
+from .authorization import SubjectRelationship, is_household_user, subject_relationship
 from .concierge_profiles import clear_profile, person_key, profiles
 from .consent import (
+    BASIS_ADMINISTRATOR,
+    BASIS_SELF,
     SURFACE_SETUP_RESET,
     ConsentDecision,
     ConsentError,
@@ -52,6 +54,7 @@ from .person_lifecycle import (
     async_commit_household,
     async_commit_with_deletion,
     async_resume_deletion,
+    person_exists,
     trust_content,
 )
 from .person_setup import (
@@ -69,12 +72,7 @@ ERR_UNAVAILABLE = "reset_unavailable"
 
 
 def _may_reset(hass: HomeAssistant, user: User, person_id: str) -> bool:
-    return (
-        user.is_active
-        and not user.system_generated
-        and user.is_admin
-        and subject_relationship(hass, user, person_id) is SubjectRelationship.SELF
-    )
+    return is_household_user(user) and user.is_admin and person_exists(hass, person_id)
 
 
 def _caretakers(household: Mapping[str, Any], person_id: str) -> list[str]:
@@ -119,6 +117,18 @@ def reset_offered(hass: HomeAssistant, entry: HTBWConfigEntry, user: User, perso
         return False
 
 
+def voice_deletion_outstanding(entry: HTBWConfigEntry, person_id: str) -> bool:
+    """Whether deleting this Person's voice data is unconfirmed; True when it can't be read."""
+    trust = trust_content(entry.runtime_data.stores)
+    if trust is None:
+        return True
+    try:
+        record = find(trust, person_id)
+    except ValueError:
+        return True
+    return record is not None and record.deletion_outstanding
+
+
 async def async_reset_setup(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> None:
@@ -143,6 +153,7 @@ async def async_reset_setup(
     except ValueError as err:
         raise PersonSetupError(ERR_UNAVAILABLE) from err
     at = dt_util.utcnow().isoformat()
+    own = subject_relationship(hass, user, person_id) is SubjectRelationship.SELF
 
     def _end_trust(content: dict[str, Any]) -> None:
         end_for_people(content, {person_id}, actor=user.id, at=at, basis=ENDED_SETUP_RESET)
@@ -156,6 +167,7 @@ async def async_reset_setup(
             decision=ConsentDecision.WITHDRAW,
             actor=user.id,
             at=at,
+            basis=BASIS_SELF if own else BASIS_ADMINISTRATOR,
             surface=SURFACE_SETUP_RESET,
         )
 

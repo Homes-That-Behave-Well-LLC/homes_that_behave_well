@@ -1,4 +1,4 @@
-"""A Person's own calendars, lists and mailboxes (WP-25, CAP-022; DL-139, DL-242, DL-243).
+"""A Person's own calendars, lists and mailboxes (WP-25, CAP-022; DL-139, DL-242 to DL-244).
 
 Foundation holds which external resource is a Person's own (DL-139). The association is an
 access-granting record, so it lives in ``htbw.trust`` beside consent and the caretaker grants
@@ -14,16 +14,17 @@ access-granting record, so it lives in ``htbw.trust`` beside consent and the car
 
 Rules this module enforces:
 
-- **The Person's own act.** Only the Person, signed in to their own Home Assistant account,
-  connects, disconnects or sees their connections. An administrator is told neither what is
-  connected nor whether anything is: the existence of a connection is itself private (DL-139).
+- **The Person or an administrator** (DL-244): the Person, signed in to their own Home
+  Assistant account, or a Home Assistant administrator connects, disconnects and sees them.
+  Anybody else is told neither what is connected nor whether anything is. Each record says
+  who acted.
 - **Who may not consent alone may not connect alone.** While a Person's consent is
-  caretaker-managed (DL-234) nothing new is connected; no caretaker operation for it exists.
-  Disconnecting is always the Person's own, because it only ever stops access.
+  caretaker-managed (DL-234) they connect nothing new themselves; an administrator does it
+  for them. They may always disconnect, because that only ever stops access.
 - **Offered by role** (BW-REQ-2342, BW-REQ-2388): a kind is offered only while the Person's
   role may view or control its capability. Losing that keeps what is connected, without effect.
-- **Nothing beyond the Person's own account.** Only an entity their Home Assistant account
-  may already read is offered, so connecting never widens what Home Assistant lets them see.
+- **Nothing beyond the acting account.** Only an entity the account making the choice may
+  already read in Home Assistant is offered to it.
 - **One owner** (BW-REQ-2392): a resource is the Home's or one Person's. Sharing a Person's
   own with somebody else is a delegated grant's job, never a second connection.
 - **Authored, never inferred, never replaced.** A missing resource stays connected and is
@@ -44,7 +45,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .authorization import SubjectRelationship, subject_relationship
+from .authorization import SubjectRelationship, is_household_user, subject_relationship
 from .const import STORE_TRUST
 from .function_permissions import OPERATIONS, FunctionOutcome, evaluate_function
 from .home_resources import home_resources, offered
@@ -65,13 +66,18 @@ _ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED, ENDED_SETUP_RESET)
 # permission decides whether it is offered. In the order Person Setup shows them.
 CONNECTION_KINDS: dict[str, str] = {"calendars": "calendar", "lists": "todo", "mailbox": "mail"}
 
-ERR_NOT_OWN = "connection_not_own"
+ERR_NOT_AUTHORIZED = "connection_not_authorized"
 ERR_CARETAKER = "connection_caretaker_required"
 ERR_NOT_PERMITTED = "connection_not_permitted"
 ERR_NOT_OFFERED = "connection_not_offered"
 ERR_INVALID = "invalid_connections"
 ERR_UNAVAILABLE = "connections_unavailable"
 ERR_NOT_SAVED = "connections_not_saved"
+
+# Who is acting, as the panel is told it.
+ACCESS_SELF = "self"
+ACCESS_ADMINISTRATOR = "administrator"
+ACCESS_NONE = "none"
 
 _FIELDS = {
     "type",
@@ -240,6 +246,17 @@ def end_for_people(
 # --- With Home Assistant -------------------------------------------------------------------
 
 
+def _access(hass: HomeAssistant, user: User, person_id: str) -> str:
+    """Whether this user acts as the Person, as an administrator, or not at all (DL-244)."""
+    from .person_lifecycle import person_exists  # noqa: PLC0415
+
+    if subject_relationship(hass, user, person_id) is SubjectRelationship.SELF:
+        return ACCESS_SELF
+    if is_household_user(user) and user.is_admin and person_exists(hass, person_id):
+        return ACCESS_ADMINISTRATOR
+    return ACCESS_NONE
+
+
 def _permitted(
     household: Mapping[str, Any], trust: Mapping[str, Any], person_id: str, capability: str
 ) -> bool:
@@ -276,19 +293,20 @@ def _readable(hass: HomeAssistant, user: User) -> dict[str, dict[str, dict[str, 
 def connections_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, user: User, person_id: str
 ) -> dict[str, Any]:
-    """The Person's own connections for their own Setup page.
+    """The Person's connections, for the Person or an administrator.
 
-    Anyone else, an administrator included, gets ``own: False`` and nothing more.
+    Anyone else gets ``access: none`` and nothing more.
     """
     # Imported here: person_lifecycle ends a deleted Person's connections with this module.
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
 
-    if subject_relationship(hass, user, person_id) is not SubjectRelationship.SELF:
-        return {"available": True, "own": False}
+    access = _access(hass, user, person_id)
+    if access == ACCESS_NONE:
+        return {"available": True, "access": access}
     household = household_content(entry)
     trust = trust_content(entry.runtime_data.stores)
     if household is None or trust is None:
-        return {"available": False, "own": True}
+        return {"available": False, "access": access}
     try:
         held = _held(trust, person_id)
         taken = connected_resources(trust)
@@ -298,8 +316,8 @@ def connections_view(
             for kind, capability in CONNECTION_KINDS.items()
         }
     except ValueError:
-        return {"available": False, "own": True}
-    managed = self_consent_blocked(entry, person_id)
+        return {"available": False, "access": access}
+    managed = access == ACCESS_SELF and self_consent_blocked(entry, person_id)
     readable = _readable(hass, user)
     registry = er.async_get(hass).entities
     kinds = []
@@ -331,7 +349,7 @@ def connections_view(
                 ),
             }
         )
-    return {"available": True, "own": True, "caretaker_managed": managed, "kinds": kinds}
+    return {"available": True, "access": access, "caretaker_managed": managed, "kinds": kinds}
 
 
 async def async_save_connections(
@@ -341,25 +359,26 @@ async def async_save_connections(
     person_id: str,
     changes: Mapping[str, list[str]],
 ) -> None:
-    """Save the Person's own connections: one verified ``htbw.trust`` write.
+    """Save the Person's connections: one verified ``htbw.trust`` write.
 
     Authority, role and ownership are evaluated inside the write, under the configuration
     lock the Home's resources are saved under too, so one resource never gains two owners.
     """
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
 
-    def _require_self() -> None:
-        if subject_relationship(hass, user, person_id) is not SubjectRelationship.SELF:
-            raise ConnectionsError(ERR_NOT_OWN)
+    def _require_access() -> str:
+        if (access := _access(hass, user, person_id)) == ACCESS_NONE:
+            raise ConnectionsError(ERR_NOT_AUTHORIZED)
+        return access
 
-    _require_self()
+    _require_access()
     stores = entry.runtime_data.stores
     if stores is None or trust_content(stores) is None or household_content(entry) is None:
         raise ConnectionsError(ERR_UNAVAILABLE)
     at = dt_util.utcnow().isoformat()
 
     def _change(content: dict[str, Any]) -> None:
-        _require_self()
+        access = _require_access()
         household = household_content(entry)
         if household is None:
             raise ConnectionsError(ERR_UNAVAILABLE)
@@ -371,8 +390,8 @@ async def async_save_connections(
             if kind not in CONNECTION_KINDS:
                 raise ConnectionsError(ERR_INVALID)
             if set(chosen) <= set(held[kind]):
-                continue  # Only keeps or ends: always the Person's own to do.
-            if self_consent_blocked(entry, person_id):
+                continue  # Only keeps or ends, which is always allowed.
+            if access == ACCESS_SELF and self_consent_blocked(entry, person_id):
                 raise ConnectionsError(ERR_CARETAKER)
             if not _permitted(household, content, person_id, CONNECTION_KINDS[kind]):
                 raise ConnectionsError(ERR_NOT_PERMITTED)

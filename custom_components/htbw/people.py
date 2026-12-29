@@ -398,6 +398,6 @@ async def get_person(
         person["care"] = _care(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)
-        # Remove BehavesWell Setup, only where it can act on everything it resets (DL-228).
+        # Remove BehavesWell Setup, while there is something to remove (DL-228, DL-244).
         person["reset_offered"] = reset_offered(hass, entry, user, person_id)
     return person

@@ -1854,8 +1854,8 @@ class HtbwPanel extends HTMLElement {
 
   // --- A Person's own connections (WP-25, DL-139) -------------------------------------------
   //
-  // Read for every viewer: the backend answers another Person's page with nothing but that
-  // these aren't the viewer's own. Choices are unsaved input until Save.
+  // Read for every viewer: the backend answers anybody but the Person or an administrator with
+  // nothing but that they have no access (DL-244). Choices are unsaved input until Save.
   async _loadConnections() {
     const key = this._data.key;
     if (!key || !key.startsWith("person:")) {
@@ -1946,8 +1946,9 @@ class HtbwPanel extends HTMLElement {
     this._reset = { personId, pending: true, error: null };
     this._render();
     try {
-      await resetPersonSetup(this._hass, personId);
-      this._reset = { personId, pending: false, error: null };
+      const answer = await resetPersonSetup(this._hass, personId);
+      // Said by the answer, because an administrator isn't shown another Person's consent.
+      this._reset = { personId, pending: false, error: null, outstanding: answer.voice_deletion_outstanding !== false };
     } catch (err) {
       this._reset = { personId, pending: false, error: (err && err.code) || "unknown" };
     }

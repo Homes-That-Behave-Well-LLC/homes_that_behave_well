@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1095,
-  "cited": 78,
+  "cases": 1101,
+  "cited": 84,
   "file_level_only": 1017
  },
  "entries": [
@@ -8085,10 +8085,33 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_person_connections.py::test_an_administrator_neither_sees_nor_changes_another_persons",
+   "id": "tests/components/htbw/test_person_connections.py::test_an_administrator_sets_up_another_persons",
    "file": "tests/components/htbw/test_person_connections.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2406: not even that a connection exists is told to anybody else.",
+   "behaviour": "BW-REQ-2406, DL-244: one list, whoever changed it, and the record says who did.",
+   "cites": [
+    "DL-244"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2406"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_connections.py::test_nobody_else_sees_or_changes_a_persons",
+   "file": "tests/components/htbw/test_person_connections.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2406: another household member isn't told even that a connection exists.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -8099,6 +8122,29 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2406"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_connections.py::test_an_administrator_connects_for_a_person_without_an_account",
+   "file": "tests/components/htbw/test_person_connections.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2407, DL-244: no login is needed; a Person who doesn't exist is refused.",
+   "cites": [
+    "DL-244"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2407"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -8151,7 +8197,7 @@
    "id": "tests/components/htbw/test_person_connections.py::test_only_what_the_persons_own_account_may_read_is_offered",
    "file": "tests/components/htbw/test_person_connections.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2407: connecting never reaches past Home Assistant's own permissions.",
+   "behaviour": "BW-REQ-2407: nobody connects what their own account can't read in Home Assistant.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -8276,21 +8322,85 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_person_reset.py::test_only_an_administrators_own_setup_can_be_reset",
+   "id": "tests/components/htbw/test_person_reset.py::test_an_administrator_resets_another_person_and_the_record_says_so",
    "file": "tests/components/htbw/test_person_reset.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2297: an administrator has no authority over another Person's consent.",
-   "cites": [],
+   "behaviour": "DL-244: a reset ends another Person's consent, never recorded as their own act.",
+   "cites": [
+    "DL-244"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
-   "requirement_link": "REQUIREMENT",
+   "requirement_link": "UNRESOLVED",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
-   "requirements": [
-    "BW-REQ-2297"
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_reset.py::test_an_administrator_never_gives_another_persons_consent",
+   "file": "tests/components/htbw/test_person_reset.py",
+   "runner": "pytest",
+   "behaviour": "DL-244: consent is given by the Person, signed in as themselves.",
+   "cites": [
+    "DL-244"
    ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_reset.py::test_an_administrator_is_told_another_persons_voice_deletion_is_outstanding",
+   "file": "tests/components/htbw/test_person_reset.py",
+   "runner": "pytest",
+   "behaviour": "DL-228 clause 7, DL-244: said in the answer, without showing the consent itself.",
+   "cites": [
+    "DL-228",
+    "DL-244"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_reset.py::test_a_person_who_does_not_exist_is_refused",
+   "file": "tests/components/htbw/test_person_reset.py",
+   "runner": "pytest",
+   "behaviour": "DL-228: only a current Home Assistant Person has a setup to reset.",
+   "cites": [
+    "DL-228"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -19466,10 +19576,29 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2388: an administrator on another Person's page is told only who can see these",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2388: an administrator on another Person's page is told only who can see these",
+   "behaviour": "BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2406: anybody else is told only who can see these",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2406: anybody else is told only who can see these",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -25321,8 +25450,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 338,
+  "REQUIREMENT": 339,
   "FEATURE-LEVEL ONLY": 631,
-  "UNRESOLVED": 126
+  "UNRESOLVED": 131
  }
 }

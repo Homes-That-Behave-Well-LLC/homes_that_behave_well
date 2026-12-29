@@ -1639,7 +1639,8 @@
     "DL-237",
     "DL-239",
     "DL-240",
-    "DL-241"
+    "DL-241",
+    "DL-244"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1671,7 +1672,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "PARTIAL: built for an administrator's own Person (person_reset.py). Resetting another Person's setup waits for an Owner decision, because it would end that Person's consent and connections",
+     "status": "PARTIAL: an administrator may reset any Person (person_reset.py; DL-244) for the Person configuration built so far; capabilities built later add their own cleanup",
      "tracked_in": "#225"
     }
    ],
@@ -1806,7 +1807,8 @@
     "DL-231",
     "DL-232",
     "DL-233",
-    "DL-240"
+    "DL-240",
+    "DL-244"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -2124,7 +2126,8 @@
    "decisions": [
     "DL-239",
     "DL-242",
-    "DL-243"
+    "DL-243",
+    "DL-244"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -2173,7 +2176,7 @@
      "status": "BUILT, not Owner accepted"
     },
     {
-     "obligation": "A Person's own calendars, lists and mailboxes are connected, disconnected and seen only by that Person, offered by role and within their own Home Assistant account, held in htbw.trust with history, and ended when Home Assistant deletes the Person",
+     "obligation": "A Person's own calendars, lists and mailboxes are connected, disconnected and seen only by that Person or an administrator (DL-244), offered by role and within what the acting Home Assistant account may read, held in htbw.trust with history, and ended when Home Assistant deletes the Person",
      "requirements": [
       "BW-REQ-2388",
       "BW-REQ-2389",

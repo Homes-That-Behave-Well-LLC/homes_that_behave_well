@@ -71,16 +71,17 @@ def _version_tuple(value: str) -> tuple[int, ...]:
 def _supervisor_app_configs() -> list[Path]:
     """Return every file the Supervisor would read as an app configuration."""
     found: list[Path] = []
-    for path in ROOT.rglob("*"):
-        relative = path.relative_to(ROOT)
-        if any(
-            part.startswith(".") or part == "rootfs" or part in SKIPPED_DIRS
-            for part in relative.parts[:-1]
-        ):
-            continue
-        if path.is_file() and path.name in APP_CONFIG_NAMES:
-            found.append(relative)
-    return found
+    for folder, subfolders, files in ROOT.walk():
+        # Pruned before they are entered: a virtual environment holds tens of thousands of files.
+        subfolders[:] = [
+            name
+            for name in subfolders
+            if not (name.startswith(".") or name == "rootfs" or name in SKIPPED_DIRS)
+        ]
+        found.extend(
+            (folder / name).relative_to(ROOT) for name in files if name in APP_CONFIG_NAMES
+        )
+    return sorted(found)
 
 
 # --- Marketplace: custom integration ---------------------------------------

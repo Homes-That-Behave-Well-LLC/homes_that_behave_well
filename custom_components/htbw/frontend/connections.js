@@ -1,9 +1,9 @@
 // The Connections card of Person Setup: a Person's own calendars, lists and mailboxes
-// (WP-25, CAP-022; DL-139, DL-242). Pure functions from the backend's view and the unsaved
+// (WP-25, CAP-022; DL-139, DL-242, DL-244). Pure functions from the backend's view and the unsaved
 // choices to escaped markup.
 //
-// Only the Person sees or changes their own. For anybody else the backend says only that
-// they aren't the viewer's own, and the card says who can.
+// The Person and administrators see and change them. Anybody else is told by the backend only
+// that they have no access, and the card says who has.
 
 import { html } from "./html.js";
 import { overviewCard } from "./places.js";
@@ -41,38 +41,39 @@ export function toggleConnection(view, draft, kind, id, on) {
   return { ...draft, [kind]: on ? [...others, id] : others };
 }
 
-function kindField(entry, draft, busy) {
+function kindField(entry, draft, busy, W) {
   const { kind, choices, permitted } = entry;
   const chosen = chosenFor(entry, draft);
   const id = `connections-${kind}`;
-  const help = html`<p class="subject-meta" id="${id}-help">${permitted ? C.help[kind] : C.notPermitted}</p>`;
+  const help = html`<p class="subject-meta" id="${id}-help">${permitted ? C.help[kind] : W.notPermitted}</p>`;
   if (!choices.length) {
-    return html`<div class="concierge-field" data-connection-kind="${kind}"><h3 class="care-heading">${C.kinds[kind]}</h3>${help}<p class="subject-meta" data-connections-none>${C.none[kind]}</p></div>`;
+    return html`<div class="concierge-field" data-connection-kind="${kind}"><h3 class="care-heading">${W.kinds[kind]}</h3>${help}<p class="subject-meta" data-connections-none>${C.none[kind]}</p></div>`;
   }
   const boxes = choices.map((c) => {
     const name = c.name || C.missing;
     return html`<label class="care-permission" for="${id}-${c.id}"><input type="checkbox" id="${id}-${c.id}" data-connection="${kind}" value="${c.id}"${chosen.includes(c.id) ? html` checked` : ""}${busy ? html` disabled` : ""}> ${c.available ? name : C.unavailable(name)}</label>`;
   });
-  return html`<fieldset class="care-choices concierge-field" data-connection-kind="${kind}" aria-describedby="${id}-help"><legend>${C.kinds[kind]}</legend>${help}${boxes}</fieldset>`;
+  return html`<fieldset class="care-choices concierge-field" data-connection-kind="${kind}" aria-describedby="${id}-help"><legend>${W.kinds[kind]}</legend>${help}${boxes}</fieldset>`;
 }
 
 // ``state``: { view, failed, draft, pending, error, saved } for this Person.
 export function connectionsCard(state, name) {
   const title = "connections-title";
-  const card = (body, intro = C.intro) => overviewCard(title, C.title, intro, body);
+  const card = (body, intro = "") => overviewCard(title, C.title, intro, body);
   if (!state || (!state.view && !state.failed)) {
     return card(html`<p role="status" class="subject-meta">${C.loading}</p>`);
   }
   if (!state.view || !state.view.available) {
     return card(html`<p class="notice" data-connections-unavailable>${C.cannotRead}</p>`);
   }
-  if (!state.view.own) {
-    return card(html`<p class="subject-meta" data-connections-private>${C.notOwn(name)}</p>`, "");
+  if (!["self", "administrator"].includes(state.view.access)) {
+    return card(html`<p class="subject-meta" data-connections-private>${C.noAccess(name)}</p>`);
   }
   const { view, draft } = state;
+  const W = view.access === "self" ? C.self : C.administrator(name);
   const managed = view.caretaker_managed ? html`<p class="notice" data-connections-managed>${C.managed}</p>` : "";
   if (!view.kinds.length) {
-    return card(html`${managed}<p class="subject-meta" data-connections-not-permitted>${C.noneOffered}</p>`);
+    return card(html`${managed}<p class="subject-meta" data-connections-not-permitted>${W.noneOffered}</p>`, W.intro);
   }
   const busy = Boolean(state.pending);
   const idle = busy || !connectionsDirty(view, draft);
@@ -81,6 +82,7 @@ export function connectionsCard(state, name) {
     : "";
   const saved = state.saved ? html`<p class="success" role="status" tabindex="-1" data-connections-saved>${C.saved}</p>` : "";
   return card(
-    html`${managed}${view.kinds.map((entry) => kindField(entry, draft, busy))}<p class="notice">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="connections-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="connections-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>`,
+    html`${managed}${view.kinds.map((entry) => kindField(entry, draft, busy, W))}<p class="notice">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="connections-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="connections-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>`,
+    W.intro,
   );
 }

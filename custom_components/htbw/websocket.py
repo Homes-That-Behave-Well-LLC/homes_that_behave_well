@@ -80,7 +80,7 @@ from .person_lifecycle import (
     async_set_caretaker_operations,
     async_update_setup,
 )
-from .person_reset import async_reset_setup
+from .person_reset import async_reset_setup, voice_deletion_outstanding
 from .person_setup import CARETAKER_SCOPES, PersonSetupError
 from .posture_control import (
     PostureControlError,
@@ -292,13 +292,14 @@ async def _async_person_change(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
     change: Any,
+    extra: Any = None,
 ) -> None:
     """Run one Person change through ``person_lifecycle``, then return the Person.
 
     Voice Identity changes are self only (DL-187 clause 3), not administrator-gated,
     because they are the Person's own decisions and an administrator is never their
     proxy. Person Setup and caretaker changes are administrative (DL-231) and enforced
-    again in ``person_lifecycle``.
+    again in ``person_lifecycle``. ``extra`` adds what only this change's answer says.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
@@ -312,7 +313,7 @@ async def _async_person_change(
     if person is None:
         connection.send_error(msg["id"], ERR_NOT_FOUND, "No such Person")
         return
-    connection.send_result(msg["id"], person)
+    connection.send_result(msg["id"], {**person, **(extra(entry) if extra else {})})
 
 
 @websocket_api.websocket_command(
@@ -408,12 +409,15 @@ async def ws_setup_update(
 async def ws_setup_reset(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Remove BehavesWell Setup for the caller's own Person (DL-228)."""
+    """Remove a Person's BehavesWell Setup (administrators; DL-228, DL-244)."""
     await _async_person_change(
         hass,
         connection,
         msg,
         lambda entry: async_reset_setup(hass, entry, connection.user, msg["person_id"]),
+        lambda entry: {
+            "voice_deletion_outstanding": voice_deletion_outstanding(entry, msg["person_id"])
+        },
     )
 
 
@@ -1132,10 +1136,9 @@ async def ws_concierge_save(
 def ws_connections_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """The caller's own calendars, lists and mailboxes (WP-25, DL-139).
+    """A Person's calendars, lists and mailboxes (WP-25, DL-139, DL-244).
 
-    For anybody else's Person, an administrator's request included, it says only that they
-    are not the caller's own.
+    For the Person and administrators; anybody else is told only that they have no access.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
@@ -1157,7 +1160,7 @@ def ws_connections_get(
 async def ws_connections_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Save the caller's own connections; returns them again. The Person only (DL-139)."""
+    """Save a Person's connections; returns them again. The Person or an administrator."""
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return

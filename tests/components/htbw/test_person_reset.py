@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant.common import MockConfigEntry, MockUser
+from pytest_homeassistant.common import CLIENT_ID, MockConfigEntry, MockUser
 from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.htbw.const import STORE_HOUSEHOLD, STORE_TRUST
@@ -142,15 +142,76 @@ async def test_a_reset_returns_everything_to_unconfigured_and_keeps_the_person(
     await _ok(client, {"type": COMMAND_VOICE_CONSENT, "person_id": SAM, "decision": "grant"})
 
 
-async def test_only_an_administrators_own_setup_can_be_reset(
+async def _alex_consents(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> Any:
+    """Alex, signed in as themselves, gives consent; their connection is returned."""
+    user = MockUser(name="Alex").add_to_hass(hass)
+    user.mock_policy({"entities": True})
+    _person(hass, ALEX, user.id)
+    refresh = await hass.auth.async_create_refresh_token(user, CLIENT_ID)
+    alex = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    await _ok(alex, {"type": COMMAND_VOICE_CONSENT, "person_id": ALEX, "decision": "grant"})
+    return alex
+
+
+async def test_an_administrator_resets_another_person_and_the_record_says_so(
+    hass: HomeAssistant,
+    client: Any,
+    hass_admin_user: MockUser,
+    hass_ws_client: WebSocketGenerator,
+    setup_integration: MockConfigEntry,
+) -> None:
+    """DL-244: a reset ends another Person's consent, never recorded as their own act."""
+    alex = await _alex_consents(hass, hass_ws_client)
+    assert (await _get(client, ALEX))["reset_offered"] is True
+    result = await _reset(client, ALEX)
+    assert result["success"], result
+    assert result["result"]["voice_deletion_outstanding"] is False
+    assert ALEX not in people_setup(_content(setup_integration, STORE_HOUSEHOLD))
+    (consent,) = _content(setup_integration, STORE_TRUST)["consent"].values()
+    assert consent["state"] == "withdrawn"
+    last = consent["history"][-1]
+    assert (last["acting"], last["basis"]) == ("administrator", "administrator")
+    assert last["actor"] == hass_admin_user.id and last["authority"] is None
+    own = (await _get(alex, ALEX))["voice_identity"]["consent"]
+    assert own["state"] == "withdrawn" and own["decided_by"]["acting"] == "administrator"
+
+
+async def test_an_administrator_never_gives_another_persons_consent(
     client: Any, setup_integration: MockConfigEntry
 ) -> None:
-    """BW-REQ-2297: an administrator has no authority over another Person's consent."""
-    before = copy.deepcopy(_content(setup_integration, STORE_HOUSEHOLD))
-    assert (await _get(client, ALEX))["reset_offered"] is False
-    refused = await _reset(client, ALEX)
-    assert refused["error"]["code"] == "reset_not_authorized"
-    assert _content(setup_integration, STORE_HOUSEHOLD) == before
+    """DL-244: consent is given by the Person, signed in as themselves."""
+    refused = await _call(
+        client, {"type": COMMAND_VOICE_CONSENT, "person_id": ALEX, "decision": "grant"}
+    )
+    assert not refused["success"]
+    assert not _content(setup_integration, STORE_TRUST).get("consent")
+
+
+async def test_an_administrator_is_told_another_persons_voice_deletion_is_outstanding(
+    hass: HomeAssistant,
+    client: Any,
+    hass_ws_client: WebSocketGenerator,
+    setup_integration: MockConfigEntry,
+) -> None:
+    """DL-228 clause 7, DL-244: said in the answer, without showing the consent itself."""
+    await _alex_consents(hass, hass_ws_client)
+    evidence = setup_integration.runtime_data.voice_evidence
+    with (
+        patch.object(type(evidence), "app_configured", return_value=True),
+        patch.object(
+            type(evidence),
+            "async_delete_enrollment",
+            AsyncMock(return_value=("delete_failed", "unreachable")),
+        ),
+    ):
+        result = (await _reset(client, ALEX))["result"]
+    assert result["voice_deletion_outstanding"] is True
+    assert "consent" not in result["voice_identity"]
+
+
+async def test_a_person_who_does_not_exist_is_refused(client: Any) -> None:
+    """DL-228: only a current Home Assistant Person has a setup to reset."""
+    assert (await _reset(client, "synthetic_nobody"))["error"]["code"] == "reset_not_authorized"
 
 
 async def test_a_person_who_is_not_an_administrator_is_refused(
@@ -189,6 +250,7 @@ async def test_an_unconfirmed_voice_deletion_stays_pending_after_the_reset(
     ):
         result = await _reset(client, SAM)
     assert result["result"]["voice_identity"]["consent"]["deletion"]["status"] == "failed"
+    assert result["result"]["voice_deletion_outstanding"] is True
     pending = setup_integration.runtime_data.stores.stores[STORE_TRUST].pending_operations
     assert [op["person_id"] for op in pending] == [SAM]
 

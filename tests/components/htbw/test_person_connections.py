@@ -1,8 +1,8 @@
-"""A Person's own calendars, lists and mailboxes (WP-25, CAP-022; DL-139, DL-242, DL-243).
+"""A Person's own calendars, lists and mailboxes (WP-25, CAP-022; DL-139, DL-242 to DL-244).
 
 Verifies BW-REQ-1703, 1706, 2342, 2388, 2389, 2392 and 2406 to 2408, named in each test:
-only the Person connects or sees their own, by role, one owner each, kept with history in
-``htbw.trust``. Synthetic data only.
+only the Person and an administrator connect or see them, by role, one owner each, kept with
+history in ``htbw.trust``. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -215,17 +215,47 @@ async def test_a_person_connects_their_own_and_it_is_held_only_in_trust(home: Ho
     assert home.ids["alex"] not in str(_content(home.entry, STORE_HOUSEHOLD))
 
 
-async def test_an_administrator_neither_sees_nor_changes_another_persons(home: Home) -> None:
-    """BW-REQ-2406: not even that a connection exists is told to anybody else."""
-    before = await _get(home.admin)
-    assert (await _save(home.alex, calendars=[home.ids["alex"]]))["success"]
-    assert await _get(home.admin) == before == {"available": True, "own": False}
-    person = await _ok(home.admin, {"type": COMMAND_PEOPLE_GET, "person_id": ALEX})
-    assert home.ids["alex"] not in str(person) and "connection" not in str(person)
-    for changes in ({"calendars": []}, {"calendars": [home.ids["sam"]]}):
-        refused = await _save(home.admin, **changes)
-        assert refused["error"]["code"] == "connection_not_own"
-    assert connected_resources(_content(home.entry)) == {home.ids["alex"]}
+async def test_an_administrator_sets_up_another_persons(home: Home) -> None:
+    """BW-REQ-2406, DL-244: one list, whoever changed it, and the record says who did."""
+    assert (await _get(home.admin))["access"] == "administrator"
+    assert (await _save(home.admin, calendars=[home.ids["alex"]]))["success"]
+    mine = await _get(home.alex)
+    assert mine["access"] == "self"
+    assert _kinds(mine)["calendars"]["chosen"] == [home.ids["alex"]]
+    (raw,) = _content(home.entry)["connections"].values()
+    assert raw["person"] == ALEX and raw["connected"]["actor"] != home.alex_user.id
+    # The Person may end what an administrator connected, and the other way round.
+    assert (await _save(home.alex, calendars=[], mailbox=[home.ids["mail"]]))["success"]
+    assert (await _save(home.admin, mailbox=[]))["success"]
+    assert connected_resources(_content(home.entry)) == frozenset()
+
+
+async def test_nobody_else_sees_or_changes_a_persons(hass: HomeAssistant, home: Home) -> None:
+    """BW-REQ-2406: another household member isn't told even that a connection exists."""
+    nothing = {"available": True, "access": "none"}
+    assert await _get(home.alex, SAM) == nothing
+    assert (await _save(home.admin, SAM, calendars=[home.ids["sam"]]))["success"]
+    assert await _get(home.alex, SAM) == nothing
+    person = await _ok(home.alex, {"type": COMMAND_PEOPLE_GET, "person_id": SAM})
+    assert home.ids["sam"] not in str(person) and "connection" not in str(person)
+    for changes in ({"calendars": []}, {"calendars": [home.ids["alex"]]}):
+        refused = await _save(home.alex, SAM, **changes)
+        assert refused["error"]["code"] == "connection_not_authorized"
+    assert connected_resources(_content(home.entry)) == {home.ids["sam"]}
+
+
+async def test_an_administrator_connects_for_a_person_without_an_account(
+    hass: HomeAssistant, home: Home
+) -> None:
+    """BW-REQ-2407, DL-244: no login is needed; a Person who doesn't exist is refused."""
+    _person(hass, "synthetic_robin", None)
+    robin = {"type": COMMAND_SETUP_UPDATE, "person_id": "synthetic_robin"}
+    await _ok(home.admin, {**robin, "household_role": "household"})
+    saved = await _save(home.admin, "synthetic_robin", calendars=[home.ids["alex"]])
+    assert _kinds(saved["result"])["calendars"]["chosen"] == [home.ids["alex"]]
+    assert (await _get(home.admin, "synthetic_nobody"))["access"] == "none"
+    refused = await _save(home.admin, "synthetic_nobody", calendars=[home.ids["sam"]])
+    assert refused["error"]["code"] == "connection_not_authorized"
 
 
 async def test_one_resource_is_the_homes_or_one_persons(home: Home) -> None:
@@ -274,7 +304,7 @@ async def test_the_role_decides_what_is_offered_and_losing_it_keeps_what_is_conn
 
 
 async def test_only_what_the_persons_own_account_may_read_is_offered(home: Home) -> None:
-    """BW-REQ-2407: connecting never reaches past Home Assistant's own permissions."""
+    """BW-REQ-2407: nobody connects what their own account can't read in Home Assistant."""
     home.alex_user.mock_policy({"entities": {"entity_ids": {"calendar.alex": True}}})
     kinds = _kinds(await _get(home.alex))
     assert _ids(kinds["calendars"]) == {home.ids["alex"]} and _ids(kinds["mailbox"]) == set()
@@ -288,6 +318,12 @@ async def test_a_minor_connects_nothing_alone_and_may_still_disconnect(home: Hom
     await _ok(home.admin, {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "minor": True})
     view = await _get(home.alex)
     assert view["caretaker_managed"] is True
+    # An administrator sets it up for them (DL-244).
+    assert (await _get(home.admin))["caretaker_managed"] is False
+    connected = await _save(home.admin, calendars=[home.ids["alex"], home.ids["sam"]])
+    assert connected["success"]
+    assert (await _save(home.alex, calendars=[home.ids["alex"]]))["success"]
+    view = await _get(home.alex)
     assert _ids(_kinds(view)["calendars"]) == {home.ids["alex"]}
     refused = await _save(home.alex, mailbox=[home.ids["mail"]])
     assert refused["error"]["code"] == "connection_caretaker_required"
@@ -327,7 +363,7 @@ async def test_an_unreadable_trust_store_connects_and_shares_nothing(
     store = home.entry.runtime_data.stores.stores[STORE_TRUST]
     monkeypatch.setattr(store, "condition", StoreCondition.WRITE_BLOCKED)
     monkeypatch.setattr(type(home.entry.runtime_data.stores), "trust_available", False)
-    assert await _get(home.alex) == {"available": False, "own": True}
+    assert await _get(home.alex) == {"available": False, "access": "self"}
     refused = await _save(home.alex, calendars=[home.ids["alex"]])
     assert refused["error"]["code"] == "connections_unavailable"
     refused = await _call(

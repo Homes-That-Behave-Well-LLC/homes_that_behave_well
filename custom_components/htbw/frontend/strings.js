@@ -1121,22 +1121,35 @@ export const STRINGS = Object.freeze({
     }),
     connections: Object.freeze({
       title: "Connections",
-      intro:
-        "The calendars, lists and mailboxes that are yours. Only you can see or change these: " +
-        "not an administrator, and not anyone else in the Home.",
+      // Worded for the Person themselves, or for an administrator setting them up (DL-244).
+      self: Object.freeze({
+        intro:
+          "The calendars, lists and mailboxes that are yours. Only you and an administrator can " +
+          "see or change what's connected.",
+        kinds: Object.freeze({ calendars: "Your calendars", lists: "Your lists", mailbox: "Your mailboxes" }),
+        noneOffered:
+          "Nothing can be connected yet: your role isn't allowed to use calendars, lists or mail. " +
+          "An administrator chooses that under Capability permissions in Settings.",
+        notPermitted: "Your role no longer allows this, so it isn't used. It stays connected until it's cleared.",
+      }),
+      administrator: (name) =>
+        Object.freeze({
+          intro:
+            `The calendars, lists and mailboxes that are ${name}'s own. Only ${name} and an ` +
+            "administrator can see or change what's connected.",
+          kinds: Object.freeze({ calendars: "Calendars", lists: "Lists", mailbox: "Mailboxes" }),
+          noneOffered:
+            `Nothing can be connected yet: ${name}'s role isn't allowed to use calendars, lists or ` +
+            "mail. Choose that under Capability permissions in Settings.",
+          notPermitted: `${name}'s role no longer allows this, so it isn't used. It stays connected until it's cleared.`,
+        }),
       loading: "Loading…",
       cannotRead: "These settings can't be read right now.",
-      notOwn: (name) =>
-        `Calendars, lists and mailboxes are private. Only ${name} can connect or see their own, ` +
-        "signed in to their own Home Assistant account.",
+      noAccess: (name) =>
+        `Calendars, lists and mailboxes are private. Only ${name} and an administrator can see or change them.`,
       managed:
-        "A caretaker manages consent for you, so nothing new can be connected here. You can " +
-        "still disconnect something.",
-      noneOffered:
-        "Nothing can be connected yet: your role isn't allowed to use calendars, lists or mail. " +
-        "An administrator chooses that under Capability permissions in Settings.",
-      notPermitted: "Your role no longer allows this, so it isn't used. It stays connected until you clear it.",
-      kinds: Object.freeze({ calendars: "Your calendars", lists: "Your lists", mailbox: "Your mailboxes" }),
+        "A caretaker manages consent for you, so you can't connect something new yourself. An " +
+        "administrator can do it for you, and you can still disconnect something.",
       help: Object.freeze({
         calendars: "A calendar everyone shares belongs to the Home instead, in Settings.",
         lists: "A list everyone shares belongs to the Home instead, in Settings.",
@@ -1151,16 +1164,16 @@ export const STRINGS = Object.freeze({
       unavailable: (name) => `${name} (unavailable)`,
       disclosure:
         "Something already used by the Home or by another Person isn't listed. Disconnecting " +
-        "here deletes nothing from your account with the provider. The home doesn't read these " +
-        "for you yet: that arrives in a later update.",
+        "here deletes nothing from the account with the provider. The home doesn't read these " +
+        "yet: that arrives in a later update.",
       save: "Save connections",
       cancel: "Cancel",
       saved: "Saved.",
       working: "Saving…",
       errors: Object.freeze({
-        connection_not_own: "Only the Person themselves can change these. Nothing changed.",
-        connection_caretaker_required: "A caretaker manages consent for you, so nothing new can be connected. Nothing changed.",
-        connection_not_permitted: "Your role isn't allowed to use this. Nothing changed.",
+        connection_not_authorized: "Only the Person or an administrator can change these. Nothing changed.",
+        connection_caretaker_required: "A caretaker manages consent for you, so an administrator has to connect something new. Nothing changed.",
+        connection_not_permitted: "This Person's role isn't allowed to use this. Nothing changed.",
         connection_not_offered: "One of these can't be connected any more. Nothing changed. Open this page again to see what can.",
         connections_unavailable: "These settings can't be read right now. Nothing changed.",
         connections_not_saved: "The change couldn't be saved. Nothing changed.",
@@ -1254,6 +1267,9 @@ export const STRINGS = Object.freeze({
         // the Person's own choice.
         decidedByCaretaker: (name, when) =>
           `Recorded by ${name ?? "a former Person"}, as caretaker${when ? `, ${when}` : ""}.`,
+        // An administrator removed BehavesWell Setup (DL-244): not the Person's own choice.
+        decidedByAdministrator: (when) =>
+          `Withdrawn when an administrator removed BehavesWell Setup${when ? `, ${when}` : ""}.`,
         // A currently authorized caretaker managing another Person's consent (DL-232).
         delegated: Object.freeze({
           label: (name) => `${name}'s consent`,

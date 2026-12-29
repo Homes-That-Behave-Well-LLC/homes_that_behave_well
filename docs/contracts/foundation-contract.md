@@ -379,13 +379,14 @@ paragraph first placed them in the Person partition, against that boundary; noth
 - Who may view or act on the Home's mailbox and calendar is decided by Capability permissions for Mail
   and Calendar, role by role; nothing is granted by defining them.
 - A Person's own mailbox and calendar are connected in that Person's Setup, offered only where the
-  Person's role may use the capability, and stay private to that Person unless shared through a
-  delegated grant.
-- Only the Person, signed in to their own Home Assistant account, connects, disconnects or sees their own
-  calendars, lists and mailboxes; anyone else, an administrator included, is not told whether any is
+  Person's role may use the capability, and stay private to that Person and administrators unless shared
+  through a delegated grant (DL-244).
+- Only the Person, signed in to their own Home Assistant account, or an administrator (DL-244) connects,
+  disconnects or sees their own calendars, lists and mailboxes; anyone else is not told whether any is
   connected (DL-139).
-- Only what the Person's own Home Assistant account may already read is offered to connect. A Person whose
-  consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect.
+- Only what the Home Assistant account making the choice may already read is offered to connect. A Person
+  whose consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect; an
+  administrator may connect for them, and for a Person without a Home Assistant account (DL-244).
 - Disconnecting, or deleting the Person in Home Assistant, ends the connection and keeps its history; it
   changes nothing at the provider and never claims to.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
@@ -609,7 +610,7 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 | Caretaker relationships | Household (Person partition) | FR-04 (DL-231, DL-232, DL-234) | Admin | One `caretaker_of` record per subject and caretaker, by stable identifier (a native person_id for a Person; an animal or asset subject is recorded by Stewardship): the caretaker's role and capability scope for a Person subject, whose caretaker holds a role marked eligible as caretaker (DL-237) and is never a Minor (DL-234), active status, assignment and revocation evidence and actor. A Person is a caretaker exactly while they hold an active assignment, never by a flag, and may also receive care (DL-232). Accountability and scope only, never authority: acting for the Person needs a Delegated access grant (DL-57, DL-233). Not carried by Place recovery copies. |
 | Consent | Trust | FR-08 (DL-56, DL-232) | The Person, or their currently authorized caretaker | Governed record with history, one per Person; never recovered. |
 | Preferences | Household (Person partition) | FR-04 | The Person; admin | Interaction and Continuity preferences; learned Continuity records stay in htbw.truth. |
-| External-resource associations | Trust | FR-08 | The Person with consent | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |
+| External-resource associations | Trust | FR-08 | The Person, or a Home Assistant administrator (DL-244) | Moved from htbw.people: an association authorizes Core to read a Person's resource, so revocation must be immediate and never recovered. Credentials stay in the provider's native entry. |
 | General Questions authorization | Trust | FR-08 (DL-93, CAP-042) | Admin | Person-only scope; Room scope open (OD-100). |
 | Identity evidence | Explainability | FR-07 (Identity Assertions in htbw.identity, short retention) | Core | Identity Assertions in htbw.identity (short retention); captured into Explainability as evidence, never configuration or authorization. |
 | Voiceprint associations (identity association) | Household (Person partition) | FR-04; Voiceprints in App storage (FR-07) | Enrollment flow (OP-08) | Core-minted voice subject identifier to Person: says whose voice it is, confers no authority. Recovered only with explicit household confirmation; the App holds the Voiceprint. |

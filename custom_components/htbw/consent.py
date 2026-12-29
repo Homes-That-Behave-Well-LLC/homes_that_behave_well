@@ -56,9 +56,12 @@ BASIS_CARETAKER = "caretaker"
 ACTING_SELF = "self"
 ACTING_CARETAKER = "caretaker"
 BASIS_PERSON_REMOVED = "person_removed"
+# An administrator removed another Person's BehavesWell Setup (DL-244). It only withdraws:
+# nobody but the Person, or a caretaker with authority, ever gives consent.
+BASIS_ADMINISTRATOR = "administrator"
 SURFACE_PERSON_SETUP = "person_setup"
 SURFACE_HOME_ASSISTANT_PEOPLE = "home_assistant_people"
-# The Person withdrew by removing their own BehavesWell Setup (DL-228).
+# Withdrawn by Remove BehavesWell Setup (DL-228).
 SURFACE_SETUP_RESET = "person_setup_reset"
 
 
@@ -251,7 +254,8 @@ def apply_decision(
         "authority": dict(authority) if authority is not None else None,
     }
     if basis not in (BASIS_SELF, BASIS_CARETAKER):
-        # Home Assistant acted (a Person deleted there): neither the Person nor a caretaker.
+        # A Person deleted in Home Assistant, or an administrator's reset: neither the
+        # Person nor a caretaker acted.
         event["acting"] = basis
     section = content.setdefault(SECTION_CONSENT, {})
     if existing is None:

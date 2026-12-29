@@ -982,7 +982,7 @@ async function withConnections(path, { fail = null, isAdmin = false, view = {} }
   const original = ha.hass.callWS;
   ha.connections = {
     available: true,
-    own: true,
+    access: "self",
     caretaker_managed: false,
     kinds: [
       {
@@ -1001,7 +1001,7 @@ async function withConnections(path, { fail = null, isAdmin = false, view = {} }
   ha.hass.callWS = async (msg) => {
     if (msg.type === "htbw/people/connections/get") {
       ha.calls.push(msg);
-      return structuredClone(msg.person_id === "alex" ? ha.connections : { available: true, own: false });
+      return structuredClone(msg.person_id === "alex" ? ha.connections : { available: true, access: "none" });
     }
     if (msg.type === "htbw/people/connections/save") {
       ha.calls.push(msg);
@@ -1043,9 +1043,20 @@ test("BW-REQ-2388, BW-REQ-2389: a Person connects their own; a missing one stays
   assert.match(html(), /data-connections-saved/);
 });
 
-test("BW-REQ-2388: an administrator on another Person's page is told only who can see these", async () => {
-  const { html } = await withConnections("/people/sam/setup", { isAdmin: true });
-  assert.match(html(), /data-connections-private>Calendars, lists and mailboxes are private\. Only Sam can connect/);
+test("BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person", async () => {
+  const { ha, panel, html } = await withConnections("/people/alex/setup", { isAdmin: true, view: { access: "administrator" } });
+  assert.match(html(), /that are Alex(&#39;|')s own\. Only Alex and an administrator can see or change/);
+  assert.match(html(), /<legend>Calendars<\/legend>/);
+  assert.ok(!html().includes("Your calendars"));
+  tick(panel, "c1", true);
+  click(panel, { tag: "button", "data-action": "connections-save" });
+  await settle();
+  assert.equal(connectionSaves(ha).length, 1);
+});
+
+test("BW-REQ-2406: anybody else is told only who can see these", async () => {
+  const { html } = await withConnections("/people/sam/setup");
+  assert.match(html(), /data-connections-private>Calendars, lists and mailboxes are private\. Only Sam and an administrator can see/);
   assert.ok(!html().includes("data-connection="));
   assert.ok(!html().includes('data-action="connections-save"'));
 });
@@ -1072,7 +1083,7 @@ test("BW-REQ-2342: with no permission nothing is offered, and a Minor is told wh
 });
 
 // --- Remove BehavesWell Setup (DL-228, BW-REQ-2296, BW-REQ-2297) --------------------------------
-async function withReset({ offered = true, fail = null, deletion = null, answer = true } = {}) {
+async function withReset({ offered = true, fail = null, outstanding = false, answer = true } = {}) {
   const opened = await openAt("/people/alex/setup", { isAdmin: true });
   const { ha, panel } = opened;
   const original = ha.hass.callWS;
@@ -1086,17 +1097,13 @@ async function withReset({ offered = true, fail = null, deletion = null, answer 
         throw { code: fail };
       }
       done = true;
-      return {};
+      return { voice_deletion_outstanding: outstanding };
     }
     const result = await original(msg);
     if (msg.type !== "htbw/people/get") {
       return result;
     }
-    const person = { ...result, reset_offered: offered && !done };
-    if (done && deletion) {
-      person.voice_identity = { ...person.voice_identity, consent: { state: "withdrawn", actions: [], deletion: { status: deletion } } };
-    }
-    return person;
+    return { ...result, reset_offered: offered && !done };
   };
   await panel._loadData();
   await settle();
@@ -1133,7 +1140,7 @@ test("DL-228 clause 7: a reset says it is done only when no voice deletion is ou
   assert.deepEqual(done.resets(), [{ type: "htbw/people/setup/reset", person_id: "alex" }]);
   assert.match(done.html(), /data-reset-done>BehavesWell Setup was reset\.</);
   assert.ok(!done.html().includes('data-action="reset-setup"'));
-  const waiting = await withReset({ deletion: "failed" });
+  const waiting = await withReset({ outstanding: true });
   await waiting.press();
   assert.match(waiting.html(), /data-reset-done>BehavesWell Setup was reset, except that deleting the voice data/);
 });

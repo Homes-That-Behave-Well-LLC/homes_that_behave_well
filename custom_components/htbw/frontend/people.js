@@ -183,6 +183,9 @@ function decidedAtText(consent) {
   if (by && by.acting === "caretaker") {
     return C.decidedByCaretaker(by.name ?? null, date);
   }
+  if (by && by.acting === "administrator") {
+    return C.decidedByAdministrator(date);
+  }
   return date ? C.decidedAt(date) : "";
 }
 
@@ -606,7 +609,7 @@ function signInText(account) {
 // A Person's Setup tab, in Framework sections (DL-239, standard section 14.5): Care and
 // responsibility (Role, Minor and Caretaker, one form with one protected Save) under
 // Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
-// Person (edited in the Person dialog) and the Person's own connections (DL-139) under Foundation. A responsibility with nothing
+// Person (edited in the Person dialog) and the Person's connections (DL-139, DL-244) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
 export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
@@ -654,7 +657,7 @@ function resetCard(person, reset) {
     return "";
   }
   const pending = Boolean(reset && reset.pending);
-  const outstanding = ["pending", "failed"].includes(person.voice_identity?.consent?.deletion?.status);
+  const outstanding = Boolean(reset && reset.outstanding);
   const result = !reset || pending
     ? ""
     : reset.error

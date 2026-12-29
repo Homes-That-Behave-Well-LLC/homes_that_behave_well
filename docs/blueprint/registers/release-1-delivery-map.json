@@ -33383,7 +33383,7 @@
    "carried_reason": null,
    "state": "OWNER ACCEPTED",
    "implementation": "OWNER ACCEPTED",
-   "tests": 5,
+   "tests": 4,
    "acceptance": "OWNER ACCEPTED (requirement level: WP-20, DL-229, Core 0.8.1 WP-20 correction retest (HA-DEV, Owner runtime validation after an Owner restart))",
    "work_packages": [
     "WP-20"
@@ -34933,7 +34933,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 1,
+   "tests": 2,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-26"
@@ -34947,7 +34947,7 @@
    "carried_reason": null,
    "state": "VERIFIED",
    "implementation": "AUTOMATED VERIFIED",
-   "tests": 2,
+   "tests": 3,
    "acceptance": "NOT ACCEPTED",
    "work_packages": [
     "WP-26"
