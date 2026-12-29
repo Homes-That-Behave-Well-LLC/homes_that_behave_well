@@ -116,8 +116,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 status | Requirements |
 |---|---|
 | AUTOMATED VERIFIED | 131 |
-| IMPLEMENTED | 476 |
-| NOT STARTED | 1203 |
+| IMPLEMENTED | 477 |
+| NOT STARTED | 1202 |
 | OWNER ACCEPTED | 113 |
 | OWNER RUNTIME VERIFIED | 30 |
 | PARTIAL | 446 |
@@ -219,7 +219,7 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 ## 7. Gold release blockers (view G)
 
-16 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
+15 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
 
 | ID | Tier | Rule | Assessed | Release-blocking status |
 |---|---|---|---|---|
@@ -228,7 +228,6 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | BW-REQ-1937 | Bronze | [has-entity-name](https://contributors.home-assistant.io/core/quality-scale/has-entity-name/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1946 | Silver | [entity-unavailable](https://contributors.home-assistant.io/core/quality-scale/entity-unavailable/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1949 | Silver | [parallel-updates](https://contributors.home-assistant.io/core/quality-scale/parallel-updates/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
-| BW-REQ-1951 | Silver | [test-coverage](https://contributors.home-assistant.io/core/quality-scale/test-coverage/) | FAIL | YES (assessed FAIL) |
 | BW-REQ-1952 | Gold | [devices](https://contributors.home-assistant.io/core/quality-scale/devices/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1953 | Gold | [diagnostics](https://contributors.home-assistant.io/core/quality-scale/diagnostics/) | PASS | RE-ASSESS FOR RELEASE 1.0 (PASS today; scope grows with CAP-060 and CAP-122, DL-158 addendum) |
 | BW-REQ-1963 | Gold | [dynamic-devices](https://contributors.home-assistant.io/core/quality-scale/dynamic-devices/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
@@ -246,8 +245,8 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 |---|---|
 | REQUIREMENT | 360 |
 | FEATURE-LEVEL ONLY | 633 |
-| UNRESOLVED | 191 |
-| Total | 1184 |
+| UNRESOLVED | 264 |
+| Total | 1257 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.

@@ -3239,7 +3239,7 @@
    "objective": "Gold evidence completion (all rules, including those that lose their exemption when entities and devices appear) and External Storage documentation (#213).",
    "deliverables": [
     "Quality checklist evidence",
-    "More than 95 % test coverage of every module: raise or clear every entry of BELOW in scripts/check_coverage.py (test-coverage, Silver; DL-253)",
+    "More than 95 % test coverage of every module, enforced by scripts/check_coverage.py (test-coverage, Silver; DL-253)",
     "Panel text through a translation mechanism, and right-to-left layout, in MS-6 (DL-253)",
     "Optional: App AppArmor profile, App icon and logo, manifest connectivity"
    ],

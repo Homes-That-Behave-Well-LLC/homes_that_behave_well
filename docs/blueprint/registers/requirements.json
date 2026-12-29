@@ -81,8 +81,8 @@
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 131,
-   "IMPLEMENTED": 476,
-   "NOT STARTED": 1203,
+   "IMPLEMENTED": 477,
+   "NOT STARTED": 1202,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 446
@@ -94,8 +94,8 @@
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 131,
-   "IMPLEMENTED": 476,
-   "NOT STARTED": 1240,
+   "IMPLEMENTED": 477,
+   "NOT STARTED": 1239,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 446
@@ -137882,10 +137882,10 @@
     "rule": "test-coverage",
     "tier": "Silver",
     "official_reference": "https://contributors.home-assistant.io/core/quality-scale/test-coverage/",
-    "assessed_status": "FAIL",
-    "assessment_evidence": "Measured 2026-12-29: 92.5 % overall; 19 of 47 modules at or below 95 % (BELOW in scripts/check_coverage.py). CI now fails if any module drops. Earlier evidence: 100 % of every module (official pytest harness, 2026-11-08; External Storage Foundation module added 2026-11-10, tests/components/htbw/test_external_storage.py, including idempotence and sibling-ownership-safety coverage per DL-151 SS2.6). #212 adds tests/components/htbw/test_voice_identity.py, which tests each readiness prerequisite, each App outcome, enable/disable, file-safe removal, and diagnostics. The line-coverage percentage was",
+    "assessed_status": "PASS",
+    "assessment_evidence": "Measured 2026-12-29: 98.8 % overall, and every module is above 95 %. It was 92.5 % with 19 of 47 modules at or below 95 % when first measured that day. scripts/check_coverage.py fails CI if any module is at or below 95 %, with no exceptions (DL-253). Earlier evidence: 100 % of every module (official pytest harness, 2026-11-08; External Storage Foundation module added 2026-11-10, tests/components/htbw/test_external_storage.py, including idempotence and sibling-ownership-safety coverage per DL-151 SS2.6). #212 adds tests/components/htbw/test_voice_identity.py, which tests each readiness prerequi",
     "gate": "GOLD GATE",
-    "release_blocking": "YES (assessed FAIL)",
+    "release_blocking": "NO (assessed PASS)",
     "responsible_component": "CMP-CORE"
    },
    "source": {
@@ -137925,8 +137925,8 @@
    "test_coverage": "FEATURE-LEVEL ONLY (13 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "NOT STARTED",
-    "basis": "rule assessed FAIL",
+    "status": "IMPLEMENTED",
+    "basis": "rule assessed PASS in home-assistant-quality.md",
     "modules": []
    },
    "owner_runtime_evidence": null,

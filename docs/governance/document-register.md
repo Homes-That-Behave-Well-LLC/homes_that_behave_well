@@ -2021,6 +2021,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (English voice enrollment phrases, DL-255; Issue #163).** No new Markdown file. `decision-ledger.md` adds DL-255. `../architecture/adr-wyoming-compatible-voice-evidence-runtime.md` §33.2 lists the ten approved English enrollment phrases.
 
+**Revised 2026-12-29 (test coverage of every module, WP-70; Issue #259).** No new Markdown file and no new decision. `home-assistant-quality.md` records that `test-coverage` now passes and that no tier is claimed until every rule is assessed again. `../../README.md` follows the coverage check. `../blueprint/release-1-implementation-baseline.md` is 0.54.0.
+
 ---
 
 ## Related documents

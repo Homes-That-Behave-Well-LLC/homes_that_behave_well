@@ -94,13 +94,16 @@ def _trust_held(trust: Mapping[str, Any], person_id: str) -> tuple[bool, bool]:
 def _removable(household: Mapping[str, Any], trust: Mapping[str, Any], person_id: str) -> bool:
     """Whether the household or the Person configured anything (BW-REQ-2297).
 
-    An agent alone does not count: BehavesWell makes one for any permitted Person.
+    An agent alone does not count: BehavesWell makes one for any permitted Person. Every
+    record is read whatever the others hold, so an unreadable one always raises ``ValueError``.
     """
-    return (
-        person_id in people_setup(household)
-        or person_key(person_id) in profiles(household)
-        or bool(_caretakers(household, person_id))
-        or any(_trust_held(trust, person_id))
+    return any(
+        (
+            person_id in people_setup(household),
+            person_key(person_id) in profiles(household),
+            bool(_caretakers(household, person_id)),
+            *_trust_held(trust, person_id),
+        )
     )
 
 

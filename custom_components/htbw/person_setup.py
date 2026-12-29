@@ -447,8 +447,8 @@ def apply_assignment(
         raise PersonSetupError(ERR_INVALID)
     if subject_id == caretaker_id:
         raise PersonSetupError(ERR_SELF_ASSIGNMENT)
-    caretaker = people_setup(content).get(caretaker_id, NO_SETUP)
     try:
+        caretaker = people_setup(content).get(caretaker_id, NO_SETUP)
         eligible = caretaker_eligible_roles(content)
     except ValueError as err:
         raise PersonSetupError(ERR_INVALID) from err

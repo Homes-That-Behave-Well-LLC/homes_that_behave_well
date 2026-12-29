@@ -385,8 +385,7 @@ python scripts/check_coverage.py "$test_artifacts/coverage.json"
 ```
 
 Set `COVERAGE_FILE="$test_artifacts/.coverage"` first, so the measurement stays outside the repository.
-The last command fails when a module drops below its limit: more than 95 % for every module (Home
-Assistant's Silver rule), or the recorded percentage for one that does not meet the rule yet.
+The last command fails unless every module is more than 95 % covered (Home Assistant's Silver rule).
 
 The application panel's plain-JavaScript modules (Issue #226) have their own gate,
 Node's built-in test runner, with no npm packages or build step. Run it on the same

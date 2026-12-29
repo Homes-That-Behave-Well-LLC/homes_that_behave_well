@@ -39,7 +39,7 @@
   {
    "n": 3,
    "metric": "Release 1.0 requirements already implemented (in whole or part)",
-   "value": 1196,
+   "value": 1197,
    "source": "requirements.json implementation.status",
    "rule": "implementation status other than NOT STARTED (feature-level evidence). Not a delivery status and not additive with metrics 4 to 6: it is the sum of REFACTOR REQUIRED, RETAIN, PARTIALLY IMPLEMENTED and the implemented requirements that are BLOCKED or VERIFICATION ONLY (see the reconciliation below the delivery table)"
   },
@@ -45693,7 +45693,7 @@
    "cross_cutting": true,
    "blocking": [],
    "existing_tests": "FEATURE-LEVEL ONLY",
-   "implementation": "NOT STARTED",
+   "implementation": "IMPLEMENTED",
    "verification": [
     "WP-14",
     "WP-70",

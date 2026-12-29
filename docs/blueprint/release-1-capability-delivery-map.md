@@ -53,7 +53,7 @@
 | 3 | **MS-5 Explainability and Evidence** | Every decision is captured with its correlation identity; a household member asks 'why' through Assist and receives a governed explanation; evidence packages, backup, retention, portability and erasure behave as contracted, with or without the optional App. | 0 / 0 / 4 / 199 / 0 | 0 / 10 | MS-1 | MA-5 Explainability | Not authorized |
 | 4 | **MS-3 Home Awareness: Truth, Environment, Assets and Stewardship** | BehavesWell turns commissioned sources into current and historical Facts per Place and Person, evaluates Asset environmental risk and stewardship obligations, adopts Asset Intelligence records once, and exposes governed entities and events for native automations. | 0 / 0 / 0 / 368 / 21 | 0 / 7 | MS-1, MS-2 | MA-3 Home awareness (exceptions E-2) | Not authorized |
 | 5 | **MS-4 Voice, Concierge, Communication and Continuity** | A household member asks by voice in a Place; Concierge resolves the request against the Room Capability Model and the Person's authority, delivers messages across surfaces, restores experiences and follows the Person, and routes general questions through governed reasoning. | 0 / 9 / 23 / 355 / 0 | 0 / 5 | MS-1, MS-2, MS-3 | MA-4 Voice and Concierge | Not authorized |
-| 6 | **MS-6 Release Readiness** | BehavesWell Core installs, upgrades, backs up, diagnoses, repairs and removes cleanly; Gold is evidenced rule by rule with Platinum progress; performance meets the Owner's targets; product icons are approved; predecessor retirement criteria are set. | 0 / 14 / 105 / 1 / 96 | 2 / 8 | MS-1, MS-2, MS-3, MS-4, MS-5 | MA-6 Release readiness | WP-00 and WP-01 in Owner review; nothing else authorized |
+| 6 | **MS-6 Release Readiness** | BehavesWell Core installs, upgrades, backs up, diagnoses, repairs and removes cleanly; Gold is evidenced rule by rule with Platinum progress; performance meets the Owner's targets; product icons are approved; predecessor retirement criteria are set. | 0 / 14 / 106 / 0 / 96 | 2 / 8 | MS-1, MS-2, MS-3, MS-4, MS-5 | MA-6 Release readiness | WP-00 and WP-01 in Owner review; nothing else authorized |
 <!-- /generated:summary -->
 
 <!-- generated:comparison -->
@@ -383,8 +383,7 @@ its reason (DL-221). It is counted in the milestone that delivers it.
 | State | Requirements |
 |---|---|
 | VERIFIED | BW-REQ-1246 to BW-REQ-1253, BW-REQ-1794, BW-REQ-1943, BW-REQ-1953, BW-REQ-1955, BW-REQ-1970, BW-REQ-2259 |
-| IMPLEMENTED | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1917 to BW-REQ-1920, BW-REQ-1922 to BW-REQ-1942, BW-REQ-1944 to BW-REQ-1950, BW-REQ-1952, BW-REQ-1954, BW-REQ-1956 to BW-REQ-1969, BW-REQ-1971 to BW-REQ-1975, BW-REQ-2091 to BW-REQ-2107, BW-REQ-2242, BW-REQ-2244, BW-REQ-2247 |
-| NOT IMPLEMENTED | BW-REQ-1951 |
+| IMPLEMENTED | BW-REQ-1147 to BW-REQ-1155, BW-REQ-1158, BW-REQ-1161, BW-REQ-1164 to BW-REQ-1165, BW-REQ-1167, BW-REQ-1355 to BW-REQ-1361, BW-REQ-1789 to BW-REQ-1790, BW-REQ-1795, BW-REQ-1797, BW-REQ-1807 to BW-REQ-1809, BW-REQ-1896, BW-REQ-1898 to BW-REQ-1900, BW-REQ-1917 to BW-REQ-1920, BW-REQ-1922 to BW-REQ-1942, BW-REQ-1944 to BW-REQ-1952, BW-REQ-1954, BW-REQ-1956 to BW-REQ-1969, BW-REQ-1971 to BW-REQ-1975, BW-REQ-2091 to BW-REQ-2107, BW-REQ-2242, BW-REQ-2244, BW-REQ-2247 |
 | BLOCKED | BW-REQ-1036 to BW-REQ-1129, BW-REQ-1978, BW-REQ-1982 |
 <!-- /generated:ranges -->
 
