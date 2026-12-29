@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1314,
-  "cited": 179,
+  "cases": 1315,
+  "cited": 180,
   "file_level_only": 1135
  },
  "entries": [
@@ -14055,6 +14055,27 @@
    "behaviour": "DL-259: None is Confirm person off; what declares nothing is always confirmed.",
    "cites": [
     "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_what_a_new_installation_confirms",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "DL-261: Open starts off, Confirm and Strict start on, for all BehavesWell describes.",
+   "cites": [
+    "DL-261"
    ],
    "components": [],
    "capabilities": [],
@@ -29774,7 +29795,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 362,
-  "UNRESOLVED": 319,
+  "UNRESOLVED": 320,
   "FEATURE-LEVEL ONLY": 633
  }
 }

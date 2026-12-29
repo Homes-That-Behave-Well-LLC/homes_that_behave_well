@@ -51,8 +51,6 @@ from .home_resources import NamedResources
 from .vocabulary import (
     RISK_CONVENIENCE,
     RISK_DISCLOSURE,
-    RISK_FINANCIAL,
-    RISK_SECURITY,
     capability_definition,
 )
 
@@ -222,12 +220,13 @@ def confirms(content: Mapping[str, Any], capability: str, operation: str) -> boo
 
 
 def suggested_level(capability: str, operation: str) -> str:
-    """Where one thing's level starts: locks, alarms and doors also ask for an approval."""
+    """Where one thing's level starts (Owner, DL-261): Moderate, or Very High with an approval
+    for operating what was Strict, such as a lock."""
     definition = capability_definition(capability)
     risk = operation_risk(capability, operation)
     if risk in (RISK_CONVENIENCE, RISK_DISCLOSURE) or (definition and definition.evidence_enough):
         return BAND_MODERATE
-    return f"{BAND_HIGH}{APPROVAL}" if risk in (RISK_SECURITY, RISK_FINANCIAL) else BAND_HIGH
+    return f"{BAND_VERY_HIGH}{APPROVAL}"
 
 
 def split_level(level: str) -> tuple[str, bool]:

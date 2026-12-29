@@ -103,16 +103,32 @@ def _level(content: dict[str, Any], owner: str = ALEX, resource: str = "c1") -> 
         *((c, "view", None) for c in ("weather", "news", "temperature", "humidity", "pm25")),
         *((c, "view", None) for c in ("occupancy", "binary_sensor.motion")),
         *((c, "view", "moderate") for c in ("calendar", "mail", "lists", "lock")),
-        *((c, "view", "moderate") for c in ("sensor.battery", "not a capability!")),
+        *((c, "view", "moderate") for c in ("sensor.power", "not a capability!")),
         *((c, "control", "moderate") for c in ("valve", "water_heater")),
-        *((c, "control", "high") for c in ("siren", "lawn_mower")),
-        *((c, "control", "high+approval") for c in ("lock", "alarm_control_panel", "door_access")),
+        *((c, "control", "very_high+approval") for c in ("siren", "lawn_mower", "lock")),
+        *((c, "control", "very_high+approval") for c in ("alarm_control_panel", "door_access")),
     ],
 )
 def test_where_each_capability_starts(capability: str, operation: str, level: str | None) -> None:
     """DL-259: None is Confirm person off; what declares nothing is always confirmed."""
     assert suggested_confirm(capability, operation) is (level is not None)
     assert suggested_level(capability, operation) == (level or "moderate")
+
+
+def test_what_a_new_installation_confirms() -> None:
+    """DL-261: Open starts off, Confirm and Strict start on, for all BehavesWell describes."""
+    start = {
+        operation: {c for c in CATALOG if suggested_confirm(c, operation)}
+        & {c for c in CATALOG if operation in applicable_operations(c)}
+        for operation in ("view", "control")
+    }
+    private = {"calendar", "todo", "ai_tasks", "notifications", "text_to_speech", "camera"}
+    guarded = {"lock", "alarm_control_panel", "door_access", "siren", "lawn_mower"}
+    guarded |= {"valve", "water_heater", "voice_assistant"}
+    told = {"mail", "assets", "household_energy", "speech_to_text", "leak", "vibration"}
+    assert start == {"view": private | guarded | told, "control": private | guarded}
+    everyday = ("sensor.battery", "binary_sensor.battery", "binary_sensor.motion")
+    assert not any(suggested_confirm(c, "view") for c in everyday)
 
 
 def test_every_capability_declares_a_class() -> None:
@@ -373,7 +389,7 @@ async def test_a_rooms_lock_has_one_level_wherever_it_is_shown(
     assert created["success"], created
     page = f"place:{hall}"
     (entry,) = await _get(home.admin, page)
-    assert entry["levels"]["control"]["level"] == "high+approval"
+    assert entry["levels"]["control"]["level"] == "very_high+approval"
     assert entry["levels"]["view"]["level"] == "moderate"
     saved = await _put(home.admin, page, {"lock|Front door": {"control": "high"}})
     assert saved["success"], saved
@@ -394,6 +410,8 @@ async def test_a_place_that_uses_postures_can_confirm_who_changes_them(
     den = ar.async_get(hass).async_create("Study").id
     await _ok(home.admin, {"type": COMMAND_ROOMS_CREATE, "area_id": den})
     await _ok(home.admin, {"type": COMMAND_PLACE_POSTURES_SETUP, "area_id": den, "enabled": True})
+    assert await _get(home.admin, f"place:{den}") == [], "DL-261: it starts off"
+    assert (await _confirm(home.admin, "room_posture", view=True, control=True))["success"]
     (entry,) = await _get(home.admin, f"place:{den}")
     assert (entry["name"], entry["capability"]) == ("", "room_posture")
     assert (await _confirm(home.admin, "room_posture", view=False, control=False))["success"]

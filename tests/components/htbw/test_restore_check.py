@@ -436,7 +436,7 @@ async def test_a_rooms_and_guests_levels_the_restore_put_back_are_listed(home: H
     await home.restore(copied)
     listed = await _changes(home)
     assert len(listed) == 2, listed
-    assert any("Front door (Rooms)" in x and "High, with 2nd approval" in x for x in listed)
+    assert any("Front door (Rooms)" in x and "Very high, with 2nd approval" in x for x in listed)
     assert any("(Guest)" in x and "is Moderate again" in x for x in listed)
 
 

@@ -2037,6 +2037,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (the established identity levels for how sure to be who asks, DL-260; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-260 and what it supersedes; `../contracts/operational-trust-contract.md` names the five levels. `../blueprint/release-1-implementation-baseline.md` is version 0.61.0.
 
+**Revised 2026-12-29 (which capabilities start with Confirm person on, DL-261; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-261 and what it supersedes; `../contracts/operational-trust-contract.md` adds the everyday readings and Room Posture. `../blueprint/release-1-implementation-baseline.md` is version 0.62.0.
+
 ---
 
 ## Related documents

@@ -187,7 +187,7 @@ class Capability:
     # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
     # one that needs no identity (``security_levels``).
     risk: str = RISK_DISCLOSURE
-    # Operating it starts at ``moderate``, not ``high`` as its class does
+    # Operating it starts at ``moderate``, not ``very_high`` as its class does
     # (Owner, DL-257: water and gas are not as strict as security).
     evidence_enough: bool = False
 
@@ -202,8 +202,8 @@ def _sensor(*device_classes: str) -> tuple[CapabilityRule, ...]:
 
 
 def _comfort(*rules: CapabilityRule) -> Capability:
-    """A temperature, humidity or air quality reading: comfort, so nobody need be recognized
-    to hear it (Owner, DL-257)."""
+    """An everyday reading, such as temperature, air quality or light level: nobody need be
+    recognized to hear it (Owner, DL-257, DL-261)."""
     return Capability(rules, category=_ENV, risk=RISK_CONVENIENCE)
 
 
@@ -263,7 +263,7 @@ CATALOG: dict[str, Capability] = {
     ),
     "humidity": _comfort(*_sensor("humidity")),
     "dew_point": _comfort(CapabilityRule("sensor", "temperature", translation_key="dew_point")),
-    "illuminance": Capability(_sensor("illuminance"), category=_ENV),
+    "illuminance": _comfort(*_sensor("illuminance")),
     "carbon_dioxide": _comfort(*_sensor("carbon_dioxide")),
     "carbon_monoxide": _comfort(
         *_sensor("carbon_monoxide"),
@@ -278,8 +278,8 @@ CATALOG: dict[str, Capability] = {
     "pm1": _comfort(*_sensor("pm1")),
     "pm25": _comfort(*_sensor("pm25")),
     "pm10": _comfort(*_sensor("pm10")),
-    "noise": Capability(_sensor("sound_pressure"), category=_ENV),
-    "pressure": Capability(_sensor("pressure", "atmospheric_pressure"), category=_ENV),
+    "noise": _comfort(*_sensor("sound_pressure")),
+    "pressure": _comfort(*_sensor("pressure", "atmospheric_pressure")),
     "leak": Capability((CapabilityRule("binary_sensor", "moisture"),), category=_ENV),
     "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),), category=_ENV),
     # Somebody is there, never who: comfort (Owner, DL-258). Naming who is home is not a capability.
@@ -379,7 +379,12 @@ CATALOG: dict[str, Capability] = {
     ),
     # BehavesWell's own (DL-236): available while a Place uses Room Postures.
     "room_posture": Capability(
-        (), category="behaveswell", control=True, room_vocabulary=False, behaveswell=True
+        (),
+        category="behaveswell",
+        control=True,
+        room_vocabulary=False,
+        behaveswell=True,
+        risk=RISK_CONVENIENCE,
     ),
 }
 
@@ -578,8 +583,12 @@ def _is_slug(value: str) -> bool:
 
 
 # Derived capabilities whose class is not the undeclared one: motion, like occupancy, says that
-# somebody is there and not who (Owner, DL-258).
-_DERIVED_RISKS = {"binary_sensor.motion": RISK_CONVENIENCE}
+# somebody is there and not who (Owner, DL-258); a battery is an everyday reading (Owner, DL-261).
+_DERIVED_RISKS = {
+    "binary_sensor.motion": RISK_CONVENIENCE,
+    "binary_sensor.battery": RISK_CONVENIENCE,
+    "sensor.battery": RISK_CONVENIENCE,
+}
 
 
 def capability_definition(capability: str) -> Capability | None:
