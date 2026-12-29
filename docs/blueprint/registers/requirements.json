@@ -81,8 +81,8 @@
   },
   "release_1_by_implementation": {
    "AUTOMATED VERIFIED": 112,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1202,
+   "IMPLEMENTED": 476,
+   "NOT STARTED": 1203,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 460
@@ -94,8 +94,8 @@
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 112,
-   "IMPLEMENTED": 477,
-   "NOT STARTED": 1239,
+   "IMPLEMENTED": 476,
+   "NOT STARTED": 1240,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
    "PARTIAL": 460
@@ -80528,7 +80528,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80600,7 +80602,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80673,7 +80677,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80745,7 +80751,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80817,7 +80825,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80889,7 +80899,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -80962,7 +80974,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81034,7 +81048,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81106,7 +81122,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81308,7 +81326,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81511,7 +81531,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81713,7 +81735,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -81786,7 +81810,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -87516,7 +87542,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87582,7 +87610,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87660,7 +87690,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87729,7 +87761,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87795,7 +87829,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87861,7 +87897,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87930,7 +87968,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -87997,7 +88037,9 @@
    },
    "owner_runtime_evidence": "feature-level HA-DEV runtime verified",
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-16",
@@ -125416,7 +125458,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -125488,7 +125532,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -125780,7 +125826,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -125852,7 +125900,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -125990,7 +126040,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
     "responsibility": "FR-15",
@@ -126718,7 +126770,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -126785,7 +126838,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -126852,7 +126906,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "SOURCE REQUIRING REVIEW",
    "architecture": {
@@ -133443,7 +133498,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -133590,7 +133646,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -133657,7 +133714,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "ARCHITECTURAL CONSTRAINT",
    "architecture": {
@@ -133724,7 +133782,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "CONFIRMED REQUIREMENT",
    "architecture": {
@@ -135364,7 +135423,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135438,7 +135498,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135512,7 +135573,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135586,7 +135648,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135660,7 +135723,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135734,7 +135798,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135808,7 +135873,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135882,7 +135948,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -135956,7 +136023,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136030,7 +136098,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136104,7 +136173,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136178,7 +136248,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136252,7 +136323,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136326,7 +136398,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136400,7 +136473,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136474,7 +136548,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136548,7 +136623,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136622,7 +136698,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136696,7 +136773,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136770,7 +136848,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136844,7 +136923,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136920,7 +137000,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -136994,7 +137075,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137068,7 +137150,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137142,7 +137225,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137216,7 +137300,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137290,7 +137375,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137364,7 +137450,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137438,7 +137525,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137462,10 +137550,10 @@
     "rule": "test-coverage",
     "tier": "Silver",
     "official_reference": "https://contributors.home-assistant.io/core/quality-scale/test-coverage/",
-    "assessed_status": "PASS",
-    "assessment_evidence": "100 % of every module (official pytest harness, 2026-11-08; External Storage Foundation module added 2026-11-10, tests/components/htbw/test_external_storage.py, including idempotence and sibling-ownership-safety coverage per DL-151 SS2.6). #212 adds tests/components/htbw/test_voice_identity.py, which tests each readiness prerequisite, each App outcome, enable/disable, file-safe removal, and diagnostics. The line-coverage percentage was not re-measured for #212 (pytest-cov is not installed in the standing WSL environment).",
+    "assessed_status": "FAIL",
+    "assessment_evidence": "Measured 2026-12-29: 92.5 % overall; 19 of 47 modules at or below 95 % (BELOW in scripts/check_coverage.py). CI now fails if any module drops. Earlier evidence: 100 % of every module (official pytest harness, 2026-11-08; External Storage Foundation module added 2026-11-10, tests/components/htbw/test_external_storage.py, including idempotence and sibling-ownership-safety coverage per DL-151 SS2.6). #212 adds tests/components/htbw/test_voice_identity.py, which tests each readiness prerequisite, each App outcome, enable/disable, file-safe removal, and diagnostics. The line-coverage percentage was",
     "gate": "GOLD GATE",
-    "release_blocking": "NO (assessed PASS)",
+    "release_blocking": "YES (assessed FAIL)",
     "responsible_component": "CMP-CORE"
    },
    "source": {
@@ -137505,14 +137593,15 @@
    "test_coverage": "FEATURE-LEVEL ONLY (13 feature test cases; mapping pending, WP-03)",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "IMPLEMENTED",
-    "basis": "rule assessed PASS in home-assistant-quality.md",
+    "status": "NOT STARTED",
+    "basis": "rule assessed FAIL",
     "modules": []
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137586,7 +137675,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137665,7 +137755,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137739,7 +137830,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137815,7 +137907,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137889,7 +137982,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -137963,7 +138057,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138037,7 +138132,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138111,7 +138207,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138185,7 +138282,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138259,7 +138357,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138333,7 +138432,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138407,7 +138507,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138481,7 +138582,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138555,7 +138657,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138629,7 +138732,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138703,7 +138807,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138777,7 +138882,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138851,7 +138957,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -138928,7 +139035,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139002,7 +139110,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139076,7 +139185,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139150,7 +139260,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139224,7 +139335,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139298,7 +139410,8 @@
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
    "required_decisions": [
-    "DEC-07"
+    "DEC-07",
+    "DL-253"
    ],
    "requirement_class": "QUALITY OBLIGATION",
    "architecture": {
@@ -139493,7 +139606,9 @@
    },
    "owner_runtime_evidence": null,
    "acceptance_status": "NOT ACCEPTED",
-   "required_decisions": [],
+   "required_decisions": [
+    "DL-253"
+   ],
    "requirement_class": "DEFINITION GAP",
    "architecture": {
     "responsibility": "FR-16",

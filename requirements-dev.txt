@@ -4,5 +4,8 @@ pytest-homeassistant==2026.12.4
 # Core 2026.12.4's own pin (homeassistant/package_constraints.txt). Unconstrained, pip
 # installs a newer release whose API the harness's Bluetooth fixtures no longer match.
 habluetooth==7.2.1
+# Core 2026.12.4's own test pins (requirements_test.txt).
+coverage==7.17.3
+pytest-cov==7.1.0
 ruff
 mypy

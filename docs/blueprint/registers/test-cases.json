@@ -19679,10 +19679,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Remove my voice profile asks first; a refusal from the backend is shown, not hidden",
+   "id": "tests/frontend/people-panel.test.mjs::Delete my voice profile asks first; a refusal from the backend is shown, not hidden",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Remove my voice profile asks first; a refusal from the backend is shown, not hidden",
+   "behaviour": "Delete my voice profile asks first; a refusal from the backend is shown, not hidden",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -20813,10 +20813,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people.test.mjs::granted consent offers Withdraw and, with a voice profile, Remove my voice profile; no disclosure",
+   "id": "tests/frontend/people.test.mjs::granted consent offers Withdraw and, with a voice profile, Delete my voice profile; no disclosure",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
-   "behaviour": "granted consent offers Withdraw and, with a voice profile, Remove my voice profile; no disclosure",
+   "behaviour": "granted consent offers Withdraw and, with a voice profile, Delete my voice profile; no disclosure",
    "cites": [],
    "components": [],
    "capabilities": [],

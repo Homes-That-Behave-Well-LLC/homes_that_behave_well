@@ -1378,7 +1378,7 @@ export const STRINGS = Object.freeze({
         grant: "Give consent",
         decline: "Decline",
         withdraw: "Withdraw consent",
-        removeVoiceprint: "Remove my voice profile",
+        removeVoiceprint: "Delete my voice profile",
         retry: "Try again",
         working: "Saving…",
         deletion: Object.freeze({
@@ -1398,12 +1398,12 @@ export const STRINGS = Object.freeze({
           confirm: "Withdraw consent",
         }),
         confirmRemove: Object.freeze({
-          title: "Remove your voice profile?",
+          title: "Delete your voice profile?",
           message:
             "Your voice profile and any enrollment recordings are deleted. Your consent stays, so " +
             "you can enroll again once the deletion is confirmed.",
           cancel: "Keep voice profile",
-          confirm: "Remove voice profile",
+          confirm: "Delete voice profile",
         }),
         errors: Object.freeze({
           proxy_not_established: "You can't make this choice for this Person now.",

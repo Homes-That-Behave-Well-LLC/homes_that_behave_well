@@ -306,11 +306,11 @@ test("withdrawing asks first: keeping consent changes nothing; confirming delete
   assert.match(done.html(), /data-deletion="deleted">Your voice data was deleted\./);
 });
 
-test("Remove my voice profile asks first; a refusal from the backend is shown, not hidden", async () => {
+test("Delete my voice profile asks first; a refusal from the backend is shown, not hidden", async () => {
   const { ha, panel, html, asked } = await withConsent("/people/alex/setup", { fail: "deletion_outstanding" });
   click(panel, { tag: "button", "data-action": "voice-remove", "data-person-id": "alex" });
   await settle();
-  assert.deepEqual(asked, ["Remove your voice profile?"]);
+  assert.deepEqual(asked, ["Delete your voice profile?"]);
   assert.deepEqual(voiceCalls(ha), [{ type: "htbw/people/voice_identity/remove_voiceprint", person_id: "alex" }]);
   assert.match(html(), /role="alert" data-consent-error>Wait until deleting your voice data has been confirmed\./);
 });

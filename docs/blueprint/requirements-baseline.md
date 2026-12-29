@@ -116,8 +116,8 @@ Implementation status comes from the feature's readiness unless a requirement ha
 | Release 1.0 status | Requirements |
 |---|---|
 | AUTOMATED VERIFIED | 112 |
-| IMPLEMENTED | 477 |
-| NOT STARTED | 1202 |
+| IMPLEMENTED | 476 |
+| NOT STARTED | 1203 |
 | OWNER ACCEPTED | 113 |
 | OWNER RUNTIME VERIFIED | 30 |
 | PARTIAL | 460 |
@@ -219,7 +219,7 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 ## 7. Gold release blockers (view G)
 
-15 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
+16 of 51 Bronze, Silver and Gold rules are open for Release 1.0. The assessment is the existing rule-by-rule record; no rule is invented and no tier is claimed.
 
 | ID | Tier | Rule | Assessed | Release-blocking status |
 |---|---|---|---|---|
@@ -228,6 +228,7 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 | BW-REQ-1937 | Bronze | [has-entity-name](https://contributors.home-assistant.io/core/quality-scale/has-entity-name/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1946 | Silver | [entity-unavailable](https://contributors.home-assistant.io/core/quality-scale/entity-unavailable/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1949 | Silver | [parallel-updates](https://contributors.home-assistant.io/core/quality-scale/parallel-updates/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
+| BW-REQ-1951 | Silver | [test-coverage](https://contributors.home-assistant.io/core/quality-scale/test-coverage/) | FAIL | YES (assessed FAIL) |
 | BW-REQ-1952 | Gold | [devices](https://contributors.home-assistant.io/core/quality-scale/devices/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
 | BW-REQ-1953 | Gold | [diagnostics](https://contributors.home-assistant.io/core/quality-scale/diagnostics/) | PASS | RE-ASSESS FOR RELEASE 1.0 (PASS today; scope grows with CAP-060 and CAP-122, DL-158 addendum) |
 | BW-REQ-1963 | Gold | [dynamic-devices](https://contributors.home-assistant.io/core/quality-scale/dynamic-devices/) | EXEMPT | OPEN FOR RELEASE 1.0 (EXEMPT only while no entities or devices exist; the Release 1.0 Asset Device CAP-060 and automation interfaces CAP-122 end the exemption, DL-158 addendum) |
@@ -391,7 +392,7 @@ Work packages in phase order with the requirements their features carry. The cri
 | PH-6 | WP-60 | Concierge command resolution and Room Capability Model | R1-COMMITTED | CAP-080 | 96 | DL-236 DL-246 | APPROVED_NOT_BUILT |
 | PH-6 | WP-61 | Communication and delivery across surfaces | R1-COMMITTED | CAP-081 CAP-082 | 95 | DEC-12 | APPROVED_NOT_BUILT |
 | PH-6 | WP-62 | Continuity: preferences, restoration, Follow-Me | R1-COMMITTED | CAP-023 CAP-070 | 120 | DL-239 DL-248 DL-251 | APPROVED_NOT_BUILT |
-| PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | — | APPROVED_NOT_BUILT |
+| PH-7 | WP-70 | Gold evidence completion and External Storage documentation | R1-FOUNDATION | CAP-100 CAP-120 CAP-121 CAP-140 | 88 | DL-253 | APPROVED_NOT_BUILT |
 | PH-7 | WP-71 | Data portability and erasure | R1-COMMITTED | CAP-130 | 43 | — | APPROVED_NOT_BUILT |
 | PH-7 | WP-72 | Complete removal contract | R1-FOUNDATION | CAP-131 | 25 | DEC-04 DL-231 DL-232 DL-233 | APPROVED_NOT_BUILT |
 | PH-7 | WP-73 | Product icons | R1-COMMITTED | CAP-170 | 1 | — | APPROVED_NOT_BUILT |

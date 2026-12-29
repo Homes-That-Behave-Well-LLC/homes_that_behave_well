@@ -2013,6 +2013,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Updated 2026-12-29 (Home Assistant contributors site review)**: `home-assistant-distribution-and-quality-standard.md` (Operational) gains §1.1, which part of Home Assistant's current documentation to read for each kind of change; `home-assistant-quality.md` (Operational) gains §7.1, the review findings. Old documentation addresses are replaced in `../architecture/home-assistant-boundary.md`, `../architecture/performance-aware-voice-processing-specification.md`, `../architecture/behaveswell-visual-identity-and-iconography.md` and the blueprint registers; accepted ADRs and ledger rows are unchanged.
 
+**Revised 2026-12-29 (outcomes of the contributors site review, DL-253; Issues #259 and #225).** No new Markdown file. `decision-ledger.md` adds DL-253. `home-assistant-quality.md` records the measured test coverage and that Gold is not currently met. `../../README.md` adds the coverage command. `../blueprint/release-1-implementation-baseline.md` is 0.51.0.
+
 ---
 
 ## Related documents

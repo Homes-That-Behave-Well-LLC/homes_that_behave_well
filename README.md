@@ -379,8 +379,14 @@ mkdir -p "$test_artifacts"
 PYTHONDONTWRITEBYTECODE=1 python -m pytest tests -q \
   -o cache_dir="$test_artifacts/pytest-cache" \
   --basetemp="$test_artifacts/pytest-tmp" \
-  --junitxml="$test_artifacts/pytest.xml"
+  --junitxml="$test_artifacts/pytest.xml" \
+  --cov --cov-report=json:"$test_artifacts/coverage.json"
+python scripts/check_coverage.py "$test_artifacts/coverage.json"
 ```
+
+Set `COVERAGE_FILE="$test_artifacts/.coverage"` first, so the measurement stays outside the repository.
+The last command fails when a module drops below its limit: more than 95 % for every module (Home
+Assistant's Silver rule), or the recorded percentage for one that does not meet the rule yet.
 
 The application panel's plain-JavaScript modules (Issue #226) have their own gate,
 Node's built-in test runner, with no npm packages or build step. Run it on the same

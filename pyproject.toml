@@ -17,3 +17,16 @@ asyncio_default_fixture_loop_scope = "function"
 # Allow Home Assistant to install its httpx alias before respx is imported.
 addopts = "-p no:respx"
 pythonpath = ["."]
+
+# Home Assistant's Silver rule asks for more than 95 % of every module; scripts/check_coverage.py
+# enforces it per module (Issue #259).
+[tool.coverage.run]
+source = ["custom_components/htbw"]
+relative_files = true
+
+[tool.coverage.report]
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise AssertionError",
+    "raise NotImplementedError",
+]

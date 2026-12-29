@@ -272,7 +272,7 @@ test("BW-REQ-0530: the Person's own consent is offered with its disclosure befor
   assert.ok(!view.includes("Person Setup, which arrives"), "consent is no longer a later update");
 });
 
-test("granted consent offers Withdraw and, with a voice profile, Remove my voice profile; no disclosure", () => {
+test("granted consent offers Withdraw and, with a voice profile, Delete my voice profile; no disclosure", () => {
   const view = renderPersonSetup(
     OWN(CONSENT({ state: "granted", decided_at: "2026-01-02T03:04:05+00:00", actions: ["withdraw", "remove_voiceprint"] }), "voiceprint_exists"),
     { isAdmin: false },
@@ -280,7 +280,7 @@ test("granted consent offers Withdraw and, with a voice profile, Remove my voice
   assert.match(view, /data-consent="granted">You gave consent\./);
   assert.match(view, /Recorded [^<]+\./);
   assert.match(view, /class="button plain danger" data-action="voice-consent" data-decision="withdraw"/);
-  assert.match(view, /class="button plain danger" data-action="voice-remove" data-person-id="alex">Remove my voice profile/);
+  assert.match(view, /class="button plain danger" data-action="voice-remove" data-person-id="alex">Delete my voice profile/);
   assert.ok(!view.includes("data-consent-disclosure"));
   assert.ok(!view.includes('data-decision="grant"'));
 });

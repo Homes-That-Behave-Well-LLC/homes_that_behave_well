@@ -34,8 +34,8 @@ jobs:
 
       - name: Ruff
         run: |
-          python -m ruff check custom_components/htbw tests
-          python -m ruff format --check custom_components/htbw tests
+          python -m ruff check custom_components/htbw tests scripts
+          python -m ruff format --check custom_components/htbw tests scripts
 
       - name: mypy (strict)
         run: python -m mypy custom_components/htbw
@@ -43,7 +43,13 @@ jobs:
       - name: pytest
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: >-
+          python -m pytest tests -q -p no:cacheprovider
+          --cov --cov-report=json:${{ runner.temp }}/coverage.json
+
+      # Silver: more than 95 % of every module (DL-253).
+      - name: Test coverage of every module
+        run: python scripts/check_coverage.py "${{ runner.temp }}/coverage.json"
 
   frontend:
     name: Application panel frontend (Node test runner)
