@@ -147,18 +147,29 @@ def operation_risk(capability: str, operation: str) -> str:
     """The Action-Risk Class of one operation on the capability.
 
     Seeing the state of something whose control is a safety or security matter is Disclosure:
-    the class belongs to the protected operation (DL-76 clause 8).
+    the class belongs to the protected operation (DL-76 clause 8). Occupancy says who is home,
+    so seeing it is a security matter itself (DL-257).
     """
     definition = capability_definition(capability)
     risk = RISK_DISCLOSURE if definition is None else definition.risk
+    if operation == OPERATION_VIEW and definition is not None and definition.view_risk:
+        return definition.view_risk
     if operation == OPERATION_VIEW and risk != RISK_CONVENIENCE:
         return RISK_DISCLOSURE
     return risk
 
 
+def spoken_confirmation(capability: str, operation: str) -> bool:
+    """Whether a spoken yes from somebody recognized is enough, whatever the class asks."""
+    definition = capability_definition(capability)
+    return operation == OPERATION_CONTROL and definition is not None and definition.spoken_control
+
+
 def starting_band(capability: str, operation: str, owner: str) -> str:
-    """The band of the operation's risk class, before any household choice."""
+    """The band the operation starts from, before any household choice."""
     band = CLASS_BANDS[operation_risk(capability, operation)]
+    if spoken_confirmation(capability, operation):
+        band = BAND_MODERATE
     return max(band, allowed_bands(owner)[0], key=BANDS.index)
 
 

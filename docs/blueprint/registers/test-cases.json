@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1296,
-  "cited": 164,
+  "cases": 1298,
+  "cited": 166,
   "file_level_only": 1132
  },
  "entries": [
@@ -11169,6 +11169,48 @@
    "runner": "pytest",
    "behaviour": "test_something_convenient_needs_no_identity",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_the_confirmation_each_kind_of_thing_needs",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "DL-257: security and who is home need more than a spoken yes; water and gas do not.",
+   "cites": [
+    "DL-257"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_phone_approval_is_not_counted_before_it_is_verified",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "DL-257 clause 5: approved is not built; until it is proven nothing above spoken counts.",
+   "cites": [
+    "DL-257"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -29399,7 +29441,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 362,
-  "UNRESOLVED": 301,
+  "UNRESOLVED": 303,
   "FEATURE-LEVEL ONLY": 633
  }
 }

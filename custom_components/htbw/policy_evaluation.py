@@ -44,6 +44,7 @@ from .identity_levels import (
     OWNER_HOME,
     operation_risk,
     required_band,
+    spoken_confirmation,
 )
 from .person_connections import connections
 from .restore_integrity import PURPOSE_CONNECTION
@@ -107,7 +108,9 @@ CLASS_CONFIRMATIONS: dict[str, str] = {
     RISK_SECURITY: CONFIRM_AUTHENTICATED,
     RISK_GOVERNANCE: CONFIRM_STRONG,
 }
-# The strengths a verified mechanism exists for (DL-40; Issue #146 item 10).
+# The strengths a verified mechanism exists for (DL-40; Issue #146 item 10). Approval on the
+# person's own phone or tablet is the approved mechanism for ``authenticated`` (DL-257). It is
+# added here only once it is built and has passed a test on real devices.
 VERIFIED_CONFIRMATIONS = frozenset({CONFIRM_VERBAL})
 
 
@@ -187,6 +190,13 @@ def combine(rulings: Iterable[Ruling]) -> AccessDecision:
         if outcome in outcomes:
             return AccessDecision(outcome, given)
     return AccessDecision(Outcome.UNDECIDABLE)
+
+
+def required_confirmation(capability: str, operation: str) -> str:
+    """The Required Confirmation Strength of one operation on the capability."""
+    if spoken_confirmation(capability, operation):
+        return CONFIRM_VERBAL
+    return CLASS_CONFIRMATIONS[operation_risk(capability, operation)]
 
 
 def _unavailable(reason: Reason) -> AccessDecision:
@@ -301,7 +311,7 @@ def evaluate_access(
         return unreadable
     if not held:
         return _unavailable(Reason.NOT_SET_UP)
-    confirmation = CLASS_CONFIRMATIONS[operation_risk(capability, operation)]
+    confirmation = required_confirmation(capability, operation)
     return combine([*rulings, _risk_ruling(required, confirmation, who)])
 
 

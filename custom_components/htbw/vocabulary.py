@@ -187,6 +187,11 @@ class Capability:
     # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
     # one that needs no identity (``identity_levels``).
     risk: str = RISK_DISCLOSURE
+    # The class of seeing it, when that is not what ``identity_levels.operation_risk`` derives.
+    view_risk: str | None = None
+    # Operating it needs somebody recognized and a spoken yes, not the class's own defaults
+    # (Owner, DL-257: water and gas are not as strict as security).
+    spoken_control: bool = False
 
     @property
     def is_device_family(self) -> bool:
@@ -196,6 +201,12 @@ class Capability:
 
 def _sensor(*device_classes: str) -> tuple[CapabilityRule, ...]:
     return tuple(CapabilityRule("sensor", device_class) for device_class in device_classes)
+
+
+def _comfort(*rules: CapabilityRule) -> Capability:
+    """A temperature, humidity or air quality reading: comfort, so nobody need be recognized
+    to hear it (Owner, DL-257)."""
+    return Capability(rules, category=_ENV, risk=RISK_CONVENIENCE)
 
 
 # Ordered as the panel lists them. Environmental capabilities (DL-60 Environmental
@@ -212,10 +223,10 @@ _PERSON: dict[str, Any] = {"scope": SCOPE_PERSON, "room_vocabulary": False}
 _PERSON_INFO: dict[str, Any] = {"category": _INFO, **_PERSON}
 
 
-def _operated(domain: str, risk: str) -> Capability:
+def _operated(domain: str, risk: str, *, spoken: bool = False) -> Capability:
     """A Home Assistant domain a household operates: a device of its Place, viewed and
     controlled, and offered by Room Vocabulary like any other (DL-242)."""
-    return Capability((CapabilityRule(domain),), control=True, risk=risk)
+    return Capability((CapabilityRule(domain),), control=True, risk=risk, spoken_control=spoken)
 
 
 # The covers that let somebody in, as Home Assistant's own Google Assistant integration
@@ -247,46 +258,37 @@ CATALOG: dict[str, Capability] = {
         category="interaction",
         view=False,
     ),
-    "temperature": Capability(
-        (CapabilityRule("sensor", "temperature", exclude_translation_keys=("dew_point",)),),
-        category=_ENV,
+    "temperature": _comfort(
+        CapabilityRule("sensor", "temperature", exclude_translation_keys=("dew_point",))
     ),
-    "humidity": Capability(_sensor("humidity"), category=_ENV),
-    "dew_point": Capability(
-        (CapabilityRule("sensor", "temperature", translation_key="dew_point"),), category=_ENV
-    ),
+    "humidity": _comfort(*_sensor("humidity")),
+    "dew_point": _comfort(CapabilityRule("sensor", "temperature", translation_key="dew_point")),
     "illuminance": Capability(_sensor("illuminance"), category=_ENV),
-    "carbon_dioxide": Capability(_sensor("carbon_dioxide"), category=_ENV),
-    "carbon_monoxide": Capability(
-        (
-            *_sensor("carbon_monoxide"),
-            CapabilityRule("sensor", platform="airq", translation_key="carbon_monoxide"),
-        ),
-        category=_ENV,
+    "carbon_dioxide": _comfort(*_sensor("carbon_dioxide")),
+    "carbon_monoxide": _comfort(
+        *_sensor("carbon_monoxide"),
+        CapabilityRule("sensor", platform="airq", translation_key="carbon_monoxide"),
     ),
-    "voc": Capability(
-        _sensor("volatile_organic_compounds", "volatile_organic_compounds_parts"), category=_ENV
+    "voc": _comfort(*_sensor("volatile_organic_compounds", "volatile_organic_compounds_parts")),
+    "formaldehyde": _comfort(
+        CapabilityRule("sensor", platform="airq", translation_key="formaldehyde")
     ),
-    "formaldehyde": Capability(
-        (CapabilityRule("sensor", platform="airq", translation_key="formaldehyde"),),
-        category=_ENV,
-    ),
-    "ozone": Capability(_sensor("ozone"), category=_ENV),
-    "nitrogen_dioxide": Capability(_sensor("nitrogen_dioxide"), category=_ENV),
-    "pm1": Capability(_sensor("pm1"), category=_ENV),
-    "pm25": Capability(_sensor("pm25"), category=_ENV),
-    "pm10": Capability(_sensor("pm10"), category=_ENV),
+    "ozone": _comfort(*_sensor("ozone")),
+    "nitrogen_dioxide": _comfort(*_sensor("nitrogen_dioxide")),
+    "pm1": _comfort(*_sensor("pm1")),
+    "pm25": _comfort(*_sensor("pm25")),
+    "pm10": _comfort(*_sensor("pm10")),
     "noise": Capability(_sensor("sound_pressure"), category=_ENV),
     "pressure": Capability(_sensor("pressure", "atmospheric_pressure"), category=_ENV),
     "leak": Capability((CapabilityRule("binary_sensor", "moisture"),), category=_ENV),
     "vibration": Capability((CapabilityRule("binary_sensor", "vibration"),), category=_ENV),
+    # Who is home is as strict as a lock, even to ask (Owner, DL-257).
     "occupancy": Capability(
         (CapabilityRule("binary_sensor", "occupancy"), CapabilityRule("binary_sensor", "presence")),
         category=_ENV,
+        view_risk=RISK_SECURITY,
     ),
-    "airq_mold_index": Capability(
-        (CapabilityRule("sensor", platform="airq", translation_key="mold"),), category=_ENV
-    ),
+    "airq_mold_index": _comfort(CapabilityRule("sensor", platform="airq", translation_key="mold")),
     # Person capabilities (DL-242): they follow the Person, not a Room, and are set up in
     # Person Setup. Person-private calendars, lists and mailboxes stay governed by their own
     # associations: a permission never reaches another Person's private information (DL-237).
@@ -363,8 +365,8 @@ CATALOG: dict[str, Capability] = {
     "siren": _operated("siren", RISK_SAFETY),
     "switch": _operated("switch", RISK_CONVENIENCE),
     "vacuum": _operated("vacuum", RISK_CONVENIENCE),
-    "valve": _operated("valve", RISK_SAFETY),
-    "water_heater": _operated("water_heater", RISK_SAFETY),
+    "valve": _operated("valve", RISK_SAFETY, spoken=True),
+    "water_heater": _operated("water_heater", RISK_SAFETY, spoken=True),
     # The meters chosen for Home Assistant's Energy dashboard (DL-252): never operated, and
     # available while the household has chosen one (``household_energy``).
     "household_energy": Capability(

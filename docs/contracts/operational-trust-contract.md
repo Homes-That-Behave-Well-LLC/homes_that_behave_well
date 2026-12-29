@@ -138,6 +138,17 @@ Operation Type answers *"what kind of action is occurring?"*. No matrix is requi
 verified confirmation mechanism exists — Issue #146 item 10 remains `VERIFIED_NOT_SUPPORTED` for every
 mechanism above Verbal, and **DL-40**'s `Unavailable` outcome governs unchanged.
 
+**Which confirmation the household's own things need** (**DL-257**):
+
+- Unlocking a lock, turning off an alarm system, door access and other security operations must be approved on a phone or tablet registered to the requesting Person, in addition to the role permission and the Required Identity Band.
+- An approval request must name what will happen and the Room it was asked in, must apply to one operation only, and must expire after a short time.
+- After a denial or repeated requests, further approval requests must pause for a time.
+- Each Person must be able to choose which of their registered devices may approve, so that a shared device does not count.
+- Approval on a device must never raise the Identity band, and must not count as a verified mechanism until it has passed a test on real devices.
+- Asking about occupancy must need the same identity level and approval on a device as a security operation.
+- Temperature, humidity and air quality readings must need no identity level and no confirmation, only the role permission.
+- Operating a water or gas valve or a water heater must need a Moderate identity level and a spoken confirmation, not approval on a device.
+
 **Override model:** Capability Default (the capability declares its Risk Class) → HTBW Default (the
 table above) → Household Override (governed configuration). **Object-specific overrides** are
 explicitly supported, restating **DL-36**: a Safe Lock and a Closet Lock may carry different

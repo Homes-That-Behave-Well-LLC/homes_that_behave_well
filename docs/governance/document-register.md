@@ -2029,6 +2029,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (thermostats and shades are comfort, door access is strict, DL-256; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-256 and what it supersedes. `../contracts/foundation-contract.md` adds door access to what starts with view only; `../contracts/operational-trust-contract.md` and `../models/operational-trust.md` no longer give a heat source as a safety example. `../blueprint/release-1-implementation-baseline.md` is version 0.57.0.
 
+**Revised 2026-12-29 (approval on the person's own phone or tablet for security, occupancy strict, comfort readings, DL-257; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-257 and what it supersedes. `../contracts/operational-trust-contract.md` adds which confirmation the household's own things need; `../models/operational-trust.md` names the approved mechanism and that it is unverified. `../blueprint/release-1-implementation-baseline.md` is version 0.58.0.
+
 ---
 
 ## Related documents

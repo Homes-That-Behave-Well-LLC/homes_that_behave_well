@@ -412,6 +412,10 @@ mechanism, the outcome is `Unavailable`, and the operation is refused or degrade
 — **never a silent downgrade to a weaker class**. Setting a Governance default of Strong does not
 assert a Strong mechanism exists.
 
+Approval on the requesting Person's own phone or tablet is the approved mechanism for Authenticated
+(**DL-257**). It is not built or verified yet, so `Unavailable` still applies. Which operations need it is
+stated in the Operational Trust contract, *Action-Risk Classes*.
+
 ### Default Address by Name and Identity Presentation Threshold (a second DL-39 deferral)
 
 Two distinct, independently configurable settings, never collapsed into one:

@@ -1980,7 +1980,8 @@
     "DL-250",
     "DL-251",
     "DL-254",
-    "DL-256"
+    "DL-256",
+    "DL-257"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
