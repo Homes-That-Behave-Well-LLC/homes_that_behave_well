@@ -4,8 +4,8 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1110,
-  "cited": 89,
+  "cases": 1111,
+  "cited": 90,
   "file_level_only": 1021
  },
  "entries": [
@@ -321,6 +321,31 @@
    "runner": "pytest",
    "behaviour": "test_capabilities_are_global_and_resources_place_first",
    "cites": [],
+   "components": [
+    "CMP-FND"
+   ],
+   "capabilities": [
+    "CAP-005"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_discovery.py::test_a_room_is_offered_every_device_it_has",
+   "file": "tests/components/htbw/test_capability_discovery.py",
+   "runner": "pytest",
+   "behaviour": "DL-242 clause 2: locks, fans, cameras and the rest are Place capabilities, so a",
+   "cites": [
+    "DL-242"
+   ],
    "components": [
     "CMP-FND"
    ],
@@ -25635,7 +25660,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 340,
-  "FEATURE-LEVEL ONLY": 631,
+  "FEATURE-LEVEL ONLY": 632,
   "UNRESOLVED": 139
  }
 }

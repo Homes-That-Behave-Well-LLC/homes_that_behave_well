@@ -45,7 +45,7 @@ decided separately (``interaction.py``).
 the household's capabilities: each one's stable identifier, its native eligibility rules
 and its metadata (category, whether it can be viewed, whether it can be operated, and the
 native entity feature an operation needs). Room Vocabulary uses the capabilities marked
-``room_vocabulary`` (``CAPABILITIES``, unchanged from DL-161 and DL-170); Function
+``room_vocabulary`` (``CAPABILITIES``: every Place capability, DL-242); Function
 Permissions uses the same identifiers for every capability that can be viewed or operated
 (``capability_catalog.py``). Different presentations, one catalog. View and operation
 support come from Home Assistant's own entity domains and features, never from an
@@ -197,9 +197,9 @@ _PERSON_INFO: dict[str, Any] = {"category": _INFO, **_PERSON}
 
 
 def _operated(domain: str) -> Capability:
-    """A Home Assistant domain a household operates: viewed and controlled, not a Room
-    Vocabulary capability (DL-237)."""
-    return Capability((CapabilityRule(domain),), control=True, room_vocabulary=False)
+    """A Home Assistant domain a household operates: a device of its Place, viewed and
+    controlled, and offered by Room Vocabulary like any other (DL-242)."""
+    return Capability((CapabilityRule(domain),), control=True)
 
 
 CATALOG: dict[str, Capability] = {
@@ -306,7 +306,7 @@ CATALOG: dict[str, Capability] = {
         (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),),
         category=_INFO,
     ),
-    # Home Assistant domains a household operates, presented by Function Permissions only.
+    # Home Assistant domains a household operates: devices of their Place (DL-242).
     # Operating one never skips Operational Trust: arming or disarming an alarm, unlocking
     # a lock and every other consequential action keep their identity and confirmation
     # requirements (DL-76).
@@ -315,7 +315,6 @@ CATALOG: dict[str, Capability] = {
         (CapabilityRule("camera"),),
         control=True,
         control_feature=FEATURE_CAMERA_ON_OFF,
-        room_vocabulary=False,
     ),
     "fan": _operated("fan"),
     "humidifier": _operated("humidifier"),
@@ -333,7 +332,7 @@ CATALOG: dict[str, Capability] = {
 }
 
 # Room Vocabulary's presentation of the catalog (DL-161, DL-170): Devices & Capabilities,
-# discovery, the inventory and save validation use these, exactly as before DL-237.
+# discovery, the inventory and save validation use these.
 CAPABILITIES: dict[str, Capability] = {
     capability: definition
     for capability, definition in CATALOG.items()

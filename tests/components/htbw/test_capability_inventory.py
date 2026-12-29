@@ -333,19 +333,21 @@ async def test_owner_observed_den_settings_are_never_lighting(
     place = await _place(client, home["den"].id)
     every = {o["id"] for options in place["capabilities"].values() for o in options}
     # Sonos settings, the voice satellite's Mute, Wake Sound and LED Ring, its chip
-    # temperature, and ordinary switches: none is offered for any capability, in
-    # scope or under Show all, available or not.
+    # temperature: none is offered for any capability, in scope or under Show all,
+    # available or not.
     for entity_id in (
         *SONOS_SETTINGS,
         VOICE_LED_RING,
         VOICE_MUTE,
         VOICE_WAKE_SOUND,
         VOICE_CHIP_TEMP,
-        DEN_PLUG,
-        DEN_PUMP,
-        CLOSET_SWITCH,
     ):
         assert entity_id not in every, entity_id
+    # An ordinary switch is offered as a Switch (DL-242) and as nothing else.
+    for entity_id in (DEN_PLUG, DEN_PUMP, CLOSET_SWITCH):
+        assert [c for c in place["capabilities"] if entity_id in _ids(place, c)] == ["switch"]
+    # A switch shown as a light is offered once, as the light.
+    assert WRAPPED_PLUG not in every
     # The capability list offers Lighting because real lights exist, not because of them.
     assert all(o["id"].startswith("light.") for o in place["capabilities"]["lighting"])
 

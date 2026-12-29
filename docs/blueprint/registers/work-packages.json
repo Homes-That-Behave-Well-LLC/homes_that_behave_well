@@ -1970,7 +1970,8 @@
     "DL-239",
     "DL-240",
     "DL-241",
-    "DL-245"
+    "DL-245",
+    "DL-246"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2050,6 +2051,19 @@
      "requirements": [],
      "from": "DL-239 (governance reconciliation, 2026-12-28)",
      "status": "OWNER ACCEPTED (DL-241: corrected in Core 0.17.0, initial posture selection accepted on Core 0.18.0)"
+    },
+    {
+     "obligation": "Place a device in the Room whose Area holds it, and otherwise suggest Room, Person or Home from Home Assistant's integration categories, changeable by an administrator; test the placement of the 200 most-used integrations and popular community ones, and list any that do not fit",
+     "requirements": [
+      "BW-REQ-2410",
+      "BW-REQ-2411",
+      "BW-REQ-2412",
+      "BW-REQ-2413"
+     ],
+     "from": "DL-246 clauses 1 to 5",
+     "decision": "DL-246",
+     "status": "NOT BUILT",
+     "tracked_in": "#251"
     }
    ],
    "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT IMPLEMENTATION, BOUNDED UI AND CONFIGURATION CORRECTION, 2026-12-28; recorded by DL-237): \"I, Tom Grounds, approve implementation of the consolidated configuration corrections in this directive.\" Not authorized: Production changes; a new Store, Trust architecture or Person ownership model; real Voice Identity enrollment; new LLM safety policy; new Concierge behaviour; Release 2.0; broad UI redesign.",
@@ -2221,7 +2235,8 @@
    "acceptance": "Contract tests for the Home object and association ownership; Owner runtime acceptance",
    "decisions": [
     "DL-242",
-    "DL-243"
+    "DL-243",
+    "DL-246"
    ],
    "issues": [
     "#242"
@@ -2252,6 +2267,16 @@
      "from": "DL-243 (2026-12-28)",
      "decision": "DL-243",
      "status": "IN PROGRESS"
+    },
+    {
+     "obligation": "Household energy, water and gas use: its place under the Home and its view permission",
+     "requirements": [
+      "BW-REQ-2414"
+     ],
+     "from": "DL-246 clause 6",
+     "decision": "DL-246",
+     "status": "NOT BUILT",
+     "tracked_in": "#242"
     }
    ]
   },
@@ -2611,7 +2636,9 @@
     "WP-15",
     "WP-31"
    ],
-   "decisions": [],
+   "decisions": [
+    "DL-246"
+   ],
    "scope": "DL-58, DL-59, DL-63",
    "tests": "Fact tests",
    "acceptance": "Owner",
@@ -2626,7 +2653,19 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only",
    "definition_of_done": "Owner acceptance",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Read household energy, water and gas use and cost from the meters chosen for Home Assistant's Energy dashboard, after the DL-175 assessment of the native interface",
+     "requirements": [
+      "BW-REQ-2414"
+     ],
+     "from": "DL-246 clause 6",
+     "decision": "DL-246",
+     "status": "NOT BUILT",
+     "tracked_in": "#243"
+    }
+   ]
   },
   {
    "id": "WP-41",
@@ -2861,7 +2900,8 @@
     "WP-40"
    ],
    "decisions": [
-    "DL-236"
+    "DL-236",
+    "DL-246"
    ],
    "scope": "DL-69, DL-161",
    "tests": "Resolution tests",
@@ -2877,7 +2917,19 @@
    ],
    "ha_dev_validation": "Owner eyes-and-ears check on HA-DEV after deployment through scripts/deploy-to-ha.ps1 (dry run first), synthetic data only; voice runs",
    "definition_of_done": "Owner voice runs",
-   "blocking_decisions": []
+   "blocking_decisions": [],
+   "inherited_obligations": [
+    {
+     "obligation": "Answer household questions about energy, water and gas use by voice",
+     "requirements": [
+      "BW-REQ-2414"
+     ],
+     "from": "DL-246 clause 6",
+     "decision": "DL-246",
+     "status": "NOT BUILT",
+     "tracked_in": "#254"
+    }
+   ]
   },
   {
    "id": "WP-61",

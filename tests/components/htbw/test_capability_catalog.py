@@ -49,6 +49,7 @@ from custom_components.htbw.vocabulary import (
     FEATURE_CAMERA_ON_OFF,
     FEATURE_SATELLITE_ANNOUNCE,
     FEATURE_TODO_CREATE_ITEM,
+    SCOPE_PLACE,
 )
 
 AT = "2026-01-01T00:00:00+00:00"
@@ -73,8 +74,12 @@ def test_one_catalog_with_one_identity_for_both_presentations() -> None:
     assert "interface" not in FUNCTIONS
     assert not set(LEGACY_FUNCTIONS) & set(FUNCTIONS)
     assert set(LEGACY_FUNCTIONS.values()) <= set(FUNCTIONS)
-    # Permission-only capabilities are never offered for Room Vocabulary.
-    assert "lock" in CATALOG and "lock" not in CAPABILITIES
+    # Every Place capability is offered to a Room, locks and fans as much as lights, and
+    # nothing else is (DL-242). Room Posture is BehavesWell's own, with its own setting.
+    assert set(CAPABILITIES) == {
+        c for c, d in CATALOG.items() if d.scope == SCOPE_PLACE and not d.behaveswell
+    }
+    assert {"lock", "fan", "switch", "camera", "vacuum", "valve"} <= set(CAPABILITIES)
     assert "room_posture" not in CAPABILITIES
 
 

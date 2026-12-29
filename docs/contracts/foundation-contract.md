@@ -366,6 +366,15 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   longer used by the Room, and removed only by the household.
 - Core Settings presents these as *Capability permissions*, one alphabetical list by shown name in both
   the Can view and the Can control card.
+- A device the household has put in a Home Assistant Area belongs to that Room, whatever its category: a
+  printer in an Office or a rack in a Data Closet stays there.
+- For anything not in an Area, BehavesWell suggests a Room, a Person or the Home from the category Home
+  Assistant gives the integration, as DL-246 maps them. Until this is built, the derived rule above
+  applies.
+- An administrator can change where an integration's capabilities belong. Changing it grants nothing and
+  removes no permission.
+- An integration with no Home Assistant category is placed by the type of device or service it provides,
+  and an online service BehavesWell does not recognize starts under the Home.
 
 ### Home and Person resources (DL-242)
 
@@ -411,6 +420,9 @@ bindings are household configuration in `htbw.household`.
   never stored a second time.
 - The AI source is one configured Home Assistant provider that supports conversation agents. When it is
   unavailable it is kept and shown unavailable, and no other provider is used in its place.
+- Household energy, water and gas use is a Home capability that can only be viewed. It uses the meters
+  the household chose for Home Assistant's Energy dashboard and never asks for them a second time; when
+  the dashboard is not set up, BehavesWell says so.
 
 ### Framework-aligned object presentation (DL-239, DL-241)
 

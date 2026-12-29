@@ -19,6 +19,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.htbw.const import CONF_ASSIGNMENTS
+from custom_components.htbw.vocabulary import validate_groups
 
 from .conftest import household_entry, place, room_record, stored_household
 
@@ -289,6 +290,35 @@ async def test_capabilities_are_global_and_resources_place_first(
         LOANED: False,
     }
     assert AIRQ_DEW not in {o["id"] for o in den["capabilities"]["temperature"]}
+
+
+async def test_a_room_is_offered_every_device_it_has(
+    hass: HomeAssistant, home: dict[str, Any], hass_ws_client: WebSocketGenerator
+) -> None:
+    """DL-242 clause 2: locks, fans, cameras and the rest are Place capabilities, so a
+    Room is offered them and can save one, as it can a light."""
+    h = Home(hass)
+    provider = h.integration("synthetic_devices", "Synthetic devices")
+    domains = (
+        *("alarm_control_panel", "camera", "fan", "humidifier", "lawn_mower", "lock"),
+        *("siren", "switch", "vacuum", "valve", "water_heater"),
+    )
+    kitchen = home["kitchen"].id
+    for domain in domains:
+        device = h.device(provider, f"Kitchen {domain}", kitchen)
+        h.entity(provider, f"{domain}.kitchen_{domain}", device_id=device, state="off")
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    caps = (await _get(client, kitchen))["capabilities"]
+    for domain in domains:
+        offered = {o["id"]: o["in_scope"] for o in caps[domain]}
+        assert offered[f"{domain}.kitchen_{domain}"] is True, domain
+    groups = validate_groups(
+        hass,
+        [{"name": "Back door", "capability": "lock", "entity_ids": ["lock.kitchen_lock"]}],
+        [],
+    )
+    assert [g.targets for g in groups] == [("lock.kitchen_lock",)]
 
 
 async def test_resources_carry_device_and_area_names_for_display_only(
