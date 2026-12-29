@@ -182,15 +182,20 @@
         "minor_off": "{person}: Minor is off again. It was turned on after the backup.",
         "voice_identity_off": "Voice Identity: turned off after the backup, so it stays off.",
         "recordings_off": "Keeping voice recordings: turned off after the backup, so it stays off.",
-        "level_view": "{name} ({owner}): the security level for viewing it is {level} again. It was changed after the backup.",
-        "capability_level_view": "{name}: the security level for viewing it is {level} again. It was changed after the backup.",
-        "capability_level_control": "{name}: the security level for controlling it is {level} again. It was changed after the backup.",
-        "level_control": "{name} ({owner}): the security level for controlling it is {level} again. It was changed after the backup.",
-        "level_gone": "The security level of something no longer set up was changed after the backup.",
-        "home": "Home",
-        "security_open": "Open",
-        "security_confirm": "Confirm",
-        "security_strict": "Strict",
+        "confirm_view_on": "{capability}: Confirm person is on again for viewing it. It was turned off after the backup.",
+        "confirm_view_off": "{capability}: Confirm person is off again for viewing it. It was turned on after the backup.",
+        "confirm_control_on": "{capability}: Confirm person is on again for controlling it. It was turned off after the backup.",
+        "confirm_control_off": "{capability}: Confirm person is off again for controlling it. It was turned on after the backup.",
+        "level_view": "{name} ({owner}): how sure BehavesWell must be to view it is {level} again. It was changed after the backup.",
+        "level_control": "{name} ({owner}): how sure BehavesWell must be to control it is {level} again. It was changed after the backup.",
+        "level_gone": "How sure BehavesWell must be for something no longer set up was changed after the backup.",
+        "owner_home": "Home",
+        "owner_place": "Rooms",
+        "owner_guest": "Guest",
+        "security_none": "None",
+        "security_fairly_sure": "Fairly sure",
+        "security_very_sure": "Very sure",
+        "with_approval": "{level}, with 2nd approval",
         "nobody": "Someone who is no longer here"
       }
     }
@@ -738,7 +743,7 @@
         "step": {
           "confirm": {
             "title": "What the restore changed",
-            "description": "BehavesWell was restored from a backup made on {date}. These are the only role, Minor, security level and permission changes it found:\n\n{changes}\n\nChange anything that isn't right in Person Setup or Core Settings. Choose Submit once you've read this."
+            "description": "BehavesWell was restored from a backup made on {date}. These are the only role, Minor, Operational Trust and permission changes it found:\n\n{changes}\n\nChange anything that isn't right in Person Setup or Core Settings. Choose Submit once you've read this."
           }
         },
         "abort": {

@@ -160,7 +160,7 @@ async function openAt(path, options) {
   return { ha, panel, html: () => panel.shadowRoot.html };
 }
 
-const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && c.type !== "htbw/concierge/get" && !c.type.startsWith("htbw/people/"));
+const writes = (ha) => ha.calls.filter((c) => c.type !== "htbw/app/info" && c.type !== "htbw/concierge/get" && c.type !== "htbw/operational_trust/get" && !c.type.startsWith("htbw/people/"));
 
 test("the People cards read Home Assistant's People, with Guest after them", async () => {
   const { ha, html } = await openAt("/people");
@@ -1255,67 +1255,98 @@ test("the confirmation lists its details, and none when there are none", async (
   assert.ok(!String(renderConfirmDialog(base)).includes("<ul"));
 });
 
-// --- The security level each service has (WP-24, DL-248, DL-258) ----------------------------------------
-const LEVELS = [
-  { name: "Work <b>", capability: "calendar", levels: { view: { level: "confirm", suggested: "confirm", chosen: false }, control: { level: "strict", suggested: "confirm", chosen: true } } },
-  { name: "Inbox", capability: "mail", levels: { view: { level: "confirm", suggested: "confirm", chosen: false } } },
+// --- How sure to be who asks, where it is set up (WP-24, DL-248, DL-259) --------------------------------
+const TRUST = [
+  { key: "calendar|Work <b>", name: "Work <b>", capability: "calendar", levels: { view: { level: "fairly_sure", suggested: "fairly_sure" }, control: { level: "very_sure+approval", suggested: "fairly_sure" } } },
+  { key: "mail|Inbox", name: "Inbox", capability: "mail", levels: { view: { level: "fairly_sure", suggested: "fairly_sure" } } },
+  { key: "ai_conversation|", name: "", capability: "ai_conversation", levels: { control: { level: "fairly_sure", suggested: "fairly_sure" } } },
 ];
-async function withLevels({ isAdmin = true, fail = null } = {}) {
-  const opened = await withConnections("/people/alex/setup", { isAdmin, view: { access: isAdmin ? "administrator" : "self", security_levels: structuredClone(LEVELS) } });
-  const { ha } = opened;
+async function withTrust(path, { isAdmin = true, fail = null, entries = TRUST } = {}) {
+  const opened = await openAt(path, { isAdmin });
+  const { ha, panel } = opened;
+  const held = structuredClone(entries);
   const original = ha.hass.callWS;
   ha.hass.callWS = async (msg) => {
-    if (msg.type !== "htbw/security_levels/save") {
+    if (!msg.type.startsWith("htbw/operational_trust/")) {
       return original(msg);
     }
     ha.calls.push(msg);
-    if (fail) {
-      throw { code: fail };
-    }
-    for (const [name, levels] of Object.entries(msg.changes)) {
-      for (const [operation, level] of Object.entries(levels)) {
-        ha.connections.security_levels.find((e) => e.name === name).levels[operation] = { level: level ?? "confirm", suggested: "confirm", chosen: level !== null };
+    if (msg.type.endsWith("/save")) {
+      if (fail) {
+        throw { code: fail };
+      }
+      for (const [key, levels] of Object.entries(msg.changes)) {
+        for (const [operation, level] of Object.entries(levels)) {
+          const at = held.find((e) => e.key === key).levels[operation];
+          at.level = level ?? at.suggested;
+        }
       }
     }
-    return structuredClone(ha.connections);
+    return { entries: structuredClone(held) };
   };
+  await panel._loadData();
+  await settle();
   return opened;
 }
-const levelSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/security_levels/save");
-const chooseLevel = (panel, name, operation, value) => change(panel, { tag: "select", "data-security-level": "", "data-entry-name": name, "data-operation": operation, value });
+const trustSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/operational_trust/save");
+const chooseSure = (panel, key, operation, value) => change(panel, { tag: "select", "data-security-level": "", "data-entry-key": key, "data-operation": operation, value });
+const chooseApproval = (panel, key, operation, checked) => change(panel, { tag: "input", "data-security-approval": "", "data-entry-key": key, "data-operation": operation, checked });
 
-test("BW-REQ-2421: an administrator chooses the security level each of a Person's services needs, in Operational Trust", async () => {
-  const { ha, panel, html } = await withLevels();
+test("BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, in a Person's Operational Trust", async () => {
+  const { ha, panel, html } = await withTrust("/people/alex/setup");
   assert.match(html(), /data-framework-section="operational-trust"/);
   assert.match(html(), /Work &lt;b&gt;/);
-  assert.match(html(), /<option value="" selected>Suggested \(Confirm\)<\/option>/);
+  assert.match(html(), /<h4 class="care-heading">AI Conversation<\/h4>/);
   assert.match(html(), /Voice requests don&#39;t use these yet/);
-  chooseLevel(panel, "Inbox", "view", "open");
-  assert.match(html(), /data-level-lower>Less strict than suggested/);
-  chooseLevel(panel, "Inbox", "view", "strict");
-  assert.ok(!html().includes("data-level-lower"));
-  assert.equal(levelSaves(ha).length, 0, "a choice is unsaved until Save");
+  assert.match(html(), /data-level-note>Suggested: Fairly sure\./);
+  chooseSure(panel, "mail|Inbox", "view", "none");
+  assert.match(html(), /class="notice"[^>]*data-level-note>Less strict than suggested\./);
+  chooseSure(panel, "mail|Inbox", "view", "very_sure");
+  chooseApproval(panel, "mail|Inbox", "view", true);
+  assert.equal(trustSaves(ha).length, 0, "a choice is unsaved until Save");
   assert.equal(panel._levelsSource.isDirty(), true);
+  chooseSure(panel, "gone|Gone", "view", "none");
   click(panel, { tag: "button", "data-action": "security-levels-save" });
   await settle();
-  assert.deepEqual(levelSaves(ha), [{ type: "htbw/security_levels/save", person_id: "alex", changes: { Inbox: { view: "strict" } } }]);
+  assert.deepEqual(trustSaves(ha), [{ type: "htbw/operational_trust/save", subject: "person:alex", changes: { "mail|Inbox": { view: "very_sure+approval" } } }]);
   assert.match(html(), /data-security-levels-saved/);
   assert.equal(panel._levelsSource.isDirty(), false);
-  chooseLevel(panel, "Inbox", "view", "");
+  chooseSure(panel, "mail|Inbox", "view", "fairly_sure");
+  chooseApproval(panel, "mail|Inbox", "view", false);
+  assert.equal(await panel._saveLevels(), true);
+  assert.deepEqual(trustSaves(ha)[1].changes, { "mail|Inbox": { view: null } }, "what is suggested is not kept as a choice");
+  chooseSure(panel, "mail|Inbox", "view", "none");
   click(panel, { tag: "button", "data-action": "security-levels-cancel" });
   assert.equal(panel._levelsSource.isDirty(), false);
   assert.equal(await panel._saveLevels(), true, "nothing changed, so nothing is sent");
-  assert.equal(levelSaves(ha).length, 1);
+  assert.equal(trustSaves(ha).length, 2);
 });
 
 test("BW-REQ-2421: the Person sees the level and nothing to change; a failed save keeps the choice", async () => {
-  const own = await withLevels({ isAdmin: false });
-  assert.match(own.html(), /data-security-level="strict">Strict</);
+  const own = await withTrust("/people/alex/setup", { isAdmin: false });
+  assert.match(own.html(), /data-security-level="very_sure\+approval">Very sure, with 2nd approval</);
   assert.ok(!own.html().includes("security-levels-save"));
   assert.match(own.html(), /Only an administrator can change these\./);
-  const failed = await withLevels({ fail: "security_levels_not_saved" });
-  chooseLevel(failed.panel, "Inbox", "view", "strict");
+  const failed = await withTrust("/people/alex/setup", { fail: "security_levels_not_saved" });
+  chooseSure(failed.panel, "mail|Inbox", "view", "very_sure");
   assert.equal(await failed.panel._levelsSource.save(), false);
   assert.match(failed.html(), /data-security-levels-error>The change couldn&#39;t be saved\. Nothing changed\./);
   assert.equal(failed.panel._levelsSource.isDirty(), true);
+});
+
+test("DL-259: Guest is asked the same way, and an unsaved choice is protected when leaving", async () => {
+  const { ha, panel, html } = await withTrust("/people/~guest/setup", { entries: [TRUST[2]] });
+  assert.match(html(), /id="security-levels-title"/);
+  chooseSure(panel, "ai_conversation|", "control", "none");
+  assert.ok(panel._departing("/people/alex/setup").includes(panel._levelsSource));
+  assert.ok(!panel._departing("/people/~guest").includes(panel._levelsSource));
+  assert.equal(await panel._saveLevels(), true);
+  assert.deepEqual(trustSaves(ha)[0], { type: "htbw/operational_trust/save", subject: "guest", changes: { "ai_conversation|": { control: "none" } } });
+});
+
+test("nothing to confirm shows no card; what can't be read is said", async () => {
+  const none = await withTrust("/people/alex/setup", { entries: [] });
+  assert.ok(!none.html().includes("security-levels-title"));
+  const unread = await withTrust("/people/alex/setup", { entries: null });
+  assert.match(unread.html(), /data-security-levels-unavailable/);
 });

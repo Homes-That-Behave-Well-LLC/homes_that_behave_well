@@ -17,7 +17,7 @@ from homeassistant.helpers import translation
 from .capability_catalog import async_capability_names
 from .const import DOMAIN
 from .delegated_access import GRANT_ID_PREFIX, grants
-from .home_resources import home_resources
+from .home_resources import NamedResources, home_resources
 from .household_roles import SEED_NAMES, role_registry
 from .person_connections import CONNECTION_ID_PREFIX, connections
 from .person_setup import NO_SETUP, people_setup
@@ -31,10 +31,15 @@ from .restore_integrity import (
 from .restore_state import FUNCTION_RECORD_PREFIX, AuthorizationKey
 from .security_levels import (
     OWNER_CAPABILITY,
+    OWNER_GUEST,
     OWNER_HOME,
+    OWNER_PLACE,
+    chosen_level,
+    confirms,
     keyed_capability,
-    required_level,
+    own_capability,
     security_levels,
+    split_level,
 )
 from .vocabulary import is_derived_id
 
@@ -63,6 +68,7 @@ class _Words:
         people: Mapping[str, str],
         household: Mapping[str, Any],
         trust: Mapping[str, Any],
+        shared: Iterable[NamedResources],
     ) -> None:
         self._texts = texts
         self._derived = derived
@@ -81,6 +87,10 @@ class _Words:
             for c in connections(trust)
             if c.active
         }
+        for group in shared:
+            self._held |= {
+                (OWNER_PLACE, r): (group.name, group.capability) for r in group.resources
+            }
 
     def phrase(self, key: str, **names: str) -> str:
         return self._texts[f"component.{DOMAIN}.selector.restore_change.options.{key}"].format(
@@ -123,25 +133,31 @@ class _Words:
             capability=self.capability(record.removeprefix(FUNCTION_RECORD_PREFIX)),
         )
 
+    def owner(self, owner: str) -> str:
+        """Whose a level is: the Home's, a Room's, Guest's or one Person's."""
+        if owner in (OWNER_HOME, OWNER_PLACE, OWNER_GUEST):
+            return self.phrase(f"owner_{owner}")
+        return self.person(owner)
+
     def level(self, owner: str, resource: str, operation: str) -> str:
-        """The security level one device or service has again."""
-        whole = keyed_capability(resource) if owner == OWNER_CAPABILITY else None
-        held = (self.capability(whole), whole) if whole else self._held.get((owner, resource))
+        """What confirms who asks again: for a capability, or for one device or service."""
+        if owner == OWNER_CAPABILITY and (whole := keyed_capability(resource)) is not None:
+            state = "on" if confirms(self._trust, whole, operation) else "off"
+            return self.phrase(f"confirm_{operation}_{state}", capability=self.capability(whole))
+        own = own_capability(resource)
+        held = (self.capability(own), own) if own else self._held.get((owner, resource))
         if held is None:
             return self.phrase("level_gone")
         name, capability = held
-        level = required_level(
-            self._trust,
-            owner=owner,
-            capability=capability,
-            resource=resource,
-            operation=operation,
+        sure, approval = split_level(
+            chosen_level(self._trust, owner, capability, resource, operation)
         )
+        level = self.phrase(f"security_{sure}")
         return self.phrase(
-            f"capability_level_{operation}" if whole else f"level_{operation}",
-            name=name,
-            owner=self.phrase("home") if owner == OWNER_HOME else self.person(owner),
-            level=self.phrase(f"security_{level}"),
+            f"level_{operation}",
+            name=name or self.capability(capability),
+            owner=self.owner(owner),
+            level=self.phrase("with_approval", level=level) if approval else level,
         )
 
     def change(self, item: Mapping[str, str]) -> str:
@@ -166,6 +182,7 @@ async def _async_words(
     household: Mapping[str, Any],
     trust: Mapping[str, Any],
     records: Iterable[str],
+    shared: Iterable[NamedResources] = (),
 ) -> _Words:
     # Imported here: people imports modules that import this one.
     from .people import person_names  # noqa: PLC0415
@@ -181,6 +198,7 @@ async def _async_words(
         person_names(hass),
         household,
         trust,
+        shared,
     )
 
 
@@ -189,10 +207,14 @@ async def async_describe_changes(
     household: Mapping[str, Any],
     trust: Mapping[str, Any],
     changes: Iterable[Mapping[str, str]],
+    shared: Iterable[NamedResources] = (),
 ) -> str:
-    """What the restore changed, one Markdown list line each; nothing unchanged is named."""
+    """What the restore changed, one Markdown list line each; nothing unchanged is named.
+
+    ``shared`` is what Rooms have, to name a device whose level changed.
+    """
     items = list(changes)
-    words = await _async_words(hass, household, trust, (i.get("record", "") for i in items))
+    words = await _async_words(hass, household, trust, (i.get("record", "") for i in items), shared)
     # A caretaker's operations are one permission to the household, so one line.
     lines = dict.fromkeys(_plain(words.change(item)) for item in items)
     return "\n".join(f"- {line}" for line in lines)

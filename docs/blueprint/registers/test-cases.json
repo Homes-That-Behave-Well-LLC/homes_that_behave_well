@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1303,
-  "cited": 171,
-  "file_level_only": 1132
+  "cases": 1313,
+  "cited": 178,
+  "file_level_only": 1135
  },
  "entries": [
   {
@@ -11006,50 +11006,12 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_policy_evaluation.py::test_private_information_needs_the_level_and_a_spoken_confirmation",
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_enough_evidence_is_enough_and_too_little_asks_their_phone",
    "file": "tests/components/htbw/test_policy_evaluation.py",
    "runner": "pytest",
-   "behaviour": "test_private_information_needs_the_level_and_a_spoken_confirmation",
-   "cites": [],
-   "components": [],
-   "capabilities": [],
-   "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_household_level_replaces_the_starting_one",
-   "file": "tests/components/htbw/test_policy_evaluation.py",
-   "runner": "pytest",
-   "behaviour": "test_a_household_level_replaces_the_starting_one",
-   "cites": [],
-   "components": [],
-   "capabilities": [],
-   "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_persons_own_stays_theirs_when_it_is_open",
-   "file": "tests/components/htbw/test_policy_evaluation.py",
-   "runner": "pytest",
-   "behaviour": "DL-258: an open level drops the confirmation, never whose it is or who may hear it.",
+   "behaviour": "DL-259: the watch, phone and voice together, or an approval; never both, never a yes.",
    "cites": [
-    "DL-258"
+    "DL-259"
    ],
    "components": [],
    "capabilities": [],
@@ -11065,10 +11027,91 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_required_strength_is_never_lowered",
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_the_level_set_for_it_is_the_one_that_counts",
    "file": "tests/components/htbw/test_policy_evaluation.py",
    "runner": "pytest",
-   "behaviour": "test_a_required_strength_is_never_lowered",
+   "behaviour": "test_the_level_set_for_it_is_the_one_that_counts",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_second_approval_is_asked_however_sure_the_room_is",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "DL-257, DL-259: how locks start; one approval covers both.",
+   "cites": [
+    "DL-257",
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_rooms_device_is_whoevers_role_permits",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "DL-259: the certainty belongs to the lock; with nobody known there is no one to ask.",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_a_persons_own_stays_theirs_when_nobody_is_confirmed",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "Turning the question off never changes whose it is or who may hear it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_policy_evaluation.py::test_general_knowledge_is_each_ones_own",
+   "file": "tests/components/htbw/test_policy_evaluation.py",
+   "runner": "pytest",
+   "behaviour": "test_general_knowledge_is_each_ones_own",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -12584,13 +12627,34 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_restore_check.py::test_a_capabilitys_level_the_restore_put_back_is_listed",
+   "id": "tests/components/htbw/test_restore_check.py::test_confirm_person_the_restore_put_back_is_listed",
    "file": "tests/components/htbw/test_restore_check.py",
    "runner": "pytest",
-   "behaviour": "DL-254 and DL-258: named as the capability, not as a device.",
+   "behaviour": "DL-254 and DL-259: named as the capability, and which way it is again.",
    "cites": [
     "DL-254",
-    "DL-258"
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_restore_check.py::test_a_rooms_and_guests_levels_the_restore_put_back_are_listed",
+   "file": "tests/components/htbw/test_restore_check.py",
+   "runner": "pytest",
+   "behaviour": "DL-259: every place it is set, named as the household named it.",
+   "cites": [
+    "DL-259"
    ],
    "components": [],
    "capabilities": [],
@@ -13966,9 +14030,9 @@
    "id": "tests/components/htbw/test_security_levels.py::test_where_each_capability_starts",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "DL-258: the starting levels; one that declares nothing is never open.",
+   "behaviour": "DL-259: None is Confirm person off; what declares nothing is always confirmed.",
    "cites": [
-    "DL-258"
+    "DL-259"
    ],
    "components": [],
    "capabilities": [],
@@ -13984,34 +14048,74 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_security_levels.py::test_a_service_follows_its_capability_until_it_has_its_own",
-   "file": "tests/components/htbw/test_security_levels.py",
-   "runner": "pytest",
-   "behaviour": "DL-258: one choice for the capability, and an exception where somebody made one.",
-   "cites": [
-    "DL-258"
-   ],
-   "components": [],
-   "capabilities": [],
-   "mapping_level": "file",
-   "requirement_link": "UNRESOLVED",
-   "verification": "automated",
-   "ha_dev_runtime": "not recorded",
-   "owner_acceptance": "not recorded",
-   "requirements": [],
-   "purpose_flag": null,
-   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
-   "evidence_source": "GitHub Actions CI and App workflows",
-   "test_level": "integration (Home Assistant pytest harness)"
-  },
-  {
-   "id": "tests/components/htbw/test_security_levels.py::test_every_capability_declares_a_class_with_a_default",
+   "id": "tests/components/htbw/test_security_levels.py::test_every_capability_declares_a_class",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
    "behaviour": "DL-76: no capability is outside the classes, and Governance never is one.",
    "cites": [
     "DL-76"
    ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_confirm_person_decides_whether_a_level_is_asked_at_all",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "DL-259: the capability's choice is the trigger; the level is each thing's own.",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_general_knowledge_can_be_confirmed_for_people_and_not_for_guest",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "DL-259, the Owner's example: on for everybody, and None for Guest.",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_confirm_person_is_only_for_what_applies",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "test_confirm_person_is_only_for_what_applies",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -14147,7 +14251,7 @@
    "id": "tests/components/htbw/test_security_levels.py::test_a_persons_level_goes_with_the_service",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "Removed, or the setup reset: set up again, it starts from its class once more.",
+   "behaviour": "Removed, or the setup reset: set up again, it starts where it is suggested once more.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -14163,11 +14267,13 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_security_levels.py::test_the_homes_services_have_levels_in_settings",
+   "id": "tests/components/htbw/test_security_levels.py::test_the_home_asks_only_where_confirm_person_is_on",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2421: weather starts open; an administrator can still ask for more.",
-   "cites": [],
+   "behaviour": "BW-REQ-2421, DL-259: weather asks nothing until an administrator says to confirm.",
+   "cites": [
+    "DL-259"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -14184,10 +14290,71 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_security_levels.py::test_an_administrator_sets_a_capabilitys_level_with_its_permissions",
+   "id": "tests/components/htbw/test_security_levels.py::test_a_rooms_lock_has_one_level_wherever_it_is_shown",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "DL-258: on the capability's own card, in the same save; suggested again when cleared.",
+   "behaviour": "DL-259: the Room's own Setup asks; a Merged Place shows the same lock at the same level.",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_a_place_that_uses_postures_can_confirm_who_changes_them",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "test_a_place_that_uses_postures_can_confirm_who_changes_them",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_guest_and_each_person_have_general_knowledge_of_their_own",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "DL-259: on for everybody, None for Guest; only those whose role may ask have it.",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_security_levels.py::test_without_a_voice_assistant_nothing_is_asked",
+   "file": "tests/components/htbw/test_security_levels.py",
+   "runner": "pytest",
+   "behaviour": "DL-258 clause 4: this only ever applies to a voice request, so there is no choice.",
    "cites": [
     "DL-258"
    ],
@@ -14205,13 +14372,11 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_security_levels.py::test_without_a_voice_assistant_no_level_is_offered",
+   "id": "tests/components/htbw/test_security_levels.py::test_what_cannot_be_read_is_said_and_never_shown_as_nothing",
    "file": "tests/components/htbw/test_security_levels.py",
    "runner": "pytest",
-   "behaviour": "DL-258: a level only ever applies to a voice request, so there is nothing to choose.",
-   "cites": [
-    "DL-258"
-   ],
+   "behaviour": "Fail closed: None is unreadable, an empty list is nothing to confirm.",
+   "cites": [],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -23623,10 +23788,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2421: an administrator chooses the security level each of a Person's services needs, in Operational Trust",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, in a Person's Operational Trust",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2421: an administrator chooses the security level each of a Person's services needs, in Operational Trust",
+   "behaviour": "BW-REQ-2421: an administrator chooses how sure to be, and a 2nd approval, in a Person's Operational Trust",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -23646,6 +23811,46 @@
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
    "behaviour": "BW-REQ-2421: the Person sees the level and nothing to change; a failed save keeps the choice",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::DL-259: Guest is asked the same way, and an unsaved choice is protected when leaving",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-259: Guest is asked the same way, and an unsaved choice is protected when leaving",
+   "cites": [
+    "DL-259"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::nothing to confirm shows no card; what can't be read is said",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "nothing to confirm shows no card; what can't be read is said",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -28681,10 +28886,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::BW-REQ-2421: the Home's services show the security level of each; none set up shows no card",
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2421: what the Home has set up shows how sure to be who asks",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2421: the Home's services show the security level of each; none set up shows no card",
+   "behaviour": "BW-REQ-2421: what the Home has set up shows how sure to be who asks",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -28700,12 +28905,12 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::each capability's card holds its security levels, warns when one is lowered and sends only what changed (DL-258)",
+   "id": "tests/frontend/settings.test.mjs::DL-259: Confirm person is on each capability's card for each operation, and only what changed is sent",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "each capability's card holds its security levels, warns when one is lowered and sends only what changed (DL-258)",
+   "behaviour": "DL-259: Confirm person is on each capability's card for each operation, and only what changed is sent",
    "cites": [
-    "DL-258"
+    "DL-259"
    ],
    "components": [],
    "capabilities": [],
@@ -29547,7 +29752,7 @@
  ],
  "requirement_counts": {
   "REQUIREMENT": 362,
-  "UNRESOLVED": 308,
+  "UNRESOLVED": 318,
   "FEATURE-LEVEL ONLY": 633
  }
 }

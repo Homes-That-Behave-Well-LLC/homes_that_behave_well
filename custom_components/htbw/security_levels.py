@@ -1,37 +1,39 @@
-"""How sensitive each capability is, and what a voice request for it needs (WP-24, CAP-023, CAP-025;
-DL-36, DL-39, DL-40, DL-76, DL-248, DL-257, DL-258).
+"""Confirming who asks by voice: whether to, and how sure to be (WP-24, CAP-023, CAP-025; DL-36,
+DL-40, DL-76, DL-248, DL-257, DL-258, DL-259).
 
-Three **security levels**, chosen by the household:
+Two choices, each made in one place:
 
-- ``open``: nothing beyond the role's permission;
-- ``confirm``: the person is recognized and says yes;
-- ``strict``: a high certainty of who is asking, and approval on their own device.
+- **Confirm person**, on a capability's card, for viewing and for controlling. Off, the role's
+  permission is enough. On, everything of that capability asks the Operational Trust question.
+- **The level**, where each thing is set up: the Home, a Room, a Person or Guest. It is how sure
+  to be who is asking (``none``, ``fairly_sure`` or ``very_sure``) and whether the person must
+  also approve on their own phone or tablet (``+approval``).
 
-A level says how sensitive something is. What each one asks of a voice request
-(``LEVEL_BANDS``, ``LEVEL_CONFIRMATIONS``) is voice policy, here with its starting values. Somebody
-signed in to Home Assistant is already known, so a level asks nothing more of them.
+Evidence that reaches the level is enough. When it falls short the person approves on their own
+device; with ``+approval`` they always do. Somebody signed in to Home Assistant is already known, so
+none of this applies to them.
 
-A capability starts at the level of its Action-Risk Class (DL-76), and an administrator may choose
-another for it. A device or service the Home or a Person has set up follows its capability,
-unless an administrator chose one for it alone. Both are kept in ``htbw.trust``:
+The level belongs to what is protected, never to who asks. Both choices start where BehavesWell
+suggests, by Action-Risk Class (DL-76), and are kept in ``htbw.trust``:
 
 .. code-block:: text
 
-    {"security_levels": {"capability:<capability id>" | "<registry id>": {
-        "owner": "capability" | "home" | "<person id>",
-        "levels": {"view": "<level>", "control": "<level>"},
+    {"security_levels": {"capability:<capability id>" | "<resource>": {
+        "owner": "capability" | "home" | "place" | "guest" | "<person id>",
+        "levels": {"view": "<value>", "control": "<value>"},
         "changed": {"at", "actor"},
         "history": [{"at", "actor", "levels"}, ...]}}}
 
-- **One level for each operation** (DL-36): viewing and controlling are never collapsed.
-- **Undeclared is ``confirm``.** A capability that declares no risk class is treated as one that
+- **One choice for each operation** (DL-36): viewing and controlling are never collapsed.
+- **Undeclared is confirmed.** A capability that declares no risk class is treated as one that
   tells somebody something private.
-- **A Person's own stays theirs at every level.** Only that Person, recognized, may use it
+- **A device in several Rooms has one level**, wherever it is shown.
+- **A Person's own stays theirs at every level.** Nobody else known may use it
   (``policy_evaluation``), and what may be said aloud follows the audience, not the level.
 - **A level belongs to one owner.** One kept for somebody else is never used, and a Person's
   goes when the service stops being theirs.
 - **An entry with several devices or services** is as strict as the strictest of them.
-- **Only where there is a voice assistant** is a level offered (``voice_available``).
+- **Only where there is a voice assistant** is either offered (``voice_available``).
 - Malformed content is ``ValueError``: the reader fails closed.
 
 A level is a requirement, not permission: roles, consent and audience are each evaluated on
@@ -41,37 +43,38 @@ their own. Nothing here evaluates an identity.
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Set
-from datetime import UTC, datetime
 from typing import Any
 
-from homeassistant.auth.models import User
-from homeassistant.core import HomeAssistant
-
-from .const import STORE_TRUST
 from .function_permissions import OPERATION_CONTROL, OPERATION_VIEW, OPERATIONS
-from .home_resources import NamedResources, home_resources
-from .models import HTBWConfigEntry
-from .person_setup import household_content
+from .home_resources import NamedResources
 from .vocabulary import (
     RISK_CONVENIENCE,
     RISK_DISCLOSURE,
     RISK_FINANCIAL,
-    RISK_SAFETY,
     RISK_SECURITY,
     capability_definition,
 )
 
 SECTION_SECURITY_LEVELS = "security_levels"
 OWNER_HOME = "home"
+OWNER_PLACE = "place"
+OWNER_GUEST = "guest"
 OWNER_CAPABILITY = "capability"
+SHARED_OWNERS = frozenset({OWNER_HOME, OWNER_PLACE, OWNER_GUEST, OWNER_CAPABILITY})
 _CAPABILITY_PREFIX = "capability:"
+_OWN_PREFIX = "own:"
 _VOICE_CAPABILITY = "voice_assistant"
 
-LEVEL_OPEN = "open"
-LEVEL_CONFIRM = "confirm"
-LEVEL_STRICT = "strict"
-# Least sensitive first.
-LEVELS = (LEVEL_OPEN, LEVEL_CONFIRM, LEVEL_STRICT)
+CONFIRM_ON = "on"
+CONFIRM_OFF = "off"
+
+SURE_NONE = "none"
+SURE_FAIRLY = "fairly_sure"
+SURE_VERY = "very_sure"
+# Least sure first.
+SURENESS = (SURE_NONE, SURE_FAIRLY, SURE_VERY)
+APPROVAL = "+approval"
+LEVELS = frozenset({*SURENESS, *(f"{sure}{APPROVAL}" for sure in SURENESS)})
 
 BAND_NONE = "none"
 BAND_LOW = "low"
@@ -80,33 +83,17 @@ BAND_HIGH = "high"
 BAND_VERY_HIGH = "very_high"
 # Weakest first.
 BANDS = (BAND_NONE, BAND_LOW, BAND_MODERATE, BAND_HIGH, BAND_VERY_HIGH)
+# The Required Identity Band of each (DL-76 clause 3).
+SURE_BANDS: dict[str, str] = {
+    SURE_NONE: BAND_NONE,
+    SURE_FAIRLY: BAND_MODERATE,
+    SURE_VERY: BAND_HIGH,
+}
 
 CONFIRM_NONE = "none"
 CONFIRM_VERBAL = "verbal"
 CONFIRM_AUTHENTICATED = "authenticated"
 CONFIRM_STRONG = "strong"
-
-# What a voice request needs at each level: the Required Identity Band and the Required
-# Confirmation Strength (DL-76 clauses 3 and 4; DL-258).
-LEVEL_BANDS: dict[str, str] = {
-    LEVEL_OPEN: BAND_NONE,
-    LEVEL_CONFIRM: BAND_MODERATE,
-    LEVEL_STRICT: BAND_HIGH,
-}
-LEVEL_CONFIRMATIONS: dict[str, str] = {
-    LEVEL_OPEN: CONFIRM_NONE,
-    LEVEL_CONFIRM: CONFIRM_VERBAL,
-    LEVEL_STRICT: CONFIRM_AUTHENTICATED,
-}
-# Where each Action-Risk Class starts. Governance (permissions, consent, enrollment) is stricter
-# than any level (DL-76), is never a capability, and is never the household's choice.
-CLASS_LEVELS: dict[str, str] = {
-    RISK_CONVENIENCE: LEVEL_OPEN,
-    RISK_DISCLOSURE: LEVEL_CONFIRM,
-    RISK_FINANCIAL: LEVEL_STRICT,
-    RISK_SAFETY: LEVEL_STRICT,
-    RISK_SECURITY: LEVEL_STRICT,
-}
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_security_level"
@@ -125,13 +112,17 @@ class SecurityLevelError(Exception):
         self.code = code
 
 
-def _levels(raw: Any) -> bool:
+def _levels(raw: Any, allowed: Collection[str]) -> bool:
     return (
         isinstance(raw, dict)
         and bool(raw)
         and set(raw) <= set(OPERATIONS)
-        and all(level in LEVELS for level in raw.values())
+        and all(isinstance(level, str) and level in allowed for level in raw.values())
     )
+
+
+def _allowed(resource: str) -> Collection[str]:
+    return (CONFIRM_ON, CONFIRM_OFF) if keyed_capability(resource) is not None else LEVELS
 
 
 def _event(raw: Any, extra: Set[str] = frozenset()) -> bool:
@@ -143,7 +134,7 @@ def _event(raw: Any, extra: Set[str] = frozenset()) -> bool:
 
 
 def security_levels(content: Mapping[str, Any]) -> dict[str, tuple[str, dict[str, str]]]:
-    """Each device or service with levels of its own, as (owner, levels); ``ValueError`` if bad."""
+    """Every choice made, as (owner, values) by what it is for; ``ValueError`` if malformed."""
     stored = content.get(SECTION_SECURITY_LEVELS, {})
     if not isinstance(stored, dict):
         raise ValueError(f"{SECTION_SECURITY_LEVELS} must be a mapping")
@@ -154,10 +145,13 @@ def security_levels(content: Mapping[str, Any]) -> dict[str, tuple[str, dict[str
             or set(raw) != _FIELDS
             or not isinstance(raw["owner"], str)
             or not raw["owner"]
-            or not _levels(raw["levels"])
+            or not _levels(raw["levels"], _allowed(resource))
             or not _event(raw["changed"])
             or not isinstance(raw["history"], list)
-            or not all(_event(h, {"levels"}) and _levels(h["levels"]) for h in raw["history"])
+            or not all(
+                _event(h, {"levels"}) and _levels(h["levels"], _allowed(resource))
+                for h in raw["history"]
+            )
             or (raw["owner"] == OWNER_CAPABILITY) != resource.startswith(_CAPABILITY_PREFIX)
         ):
             raise ValueError("Malformed security level")
@@ -171,13 +165,31 @@ def voice_available(capabilities: Collection[str]) -> bool:
 
 
 def capability_key(capability: str) -> str:
-    """What the level of a capability as a whole is kept under."""
+    """What a capability's Confirm person choice is kept under."""
     return f"{_CAPABILITY_PREFIX}{capability}"
 
 
 def keyed_capability(key: str) -> str | None:
     """The capability ``capability_key`` names; None for a device or service."""
     return key.removeprefix(_CAPABILITY_PREFIX) if key.startswith(_CAPABILITY_PREFIX) else None
+
+
+def own_resource(capability: str, owner: str) -> str:
+    """What stands for something no device or service does: an owner's General Knowledge,
+    the Home's energy, or Room Posture."""
+    return f"{_OWN_PREFIX}{capability}:{owner}"
+
+
+def own_capability(resource: str) -> str | None:
+    """The capability ``own_resource`` names; None for a device or service."""
+    if not resource.startswith(_OWN_PREFIX):
+        return None
+    return resource.removeprefix(_OWN_PREFIX).partition(":")[0]
+
+
+def entry_key(group: NamedResources) -> str:
+    """Which entry of its owner this is: two may share a name and differ in capability."""
+    return f"{group.capability}|{group.name}"
 
 
 def applicable_operations(capability: str) -> tuple[str, ...]:
@@ -202,92 +214,112 @@ def operation_risk(capability: str, operation: str) -> str:
     return risk
 
 
-def class_level(capability: str, operation: str) -> str:
-    """The level BehavesWell suggests for one operation on the capability."""
+def switch(on: bool) -> str:
+    """How a Confirm person choice is kept."""
+    return CONFIRM_ON if on else CONFIRM_OFF
+
+
+def suggested_confirm(capability: str, operation: str) -> bool:
+    """Whether BehavesWell suggests confirming who asks: for anything but everyday comfort."""
+    return operation_risk(capability, operation) != RISK_CONVENIENCE
+
+
+def confirms(content: Mapping[str, Any], capability: str, operation: str) -> bool:
+    """Whether who asks is confirmed: the household's choice, else what is suggested."""
+    _, chosen = security_levels(content).get(capability_key(capability), (None, {}))
+    if operation in chosen:
+        return chosen[operation] == CONFIRM_ON
+    return suggested_confirm(capability, operation)
+
+
+def suggested_level(capability: str, operation: str) -> str:
+    """Where one thing's level starts: locks, alarms and doors also ask for an approval."""
     definition = capability_definition(capability)
-    if operation == OPERATION_CONTROL and definition is not None and definition.spoken_control:
-        return LEVEL_CONFIRM
-    return CLASS_LEVELS[operation_risk(capability, operation)]
+    risk = operation_risk(capability, operation)
+    if risk in (RISK_CONVENIENCE, RISK_DISCLOSURE) or (definition and definition.evidence_enough):
+        return SURE_FAIRLY
+    return f"{SURE_VERY}{APPROVAL}" if risk in (RISK_SECURITY, RISK_FINANCIAL) else SURE_VERY
 
 
-def starting_level(
-    content: Mapping[str, Any], capability: str, operation: str, owner: str = OWNER_HOME
+def split_level(level: str) -> tuple[str, bool]:
+    """How sure to be, and whether an approval is always needed."""
+    return level.removesuffix(APPROVAL), level.endswith(APPROVAL)
+
+
+def strictest(levels: Iterable[str]) -> str:
+    """The surest of these, with an approval if any of them needs one."""
+    parts = [split_level(level) for level in levels]
+    sure = max((sure for sure, _ in parts), key=SURENESS.index)
+    return f"{sure}{APPROVAL}" if any(approval for _, approval in parts) else sure
+
+
+def chosen_level(
+    content: Mapping[str, Any], owner: str, capability: str, resource: str, operation: str
 ) -> str:
-    """The level before a choice for this owner: a capability's own is what is suggested, and
-    a device or service follows its capability. ``ValueError`` for malformed content."""
-    if owner != OWNER_CAPABILITY:
-        _, levels = security_levels(content).get(capability_key(capability), (None, {}))
-        if operation in levels:
-            return levels[operation]
-    return class_level(capability, operation)
+    """One thing's level, whether or not its capability confirms who asks now."""
+    held_for, levels = security_levels(content).get(resource, (None, {}))
+    if held_for == owner and operation in levels:
+        return levels[operation]
+    return suggested_level(capability, operation)
 
 
 def required_level(
     content: Mapping[str, Any], *, owner: str, capability: str, resource: str, operation: str
 ) -> str:
-    """The level of one operation on one device or service, or on a capability as a whole.
+    """How sure to be for one operation on one thing: ``none`` when nobody is confirmed.
 
-    The choice made for it, else where it starts. ``ValueError`` for malformed content.
+    ``ValueError`` for malformed content.
     """
-    held_for, levels = security_levels(content).get(resource, (None, {}))
-    if held_for == owner and operation in levels:
-        return levels[operation]
-    return starting_level(content, capability, operation, owner)
-
-
-def _shown(
-    content: Mapping[str, Any], owner: str, capability: str, resources: Collection[str]
-) -> dict[str, dict[str, Any]]:
-    """Each operation's level, where it starts, and whether somebody chose it."""
-    stored = security_levels(content)
-    return {
-        operation: {
-            "level": max(
-                (
-                    required_level(
-                        content,
-                        owner=owner,
-                        capability=capability,
-                        resource=resource,
-                        operation=operation,
-                    )
-                    for resource in resources
-                ),
-                key=LEVELS.index,
-            ),
-            "suggested": starting_level(content, capability, operation, owner),
-            "chosen": any(
-                stored[resource][0] == owner and operation in stored[resource][1]
-                for resource in resources
-                if resource in stored
-            ),
-        }
-        for operation in applicable_operations(capability)
-    }
+    if not confirms(content, capability, operation):
+        return SURE_NONE
+    return chosen_level(content, owner, capability, resource, operation)
 
 
 def levels_view(
     content: Mapping[str, Any], owner: str, groups: Iterable[NamedResources]
 ) -> list[dict[str, Any]]:
-    """Each entry the owner has set up, with the level of each operation and where it starts."""
+    """Each entry the owner has set up that confirms who asks, with each operation's level."""
     view = []
     for group in groups:
-        levels = _shown(content, owner, group.capability, group.resources)
+        levels = {
+            operation: {
+                "level": strictest(
+                    chosen_level(content, owner, group.capability, resource, operation)
+                    for resource in group.resources
+                ),
+                "suggested": suggested_level(group.capability, operation),
+            }
+            for operation in applicable_operations(group.capability)
+            if group.resources and confirms(content, group.capability, operation)
+        }
         if levels:
-            view.append({"name": group.name, "capability": group.capability, "levels": levels})
+            view.append(
+                {
+                    "key": entry_key(group),
+                    "name": group.name,
+                    "capability": group.capability,
+                    "levels": levels,
+                }
+            )
     return view
 
 
-def capability_levels(content: Mapping[str, Any], capability: str) -> dict[str, dict[str, Any]]:
-    """The level of each operation on a capability as a whole (DL-258)."""
-    return _shown(content, OWNER_CAPABILITY, capability, (capability_key(capability),))
+def confirm_view(content: Mapping[str, Any], capability: str) -> dict[str, dict[str, bool]]:
+    """A capability's Confirm person choice for each operation, and what is suggested."""
+    return {
+        operation: {
+            "on": confirms(content, capability, operation),
+            "suggested": suggested_confirm(capability, operation),
+        }
+        for operation in applicable_operations(capability)
+    }
 
 
-def _valid(capability: str, levels: Mapping[str, str | None]) -> bool:
+def _valid(capability: str, levels: Mapping[str, str | None], allowed: Collection[str]) -> bool:
     return (
         bool(levels)
         and set(levels) <= set(applicable_operations(capability))
-        and all(level is None or level in LEVELS for level in levels.values())
+        and all(level is None or level in allowed for level in levels.values())
     )
 
 
@@ -334,27 +366,32 @@ def apply_security_levels(
     Raises ``SecurityLevelError``, having changed nothing, or ``ValueError`` if what is stored
     is malformed.
     """
-    held = {group.name: group for group in groups}
+    held = {entry_key(group): group for group in groups}
     if not changes or not all(
-        name in held and _valid(held[name].capability, levels) for name, levels in changes.items()
+        key in held and _valid(held[key].capability, levels, LEVELS)
+        for key, levels in changes.items()
     ):
         raise SecurityLevelError(ERR_INVALID)
     # A device or service in two entries takes the last one's level.
-    targets = {r: levels for name, levels in changes.items() for r in held[name].resources}
+    targets = {r: levels for key, levels in changes.items() for r in held[key].resources}
     _set(content, owner, targets, actor, at)
 
 
-def apply_capability_levels(
+def apply_confirms(
     content: dict[str, Any],
     *,
-    changes: Mapping[str, Mapping[str, str | None]],
+    changes: Mapping[str, Mapping[str, bool | None]],
     actor: str,
     at: str,
 ) -> None:
-    """Set the levels of capabilities as a whole (DL-258); refused like the entries'."""
-    if not all(_valid(capability, levels) for capability, levels in changes.items()):
+    """Set Confirm person for capabilities; None goes back to what is suggested."""
+    chosen = {
+        c: {op: None if on is None else switch(on) for op, on in ops.items()}
+        for c, ops in changes.items()
+    }
+    if not all(_valid(c, ops, (CONFIRM_ON, CONFIRM_OFF)) for c, ops in chosen.items()):
         raise SecurityLevelError(ERR_INVALID)
-    targets = {capability_key(capability): levels for capability, levels in changes.items()}
+    targets = {capability_key(capability): ops for capability, ops in chosen.items()}
     _set(content, OWNER_CAPABILITY, targets, actor, at)
 
 
@@ -363,58 +400,10 @@ def drop_unheld(content: dict[str, Any], held: Set[tuple[str, str]]) -> None:
     kept = {
         resource
         for resource, (owner, _) in security_levels(content).items()
-        if owner in (OWNER_HOME, OWNER_CAPABILITY) or (owner, resource) in held
+        if owner in SHARED_OWNERS
+        or (owner, resource) in held
+        or resource == own_resource("ai_conversation", owner)
     }
     if SECTION_SECURITY_LEVELS in content:
         section = content[SECTION_SECURITY_LEVELS]
         content[SECTION_SECURITY_LEVELS] = {r: raw for r, raw in section.items() if r in kept}
-
-
-async def async_save_security_levels(
-    hass: HomeAssistant,
-    entry: HTBWConfigEntry,
-    user: User,
-    person_id: str | None,
-    changes: Mapping[str, Mapping[str, str | None]],
-) -> None:
-    """Save levels for the Home, or for a Person when named: one verified ``htbw.trust`` write.
-
-    Administrators only: a Person sees the level their own services need, and never sets it.
-    """
-    # Imported here: person_connections drops levels with this module.
-    from .person_connections import held_vocabulary  # noqa: PLC0415
-    from .person_lifecycle import trust_content  # noqa: PLC0415
-
-    if not (user.is_active and not user.system_generated and user.is_admin):
-        raise SecurityLevelError(ERR_NOT_ADMIN)
-    stores = entry.runtime_data.stores
-    if stores is None or trust_content(stores) is None:
-        raise SecurityLevelError(ERR_UNAVAILABLE)
-    at = datetime.now(UTC).isoformat()
-
-    def _change(content: dict[str, Any]) -> None:
-        household = household_content(entry)
-        if household is None:
-            raise SecurityLevelError(ERR_UNAVAILABLE)
-        groups: Iterable[NamedResources] = (
-            home_resources(household).vocabulary
-            if person_id is None
-            else held_vocabulary(content, person_id)
-        )
-        apply_security_levels(
-            content,
-            owner=person_id or OWNER_HOME,
-            groups=groups,
-            changes=changes,
-            actor=user.id,
-            at=at,
-        )
-
-    # The lock the Home's and People's vocabularies are saved under too.
-    async with stores.configuration_lock:
-        try:
-            result = await stores.async_commit(STORE_TRUST, _change)
-        except ValueError as err:
-            raise SecurityLevelError(ERR_UNAVAILABLE) from err
-    if not result.verified:
-        raise SecurityLevelError(ERR_NOT_SAVED)

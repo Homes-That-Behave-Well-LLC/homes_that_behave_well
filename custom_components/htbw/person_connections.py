@@ -72,7 +72,7 @@ from .home_resources import (
 from .models import HTBWConfigEntry
 from .person_setup import household_content
 from .placement import placements
-from .security_levels import drop_unheld, levels_view, voice_available
+from .security_levels import drop_unheld
 from .vocabulary import SCOPE_PERSON
 
 SECTION_CONNECTIONS = "connections"
@@ -314,7 +314,7 @@ def end_for_people(
 # --- With Home Assistant -------------------------------------------------------------------
 
 
-def _access(hass: HomeAssistant, user: User, person_id: str) -> str:
+def setup_access(hass: HomeAssistant, user: User, person_id: str) -> str:
     """Whether this user acts as the Person, as an administrator, or not at all (DL-244)."""
     from .person_lifecycle import person_exists  # noqa: PLC0415
 
@@ -366,17 +366,13 @@ def connections_view(
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
     from .subjects import owner_setup  # noqa: PLC0415
 
-    access = _access(hass, user, person_id)
+    access = setup_access(hass, user, person_id)
     if access == ACCESS_NONE:
         return {"available": True, "access": access}
     household = household_content(entry)
     trust = trust_content(entry.runtime_data.stores)
     if household is None or trust is None:
         return {"available": False, "access": access}
-    # Imported here: posture_control imports modules that import this one.
-    from .posture_control import live_capabilities  # noqa: PLC0415
-
-    voice = voice_available(live_capabilities(entry))
     managed = access == ACCESS_SELF and self_consent_blocked(entry, person_id)
     try:
         held = held_vocabulary(trust, person_id)
@@ -391,14 +387,12 @@ def connections_view(
             permitted=lambda capability: _permitted(household, trust, person_id, capability),
             readable=lambda identifier: _may_read(hass, user, identifier),
         )
-        levels = levels_view(trust, person_id, held) if voice else []
     except ValueError:
         return {"available": False, "access": access}
     return {
         "available": True,
         "access": access,
         "caretaker_managed": managed,
-        "security_levels": levels,
         **setup,
     }
 
@@ -431,7 +425,7 @@ async def async_save_connections(
     from .person_lifecycle import self_consent_blocked, trust_content  # noqa: PLC0415
 
     def _require_access() -> str:
-        if (access := _access(hass, user, person_id)) == ACCESS_NONE:
+        if (access := setup_access(hass, user, person_id)) == ACCESS_NONE:
             raise ConnectionsError(ERR_NOT_AUTHORIZED)
         return access
 

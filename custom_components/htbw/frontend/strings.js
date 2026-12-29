@@ -539,30 +539,29 @@ export const STRINGS = Object.freeze({
   // out as Places are (DL-227), and the household's Guest setting.
   // Core Settings (DL-235): the household's roles and, function by function, which roles may
   // view and control each function Home Assistant has. Administrators only.
-  // How sensitive a capability or service is to a voice request (DL-248, DL-258).
+  // How sure to be who asks by voice, where something is set up (DL-248, DL-258, DL-259).
   securityLevels: Object.freeze({
-    title: "Security levels",
-    intro: "What a voice request needs before BehavesWell uses each of these, besides the role's permission.",
+    title: "Confirm who is asking",
+    intro: "How sure BehavesWell must be who is asking by voice before it uses each of these. The role's permission still applies.",
     help:
-      "Open: nothing more. Confirm: BehavesWell recognizes the person and they say yes. Strict: it is very sure who is " +
-      "asking, and they approve on their own phone or tablet. Each one follows its capability's level unless you choose " +
-      "another here. Using the app while signed in asks for nothing more.",
+      "When the evidence in the room, such as a watch, a phone and a voiceprint, is enough, nothing more is asked. When " +
+      "it isn't, the person approves on their own phone or tablet. With 2nd approval, they always do. Someone signed in to " +
+      "the app is already known, so none of this applies to them.",
     later: "Voice requests don't use these yet: they take effect in a later update.",
     administrators: "Only an administrator can change these.",
     unavailable: "These can't be read right now.",
-    label: "Security level for voice",
-    view: "To view",
-    control: "To change or control",
-    levelFor: (operation, name) => `${operation}, ${name}: security level`,
-    levels: Object.freeze({ open: "Open", confirm: "Confirm", strict: "Strict" }),
-    suggested: (level) => `Suggested (${level})`,
-    lower: Object.freeze({
-      open: "Less strict than suggested: a voice request needs only the role's permission. BehavesWell won't ask for a yes or an approval.",
-      confirm: "Less strict than suggested: a spoken yes is enough, without approval on a phone or tablet.",
-    }),
-    save: "Save security levels",
+    view: "How sure, to view",
+    control: "How sure, to change or control",
+    levelFor: (operation, name) => `${operation}, ${name}`,
+    levels: Object.freeze({ none: "None", fairly_sure: "Fairly sure", very_sure: "Very sure" }),
+    approval: "2nd approval on their phone",
+    approvalFor: (operation, name) => `2nd approval on their phone. ${operation}, ${name}`,
+    withApproval: (level) => `${level}, with 2nd approval`,
+    suggested: (level) => `Suggested: ${level}.`,
+    lower: (level) => `Less strict than suggested. Suggested: ${level}.`,
+    save: "Save",
     cancel: "Cancel",
-    cancelLabel: "Cancel changes to security levels",
+    cancelLabel: "Cancel changes to how sure BehavesWell must be",
     saved: "Saved.",
     working: "Saving…",
     errors: Object.freeze({
@@ -661,6 +660,12 @@ export const STRINGS = Object.freeze({
       names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore" }),
       suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
       ignored: "Ignored: BehavesWell doesn't offer or use it. Its permissions are kept and count again if you choose another place.",
+    }),
+    // Whether who asks by voice is confirmed (DL-259).
+    confirm: Object.freeze({
+      label: "Confirm person",
+      labelFor: (operation, fn) => `Confirm person. ${operation}, ${fn}`,
+      suggested: (on) => (on ? "Suggested: on. Anyone whose role allows it can ask, however unsure BehavesWell is." : "Suggested: off."),
     }),
     noFunctions: "No capabilities are recorded yet. Choose Refresh Capabilities to find them.",
     permissionsUnavailable: "Capability permissions can't be read right now, so none are in effect.",
@@ -781,11 +786,10 @@ export const STRINGS = Object.freeze({
         "Person's Setup. Room: in each Place's Setup. Ignore: BehavesWell doesn't offer or use it, and " +
         "its permissions are kept. Suggested is BehavesWell's own starting point, from the kind of " +
         "integration that provides it. Choosing a place gives nobody access.",
-      securityLevel:
-        "How sensitive it is when somebody asks by voice. Open: the role's permission is enough. Confirm: " +
-        "BehavesWell recognizes the person and they say yes. Strict: it is very sure who is asking, and they " +
-        "approve on their own phone or tablet. Someone signed in to the app is asked for nothing more. Voice " +
-        "requests don't use it yet.",
+      confirm:
+        "Whether BehavesWell checks who is asking by voice. When it's ticked, each of these asks how sure to be, and " +
+        "about a 2nd approval, where it is set up: Core Settings, the Room, the Person or Guest. When it isn't, the role's " +
+        "permission is enough. Someone signed in to the app is already known. Voice requests don't use it yet.",
       viewPermits: "Seeing its state and readings in BehavesWell Core.",
       controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
       notApplicable: "Not applicable: it can't be done with this capability.",

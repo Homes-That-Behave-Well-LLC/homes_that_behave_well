@@ -17,6 +17,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import area_registry
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry, MockUser
 from pytest_homeassistant.components.repairs import (
@@ -58,7 +59,8 @@ from custom_components.htbw.websocket import (
     COMMAND_CARETAKER_ASSIGN,
     COMMAND_CARETAKER_REVOKE,
     COMMAND_CONNECTIONS_SAVE,
-    COMMAND_SECURITY_LEVELS_SAVE,
+    COMMAND_OPERATIONAL_TRUST_SAVE,
+    COMMAND_ROOMS_CREATE,
     COMMAND_SETTINGS_HOME_SAVE,
     COMMAND_SETTINGS_ROLES_SAVE,
     COMMAND_SETUP_UPDATE,
@@ -326,9 +328,9 @@ async def test_a_changed_role_or_minor_is_listed_and_an_unchanged_one_is_not(hom
 
 async def _level(home: Home, person_id: str | None, name: str, level: str) -> None:
     message = {
-        "type": COMMAND_SECURITY_LEVELS_SAVE,
-        "person_id": person_id,
-        "changes": {name: {"view": level}},
+        "type": COMMAND_OPERATIONAL_TRUST_SAVE,
+        "subject": f"person:{person_id}" if person_id else "home",
+        "changes": {f"calendar|{name}": {"view": level}},
     }
     result = await _ws(home.admin, message)
     assert result["success"], result
@@ -354,47 +356,95 @@ async def test_a_security_level_the_restore_put_back_is_listed(home: Home) -> No
         },
     )
     assert saved["success"], saved
-    await _level(home, SELF, "Own", "open")
+    await _level(home, SELF, "Own", "none+approval")
     copied = await home.backup()
-    await _level(home, SELF, "Own", "strict")
-    await _level(home, None, "Family", "strict")
-    assert b"strict" not in home.log.read_bytes()
+    await _level(home, SELF, "Own", "very_sure")
+    await _level(home, None, "Family", "very_sure")
+    assert b"very_sure" not in home.log.read_bytes()
     await home.restore(copied)
     listed = await _changes(home)
     assert len(listed) == 2, listed
-    assert any("Own" in line and "is Open again" in line for line in listed)
-    assert any("Family (Home)" in line and "is Confirm again" in line for line in listed)
+    assert any("Own" in line and "is None, with 2nd approval again" in line for line in listed)
+    assert any("Family (Home)" in line and "is Fairly sure again" in line for line in listed)
 
 
 async def test_a_security_level_that_ends_the_same_is_not_listed(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "strict")
-    await _level(home, SELF, "Own", "confirm")
+    await _level(home, SELF, "Own", "very_sure")
+    await _level(home, SELF, "Own", "fairly_sure")
     await home.restore(copied)
     assert ISSUE_CHANGES not in home.issues
 
 
-async def test_a_capabilitys_level_the_restore_put_back_is_listed(home: Home) -> None:
-    """DL-254 and DL-258: named as the capability, not as a device."""
-    copied = await home.backup()
-    for level in ("strict", "open"):
+@pytest.mark.parametrize("at_backup", [None, False])
+async def test_confirm_person_the_restore_put_back_is_listed(
+    home: Home, at_backup: bool | None
+) -> None:
+    """DL-254 and DL-259: named as the capability, and which way it is again."""
+
+    async def _confirm(on: bool | None) -> None:
         saved = await _ws(
             home.admin,
-            {"type": COMMAND_SETTINGS_ROLES_SAVE, "levels": {"calendar": {"view": level}}},
+            {"type": COMMAND_SETTINGS_ROLES_SAVE, "confirms": {"calendar": {"view": on}}},
         )
         assert saved["success"], saved
         await home.hass.async_block_till_done()
+
+    await _confirm(at_backup)
+    copied = await home.backup()
+    await _confirm(at_backup is False)
     await home.restore(copied)
     (listed,) = await _changes(home)
-    assert "the security level for viewing it is Confirm again" in listed
-    assert "Home)" not in listed
+    state = "on" if at_backup is None else "off"
+    assert f"Calendar: Confirm person is {state} again for viewing it" in listed
+
+
+async def test_a_rooms_and_guests_levels_the_restore_put_back_are_listed(home: Home) -> None:
+    """DL-259: every place it is set, named as the household named it."""
+    hall = area_registry.async_get(home.hass).async_create("Hall").id
+    _entity(home.hass, "lock.front")
+    _entity(home.hass, "conversation.assistant")
+    await home.hass.async_block_till_done()
+    group = {"name": "Front door", "capability": "lock", "entity_ids": ["lock.front"]}
+    ask = {"view": [], "control": ["household", "guest"]}
+    for message in (
+        {"type": COMMAND_ROOMS_CREATE, "area_id": hall, "vocabulary": [group]},
+        {
+            "type": COMMAND_SETTINGS_ROLES_SAVE,
+            "permissions": {"ai_conversation": ask},
+            "confirms": {"ai_conversation": {"control": True}},
+        },
+    ):
+        done = await _ws(home.admin, message)
+        assert done["success"], done
+    await home.hass.async_block_till_done()
+    copied = await home.backup()
+    for subject, key, level in (
+        (f"place:{hall}", "lock|Front door", "very_sure"),
+        ("guest", "ai_conversation|", "none"),
+    ):
+        saved = await _ws(
+            home.admin,
+            {
+                "type": COMMAND_OPERATIONAL_TRUST_SAVE,
+                "subject": subject,
+                "changes": {key: {"control": level}},
+            },
+        )
+        assert saved["success"], saved
+    await home.hass.async_block_till_done()
+    await home.restore(copied)
+    listed = await _changes(home)
+    assert len(listed) == 2, listed
+    assert any("Front door (Rooms)" in x and "Very sure, with 2nd approval" in x for x in listed)
+    assert any("(Guest)" in x and "is Fairly sure again" in x for x in listed)
 
 
 async def test_a_security_level_goes_with_its_removed_connection(home: Home) -> None:
     """The removal is told, the level of what is no longer theirs is not."""
-    await _level(home, SELF, "Own", "open")
+    await _level(home, SELF, "Own", "none")
     copied = await home.backup()
-    await _level(home, SELF, "Own", "strict")
+    await _level(home, SELF, "Own", "very_sure")
     removed = await _ws(
         home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []}
     )
@@ -407,7 +457,7 @@ async def test_a_security_level_goes_with_its_removed_connection(home: Home) -> 
 
 async def test_a_listed_level_can_lose_its_device_before_it_is_read(home: Home) -> None:
     copied = await home.backup()
-    await _level(home, SELF, "Own", "strict")
+    await _level(home, SELF, "Own", "very_sure")
     await home.restore(copied)
     await _ws(home.admin, {"type": COMMAND_CONNECTIONS_SAVE, "person_id": SELF, "vocabulary": []})
     await home.hass.async_block_till_done()

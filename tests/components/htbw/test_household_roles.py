@@ -351,7 +351,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "applies": {"view": True, "control": True},
             "available": True,
             "sources": ["synthetic"],
-            "levels": {},
+            "confirm": {},
             "room_vocabulary": True,
             "behaveswell": False,
             "derived": False,

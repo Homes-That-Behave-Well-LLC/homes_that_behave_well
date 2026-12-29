@@ -267,7 +267,7 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
         "available": True,
         # DL-240: what its information popover tells the household.
         "sources": ["htbw"],
-        "levels": {},
+        "confirm": {},
         "room_vocabulary": False,
         "behaveswell": True,
         "derived": False,

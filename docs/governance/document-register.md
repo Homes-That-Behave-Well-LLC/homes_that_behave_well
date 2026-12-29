@@ -2033,6 +2033,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (security levels, and voice policy apart from them, DL-258; WP-24, WP-61; Issues #251 and #256).** No new Markdown file. `decision-ledger.md` records DL-258 and what it supersedes. `../contracts/operational-trust-contract.md` adds the security levels and what each needs by voice, and corrects occupancy; `../contracts/foundation-contract.md` names the security level where it named the identity level. `../blueprint/release-1-implementation-baseline.md` is version 0.59.0.
 
+**Revised 2026-12-29 (Confirm person, and how sure to be where each thing is set up, DL-259; WP-24, WP-61; Issues #251 and #256).** No new Markdown file. `decision-ledger.md` records DL-259 and what it supersedes. `../contracts/operational-trust-contract.md` replaces the three security levels with Confirm person, the level and a 2nd approval; `../contracts/foundation-contract.md` adds Rooms and Guest. `../blueprint/release-1-implementation-baseline.md` is version 0.60.0.
+
 ---
 
 ## Related documents

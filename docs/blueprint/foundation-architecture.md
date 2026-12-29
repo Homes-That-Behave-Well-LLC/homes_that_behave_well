@@ -100,7 +100,7 @@ boundaries). Every item A to X has at least one home; several share one responsi
 | FR-05 | Truth: observations, Facts and evidence foundation | M R H | Fact meaning and the common evidence envelope used by Room, Person and Asset evaluations. | Store htbw.truth (Current Projections and Change Records, DL-92) | CAP-050 CAP-051 CAP-052 CAP-114 | 204 (204) | **APPROVED BUT NOT BUILT** — Room Environment projection exists in FR-03; the Truth responsibility itself is not built. |
 | FR-06 | Stewardship evaluations | H Q R | Evaluation results and Stewardship records. | Store htbw.stewardship | CAP-061 CAP-063 CAP-064 | 101 (101) | **APPROVED BUT NOT BUILT** — At Risk semantics depend on OD-98 (#220). |
 | FR-07 | Identity and Voice Evidence | I | Core: Voiceprint-to-Person association references, contextual evidence, fusion, ambiguity handling. App: Voiceprints and their lifecycle. | Store htbw.identity (Identity Assertions, short retention); Voiceprints in the App's branch of Connected Storage | CAP-030 CAP-031 CAP-032 CAP-033 CAP-034 | 394 (385) | **IMPLEMENTED** — App runtime and Core connection IMPLEMENTED (experimental); enrollment, fusion and runtime matching not built. |
-| FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 323 (323) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
+| FR-08 | Operational Trust: authorization, consent, policy and disclosure | J | Authorization decisions and the trust records they rely on. | Store htbw.trust (private=True) | CAP-040 CAP-041 CAP-042 CAP-025 CAP-125 CAP-130 | 326 (326) | **IMPLEMENTED** — Command authorization IMPLEMENTED (authorization.py); policy, consent records and grants not built. |
 | FR-09 | Communication and delivery | K | Communications and Delivery Attempts (DL-28, DL-142). | Store htbw.communication (Communications and Delivery Attempts; committed before any deferred delivery, DL-142) | CAP-081 CAP-082 | 95 (95) | **APPROVED BUT NOT BUILT** — Nothing built; acknowledgement per surface unverified (GAP-17). |
 | FR-10 | Concierge, Continuity and General Reasoning | G L | Orchestration decisions; no data authority of its own beyond session state. | Transient session state; Continuity records in Store htbw.truth or htbw.household (Person partition) per owner | CAP-070 CAP-080 CAP-083 CAP-150 CAP-151 CAP-152 | 173 (158) | **APPROVED BUT NOT BUILT** — CAP-083, CAP-151, CAP-152 have no release (DEC-22); CAP-150 unverified. |
 | FR-11 | Decision Trace and Explainability | N | Explainability Records (DAT-06). | Recommended: Mode A keeps no Explainability repository; Mode B: the optional App's repository on its local storage and a bounded outbox in the configuration directory; native Home Assistant backup (DEC-09) | CAP-090 CAP-091 CAP-092 CAP-093 | 156 (156) | **APPROVED BUT NOT BUILT** — DL-137 SQLite is accepted; DL-137's Connected Storage location conflicts with the Owner direction (X-7); Core reconstruction is approved canon, not built; the optional App and outbox model is PROPOSED (DL-185). |
@@ -606,7 +606,7 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 | Requirement class (section 4) | Requirements |
 |---|---|
 | ARCHITECTURAL CONSTRAINT | 931 |
-| CONFIRMED REQUIREMENT | 699 |
+| CONFIRMED REQUIREMENT | 702 |
 | DEFINITION GAP | 106 |
 | DUPLICATE STATEMENT | 5 |
 | GOVERNANCE OBLIGATION | 11 |
@@ -615,14 +615,14 @@ No mapping is invented per requirement. Requirement-level design is confirmed at
 
 | Release 1.0 architecture coverage | Requirements |
 |---|---|
-| HOME | 2293 |
+| HOME | 2296 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | NOT ASSESSABLE (DEFINITION GAP) | 102 |
 
 | All releases: coverage | Requirements |
 |---|---|
 | EXTENSION POINT | 4 |
-| HOME | 2293 |
+| HOME | 2296 |
 | HOME, CONDITIONAL ON A DECISION | 19 |
 | INTERFACE DEFINED (PROPOSED) | 5 |
 | NOT ASSESSABLE (DEFINITION GAP) | 106 |

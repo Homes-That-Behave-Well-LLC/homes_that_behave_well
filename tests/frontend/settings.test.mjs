@@ -233,7 +233,7 @@ test("only real changes are sent, each card's on its own: names, removals and pe
   // Roles: only the role changes, never permissions.
   assert.deepEqual(cardPayload(view, drafts, "roles"), { adds: { "new:1": "Cleaner" }, renames: { household: "Family" }, retires: ["role~a1"], eligibility: {} });
   // Permissions: only the saved roles may be named; nothing from the Roles card.
-  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } }, placements: {}, levels: {} });
+  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } }, placements: {}, confirms: {} });
   // Room Postures: only the vocabulary.
   assert.deepEqual(cardPayload(view, drafts, "postures"), { adds: { "new:1": "Away" }, renames: { night: "Sleep" }, retires: ["posture~n1"] });
   for (const card of ["roles", "permissions", "postures"]) {
@@ -382,31 +382,30 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
   assert.ok(!view.includes('data-settings-permission="camera"'), "an ignored capability has nothing to set");
 
   const drafts = DRAFT({ permissions: { lighting: { place: "home" }, calendar: { place: "" }, camera: { place: "ignore" } } });
-  assert.deepEqual(cardPayload(data, drafts, "permissions"), { permissions: {}, placements: { lighting: "home", calendar: null }, levels: {} });
+  assert.deepEqual(cardPayload(data, drafts, "permissions"), { permissions: {}, placements: { lighting: "home", calendar: null }, confirms: {} });
   assert.ok(cardDirty(data, drafts, "permissions"));
   assert.ok(!cardDirty(data, DRAFT({ permissions: { lighting: { place: "" } } }), "permissions"));
 });
 
-test("BW-REQ-2421: the Home's services show the security level of each; none set up shows no card", () => {
-  const entry = { name: "Outside", capability: "weather", levels: { view: { level: "open", suggested: "open", chosen: false } } };
-  const shown = render(VIEW({ security_levels: [entry] }));
-  assert.match(shown, /<option value="" selected>Suggested \(Open\)<\/option>/);
-  assert.match(shown, /aria-label="To view, Outside: security level"/);
-  assert.ok(!render(VIEW({ security_levels: [] })).includes("security-levels-title"));
-  assert.match(render(VIEW({ security_levels: null })), /data-security-levels-unavailable/);
+test("BW-REQ-2421: what the Home has set up shows how sure to be who asks", () => {
+  const entries = [{ key: "weather|Outside", name: "Outside", capability: "weather", levels: { view: { level: "none", suggested: "fairly_sure" } } }];
+  const shown = renderSettings(READY(VIEW()), { isAdmin: true, settings: {}, form: FORM(), trust: { entries } }).value;
+  assert.match(shown, /<option value="none" selected>None<\/option>/);
+  assert.match(shown, /aria-label="How sure, to view, Outside"/);
+  assert.match(shown, /aria-label="2nd approval on their phone\. How sure, to view, Outside"/);
 });
 
-test("each capability's card holds its security levels, warns when one is lowered and sends only what changed (DL-258)", () => {
-  const levels = { view: { level: "confirm", suggested: "confirm", chosen: false }, control: { level: "open", suggested: "strict", chosen: true } };
-  const lock = { function: "lock", category: "devices", applies: { view: true, control: true }, available: true, view: [], control: [], levels };
-  const data = VIEW({ functions: [lock, { function: "temperature", category: "environment", applies: { view: true, control: false }, available: true, view: [], control: [], levels: {} }] });
+test("DL-259: Confirm person is on each capability's card for each operation, and only what changed is sent", () => {
+  const confirm = { view: { on: true, suggested: true }, control: { on: false, suggested: true } };
+  const lock = { function: "lock", category: "devices", applies: { view: true, control: true }, available: true, view: [], control: [], confirm };
+  const data = VIEW({ functions: [lock, { function: "temperature", category: "environment", applies: { view: true, control: false }, available: true, view: [], control: [], confirm: {} }] });
   const shown = render(data);
-  assert.equal((shown.match(/<select[^>]*data-settings-level=/g) ?? []).length, 2, "one for each operation, none where the backend gives none");
-  assert.match(shown, /aria-label="Can control, Lock: security level" aria-describedby="settings-level-lock-control-lower"/);
-  assert.match(shown, /id="settings-level-lock-control-lower" data-level-lower>Less strict than suggested: a voice request needs only/);
-  assert.match(shown, /<dt>Security level for voice<\/dt>/);
-  const drafts = DRAFT({ permissions: { lock: { levels: { view: "strict", control: "" } } } });
-  assert.deepEqual(cardPayload(data, drafts, "permissions").levels, { lock: { view: "strict", control: null } });
+  assert.equal((shown.match(/<input[^>]*data-settings-confirm=/g) ?? []).length, 2, "one for each operation, none where the backend gives none");
+  assert.match(shown, /aria-label="Confirm person\. Can control, Lock" aria-describedby="settings-confirm-lock-control-note"/);
+  assert.match(shown, /class="notice" id="settings-confirm-lock-control-note" data-confirm-note>Suggested: on\./);
+  assert.match(shown, /<dt>Confirm person<\/dt>/);
+  const drafts = DRAFT({ permissions: { lock: { confirms: { view: false, control: true } } } });
+  assert.deepEqual(cardPayload(data, drafts, "permissions").confirms, { lock: { view: false, control: null } });
   assert.ok(cardDirty(data, drafts, "permissions"));
-  assert.ok(!cardDirty(data, DRAFT({ permissions: { lock: { levels: { view: "", control: "open" } } } }), "permissions"));
+  assert.ok(!cardDirty(data, DRAFT({ permissions: { lock: { confirms: { view: true, control: false } } } }), "permissions"));
 });

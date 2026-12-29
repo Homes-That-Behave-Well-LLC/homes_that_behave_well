@@ -25,7 +25,8 @@ import {
   saveConcierge,
   resetPersonSetup,
   saveConnections,
-  saveSecurityLevels,
+  getOperationalTrust,
+  saveOperationalTrust,
   saveMergedPlace,
   saveRoom,
   saveHomeResources,
@@ -47,7 +48,7 @@ import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
-import { levelsDirty, levelsPayload } from "./security-levels.js";
+import { changedDraft, levelsDirty, levelsPayload } from "./security-levels.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
 import { personPlace } from "./connections.js";
@@ -638,7 +639,8 @@ class HtbwPanel extends HTMLElement {
     this._concierge = null;
     this._reset = null;
     this._connections = null;
-    // Security levels being chosen for what a Person or the Home has set up (DL-248).
+    // How sure to be who asks, for what is set up on this page, and what is being chosen (DL-259).
+    this._trust = null;
     this._levels = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
@@ -686,7 +688,7 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardConcierge(),
       afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
     };
-    // Security levels, on a Person's Setup page or Settings (DL-248).
+    // Operational Trust, on a Place's, a Person's or Guest's Setup tab or Settings (DL-259).
     this._levelsSource = {
       isDirty: () => this._levelsAreDirty(),
       save: () => this._saveLevels(),
@@ -863,6 +865,7 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._concierge = null;
       this._connections = null;
+      this._trust = null;
       this._levels = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
@@ -900,6 +903,7 @@ class HtbwPanel extends HTMLElement {
             : () => getPlace(this._hass, key.slice("place:".length));
     this._loadConcierge();
     const connections = this._loadConnections();
+    this._loadTrust();
     const loaded = loadWith(request, (event) => {
       if (this._data.key !== key) {
         return; // The user has moved on; this result belongs to another view.
@@ -1387,6 +1391,7 @@ class HtbwPanel extends HTMLElement {
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
       settings: this._settings,
+      trust: this._trust && this._trust.key === this._data.key ? this._trust : null,
       levels: this._levels,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
@@ -1715,6 +1720,7 @@ class HtbwPanel extends HTMLElement {
       }
       this._loadConcierge(); // A role or Minor change can change the Concierge card.
       this._loadConnections(); // And what the viewer may connect.
+      this._loadTrust(); // And what is asked of whoever asks for it.
     } catch (err) {
       ok = false;
       const code = (err && err.code) || "unknown";
@@ -1929,16 +1935,38 @@ class HtbwPanel extends HTMLElement {
     this._renderKeepingFocus();
   }
 
-  // --- Security levels (WP-24, DL-248) ------------------------------------------------------
+  // --- Operational Trust where something is set up (WP-24, DL-248, DL-259) ------------------
   //
-  // What each service the Home or this Person has set up needs, held as unsaved input until
-  // Save. The entries come with the page's own data, so there is nothing more to read.
-  _levelEntries() {
+  // The same question for the Home, a Place, a Person and Guest, read for each page and held as
+  // unsaved input until Save. Whoever may not see it is answered with nothing.
+  _trustSubject() {
     const key = this._data.key;
     if (key === "settings") {
-      return this._data.state.data?.security_levels ?? null;
+      return "home";
     }
-    return this._connections && this._connections.key === key ? (this._connections.view?.security_levels ?? null) : null;
+    return key === "guest" || /^(person|place):/.test(key ?? "") ? key : null;
+  }
+
+  async _loadTrust() {
+    const key = this._data.key;
+    const subject = this._trustSubject();
+    if (!subject) {
+      return;
+    }
+    let entries = null;
+    try {
+      ({ entries } = await getOperationalTrust(this._hass, subject));
+    } catch (_err) {
+      // Said on the page: what can't be read is never shown as nothing to confirm.
+    }
+    if (this._data.key === key) {
+      this._trust = { key, entries };
+      this._renderKeepingFocus();
+    }
+  }
+
+  _levelEntries() {
+    return this._trust && this._trust.key === this._data.key ? this._trust.entries : null;
   }
 
   _levelsAreDirty() {
@@ -1946,13 +1974,15 @@ class HtbwPanel extends HTMLElement {
   }
 
   _onLevelChange(target) {
-    if (!target.matches("select[data-security-level]")) {
+    const approval = target.matches("input[data-security-approval]");
+    if (!approval && !target.matches("select[data-security-level]")) {
       return false;
     }
     if (!this._levels?.pending) {
-      const { entryName, operation } = target.dataset;
-      const draft = this._levels?.draft ?? {};
-      this._levels = { draft: { ...draft, [entryName]: { ...(draft[entryName] ?? {}), [operation]: target.value } }, pending: false, error: null, saved: false };
+      const { entryKey, operation } = target.dataset;
+      const part = approval ? { approval: target.checked } : { sure: target.value };
+      const draft = changedDraft(this._levelEntries(), this._levels?.draft, entryKey, operation, part);
+      this._levels = { draft, pending: false, error: null, saved: false };
       this._renderKeepingFocus();
     }
     return true;
@@ -1979,17 +2009,15 @@ class HtbwPanel extends HTMLElement {
     let result;
     let view = null;
     try {
-      view = await saveSecurityLevels(this._hass, key === "settings" ? null : key.slice("person:".length), changes);
+      view = await saveOperationalTrust(this._hass, this._trustSubject(), changes);
       result = { draft: {}, pending: false, error: null, saved: true };
     } catch (err) {
       result = { draft, pending: false, error: (err && err.code) || "unknown", saved: false };
     }
     if (this._data.key === key) {
       this._levels = result;
-      if (view && key === "settings") {
-        this._data = { key, state: { ...this._data.state, status: "ready", data: view } };
-      } else if (view) {
-        this._connections = { ...this._connections, key, view, failed: false };
+      if (view) {
+        this._trust = { key, entries: view.entries };
       }
       this._render();
     }
@@ -2166,12 +2194,12 @@ class HtbwPanel extends HTMLElement {
       }
       return true;
     }
-    if (target.matches("select[data-settings-level]")) {
+    if (target.matches("input[data-settings-confirm]")) {
       if (this._settingsView() && !(this._settings && this._settings.pending)) {
         const draft = this._settingsDrafts().permissions;
-        const { settingsLevel: fn, operation } = target.dataset;
-        const levels = { ...(draft[fn]?.levels ?? {}), [operation]: target.value };
-        this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), levels } });
+        const { settingsConfirm: fn, operation } = target.dataset;
+        const confirms = { ...(draft[fn]?.confirms ?? {}), [operation]: target.checked };
+        this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), confirms } });
         this._renderKeepingFocus();
       }
       return true;
@@ -2231,6 +2259,7 @@ class HtbwPanel extends HTMLElement {
       this._settings = { ...this._settings, pending: null, refreshed: refresh };
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: view } };
+        this._loadTrust();
       }
     } catch (err) {
       this._settings = { ...this._settings, pending: null, error: { card: "permissions", code: (err && err.code) || "unknown" } };
@@ -2269,6 +2298,7 @@ class HtbwPanel extends HTMLElement {
       this._settings = { draft: { ...this._settingsDrafts(), [card]: emptyCardDraft(card) }, pending: null, error: null, saved: card };
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: saved } };
+        this._loadTrust();
       }
       this._render();
       return true;
@@ -2533,7 +2563,9 @@ class HtbwPanel extends HTMLElement {
     if (!samePerson) {
       sources.push(this._careSource);
     }
-    if (!samePerson && !staysInSettings) {
+    // So does how sure to be who asks, while the same Place's Setup tab, Person or Guest is shown.
+    const samePage = target !== null && dataKeyFor(target) === this._data.key;
+    if (!samePage || (places && currentPerspective(target)?.key !== "setup")) {
       sources.push(this._levelsSource);
     }
     const concierge = this._conciergeSubject();

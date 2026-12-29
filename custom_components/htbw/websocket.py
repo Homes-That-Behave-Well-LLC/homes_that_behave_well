@@ -63,6 +63,7 @@ from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
+from .operational_trust_setup import async_save_operational_trust, operational_trust_view
 from .people import get_person, list_people
 from .permission_impact import AccessReviewRequired
 from .person_connections import (
@@ -96,7 +97,7 @@ from .role_settings import (
     async_settings_view,
 )
 from .room_config import unsupported_assignments, validate_selections
-from .security_levels import SecurityLevelError, async_save_security_levels
+from .security_levels import SecurityLevelError
 from .storage import PlaceRecord, new_place_id, put
 from .subjects import (
     get_place,
@@ -138,7 +139,8 @@ COMMAND_CONCIERGE_GET = "htbw/concierge/get"
 COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
 COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
 COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
-COMMAND_SECURITY_LEVELS_SAVE = "htbw/security_levels/save"
+COMMAND_OPERATIONAL_TRUST_GET = "htbw/operational_trust/get"
+COMMAND_OPERATIONAL_TRUST_SAVE = "htbw/operational_trust/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -196,7 +198,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_concierge_save,
         ws_connections_get,
         ws_connections_save,
-        ws_security_levels_save,
+        ws_operational_trust_get,
+        ws_operational_trust_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -994,8 +997,8 @@ async def ws_settings_roles_get(
         probatio.Optional("placements", default=dict): {
             str: probatio.Any(probatio.In(PLACE_CHOICES), None)
         },
-        # How sensitive capabilities are; null goes back to what is suggested (DL-258).
-        probatio.Optional("levels", default=dict): {str: {str: probatio.Any(str, None)}},
+        # Whether who asks is confirmed; null goes back to what is suggested (DL-259).
+        probatio.Optional("confirms", default=dict): {str: {str: probatio.Any(bool, None)}},
         # The access review the administrator confirmed (DL-239 clause 8).
         probatio.Optional("confirmed_review"): str,
     }
@@ -1024,7 +1027,7 @@ async def ws_settings_roles_save(
             permissions=msg["permissions"],
             eligibility=msg["eligibility"],
             placed=msg["placements"],
-            levels=msg["levels"],
+            confirms=msg["confirms"],
             confirmed=msg.get("confirmed_review"),
         )
     except AccessReviewRequired as err:
@@ -1223,37 +1226,57 @@ async def ws_connections_save(
 
 @websocket_api.websocket_command(
     {
-        probatio.Required("type"): COMMAND_SECURITY_LEVELS_SAVE,
-        probatio.Required("person_id"): probatio.Any(str, None),
+        probatio.Required("type"): COMMAND_OPERATIONAL_TRUST_SAVE,
+        probatio.Required("subject"): str,
         probatio.Required("changes"): {str: {str: probatio.Any(str, None)}},
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
 @websocket_api.require_admin
 @websocket_api.async_response
-async def ws_security_levels_save(
+async def ws_operational_trust_save(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Save the security level of services: a Person's, or the Home's when null (DL-248, DL-258).
+    """Save how sure to be who asks, for what is set up there (DL-259); returns it again.
 
-    Administrators only, enforced again in ``security_levels``. Returns the Person's
-    connections, or the settings, again.
+    Administrators only, enforced again in ``operational_trust_setup``.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
-    person_id = msg["person_id"]
+    subject = msg["subject"]
     try:
-        await async_save_security_levels(hass, entry, connection.user, person_id, msg["changes"])
+        await async_save_operational_trust(hass, entry, connection.user, subject, msg["changes"])
     except SecurityLevelError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(
-        msg["id"],
-        await async_settings_view(hass, entry)
-        if person_id is None
-        else await async_connections_view(hass, entry, connection.user, person_id),
-    )
+    connection.send_result(msg["id"], operational_trust_view(hass, entry, connection.user, subject))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_OPERATIONAL_TRUST_GET,
+        probatio.Required("subject"): str,
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.async_response
+async def ws_operational_trust_get(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """How sure to be who asks, for what is set up at the Home, a Room, a Person or Guest.
+
+    For an administrator, or a Person about their own; anybody else is told of nothing.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    try:
+        view = operational_trust_view(hass, entry, connection.user, msg["subject"])
+    except SecurityLevelError as err:
+        connection.send_error(msg["id"], err.code, "There is nothing to confirm here")
+        return
+    connection.send_result(msg["id"], view)
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})

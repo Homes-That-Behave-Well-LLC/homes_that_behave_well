@@ -210,7 +210,7 @@ export function renderMain(route, appState, context = {}) {
   }
   if (route.destination === "settings") {
     const isAdmin = Boolean(appState.data && appState.data.is_admin);
-    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, levels: context.levels ?? null })}`;
+    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, trust: context.trust ?? null, levels: context.levels ?? null })}`;
   }
   if (route.subjectId !== null) {
     return renderSubject(route);
@@ -238,6 +238,8 @@ function renderPlaces(route, appState, context) {
           isAdmin,
           form: context.form ?? null,
           notice: context.notice ?? null,
+          trust: context.trust ?? null,
+          levels: context.levels ?? null,
           collapsed,
         })
       : renderPlaceOverview(data, {
@@ -275,7 +277,7 @@ function renderPeople(route, appState, context) {
   if (isGuest(route.subjectId)) {
     return renderSubject(route, {
       subjectName: personName(data, route.subjectId),
-      content: setup ? renderGuestSetup({ isAdmin, concierge, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
+      content: setup ? renderGuestSetup({ isAdmin, concierge, trust: context.trust ?? null, levels: context.levels ?? null, collapsed }) : renderGuestOverview({ isAdmin, collapsed }),
     });
   }
   return renderSubject(route, {
@@ -283,7 +285,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, trust: context.trust ?? null, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }

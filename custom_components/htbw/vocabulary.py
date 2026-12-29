@@ -187,9 +187,9 @@ class Capability:
     # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
     # one that needs no identity (``security_levels``).
     risk: str = RISK_DISCLOSURE
-    # Operating it starts at the ``confirm`` level, not its class's own
+    # Operating it starts at ``fairly_sure``, not ``very_sure`` as its class does
     # (Owner, DL-257: water and gas are not as strict as security).
-    spoken_control: bool = False
+    evidence_enough: bool = False
 
     @property
     def is_device_family(self) -> bool:
@@ -221,10 +221,12 @@ _PERSON: dict[str, Any] = {"scope": SCOPE_PERSON, "room_vocabulary": False}
 _PERSON_INFO: dict[str, Any] = {"category": _INFO, **_PERSON}
 
 
-def _operated(domain: str, risk: str, *, spoken: bool = False) -> Capability:
+def _operated(domain: str, risk: str, *, evidence_enough: bool = False) -> Capability:
     """A Home Assistant domain a household operates: a device of its Place, viewed and
     controlled, and offered by Room Vocabulary like any other (DL-242)."""
-    return Capability((CapabilityRule(domain),), control=True, risk=risk, spoken_control=spoken)
+    return Capability(
+        (CapabilityRule(domain),), control=True, risk=risk, evidence_enough=evidence_enough
+    )
 
 
 # The covers that let somebody in, as Home Assistant's own Google Assistant integration
@@ -326,8 +328,13 @@ CATALOG: dict[str, Capability] = {
         **_PERSON_INFO,
     ),
     # AI, whichever provider Home Assistant has (no vendor identity, DL-240 clause 1).
+    # General knowledge says nothing about anybody, so nobody need be sure who asks (DL-259).
     "ai_conversation": Capability(
-        (CapabilityRule("conversation"),), control=True, category="ai", **_PERSON
+        (CapabilityRule("conversation"),),
+        control=True,
+        category="ai",
+        risk=RISK_CONVENIENCE,
+        **_PERSON,
     ),
     "ai_tasks": Capability((CapabilityRule("ai_task"),), control=True, category="ai", **_PERSON),
     "notifications": Capability(
@@ -363,8 +370,8 @@ CATALOG: dict[str, Capability] = {
     "siren": _operated("siren", RISK_SAFETY),
     "switch": _operated("switch", RISK_CONVENIENCE),
     "vacuum": _operated("vacuum", RISK_CONVENIENCE),
-    "valve": _operated("valve", RISK_SAFETY, spoken=True),
-    "water_heater": _operated("water_heater", RISK_SAFETY, spoken=True),
+    "valve": _operated("valve", RISK_SAFETY, evidence_enough=True),
+    "water_heater": _operated("water_heater", RISK_SAFETY, evidence_enough=True),
     # The meters chosen for Home Assistant's Energy dashboard (DL-252): never operated, and
     # available while the household has chosen one (``household_energy``).
     "household_energy": Capability(

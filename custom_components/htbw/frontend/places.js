@@ -14,6 +14,7 @@ import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { mergeEligible, placeCards, unmergeReady } from "./merge.js";
 import { buildPath } from "./routes.js";
+import { securityLevelsCard } from "./security-levels.js";
 import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
@@ -1055,7 +1056,7 @@ export function placeEditable(place, isAdmin) {
 // The Foundation perspective of a selected Place: Room Setup (#226). Its cards save on
 // their own and the household stays here after every save. While the Place refreshes,
 // the last loaded data stays on screen, so nothing collapses or jumps.
-export function renderPlaceFoundation(state, { isAdmin, form, notice = null, collapsed = new Set() }) {
+export function renderPlaceFoundation(state, { isAdmin, form, notice = null, trust = null, levels = null, collapsed = new Set() }) {
   if (state.status === "error" && (!state.data || (state.error && state.error.kind === "not_found"))) {
     if (state.error && state.error.kind === "not_found") {
       return html`<p class="notice">${STRINGS.places.placeGone}</p>
@@ -1096,6 +1097,8 @@ export function renderPlaceFoundation(state, { isAdmin, form, notice = null, col
     "place-setup",
     {
       concierge: postureSetupCard(place, workspace, editable),
+      // How sure to be who asks for each of its devices (DL-259).
+      "operational-trust": securityLevelsCard(trust, levels, { editable: isAdmin }),
       truth: environmentCard(place, workspace, isAdmin),
       foundation: [
         workspace && place.kind === "merged" ? mergedNameForm(place, workspace) : "",

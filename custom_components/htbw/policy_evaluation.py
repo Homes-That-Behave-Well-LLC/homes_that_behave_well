@@ -26,9 +26,14 @@ content may be delivered, never who may have it.
 without evidence from a Room, so the app and the panel ask for the role's permission and nothing
 more (DL-258).
 
-**A required strength is never lowered.** No confirmation above a spoken one has a verified
-mechanism (DL-40), so an operation that needs one cannot be confirmed now
-(``AccessDecision.confirmable``).
+**Evidence first, then the phone** (DL-259). Where the capability confirms who asks, evidence that
+reaches the level set for the device or service is enough by itself. When it falls short, or a 2nd
+approval is set, the person approves on their own phone or tablet; ``AccessDecision.approver``
+says whose. An approval answers one request and never changes how sure Identity is. For a shared
+device with nobody known there is no one to ask, and the likeliest Person is never guessed.
+
+**A required strength is never lowered.** Approval on a device has no verified mechanism yet
+(DL-40), so an operation that needs one cannot be confirmed now (``AccessDecision.confirmable``).
 
 Not evaluated here: what a Room exposes, household mode, quiet times and the autonomy level.
 """
@@ -36,7 +41,7 @@ Not evaluated here: what a Room exposes, household mode, quiet times and the aut
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Set
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
@@ -48,13 +53,16 @@ from .restore_state import paused
 from .security_levels import (
     BAND_NONE,
     BANDS,
+    CONFIRM_AUTHENTICATED,
     CONFIRM_NONE,
     CONFIRM_VERBAL,
-    LEVEL_BANDS,
-    LEVEL_CONFIRMATIONS,
     OWNER_HOME,
+    SHARED_OWNERS,
+    SURE_BANDS,
     operation_risk,
+    own_resource,
     required_level,
+    split_level,
 )
 from .vocabulary import RISK_CONVENIENCE
 
@@ -74,7 +82,7 @@ class Scope(StrEnum):
 
     HOME = "home"  # the household's permission for the role
     PERSON = "person"  # whose the device or service is
-    ACTION_RISK = "action_risk"  # the identity and confirmation the operation needs
+    ACTION_RISK = "action_risk"  # how sure to be who is asking
 
 
 class Reason(StrEnum):
@@ -88,7 +96,7 @@ class Reason(StrEnum):
     IDENTITY_UNRESOLVED = "identity_unresolved"
     IDENTITY_AMBIGUOUS = "identity_ambiguous"
     IDENTITY_BELOW_LEVEL = "identity_below_level"
-    CONFIRMATION_NEEDED = "confirmation_needed"
+    APPROVAL_REQUIRED = "approval_required"
     # Nothing was evaluated: it cannot happen at all (DL-41).
     CAPABILITY_UNAVAILABLE = "capability_unavailable"
     NOT_SET_UP = "not_set_up"
@@ -139,12 +147,14 @@ class AccessDecision:
     """The combined outcome and every ruling behind it.
 
     ``outcome`` is None when nothing was evaluated because it cannot happen at all;
-    ``unavailable`` then says why.
+    ``unavailable`` then says why. ``approver`` is the Person whose own device is asked, when
+    an approval is needed.
     """
 
     outcome: Outcome | None
     rulings: tuple[Ruling, ...] = ()
     unavailable: Reason | None = None
+    approver: str | None = None
 
     @property
     def confirmations(self) -> tuple[str, ...]:
@@ -195,14 +205,15 @@ _ROLE_RULINGS: dict[FunctionOutcome, tuple[Outcome, Reason | None]] = {
 def _owner_ruling(
     trust: Mapping[str, Any], owner: str, connection: str, capability: str, who: CurrentIdentity
 ) -> Ruling:
-    """A Person's own is used by that Person only; no role and no relationship opens it."""
+    """A Person's own is used by that Person only; no role and no relationship opens it.
+
+    With nobody known it is still theirs to approve (``_certainty_ruling``).
+    """
     if (connection, PURPOSE_CONNECTION, capability) in paused(trust):
         return Ruling(Scope.PERSON, Outcome.UNDECIDABLE, Reason.RESTORE_REVIEW)
-    if who.state is IdentityState.KNOWN:
-        if who.person_id == owner:
-            return Ruling(Scope.PERSON, Outcome.PERMITTED)
+    if who.state is IdentityState.KNOWN and who.person_id != owner:
         return Ruling(Scope.PERSON, Outcome.PROHIBITED, Reason.ANOTHER_PERSONS)
-    return Ruling(Scope.PERSON, Outcome.UNDECIDABLE, _unresolved(who))
+    return Ruling(Scope.PERSON, Outcome.PERMITTED)
 
 
 def _unresolved(who: CurrentIdentity) -> Reason:
@@ -211,21 +222,22 @@ def _unresolved(who: CurrentIdentity) -> Reason:
     return Reason.IDENTITY_UNRESOLVED
 
 
-def _risk_ruling(required: str, confirmation: str, who: CurrentIdentity) -> Ruling:
-    """The identity level first, then the confirmation: neither stands in for the other."""
-    if required != BAND_NONE:
-        if who.band is None:
-            return Ruling(Scope.ACTION_RISK, Outcome.UNDECIDABLE, _unresolved(who))
-        if BANDS.index(who.band) < BANDS.index(required):
-            return Ruling(Scope.ACTION_RISK, Outcome.UNDECIDABLE, Reason.IDENTITY_BELOW_LEVEL)
-    if confirmation != CONFIRM_NONE:
-        return Ruling(
-            Scope.ACTION_RISK,
-            Outcome.WITH_CONFIRMATION,
-            Reason.CONFIRMATION_NEEDED,
-            confirmation,
-        )
-    return Ruling(Scope.ACTION_RISK, Outcome.PERMITTED)
+def _certainty_ruling(level: str, who: CurrentIdentity, approver: str | None) -> Ruling:
+    """Enough evidence permits; too little asks ``approver`` to approve on their own device."""
+    sure, approval = split_level(level)
+    if approval:
+        reason = Reason.APPROVAL_REQUIRED if who.band is not None else _unresolved(who)
+    elif who.band is not None:
+        if BANDS.index(who.band) >= BANDS.index(SURE_BANDS[sure]):
+            return Ruling(Scope.ACTION_RISK, Outcome.PERMITTED)
+        reason = Reason.IDENTITY_BELOW_LEVEL
+    elif approver is None and SURE_BANDS[sure] == BAND_NONE:
+        return Ruling(Scope.ACTION_RISK, Outcome.PERMITTED)
+    else:
+        reason = _unresolved(who)
+    if approver is None:
+        return Ruling(Scope.ACTION_RISK, Outcome.UNDECIDABLE, reason)
+    return Ruling(Scope.ACTION_RISK, Outcome.WITH_CONFIRMATION, reason, CONFIRM_AUTHENTICATED)
 
 
 def evaluate_access(
@@ -239,18 +251,25 @@ def evaluate_access(
     resource: str,
     operation: str,
 ) -> AccessDecision:
-    """Whether ``who`` may do one operation on something the Home or a Person has set up.
+    """Whether ``who`` may do one operation on one device or service.
 
-    ``owner`` is ``OWNER_HOME`` or a Person; ``catalog`` is what is available now
-    (``capability_catalog.effective_operations``). Somebody Identity did not resolve has the
-    Guest role and is never taken for the likeliest Person. Records that are missing or
+    ``owner`` is ``OWNER_HOME``, ``OWNER_PLACE`` for a shared device in a Room, ``OWNER_GUEST``,
+    or a Person, and ``resource`` what its level is kept under (``security_levels``); that a Room
+    has the device is the caller's to establish. General Knowledge is each one's own.
+    ``catalog`` is what is available now (``capability_catalog.effective_operations``). Somebody
+    Identity did not resolve has the Guest role and is never taken for the likeliest Person.
+    What is a Person's own names who to ask, so then that Person's role is the one that counts,
+    and nothing is permitted until they approve. Records that are missing or
     malformed are ``undecidable``. Raises ``ValueError`` for an unknown capability or operation.
     """
+    personal = owner not in SHARED_OWNERS
+    own = resource == own_resource(capability, owner)
+    approver = who.person_id or (owner if personal else None)
     role = evaluate_function(
         household,
         trust,
         catalog,
-        resolved_person_id=who.person_id,
+        resolved_person_id=approver,
         function=capability,
         operation=operation,
     )
@@ -266,7 +285,13 @@ def evaluate_access(
     outcome, reason = _ROLE_RULINGS[role.outcome]
     rulings = [Ruling(Scope.HOME, outcome, reason)]
     try:
-        if owner == OWNER_HOME:
+        if own and personal:
+            held = True
+            if who.person_id not in (None, owner):
+                rulings.append(Ruling(Scope.PERSON, Outcome.PROHIBITED, Reason.ANOTHER_PERSONS))
+        elif own or (not personal and owner != OWNER_HOME):
+            held = True
+        elif owner == OWNER_HOME:
             held = any(
                 group.capability == capability and resource in group.resources
                 for group in home_resources(household).vocabulary
@@ -291,8 +316,8 @@ def evaluate_access(
         return unreadable
     if not held:
         return _unavailable(Reason.NOT_SET_UP)
-    needs = _risk_ruling(LEVEL_BANDS[level], LEVEL_CONFIRMATIONS[level], who)
-    return combine([*rulings, needs])
+    decision = combine([*rulings, _certainty_ruling(level, who, approver)])
+    return replace(decision, approver=approver) if decision.confirmations else decision
 
 
 # --- Disclosure ------------------------------------------------------------------------------
@@ -358,9 +383,9 @@ def eligible_listeners(
     capability: str,
     people: Set[str],
 ) -> frozenset[str]:
-    """Of these People, those the content may be told to: its owner, or for the Home's own
-    each one whose role may view it."""
-    if owner != OWNER_HOME:
+    """Of these People, those the content may be told to: its owner, or for what is
+    shared each one whose role may view it."""
+    if owner not in SHARED_OWNERS:
         return frozenset(people & {owner})
     return frozenset(
         person

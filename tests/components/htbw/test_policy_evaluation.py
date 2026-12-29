@@ -32,9 +32,12 @@ from custom_components.htbw.policy_evaluation import (
     is_private,
 )
 from custom_components.htbw.security_levels import (
+    OWNER_GUEST,
     OWNER_HOME,
-    apply_capability_levels,
+    OWNER_PLACE,
+    apply_confirms,
     apply_security_levels,
+    own_resource,
 )
 
 AT = "2026-01-01T00:00:00+00:00"
@@ -182,35 +185,73 @@ def test_comfort_needs_the_permission_and_nothing_more(household: Any, trust: An
     assert guest.outcome is Outcome.PROHIBITED and _reasons(guest) == {Reason.NOT_PERMITTED}
 
 
-def test_private_information_needs_the_level_and_a_spoken_confirmation(
-    household: Any, trust: Any
-) -> None:
-    decision = _access(household, trust, _known())
-    assert decision.outcome is Outcome.WITH_CONFIRMATION
-    assert decision.confirmations == ("verbal",) and decision.confirmable
-    low = _access(household, trust, _known(band="low"))
-    assert low.outcome is Outcome.UNDECIDABLE
-    assert _reasons(low) == {Reason.IDENTITY_BELOW_LEVEL}
-    assert not low.confirmations, "a confirmation never makes up for a weak identity"
-
-
-def test_a_household_level_replaces_the_starting_one(household: Any, trust: Any) -> None:
+def _set(trust: Any, level: str, operation: str = "view", capability: str = "calendar") -> None:
     apply_security_levels(
         trust,
         owner=OWNER_HOME,
-        groups=[NamedResources("calendar", "calendar", ("c1",))],
-        changes={"calendar": {"view": "strict"}},
+        groups=[NamedResources("", capability, (HOME_CAPABILITIES[capability],))],
+        changes={f"{capability}|": {operation: level}},
         actor="synthetic",
         at=AT,
     )
-    assert _access(household, trust, _known(band="moderate")).outcome is Outcome.UNDECIDABLE
-    strict = _access(household, trust, _known(band="high"))
-    assert strict.confirmations == ("authenticated",) and not strict.confirmable
 
 
-def test_a_persons_own_stays_theirs_when_it_is_open(household: Any, trust: Any) -> None:
-    """DL-258: an open level drops the confirmation, never whose it is or who may hear it."""
-    apply_capability_levels(trust, changes={"calendar": {"view": "open"}}, actor="s", at=AT)
+def test_enough_evidence_is_enough_and_too_little_asks_their_phone(
+    household: Any, trust: Any
+) -> None:
+    """DL-259: the watch, phone and voice together, or an approval; never both, never a yes."""
+    sure = _access(household, trust, _known())
+    assert sure.outcome is Outcome.PERMITTED and not sure.confirmations
+    low = _access(household, trust, _known(band="low"))
+    assert low.outcome is Outcome.WITH_CONFIRMATION
+    assert _reasons(low) == {Reason.IDENTITY_BELOW_LEVEL}
+    assert low.confirmations == ("authenticated",) and low.approver == ALEX
+    assert not low.confirmable, "asking a phone is not built yet"
+
+
+def test_the_level_set_for_it_is_the_one_that_counts(household: Any, trust: Any) -> None:
+    _set(trust, "very_sure")
+    assert _access(household, trust, _known(band="moderate")).approver == ALEX
+    assert _access(household, trust, _known(band="high")).outcome is Outcome.PERMITTED
+    _set(trust, "none")
+    assert _access(household, trust, _known(band="low")).outcome is Outcome.PERMITTED
+    apply_confirms(trust, changes={"calendar": {"view": False}}, actor="s", at=AT)
+    _set(trust, "very_sure+approval")
+    assert _access(household, trust, _known(band="low")).outcome is Outcome.PERMITTED
+
+
+def test_a_second_approval_is_asked_however_sure_the_room_is(household: Any, trust: Any) -> None:
+    """DL-257, DL-259: how locks start; one approval covers both."""
+    for band in ("low", "very_high"):
+        decision = _access(household, trust, _known(band=band), "lock", operation="control")
+        assert decision.confirmations == ("authenticated",) and decision.approver == ALEX
+        assert _reasons(decision) == {Reason.APPROVAL_REQUIRED}
+    _set(trust, "very_sure", "control", "lock")
+    sure = _access(household, trust, _known(band="high"), "lock", operation="control")
+    assert sure.outcome is Outcome.PERMITTED
+
+
+def test_a_rooms_device_is_whoevers_role_permits(household: Any, trust: Any) -> None:
+    """DL-259: the certainty belongs to the lock; with nobody known there is no one to ask."""
+    room = {"owner": OWNER_PLACE, "resource": "front"}
+    known = _access(household, trust, _known(SAM, "high"), "lock", operation="control", **room)
+    assert known.approver == SAM
+    nobody = _access(household, trust, UNKNOWN, "lock", operation="control", **room)
+    assert nobody.outcome is Outcome.PROHIBITED and nobody.approver is None
+    apply_function_permissions(
+        trust,
+        changes={"lock": {"control": ["household", "guest"]}},
+        roles=["household", "guest"],
+        actor="synthetic",
+        at=AT,
+    )
+    nobody = _access(household, trust, UNKNOWN, "lock", operation="control", **room)
+    assert nobody.outcome is Outcome.UNDECIDABLE and nobody.approver is None
+
+
+def test_a_persons_own_stays_theirs_when_nobody_is_confirmed(household: Any, trust: Any) -> None:
+    """Turning the question off never changes whose it is or who may hear it."""
+    apply_confirms(trust, changes={"calendar": {"view": False}}, actor="s", at=AT)
     own = {"owner": ALEX, "resource": "own"}
     assert _access(household, trust, _known(band="low"), **own).outcome is Outcome.PERMITTED
     assert _access(household, trust, _known(SAM), **own).outcome is Outcome.PROHIBITED
@@ -218,10 +259,30 @@ def test_a_persons_own_stays_theirs_when_it_is_open(household: Any, trust: Any) 
     assert is_private("calendar")
 
 
-def test_a_required_strength_is_never_lowered(household: Any, trust: Any) -> None:
-    decision = _access(household, trust, _known(band="very_high"), "lock", operation="control")
-    assert decision.outcome is Outcome.WITH_CONFIRMATION
-    assert decision.confirmations == ("authenticated",) and not decision.confirmable
+def test_general_knowledge_is_each_ones_own(household: Any, trust: Any) -> None:
+    for owner, who, outcome in (
+        (ALEX, _known(), Outcome.PERMITTED),
+        (ALEX, _known(SAM), Outcome.PROHIBITED),
+        (OWNER_GUEST, UNKNOWN, Outcome.PERMITTED),
+    ):
+        apply_function_permissions(
+            trust,
+            changes={"ai_conversation": {"control": ["household", "guest"]}},
+            roles=["household", "guest"],
+            actor="synthetic",
+            at=AT,
+        )
+        decision = _access(
+            household,
+            trust,
+            who,
+            "ai_conversation",
+            owner=owner,
+            resource=own_resource("ai_conversation", owner),
+            operation="control",
+            catalog={"ai_conversation": {"view", "control"}},
+        )
+        assert decision.outcome is outcome, (owner, who)
 
 
 def test_somebody_unresolved_is_a_guest_and_nobody_likely(household: Any, trust: Any) -> None:
@@ -233,14 +294,16 @@ def test_somebody_unresolved_is_a_guest_and_nobody_likely(household: Any, trust:
         assert decision.outcome is Outcome.PROHIBITED, "Guest has no permission for it"
         assert _reasons(decision) == {Reason.NOT_PERMITTED, reason}
         own = _access(household, trust, who, owner=ALEX, resource="own")
-        assert own.outcome is Outcome.PROHIBITED and reason in _reasons(own)
+        assert own.outcome is Outcome.WITH_CONFIRMATION and _reasons(own) == {reason}
+        assert own.approver == ALEX, "whose it is may approve on their own phone"
 
 
 def test_a_persons_own_is_theirs_alone(household: Any, trust: Any) -> None:
-    assert _access(household, trust, _known(), owner=ALEX, resource="own").confirmable
+    mine = _access(household, trust, _known(), owner=ALEX, resource="own")
+    assert mine.outcome is Outcome.PERMITTED
     other = _access(household, trust, _known(SAM, "very_high"), owner=ALEX, resource="own")
     assert other.outcome is Outcome.PROHIBITED
-    assert _reasons(other) == {Reason.ANOTHER_PERSONS, Reason.CONFIRMATION_NEEDED}
+    assert _reasons(other) == {Reason.ANOTHER_PERSONS} and other.approver is None
 
 
 @pytest.mark.parametrize(

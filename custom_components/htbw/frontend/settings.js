@@ -14,7 +14,7 @@
 // an administrator's intentional reconciliation with Home Assistant; it changes nothing saved.
 
 import { html } from "./html.js";
-import { levelChanges, levelSelect, securityLevelsCard } from "./security-levels.js";
+import { securityLevelsCard } from "./security-levels.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
 import { ownerPlace, ownerVocabulary } from "./vocabulary.js";
@@ -152,8 +152,25 @@ export function shownPlace(fn, draft) {
   return (draft && draft[fn.function] ? draft[fn.function].place : undefined) ?? fn.place ?? "";
 }
 
+// Whether who asks is confirmed (DL-259): the unsaved choice, else what is in effect.
+function shownConfirm(fn, op, draft) {
+  return draft?.[fn.function]?.confirms?.[op] ?? fn.confirm[op].on;
+}
+
+// Only what differs from what is in effect; null where the choice is what BehavesWell suggests.
+function confirmChanges(fn, draft) {
+  const changes = {};
+  for (const [op, held] of Object.entries(fn.confirm ?? {})) {
+    const on = shownConfirm(fn, op, draft);
+    if (on !== held.on) {
+      changes[op] = on === held.suggested ? null : on;
+    }
+  }
+  return changes;
+}
+
 export function permissionsPayload(view, draft) {
-  const payload = { permissions: {}, placements: {}, levels: {} };
+  const payload = { permissions: {}, placements: {}, confirms: {} };
   if (!view || !view.available || !draft) {
     return payload;
   }
@@ -163,9 +180,9 @@ export function permissionsPayload(view, draft) {
     if (ops.place !== undefined && ops.place !== (stored.place ?? "")) {
       payload.placements[fn] = ops.place || null;
     }
-    const levels = levelChanges(stored.levels, ops.levels);
-    if (Object.keys(levels).length) {
-      payload.levels[fn] = levels;
+    const confirms = confirmChanges({ ...stored, function: fn }, draft);
+    if (Object.keys(confirms).length) {
+      payload.confirms[fn] = confirms;
     }
     for (const op of OPERATIONS) {
       if (!ops[op]) {
@@ -214,7 +231,7 @@ export function cardDirty(view, drafts, card) {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
-    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0 || Object.keys(p.levels).length > 0;
+    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0 || Object.keys(p.confirms).length > 0;
   }
   return (
     Object.keys(p.adds).length > 0 ||
@@ -379,7 +396,7 @@ function capabilityTitle(fn, view, heading) {
     ...(own ? [] : [[S.place.label, H.belongsTo]]),
     [H.view, op("view")],
     [H.control, op("control")],
-    ...(Object.keys(fn.levels ?? {}).length ? [[STRINGS.securityLevels.label, H.securityLevel]] : []),
+    ...(Object.keys(fn.confirm ?? {}).length ? [[S.confirm.label, H.confirm]] : []),
     [H.notAuthorized, H.notAuthorizedText],
     [H.now, now],
   ].map(([term, value]) => html`<dt>${term}</dt><dd>${value}</dd>`);
@@ -403,21 +420,17 @@ function domId(value) {
   return value.replace(/[^A-Za-z0-9_-]/g, "_");
 }
 
-// How sensitive the operation is to a voice request (DL-258); absent without a voice assistant.
-function levelChoice(fn, op, draft, disabled) {
-  const held = fn.levels?.[op];
+// Confirm person (DL-259): each of these then asks how sure to be, where it is set up. Absent
+// without a voice assistant.
+function confirmField(fn, op, draft, disabled) {
+  const held = fn.confirm?.[op];
   if (!held) {
     return "";
   }
-  return levelSelect({
-    id: `settings-level-${domId(fn.function)}-${op}`,
-    held,
-    draft: draft?.[fn.function]?.levels?.[op],
-    label: STRINGS.securityLevels.label,
-    name: STRINGS.securityLevels.levelFor(S[op], functionName(fn)),
-    marker: html`data-settings-level="${fn.function}" data-operation="${op}"`,
-    disabled,
-  });
+  const on = shownConfirm(fn, op, draft);
+  const id = `settings-confirm-${domId(fn.function)}-${op}`;
+  const note = on === held.suggested ? "" : html`<p class="${on ? "subject-meta" : "notice"}" id="${id}-note" data-confirm-note>${S.confirm.suggested(held.suggested)}</p>`;
+  return html`<label class="care-permission settings-confirm" for="${id}"><input type="checkbox" id="${id}" data-settings-confirm="${fn.function}" data-operation="${op}" aria-label="${S.confirm.labelFor(S[op], functionName(fn))}"${note ? html` aria-describedby="${id}-note"` : ""}${on ? html` checked` : ""}${disabled ? html` disabled` : ""}> ${S.confirm.label}</label>${note}`;
 }
 
 // The roles one operation of a capability is allowed to, or Not applicable when the capability
@@ -434,7 +447,7 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}${levelChoice(fn, op, draft, busy || !editable)}</fieldset>`;
+  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}${confirmField(fn, op, draft, busy || !editable)}</fieldset>`;
 }
 
 // One capability's own card (DL-249): its name, with what it is, and where it belongs; then,
@@ -535,7 +548,7 @@ function posturesCard(view, drafts, settings) {
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
 // { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
-export function renderSettings(state, { isAdmin, settings, form = null, levels = null }) {
+export function renderSettings(state, { isAdmin, settings, form = null, trust = null, levels = null }) {
   if (!isAdmin) {
     return html`<p class="notice" data-settings-admin-only>${S.adminOnly}</p>`;
   }
@@ -550,5 +563,5 @@ export function renderSettings(state, { isAdmin, settings, form = null, levels =
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${securityLevelsCard(view.security_levels, levels, { editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${securityLevelsCard(trust, levels, { editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

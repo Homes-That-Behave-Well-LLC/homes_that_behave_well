@@ -56,6 +56,7 @@ from .function_permissions import OPERATIONS, apply_function_permissions, functi
 from .home_resources import NamedResources, home_resources
 from .household import async_commit_settings
 from .models import HTBWConfigEntry
+from .operational_trust_setup import shared_devices
 from .person_connections import CONNECTION_ID_PREFIX, connections, end_after_restore
 from .person_lifecycle import ACTOR_HOME_ASSISTANT, KIND_VOICE_CONTRACT_D
 from .restore_integrity import (
@@ -86,10 +87,15 @@ from .restore_state import FUNCTION_RECORD_PREFIX, AuthorizationKey, integrity, 
 from .security_levels import (
     OWNER_CAPABILITY,
     OWNER_HOME,
+    OWNER_PLACE,
     applicable_operations,
+    chosen_level,
+    confirms,
     keyed_capability,
-    required_level,
-    starting_level,
+    own_capability,
+    suggested_confirm,
+    suggested_level,
+    switch,
 )
 from .storage import household_setting
 from .voice_evidence import voice_identity_enabled
@@ -178,8 +184,10 @@ def changed_levels(
     levels: Mapping[LevelKey, str],
     ended: Collection[str],
     key: str,
+    shared: Iterable[NamedResources] = (),
 ) -> dict[LevelKey, str]:
-    """Of the levels set after the backup, those the restore really put back to another one.
+    """Of the choices made after the backup, those the restore really put back to another one:
+    Confirm person for a capability, and the level of one thing. ``shared`` is what Rooms have.
 
     A device or service nobody has set up any longer, or whose connection the check ends
     (``ended``), has no level to tell about. Raises ``ValueError`` for malformed records.
@@ -196,18 +204,21 @@ def changed_levels(
     capabilities |= {
         (owner, resource): capability
         for owner, resource, _ in levels
-        if owner == OWNER_CAPABILITY and (capability := keyed_capability(resource)) is not None
+        if (capability := keyed_capability(resource) or own_capability(resource)) is not None
     }
+    capabilities |= {(OWNER_PLACE, r): g.capability for g in shared for r in g.resources}
     changed: dict[LevelKey, str] = {}
     for level, last in levels.items():
         owner, resource, operation = level
         capability = capabilities.get((owner, resource))
         if capability is None or operation not in applicable_operations(capability):
             continue
-        start = starting_level(trust, capability, operation, owner)
-        restored = required_level(
-            trust, owner=owner, capability=capability, resource=resource, operation=operation
-        )
+        if owner == OWNER_CAPABILITY:
+            start = switch(suggested_confirm(capability, operation))
+            restored = switch(confirms(trust, capability, operation))
+        else:
+            start = suggested_level(capability, operation)
+            restored = chosen_level(trust, owner, capability, resource, operation)
         # A level that was cleared, and one set to where it starts, are the same level.
         same = {level_digest(key, level, restored)}
         if restored == start:
@@ -319,6 +330,7 @@ class RestoreCheck:
                 comparison.levels,
                 {str(e["record"]) for e in comparison.revoked},
                 self._key,
+                shared_devices(self.hass, self.entry),
             )
         except ValueError:
             levels = {}  # Unreadable levels permit nothing, so there is none to tell about.
@@ -522,7 +534,11 @@ class RestoreCheck:
         content = self._content() or {}
         notice = integrity(content).get("notice") or {"changes": []}
         return await async_describe_changes(
-            self.hass, self._household(), content, notice["changes"]
+            self.hass,
+            self._household(),
+            content,
+            notice["changes"],
+            shared_devices(self.hass, self.entry),
         )
 
     async def async_review(

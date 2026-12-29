@@ -619,7 +619,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, trust = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -650,8 +650,8 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
       concierge: isAdmin ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
-      // How sensitive each of their own services is to a voice request (DL-248, DL-258).
-      "operational-trust": securityLevelsCard(connections?.view?.security_levels, levels, { editable: isAdmin }),
+      // How sure to be who asks for each of their own (DL-248, DL-259).
+      "operational-trust": securityLevelsCard(trust, levels, { editable: isAdmin }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,
     },
     collapsed,
@@ -718,7 +718,7 @@ export function renderGuestOverview({ isAdmin = false, collapsed = new Set() } =
 
 // The Guest page's Setup: the Guest role it uses, and what is not configurable yet, under
 // Operational Trust (DL-239).
-export function renderGuestSetup({ isAdmin = false, concierge = null, collapsed = new Set() } = {}) {
+export function renderGuestSetup({ isAdmin = false, concierge = null, trust = null, levels = null, collapsed = new Set() } = {}) {
   const G = P.guest;
   const rows = [
     statusRow(G.treatment, guestTreatment(isAdmin)),
@@ -728,7 +728,7 @@ export function renderGuestSetup({ isAdmin = false, concierge = null, collapsed 
     "guest-setup",
     {
       concierge: isAdmin ? conciergeCard(concierge, { guest: true }) : "",
-      "operational-trust": overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`),
+      "operational-trust": html`${overviewCard("guest-setup-title", G.setupTitle, G.setupIntro, html`<dl class="setup-rows">${rows}</dl>`)}${securityLevelsCard(trust, levels, { editable: isAdmin })}`,
     },
     collapsed,
   );

@@ -138,25 +138,30 @@ Operation Type answers *"what kind of action is occurring?"*. No matrix is requi
 verified confirmation mechanism exists — Issue #146 item 10 remains `VERIFIED_NOT_SUPPORTED` for every
 mechanism above Verbal, and **DL-40**'s `Unavailable` outcome governs unchanged.
 
-**Security levels and voice requests** (**DL-257**, **DL-258**). A security level says how sensitive a
-capability is; voice policy says what each level needs. Both apply to voice requests only:
+**Confirming who asks by voice** (**DL-257**, **DL-258**, **DL-259**). For voice requests this replaces the
+table's confirmation column: evidence is enough or the person approves on their own device, and no class
+asks for a spoken confirmation. A capability's Confirm person choice decides whether the question is asked;
+the level belongs to each thing protected. All of it applies to voice requests only:
 
-- Each operation on a capability must have one of three security levels, Open, Confirm or Strict, starting where BehavesWell suggests, and an administrator must be able to choose another.
-- A device or service the Home or a Person has set up must follow its capability's security level unless an administrator chose one for it alone.
-- By voice, Open must need only the role permission, Confirm a recognized Person and a spoken confirmation, and Strict a High identity level and approval on the Person's own device.
+- Each operation on a capability must have a Confirm person choice, on or off, starting where BehavesWell suggests, and an administrator must be able to change it.
+- Where Confirm person is on, everything of that capability set up for the Home, a Room, a Person or Guest must show in Operational Trust how sure to be who asks (None, Fairly sure or Very sure) and whether a 2nd approval is needed.
+- Where Confirm person is off, a voice request must need only the role permission.
+- Evidence that reaches the level must be enough by itself, with nothing more asked.
+- When the evidence falls short of the level, or a 2nd approval is needed, the requesting Person must approve on their own device, and one approval must cover both.
+- With nobody known, a request for a Person's own item must ask that Person to approve, and a request for a shared one must be refused without guessing who asked.
 - A Person signed in to Home Assistant must not be asked for a further confirmation to view or operate what their role permits.
-- Security levels must be offered only while Home Assistant has a voice assistant, and choosing a less strict level than suggested must say what that means.
+- Confirm person and the levels must be offered only while Home Assistant has a voice assistant, and choosing a less strict one than suggested must say so.
 - No security level may open one Person's private items to another Person, or lower what permission changes, voice consent and enrollment need.
-- Voice policy must be its own section, apart from security levels: what each level needs, who can hear an answer, messages the home starts, interruptions and when a name is spoken aloud.
+- Voice policy must be its own section, apart from security levels: who can hear an answer, messages the home starts, interruptions and when a name is spoken aloud.
 
-- Unlocking a lock, turning off an alarm system, door access and other security operations asked for by voice must be approved on a phone or tablet registered to the requesting Person, in addition to the role permission and the Required Identity Band.
+- Controlling a lock, an alarm system or door access by voice must start with a 2nd approval on, on a phone or tablet registered to the requesting Person, in addition to the role permission.
 - An approval request must name what will happen and the Room it was asked in, must apply to one operation only, and must expire after a short time.
 - After a denial or repeated requests, further approval requests must pause for a time.
 - Each Person must be able to choose which of their registered devices may approve, so that a shared device does not count.
 - Approval on a device must never raise the Identity band, and must not count as a verified mechanism until it has passed a test on real devices.
 - Asking by voice who is home or in a Room must need the same identity level and approval on a device as a security operation; whether somebody is there must need only the role permission.
 - Temperature, humidity and air quality readings must need no identity level and no confirmation, only the role permission.
-- Operating a water or gas valve or a water heater must need a Moderate identity level and a spoken confirmation, not approval on a device.
+- Operating a water or gas valve or a water heater must start at a Moderate identity level, without a 2nd approval.
 
 **Override model:** Capability Default (the capability declares its Risk Class) → HTBW Default (the
 table above) → Household Override (governed configuration). **Object-specific overrides** are
