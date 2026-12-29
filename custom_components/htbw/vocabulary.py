@@ -169,6 +169,8 @@ class Capability:
     # Where it belongs (DL-242, DL-243): a Place (Room Vocabulary), a Person (Person Setup)
     # or the Home (Core Settings).
     scope: str = SCOPE_PLACE
+    # A Person capability the Home may have its own of too: calendars, lists, mail (DL-243).
+    home_too: bool = False
     # Derived from Home Assistant's classification, not described in ``CATALOG``.
     derived: bool = False
 
@@ -273,12 +275,14 @@ CATALOG: dict[str, Capability] = {
         (CapabilityRule("calendar"),),
         control=True,
         control_feature=FEATURE_CALENDAR_CREATE_EVENT,
+        home_too=True,
         **_PERSON_INFO,
     ),
     "todo": Capability(
         (CapabilityRule("todo"),),
         control=True,
         control_feature=FEATURE_TODO_CREATE_ITEM,
+        home_too=True,
         **_PERSON_INFO,
     ),
     # Mail has no native mail domain: the mail integrations' own sensors (unread counts and
@@ -288,6 +292,7 @@ CATALOG: dict[str, Capability] = {
             CapabilityRule("sensor", platform="ms365_mail"),
             CapabilityRule("sensor", platform="imap"),
         ),
+        home_too=True,
         **_PERSON_INFO,
     ),
     # AI, whichever provider Home Assistant has (no vendor identity, DL-240 clause 1).
@@ -658,6 +663,7 @@ def validate_groups(
     raw_groups: Any,
     previous: Iterable[VocabularyGroup],
     place_capabilities: Iterable[str] = (),
+    elsewhere: Iterable[str] = (),
 ) -> list[VocabularyGroup]:
     """Validate a complete submitted group list; raises ``VocabularyError``.
 
@@ -667,15 +673,15 @@ def validate_groups(
     member the group already held with the same capability is kept even when it is
     missing or unavailable, so a saved assignment is never silently removed.
 
-    ``place_capabilities`` are the derived Place capabilities Home Assistant has now
-    (DL-242). A group the Place already held keeps its capability even when that is no
-    longer a Room capability (a Person capability, DL-242): it is kept, inactive, never
-    removed by a save.
+    ``place_capabilities`` are the capabilities a Room is offered besides those of
+    ``CAPABILITIES`` (DL-242, DL-247); ``elsewhere``, those the household placed with the Home
+    or People, or ignores (DL-247). A group the Place already held keeps its capability even
+    when that is no longer a Room capability: it is kept, inactive, never removed by a save.
     """
     if not isinstance(raw_groups, list):
         raise VocabularyError("invalid")
     previous = list(previous)
-    place_capabilities = set(place_capabilities)
+    offered = (set(CAPABILITIES) | set(place_capabilities)) - set(elsewhere)
     previous_capabilities = {group.capability for group in previous}
     kept: set[tuple[str, str]] = {
         (group.capability, target) for group in previous for target in group.targets
@@ -692,9 +698,7 @@ def validate_groups(
         if len(name) > NAME_MAX_LENGTH:
             raise VocabularyError("name_too_long", name[:20])
         if not isinstance(capability, str) or not (
-            capability in CAPABILITIES
-            or (capability in place_capabilities and is_derived_id(capability))
-            or capability in previous_capabilities
+            capability in offered or capability in previous_capabilities
         ):
             raise VocabularyError("unknown_capability", str(capability))
         if "entity_ids" not in raw and "device_ids" not in raw:

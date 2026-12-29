@@ -18,6 +18,7 @@ historical configuration; they never add a candidate.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -59,7 +60,8 @@ from .environment import area_environment, merged_environment
 from .foundation import reference_exists
 from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
-from .placement import entity_place
+from .person_setup import household_content
+from .placement import entity_place, placements
 from .room_config import FIELD_REFERENCES
 from .storage import PlaceRecord
 from .vocabulary import (
@@ -100,6 +102,16 @@ def household_entry(hass: HomeAssistant) -> HTBWConfigEntry | None:
     return None
 
 
+def household_placements(entry: HTBWConfigEntry) -> dict[str, str]:
+    """Where the household chose each capability belongs (DL-247)."""
+    return placements(household_content(entry) or {})
+
+
+def _room_groups(groups: list[VocabularyGroup], placed: Mapping[str, str]) -> list[VocabularyGroup]:
+    """The groups a Room uses: not one the household placed elsewhere or ignores (DL-247)."""
+    return [g for g in groups if placed.get(g.capability, SCOPE_PLACE) == SCOPE_PLACE]
+
+
 def room_for_area(entry: HTBWConfigEntry, area_id: str) -> PlaceRecord | None:
     """The Place record for an Area, if the household configured one."""
     return place_record_for(entry, area_id)
@@ -111,13 +123,15 @@ def _participating(
     return [a for a in assignments if a.participation_state is ParticipationState.PARTICIPATING]
 
 
-def _function_summary(hass: HomeAssistant, holders: list[Holder]) -> dict[str, dict[str, Any]]:
+def _function_summary(
+    hass: HomeAssistant, holders: list[Holder], placed: Mapping[str, str]
+) -> dict[str, dict[str, Any]]:
     """Each role's derived state, with no identifiers (DL-171; Owner decision O3).
 
     ``count`` is 1 when the role has a resource in use, ``missing`` when that resource
     no longer exists, and ``choose`` when several are commissioned and none is chosen.
     """
-    groups = union_groups(holders)
+    groups = _room_groups(union_groups(holders), placed)
     assignments = [a for holder in holders for a in holder.assignments]
     summary: dict[str, dict[str, Any]] = {}
     for function in ROLE_SOURCES:
@@ -133,10 +147,13 @@ def _function_summary(hass: HomeAssistant, holders: list[Holder]) -> dict[str, d
     return summary
 
 
-def _room_summary(hass: HomeAssistant, holders: list[Holder] | None) -> dict[str, Any]:
+def _room_summary(
+    hass: HomeAssistant, holders: list[Holder] | None, placed: Mapping[str, str]
+) -> dict[str, Any]:
     if holders is None:
         return {"configured": True, "readable": False, "functions": None}
-    return {"configured": True, "readable": True, "functions": _function_summary(hass, holders)}
+    functions = _function_summary(hass, holders, placed)
+    return {"configured": True, "readable": True, "functions": functions}
 
 
 def _floor(hass: HomeAssistant, floor_id: str | None) -> fr.FloorEntry | None:
@@ -222,6 +239,7 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
     areas = list(ar.async_get(hass).async_list_areas())
     area_ids = {area.id for area in areas}
     membership = merged_by_area(entry)
+    placed = household_placements(entry)
     places = []
     for area in areas:
         record = room_for_area(entry, area.id)
@@ -230,7 +248,7 @@ def list_places(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
         places.append(
             {
                 **_place(hass, area),
-                "room": _room_summary(hass, holders) if record else None,
+                "room": _room_summary(hass, holders, placed) if record else None,
                 "commissioning": commissioning_counts(hass, holders) if holders else None,
                 "merged_id": merged.merged_id if merged else None,
             }
@@ -348,7 +366,10 @@ def _label_members(hass: HomeAssistant) -> dict[str, set[str]]:
 
 
 def _capability_candidates(
-    hass: HomeAssistant, area_ids: set[str], label_members: dict[str, set[str]]
+    hass: HomeAssistant,
+    area_ids: set[str],
+    label_members: dict[str, set[str]],
+    placed: Mapping[str, str] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Every enabled, visible entity Home Assistant reports for each capability.
 
@@ -361,26 +382,35 @@ def _capability_candidates(
     other Area and resources with no Area. ``labels`` lists the Home Assistant
     Labels that tag the resource, for the optional Label filter. An empty list means
     no installed and configured integration provides the capability.
+
+    ``placed`` is the household's own choice (DL-247): a capability it gave to Rooms is offered
+    with everything that provides it, and one it gave to the Home or People, or ignores, is not.
     """
+    placed = placed or {}
     entities, _ = _registry_pools(hass, area_ids)
     result: dict[str, list[dict[str, Any]]] = {}
-    # Derived Place capabilities (DL-242), each entity classified once.
+    # Capabilities beyond the described Place ones (DL-242), each entity classified once.
     registry = er.async_get(hass)
-    derived = room_derived_capabilities(hass)
+    added, elsewhere = room_capabilities(hass, placed)
+    derived = [c for c in added if c not in CATALOG]
     derived_of: dict[str, str | None] = {}
     if derived:
         for entity_id in entities:
             entry = registry.async_get(entity_id)
+            if entry is None or (capability := derived_capability(hass, entry)) is None:
+                continue
             # Only what belongs to a Room: the Home's and a Person's are set up elsewhere.
-            if entry is not None and entity_place(hass, entry) == SCOPE_PLACE:
-                derived_of[entity_id] = derived_capability(hass, entry)
+            if capability in placed or entity_place(hass, entry) == SCOPE_PLACE:
+                derived_of[entity_id] = capability
 
     def _capable(entity_id: str, capability: str) -> bool:
         if capability in derived:
             return derived_of.get(entity_id) == capability
         return entity_capable(hass, entity_id, capability)
 
-    for capability in (*CAPABILITIES, *derived):
+    for capability in (*CAPABILITIES, *added):
+        if capability in elsewhere:
+            continue
         definition = capability_definition(capability)
         if definition is not None and definition.is_device_family:
             result[capability] = _device_candidates(hass, capability, area_ids)
@@ -409,15 +439,23 @@ def _capability_candidates(
     return result
 
 
-def room_derived_capabilities(hass: HomeAssistant) -> tuple[str, ...]:
-    """The derived capabilities Room Vocabulary offers: those with something in a Room (DL-246)."""
-    return tuple(
-        sorted(
-            capability
-            for capability, entry in build_live(hass).items()
-            if capability not in CATALOG and SCOPE_PLACE in entry.scopes
-        )
+def room_capabilities(
+    hass: HomeAssistant, placed: Mapping[str, str]
+) -> tuple[tuple[str, ...], frozenset[str]]:
+    """What Room Vocabulary offers besides ``CAPABILITIES``, and what it doesn't offer.
+
+    Added: a capability the household gave to Rooms (DL-247), and a derived one with something
+    in a Room (DL-246). Not offered: one the household gave to the Home or People, or ignores.
+    """
+    elsewhere = frozenset(c for c, place in placed.items() if place != SCOPE_PLACE)
+    added = sorted(
+        capability
+        for capability, entry in build_live(hass).items()
+        if capability not in CAPABILITIES
+        and capability not in elsewhere
+        and (capability in placed or (capability not in CATALOG and SCOPE_PLACE in entry.scopes))
     )
+    return tuple(added), elsewhere
 
 
 def _device_labels(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:
@@ -513,7 +551,9 @@ def _vocabulary_detail(hass: HomeAssistant, groups: list[VocabularyGroup]) -> li
     ]
 
 
-def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
+def _interaction(
+    hass: HomeAssistant, holders: list[Holder], placed: Mapping[str, str]
+) -> dict[str, Any]:
     """Room Interaction for the panel: each role's projection (DL-171).
 
     ``candidates`` are the role's commissioned, role-eligible members; ``selected`` is
@@ -521,7 +561,7 @@ def _interaction(hass: HomeAssistant, holders: list[Holder]) -> dict[str, Any]:
     else None: the household chooses). ``source`` names the Devices & Capabilities
     family the role draws from.
     """
-    groups = union_groups(holders)
+    groups = _room_groups(union_groups(holders), placed)
     assignments = [a for holder in holders for a in holder.assignments]
     detail: dict[str, Any] = {}
     for function, source in ROLE_SOURCES.items():
@@ -564,20 +604,25 @@ def _references(hass: HomeAssistant, holders: list[Holder]) -> list[dict[str, An
 
 
 def _configuration(
-    hass: HomeAssistant, holders: list[Holder], area_ids: set[str], *, is_admin: bool
+    hass: HomeAssistant,
+    holders: list[Holder],
+    area_ids: set[str],
+    placed: Mapping[str, str],
+    *,
+    is_admin: bool,
 ) -> dict[str, Any]:
     """A Place's commissioned configuration: counts for everyone, detail for admins."""
     result: dict[str, Any] = {
-        "functions": _function_summary(hass, holders),
+        "functions": _function_summary(hass, holders, placed),
         "commissioning": commissioning_counts(hass, holders),
     }
     if is_admin:
         current = union_current(holders)
-        capabilities = _capability_candidates(hass, area_ids, _label_members(hass))
+        capabilities = _capability_candidates(hass, area_ids, _label_members(hass), placed)
         result.update(
             references=_references(hass, holders),
             current=current,
-            interaction=_interaction(hass, holders),
+            interaction=_interaction(hass, holders, placed),
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
             capabilities=capabilities,
@@ -614,12 +659,13 @@ def get_place(
         "room": None,
     }
     holders = _area_holders(entry, place_id)
+    placed = household_placements(entry)
     if area is not None:
         # Room Environment (DL-157): the native Area's own settings, readable by everyone.
         result["environment"] = area_environment(
             hass,
             area,
-            union_groups(holders) if holders else [],
+            _room_groups(union_groups(holders), placed) if holders else [],
             is_admin=is_admin,
             label=lambda entity_id: _entity_label(hass, entity_id),
             authority=holders[0].authority if holders else None,
@@ -629,7 +675,7 @@ def get_place(
     if holders is None:
         return result
     configuration = _configuration(
-        hass, holders, {place_id}, is_admin=is_admin and area is not None
+        hass, holders, {place_id}, placed, is_admin=is_admin and area is not None
     )
     if result["room"] is not None:
         result["room"]["functions"] = configuration.pop("functions")
@@ -670,14 +716,15 @@ def _merged_place(
     merged = parse_merged(record)
     members, overlay = place_holders(hass, entry, merged)
     area_ids = {m["area_id"] for m in summary["members"] if m["exists"]}
+    placed = household_placements(entry)
     result["environment"] = merged_environment(
         hass,
-        union_groups([*members, overlay]),
+        _room_groups(union_groups([*members, overlay]), placed),
         is_admin=is_admin,
         label=lambda entity_id: _entity_label(hass, entity_id),
         authority=overlay.authority,
     )
-    configuration = _configuration(hass, [*members, overlay], area_ids, is_admin=is_admin)
+    configuration = _configuration(hass, [*members, overlay], area_ids, placed, is_admin=is_admin)
     result["room"]["functions"] = configuration.pop("functions")
     if "references" in configuration:
         result["room"]["references"] = configuration.pop("references")

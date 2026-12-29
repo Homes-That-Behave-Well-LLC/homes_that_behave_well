@@ -2102,6 +2102,15 @@ class HtbwPanel extends HTMLElement {
       this._renderKeepingFocus();
       return true;
     }
+    if (target.matches("select[data-settings-place]")) {
+      if (this._settingsView() && !(this._settings && this._settings.pending)) {
+        const draft = this._settingsDrafts().permissions;
+        const fn = target.dataset.settingsPlace;
+        this._setSettingsDraft("permissions", { ...draft, [fn]: { ...(draft[fn] ?? {}), place: target.value } });
+        this._renderKeepingFocus();
+      }
+      return true;
+    }
     if (!target.matches("input[data-settings-permission]")) {
       if (target.matches("input[data-settings-rename], input[data-settings-new]")) {
         this._renderKeepingFocus();

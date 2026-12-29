@@ -65,8 +65,8 @@ export function getSettings(hass) {
   return hass.callWS({ type: "htbw/settings/roles/get" });
 }
 
-export function saveSettings(hass, { adds, renames, retires, permissions, eligibility }, confirmed = null) {
-  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {}, ...(confirmed ? { confirmed_review: confirmed } : {}) });
+export function saveSettings(hass, { adds, renames, retires, permissions, eligibility, placements }, confirmed = null) {
+  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {}, ...(placements ? { placements } : {}), ...(confirmed ? { confirmed_review: confirmed } : {}) });
 }
 
 // Refresh Capabilities (administrators; DL-237): resolves with what changed and the settings.

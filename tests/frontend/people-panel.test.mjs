@@ -638,7 +638,7 @@ test("Settings: choosing roles for a function is unsaved until that card's Save,
   assert.equal(panel._settingsSources.roles.isDirty(), false, "only the permissions card is changed");
   click(panel, CARD_SAVE("permissions"));
   await settle();
-  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/roles/save", adds: {}, renames: {}, retires: [], permissions: { lighting: { view: ["guest", "household"] } }, eligibility: {} }]);
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/roles/save", adds: {}, renames: {}, retires: [], permissions: { lighting: { view: ["guest", "household"] } }, eligibility: {}, placements: {} }]);
   assert.match(html(), /data-role-id="guest" aria-label="Can view: Lighting, Guest" checked> Guest/);
   assert.match(html(), /data-settings-saved="permissions"/);
   assert.equal(panel._settingsSources.permissions.isDirty(), false);

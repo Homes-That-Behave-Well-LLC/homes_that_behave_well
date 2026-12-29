@@ -1,9 +1,9 @@
 """Permission Change Impact Review (WP-24; DL-239 clause 8; BW-REQ-2343).
 
-Before a role, permission, eligibility or Minor change removes access somebody has now, this
-module says who loses what, and the change is refused until an administrator confirms exactly
-that. The review carries a digest of what was shown; if what would be lost has changed by the
-time it is confirmed, the new review is shown instead.
+Before a role, permission, eligibility or Minor change, or ignoring a capability (DL-247),
+removes access somebody has now, this module says who loses what, and the change is refused
+until an administrator confirms exactly that. The review carries a digest of what was shown;
+if what would be lost has changed by the time it is confirmed, the new review is shown instead.
 
 It compares the configuration as it is with a copy the change was applied to, so every kind of
 change is judged by its effect. Counted for each Person, and for the Guest role when nobody is
@@ -34,6 +34,7 @@ from .household_roles import GUEST_ROLE, caretaker_eligible_roles, role_registry
 from .models import HTBWConfigEntry
 from .person_connections import CONNECTION_KINDS, connections
 from .person_setup import NO_SETUP, inactive_reason, people_setup, relationships
+from .placement import PLACE_IGNORE, placements
 
 FUNCTION_AI_CONVERSATION = "ai_conversation"
 
@@ -54,7 +55,10 @@ def _role_access(
     access: dict[str, dict[str, set[str]]] = {
         role.role_id: {} for role in role_registry(household).values() if role.active
     }
+    chosen = placements(household)
     for function, held in function_permissions(trust).items():
+        if chosen.get(function) == PLACE_IGNORE:
+            continue
         for operation in OPERATIONS:
             for role_id in held.roles(operation):
                 if role_id in access:

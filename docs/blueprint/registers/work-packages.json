@@ -1971,7 +1971,8 @@
     "DL-240",
     "DL-241",
     "DL-245",
-    "DL-246"
+    "DL-246",
+    "DL-247"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2062,7 +2063,19 @@
      ],
      "from": "DL-246 clauses 1 to 5",
      "decision": "DL-246",
-     "status": "PARTIAL: built (placement.py): the Area rule, the category suggestions and the placement test of the 200 most-used integrations; not built: an administrator's change of placement (BW-REQ-2412), and setting up Home and Person items placed by it",
+     "status": "PARTIAL: built (placement.py; the administrator's choice under DL-247); not built: setting up Home and Person items placed by it (WP-25, WP-26), and the check of popular community integrations",
+     "tracked_in": "#251"
+    },
+    {
+     "obligation": "Capability permissions says where each capability belongs, beside its name: Home, Person, Room or Ignore, starting from the suggested place; ignoring keeps the permissions and puts them out of effect",
+     "requirements": [
+      "BW-REQ-2412",
+      "BW-REQ-2415",
+      "BW-REQ-2416"
+     ],
+     "from": "DL-247 clause 1",
+     "decision": "DL-247",
+     "status": "BUILT, not Owner accepted",
      "tracked_in": "#251"
     }
    ],
@@ -2156,7 +2169,8 @@
     "DL-239",
     "DL-242",
     "DL-243",
-    "DL-244"
+    "DL-244",
+    "DL-247"
    ],
    "scope": "DL-139",
    "tests": "Association tests",
@@ -2216,6 +2230,16 @@
      "from": "DL-242 clause 5 and DL-139 (the contract section is shared with WP-26, which owns the Home's part)",
      "decision": "DL-242",
      "status": "BUILT, not Owner accepted"
+    },
+    {
+     "obligation": "A Person's own devices and services of every Person capability use the Room vocabulary pattern: category, what it is called, then the entities, with Labels as a filter",
+     "requirements": [
+      "BW-REQ-2417"
+     ],
+     "from": "DL-247 clause 2",
+     "decision": "DL-247",
+     "status": "NOT BUILT: calendars, lists and mailboxes are connected with fixed kinds",
+     "tracked_in": "#248"
     }
    ]
   },
@@ -2236,7 +2260,8 @@
    "decisions": [
     "DL-242",
     "DL-243",
-    "DL-246"
+    "DL-246",
+    "DL-247"
    ],
    "issues": [
     "#242"
@@ -2276,6 +2301,16 @@
      "from": "DL-246 clause 6",
      "decision": "DL-246",
      "status": "NOT BUILT",
+     "tracked_in": "#242"
+    },
+    {
+     "obligation": "Whatever belongs to the Home uses the Room vocabulary pattern in Core Settings: category, what the household calls it, then the entities, with Labels as a filter; the AI source stays a single choice",
+     "requirements": [
+      "BW-REQ-2418"
+     ],
+     "from": "DL-247 clause 3",
+     "decision": "DL-247",
+     "status": "NOT BUILT: the fixed kinds of DL-243 are",
      "tracked_in": "#242"
     }
    ]

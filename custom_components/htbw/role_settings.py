@@ -75,6 +75,7 @@ from .permission_impact import async_require_confirmation
 from .person_connections import connected_resources
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
+from .placement import apply_placements, placements
 from .posture_control import (
     household_catalog,
     live_capabilities,
@@ -96,6 +97,7 @@ ERR_INVALID = "invalid_settings"
 ERR_UNAVAILABLE = "settings_unavailable"
 ERR_PERMISSIONS_NOT_SAVED = "permissions_not_saved"
 ERR_ROLES_NOT_SAVED = "roles_not_saved"
+ERR_PLACEMENTS_NOT_SAVED = "placements_not_saved"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
 ERR_CATALOG_NOT_SAVED = "catalog_not_saved"
 # A role or posture being added in this save is named by the panel with a key of its own.
@@ -149,6 +151,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         setups = people_setup(household)
         postures = active_postures(household)
         refreshed, recorded = stored_catalog(household)
+        placed = placements(household)
         trust = _trust(entry)
         home = home_view(hass, household, connected_resources(trust) if trust else frozenset())
     except ValueError:
@@ -253,7 +256,9 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             {
                 "function": function,
                 **_meta(function),
+                # What BehavesWell suggests, and the household's own choice if any (DL-247).
                 "scopes": list(_scopes(function)),
+                "place": placed.get(function),
                 "applies": _applies(function),
                 "available": function in catalog,
                 # For its information popover (DL-240): what provides it now, and where the
@@ -297,19 +302,24 @@ async def async_save_settings(
     retires: list[str],
     permissions: Mapping[str, Mapping[str, list[str]]],
     eligibility: Mapping[str, bool] | None = None,
+    placed: Mapping[str, str | None] | None = None,
     confirmed: str | None = None,
 ) -> None:
     """Save role and function permission changes (administrators only).
 
     ``adds`` maps the panel's key for each new role (``new:<n>``) to its name;
     ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
-    keys. Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
+    keys. ``placed`` is where capabilities belong, None going back to what is suggested
+    (DL-247). Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
     somebody has now and ``confirmed`` does not name that review.
     """
     _require_admin(user)
     eligibility = dict(eligibility or {})
-    if not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds) or not all(
-        is_capability(function) for function in permissions
+    placed = dict(placed or {})
+    if (
+        not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds)
+        or not all(is_capability(function) for function in {*permissions, *placed})
+        or any(is_behaveswell(function) for function in placed)
     ):
         raise SettingsError(ERR_INVALID)
     stores = entry.runtime_data.stores
@@ -355,6 +365,10 @@ async def async_save_settings(
         )
     except RoleError as err:
         raise SettingsError(err.code) from err
+    try:
+        apply_placements(changed_household, changes=placed, actor=user.id, at=at)
+    except ValueError as err:
+        raise SettingsError(ERR_INVALID) from err
     role_change = bool(new_roles or renames or retiring or eligible)
     trust = _trust(entry)
     if (changes or retiring) and trust is None:
@@ -406,6 +420,15 @@ async def async_save_settings(
             )
         except (PersonSetupError, RoleError) as err:
             raise SettingsError(ERR_ROLES_NOT_SAVED) from err
+    if placed:
+        try:
+            await async_commit_household(
+                hass,
+                entry,
+                lambda content: apply_placements(content, changes=placed, actor=user.id, at=at),
+            )
+        except (PersonSetupError, ValueError) as err:
+            raise SettingsError(ERR_PLACEMENTS_NOT_SAVED) from err
     # A role that gains or loses AI Conversation gains or loses its agents (DL-243).
     await async_sync_agents(hass, entry, actor=user.id)
 

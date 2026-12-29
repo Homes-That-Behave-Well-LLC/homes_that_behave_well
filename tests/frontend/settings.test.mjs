@@ -121,7 +121,7 @@ test("BW-REQ-2385: Capability permissions: a Can view card and a Can control car
   assert.match(view, /data-settings-permission="lighting" data-operation="control" data-role-id="role~a1" aria-label="Can control: Lighting, Nanny"> Nanny/);
   // A read-only capability has no control checkbox: Not applicable instead.
   assert.ok(!view.includes('data-settings-permission="temperature" data-operation="control"'));
-  assert.match(view, /data-function="temperature" data-operation="control" data-available="true"><h5 class="care-heading">Temperature<\/h5><p class="subject-meta" data-not-applicable aria-label="Can control doesn&#39;t apply to Temperature">Not applicable/);
+  assert.match(view, /data-function="temperature" data-operation="control" data-available="true"><h5 class="care-heading">Temperature<\/h5><p class="subject-meta" data-place-shown="temperature">Belongs to: Suggested<\/p><p class="subject-meta" data-not-applicable aria-label="Can control doesn&#39;t apply to Temperature">Not applicable/);
   assert.match(view, /data-settings-permission="temperature" data-operation="view"/);
   // A function nobody was chosen for has nothing ticked, the Guest role included.
   assert.ok(!/data-settings-permission="lock"[^>]*checked/.test(view), "a new function permits no role");
@@ -191,7 +191,7 @@ test("only real changes are sent, each card's on its own: names, removals and pe
   // Roles: only the role changes, never permissions.
   assert.deepEqual(cardPayload(view, drafts, "roles"), { adds: { "new:1": "Cleaner" }, renames: { household: "Family" }, retires: ["role~a1"], eligibility: {} });
   // Permissions: only the saved roles may be named; nothing from the Roles card.
-  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } } });
+  assert.deepEqual(cardPayload(view, drafts, "permissions"), { permissions: { lock: { control: ["household"] } }, placements: {} });
   // Room Postures: only the vocabulary.
   assert.deepEqual(cardPayload(view, drafts, "postures"), { adds: { "new:1": "Away" }, renames: { night: "Sleep" }, retires: ["posture~n1"] });
   for (const card of ["roles", "permissions", "postures"]) {
@@ -308,4 +308,26 @@ test("every function has an information popover that explains it and grants noth
   assert.match(posture, /Used now by: Den, Study\./);
   assert.match(posture, /Room Postures card below/);
   assert.ok(!/<input/.test(lighting + camera + posture), "help offers no control");
+});
+
+test("DL-247: one Belongs to dropdown per capability, beside its name, showing the suggestion until the household chooses", () => {
+  const functions = [
+    { function: "lighting", scopes: ["place"], place: null, applies: { view: true, control: true }, available: true, view: [], control: [] },
+    { function: "calendar", scopes: ["person", "home"], place: "person", applies: { view: true, control: true }, available: true, view: [], control: [] },
+    { function: "camera", scopes: ["place"], place: "ignore", applies: { view: true, control: false }, available: true, view: ["household"], control: [] },
+    { function: "room_posture", behaveswell: true, scopes: ["place"], place: null, applies: { view: true, control: true }, available: true, view: [], control: [] },
+  ];
+  const data = VIEW({ functions });
+  const view = render(data);
+  assert.equal((view.match(/<select[^>]*data-settings-place=/g) ?? []).length, 3, "one control each, none for Room Posture");
+  assert.match(view, /data-settings-place="lighting" aria-label="Where Lighting belongs"><option value="" selected>Suggested \(Room\)<\/option><option value="home">Home<\/option><option value="person">Person<\/option><option value="place">Room<\/option><option value="ignore">Ignore<\/option>/);
+  assert.match(view, /<option value="">Suggested \(Person, Home\)<\/option><option value="home">Home<\/option><option value="person" selected>/);
+  assert.match(view, /data-place-shown="calendar">Belongs to: Person</, "the Can control list only says it");
+  assert.equal((view.match(/data-ignored/g) ?? []).length, 2);
+  assert.ok(!view.includes('data-settings-permission="camera"'), "an ignored capability has nothing to set");
+
+  const drafts = DRAFT({ permissions: { lighting: { place: "home" }, calendar: { place: "" }, camera: { place: "ignore" } } });
+  assert.deepEqual(cardPayload(data, drafts, "permissions"), { permissions: {}, placements: { lighting: "home", calendar: null } });
+  assert.ok(cardDirty(data, drafts, "permissions"));
+  assert.ok(!cardDirty(data, DRAFT({ permissions: { lighting: { place: "" } } }), "permissions"));
 });

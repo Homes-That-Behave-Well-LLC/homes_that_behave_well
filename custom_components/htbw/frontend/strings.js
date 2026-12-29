@@ -238,7 +238,7 @@ export const STRINGS = Object.freeze({
     whatCalledThis: "What do you call this?",
     noCapabilities: "No configured Home Assistant integration offers a capability yet.",
     capabilityNotRoom:
-      "This capability now follows each Person rather than a Room, so this Place doesn't use " +
+      "This capability no longer belongs to a Room, so this Place doesn't use " +
       "it. It's kept until you remove it.",
     labelFilter: "Filter by Labels",
     labelFilterHint:
@@ -594,6 +594,15 @@ export const STRINGS = Object.freeze({
       "and the roles that may control it. A capability no role is chosen for can't be used. " +
       "These choices never skip the identity checks and confirmations a capability needs, and never reach " +
       "another Person's private calendar, lists or messages.",
+    // Where a capability belongs (DL-247).
+    place: Object.freeze({
+      label: "Belongs to",
+      labelFor: (fn) => `Where ${fn} belongs`,
+      shown: (place) => `Belongs to: ${place}`,
+      names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore" }),
+      suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
+      ignored: "Ignored: BehavesWell doesn't offer or use it. Its permissions are kept and count again if you choose another place.",
+    }),
     noFunctions: "No capabilities are recorded yet. Choose Refresh Capabilities to find them.",
     permissionsUnavailable: "Capability permissions can't be read right now, so none are in effect.",
     unavailableFunction: "Not available now: kept, but not in effect",
@@ -823,6 +832,7 @@ export const STRINGS = Object.freeze({
       invalid_format: "Every role needs a name of up to 64 characters.",
       settings_unavailable: "These settings can't be read right now. Nothing changed.",
       permissions_not_saved: "The capability permissions couldn't be saved. Nothing changed.",
+      placements_not_saved: "Where the capabilities belong couldn't be saved. Any permissions you changed were. Save again to finish.",
       catalog_not_saved: "The capabilities couldn't be refreshed. Nothing changed.",
       roles_not_saved:
         "The capability permissions were saved, but the role changes weren't. A new role has " +

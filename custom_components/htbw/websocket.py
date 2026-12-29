@@ -83,6 +83,7 @@ from .person_lifecycle import (
 )
 from .person_reset import async_reset_setup, voice_deletion_outstanding
 from .person_setup import CARETAKER_SCOPES, PersonSetupError
+from .placement import PLACE_CHOICES
 from .posture_control import (
     PostureControlError,
     async_set_participation,
@@ -98,7 +99,13 @@ from .role_settings import (
 )
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
-from .subjects import get_place, household_entry, list_places, room_derived_capabilities
+from .subjects import (
+    get_place,
+    household_entry,
+    household_placements,
+    list_places,
+    room_capabilities,
+)
 from .subjects import reference_label as unmerge_label
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 
@@ -527,6 +534,7 @@ def _vocabulary_input(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
+    entry: HTBWConfigEntry,
     holders: list[Holder],
 ) -> tuple[list[VocabularyGroup], dict[str, str]] | None:
     """The submitted groups and function names, validated; omitted means unchanged."""
@@ -536,7 +544,7 @@ def _vocabulary_input(
                 hass,
                 msg["vocabulary"],
                 [g for holder in holders for g in holder.groups],
-                room_derived_capabilities(hass),
+                *room_capabilities(hass, household_placements(entry)),
             )
             if "vocabulary" in msg
             else union_groups(holders)
@@ -613,7 +621,7 @@ async def ws_rooms_create(
     if (selections := _validated(connection, msg)) is None:
         return
     holder = load_holder(area_id, None)
-    if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
+    if (vocabulary := _vocabulary_input(hass, connection, msg, entry, [holder])) is None:
         return
     if (
         defaults := _interaction_input(hass, connection, msg, [holder], selections, vocabulary[0])
@@ -662,7 +670,7 @@ async def ws_rooms_update(
         return
     if (selections := _validated(connection, msg)) is None:
         return
-    if (vocabulary := _vocabulary_input(hass, connection, msg, [holder])) is None:
+    if (vocabulary := _vocabulary_input(hass, connection, msg, entry, [holder])) is None:
         return
     if (
         defaults := _interaction_input(hass, connection, msg, [holder], selections, vocabulary[0])
@@ -764,7 +772,7 @@ async def ws_merged_update(
         return
     if (selections := _validated(connection, msg)) is None:
         return
-    if (vocabulary := _vocabulary_input(hass, connection, msg, [*members, overlay])) is None:
+    if (vocabulary := _vocabulary_input(hass, connection, msg, entry, [*members, overlay])) is None:
         return
     holders = [*members, overlay]
     if (
@@ -981,6 +989,10 @@ async def ws_settings_roles_get(
         },
         # Caretaker eligibility by role identifier or new-role key (DL-237).
         probatio.Optional("eligibility", default=dict): {str: bool},
+        # Where capabilities belong; null goes back to what is suggested (DL-247).
+        probatio.Optional("placements", default=dict): {
+            str: probatio.Any(probatio.In(PLACE_CHOICES), None)
+        },
         # The access review the administrator confirmed (DL-239 clause 8).
         probatio.Optional("confirmed_review"): str,
     }
@@ -1008,6 +1020,7 @@ async def ws_settings_roles_save(
             retires=msg["retires"],
             permissions=msg["permissions"],
             eligibility=msg["eligibility"],
+            placed=msg["placements"],
             confirmed=msg.get("confirmed_review"),
         )
     except AccessReviewRequired as err:

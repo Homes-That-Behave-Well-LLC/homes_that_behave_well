@@ -20,7 +20,7 @@ from custom_components.htbw.placement import (
     entity_place,
     suggested_place,
 )
-from custom_components.htbw.subjects import _capability_candidates, room_derived_capabilities
+from custom_components.htbw.subjects import _capability_candidates, room_capabilities
 
 from .most_used_integrations import HOME, PERSON, ROOM
 
@@ -84,7 +84,7 @@ async def test_one_capability_can_belong_to_a_room_and_to_the_home(hass: HomeAss
     home = _add(hass, "synthetic_meter", categories=["energy"])
     await async_load_categories(hass)
     assert build_live(hass)["sensor.data_size"].scopes == ("place", "home")
-    assert room_derived_capabilities(hass) == ("sensor.data_size",)
+    assert room_capabilities(hass, {}) == (("sensor.data_size",), frozenset())
     offered = {o["id"] for o in _capability_candidates(hass, {closet}, {})["sensor.data_size"]}
     assert offered == {here.entity_id}
     assert home.entity_id not in offered

@@ -372,6 +372,12 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   Assistant gives the integration, as DL-246 maps them.
 - An administrator can change where an integration's capabilities belong. Changing it grants nothing and
   removes no permission.
+- The change is made in Capability permissions, beside the capability's name: Home, Person, Room or
+  Ignore, starting from the place BehavesWell suggests, which can be chosen again. It applies to the
+  capability as a whole, devices in an Area included (DL-247).
+- An ignored capability is offered to no Room, Person or Home and permits nothing. Its permissions are kept
+  and count again when it is no longer ignored, and ignoring one that takes access from somebody is
+  confirmed first (DL-247, DL-239).
 - An integration with no Home Assistant category is placed by the type of device or service it provides,
   and an online service BehavesWell does not recognize starts under the Home.
 
@@ -395,6 +401,9 @@ paragraph first placed them in the Person partition, against that boundary; noth
 - Only what the Home Assistant account making the choice may already read is offered to connect. A Person
   whose consent is caretaker-managed (DL-234) connects nothing alone, and may still disconnect; an
   administrator may connect for them, and for a Person without a Home Assistant account (DL-244).
+- A Person's own devices and services of every Person capability are set up in one pattern, the one Room
+  vocabulary uses: the category, what it is called, then the entities that belong, with Labels as a filter
+  (DL-247).
 - Disconnecting, or deleting the Person in Home Assistant, ends the connection and keeps its history; it
   changes nothing at the provider and never claims to.
 - A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
@@ -409,6 +418,9 @@ bindings are household configuration in `htbw.household`.
   internet services (air quality, pollen, daylight); household calendars; shared to-do and shopping
   lists; its mailbox; and its AI source. Calendars, lists and outdoor conditions may name more than
   one.
+- Whatever belongs to the Home is set up in Core Settings in the pattern Room vocabulary uses: the
+  category, what the household calls it, then the entities that belong, with Labels as a filter; the AI
+  source stays a single choice of provider (DL-247).
 - Only what Home Assistant has is offered. An outdoor sensor on a physical device is not offered as a
   Home resource: it stays a device of its Place.
 - A calendar, list or mailbox belongs to the Home or to one Person, never to both, so a private one is

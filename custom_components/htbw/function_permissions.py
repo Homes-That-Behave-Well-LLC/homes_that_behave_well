@@ -36,6 +36,8 @@ Rules this module enforces:
 - **Unavailable keeps its configuration.** A function that is no longer available keeps
   its stored roles, is shown as unavailable and permits nothing until a Refresh finds it
   again.
+- **Ignored permits nothing** (DL-247). A capability the household chose to ignore keeps its
+  stored roles, which count again once it is no longer ignored.
 - **Only applicable operations.** An operation the capability does not support (control
   of a sensor) is never permitted, whatever is stored.
 - **Only live, active roles.** A role that is retired or not in the registry permits
@@ -58,6 +60,7 @@ from typing import Any
 
 from .capability_catalog import PERMISSION_CAPABILITIES, is_capability
 from .household_roles import GUEST_ROLE, role_registry
+from .placement import PLACE_IGNORE, placements
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
 OPERATION_VIEW = "view"
@@ -204,6 +207,7 @@ class FunctionOutcome(StrEnum):
     NOT_PERMITTED = "not_permitted"
     NO_ROLE = "no_role"
     FUNCTION_UNAVAILABLE = "function_unavailable"
+    FUNCTION_IGNORED = "function_ignored"
     NOT_APPLICABLE = "not_applicable"
     CONFIGURATION_UNAVAILABLE = "configuration_unavailable"
 
@@ -260,6 +264,7 @@ def evaluate_function(
     try:
         registry = role_registry(household)
         permissions = function_permissions(trust)
+        ignored = placements(household).get(function) == PLACE_IGNORE
         role_id = GUEST_ROLE
         if resolved_person_id is not None:
             setup = people_setup(household).get(resolved_person_id)
@@ -267,6 +272,8 @@ def evaluate_function(
                 role_id = setup.household_role
     except ValueError:
         return _decide(FunctionOutcome.CONFIGURATION_UNAVAILABLE, None)
+    if ignored:
+        return _decide(FunctionOutcome.FUNCTION_IGNORED, role_id)
     if catalog is None or function not in catalog:
         return _decide(FunctionOutcome.FUNCTION_UNAVAILABLE, role_id)
     if operation not in set(catalog[function]):

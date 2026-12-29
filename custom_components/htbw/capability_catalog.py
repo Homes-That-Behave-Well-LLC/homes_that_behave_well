@@ -128,9 +128,13 @@ def is_capability(capability: str) -> bool:
 def capability_scopes(
     capability: str, live: Mapping[str, CatalogEntry] | None = None
 ) -> tuple[str, ...]:
-    """Place, Person or Home: as ``CATALOG`` says, else wherever its entities belong now."""
+    """What BehavesWell suggests: as ``CATALOG`` says, else wherever its entities belong now.
+
+    The household's own choice comes first (``placement.placements``).
+    """
     if capability in CATALOG:
-        return (CATALOG[capability].scope,)
+        definition = CATALOG[capability]
+        return (definition.scope, SCOPE_HOME) if definition.home_too else (definition.scope,)
     if live is not None and capability in live:
         return live[capability].scopes
     return (SCOPE_PLACE,)
@@ -176,7 +180,7 @@ def build_live(hass: HomeAssistant) -> dict[str, CatalogEntry]:
             view=CATALOG[capability].view,
             control=bool(held["control"]),
             sources=tuple(sorted(held["sources"])),
-            scopes=(CATALOG[capability].scope,),
+            scopes=capability_scopes(capability),
         )
         for capability, held in found.items()
     }

@@ -271,6 +271,7 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
         "behaveswell": True,
         "derived": False,
         "scopes": ["place"],
+        "place": None,
         "view": [],
         "control": [],
     }

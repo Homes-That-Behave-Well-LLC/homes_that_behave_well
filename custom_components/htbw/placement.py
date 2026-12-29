@@ -14,11 +14,25 @@ A capability belongs wherever at least one of its entities does, so one capabili
 both a Room's and the Home's. Capabilities ``vocabulary.CATALOG`` describes keep the scope
 their own decisions gave them. Placement grants nothing: Capability permissions decide who
 may view or control. No integration is named here.
+
+**The household's choice** (DL-247). For any capability an administrator may choose Home,
+Person, Room or Ignore instead, in Capability permissions. The choice is for the capability as
+a whole, Areas included; with none made, the rules above apply. It is household configuration
+in ``htbw.household``:
+
+.. code-block:: text
+
+    {"capability_placement": {"<capability id>": {
+        "place": "home" | "person" | "place" | "ignore", "changed": {"at", "actor"}}}}
+
+An ignored capability is offered nowhere and permits nothing; its permissions are kept and
+count again once it is no longer ignored (``function_permissions.evaluate_function``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -33,6 +47,10 @@ from homeassistant.loader import (
 from .vocabulary import SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, service_device
 
 _TYPE_SERVICE = "service"
+
+SECTION_PLACEMENT = "capability_placement"
+PLACE_IGNORE = "ignore"
+PLACE_CHOICES = (SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, PLACE_IGNORE)
 
 # Home Assistant's top-level integration categories (DL-246 clause 1). ``None``: what the
 # integration provides decides. A subcategory is listed only where it differs from its parent.
@@ -113,6 +131,44 @@ def entity_place(hass: HomeAssistant, entry: er.RegistryEntry) -> str:
         device=entry.device_id is not None,
         marked=service_device(hass, entry),
     )
+
+
+def placements(content: Mapping[str, Any]) -> dict[str, str]:
+    """The household's choices by capability; ``ValueError`` if malformed (fail closed)."""
+    raw = content.get(SECTION_PLACEMENT, {})
+    if not isinstance(raw, dict):
+        raise ValueError("Malformed capability placement")
+    result: dict[str, str] = {}
+    for capability, held in raw.items():
+        if (
+            not isinstance(capability, str)
+            or not capability
+            or not isinstance(held, dict)
+            or set(held) != {"place", "changed"}
+            or held["place"] not in PLACE_CHOICES
+            or not isinstance(held["changed"], dict)
+            or set(held["changed"]) != {"at", "actor"}
+            or not all(isinstance(v, str) and v for v in held["changed"].values())
+        ):
+            raise ValueError("Malformed capability placement")
+        result[capability] = held["place"]
+    return result
+
+
+def apply_placements(
+    content: dict[str, Any], *, changes: Mapping[str, str | None], actor: str, at: str
+) -> None:
+    """Record each choice; None goes back to what BehavesWell suggests."""
+    current = placements(content)
+    if not all(place is None or place in PLACE_CHOICES for place in changes.values()):
+        raise ValueError("Unknown place")
+    section: dict[str, Any] = dict(content.get(SECTION_PLACEMENT, {}))
+    for capability, place in changes.items():
+        if place is None:
+            section.pop(capability, None)
+        elif current.get(capability) != place:
+            section[capability] = {"place": place, "changed": {"at": at, "actor": actor}}
+    content[SECTION_PLACEMENT] = section
 
 
 async def async_load_categories(hass: HomeAssistant) -> None:

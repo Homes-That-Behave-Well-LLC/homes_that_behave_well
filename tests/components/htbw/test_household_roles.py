@@ -354,6 +354,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "behaveswell": False,
             "derived": False,
             "scopes": ["place"],
+            "place": None,
             "view": [],
             "control": [],
         }

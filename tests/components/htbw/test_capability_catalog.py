@@ -360,7 +360,9 @@ async def test_every_household_capability_home_assistant_has_is_in_the_catalog(
     # A standalone button is a Place capability, operated through its domain's action.
     assert live["button"] == CatalogEntry(True, True, ("synthetic",), ("place",))
     # Described Person capabilities keep their catalog scope.
-    assert live["mail"].scopes == ("person",) and live["ai_conversation"].scopes == ("person",)
+    assert live["mail"].scopes == ("person", "home") and live["ai_conversation"].scopes == (
+        "person",
+    )
     assert live["media"].scopes == ("place",)
 
 

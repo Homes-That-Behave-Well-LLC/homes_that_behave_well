@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1117,
-  "cited": 95,
-  "file_level_only": 1022
+  "cases": 1123,
+  "cited": 98,
+  "file_level_only": 1025
  },
  "entries": [
   {
@@ -9109,6 +9109,112 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement_choice.py::test_a_choice_is_kept_with_who_made_it_and_can_go_back_to_the_suggestion",
+   "file": "tests/components/htbw/test_placement_choice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2412: the record itself; an unchanged choice keeps its evidence.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2412"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement_choice.py::test_an_administrator_chooses_and_nothing_is_granted_or_removed",
+   "file": "tests/components/htbw/test_placement_choice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2412: saved with Capability permissions; the stored permissions are untouched.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2412"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement_choice.py::test_ignoring_asks_first_when_access_is_lost_and_permits_nothing",
+   "file": "tests/components/htbw/test_placement_choice.py",
+   "runner": "pytest",
+   "behaviour": "DL-247 with DL-239 clause 8: reviewed, not in effect while ignored, then back again.",
+   "cites": [
+    "DL-239",
+    "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement_choice.py::test_a_room_is_offered_what_the_household_gave_to_rooms",
+   "file": "tests/components/htbw/test_placement_choice.py",
+   "runner": "pytest",
+   "behaviour": "DL-247: Home, Person and Ignore take it out of Rooms; Room brings anything in.",
+   "cites": [
+    "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement_choice.py::test_only_a_known_capability_and_place_are_accepted",
+   "file": "tests/components/htbw/test_placement_choice.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2412: Room Posture has its own setup, and an unknown place is refused.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2412"
+   ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
    "evidence_source": "GitHub Actions CI and App workflows",
@@ -24960,6 +25066,27 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/settings.test.mjs::DL-247: one Belongs to dropdown per capability, beside its name, showing the suggestion until the household chooses",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "DL-247: one Belongs to dropdown per capability, beside its name, showing the suggestion until the household chooses",
+   "cites": [
+    "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/unsaved-changes.test.mjs::the five save states, from the surface's own facts",
    "file": "tests/frontend/unsaved-changes.test.mjs",
    "runner": "node:test",
@@ -25785,8 +25912,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 341,
+  "REQUIREMENT": 344,
   "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 144
+  "UNRESOLVED": 147
  }
 }

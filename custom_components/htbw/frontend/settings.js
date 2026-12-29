@@ -142,14 +142,23 @@ export function shownPermission(view, draft, fn, op) {
   return stored ? stored[op] ?? [] : [];
 }
 
+// Where a capability belongs (DL-247): the household's own choice, unsaved first, or "" for
+// what BehavesWell suggests.
+export function shownPlace(fn, draft) {
+  return (draft && draft[fn.function] ? draft[fn.function].place : undefined) ?? fn.place ?? "";
+}
+
 export function permissionsPayload(view, draft) {
-  const payload = { permissions: {} };
+  const payload = { permissions: {}, placements: {} };
   if (!view || !view.available || !draft) {
     return payload;
   }
   const allowed = new Set(permissionRoles(view).map((r) => r.role_id));
   for (const [fn, ops] of Object.entries(draft)) {
     const stored = (view.functions ?? []).find((f) => f.function === fn) ?? { view: [], control: [] };
+    if (ops.place !== undefined && ops.place !== (stored.place ?? "")) {
+      payload.placements[fn] = ops.place || null;
+    }
     for (const op of OPERATIONS) {
       if (!ops[op]) {
         continue;
@@ -197,7 +206,7 @@ export function cardDirty(view, drafts, card) {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
-    return Object.keys(p.permissions).length > 0;
+    return Object.keys(p.permissions).length > 0 || Object.keys(p.placements).length > 0;
   }
   return (
     Object.keys(p.adds).length > 0 ||
@@ -335,8 +344,9 @@ function functionHelp(fn, view) {
     fn.available ? H.availableNow : H.unavailableNow,
     own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
   ].filter(Boolean).join(" ");
-  const placed = fn.room_vocabulary || (fn.derived && fn.scopes?.includes("place"));
-  const where = [H.whereRoles, own ? H.wherePosture : placed ? H.whereVocabulary : "", !fn.derived && fn.scopes?.includes("home") ? H.whereHome : "", fn.scopes?.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
+  const scopes = fn.place ? [fn.place] : fn.scopes ?? [];
+  const placed = fn.place ? fn.place === "place" : fn.room_vocabulary || (fn.derived && scopes.includes("place"));
+  const where = [H.whereRoles, own ? H.wherePosture : placed ? H.whereVocabulary : "", !fn.derived && scopes.includes("home") ? H.whereHome : "", scopes.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
     .filter(Boolean)
     .map((w) => html`<li>${w}</li>`);
   const rows = [
@@ -350,14 +360,35 @@ function functionHelp(fn, view) {
   return html`<details class="function-help" data-function-help="${fn.function}"><summary aria-label="${H.summaryFor(name)}">${H.summary}</summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
 }
 
+// Where the capability belongs, beside its name (DL-247). Every capability is in both lists, so
+// the first holds the one control and the second only says what is chosen.
+function placeField(fn, op, view, draft, busy, editable) {
+  const P = S.place;
+  if (fn.behaveswell) {
+    return "";
+  }
+  const suggested = P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]));
+  const chosen = shownPlace(fn, draft);
+  if (op !== "view") {
+    return html`<p class="subject-meta" data-place-shown="${fn.function}">${P.shown(chosen ? P.names[chosen] : suggested)}</p>`;
+  }
+  const id = `settings-place-${fn.function.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+  const options = ["home", "person", "place", "ignore"].map((p) => html`<option value="${p}"${p === chosen ? html` selected` : ""}>${P.names[p]}</option>`);
+  return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${suggested}</option>${options}</select></p>`;
+}
+
 // One function in one operation's list: its name, then the roles that may use it, or Not
 // applicable when the capability cannot do it. Every checkbox names the function, the role
 // and the operation for assistive technology.
 function functionEntry(fn, op, view, draft, roles, busy, editable) {
   const name = functionName(fn);
   const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
+  const place = placeField(fn, op, view, draft, busy, editable);
+  if (shownPlace(fn, draft) === "ignore") {
+    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-ignored><h5 class="care-heading">${name}</h5>${place}<p class="subject-meta">${S.place.ignored}</p></li>`;
+  }
   if (!applies(fn, op)) {
-    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p>${functionHelp(fn, view)}</li>`;
+    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5>${place}<p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p>${functionHelp(fn, view)}</li>`;
   }
   const chosen = shownPermission(view, draft, fn.function, op);
   const boxes = roles.map((role) => {
@@ -365,7 +396,7 @@ function functionEntry(fn, op, view, draft, roles, busy, editable) {
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${functionHelp(fn, view)}${boxes}</fieldset>${unavailable}</li>`;
+  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${place}${functionHelp(fn, view)}${boxes}</fieldset>${unavailable}</li>`;
 }
 
 // One operation's inner card: every capability in one alphabetical list (Owner direction,
