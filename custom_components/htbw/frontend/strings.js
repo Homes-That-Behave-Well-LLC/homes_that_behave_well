@@ -5,7 +5,7 @@ export const STRINGS = Object.freeze({
   // Before a change removes access somebody has now (DL-239 clause 8).
   accessReview: Object.freeze({
     title: "Remove access?",
-    message: "This change takes away access that's in place now. You can give it back later under Capability permissions or in Person Setup.",
+    message: "This change takes away access that's in place now. You can give it back later under Capability settings and permissions or in Person Setup.",
     guest: "Anyone not identified (Guest)",
     noAccess: (names) => `No longer able to view or control ${names.join(", ")}.`,
     noView: (names) => `No longer able to view ${names.join(", ")}.`,
@@ -323,7 +323,7 @@ export const STRINGS = Object.freeze({
     postureMembersDiffer: "The Areas of this Merged Place hold different postures. Choose one for all of them.",
     postureUnavailable: "The current posture can't be read right now. Check Repairs in Home Assistant.",
     postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
-    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Capability permissions.",
+    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Capability settings and permissions.",
     // GAP-54 (DL-240): seen, but no choice offered, and why.
     postureControlBlocked: Object.freeze({
       not_permitted: "Your role can see this posture but isn't permitted to change it.",
@@ -333,7 +333,7 @@ export const STRINGS = Object.freeze({
     }),
     postureControlAdmin:
       "To let a role change it, tick that role for Room Posture under Can control in " +
-      "Settings, Capability permissions.",
+      "Settings, Capability settings and permissions.",
     postureChange: "Change Room Posture",
     postureChanging: "Changing…",
     postureChanged: (name) => `Room Posture is now ${name}.`,
@@ -558,7 +558,7 @@ export const STRINGS = Object.freeze({
     unnamed: "New role",
     home: Object.freeze({
       title: "Home",
-      intro: "What belongs to the whole household rather than to one Person or Place. Choosing something here gives nobody access: Capability permissions decide which roles may view or use it.",
+      intro: "What belongs to the whole household rather than to one Person or Place. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
       save: "Save Home",
       notChosen: "Not chosen",
       missing: "No longer in Home Assistant",
@@ -588,7 +588,7 @@ export const STRINGS = Object.freeze({
         ai_source: "Home Assistant has no AI service that supports conversation agents yet.",
       }),
     }),
-    functionsTitle: "Capability permissions",
+    functionsTitle: "Capability settings and permissions",
     functionsIntro:
       "For each capability this home's Home Assistant has, choose the roles that may view it " +
       "and the roles that may control it. A capability no role is chosen for can't be used. " +
@@ -709,6 +709,11 @@ export const STRINGS = Object.freeze({
         "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
         "it. A capability that becomes available is permitted to no role until you choose one.",
       whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
+      belongsTo:
+        "Which page sets it up. Home: once for the whole house, in Settings. Person: in each " +
+        "Person's Setup. Room: in each Place's Setup. Ignore: BehavesWell doesn't offer or use it, and " +
+        "its permissions are kept. Suggested is BehavesWell's own starting point, from the kind of " +
+        "integration that provides it. Choosing a place gives nobody access.",
       viewPermits: "Seeing its state and readings in BehavesWell Core.",
       controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
       notApplicable: "Not applicable: it can't be done with this capability.",
@@ -1080,7 +1085,7 @@ export const STRINGS = Object.freeze({
         ready: (source) => `Ready in ${source}, with these instructions and no control of Home Assistant.`,
         not_permitted:
           "None: the role used here isn't allowed to control AI Conversation. An administrator " +
-          "chooses that under Capability permissions in Settings. This text is kept.",
+          "chooses that under Capability settings and permissions in Settings. This text is kept.",
         no_source: "None yet: choose the Home's AI source in Settings.",
         source_unavailable: "The Home's AI source isn't available in Home Assistant right now. Everything here is kept.",
         not_created: "Not created yet.",
@@ -1153,7 +1158,7 @@ export const STRINGS = Object.freeze({
         kinds: Object.freeze({ calendars: "Your calendars", lists: "Your lists", mailbox: "Your mailboxes" }),
         noneOffered:
           "Nothing can be connected yet: your role isn't allowed to use calendars, lists or mail. " +
-          "An administrator chooses that under Capability permissions in Settings.",
+          "An administrator chooses that under Capability settings and permissions in Settings.",
         notPermitted: "Your role no longer allows this, so it isn't used. It stays connected until it's cleared.",
       }),
       administrator: (name) =>
@@ -1164,7 +1169,7 @@ export const STRINGS = Object.freeze({
           kinds: Object.freeze({ calendars: "Calendars", lists: "Lists", mailbox: "Mailboxes" }),
           noneOffered:
             `Nothing can be connected yet: ${name}'s role isn't allowed to use calendars, lists or ` +
-            "mail. Choose that under Capability permissions in Settings.",
+            "mail. Choose that under Capability settings and permissions in Settings.",
           notPermitted: `${name}'s role no longer allows this, so it isn't used. It stays connected until it's cleared.`,
         }),
       loading: "Loading…",

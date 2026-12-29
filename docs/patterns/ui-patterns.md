@@ -340,13 +340,13 @@ not saved yet" notice remains only as a fallback.
 
 **Several surfaces on one page (DL-236).** Each independently editable card has its own Save, unsaved
 state, error and discard, and registers its own source with the guard; saving one card never commits
-or discards another. Core Settings' Roles, Capability permissions (named Function permissions before DL-242) and Room Postures cards follow this.
+or discards another. Core Settings' Roles, Capability settings and permissions (Function permissions before DL-242, Capability permissions before DL-250) and Room Postures cards follow this.
 *Save and leave* runs each unsaved card's own save, with that card's own confirmation (for example a
 role, Posture or caretaker removal), and moves only after all succeed.
 
-**One card for each capability (DL-249).** Core Settings' Capability permissions card holds one card for each
+**One card for each capability (DL-249).** Core Settings' Capability settings and permissions card holds one card for each
 capability, in one alphabetical list by name with no category groups (DL-242), as many across as fit. Each
-card gives, from the top, the capability's name, where it belongs (DL-247) and its *About* help; then, when
+card gives, from the top, the capability's name with its information popover, and where it belongs (DL-247); then, when
 learned behavior is built, its checkbox and learning time (DL-248); and always last the permissions, **Can
 view** beside **Can control** with the roles for each. Where an
 operation does not apply the card says *Not applicable* instead of a checkbox. Every checkbox's accessible
@@ -1314,9 +1314,10 @@ is named *Restore Suggested Default*.
 
 **Function information popover (DL-240).** Each function in the Role/Function matrix carries an
 accessible information popover: a native `<details>` disclosure, operable by keyboard and screen reader,
-never a hover-only tooltip. It says what the function does, when it becomes available, what Can view and
-Can control permit and what they do not authorize, the current configuration, and where to change it,
-with navigation there when the viewer is authorized. It shows actual configuration, never illustrative
+never a hover-only tooltip. It says what the function does, when it becomes available, what each setting in
+the card does (Belongs to now, learned behavior when it is built), what Can view and Can control permit and what they do not authorize, the current configuration, and where to change it,
+with navigation there when the viewer is authorized. The capability's title opens it, marked by an i in a
+circle (Owner direction, 2026-12-29). It shows actual configuration, never illustrative
 values, and never exposes restricted information. Built in Core 0.17.0 (WP-24).
 
 # 38. Errors

@@ -132,15 +132,15 @@
   "issues": {
     "home_ai_source_unavailable_removed": {
       "title": "The Home's AI source was removed",
-      "description": "The AI integration chosen as the Home's AI source is no longer in Home Assistant, so the conversation agents BehavesWell set up for general questions are gone too.\n\nTo restore them:\n1. Add an AI integration under Settings > Devices & services.\n2. In BehavesWell Core, open Settings, choose it as the AI source under Home, and save.\n\nYour Personas, Capability permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
+      "description": "The AI integration chosen as the Home's AI source is no longer in Home Assistant, so the conversation agents BehavesWell set up for general questions are gone too.\n\nTo restore them:\n1. Add an AI integration under Settings > Devices & services.\n2. In BehavesWell Core, open Settings, choose it as the AI source under Home, and save.\n\nYour Personas, Capability settings and permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
     },
     "home_ai_source_unavailable_disabled": {
       "title": "The Home's AI source is turned off",
-      "description": "{source}, the Home's AI source, is disabled in Home Assistant, so the conversation agents BehavesWell set up for general questions can't answer.\n\nTo restore them, enable {source} under Settings > Devices & services, or choose another AI source under Home in BehavesWell Core's Settings.\n\nYour Personas, Capability permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
+      "description": "{source}, the Home's AI source, is disabled in Home Assistant, so the conversation agents BehavesWell set up for general questions can't answer.\n\nTo restore them, enable {source} under Settings > Devices & services, or choose another AI source under Home in BehavesWell Core's Settings.\n\nYour Personas, Capability settings and permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
     },
     "home_ai_source_unavailable_failed": {
       "title": "The Home's AI source isn't working",
-      "description": "Home Assistant can't start {source}, the Home's AI source, so the conversation agents BehavesWell set up for general questions can't answer. An expired or changed API key is a common cause.\n\nTo restore them, open {source} under Settings > Devices & services and follow what it asks, or choose another AI source under Home in BehavesWell Core's Settings.\n\nYour Personas, Capability permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
+      "description": "Home Assistant can't start {source}, the Home's AI source, so the conversation agents BehavesWell set up for general questions can't answer. An expired or changed API key is a common cause.\n\nTo restore them, open {source} under Settings > Devices & services and follow what it asks, or choose another AI source under Home in BehavesWell Core's Settings.\n\nYour Personas, Capability settings and permissions and other choices are kept, and nothing else in BehavesWell is affected. This notice clears by itself once the Home's AI source is working."
     },
     "missing_reference": {
       "title": "A configured HTBW reference no longer exists",

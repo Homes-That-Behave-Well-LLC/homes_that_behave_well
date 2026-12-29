@@ -253,9 +253,9 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-choices { display: block; }
 .care-select { min-height: 36px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; padding: 0 8px; }
 .settings-role { margin: 0 0 16px; }
-/* Capability permissions (DL-249): a card for each capability, as many across as fit, with Can
+/* Capability settings and permissions (DL-249, DL-250): a card for each capability, as many across as fit, with Can
    view beside Can control; never wider than the page. */
-.settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .settings-capability { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; overflow-wrap: anywhere; }
 .settings-capability h4 { margin: 0 0 8px; }
 .settings-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; }
@@ -263,8 +263,12 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .settings-operations { display: grid; gap: 8px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings-operation { min-width: 0; }
 .settings-operation-name { margin: 0; padding: 0; font-weight: 500; }
-.function-help { margin: 4px 0 8px; }
-.function-help > summary { cursor: pointer; color: var(--primary-color); font-size: 0.875rem; width: fit-content; }
+.function-help { margin: 0 0 8px; }
+.function-help > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px; width: fit-content; max-width: 100%; list-style: none; position: relative; }
+.function-help > summary::-webkit-details-marker { display: none; }
+.function-help > summary h4 { margin: 0; min-width: 0; }
+.function-help > summary svg { width: 20px; height: 20px; flex: none; fill: var(--primary-color); }
+.function-help > summary:hover h4 { text-decoration: underline; }
 .function-help > summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
 .function-help-list { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--secondary-background-color); color: var(--primary-text-color); font-size: 0.875rem; }
 .function-help-list dt { font-weight: 500; margin-top: 6px; }

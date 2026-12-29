@@ -86,20 +86,20 @@ test("roles: the household's own, with stable ids, where each is used, and which
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="postures" aria-label="Save Room Postures" disabled>Save/);
   // ...and its own Cancel, inactive too.
   assert.match(view, /data-action="settings-cancel" data-card="roles" aria-label="Discard unsaved changes to Roles" disabled>Cancel/);
-  assert.match(view, /data-action="settings-cancel" data-card="permissions" aria-label="Discard unsaved changes to Capability permissions" disabled>Cancel/);
+  assert.match(view, /data-action="settings-cancel" data-card="permissions" aria-label="Discard unsaved changes to Capability settings and permissions" disabled>Cancel/);
   assert.match(view, /data-action="settings-cancel" data-card="postures" aria-label="Discard unsaved changes to Room Postures" disabled>Cancel/);
 });
 
 test("BW-REQ-2385: Capability permissions: one card for each capability, alphabetically, with its Can view and Can control roles", () => {
   const view = render(VIEW());
-  assert.match(view, /id="settings-functions-title"[^>]*>Capability permissions/);
+  assert.match(view, /id="settings-functions-title"[^>]*>Capability settings and permissions</);
   // One outer card holds a card for each capability (DL-249), once each, alphabetically by the
   // shown name (DL-242): the catalog's names, with no category headings.
   const order = (markup) => [...markup.matchAll(/<li class="settings-capability" data-function="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(order(view), ["camera", "lighting", "lock", "temperature"]);
   // A capability's card: its name, where it belongs, then Can view and Can control last.
   const card = (id) => view.slice(view.indexOf(`<li class="settings-capability" data-function="${id}"`)).split("</section></li>")[0];
-  assert.match(card("lighting"), /<section aria-labelledby="settings-capability-lighting"><h4 id="settings-capability-lighting" class="care-heading">Lighting<\/h4><p class="settings-place">.*?data-settings-place="lighting".*?data-function-help="lighting".*?<legend class="settings-operation-name">Can view<\/legend>.*?<legend class="settings-operation-name">Can control<\/legend>(?:(?!<details|<select).)*$/s);
+  assert.match(card("lighting"), /<section aria-labelledby="settings-capability-lighting"><details class="function-help" data-function-help="lighting"><summary[^>]*><h4 id="settings-capability-lighting" class="care-heading">Lighting<\/h4>.*?<\/details><p class="settings-place">.*?data-settings-place="lighting".*?<legend class="settings-operation-name">Can view<\/legend>.*?<legend class="settings-operation-name">Can control<\/legend>(?:(?!<details|<select).)*$/s);
   assert.ok(!view.includes("settings-category"));
   // A capability derived from Home Assistant (DL-242) is listed by Home Assistant's name,
   // sorted with the rest.
@@ -228,7 +228,7 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   assert.match(render(VIEW({ posture_places: [] })), /data-posture-places>No Place uses Room Postures yet\./);
   // Room Posture is a function like any other, offered when a Place uses it.
   const fn = render(VIEW({ functions: [{ function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, view: [], control: [] }] }));
-  assert.match(fn, /<ul class="settings-capabilities"><li class="settings-capability" data-function="room_posture" data-available="true"><section[^>]*><h4[^>]*>Room Posture<\/h4>.*?<div class="settings-operations"><fieldset/s);
+  assert.match(fn, /<ul class="settings-capabilities"><li class="settings-capability" data-function="room_posture" data-available="true"><section[^>]*>.*?<h4[^>]*>Room Posture<\/h4>.*?<div class="settings-operations"><fieldset/s);
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
 });
 
@@ -288,9 +288,11 @@ test("every function has an information popover that explains it and grants noth
   const html = render(view);
   // One per capability, each a <details> named for it.
   assert.equal((html.match(/<details class="function-help"/g) ?? []).length, 3);
-  assert.match(html, /<details class="function-help" data-function-help="lighting"><summary aria-label="About Lighting">About<\/summary>/);
+  assert.match(html, /<details class="function-help" data-function-help="lighting"><summary title="About Lighting"><h4[^>]*>Lighting<\/h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="[^"]+"\/><\/svg><span class="visually-hidden">About<\/span><\/summary>/);
   const lighting = html.slice(html.indexOf('data-function-help="lighting"'), html.indexOf("</details>", html.indexOf('data-function-help="lighting"')));
   assert.match(lighting, /<dt>What it does<\/dt><dd>Turns lights on and off/);
+  // Every setting in the card is explained, where it belongs included (DL-247).
+  assert.match(lighting, /<dt>Belongs to<\/dt><dd>Which page sets it up\. Home: .* Person: .* Room: .* Ignore: .* Suggested is .*gives nobody access\.<\/dd>/);
   assert.match(lighting, /<dt>Can view<\/dt><dd>/);
   assert.match(lighting, /<dt>Can control<\/dt><dd>/);
   assert.match(lighting, /<dt>What it doesn&#39;t authorize<\/dt><dd>/);
@@ -305,6 +307,7 @@ test("every function has an information popover that explains it and grants noth
   const posture = html.slice(html.indexOf('data-function-help="room_posture"'), html.indexOf("</details>", html.indexOf('data-function-help="room_posture"')));
   assert.match(posture, /Used now by: Den, Study\./);
   assert.match(posture, /Room Postures card below/);
+  assert.ok(!posture.includes("<dt>Belongs to"), "Room Posture has no place to choose");
   assert.ok(!/<input/.test(lighting + camera + posture), "help offers no control");
 });
 
@@ -321,6 +324,7 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
   assert.match(view, /data-settings-place="lighting" aria-label="Where Lighting belongs"><option value="" selected>Suggested \(Room\)<\/option><option value="home">Home<\/option><option value="person">Person<\/option><option value="place">Room<\/option><option value="ignore">Ignore<\/option>/);
   assert.match(view, /<option value="">Suggested \(Person, Home\)<\/option><option value="home">Home<\/option><option value="person" selected>/);
   assert.equal((view.match(/data-ignored/g) ?? []).length, 1);
+  assert.match(view, /data-ignored><section[^>]*><details class="function-help" data-function-help="camera">/, "an ignored capability still explains itself");
   assert.ok(!view.includes('data-settings-permission="camera"'), "an ignored capability has nothing to set");
 
   const drafts = DRAFT({ permissions: { lighting: { place: "home" }, calendar: { place: "" }, camera: { place: "ignore" } } });

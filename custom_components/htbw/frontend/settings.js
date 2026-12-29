@@ -9,7 +9,7 @@
 // its own card. Under the Core-wide Unsaved Changes Protection (DL-223) each card is its own
 // source, so leaving with several cards changed saves (or discards) each of them. Removing a
 // role or a posture asks first, whether Save is pressed on the card or chosen when leaving.
-// Each card's Cancel discards only that card's input. Capability permissions is one
+// Each card's Cancel discards only that card's input. Capability settings and permissions is one
 // card holding a card for each capability, saved and cancelled together (DL-237, DL-249). Refresh Capabilities is
 // an administrator's intentional reconciliation with Home Assistant, and grants nothing.
 
@@ -20,6 +20,8 @@ import { STRINGS } from "./strings.js";
 const S = STRINGS.settings;
 const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
+// Material Design Icons "information-outline": an i in a circle.
+const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
 export const SETTINGS_CARDS = Object.freeze(["home", "roles", "permissions", "postures"]);
 
 function emptyVocabularyDraft() {
@@ -330,10 +332,11 @@ function applies(fn, op) {
   return fn.applies ? Boolean(fn.applies[op]) : true;
 }
 
-// The function's information popover (DL-240): a native disclosure, keyboard and screen-reader
-// operable and never hover-only. It says only what the view already holds and offers no
+// The capability's title, which opens its information popover (DL-240, DL-249): a native
+// disclosure, keyboard and screen-reader operable and never hover-only, marked by the i
+// icon. It explains each setting in the card, says only what the view already holds and offers no
 // control, so it can't reveal or change anything.
-function functionHelp(fn, view) {
+function capabilityTitle(fn, view, heading) {
   const H = S.help;
   const name = functionName(fn);
   const own = Boolean(fn.behaveswell);
@@ -352,12 +355,13 @@ function functionHelp(fn, view) {
   const rows = [
     [H.what, H.descriptions[fn.function] ?? name],
     [H.when, own ? H.whenBehavesWell : H.whenHomeAssistant],
+    ...(own ? [] : [[S.place.label, H.belongsTo]]),
     [H.view, op("view")],
     [H.control, op("control")],
     [H.notAuthorized, H.notAuthorizedText],
     [H.now, now],
   ].map(([term, value]) => html`<dt>${term}</dt><dd>${value}</dd>`);
-  return html`<details class="function-help" data-function-help="${fn.function}"><summary aria-label="${H.summaryFor(name)}">${H.summary}</summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
+  return html`<details class="function-help" data-function-help="${fn.function}"><summary title="${H.summaryFor(name)}">${heading}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO_PATH}"/></svg><span class="visually-hidden">${H.summary}</span></summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
 }
 
 // Where the capability belongs (DL-247). Room Posture has none: Place Setup decides which Places
@@ -394,16 +398,17 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
   return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}</fieldset>`;
 }
 
-// One capability's own card (DL-249): its name, where it belongs and what it is, then, always
-// last, who may view and who may control it. Learned behavior goes above the permissions when it
+// One capability's own card (DL-249): its name, with what it is, and where it belongs; then,
+// always last, who may view and who may control it. Learned behavior goes above the permissions when it
 // is built (DL-248). An ignored capability keeps its permissions but has nothing to set.
 function capabilityCard(fn, view, draft, roles, busy, editable) {
   const id = `settings-capability-${domId(fn.function)}`;
   const ignored = shownPlace(fn, draft) === "ignore";
+  const heading = html`<h4 id="${id}" class="care-heading">${functionName(fn)}</h4>`;
   const body = ignored
     ? html`<p class="subject-meta">${S.place.ignored}</p>`
     : html`${fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
-  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}"><h4 id="${id}" class="care-heading">${functionName(fn)}</h4>${placeField(fn, draft, busy, editable)}${ignored ? "" : functionHelp(fn, view)}${body}</section></li>`;
+  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}">${capabilityTitle(fn, view, heading)}${placeField(fn, draft, busy, editable)}${body}</section></li>`;
 }
 
 // Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what
@@ -430,7 +435,7 @@ function refreshResult(r, view) {
   return html`<div role="status" data-refresh-result><p class="success">${S.refreshResult(r)}</p>${lists.length ? html`<ul class="care-list">${lists}</ul>` : ""}</div>`;
 }
 
-// Capability permissions: one card holding one card for each capability, alphabetically by the
+// Capability settings and permissions: one card holding one card for each capability, alphabetically by the
 // shown name, with one Save and one Cancel for all of them (DL-237, DL-249).
 function functionsCard(view, drafts, settings) {
   const functions = view.functions ?? [];

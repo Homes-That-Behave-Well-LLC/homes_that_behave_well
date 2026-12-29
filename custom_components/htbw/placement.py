@@ -16,9 +16,9 @@ their own decisions gave them. Placement grants nothing: Capability permissions 
 may view or control. No integration is named here.
 
 **The household's choice** (DL-247). For any capability an administrator may choose Home,
-Person, Room or Ignore instead, in Capability permissions. The choice is for the capability as
-a whole, Areas included; with none made, the rules above apply. It is household configuration
-in ``htbw.household``:
+Person, Room or Ignore instead, in Capability settings and permissions. The choice is for the
+capability as a whole, Areas included; with none made, the rules above apply. It is household
+configuration in ``htbw.household``:
 
 .. code-block:: text
 

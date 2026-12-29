@@ -114,7 +114,7 @@ retention plus **DL-46**'s provider-owned availability, requiring no separate du
 Owner-approved 2026-12-29 (DL-248), within DL-124. Not built (WP-62).
 
 - The household turns learned behavior on or off for each capability that has a level to learn, in
-  Capability permissions. Turned off, nothing new is learned and the default from Setup is used. It is
+  Capability settings and permissions. Turned off, nothing new is learned and the default from Setup is used. It is
   not a permission: it gives nobody access and takes none away.
 - How long a level must hold before it is remembered is set by the household for each category in Core
   Settings, starts at 2 minutes, and is the same in every Room.
