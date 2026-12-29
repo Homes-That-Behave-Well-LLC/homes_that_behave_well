@@ -30,9 +30,12 @@ the action's Risk Class (DL-76) still apply after a role permits a function.
 
 Rules this module enforces:
 
-- **Default deny.** A function nobody has configured permits no role, so a newly
-  available function is never usable until the household chooses its roles, and the
-  Guest role never gains a function by itself. A Refresh never grants anything.
+- **Default deny.** A function with no saved permission permits no role.
+- **Where a function starts** (DL-251). An administrator's Refresh saves a permission for
+  each function that has none yet: the Household role may view and control it, except that
+  locks and alarm control panels start with view only. It is an ordinary saved choice, with
+  its evidence, that the household changes like any other. No other role, Guest included,
+  gains a function by itself, and a saved choice, an empty one too, is never replaced.
 - **Unavailable keeps its configuration.** A function that is no longer available keeps
   its stored roles, is shown as unavailable and permits nothing until a Refresh finds it
   again.
@@ -59,7 +62,7 @@ from enum import StrEnum
 from typing import Any
 
 from .capability_catalog import PERMISSION_CAPABILITIES, is_capability
-from .household_roles import GUEST_ROLE, role_registry
+from .household_roles import GUEST_ROLE, HOUSEHOLD_ROLE, role_registry
 from .placement import PLACE_IGNORE, placements
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
@@ -73,6 +76,9 @@ FUNCTIONS: tuple[str, ...] = PERMISSION_CAPABILITIES
 # Home Assistant domain names permissions were saved under before DL-237, and the catalog
 # identifier each is read as. A domain the catalog names alike (climate, lock, ...) needs none.
 LEGACY_FUNCTIONS: dict[str, str] = {"light": "lighting", "cover": "covers", "media_player": "media"}
+
+# Control of these is the household's deliberate choice: they start with view only (DL-251).
+CONTROL_STARTS_OFF = frozenset({"alarm_control_panel", "lock"})
 
 _FIELDS = {OPERATION_VIEW, OPERATION_CONTROL, "changed", "history"}
 _HISTORY_FIELDS = {"at", "actor", OPERATION_VIEW, OPERATION_CONTROL}
@@ -140,6 +146,28 @@ def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermis
             function, _role_list(raw[OPERATION_VIEW]), _role_list(raw[OPERATION_CONTROL])
         )
     return result
+
+
+def starting_permissions(
+    content: Mapping[str, Any], available: Mapping[str, Iterable[str]]
+) -> dict[str, dict[str, list[str]]]:
+    """What each available function with no saved permission starts with (DL-251).
+
+    ``available`` maps each function to the operations it supports now; an operation it does
+    not support is given to nobody. Raises ``ValueError`` for malformed content.
+    """
+    saved = function_permissions(content)
+    return {
+        function: {
+            operation: [HOUSEHOLD_ROLE]
+            if operation in supported
+            and not (operation == OPERATION_CONTROL and function in CONTROL_STARTS_OFF)
+            else []
+            for operation in OPERATIONS
+        }
+        for function, supported in ((f, set(ops)) for f, ops in sorted(available.items()))
+        if supported and function not in saved
+    }
 
 
 def apply_function_permissions(

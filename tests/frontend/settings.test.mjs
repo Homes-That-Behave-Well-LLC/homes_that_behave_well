@@ -120,7 +120,7 @@ test("BW-REQ-2385: Capability permissions: one card for each capability, alphabe
   assert.match(card("temperature"), /data-operation="control"><p class="settings-operation-name">Can control<\/p><p class="subject-meta" data-not-applicable aria-label="Can control doesn&#39;t apply to Temperature">Not applicable/);
   assert.match(view, /data-settings-permission="temperature" data-operation="view"/);
   // A function nobody was chosen for has nothing ticked, the Guest role included.
-  assert.ok(!/data-settings-permission="lock"[^>]*checked/.test(view), "a new function permits no role");
+  assert.ok(!/data-settings-permission="lock"[^>]*checked/.test(view), "a function with no saved permission permits no role");
   // A function no longer available is kept, said to be not in effect.
   assert.match(view, /data-function="camera" data-available="false">.*?data-function-unavailable>Not available now: kept, but not in effect/s);
   // One Save and one Cancel for all of them; no Save inside a capability's card.
@@ -135,9 +135,9 @@ test("BW-REQ-2385: Capability permissions: one card for each capability, alphabe
   assert.ok(!unreadable.includes("data-settings-permission"));
 });
 
-test("Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing", () => {
+test("Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)", () => {
   const never = render(VIEW());
-  assert.match(never, /data-settings-refresh><p class="subject-meta">Capabilities haven&#39;t been refreshed yet\. Refreshing never gives a role a permission: anything new starts with no roles\.<\/p><p class="notice" data-refresh-suggested>/);
+  assert.match(never, /data-settings-refresh><p class="subject-meta">Capabilities haven&#39;t been refreshed yet\. When you refresh, the Household role can view and control anything that has no permissions yet, except that locks and alarm panels start with view only\. Other roles start with nothing, and what you&#39;ve saved never changes\.<\/p><p class="notice" data-refresh-suggested>/);
   assert.match(never, /data-action="settings-refresh" data-card="permissions" aria-label="Refresh Capabilities from Home Assistant">Refresh Capabilities/);
   const current = render(VIEW({ catalog: { refreshed_at: "2026-12-28T10:00:00+00:00", refresh_suggested: false } }));
   assert.match(current, /Capabilities last refreshed /);
@@ -147,7 +147,9 @@ test("Refresh Capabilities: when it last ran, whether to run it, and what it fou
   assert.match(busy, /data-action="settings-refresh"[^>]*disabled>/);
   const found = render(VIEW(), { refreshed: { new: ["lock"], returned: ["camera"], unavailable: ["fan"], changed: [] } });
   assert.match(found, /role="status" data-refresh-result><p class="success">Refreshed: 1 new, 1 available again, 1 no longer available\.<\/p>/);
-  assert.match(found, /<li>New, with no roles yet: Lock<\/li><li>Available again, with no roles in effect until chosen again: Camera<\/li><li>No longer available: kept, not in effect: Fan<\/li>/);
+  assert.match(found, /<li>New: Lock<\/li><li>Available again, with the roles it had: Camera<\/li><li>No longer available: kept, not in effect: Fan<\/li>/);
+  const family = VIEW({ roles: [{ role_id: "household", name: "Family", seeded: true, people: [] }] });
+  assert.match(render(family, { refreshed: { new: [], returned: [], unavailable: [], changed: [], started: ["lighting"] } }), /<li>Now permitted for Family \(locks and alarm panels: view only\): Lighting<\/li>/);
   assert.match(render(VIEW(), { refreshed: { new: [], returned: [], unavailable: [], changed: [] } }), /Refreshed: nothing changed\./);
 });
 

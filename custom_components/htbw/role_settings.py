@@ -17,7 +17,8 @@ changes the posture vocabulary only. Nothing one card holds is saved by another.
 Room Vocabulary uses (``vocabulary.CATALOG``), shown with what each supports: an operation
 a capability cannot perform is Not Applicable, never a checkbox. **Refresh Capabilities**
 is the administrator's intentional reconciliation with Home Assistant
-(``capability_catalog.apply_refresh``); it records what changed and grants nothing.
+(``capability_catalog.apply_refresh``); it records what changed, and a capability with no saved
+permission starts with the Household role (DL-251). It changes no saved permission.
 
 **One save, both Stores, fail closed** (CR-2 for each Store; no second transaction
 mechanism). A save is checked in full first. Then the permissions are written to
@@ -42,6 +43,7 @@ from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
 from .capability_catalog import (
+    CatalogEntry,
     apply_refresh,
     async_capability_names,
     build_live,
@@ -59,6 +61,7 @@ from .function_permissions import (
     FunctionPermissionError,
     apply_function_permissions,
     function_permissions,
+    starting_permissions,
 )
 from .home_resources import home_view
 from .household_roles import (
@@ -100,6 +103,8 @@ ERR_ROLES_NOT_SAVED = "roles_not_saved"
 ERR_PLACEMENTS_NOT_SAVED = "placements_not_saved"
 ERR_POSTURES_NOT_SAVED = "postures_not_saved"
 ERR_CATALOG_NOT_SAVED = "catalog_not_saved"
+# Refreshed, but the starting permissions were not saved: no role gained anything (DL-251).
+ERR_START_NOT_SAVED = "start_not_saved"
 # A role or posture being added in this save is named by the panel with a key of its own.
 NEW_ROLE_KEY_PREFIX = "new:"
 NEW_POSTURE_KEY_PREFIX = "new:"
@@ -250,7 +255,9 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             "refreshed_at": refreshed["at"] if refreshed is not None else None,
             # What a Refresh would change now (nothing is changed until one is chosen).
             "refresh_suggested": refreshed is None
-            or bool(pending.new or pending.returned or pending.unavailable or pending.changed),
+            or bool(pending.new or pending.returned or pending.unavailable or pending.changed)
+            # A capability here has no permission yet: a Refresh gives it its start (DL-251).
+            or (trust is not None and bool(starting_permissions(trust, _operations(live)))),
         },
         "functions": [
             {
@@ -493,9 +500,11 @@ async def async_refresh_capabilities(
     """Refresh Capabilities (administrators only; DL-237): reconcile the catalog's record.
 
     Reads Home Assistant's entity registry now, records what is new, returned, no longer
-    available or changed, and returns those lists. Permissions are never touched, so a
-    capability new to the record permits no role. One verified write to
-    ``htbw.household``; raises ``SettingsError``.
+    available or changed, and returns those lists. Then each capability with no saved
+    permission is given its start, the Household role (DL-251), and those are returned as
+    ``started``; a saved permission is never touched. The record is written first, so if the
+    permissions cannot be saved nobody gains anything and refreshing again completes it.
+    Raises ``SettingsError``.
     """
     _require_admin(user)
     household = household_content(entry)
@@ -516,12 +525,49 @@ async def async_refresh_capabilities(
         )
     except (PersonSetupError, ValueError) as err:
         raise SettingsError(ERR_CATALOG_NOT_SAVED) from err
+    started = await _start_permissions(hass, entry, user, at)
     return {
         "new": list(result.new),
         "returned": list(result.returned),
         "unavailable": list(result.unavailable),
         "changed": list(result.changed),
+        "started": started,
     }
+
+
+def _operations(live: Mapping[str, CatalogEntry]) -> dict[str, frozenset[str]]:
+    return {capability: entry.operations() for capability, entry in live.items()}
+
+
+async def _start_permissions(
+    hass: HomeAssistant, entry: HTBWConfigEntry, user: User, at: str
+) -> list[str]:
+    """Save where each capability with no saved permission starts (DL-251); returns them."""
+    stores = entry.runtime_data.stores
+    trust = _trust(entry)
+    if stores is None or trust is None:
+        return []
+    available = _operations(live_capabilities(entry))
+    roles = [r.role_id for r in active_roles(household_content(entry) or {})]
+    started: list[str] = []
+
+    def _start(content: dict[str, Any]) -> None:
+        # Read again inside the write: a choice saved since is never replaced.
+        changes = starting_permissions(content, available)
+        started[:] = list(changes)
+        apply_function_permissions(content, changes=changes, roles=roles, actor=user.id, at=at)
+
+    try:
+        if not starting_permissions(trust, available):
+            return []
+        result = await stores.async_commit(STORE_TRUST, _start)
+    except (FunctionPermissionError, ValueError) as err:
+        raise SettingsError(ERR_START_NOT_SAVED) from err
+    if not result.verified:
+        raise SettingsError(ERR_START_NOT_SAVED)
+    # The Household role may now use AI Conversation, so its People gain agents (DL-243).
+    await async_sync_agents(hass, entry, actor=user.id)
+    return started
 
 
 def _copy(content: Mapping[str, Any]) -> dict[str, Any]:

@@ -5,9 +5,9 @@ Guest roles), assigns one to each Person in Person Setup, and chooses, function 
 function, which roles may view and control it. Functions are the capabilities
 of the one capability catalog (DL-237), recorded by an administrator's Refresh
 Capabilities. Permissions live in ``htbw.trust`` and roles in ``htbw.household``; nothing
-is inherited, a new function permits nobody, and a Person with no role holds the Guest
-role while staying that Person (DL-237). Verifies BW-REQ-2115 and the DL-235 and DL-237
-obligations listed in the test-requirement map. Synthetic data only.
+is inherited, a function starts with the Household role only (DL-251), and a Person with no
+role holds the Guest role while staying that Person (DL-237). Verifies BW-REQ-2115 and the
+DL-235 and DL-237 obligations listed in the test-requirement map. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -340,9 +340,10 @@ async def test_core_settings_manages_roles_and_function_permissions(
         "returned": [],
         "unavailable": [],
         "changed": [],
+        "started": ["lighting"],
     }
     view = refreshed["result"]
-    # Only capabilities Home Assistant has, with an enabled entity; nobody permitted.
+    # Only capabilities Home Assistant has, with an enabled entity; Household alone permitted.
     assert view["functions"] == [
         {
             "function": "lighting",
@@ -355,8 +356,8 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "derived": False,
             "scopes": ["place"],
             "place": None,
-            "view": [],
-            "control": [],
+            "view": ["household"],
+            "control": ["household"],
         }
     ]
     assert view["catalog"]["refresh_suggested"] is False
@@ -401,7 +402,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
     }
 
     # A capability Home Assistant gains later is not recorded until a Refresh, which then
-    # lists it with nobody permitted.
+    # starts it with the Household role alone (DL-251).
     registry.async_get_or_create("media_player", "synthetic", "music")
     await hass.async_block_till_done()
     view = (await _ws(client, {"type": COMMAND_SETTINGS_ROLES_GET}))["result"]
@@ -410,7 +411,12 @@ async def test_core_settings_manages_roles_and_function_permissions(
     view = (await _ws(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH}))["result"]
     assert view["refresh"]["new"] == ["media"]
     music = next(f for f in view["functions"] if f["function"] == "media")
-    assert (music["available"], music["view"], music["control"]) == (True, [], [])
+    assert (music["available"], music["view"], music["control"]) == (
+        True,
+        ["household"],
+        ["household"],
+    )
+    assert view["refresh"]["started"] == ["media"], "lighting was already chosen"
     # One Home Assistant no longer has keeps its roles and is unavailable at once, before
     # any Refresh; a Refresh records it as unavailable.
     registry.async_remove("light.synthetic_overhead")

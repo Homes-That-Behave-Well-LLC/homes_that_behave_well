@@ -707,7 +707,8 @@ export const STRINGS = Object.freeze({
       }),
       whenHomeAssistant:
         "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
-        "it. A capability that becomes available is permitted to no role until you choose one.",
+        "it. It starts with the household's own role able to view and control it (locks and alarm " +
+        "panels: view only), and no other role until you choose one.",
       whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
       belongsTo:
         "Which page sets it up. Home: once for the whole house, in Settings. Person: in each " +
@@ -757,7 +758,11 @@ export const STRINGS = Object.freeze({
     refreshedAt: (when) => `Capabilities last refreshed ${when}.`,
     neverRefreshed: "Capabilities haven't been refreshed yet.",
     refreshSuggested: "Home Assistant has changed since the last refresh. Refresh Capabilities to review it.",
-    refreshNoGrant: "Refreshing never gives a role a permission: anything new starts with no roles.",
+    // Where a capability starts (DL-251); the role is named as the household named it.
+    refreshStart: (role) =>
+      `When you refresh, the ${role} role can view and control anything that has no permissions yet, ` +
+      "except that locks and alarm panels start with view only. Other roles start with nothing, and " +
+      "what you've saved never changes.",
     refreshResult: (r) => {
       const parts = [];
       if (r.new.length) parts.push(`${r.new.length} new`);
@@ -767,8 +772,9 @@ export const STRINGS = Object.freeze({
       return parts.length ? `Refreshed: ${parts.join(", ")}.` : "Refreshed: nothing changed.";
     },
     refreshResultNames: (label, names) => `${label}: ${names.join(", ")}`,
-    refreshNew: "New, with no roles yet",
-    refreshReturned: "Available again, with no roles in effect until chosen again",
+    refreshNew: "New",
+    refreshStarted: (role) => `Now permitted for ${role} (locks and alarm panels: view only)`,
+    refreshReturned: "Available again, with the roles it had",
     refreshUnavailable: "No longer available: kept, not in effect",
     refreshChanged: "Changed",
     save: "Save",
@@ -838,6 +844,7 @@ export const STRINGS = Object.freeze({
       permissions_not_saved: "The capability permissions couldn't be saved. Nothing changed.",
       placements_not_saved: "Where the capabilities belong couldn't be saved. Any permissions you changed were. Save again to finish.",
       catalog_not_saved: "The capabilities couldn't be refreshed. Nothing changed.",
+      start_not_saved: "Refreshed, but the starting permissions couldn't be saved, so no role gained anything. Refresh again to finish.",
       roles_not_saved:
         "The capability permissions were saved, but the role changes weren't. A new role has " +
         "no permissions in effect until it's saved. Save again to finish.",

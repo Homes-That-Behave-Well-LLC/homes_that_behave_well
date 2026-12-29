@@ -352,8 +352,8 @@ view** beside **Can control** with the roles for each. Where an
 operation does not apply the card says *Not applicable* instead of a checkbox. Every checkbox's accessible
 name gives the capability, the role and the operation. The outer card owns the one Save and Cancel; the
 capability cards have none.
-*Refresh Capabilities*, for administrators only, sits on the same card and reports what it found; it never
-ticks a role.
+*Refresh Capabilities*, for administrators only, sits on the same card and reports what it found, naming
+each capability it started with the Household role (DL-251); it never changes a saved choice.
 
 **Operational state is not configuration (DL-236).** A control that changes current operational
 state, such as a Place's current Room Posture in its Overview, applies the change at once, like a Home

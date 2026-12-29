@@ -338,7 +338,7 @@ Reasoning Person-scoped; see the Concierge contract, *Knowledge Concierge (DL-24
 ### Capability catalog from Home Assistant (DL-242)
 
 Owner-approved 2026-12-28 (DL-242). It narrows DL-237 clause 1 (the catalog was a fixed list) and keeps
-every other DL-237 and DL-240 rule: Refresh never grants, a new capability permits no role, an
+every other DL-237 and DL-240 rule: a saved choice is changed only by an administrator, an
 unavailable one is kept but ineffective, and Operational Trust evaluates every request.
 
 - The capability catalog lists every household capability the installed Home Assistant integrations
@@ -375,6 +375,12 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
 - The change is made in Capability settings and permissions, beside the capability's name: Home, Person, Room or
   Ignore, starting from the place BehavesWell suggests, which can be chosen again. It applies to the
   capability as a whole, devices in an Area included (DL-247).
+- A capability with no saved permission starts, when an administrator refreshes, with the Household role
+  permitted to view and control it, except that locks and alarm control panels start with view only. No
+  other role, Guest included, starts with anything (DL-251).
+- A starting permission is saved with its evidence, is shown to the administrator who refreshed, and is
+  changed like any other. A saved permission, one with no role included, is never replaced by a start
+  (DL-251).
 - An ignored capability is offered to no Room, Person or Home and permits nothing. Its permissions are kept
   and count again when it is no longer ignored, and ignoring one that takes access from somebody is
   confirmed first (DL-247, DL-239).
@@ -653,8 +659,8 @@ Never restored from configuration snapshots: revoked permissions, grants and rol
 | Voice authorization | Trust | FR-08 | Admin; the Person with consent | Whether a voice-identified Person may act or receive private content by voice. Never recovered (DEC-05). |
 | Delegated access | Trust | FR-08 (DL-233, DL-235) | Admin; the delegating Person | Never recovered. A caretaker's grant names its relationship and operations. |
 | Household roles | Household | FR-04 (DL-31, DL-71, DL-235, DL-237) | Admin, in Core Settings | The household's own roles by stable identifier: name, status, whether the role is eligible as caretaker (Household yes, Guest and added roles no until chosen; DL-237) and history; Household and Guest seeded, renamable, never removed; a role is retired, never deleted, and not while assigned. |
-| Function permissions | Trust | FR-08 (DL-36, DL-235, DL-237) | Admin, in Core Settings | Per catalog function (DL-237), the roles that may view it and those that may control it, with history; default none; ineffective while the function is unavailable or not in the stored catalog; never recovered. |
-| Capability catalog | Household | FR-04 (DL-237) | Admin, by Refresh Capabilities | The capabilities Home Assistant offered at the last Refresh, by catalog identifier, with View and Take Action applicability and contributing integrations; written only by Refresh, which never grants; a returning capability is effective only after a Refresh. |
+| Function permissions | Trust | FR-08 (DL-36, DL-235, DL-237) | Admin, in Core Settings | Per catalog function (DL-237), the roles that may view it and those that may control it, with history; default none until a Refresh starts it with the Household role (DL-251); ineffective while the function is unavailable or not in the stored catalog; never recovered. |
+| Capability catalog | Household | FR-04 (DL-237) | Admin, by Refresh Capabilities | The capabilities Home Assistant offered at the last Refresh, by catalog identifier, with View and Take Action applicability and contributing integrations; written only by Refresh, which changes no saved permission (DL-251); a returning capability is effective only after a Refresh. |
 | Messaging preferences | Household (Person partition) | FR-04 | The Person | Channels, quiet hours, preferred surfaces; private-content eligibility is trust policy. |
 | Person Environmental Requirements | Household (Person partition) | FR-04 | The Person; admin with consent | Sensitive: redacted in diagnostics; no entity without DEC-20. |
 | Personal device associations (identity association) | Household (Person partition) | FR-04 (DL-56) | The Person; admin with the Person's recorded consent | Which Person a phone, watch, tablet or BLE tag belongs to. Confers no authority and contributes no identity evidence without a current authorization in htbw.trust. Recovered only with explicit household confirmation (approved with the table, DL-193; GAP-40, DL-187). |

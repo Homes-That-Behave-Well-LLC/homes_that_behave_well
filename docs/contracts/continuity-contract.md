@@ -116,6 +116,8 @@ Owner-approved 2026-12-29 (DL-248), within DL-124. Not built (WP-62).
 - The household turns learned behavior on or off for each capability that has a level to learn, in
   Capability settings and permissions. Turned off, nothing new is learned and the default from Setup is used. It is
   not a permission: it gives nobody access and takes none away.
+- Learned behavior starts on for lights and speakers and off for every other capability, thermostats
+  included (DL-251).
 - How long a level must hold before it is remembered is set by the household for each category in Core
   Settings, starts at 2 minutes, and is the same in every Room.
 - A temporary change, such as music ducked for an announcement or lights dimmed by an automation, is

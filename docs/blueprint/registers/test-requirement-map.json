@@ -1557,7 +1557,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
-   "test": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
+   "test": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
    "requirements": [
     "BW-REQ-2332"
    ],
@@ -1580,7 +1580,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-28)"
   },
   {
-   "test": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "test": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found and what it started, and keeps unsaved input",
    "requirements": [
     "BW-REQ-2332"
    ],

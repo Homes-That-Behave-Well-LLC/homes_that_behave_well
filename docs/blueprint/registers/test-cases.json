@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1123,
-  "cited": 98,
-  "file_level_only": 1025
+  "cases": 1127,
+  "cited": 99,
+  "file_level_only": 1028
  },
  "entries": [
   {
@@ -11297,6 +11297,82 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_household_starts_with_everything_but_control_of_locks_and_alarms",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Only what a capability supports is given, and only to the Household role.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_a_saved_choice_is_never_replaced_an_empty_one_included",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Turned off by the household stays off, whatever is refreshed later.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_a_refresh_starts_what_has_no_permission_and_says_so",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "Saved with its evidence, reported once, and later choices stay the household's.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_starting_permissions.py::test_nobody_gains_anything_when_the_start_cannot_be_saved",
+   "file": "tests/components/htbw/test_starting_permissions.py",
+   "runner": "pytest",
+   "behaviour": "The failure is reported, nothing is permitted, and refreshing again finishes it.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_storage_clearing.py::test_clearing_with_voice_identity_off_persists_unconfigured",
    "file": "tests/components/htbw/test_storage_clearing.py",
    "runner": "pytest",
@@ -19705,10 +19781,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "id": "tests/frontend/people-panel.test.mjs::Settings: Refresh Capabilities shows what it found and what it started, and keeps unsaved input",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "Settings: Refresh Capabilities shows what it found, grants nothing and keeps unsaved input",
+   "behaviour": "Settings: Refresh Capabilities shows what it found and what it started, and keeps unsaved input",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -24918,11 +24994,13 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
+   "id": "tests/frontend/settings.test.mjs::Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "Refresh Capabilities: when it last ran, whether to run it, and what it found; it grants nothing",
-   "cites": [],
+   "behaviour": "Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)",
+   "cites": [
+    "DL-251"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -25914,6 +25992,6 @@
  "requirement_counts": {
   "REQUIREMENT": 344,
   "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 147
+  "UNRESOLVED": 151
  }
 }

@@ -23,7 +23,7 @@ Rules:
 
 - **Refresh is intentional.** Only an administrator's Refresh adds a capability to the
   record or changes what it supports. Nothing is discovered while a decision is made, and
-  a Refresh grants nothing: a capability new to the record permits no role until one is
+  the record itself grants nothing: a capability permits no role until a permission is
   chosen for it.
 - **Live, fail closed.** Between refreshes the entity registry's own update events keep a
   live view of what Home Assistant has (``async_track_capabilities``). An operation is

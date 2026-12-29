@@ -69,7 +69,7 @@ async def test_an_administrator_chooses_and_nothing_is_granted_or_removed(
     """BW-REQ-2412: saved with Capability permissions; the stored permissions are untouched."""
     _light(hass)
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
-    either = {"view": ["household"], "control": []}
+    either = {"view": ["household", "guest"], "control": ["household"]}
     await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {"lighting": either}})
     held = _content(setup_integration, STORE_TRUST)
     before = function_permissions(held)
@@ -94,7 +94,7 @@ async def test_ignoring_asks_first_when_access_is_lost_and_permits_nothing(
     """DL-247 with DL-239 clause 8: reviewed, not in effect while ignored, then back again."""
     _light(hass)
     await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
-    either = {"view": ["household", "guest"], "control": []}
+    either = {"view": ["household", "guest"], "control": ["household"]}
     await _ok(client, {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {"lighting": either}})
 
     def _guest() -> FunctionOutcome:

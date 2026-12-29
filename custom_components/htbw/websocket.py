@@ -1209,7 +1209,8 @@ async def ws_settings_capabilities_refresh(
 ) -> None:
     """Refresh Capabilities (administrators; DL-237): what changed, and the settings again.
 
-    Administrators only, enforced again in ``role_settings``. Grants nothing.
+    Administrators only, enforced again in ``role_settings``. A capability with no saved
+    permission starts with the Household role (DL-251); no saved permission changes.
     """
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")

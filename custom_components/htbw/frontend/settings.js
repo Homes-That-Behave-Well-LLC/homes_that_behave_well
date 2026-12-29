@@ -11,7 +11,7 @@
 // role or a posture asks first, whether Save is pressed on the card or chosen when leaving.
 // Each card's Cancel discards only that card's input. Capability settings and permissions is one
 // card holding a card for each capability, saved and cancelled together (DL-237, DL-249). Refresh Capabilities is
-// an administrator's intentional reconciliation with Home Assistant, and grants nothing.
+// an administrator's intentional reconciliation with Home Assistant; it changes nothing saved.
 
 import { html } from "./html.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
@@ -412,20 +412,26 @@ function capabilityCard(fn, view, draft, roles, busy, editable) {
 }
 
 // Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what
-// the last refresh found. Refreshing never grants a permission.
+// the last refresh found. Refreshing starts a capability that has no permissions yet with the
+// Household role (DL-251) and changes nothing saved.
 function refreshBlock(view, settings, busy) {
   const catalog = view.catalog ?? {};
   const when = catalog.refreshed_at ? S.refreshedAt(new Date(catalog.refreshed_at).toLocaleString()) : S.neverRefreshed;
   const suggested = catalog.refresh_suggested ? html`<p class="notice" data-refresh-suggested>${S.refreshSuggested}</p>` : "";
   const refreshing = settings && settings.pending === "refresh" ? html`<p role="status" class="subject-meta">${S.refreshing}</p>` : "";
   const result = settings && settings.refreshed ? refreshResult(settings.refreshed, view) : "";
-  return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${when} ${S.refreshNoGrant}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
+  return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${when} ${S.refreshStart(householdName(view))}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
+}
+
+function householdName(view) {
+  return settingsRoleName((view.roles ?? []).find((r) => r.role_id === "household") ?? { role_id: "household" });
 }
 
 function refreshResult(r, view) {
   const named = (id) => functionName((view.functions ?? []).find((f) => f.function === id) ?? id);
   const lists = [
     [S.refreshNew, r.new],
+    [S.refreshStarted(householdName(view)), r.started ?? []],
     [S.refreshReturned, r.returned],
     [S.refreshUnavailable, r.unavailable],
     [S.refreshChanged, r.changed],
