@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1101,
-  "cited": 84,
-  "file_level_only": 1017
+  "cases": 1110,
+  "cited": 89,
+  "file_level_only": 1021
  },
  "entries": [
   {
@@ -7551,6 +7551,133 @@
    "behaviour": "Home Assistant's own person/update_own_profile: the caller's own Person only.",
    "cites": [
     "DL-227"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_a_role_change_says_what_is_lost_and_waits_for_confirmation",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2343: named first, changed only when confirmed, and nothing private deleted.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2343"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_a_permission_change_names_everybody_affected_guest_included",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "DL-239 clause 8: every Person holding the role, and Guest when its role loses it.",
+   "cites": [
+    "DL-239"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_giving_access_or_renaming_asks_nothing",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "DL-239 clause 8: only a loss is reviewed; so is nothing Home Assistant doesn't have.",
+   "cites": [
+    "DL-239"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_losing_caretaker_standing_is_named",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "DL-239 clause 8 with DL-237: by becoming a Minor, or by the role's eligibility.",
+   "cites": [
+    "DL-237",
+    "DL-239"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_only_an_administrator_ever_sees_a_review",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "DL-245 clause 2: without the right, the change can't be started, so nothing is told.",
+   "cites": [
+    "DL-245"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_permission_impact.py::test_unreadable_permissions_never_pass_unreviewed",
+   "file": "tests/components/htbw/test_permission_impact.py",
+   "runner": "pytest",
+   "behaviour": "DL-239 clause 8: when who loses what can't be told, the role is not changed.",
+   "cites": [
+    "DL-239"
    ],
    "components": [],
    "capabilities": [],
@@ -19752,6 +19879,63 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2343: a change that removes access names who loses what, then saves when confirmed",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2343: a change that removes access names who loses what, then saves when confirmed",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Keep access sends nothing more, shows no error and keeps the unsaved choice",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Keep access sends nothing more, shows no error and keeps the unsaved choice",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::the confirmation lists its details, and none when there are none",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the confirmation lists its details, and none when there are none",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people.test.mjs::People cards: picture or the People icon, name, setup status, trackers; each opens its page",
    "file": "tests/frontend/people.test.mjs",
    "runner": "node:test",
@@ -25450,8 +25634,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 339,
+  "REQUIREMENT": 340,
   "FEATURE-LEVEL ONLY": 631,
-  "UNRESOLVED": 131
+  "UNRESOLVED": 139
  }
 }

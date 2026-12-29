@@ -37,8 +37,9 @@ export function retryVoiceDeletion(hass, personId) {
 // Person Setup designations, caretaker relationships and their permissions (WP-21, DL-231,
 // DL-233, DL-235). Administrators only; each resolves with the Person again. Assigning a
 // caretaker makes them responsible for the Person's consent, and gives nothing else.
-export function updatePersonSetup(hass, personId, changes) {
-  return hass.callWS({ type: "htbw/people/setup/update", person_id: personId, ...changes });
+// ``confirmed`` names the access review the administrator confirmed (DL-239 clause 8).
+export function updatePersonSetup(hass, personId, changes, confirmed = null) {
+  return hass.callWS({ type: "htbw/people/setup/update", person_id: personId, ...changes, ...(confirmed ? { confirmed_review: confirmed } : {}) });
 }
 
 export function assignCaretaker(hass, personId, caretakerId) {
@@ -64,8 +65,8 @@ export function getSettings(hass) {
   return hass.callWS({ type: "htbw/settings/roles/get" });
 }
 
-export function saveSettings(hass, { adds, renames, retires, permissions, eligibility }) {
-  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {} });
+export function saveSettings(hass, { adds, renames, retires, permissions, eligibility }, confirmed = null) {
+  return hass.callWS({ type: "htbw/settings/roles/save", adds, renames, retires, permissions, eligibility: eligibility ?? {}, ...(confirmed ? { confirmed_review: confirmed } : {}) });
 }
 
 // Refresh Capabilities (administrators; DL-237): resolves with what changed and the settings.

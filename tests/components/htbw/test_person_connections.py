@@ -35,6 +35,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETUP_UPDATE,
 )
 
+from .access_review import confirming
 from .test_home_resources import _call, _entity
 from .test_person_setup import _person
 
@@ -129,13 +130,15 @@ async def _ok(client: Any, message: dict[str, Any]) -> Any:
 
 async def _permit(client: Any, *roles: str) -> None:
     either = {"view": list(roles), "control": []}
-    await _ok(
+    response = await confirming(
+        _call,
         client,
         {
             "type": COMMAND_SETTINGS_ROLES_SAVE,
             "permissions": {"calendar": either, "mail": either},
         },
     )
+    assert response["success"], response
 
 
 @pytest.fixture

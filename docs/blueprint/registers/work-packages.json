@@ -1640,7 +1640,8 @@
     "DL-239",
     "DL-240",
     "DL-241",
-    "DL-244"
+    "DL-244",
+    "DL-245"
    ],
    "scope": "#225",
    "tests": "Consent lifecycle tests",
@@ -1808,7 +1809,8 @@
     "DL-232",
     "DL-233",
     "DL-240",
-    "DL-244"
+    "DL-244",
+    "DL-245"
    ],
    "scope": "#163",
    "tests": "App and Core tests",
@@ -1866,7 +1868,7 @@
      "decision": "DL-231",
      "status": "NOT BUILT",
      "tracked_in": "#225",
-     "waits_for": "real-enrollment authorization; the recording-retention consent wording (the grant is built by DL-233)"
+     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
     },
     {
      "obligation": "Caretaker-assisted enrollment under the same current-authority chain (DL-232 clause 4): enrollment only while a caretaker's authority holds, recorded on the Person's one consent record",
@@ -1877,7 +1879,7 @@
      "decision": "DL-232",
      "status": "NOT BUILT",
      "tracked_in": "#225",
-     "waits_for": "real-enrollment authorization; the recording-retention consent wording (the grant is built by DL-233)"
+     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
     },
     {
      "obligation": "Make manage enrollment and request Voiceprint removal grantable caretaker operations once enrollment exists, through the same DL-233 workflow and grant record",
@@ -1889,7 +1891,17 @@
      "decision": "DL-233",
      "status": "NOT BUILT",
      "tracked_in": "#225",
-     "waits_for": "real-enrollment authorization; the recording-retention consent wording"
+     "waits_for": "enrollment itself (this package): DL-240 authorized real enrollment at its milestone and approved the recording-retention consent wording"
+    },
+    {
+     "obligation": "Voice capture follows consent and is available only to the Person or their currently authorized caretaker, each signed in as themselves, never to an administrator as such; a caretaker works each step while the Person reads the recording script",
+     "requirements": [
+      "BW-REQ-2409"
+     ],
+     "from": "DL-245 clause 1",
+     "decision": "DL-245",
+     "status": "NOT BUILT",
+     "tracked_in": "#163"
     }
    ]
   },
@@ -1957,7 +1969,8 @@
     "DL-238",
     "DL-239",
     "DL-240",
-    "DL-241"
+    "DL-241",
+    "DL-245"
    ],
    "scope": "DL-34, DL-57, DL-126",
    "tests": "Policy precedence tests",
@@ -2028,7 +2041,9 @@
       "BW-REQ-2342",
       "BW-REQ-2343"
      ],
-     "from": "DL-239 (governance reconciliation, 2026-12-28)"
+     "from": "DL-239 (governance reconciliation, 2026-12-28)",
+     "status": "PARTIAL: the Permission Change Impact Review is built (permission_impact.py) for role, permission, eligibility and Minor changes; each later capability adds what it configures to the review; not Owner accepted",
+     "tracked_in": "#225"
     },
     {
      "obligation": "Correct defect GAP-54: an authorized Person can choose an initial Room Posture when none is established, with no default invented",

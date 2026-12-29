@@ -75,6 +75,7 @@ from custom_components.htbw.websocket import (
     COMMAND_VOICE_RETRY,
 )
 
+from .access_review import confirming
 from .test_contract_d import DELETE_URL, FakeApp
 from .test_person_setup import _household, _person, _ws
 from .test_voice_identity import READY, URL, _branch
@@ -406,7 +407,8 @@ async def _get(client: Any, person_id: str) -> dict[str, Any]:
 
 
 async def _setup_update(client: Any, person_id: str, **changes: Any) -> dict[str, Any]:
-    return await _ws(client, {"type": COMMAND_SETUP_UPDATE, "person_id": person_id, **changes})
+    message = {"type": COMMAND_SETUP_UPDATE, "person_id": person_id, **changes}
+    return await confirming(_ws, client, message)
 
 
 def _household_content(entry: MockConfigEntry) -> dict[str, Any]:
@@ -935,7 +937,8 @@ async def test_the_role_decides_who_may_be_a_caretaker_and_losing_it_changes_no_
     record = _consent_record(entry)
 
     # The Nanny role stops being eligible: Dad's assignment gives no standing at once.
-    saved = await _ws(
+    saved = await confirming(
+        _ws,
         admin,
         {"type": COMMAND_SETTINGS_ROLES_SAVE, "eligibility": {nanny["role_id"]: False}},
     )

@@ -47,6 +47,7 @@ import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
+import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
 import { connectionsDirty, connectionsPayload, toggleConnection } from "./connections.js";
 import {
   describeWriteError,
@@ -1612,7 +1613,7 @@ class HtbwPanel extends HTMLElement {
     let settle;
     if (kind === "setup") {
       const changes = setupChanges(care, draft);
-      request = () => updatePersonSetup(this._hass, personId, changes);
+      request = () => this._reviewed((confirmed) => updatePersonSetup(this._hass, personId, changes, confirmed));
       settle = (saved) => {
         saved.setup = {};
       };
@@ -1669,7 +1670,8 @@ class HtbwPanel extends HTMLElement {
       this._loadConnections(); // And what the viewer may connect.
     } catch (err) {
       ok = false;
-      this._careState(personId, { pending: false, error: (err && err.code) || "unknown" });
+      const code = (err && err.code) || "unknown";
+      this._careState(personId, { pending: false, error: code === REVIEW_DECLINED ? null : code });
       try {
         const person = await getPerson(this._hass, personId);
         if (this._data.key === key) {
@@ -1681,6 +1683,11 @@ class HtbwPanel extends HTMLElement {
     }
     this._render();
     return ok;
+  }
+
+  // A change that may remove access: asked about first when the backend says it does.
+  _reviewed(send) {
+    return withAccessReview(send, (content) => this._confirm.ask(content));
   }
 
   // The card's Save: the one save path, shared with Save when leaving the page.
@@ -2182,7 +2189,9 @@ class HtbwPanel extends HTMLElement {
           ? await this._saveHome(payload)
           : card === "postures"
           ? await savePostureSettings(this._hass, payload)
-          : await saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload });
+          : await this._reviewed((confirmed) =>
+              saveSettings(this._hass, card === "roles" ? { ...payload, permissions: {} } : { adds: {}, renames: {}, retires: [], ...payload }, confirmed),
+            );
       this._settings = { draft: { ...this._settingsDrafts(), [card]: emptyCardDraft(card) }, pending: null, error: null, saved: card };
       if (this._data.key === "settings") {
         this._data = { key: "settings", state: { ...this._data.state, status: "ready", data: saved } };
@@ -2190,6 +2199,11 @@ class HtbwPanel extends HTMLElement {
       this._render();
       return true;
     } catch (err) {
+      if (err && err.code === REVIEW_DECLINED) {
+        this._settings = { draft: this._settingsDrafts(), pending: null, error: null, saved: null };
+        this._render();
+        return false;
+      }
       this._settings = { draft: this._settingsDrafts(), pending: null, error: { card, code: (err && err.code) || "unknown" }, saved: null };
       // Read again, so the page shows what is in effect; the input is kept to try again.
       try {

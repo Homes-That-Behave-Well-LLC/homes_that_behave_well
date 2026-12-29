@@ -42,6 +42,7 @@ through this coordinator.
 
 from __future__ import annotations
 
+import copy
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -561,17 +562,33 @@ async def async_update_setup(
     user: User,
     person_id: str,
     changes: Mapping[str, Any],
+    confirmed: str | None = None,
 ) -> None:
     """Set a Person's Role or Minor, or clear the earlier Needs a Caretaker mark (admins).
 
     Explicit designations only, never inferred (DL-231 clauses 1 and 2; DL-234). A
     caretaker relationship whose basis this change ends (the caretaker loses the Household
     role or becomes a Minor) stays recorded but gives no standing, and its grant has no
-    effect; the subject's consent is never changed.
+    effect; the subject's consent is never changed. A change that removes access somebody
+    has now raises ``AccessReviewRequired`` until ``confirmed`` names that review.
     """
+    from .permission_impact import async_require_confirmation  # noqa: PLC0415
+
     _require_admin(user)
     _require_person(hass, person_id)
     at = _now()
+    household, trust = household_content(entry), trust_content(entry.runtime_data.stores)
+    if household is None or (trust is None and "household_role" in changes):
+        # Who would lose access can't be told, so a role is never changed blind.
+        raise PersonSetupError(ERR_NOT_SAVED)
+    changed = copy.deepcopy(dict(household))
+    try:
+        apply_setup(changed, person_id=person_id, changes=changes, actor=user.id, at=at)
+        await async_require_confirmation(
+            hass, entry, (household, trust or {}), (changed, trust or {}), confirmed
+        )
+    except ValueError as err:
+        raise PersonSetupError(ERR_NOT_SAVED) from err
     await async_commit_household(
         hass,
         entry,

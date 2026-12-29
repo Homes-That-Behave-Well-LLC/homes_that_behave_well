@@ -10,9 +10,9 @@ import { html } from "./html.js";
 
 export const CONFIRM_DIALOG_TAG = "htbw-confirm-dialog";
 
-export function renderConfirmDialog({ title, message, cancel, confirm }) {
+export function renderConfirmDialog({ title, message, details = [], cancel, confirm }) {
   return html`<header class="dialog-header"><h2 id="confirm-title" class="dialog-title">${title}</h2></header>
-<div class="dialog-content"><p id="confirm-message">${message}</p></div>
+<div class="dialog-content"><p id="confirm-message">${message}</p>${details.length ? html`<ul id="confirm-details">${details.map((d) => html`<li>${d}</li>`)}</ul>` : ""}</div>
 <footer class="dialog-footer"><button type="button" class="button plain" data-confirm="no">${cancel}</button><button type="button" class="button plain danger" data-confirm="yes">${confirm}</button></footer>`;
 }
 
@@ -25,12 +25,12 @@ function defineConfirmDialog() {
       super();
       this.attachShadow({ mode: "open" });
       const style = document.createElement("style");
-      style.textContent = `${DIALOG_STYLE}\ndialog { width: min(440px, calc(100vw - 32px)); }\n.dialog-content p { margin: 0; }`;
+      style.textContent = `${DIALOG_STYLE}\ndialog { width: min(440px, calc(100vw - 32px)); }\n.dialog-content p { margin: 0; }\n.dialog-content ul { margin: 0; padding-inline-start: 20px; }\n.dialog-content li + li { margin-top: 8px; }`;
       this._dialog = document.createElement("dialog");
       this._dialog.setAttribute("role", "alertdialog");
       this._dialog.setAttribute("aria-modal", "true");
       this._dialog.setAttribute("aria-labelledby", "confirm-title");
-      this._dialog.setAttribute("aria-describedby", "confirm-message");
+      this._dialog.setAttribute("aria-describedby", "confirm-message confirm-details");
       this._resolve = null;
       this._dialog.addEventListener("cancel", (event) => {
         event.preventDefault();

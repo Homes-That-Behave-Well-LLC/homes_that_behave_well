@@ -71,6 +71,7 @@ from .household_roles import (
 )
 from .models import HTBWConfigEntry
 from .people import person_names
+from .permission_impact import async_require_confirmation
 from .person_connections import connected_resources
 from .person_lifecycle import async_commit_household, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
@@ -296,12 +297,14 @@ async def async_save_settings(
     retires: list[str],
     permissions: Mapping[str, Mapping[str, list[str]]],
     eligibility: Mapping[str, bool] | None = None,
+    confirmed: str | None = None,
 ) -> None:
     """Save role and function permission changes (administrators only).
 
     ``adds`` maps the panel's key for each new role (``new:<n>``) to its name;
     ``permissions`` and ``eligibility`` (caretaker eligibility, DL-237) may name those
-    keys. Raises ``SettingsError``.
+    keys. Raises ``SettingsError``, or ``AccessReviewRequired`` when the save removes access
+    somebody has now and ``confirmed`` does not name that review.
     """
     _require_admin(user)
     eligibility = dict(eligibility or {})
@@ -338,9 +341,10 @@ async def async_save_settings(
     allowed |= set(new_roles)
     at = datetime.now(UTC).isoformat()
     # Checked in full before anything is written: both changes on copies of the content.
+    changed_household = _copy(household)
     try:
         apply_role_changes(
-            _copy(household),
+            changed_household,
             adds=new_roles,
             renames=renames,
             retires=retiring,
@@ -352,16 +356,24 @@ async def async_save_settings(
     except RoleError as err:
         raise SettingsError(err.code) from err
     role_change = bool(new_roles or renames or retiring or eligible)
+    trust = _trust(entry)
+    if (changes or retiring) and trust is None:
+        raise SettingsError(ERR_PERMISSIONS_NOT_SAVED)
+    changed_trust = _copy(trust or {})
     if changes or retiring:
-        trust = _trust(entry)
-        if trust is None:
-            raise SettingsError(ERR_PERMISSIONS_NOT_SAVED)
         try:
             apply_function_permissions(
-                _copy(trust), changes=changes, roles=allowed, actor=user.id, at=at
+                changed_trust, changes=changes, roles=allowed, actor=user.id, at=at
             )
         except (FunctionPermissionError, ValueError) as err:
             raise SettingsError(ERR_INVALID) from err
+    try:
+        await async_require_confirmation(
+            hass, entry, (household, trust or {}), (changed_household, changed_trust), confirmed
+        )
+    except ValueError as err:
+        raise SettingsError(ERR_UNAVAILABLE) from err
+    if changes or retiring:
 
         def _permissions(content: dict[str, Any]) -> None:
             apply_function_permissions(

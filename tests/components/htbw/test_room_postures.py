@@ -58,6 +58,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETUP_UPDATE,
 )
 
+from .access_review import confirming
 from .conftest import household_entry, room_record
 from .test_person_setup import _person
 
@@ -220,7 +221,8 @@ async def _set(client: Any, area_id: str, posture_id: str) -> dict[str, Any]:
 
 
 async def _permit(client: Any, **operations: list[str]) -> None:
-    response = await _call(
+    response = await confirming(
+        _call,
         client,
         {"type": COMMAND_SETTINGS_ROLES_SAVE, "permissions": {FUNCTION_ROOM_POSTURE: operations}},
     )

@@ -74,6 +74,9 @@ Owner-approved 2026-12-28.
 - A caretaker managing another Person's consent is shown the same disclosure in that Person's name.
   Withdrawal explains its deletion consequences before it is confirmed. There is one consent record per
   Person, under the existing lifecycle and caretaker authority.
+- Voice consent and voice capture are available only to the Person or their currently authorized
+  caretaker, each signed in to their own Home Assistant account, never to an administrator as such. A
+  caretaker works each step as the Person's proxy while the Person reads the recording script (DL-245).
 - Real Voice Identity enrollment is authorized for implementation when its scheduled milestone is
   reached; this authorizes neither earlier implementation nor Production activation.
 

@@ -50,6 +50,7 @@ from custom_components.htbw.websocket import (
     COMMAND_VOICE_CONSENT,
 )
 
+from .access_review import confirming
 from .test_contract_d import DELETE_URL, FakeApp
 from .test_person_setup import OTHER, _household, _person, _ws
 from .test_voice_identity import URL, _branch
@@ -521,7 +522,8 @@ async def test_permissions_need_a_caretaker_with_standing_and_an_administrator(
     )
     assert refused["error"]["code"] == "unauthorized"
     # Without the Household role, Alex cannot be granted more; removing stays possible.
-    await _ws(admin, {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "household_role": None})
+    unset = {"type": COMMAND_SETUP_UPDATE, "person_id": ALEX, "household_role": None}
+    assert (await confirming(_ws, admin, unset))["success"]
     response = await _permit(admin, relationship, "provide_consent", "withdraw_consent")
     assert response["error"]["code"] == "caretaker_not_eligible"
     person = (await _ws(admin, {"type": COMMAND_PEOPLE_GET, "person_id": CHILD}))["result"]

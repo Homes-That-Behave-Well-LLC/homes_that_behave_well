@@ -58,6 +58,7 @@ from custom_components.htbw.websocket import (
     COMMAND_SETUP_UPDATE,
 )
 
+from .access_review import confirming
 from .test_person_setup import _person
 
 AT = "2026-01-01T00:00:00+00:00"
@@ -152,13 +153,15 @@ def _content(entry: MockConfigEntry) -> dict[str, Any]:
 
 
 async def _permit(client: Any, *roles: str) -> None:
-    await _ok(
+    response = await confirming(
+        _call,
         client,
         {
             "type": COMMAND_SETTINGS_ROLES_SAVE,
             "permissions": {"ai_conversation": {"view": list(roles), "control": list(roles)}},
         },
     )
+    assert response["success"], response
 
 
 async def _source(client: Any, provider: MockConfigEntry | None, **extra: Any) -> dict[str, Any]:

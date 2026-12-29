@@ -2,6 +2,21 @@
 // be localized later (Issue #226). Product name per DL-153: BehavesWell Core.
 
 export const STRINGS = Object.freeze({
+  // Before a change removes access somebody has now (DL-239 clause 8).
+  accessReview: Object.freeze({
+    title: "Remove access?",
+    message: "This change takes away access that's in place now. You can give it back later under Capability permissions or in Person Setup.",
+    guest: "Anyone not identified (Guest)",
+    noAccess: (names) => `No longer able to view or control ${names.join(", ")}.`,
+    noView: (names) => `No longer able to view ${names.join(", ")}.`,
+    noControl: (names) => `No longer able to control ${names.join(", ")}.`,
+    kinds: Object.freeze({ calendars: "calendars", lists: "lists", mailbox: "mailboxes" }),
+    connections: (kinds) => `Their connected ${kinds.join(", ")} stay connected but aren't used.`,
+    agent: "Their conversation agent is removed; the Persona is kept.",
+    caretaker: (names) => `No longer able to act as caretaker for ${names.join(", ")}.`,
+    cancel: "Keep access",
+    confirm: "Remove access",
+  }),
   appName: "BehavesWell Core",
   primaryNavigation: "BehavesWell Core sections",
   perspectiveNavigation: "Framework perspectives",

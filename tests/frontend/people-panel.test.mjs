@@ -1162,3 +1162,67 @@ test("BW-REQ-2296: unsaved edits are asked about before the reset", async () => 
   assert.equal(opened.asked.length, 0);
   assert.equal(opened.resets().length, 0);
 });
+
+// --- Permission Change Impact Review (WP-24; DL-239 clause 8) -----------------------------------
+const REVIEW = {
+  digest: "d1",
+  people: [
+    { person_id: null, name: null, capabilities: [{ function: "calendar", lost: ["view"] }], connections: [], agent: false, caretaker_for: [] },
+    {
+      person_id: "alex",
+      name: "Alex",
+      capabilities: [{ function: "ai_conversation", lost: ["view", "control"] }, { function: "vendor_thing", name: "Vendor thing", lost: ["control"] }],
+      connections: ["calendars"],
+      agent: true,
+      caretaker_for: ["Robin"],
+    },
+  ],
+};
+async function withReview(answer) {
+  const opened = await withSettings();
+  const original = opened.ha.hass.callWS;
+  opened.reviewed = [];
+  opened.ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/settings/roles/save" && msg.confirmed_review !== "d1") {
+      opened.ha.calls.push(msg);
+      return { access_review: REVIEW };
+    }
+    return original(msg);
+  };
+  opened.panel._confirm = { ask: async (content) => (opened.reviewed.push(content), answer) };
+  change(opened.panel, { tag: "input", "data-settings-permission": "lighting", "data-operation": "view", "data-role-id": "guest", checked: true });
+  click(opened.panel, CARD_SAVE("permissions"));
+  await settle();
+  await settle();
+  return opened;
+}
+
+test("BW-REQ-2343: a change that removes access names who loses what, then saves when confirmed", async () => {
+  const { ha, panel, reviewed, html } = await withReview(true);
+  assert.equal(reviewed.length, 1);
+  const [guest, alex] = reviewed[0].details;
+  assert.match(guest, /^Anyone not identified \(Guest\): No longer able to view Calendar/);
+  assert.match(alex, /^Alex: .*view or control .*\. No longer able to control Vendor thing\./);
+  assert.match(alex, /connected calendars stay connected but aren't used\. Their conversation agent is removed; the Persona is kept\./);
+  assert.match(alex, /caretaker for Robin\.$/);
+  const saves = settingsSaves(ha);
+  assert.equal(saves.length, 2);
+  assert.equal(saves[1].confirmed_review, "d1");
+  assert.equal(panel._settingsSources.permissions.isDirty(), false);
+  assert.match(html(), /data-settings-saved="permissions"/);
+});
+
+test("Keep access sends nothing more, shows no error and keeps the unsaved choice", async () => {
+  const { ha, panel, html } = await withReview(false);
+  assert.equal(settingsSaves(ha).length, 1);
+  assert.equal(panel._settingsSources.permissions.isDirty(), true);
+  assert.equal(panel._settings.error, null);
+  assert.ok(!html().includes("data-settings-saved"));
+});
+
+test("the confirmation lists its details, and none when there are none", async () => {
+  const { renderConfirmDialog } = await import("../../custom_components/htbw/frontend/confirm-dialog.js");
+  const base = { title: "T", message: "M", cancel: "No", confirm: "Yes" };
+  assert.match(String(renderConfirmDialog({ ...base, details: ["A <b>", "B"] })), /<ul id="confirm-details"><li>A &lt;b&gt;<\/li><li>B<\/li><\/ul>/);
+  assert.ok(!String(renderConfirmDialog(base)).includes("<ul"));
+});

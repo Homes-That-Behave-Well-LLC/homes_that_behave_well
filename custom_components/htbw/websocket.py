@@ -65,6 +65,7 @@ from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
 from .people import get_person, list_people
+from .permission_impact import AccessReviewRequired
 from .person_connections import (
     CONNECTION_KINDS,
     ConnectionsError,
@@ -306,6 +307,10 @@ async def _async_person_change(
         return
     try:
         await change(entry)
+    except AccessReviewRequired as err:
+        # Nothing was changed: the panel shows this and sends the change again, confirmed.
+        connection.send_result(msg["id"], {"access_review": err.review})
+        return
     except (ConsentError, PersonSetupError) as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
@@ -380,6 +385,7 @@ async def ws_voice_retry(
         probatio.Optional("household_role"): probatio.Any(None, str),
         probatio.Optional("minor"): bool,
         probatio.Optional("requires_caretaker"): bool,
+        probatio.Optional("confirmed_review"): str,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -396,7 +402,9 @@ async def ws_setup_update(
         hass,
         connection,
         msg,
-        lambda entry: async_update_setup(hass, entry, connection.user, msg["person_id"], changes),
+        lambda entry: async_update_setup(
+            hass, entry, connection.user, msg["person_id"], changes, msg.get("confirmed_review")
+        ),
     )
 
 
@@ -973,6 +981,8 @@ async def ws_settings_roles_get(
         },
         # Caretaker eligibility by role identifier or new-role key (DL-237).
         probatio.Optional("eligibility", default=dict): {str: bool},
+        # The access review the administrator confirmed (DL-239 clause 8).
+        probatio.Optional("confirmed_review"): str,
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -998,7 +1008,11 @@ async def ws_settings_roles_save(
             retires=msg["retires"],
             permissions=msg["permissions"],
             eligibility=msg["eligibility"],
+            confirmed=msg.get("confirmed_review"),
         )
+    except AccessReviewRequired as err:
+        connection.send_result(msg["id"], {"access_review": err.review})
+        return
     except SettingsError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
