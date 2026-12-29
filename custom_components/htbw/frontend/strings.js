@@ -538,6 +538,41 @@ export const STRINGS = Object.freeze({
   // out as Places are (DL-227), and the household's Guest setting.
   // Core Settings (DL-235): the household's roles and, function by function, which roles may
   // view and control each function Home Assistant has. Administrators only.
+  // The identity level each service needs (DL-39, DL-76, DL-248), on a Person's Setup and in Settings.
+  identityLevels: Object.freeze({
+    title: "Identity level",
+    intro: "How sure BehavesWell must be of who is asking before it uses each of these.",
+    bandsHelp:
+      "A higher level is stricter. Suggested is where each one starts. This is one check among " +
+      "several: a role must still be allowed to use the capability.",
+    later: "Voice requests don't use these yet, so this level isn't checked until a later update.",
+    administrators: "Only an administrator can change these.",
+    unavailable: "These can't be read right now.",
+    view: "To view",
+    control: "To change or control",
+    levelFor: (operation, name) => `${operation}, ${name}: identity level`,
+    bands: Object.freeze({
+      none: "No identity needed",
+      low: "Low",
+      moderate: "Moderate",
+      high: "High",
+      very_high: "Very high",
+    }),
+    suggested: (band) => `${band} (suggested)`,
+    save: "Save identity levels",
+    cancel: "Cancel",
+    cancelLabel: "Cancel changes to identity levels",
+    saved: "Saved.",
+    working: "Saving…",
+    errors: Object.freeze({
+      not_authorized: "Only an administrator can change these settings.",
+      unauthorized: "Only an administrator can change these settings.",
+      invalid_identity_level: "What's set up here has changed since this page was opened. Nothing changed. Open the page again.",
+      identity_levels_unavailable: "Permissions can't be read right now, so nothing was changed. Home Assistant's Repairs says why.",
+      identity_levels_not_saved: "The change couldn't be saved. Nothing changed.",
+      unknown: "The change couldn't be saved. Try again.",
+    }),
+  }),
   settings: Object.freeze({
     title: "Settings",
     intro: "Household settings for BehavesWell Core. Integration setup stays in Home Assistant.",

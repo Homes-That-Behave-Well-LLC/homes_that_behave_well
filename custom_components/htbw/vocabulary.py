@@ -140,6 +140,15 @@ class CapabilityRule:
     requires_device: bool = False
 
 
+# The Action-Risk Class of a capability (DL-76): what happens if this is wrong?
+RISK_CONVENIENCE = "convenience"
+RISK_DISCLOSURE = "disclosure"
+RISK_FINANCIAL = "financial"
+RISK_SAFETY = "safety"
+RISK_SECURITY = "security"
+RISK_GOVERNANCE = "governance"
+
+
 @dataclass(frozen=True, slots=True)
 class Capability:
     """The rules admitting an entity or, for a device family, a device.
@@ -173,6 +182,9 @@ class Capability:
     home_too: bool = False
     # Derived from Home Assistant's classification, not described in ``CATALOG``.
     derived: bool = False
+    # Its Action-Risk Class (DL-76). One that declares none is treated as Disclosure, never as
+    # one that needs no identity (``identity_levels``).
+    risk: str = RISK_DISCLOSURE
 
     @property
     def is_device_family(self) -> bool:
@@ -198,24 +210,24 @@ _PERSON: dict[str, Any] = {"scope": SCOPE_PERSON, "room_vocabulary": False}
 _PERSON_INFO: dict[str, Any] = {"category": _INFO, **_PERSON}
 
 
-def _operated(domain: str) -> Capability:
+def _operated(domain: str, risk: str) -> Capability:
     """A Home Assistant domain a household operates: a device of its Place, viewed and
     controlled, and offered by Room Vocabulary like any other (DL-242)."""
-    return Capability((CapabilityRule(domain),), control=True)
+    return Capability((CapabilityRule(domain),), control=True, risk=risk)
 
 
 CATALOG: dict[str, Capability] = {
-    "lighting": Capability((CapabilityRule("light"),), control=True),
-    "covers": Capability((CapabilityRule("cover"),), control=True),
-    "climate": Capability((CapabilityRule("climate"),), control=True),
-    "media": Capability((CapabilityRule("media_player"),), control=True),
+    "lighting": Capability((CapabilityRule("light"),), control=True, risk=RISK_CONVENIENCE),
+    "covers": Capability((CapabilityRule("cover"),), control=True, risk=RISK_SAFETY),
+    "climate": Capability((CapabilityRule("climate"),), control=True, risk=RISK_SAFETY),
+    "media": Capability((CapabilityRule("media_player"),), control=True, risk=RISK_CONVENIENCE),
     "voice_assistant": Capability(
         (CapabilityRule("assist_satellite"),),
         category="interaction",
         control=True,
         control_feature=FEATURE_SATELLITE_ANNOUNCE,
     ),
-    "remote": Capability((CapabilityRule("remote"),), control=True),
+    "remote": Capability((CapabilityRule("remote"),), control=True, risk=RISK_CONVENIENCE),
     # Commissioning for Room Interaction only: nothing to view or operate (DL-169).
     "interface": Capability(
         (),
@@ -268,9 +280,15 @@ CATALOG: dict[str, Capability] = {
     # associations: a permission never reaches another Person's private information (DL-237).
     # Weather describes where the Home is: a Home resource, set up in Core Settings (DL-243).
     "weather": Capability(
-        (CapabilityRule("weather"),), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False
+        (CapabilityRule("weather"),),
+        category=_INFO,
+        scope=SCOPE_HOME,
+        room_vocabulary=False,
+        risk=RISK_CONVENIENCE,
     ),
-    "news": Capability((CapabilityRule("event", platform="feedreader"),), **_PERSON_INFO),
+    "news": Capability(
+        (CapabilityRule("event", platform="feedreader"),), risk=RISK_CONVENIENCE, **_PERSON_INFO
+    ),
     "calendar": Capability(
         (CapabilityRule("calendar"),),
         control=True,
@@ -306,7 +324,7 @@ CATALOG: dict[str, Capability] = {
     # Place capabilities Home Assistant provides as services or scenes.
     "speech_to_text": Capability((CapabilityRule("stt"),), category="interaction"),
     "text_to_speech": Capability((CapabilityRule("tts"),), category="interaction", control=True),
-    "scenes": Capability((CapabilityRule("scene"),), control=True),
+    "scenes": Capability((CapabilityRule("scene"),), control=True, risk=RISK_CONVENIENCE),
     "assets": Capability(
         (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),),
         category=_INFO,
@@ -315,21 +333,21 @@ CATALOG: dict[str, Capability] = {
     # Operating one never skips Operational Trust: arming or disarming an alarm, unlocking
     # a lock and every other consequential action keep their identity and confirmation
     # requirements (DL-76).
-    "alarm_control_panel": _operated("alarm_control_panel"),
+    "alarm_control_panel": _operated("alarm_control_panel", RISK_SECURITY),
     "camera": Capability(
         (CapabilityRule("camera"),),
         control=True,
         control_feature=FEATURE_CAMERA_ON_OFF,
     ),
-    "fan": _operated("fan"),
-    "humidifier": _operated("humidifier"),
-    "lawn_mower": _operated("lawn_mower"),
-    "lock": _operated("lock"),
-    "siren": _operated("siren"),
-    "switch": _operated("switch"),
-    "vacuum": _operated("vacuum"),
-    "valve": _operated("valve"),
-    "water_heater": _operated("water_heater"),
+    "fan": _operated("fan", RISK_CONVENIENCE),
+    "humidifier": _operated("humidifier", RISK_CONVENIENCE),
+    "lawn_mower": _operated("lawn_mower", RISK_SAFETY),
+    "lock": _operated("lock", RISK_SECURITY),
+    "siren": _operated("siren", RISK_SAFETY),
+    "switch": _operated("switch", RISK_CONVENIENCE),
+    "vacuum": _operated("vacuum", RISK_CONVENIENCE),
+    "valve": _operated("valve", RISK_SAFETY),
+    "water_heater": _operated("water_heater", RISK_SAFETY),
     # The meters chosen for Home Assistant's Energy dashboard (DL-252): never operated, and
     # available while the household has chosen one (``household_energy``).
     "household_energy": Capability(

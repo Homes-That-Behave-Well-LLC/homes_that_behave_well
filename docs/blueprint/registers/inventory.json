@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 36,
+   "ORPHANED": 38,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -58,7 +58,7 @@
   "test": {
    "MAPPED": 54,
    "CONFLICTING": 0,
-   "ORPHANED": 38,
+   "ORPHANED": 39,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -5146,6 +5146,12 @@
   },
   {
    "type": "source",
+   "id": "custom_components/htbw/identity_levels.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
    "id": "custom_components/htbw/interaction.py",
    "status": "present",
    "classification": "MAPPED"
@@ -5431,6 +5437,12 @@
    "id": "custom_components/htbw/frontend/icons.js",
    "status": "present",
    "classification": "MAPPED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/frontend/identity-levels.js",
+   "status": "present",
+   "classification": "ORPHANED"
   },
   {
    "type": "source",
@@ -5735,6 +5747,12 @@
   {
    "type": "test",
    "id": "tests/components/htbw/test_household_settings.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "test",
+   "id": "tests/components/htbw/test_identity_levels.py",
    "status": "present",
    "classification": "ORPHANED"
   },

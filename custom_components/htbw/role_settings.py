@@ -73,6 +73,7 @@ from .household_roles import (
     new_role_id,
     role_registry,
 )
+from .identity_levels import OWNER_HOME, levels_view
 from .models import HTBWConfigEntry
 from .people import person_names
 from .permission_impact import async_require_confirmation
@@ -168,16 +169,19 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         placed = placements(household)
         trust = _trust(entry)
         private = connected_resources(trust) if trust is not None else None
-        home = owner_setup(hass, home_resources(household).vocabulary, placed, private)
+        vocabulary = home_resources(household).vocabulary
+        home = owner_setup(hass, vocabulary, placed, private)
         ai_source = ai_source_view(hass, household)
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
     try:
         stored = function_permissions(trust) if trust is not None else {}
+        levels = levels_view(trust, OWNER_HOME, vocabulary) if trust is not None else None
     except ValueError:
         trust = None
         stored = {}
+        levels = None
     names = person_names(hass)
     catalog = household_catalog(entry)
     shown = (
@@ -307,6 +311,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "posture_places": place_names(hass, list(participating_places(entry))),
         # What belongs to the Home (DL-247), and its AI source (DL-243).
         "home": home,
+        # The identity level each needs (DL-248); None while permissions can't be read.
+        "identity_levels": levels,
         # The household's meters, chosen in Home Assistant and only read here (DL-252).
         "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,

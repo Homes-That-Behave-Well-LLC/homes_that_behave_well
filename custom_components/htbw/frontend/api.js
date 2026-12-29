@@ -111,6 +111,12 @@ export function saveConnections(hass, personId, vocabulary) {
   return hass.callWS({ type: "htbw/people/connections/save", person_id: personId, vocabulary });
 }
 
+// Save the identity level services need (administrators; DL-248): a Person's own, which resolves
+// with their connections again, or the Home's when personId is null, which resolves with the settings.
+export function saveIdentityLevels(hass, personId, changes) {
+  return hass.callWS({ type: "htbw/identity_levels/save", person_id: personId, changes });
+}
+
 // The Room Postures card's own save (DL-236); resolves with the settings again.
 export function savePostureSettings(hass, { adds, renames, retires }) {
   return hass.callWS({ type: "htbw/settings/postures/save", adds, renames, retires });

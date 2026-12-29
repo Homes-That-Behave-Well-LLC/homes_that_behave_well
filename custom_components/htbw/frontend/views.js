@@ -210,7 +210,7 @@ export function renderMain(route, appState, context = {}) {
   }
   if (route.destination === "settings") {
     const isAdmin = Boolean(appState.data && appState.data.is_admin);
-    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null })}`;
+    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null, levels: context.levels ?? null })}`;
   }
   if (route.subjectId !== null) {
     return renderSubject(route);
@@ -283,7 +283,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, form: context.form ?? null, reset, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, levels: context.levels ?? null, form: context.form ?? null, reset, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }

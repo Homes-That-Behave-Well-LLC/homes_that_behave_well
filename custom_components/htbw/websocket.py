@@ -60,6 +60,7 @@ from .foundation import reference_exists
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
+from .identity_levels import IdentityLevelError, async_save_identity_levels
 from .interaction import DefaultChoice, InteractionError, validate_interaction
 from .inventory import build_inventory
 from .models import HTBWConfigEntry
@@ -137,6 +138,7 @@ COMMAND_CONCIERGE_GET = "htbw/concierge/get"
 COMMAND_CONCIERGE_SAVE = "htbw/concierge/save"
 COMMAND_CONNECTIONS_GET = "htbw/people/connections/get"
 COMMAND_CONNECTIONS_SAVE = "htbw/people/connections/save"
+COMMAND_IDENTITY_LEVELS_SAVE = "htbw/identity_levels/save"
 COMMAND_PLACE_POSTURES_SETUP = "htbw/places/postures/setup"
 COMMAND_PLACE_POSTURE_SET = "htbw/places/postures/set"
 
@@ -194,6 +196,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_concierge_save,
         ws_connections_get,
         ws_connections_save,
+        ws_identity_levels_save,
         ws_place_postures_setup,
         ws_place_posture_set,
     ):
@@ -1212,6 +1215,41 @@ async def ws_connections_save(
         return
     connection.send_result(
         msg["id"], await async_connections_view(hass, entry, connection.user, person_id)
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): COMMAND_IDENTITY_LEVELS_SAVE,
+        probatio.Required("person_id"): probatio.Any(str, None),
+        probatio.Required("changes"): {str: {str: str}},
+    }
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_identity_levels_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the identity level services need: a Person's, or the Home's when null (DL-248).
+
+    Administrators only, enforced again in ``identity_levels``. Returns the Person's
+    connections, or the settings, again.
+    """
+    if (entry := household_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
+        return
+    person_id = msg["person_id"]
+    try:
+        await async_save_identity_levels(hass, entry, connection.user, person_id, msg["changes"])
+    except IdentityLevelError as err:
+        connection.send_error(msg["id"], err.code, "This change is not available")
+        return
+    connection.send_result(
+        msg["id"],
+        await async_settings_view(hass, entry)
+        if person_id is None
+        else await async_connections_view(hass, entry, connection.user, person_id),
     )
 
 

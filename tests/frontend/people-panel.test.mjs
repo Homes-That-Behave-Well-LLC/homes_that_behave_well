@@ -1254,3 +1254,66 @@ test("the confirmation lists its details, and none when there are none", async (
   assert.match(String(renderConfirmDialog({ ...base, details: ["A <b>", "B"] })), /<ul id="confirm-details"><li>A &lt;b&gt;<\/li><li>B<\/li><\/ul>/);
   assert.ok(!String(renderConfirmDialog(base)).includes("<ul"));
 });
+
+// --- The identity level each service needs (WP-24, DL-248) ----------------------------------------
+const LEVELS = [
+  { name: "Work <b>", capability: "calendar", levels: { view: { level: "moderate", suggested: "moderate" }, control: { level: "high", suggested: "moderate" } } },
+  { name: "Inbox", capability: "mail", levels: { view: { level: "moderate", suggested: "moderate" } } },
+];
+async function withLevels({ isAdmin = true, fail = null } = {}) {
+  const opened = await withConnections("/people/alex/setup", { isAdmin, view: { access: isAdmin ? "administrator" : "self", identity_levels: structuredClone(LEVELS) } });
+  const { ha } = opened;
+  const original = ha.hass.callWS;
+  ha.hass.callWS = async (msg) => {
+    if (msg.type !== "htbw/identity_levels/save") {
+      return original(msg);
+    }
+    ha.calls.push(msg);
+    if (fail) {
+      throw { code: fail };
+    }
+    for (const [name, levels] of Object.entries(msg.changes)) {
+      for (const [operation, level] of Object.entries(levels)) {
+        ha.connections.identity_levels.find((e) => e.name === name).levels[operation].level = level;
+      }
+    }
+    return structuredClone(ha.connections);
+  };
+  return opened;
+}
+const levelSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/identity_levels/save");
+const chooseLevel = (panel, name, operation, value) => change(panel, { tag: "select", "data-identity-level": "", "data-entry-name": name, "data-operation": operation, value });
+
+test("BW-REQ-2421: an administrator chooses the identity level each of a Person's services needs, in Operational Trust", async () => {
+  const { ha, panel, html } = await withLevels();
+  assert.match(html(), /data-framework-section="operational-trust"/);
+  assert.match(html(), /Work &lt;b&gt;/);
+  assert.match(html(), /<option value="moderate" selected>Moderate \(suggested\)<\/option>/);
+  assert.ok(!html().includes('<option value="none"'), "a Person's own always needs somebody known");
+  assert.match(html(), /Voice requests don&#39;t use these yet/);
+  chooseLevel(panel, "Inbox", "view", "high");
+  assert.equal(levelSaves(ha).length, 0, "a choice is unsaved until Save");
+  assert.equal(panel._levelsSource.isDirty(), true);
+  click(panel, { tag: "button", "data-action": "identity-levels-save" });
+  await settle();
+  assert.deepEqual(levelSaves(ha), [{ type: "htbw/identity_levels/save", person_id: "alex", changes: { Inbox: { view: "high" } } }]);
+  assert.match(html(), /data-identity-levels-saved/);
+  assert.equal(panel._levelsSource.isDirty(), false);
+  chooseLevel(panel, "Inbox", "view", "low");
+  click(panel, { tag: "button", "data-action": "identity-levels-cancel" });
+  assert.equal(panel._levelsSource.isDirty(), false);
+  assert.equal(await panel._saveLevels(), true, "nothing changed, so nothing is sent");
+  assert.equal(levelSaves(ha).length, 1);
+});
+
+test("BW-REQ-2421: the Person sees the level and nothing to change; a failed save keeps the choice", async () => {
+  const own = await withLevels({ isAdmin: false });
+  assert.match(own.html(), /data-identity-level="high">High</);
+  assert.ok(!own.html().includes("identity-levels-save"));
+  assert.match(own.html(), /Only an administrator can change these\./);
+  const failed = await withLevels({ fail: "identity_levels_not_saved" });
+  chooseLevel(failed.panel, "Inbox", "view", "very_high");
+  assert.equal(await failed.panel._levelsSource.save(), false);
+  assert.match(failed.html(), /data-identity-levels-error>The change couldn&#39;t be saved\. Nothing changed\./);
+  assert.equal(failed.panel._levelsSource.isDirty(), true);
+});

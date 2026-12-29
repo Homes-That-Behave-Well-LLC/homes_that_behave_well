@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.htbw import role_settings
 from custom_components.htbw.const import STORE_TRUST
 from custom_components.htbw.function_permissions import (
     apply_function_permissions,
@@ -132,3 +133,19 @@ async def test_nobody_gains_anything_when_the_start_cannot_be_saved(
     assert view["catalog"]["refresh_suggested"] is True
     again = await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
     assert again["refresh"]["started"] == ["lighting"]
+
+
+async def test_nothing_starts_while_a_restore_is_being_reviewed(
+    hass: HomeAssistant,
+    client: Any,  # noqa: F811
+    setup_integration: MockConfigEntry,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DL-251 clause 3 (e): a restored record never regains access through a Refresh."""
+    _add(hass, "light")
+    with monkeypatch.context() as patch:
+        patch.setattr(role_settings, "under_review", lambda trust: True)
+        held = await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
+    assert held["refresh"]["started"] == [] and _saved(setup_integration) == {}
+    after = await _ok(client, {"type": COMMAND_SETTINGS_CAPABILITIES_REFRESH})
+    assert after["refresh"]["started"] == ["lighting"]

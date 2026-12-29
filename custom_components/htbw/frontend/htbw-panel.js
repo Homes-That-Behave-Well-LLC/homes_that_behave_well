@@ -25,6 +25,7 @@ import {
   saveConcierge,
   resetPersonSetup,
   saveConnections,
+  saveIdentityLevels,
   saveMergedPlace,
   saveRoom,
   saveHomeResources,
@@ -46,6 +47,7 @@ import { domConfirm } from "./confirm-dialog.js";
 import { PERSON_DIALOG_TAG, definePersonDialog } from "./person-dialog.js";
 import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady } from "./merge.js";
 import { nextActive, normalize } from "./combobox.js";
+import { levelsDirty, levelsPayload } from "./identity-levels.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
 import { personPlace } from "./connections.js";
@@ -368,6 +370,7 @@ section.vocabulary { max-width: 720px; }
 .role-status { margin: 4px 0 0; font-size: 14px; }
 .concierge-field { margin: 0 0 16px; }
 .concierge-voice { max-width: 100%; }
+.identity-levels { list-style: none; margin: 0; padding: 0; }
 .concierge-text { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 8px 12px; font: inherit; line-height: 1.5; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; }
 .concierge-text:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
 /* Room Setup (#226): the page heading, then one card per part, each with its own heading,
@@ -635,6 +638,8 @@ class HtbwPanel extends HTMLElement {
     this._concierge = null;
     this._reset = null;
     this._connections = null;
+    // Identity levels being chosen for what a Person or the Home has set up (DL-248).
+    this._levels = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
     this._collapsed = new Set();
@@ -681,6 +686,14 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardConcierge(),
       afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
     };
+    // Identity levels, on a Person's Setup page or Settings (DL-248).
+    this._levelsSource = {
+      isDirty: () => this._levelsAreDirty(),
+      save: () => this._saveLevels(),
+      discard: () => this._discardLevels(),
+      afterFailure: () => this._focus("[data-identity-levels-error]") ?? this._focus("#identity-levels-title"),
+    };
+    this._guard.register(this._levelsSource);
     this._guard.register(this._conciergeSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
@@ -850,6 +863,7 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._concierge = null;
       this._connections = null;
+      this._levels = null;
       this._reset = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
@@ -1373,6 +1387,7 @@ class HtbwPanel extends HTMLElement {
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
       settings: this._settings,
+      levels: this._levels,
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
@@ -1914,6 +1929,84 @@ class HtbwPanel extends HTMLElement {
     this._renderKeepingFocus();
   }
 
+  // --- Identity levels (WP-24, DL-248) ------------------------------------------------------
+  //
+  // What each service the Home or this Person has set up needs, held as unsaved input until
+  // Save. The entries come with the page's own data, so there is nothing more to read.
+  _levelEntries() {
+    const key = this._data.key;
+    if (key === "settings") {
+      return this._data.state.data?.identity_levels ?? null;
+    }
+    return this._connections && this._connections.key === key ? (this._connections.view?.identity_levels ?? null) : null;
+  }
+
+  _levelsAreDirty() {
+    return Boolean(this._levels) && levelsDirty(this._levelEntries(), this._levels.draft);
+  }
+
+  _onLevelChange(target) {
+    if (!target.matches("select[data-identity-level]")) {
+      return false;
+    }
+    if (!this._levels?.pending) {
+      const { entryName, operation } = target.dataset;
+      const draft = this._levels?.draft ?? {};
+      this._levels = { draft: { ...draft, [entryName]: { ...(draft[entryName] ?? {}), [operation]: target.value } }, pending: false, error: null, saved: false };
+      this._renderKeepingFocus();
+    }
+    return true;
+  }
+
+  _discardLevels() {
+    this._levels = null;
+    this._render();
+  }
+
+  // True once the backend has confirmed the save.
+  async _saveLevels() {
+    const key = this._data.key;
+    if (this._levels?.pending) {
+      return false;
+    }
+    if (!this._levelsAreDirty()) {
+      return true;
+    }
+    const { draft } = this._levels;
+    const changes = levelsPayload(this._levelEntries(), draft);
+    this._levels = { draft, pending: true, error: null, saved: false };
+    this._render();
+    let result;
+    let view = null;
+    try {
+      view = await saveIdentityLevels(this._hass, key === "settings" ? null : key.slice("person:".length), changes);
+      result = { draft: {}, pending: false, error: null, saved: true };
+    } catch (err) {
+      result = { draft, pending: false, error: (err && err.code) || "unknown", saved: false };
+    }
+    if (this._data.key === key) {
+      this._levels = result;
+      if (view && key === "settings") {
+        this._data = { key, state: { ...this._data.state, status: "ready", data: view } };
+      } else if (view) {
+        this._connections = { ...this._connections, key, view, failed: false };
+      }
+      this._render();
+    }
+    return !result.error;
+  }
+
+  _levelsAction(kind) {
+    if (kind === "identity-levels-cancel") {
+      this._discardLevels();
+      this._focus("select[data-identity-level]");
+      return;
+    }
+    this._saveLevels().then((saved) =>
+      this._focusQuietly(saved ? "[data-identity-levels-saved]" : "[data-identity-levels-error]", "#identity-levels-title"),
+    );
+  }
+
   // Remove BehavesWell Setup (DL-228). Unsaved edits on the page are asked about first, then
   // the reset itself, with the safe choice focused. The answer is the Person again.
   async _resetSetup(personId) {
@@ -1922,7 +2015,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     await this._guard.leave(() => this._confirmReset(person), {
-      sources: [this._careSource, this._setupSource, this._conciergeSource],
+      sources: [this._careSource, this._setupSource, this._conciergeSource, this._levelsSource],
     });
   }
 
@@ -1945,6 +2038,7 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     this._concierge = null;
     this._connections = null;
+    this._levels = null;
     this._form = null;
     await this._loadData();
     this._focusQuietly("[data-reset-error]", "[data-reset-done]");
@@ -2329,6 +2423,8 @@ class HtbwPanel extends HTMLElement {
         this._careGrant(action);
       } else if (action.dataset.action.startsWith("concierge-")) {
         this._conciergeAction(action);
+      } else if (action.dataset.action.startsWith("identity-levels-")) {
+        this._levelsAction(action.dataset.action);
       } else if (action.dataset.action === "reset-setup") {
         this._resetSetup(action.dataset.personId);
       } else if (action.dataset.action.startsWith("settings-")) {
@@ -2427,6 +2523,9 @@ class HtbwPanel extends HTMLElement {
     if (!samePerson) {
       sources.push(this._careSource);
     }
+    if (!samePerson && !staysInSettings) {
+      sources.push(this._levelsSource);
+    }
     const concierge = this._conciergeSubject();
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
       sources.push(this._conciergeSource);
@@ -2482,6 +2581,9 @@ class HtbwPanel extends HTMLElement {
         this._render();
         this._focus("[data-concierge-voice]");
       }
+      return;
+    }
+    if (this._onLevelChange(target)) {
       return;
     }
     if (this._onSettingsChange(target)) {

@@ -44,6 +44,7 @@ COMMANDS: list[dict[str, Any]] = [
     {"type": websocket.COMMAND_CONCIERGE_SAVE, "person_id": None},
     {"type": websocket.COMMAND_CONNECTIONS_GET, "person_id": NAME},
     {"type": websocket.COMMAND_CONNECTIONS_SAVE, "person_id": NAME, "vocabulary": []},
+    {"type": websocket.COMMAND_IDENTITY_LEVELS_SAVE, "person_id": None, "changes": {}},
     {"type": websocket.COMMAND_SETTINGS_CAPABILITIES_REFRESH},
     {"type": websocket.COMMAND_PLACE_POSTURES_SETUP, "area_id": NAME, "enabled": True},
     {"type": websocket.COMMAND_PLACE_POSTURE_SET, "area_id": NAME, "posture_id": NAME},

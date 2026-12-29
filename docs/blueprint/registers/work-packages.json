@@ -2011,7 +2011,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "PARTIAL: the caretaker grants held for the Person end with the reset; the rest of this package is not built",
+     "status": "PARTIAL: the caretaker grants, the connections and their identity levels held for the Person end with the reset. Guest authorization defaults are settled and built (DL-251: Guest starts with nothing)",
      "tracked_in": "#251"
     },
     {
@@ -2094,7 +2094,7 @@
      ],
      "from": "DL-248 clauses 1, 2 and 7",
      "decision": "DL-248",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: the identity level is built (identity_levels.py), one for each operation, kept with the service by its stable identifier, administrators only; nothing evaluates it yet. Risk classes are declared in vocabulary.py by engineering judgement, a capability that declares none is Disclosure, and a Person's own service never accepts none. Not Owner accepted",
      "tracked_in": "#251"
     },
     {
@@ -2113,7 +2113,7 @@
      "requirements": [],
      "from": "DL-251 clause 3 (e); DL-190",
      "decision": "DL-251",
-     "status": "NOT BUILT",
+     "status": "BUILT, not Owner accepted (role_settings.py)",
      "tracked_in": "#251"
     },
     {
@@ -2160,6 +2160,16 @@
      "status": "BUILT (2026-12-29; automated tests only, not deployed, not Owner accepted)",
      "tracked_in": "#251",
      "waits_for": "HA-DEV validation of a real backup and restore; the two-condition check at each comparison (G-3) with WP-22"
+    },
+    {
+     "obligation": "A restored backup can put a service's identity level back to an earlier, lower one: include a level the restore lowered in the administrator's exceptions list, before any evaluation relies on the level",
+     "requirements": [
+      "BW-REQ-2421"
+     ],
+     "from": "DL-248 clause 7; DL-254 (engineering finding, 2026-12-29)",
+     "decision": "DL-254",
+     "status": "NOT BUILT",
+     "tracked_in": "#251"
     }
    ],
    "authorization": "Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT DESIGN, 2026-12-27, #225; recorded by DL-235): \"I, Tom Grounds, authorize implementation of the consolidated household Role, Function, Permission, Guest and Caretaker configuration experience described here.\" Not authorized: Production changes; a new Person Store, Trust Store or permission engine; unrestricted caretaker access; new LLM safety policy; real Voice Identity enrollment; Release 2.0 functionality. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED REQUIREMENTS, Room Posture Configuration and Interaction, 2026-12-28; recorded by DL-236): \"I, Tom Grounds, approve the following Room Posture configuration and interaction requirements.\" Not authorized: Production changes; new Concierge automations or posture-dependent lighting, music or announcements; a new Store or Trust architecture; unrelated Room UI redesign; Release 2.0. Extended by the Owner directive \"HTBW EXECUTION GROUNDING STANDARD - MANDATORY EXECUTION GOVERNANCE\" (OWNER-APPROVED PRODUCT IMPLEMENTATION, BOUNDED UI AND CONFIGURATION CORRECTION, 2026-12-28; recorded by DL-237): \"I, Tom Grounds, approve implementation of the consolidated configuration corrections in this directive.\" Not authorized: Production changes; a new Store, Trust architecture or Person ownership model; real Voice Identity enrollment; new LLM safety policy; new Concierge behaviour; Release 2.0; broad UI redesign.",
@@ -2333,7 +2343,7 @@
      ],
      "from": "DL-248 clauses 1 and 7",
      "decision": "DL-248",
-     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; the identity level and the other Framework sections are not built",
+     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; the identity level is built (WP-24); the other Framework sections are not built",
      "tracked_in": "#248"
     }
    ]
@@ -2417,7 +2427,7 @@
      ],
      "from": "DL-248 clause 1",
      "decision": "DL-248",
-     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; no other Framework section uses it yet",
+     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; the identity level uses it (WP-24); no other Framework section does yet",
      "tracked_in": "#242"
     }
    ]

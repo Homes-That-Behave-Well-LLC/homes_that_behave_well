@@ -481,7 +481,8 @@ Owner-approved 2026-12-28 (DL-239); built in Core 0.18.0 and Owner accepted on H
 
 ### Rules in Setup, current values in Overview
 
-Owner-approved 2026-12-29 (DL-248). Not built: each part arrives with the capability that owns it.
+Owner-approved 2026-12-29 (DL-248). Built: the identity level (WP-24). Not built: the rest
+arrives with the capability that owns it.
 
 - A device or service is chosen once, in Foundation, for a Place, a Person or the Home. Every other
   Framework section that applies to it refers to that choice, shows its own settings and values for it,

@@ -14,6 +14,7 @@
 // an administrator's intentional reconciliation with Home Assistant; it changes nothing saved.
 
 import { html } from "./html.js";
+import { identityLevelsCard } from "./identity-levels.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
 import { ownerPlace, ownerVocabulary } from "./vocabulary.js";
@@ -512,7 +513,7 @@ function posturesCard(view, drafts, settings) {
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
 // { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
 //   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
-export function renderSettings(state, { isAdmin, settings, form = null }) {
+export function renderSettings(state, { isAdmin, settings, form = null, levels = null }) {
   if (!isAdmin) {
     return html`<p class="notice" data-settings-admin-only>${S.adminOnly}</p>`;
   }
@@ -527,5 +528,5 @@ export function renderSettings(state, { isAdmin, settings, form = null }) {
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${identityLevelsCard(view.identity_levels, levels, { personal: false, editable: true })}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

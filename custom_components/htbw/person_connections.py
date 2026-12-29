@@ -69,6 +69,7 @@ from .home_resources import (
     home_resources,
     owner_offers,
 )
+from .identity_levels import drop_unheld, levels_view
 from .models import HTBWConfigEntry
 from .person_setup import household_content
 from .placement import placements
@@ -204,7 +205,7 @@ def connected_resources(content: Mapping[str, Any]) -> frozenset[str]:
     return frozenset(c.resource for c in connections(content) if c.active)
 
 
-def _held(content: Mapping[str, Any], person_id: str) -> list[NamedResources]:
+def held_vocabulary(content: Mapping[str, Any], person_id: str) -> list[NamedResources]:
     """What the Person has connected, as named groups in the order of their names."""
     groups: dict[tuple[str, str], list[str]] = {}
     for connection in connections(content):
@@ -218,6 +219,11 @@ def _held(content: Mapping[str, Any], person_id: str) -> list[NamedResources]:
             groups.items(), key=lambda item: item[0][0].casefold()
         )
     ]
+
+
+def _drop_levels(content: dict[str, Any]) -> None:
+    """A Person's identity level goes when the service stops being theirs (DL-248)."""
+    drop_unheld(content, {(c.person_id, c.resource) for c in connections(content) if c.active})
 
 
 def _end(raw: dict[str, Any], *, actor: str, at: str, basis: str) -> None:
@@ -241,7 +247,7 @@ def apply_connections(
     always be kept, renamed or ended. Raises ``ConnectionsError``, having changed nothing, or
     ``ValueError`` if what is stored is malformed.
     """
-    held = _held(content, person_id)
+    held = held_vocabulary(content, person_id)
     mine = {resource for group in held for resource in group.resources}
     others = connected_resources(content) - mine
     try:
@@ -280,12 +286,13 @@ def apply_connections(
             "connected": {"at": at, "actor": actor},
             "ended": None,
         }
-    connections(content)
+    _drop_levels(content)
 
 
 def end_after_restore(content: dict[str, Any], key: str, *, actor: str, at: str) -> None:
     """End one connection again: it was ended after the restored backup was made."""
     _end(content[SECTION_CONNECTIONS][key], actor=actor, at=at, basis=ENDED_RESTORE_CHECK)
+    _drop_levels(content)
 
 
 def end_for_people(
@@ -301,6 +308,7 @@ def end_for_people(
     for raw in content.get(SECTION_CONNECTIONS, {}).values():
         if raw["status"] == STATUS_ACTIVE and raw["person"] in person_ids:
             _end(raw, actor=actor, at=at, basis=basis)
+    _drop_levels(content)
 
 
 # --- With Home Assistant -------------------------------------------------------------------
@@ -367,7 +375,7 @@ def connections_view(
         return {"available": False, "access": access}
     managed = access == ACCESS_SELF and self_consent_blocked(entry, person_id)
     try:
-        held = _held(trust, person_id)
+        held = held_vocabulary(trust, person_id)
         mine = {resource for group in held for resource in group.resources}
         taken = (connected_resources(trust) - mine) | home_resources(household).resources
         setup = owner_setup(
@@ -379,9 +387,16 @@ def connections_view(
             permitted=lambda capability: _permitted(household, trust, person_id, capability),
             readable=lambda identifier: _may_read(hass, user, identifier),
         )
+        levels = levels_view(trust, person_id, held)
     except ValueError:
         return {"available": False, "access": access}
-    return {"available": True, "access": access, "caretaker_managed": managed, **setup}
+    return {
+        "available": True,
+        "access": access,
+        "caretaker_managed": managed,
+        "identity_levels": levels,
+        **setup,
+    }
 
 
 async def async_connections_view(
@@ -427,7 +442,7 @@ async def async_save_connections(
         household = household_content(entry)
         if household is None:
             raise ConnectionsError(ERR_UNAVAILABLE)
-        kept = {(g.capability, r) for g in _held(content, person_id) for r in g.resources}
+        kept = {(g.capability, r) for g in held_vocabulary(content, person_id) for r in g.resources}
         new = {
             g["capability"]
             for g in vocabulary

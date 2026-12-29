@@ -17,6 +17,7 @@ import { mdiIcon } from "./combobox.js";
 import { conciergeCard } from "./concierge.js";
 import { connectionsCard } from "./connections.js";
 import { frameworkSections } from "./framework-section.js";
+import { identityLevelsCard } from "./identity-levels.js";
 import { subjectIcon } from "./glyphs.js";
 import { html } from "./html.js";
 import { activityColumn, loading, overviewCard, retryBlock, safePicture, statusRow } from "./places.js";
@@ -618,7 +619,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, form = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, levels = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -649,6 +650,8 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
       concierge: isAdmin ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
+      // How sure of who is asking each of their own services needs (DL-248).
+      "operational-trust": identityLevelsCard(connections?.view?.identity_levels, levels, { personal: true, editable: isAdmin }),
       foundation: html`${native}${connectionsCard(connections, form, person)}`,
     },
     collapsed,

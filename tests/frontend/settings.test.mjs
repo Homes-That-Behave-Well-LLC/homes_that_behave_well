@@ -386,3 +386,12 @@ test("DL-247: one Belongs to dropdown per capability, beside its name, showing t
   assert.ok(cardDirty(data, drafts, "permissions"));
   assert.ok(!cardDirty(data, DRAFT({ permissions: { lighting: { place: "" } } }), "permissions"));
 });
+
+test("BW-REQ-2421: the Home's services show the identity level each needs; none set up shows no card", () => {
+  const entry = { name: "Outside", capability: "weather", levels: { view: { level: "none", suggested: "none" } } };
+  const shown = render(VIEW({ identity_levels: [entry] }));
+  assert.match(shown, /<option value="none" selected>No identity needed \(suggested\)<\/option>/);
+  assert.match(shown, /aria-label="To view, Outside: identity level"/);
+  assert.ok(!render(VIEW({ identity_levels: [] })).includes("identity-levels-title"));
+  assert.match(render(VIEW({ identity_levels: null })), /data-identity-levels-unavailable/);
+});
