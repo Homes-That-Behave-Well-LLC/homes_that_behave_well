@@ -274,6 +274,22 @@ function sourceCard(view, drafts, settings) {
   );
 }
 
+// The household's meters (DL-252): chosen in Home Assistant's Energy dashboard and only shown
+// here, so there is nothing to save. No meter, or none that can be read, says so.
+function energyCard(view) {
+  const energy = view.energy;
+  if (!energy) {
+    return "";
+  }
+  const E = S.energy;
+  const row = (meter) => {
+    const kind = E.kinds[meter.kind] ?? E.kinds.other;
+    return html`<li data-energy-meter="${meter.kind}">${kind}${meter.name ? `: ${meter.name}` : ""}${meter.available ? "" : ` ${E.meterUnavailable}`}</li>`;
+  };
+  const body = energy.status === "ready" ? html`<ul class="settings-energy">${energy.meters.map(row)}</ul>` : html`<p class="${energy.status === "unavailable" ? "notice" : "subject-meta"}">${energy.status === "unavailable" ? E.unavailable : E.notSetUp}</p>`;
+  return overviewCard("settings-energy-title", E.title, E.intro, html`<div data-energy-status="${energy.status}">${body}</div><p class="subject-meta"><a href="/config/energy" data-nav>${E.open}</a></p>`);
+}
+
 // --- Roles ----------------------------------------------------------------------------------
 
 function roleRow(role, view, draft, busy) {
@@ -339,21 +355,22 @@ function capabilityTitle(fn, view, heading) {
   const H = S.help;
   const name = functionName(fn);
   const own = Boolean(fn.behaveswell);
+  const energy = fn.function === "household_energy";
   const op = (key) => (applies(fn, key) ? (key === "view" ? H.viewPermits : H.controlPermits) : H.notApplicable);
   const sources = (fn.sources ?? []).filter((s) => !own);
   const places = view.posture_places ?? [];
   const now = [
     fn.available ? H.availableNow : H.unavailableNow,
-    own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
+    energy ? "" : own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
   ].filter(Boolean).join(" ");
   const scopes = fn.place ? [fn.place] : fn.scopes ?? [];
   const placed = fn.place ? fn.place === "place" : fn.room_vocabulary || (fn.derived && scopes.includes("place"));
-  const where = [H.whereRoles, own ? H.wherePosture : placed ? H.whereVocabulary : "", !fn.derived && scopes.includes("home") ? H.whereHome : "", scopes.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
+  const where = [H.whereRoles, energy ? H.whereEnergy : own ? H.wherePosture : placed ? H.whereVocabulary : "", !own && !fn.derived && scopes.includes("home") ? H.whereHome : "", scopes.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
     .filter(Boolean)
     .map((w) => html`<li>${w}</li>`);
   const rows = [
     [H.what, H.descriptions[fn.function] ?? name],
-    [H.when, own ? H.whenBehavesWell : H.whenHomeAssistant],
+    [H.when, energy ? H.whenEnergy : own ? H.whenBehavesWell : H.whenHomeAssistant],
     ...(own ? [] : [[S.place.label, H.belongsTo]]),
     [H.view, op("view")],
     [H.control, op("control")],
@@ -364,7 +381,7 @@ function capabilityTitle(fn, view, heading) {
 }
 
 // Where the capability belongs (DL-247). Room Posture has none: Place Setup decides which Places
-// use it.
+// use it. Nor does household energy: its meters are always the whole Home's.
 function placeField(fn, draft, busy, editable) {
   const P = S.place;
   if (fn.behaveswell) {
@@ -510,5 +527,5 @@ export function renderSettings(state, { isAdmin, settings, form = null }) {
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${energyCard(view)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

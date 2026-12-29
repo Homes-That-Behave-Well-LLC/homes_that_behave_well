@@ -68,6 +68,36 @@ const DRAFT = (cards = {}) => ({ ...emptySettingsDraft(), ...cards });
 const FORM = (extra = {}) => ({ groups: null, showAll: {}, pending: null, error: null, saved: null, ...extra });
 const render = (view, settings = {}, form = FORM()) => renderSettings(READY(view), { isAdmin: true, settings, form }).value;
 
+test("the household's meters are shown read-only, or why there are none (DL-252)", () => {
+  const card = (energy) => {
+    const html = render(VIEW({ energy }));
+    const start = html.indexOf('aria-labelledby="settings-energy-title"');
+    return html.slice(start, html.indexOf("</section>", start));
+  };
+  const ready = card({ status: "ready", meters: [{ kind: "grid", name: "Main <b>", available: true }, { kind: "water", name: null, available: false }, { kind: "tidal", name: null, available: true }] });
+  assert.match(ready, /<li data-energy-meter="grid">Electricity from the grid: Main &lt;b&gt;<\/li>/);
+  assert.match(ready, /<li data-energy-meter="water">Water \(unavailable\)<\/li>/);
+  assert.match(ready, />Another kind of meter<\/li>/);
+  assert.match(ready, /<a href="\/config\/energy" data-nav>Open Energy settings in Home Assistant<\/a>/);
+  assert.match(card({ status: "not_set_up", meters: [] }), /has no meters yet/);
+  assert.match(card({ status: "unavailable", meters: [] }), /can&#39;t be read right now[^]*Nothing else is affected/);
+  for (const status of ["ready", "not_set_up", "unavailable"]) {
+    assert.doesNotMatch(card({ status, meters: [] }), /<input|<select|<button/, "nothing to change or save");
+  }
+  assert.ok(!render(VIEW()).includes("settings-energy-title"));
+});
+
+test("household energy explains itself, is view only and has no Belongs to choice (DL-252)", () => {
+  const html = render(VIEW({ functions: [{ function: "household_energy", category: "information", behaveswell: true, scopes: ["home"], place: null, sources: ["energy"], applies: { view: true, control: false }, available: true, view: ["household"], control: [] }] }));
+  const help = html.slice(html.indexOf('data-function-help="household_energy"'), html.indexOf("</details>", html.indexOf('data-function-help="household_energy"')));
+  assert.match(help, /Energy, water and gas use<\/h4>/);
+  assert.match(help, /While Home Assistant&#39;s Energy dashboard has at least one meter\./);
+  assert.match(help, /The meters: Home Assistant&#39;s Energy dashboard settings\./);
+  assert.doesNotMatch(help, /Room Posture|Place Setup|under Home/);
+  assert.ok(!html.includes('data-settings-place="household_energy"'));
+  assert.match(html, /data-operation="control"[^>]*>[^]*?data-not-applicable/);
+});
+
 test("only an administrator sees the settings; anyone else is told so and offered nothing", () => {
   const view = renderSettings(READY(VIEW()), { isAdmin: false, settings: {} }).value;
   assert.match(view, /data-settings-admin-only>Only a Home Assistant administrator can change these settings\./);

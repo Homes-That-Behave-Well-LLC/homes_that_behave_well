@@ -363,6 +363,10 @@ Home's AI source is a separate card with one choice. A Person's is under Foundat
 Person and administrators only; it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
 that Person's consent and they are the one signed in.
 
+**Shown, not set here (DL-252).** What the household chose in Home Assistant and BehavesWell only reads, such
+as the Energy dashboard's meters in Core Settings, is a plain list with a link to where Home Assistant sets
+it. It has no control and no Save, and it says when nothing is set up or it can't be read.
+
 **Operational state is not configuration (DL-236).** A control that changes current operational
 state, such as a Place's current Room Posture in its Overview, applies the change at once, like a Home
 Assistant select entity, with status and refusal shown beside it; it has no Save and raises no

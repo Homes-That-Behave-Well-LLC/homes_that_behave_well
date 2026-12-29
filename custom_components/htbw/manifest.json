@@ -1,7 +1,7 @@
 {
   "domain": "htbw",
   "name": "BehavesWell Core",
-  "after_dependencies": ["frontend", "hassio", "panel_custom", "tts"],
+  "after_dependencies": ["energy", "frontend", "hassio", "panel_custom", "tts"],
   "categories": ["ai_voice.voice_assistants"],
   "codeowners": ["@tom-tagmdl"],
   "config_flow": true,

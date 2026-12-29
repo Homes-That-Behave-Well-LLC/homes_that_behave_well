@@ -420,6 +420,7 @@ export const STRINGS = Object.freeze({
     vacuum: "Vacuum",
     valve: "Valve",
     water_heater: "Water heater",
+    household_energy: "Energy, water and gas use",
     room_posture: "Room Posture",
   }),
   functions: Object.freeze({
@@ -583,6 +584,25 @@ export const STRINGS = Object.freeze({
         notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Home under Belongs to in Capability settings and permissions.",
       }),
     }),
+    // The household's meters, only read from Home Assistant (DL-252).
+    energy: Object.freeze({
+      title: "Energy, water and gas",
+      intro: "The meters your household chose for Home Assistant's Energy dashboard. BehavesWell only reads them and never changes them.",
+      kinds: Object.freeze({
+        grid: "Electricity from the grid",
+        returned: "Electricity returned to the grid",
+        solar: "Solar",
+        home: "Whole home electricity",
+        battery: "Battery",
+        gas: "Gas",
+        water: "Water",
+        other: "Another kind of meter",
+      }),
+      meterUnavailable: "(unavailable)",
+      notSetUp: "The Energy dashboard has no meters yet. Add them in Home Assistant and they appear here.",
+      unavailable: "Home Assistant's Energy dashboard settings can't be read right now, so household energy isn't available. Nothing else is affected.",
+      open: "Open Energy settings in Home Assistant",
+    }),
     aiSource: Object.freeze({
       title: "AI source",
       intro: "The AI service that answers general questions for everyone in the Home.",
@@ -706,6 +726,8 @@ export const STRINGS = Object.freeze({
 
         water_heater: "Shows and sets water heaters.",
 
+        household_energy: "The electricity, solar, battery, gas and water use your household's meters record. It can only be viewed.",
+
         room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
 
       }),
@@ -713,6 +735,8 @@ export const STRINGS = Object.freeze({
         "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
         "it. It starts with the household's own role able to view and control it (locks and alarm " +
         "panels: view only), and no other role until you choose one.",
+      whenEnergy: "While Home Assistant's Energy dashboard has at least one meter.",
+      whereEnergy: "The meters: Home Assistant's Energy dashboard settings. BehavesWell never changes them.",
       whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
       belongsTo:
         "Which page sets it up. Home: once for the whole house, in Settings. Person: in each " +

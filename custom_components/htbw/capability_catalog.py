@@ -230,14 +230,22 @@ async def async_capability_names(hass: HomeAssistant, capabilities: list[str]) -
 
 
 def live_catalog(
-    base: Mapping[str, CatalogEntry] | None, *, room_postures: bool
+    base: Mapping[str, CatalogEntry] | None, *, room_postures: bool, household_energy: bool = False
 ) -> dict[str, CatalogEntry]:
-    """The live view: Home Assistant's, and Room Posture while a Place uses it (DL-236)."""
+    """The live view: Home Assistant's, and what its own contract makes available.
+
+    Room Posture while a Place uses it (DL-236); household energy while the household has
+    chosen a meter in Home Assistant's Energy dashboard (DL-252).
+    """
     live = dict(base or {})
     if room_postures:
         definition = CATALOG["room_posture"]
         live["room_posture"] = CatalogEntry(
             view=definition.view, control=definition.control, sources=(SOURCE_BEHAVESWELL,)
+        )
+    if household_energy:
+        live["household_energy"] = CatalogEntry(
+            view=True, control=False, sources=("energy",), scopes=(SCOPE_HOME,)
         )
     return live
 
@@ -387,7 +395,8 @@ def effective_operations(
 
     A BehavesWell capability is governed by its own contract, not by Home Assistant's
     registry, so it is available exactly while that contract makes it live (Room Posture:
-    while a Place uses Room Postures, DL-236); it needs no Refresh.
+    while a Place uses Room Postures, DL-236; household energy: while the household has a
+    meter in the Energy dashboard, DL-252); it needs no Refresh.
     """
     result: dict[str, frozenset[str]] = {}
     for capability, own in live.items():

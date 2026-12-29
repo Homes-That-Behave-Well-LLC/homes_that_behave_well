@@ -120,6 +120,9 @@ class HTBWRuntimeData:
     # the entity registry changes; None until it is first built. Only the administrator's
     # Refresh records them; this live view can only narrow what that record makes available.
     capabilities: dict[str, Any] | None = None
+    # Home Assistant's own Energy dashboard settings, only ever read (``household_energy``,
+    # DL-252); None when they cannot be.
+    energy: Any = None
     # Conversation agents (DL-243): one change at a time, and why one could not be made.
     agents_lock: Lock = field(default_factory=Lock)
     agent_problems: dict[str, str] = field(default_factory=dict)

@@ -56,6 +56,7 @@ from .const import (
 )
 from .external_storage import async_setup_external_storage
 from .household import async_adopt_installation_settings, async_refresh_runtime
+from .household_energy import async_energy_manager
 from .models import HTBWConfigEntry, HTBWRuntimeData
 from .panel import async_register_panel, async_register_static_frontend, async_remove_panel
 from .person_lifecycle import async_reconcile_removed_people, async_track_removed_people
@@ -194,6 +195,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # The live capability view (DL-237), kept current by Home Assistant's registries; only an
     # administrator's Refresh Capabilities records what the household has.
     await async_track_capabilities(hass, entry)
+    # The meters chosen for Home Assistant's Energy dashboard, read-only (DL-252).
+    runtime_data.energy = await async_energy_manager(hass)
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],

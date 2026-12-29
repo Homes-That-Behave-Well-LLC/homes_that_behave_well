@@ -505,6 +505,8 @@ no roadmap is recorded as accepted.
 
 **Revised 2026-12-29 (the section is named Capability settings and permissions, and each capability explains its settings, DL-250; Owner messages of 2026-12-29; Issue #251).** No new Markdown file. `decision-ledger.md` adds DL-250 and one Part 3 row. `../contracts/foundation-contract.md`, `../contracts/continuity-contract.md` and `../patterns/ui-patterns.md` use the new name. `../blueprint/release-1-implementation-baseline.md` is 0.48.0.
 
+**Revised 2026-12-29 (household energy meters read from Home Assistant, DL-252; Owner message of 2026-12-29; Issue #242).** No new Markdown file. `decision-ledger.md` adds DL-252. `../contracts/foundation-contract.md` adds one bullet to *Home resources and the Home's AI source*. `../patterns/ui-patterns.md` describes the read-only meters card. `../blueprint/release-1-implementation-baseline.md` is 0.50.0.
+
 **Revised 2026-12-29 (the settings a capability starts with, DL-251; Owner messages of 2026-12-29; Issues #251 and #257).** No new Markdown file. `decision-ledger.md` adds DL-251 and one Part 3 row. `../contracts/foundation-contract.md` adds two bullets to *Capability catalog from Home Assistant* and amends the *Function permissions* and *Capability catalog* rows; `../contracts/continuity-contract.md` adds one bullet. `../blueprint/release-1-implementation-baseline.md` is 0.49.0.
 
 **Revised 2026-12-29 (the Home's vocabulary, DL-247 clause 3; Issue #242).** No new Markdown file and no new decision. `../contracts/foundation-contract.md` extends the outdoor sensor bullet of *Capability catalog from Home Assistant*; `../patterns/ui-patterns.md` adds *One vocabulary editor*.

@@ -76,6 +76,7 @@ from .function_permissions import (
     FunctionOutcome,
     evaluate_function,
 )
+from .household_energy import energy_configured
 from .models import HTBWConfigEntry
 from .person_lifecycle import trust_content
 from .person_setup import household_content
@@ -266,6 +267,7 @@ def live_capabilities(
     return live_catalog(
         entry.runtime_data.capabilities,
         room_postures=room_postures or bool(participating_places(entry)),
+        household_energy=energy_configured(entry.runtime_data.energy),
     )
 
 

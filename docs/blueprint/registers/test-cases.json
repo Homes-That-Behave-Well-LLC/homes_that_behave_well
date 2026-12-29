@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1134,
-  "cited": 101,
-  "file_level_only": 1033
+  "cases": 1141,
+  "cited": 104,
+  "file_level_only": 1037
  },
  "entries": [
   {
@@ -5016,6 +5016,103 @@
    ],
    "mapping_level": "file",
    "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_energy.py::test_every_kind_of_meter_is_read_and_nothing_else",
+   "file": "tests/components/htbw/test_household_energy.py",
+   "runner": "pytest",
+   "behaviour": "Costs and single devices are not household meters; a new kind is still shown.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_energy.py::test_no_meter_and_unreadable_are_told_apart",
+   "file": "tests/components/htbw/test_household_energy.py",
+   "runner": "pytest",
+   "behaviour": "Neither offers the capability, and neither is an error for anything else.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_energy.py::test_the_pinned_home_assistant_still_has_what_is_read",
+   "file": "tests/components/htbw/test_household_energy.py",
+   "runner": "pytest",
+   "behaviour": "The approved deviation (DL-252): this fails when Home Assistant changes it.",
+   "cites": [
+    "DL-252"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_energy.py::test_energy_missing_or_failing_affects_nothing_else",
+   "file": "tests/components/htbw/test_household_energy.py",
+   "runner": "pytest",
+   "behaviour": "Without the Energy integration, or when it fails, there is simply nothing to read.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_household_energy.py::test_the_home_views_its_meters_and_nobody_operates_them",
+   "file": "tests/components/htbw/test_household_energy.py",
+   "runner": "pytest",
+   "behaviour": "Live from Home Assistant, viewed by the roles the household permits, never controlled.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
    "verification": "automated",
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
@@ -25061,6 +25158,48 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/settings.test.mjs::the household's meters are shown read-only, or why there are none (DL-252)",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "the household's meters are shown read-only, or why there are none (DL-252)",
+   "cites": [
+    "DL-252"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::household energy explains itself, is view only and has no Belongs to choice (DL-252)",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "household energy explains itself, is view only and has no Belongs to choice (DL-252)",
+   "cites": [
+    "DL-252"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/settings.test.mjs::only an administrator sees the settings; anyone else is told so and offered nothing",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
@@ -26141,6 +26280,6 @@
  "requirement_counts": {
   "REQUIREMENT": 349,
   "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 153
+  "UNRESOLVED": 160
  }
 }

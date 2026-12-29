@@ -441,6 +441,9 @@ bindings are household configuration in `htbw.household`.
 - Household energy, water and gas use is a Home capability that can only be viewed. It uses the meters
   the household chose for Home Assistant's Energy dashboard and never asks for them a second time; when
   the dashboard is not set up, BehavesWell says so.
+- Meters of every kind, whether electricity, solar, battery, gas, water or a kind Home Assistant adds
+  later, are only ever read: BehavesWell never operates, changes or copies them, and if the dashboard's
+  choices cannot be read, household energy is unavailable and nothing else is affected (DL-252).
 
 ### Framework-aligned object presentation (DL-239, DL-241)
 

@@ -163,8 +163,8 @@ class Capability:
     # Offered for Room Vocabulary (Devices & Capabilities); False for a capability only
     # Function Permissions presents.
     room_vocabulary: bool = True
-    # A BehavesWell capability with no native rule: its own contract says when it is
-    # available (Room Posture, DL-236).
+    # A capability no entity rule describes: its own contract says when it is available
+    # (Room Posture, DL-236; household energy, DL-252).
     behaveswell: bool = False
     # Where it belongs (DL-242, DL-243): a Place (Room Vocabulary), a Person (Person Setup)
     # or the Home (Core Settings).
@@ -330,6 +330,11 @@ CATALOG: dict[str, Capability] = {
     "vacuum": _operated("vacuum"),
     "valve": _operated("valve"),
     "water_heater": _operated("water_heater"),
+    # The meters chosen for Home Assistant's Energy dashboard (DL-252): never operated, and
+    # available while the household has chosen one (``household_energy``).
+    "household_energy": Capability(
+        (), category=_INFO, scope=SCOPE_HOME, room_vocabulary=False, behaveswell=True
+    ),
     # BehavesWell's own (DL-236): available while a Place uses Room Postures.
     "room_posture": Capability(
         (), category="behaveswell", control=True, room_vocabulary=False, behaveswell=True

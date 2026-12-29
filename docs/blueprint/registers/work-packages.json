@@ -2309,7 +2309,8 @@
     "DL-243",
     "DL-246",
     "DL-247",
-    "DL-248"
+    "DL-248",
+    "DL-252"
    ],
    "issues": [
     "#242"
@@ -2348,7 +2349,7 @@
      ],
      "from": "DL-246 clause 6",
      "decision": "DL-246",
-     "status": "NOT BUILT",
+     "status": "BUILT, not Owner accepted",
      "tracked_in": "#242"
     },
     {

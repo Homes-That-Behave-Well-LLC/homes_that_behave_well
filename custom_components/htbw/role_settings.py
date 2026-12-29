@@ -64,6 +64,7 @@ from .function_permissions import (
     starting_permissions,
 )
 from .home_resources import ai_source_view, home_resources
+from .household_energy import energy_view
 from .household_roles import (
     GUEST_ROLE,
     RoleError,
@@ -305,6 +306,8 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "posture_places": place_names(hass, list(participating_places(entry))),
         # What belongs to the Home (DL-247), and its AI source (DL-243).
         "home": home,
+        # The household's meters, chosen in Home Assistant and only read here (DL-252).
+        "energy": energy_view(hass, entry.runtime_data.energy),
         "ai_source": ai_source,
     }
 
