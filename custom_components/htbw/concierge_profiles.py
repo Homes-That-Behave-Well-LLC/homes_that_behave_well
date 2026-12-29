@@ -242,6 +242,12 @@ def apply_profile(
         section.setdefault("people", {})[person_id] = stored
 
 
+def clear_profile(content: dict[str, Any], person_id: str) -> None:
+    """Drop a Person's Persona, Minor instructions and voice (DL-228)."""
+    profiles(content)
+    content.get(SECTION_CONCIERGE, {}).get("people", {}).pop(person_id, None)
+
+
 def apply_agent(
     content: dict[str, Any], *, key: str, record: AgentRecord | None, actor: str, at: str
 ) -> None:

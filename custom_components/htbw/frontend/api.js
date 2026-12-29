@@ -94,6 +94,11 @@ export function saveConcierge(hass, personId, { changes = {}, apply = false }) {
   return hass.callWS({ type: "htbw/concierge/save", person_id: personId, changes, apply });
 }
 
+// Remove BehavesWell Setup, for the viewer's own Person (DL-228); resolves with the Person again.
+export function resetPersonSetup(hass, personId) {
+  return hass.callWS({ type: "htbw/people/setup/reset", person_id: personId });
+}
+
 // The viewer's own calendars, lists and mailboxes; for another Person, only that they aren't (DL-139).
 export function getConnections(hass, personId) {
   return hass.callWS({ type: "htbw/people/connections/get", person_id: personId });

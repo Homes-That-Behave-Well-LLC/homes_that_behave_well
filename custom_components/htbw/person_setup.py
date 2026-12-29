@@ -419,6 +419,12 @@ def apply_setup(
     return updated
 
 
+def clear_setup(content: dict[str, Any], person_id: str) -> None:
+    """Return a Person's Role and designations to unconfigured (DL-228)."""
+    people_setup(content)
+    content.get(SECTION_PEOPLE, {}).pop(person_id, None)
+
+
 def apply_assignment(
     content: dict[str, Any],
     *,

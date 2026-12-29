@@ -36,10 +36,8 @@ retried at every setup and on request, Home Assistant Repairs reports it
 App connection ever provisioned, no App-owned evidence can exist, which is recorded as
 ``not_required``, never as ``deleted``.
 
-**Remove BehavesWell Setup** (DL-228 clauses 5 to 9) is not offered: its other cleanup
-owners (WP-22 to WP-83) and the open administrator-authority and preservation-hold
-decisions (GAP-49, GAP-50 / OD-36) are not implemented, and an executable reset waits for
-them. When it arrives it extends this coordinator.
+**Remove BehavesWell Setup** (DL-228 clauses 4 to 9) is ``person_reset.py``, which commits
+through this coordinator.
 """
 
 from __future__ import annotations
@@ -274,7 +272,7 @@ def _operation_for(stores: StoreSet, key: str) -> Mapping[str, Any] | None:
     )
 
 
-async def _async_commit_with_deletion(
+async def async_commit_with_deletion(
     stores: StoreSet, person_id: str, change: Any
 ) -> tuple[str, str | None]:
     """Commit a change that leaves a deletion outstanding, with its Contract D follow-up.
@@ -415,8 +413,8 @@ async def async_decide(
         )
 
     if decision is ConsentDecision.WITHDRAW:
-        _, operation_id = await _async_commit_with_deletion(stores, person_id, _change)
-        await _async_resume(stores, operation_id)
+        _, operation_id = await async_commit_with_deletion(stores, person_id, _change)
+        await async_resume_deletion(stores, operation_id)
         return
 
     def _record_only(content: dict[str, Any]) -> None:
@@ -434,12 +432,12 @@ async def async_remove_voiceprint(
     _require_self(hass, user, person_id)
     stores = _require_stores(entry)
     at = _now()
-    _, operation_id = await _async_commit_with_deletion(
+    _, operation_id = await async_commit_with_deletion(
         stores,
         person_id,
         lambda content: request_voiceprint_removal(content, person_id=person_id, at=at),
     )
-    await _async_resume(stores, operation_id)
+    await async_resume_deletion(stores, operation_id)
 
 
 async def async_retry_deletion(
@@ -454,10 +452,10 @@ async def async_retry_deletion(
     operation = _operation_for(stores, record.key)
     if operation is None:
         raise ConsentError(ERR_NO_DELETION)
-    await _async_resume(stores, str(operation["id"]))
+    await async_resume_deletion(stores, str(operation["id"]))
 
 
-async def _async_resume(stores: StoreSet, operation_id: str | None) -> None:
+async def async_resume_deletion(stores: StoreSet, operation_id: str | None) -> None:
     if operation_id is not None:
         await stores.async_resume(STORE_TRUST, operation_id)
 
@@ -940,11 +938,11 @@ async def async_reconcile_removed_people(hass: HomeAssistant, entry: HTBWConfigE
             )
 
         try:
-            _, operation_id = await _async_commit_with_deletion(stores, person_id, _change)
+            _, operation_id = await async_commit_with_deletion(stores, person_id, _change)
         except ConsentError:
             _LOGGER.warning("BehavesWell Core could not record a deleted Person's withdrawal")
             continue
-        await _async_resume(stores, operation_id)
+        await async_resume_deletion(stores, operation_id)
 
 
 @callback

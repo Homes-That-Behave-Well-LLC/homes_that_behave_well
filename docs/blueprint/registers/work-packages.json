@@ -1671,7 +1671,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: built for an administrator's own Person (person_reset.py). Resetting another Person's setup waits for an Owner decision, because it would end that Person's consent and connections",
      "tracked_in": "#225"
     }
    ],
@@ -1987,7 +1987,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: the caretaker grants held for the Person end with the reset; the rest of this package is not built",
      "tracked_in": "#251"
     },
     {
@@ -2153,7 +2153,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: the Person's connections end with the reset (person_reset.py); BehavesWell holds no credentials for them",
      "tracked_in": "#248"
     },
     {
@@ -3390,7 +3390,7 @@
      ],
      "from": "WP-20 (DL-228 Person Setup reset contract, clause 10)",
      "decision": "DL-228",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: Persona, Minor instructions, preferred voice and the Person's agent are reset (BW-REQ-2404)",
      "tracked_in": "#261"
     },
     {

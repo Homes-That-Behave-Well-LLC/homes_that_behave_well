@@ -23,6 +23,7 @@ import {
   retryVoiceDeletion,
   revokeCaretaker,
   saveConcierge,
+  resetPersonSetup,
   saveConnections,
   saveMergedPlace,
   saveRoom,
@@ -626,6 +627,7 @@ class HtbwPanel extends HTMLElement {
     // A Care and responsibility change in progress, or its error (WP-21, DL-231).
     this._care = null;
     this._concierge = null;
+    this._reset = null;
     this._connections = null;
     // Framework sections collapsed on Place and Person pages (DL-239), by page kind and
     // layer. Held only while the panel is open: nothing is stored.
@@ -850,6 +852,7 @@ class HtbwPanel extends HTMLElement {
       this._data = { key, state: INITIAL };
       this._concierge = null;
       this._connections = null;
+      this._reset = null;
       this._form = keepForm ? this._form : null;
       this._merge = null;
       // A notice meant for the view being opened (a Person just added) is kept.
@@ -1333,6 +1336,7 @@ class HtbwPanel extends HTMLElement {
       notice: this._notice,
       voice: this._voice,
       care: this._care,
+      reset: this._reset,
       concierge: this._concierge && this._concierge.key === this._data.key ? this._concierge : null,
       connections: this._connections && this._connections.key === this._data.key ? this._connections : null,
       settings: this._settings,
@@ -1921,6 +1925,40 @@ class HtbwPanel extends HTMLElement {
     return !result.error;
   }
 
+  // Remove BehavesWell Setup (DL-228). Unsaved edits on the page are asked about first, then
+  // the reset itself, with the safe choice focused. The answer is the Person again.
+  async _resetSetup(personId) {
+    const person = this._currentPerson();
+    if (!person || person.person_id !== personId || (this._reset && this._reset.pending)) {
+      return;
+    }
+    await this._guard.leave(() => this._confirmReset(person), {
+      sources: [this._careSource, this._connectionsSource, this._conciergeSource],
+    });
+  }
+
+  async _confirmReset(person) {
+    const personId = person.person_id;
+    if (!(await this._confirm.ask(STRINGS.people.reset.confirm(person.name)))) {
+      this._focus('[data-action="reset-setup"]');
+      return;
+    }
+    this._reset = { personId, pending: true, error: null };
+    this._render();
+    try {
+      await resetPersonSetup(this._hass, personId);
+      this._reset = { personId, pending: false, error: null };
+    } catch (err) {
+      this._reset = { personId, pending: false, error: (err && err.code) || "unknown" };
+    }
+    // Every card on the page may have changed, also when the reset stopped part way.
+    this._voice = null;
+    this._concierge = null;
+    this._connections = null;
+    await this._loadData();
+    this._focusQuietly("[data-reset-error]", "[data-reset-done]");
+  }
+
   _connectionsAction(kind) {
     if (kind === "connections-cancel") {
       this._discardConnections();
@@ -2306,6 +2344,8 @@ class HtbwPanel extends HTMLElement {
         this._careGrant(action);
       } else if (action.dataset.action.startsWith("concierge-")) {
         this._conciergeAction(action);
+      } else if (action.dataset.action === "reset-setup") {
+        this._resetSetup(action.dataset.personId);
       } else if (action.dataset.action.startsWith("connections-")) {
         this._connectionsAction(action.dataset.action);
       } else if (action.dataset.action.startsWith("settings-")) {

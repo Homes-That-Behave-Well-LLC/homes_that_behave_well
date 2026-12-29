@@ -392,6 +392,20 @@ async def async_sync_agents(
                 data.agent_problems[key] = PROBLEM_NOT_RECORDED
 
 
+async def async_remove_agent(
+    hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str, *, actor: str
+) -> None:
+    """Remove the agent BehavesWell created for one Person, if any (BW-REQ-2404)."""
+    key = person_key(person_id)
+    async with entry.runtime_data.agents_lock:
+        held = agents(household_content(entry) or {}).get(key)
+        entry.runtime_data.agent_problems.pop(key, None)
+        if held is None:
+            return
+        _remove(hass, hass.config_entries.async_get_entry(held.provider), held.agent)
+        await _async_record(hass, entry, key, None, actor)
+
+
 # --- Core's view and save ------------------------------------------------------------------
 
 

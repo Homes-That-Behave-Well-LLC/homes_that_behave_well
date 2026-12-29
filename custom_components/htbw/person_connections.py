@@ -58,7 +58,8 @@ STATUS_ACTIVE = "active"
 STATUS_ENDED = "ended"
 ENDED_BY_PERSON = "disconnected"
 ENDED_PERSON_REMOVED = "person_removed"
-_ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED)
+ENDED_SETUP_RESET = "setup_reset"
+_ENDED_BASES = (ENDED_BY_PERSON, ENDED_PERSON_REMOVED, ENDED_SETUP_RESET)
 
 # Each kind a Person may hold, named as Home resources name it, with the capability whose
 # permission decides whether it is offered. In the order Person Setup shows them.
@@ -221,12 +222,19 @@ def apply_connections(
     connections(content)
 
 
-def end_for_people(content: dict[str, Any], person_ids: set[str], *, actor: str, at: str) -> None:
-    """End every active connection of People Home Assistant deleted (DL-139)."""
+def end_for_people(
+    content: dict[str, Any],
+    person_ids: set[str],
+    *,
+    actor: str,
+    at: str,
+    basis: str = ENDED_PERSON_REMOVED,
+) -> None:
+    """End every active connection of these People: deleted, or their setup reset (DL-139)."""
     connections(content)
     for raw in content.get(SECTION_CONNECTIONS, {}).values():
         if raw["status"] == STATUS_ACTIVE and raw["person"] in person_ids:
-            _end(raw, actor=actor, at=at, basis=ENDED_PERSON_REMOVED)
+            _end(raw, actor=actor, at=at, basis=basis)
 
 
 # --- With Home Assistant -------------------------------------------------------------------

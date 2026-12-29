@@ -608,7 +608,7 @@ function signInText(account) {
 // Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
 // Person (edited in the Person dialog) and the Person's own connections (DL-139) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -643,7 +643,32 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
     },
     collapsed,
   );
-  return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${sections}</section>`;
+  return html`${noticeFor(person, notice)}<section class="room setup" aria-label="${STRINGS.tabs.setup}">${sections}${resetCard(person, reset && reset.personId === person.person_id ? reset : null)}</section>`;
+}
+
+// Remove BehavesWell Setup (DL-228), outside every Framework section because it spans them.
+// Shown only when the backend offers it, or to say how the last reset ended.
+function resetCard(person, reset) {
+  const R = P.reset;
+  if (!person.reset_offered && !reset) {
+    return "";
+  }
+  const pending = Boolean(reset && reset.pending);
+  const outstanding = ["pending", "failed"].includes(person.voice_identity?.consent?.deletion?.status);
+  const result = !reset || pending
+    ? ""
+    : reset.error
+      ? html`<p class="notice warning-box" role="alert" tabindex="-1" data-reset-error>${R.errors[reset.error] ?? R.errors.unknown}</p>`
+      : html`<p class="${outstanding ? "notice warning-box" : "success"}" role="status" tabindex="-1" data-reset-done>${outstanding ? R.incomplete : R.done}</p>`;
+  const button = person.reset_offered
+    ? html`<p><button type="button" class="button plain danger" data-action="reset-setup" data-person-id="${person.person_id}"${pending ? html` disabled` : ""}>${R.action}</button></p>`
+    : "";
+  return overviewCard(
+    "person-reset-title",
+    R.title,
+    R.intro,
+    html`${result}${pending ? html`<p role="status" class="subject-meta">${R.working}</p>` : ""}${button}`,
+  );
 }
 
 // The Guest page's Overview: what Guest is, and that nothing about it exists yet.

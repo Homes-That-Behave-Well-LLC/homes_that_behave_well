@@ -1090,6 +1090,35 @@ export const STRINGS = Object.freeze({
       }),
     }),
     // The Connections card of Person Setup (WP-25; DL-139, DL-242).
+    // Remove BehavesWell Setup (DL-228 clause 8: the Owner's exact confirmation wording).
+    reset: Object.freeze({
+      title: "BehavesWell Setup",
+      intro: "Start again with nothing set up in BehavesWell. The Home Assistant Person stays as it is.",
+      action: "Remove BehavesWell Setup",
+      working: "Resetting…",
+      done: "BehavesWell Setup was reset.",
+      incomplete:
+        "BehavesWell Setup was reset, except that deleting the voice data hasn't been confirmed yet. " +
+        "BehavesWell Core keeps trying, and Home Assistant's Repairs shows it until it's done.",
+      confirm: (name) =>
+        Object.freeze({
+          title: `Reset BehavesWell Setup for ${name}?`,
+          message:
+            "This returns the Person's BehavesWell configuration to its initial, unconfigured state, " +
+            "including preferences, permissions, Voice Identity settings and connected services. Their " +
+            "Home Assistant Person, User account, picture and device trackers will remain unchanged. " +
+            "Associated evidence and external information will be handled according to the applicable " +
+            "removal and retention rules. This action cannot be undone.",
+          cancel: "Keep Setup",
+          confirm: "Reset Setup",
+        }),
+      errors: Object.freeze({
+        reset_not_authorized: "You can't reset this Person's setup.",
+        nothing_to_reset: "There's nothing left to reset.",
+        reset_unavailable: "Setup can't be read right now, so nothing was changed. Home Assistant's Repairs says why.",
+        unknown: "The reset didn't finish. What's shown is what's still set up. Try again.",
+      }),
+    }),
     connections: Object.freeze({
       title: "Connections",
       intro:

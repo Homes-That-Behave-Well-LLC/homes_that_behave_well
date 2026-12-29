@@ -50,6 +50,7 @@ from .person_lifecycle import (
     read_grants,
     self_consent_blocked,
 )
+from .person_reset import reset_offered
 from .person_setup import (
     NO_SETUP,
     CaretakerRelationship,
@@ -397,4 +398,6 @@ async def get_person(
         person["care"] = _care(hass, entry, user, person_id)
     if user.is_admin:
         person["account"] = await _account(hass, state)
+        # Remove BehavesWell Setup, only where it can act on everything it resets (DL-228).
+        person["reset_offered"] = reset_offered(hass, entry, user, person_id)
     return person

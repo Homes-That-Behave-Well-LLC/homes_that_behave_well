@@ -58,6 +58,8 @@ ACTING_CARETAKER = "caretaker"
 BASIS_PERSON_REMOVED = "person_removed"
 SURFACE_PERSON_SETUP = "person_setup"
 SURFACE_HOME_ASSISTANT_PEOPLE = "home_assistant_people"
+# The Person withdrew by removing their own BehavesWell Setup (DL-228).
+SURFACE_SETUP_RESET = "person_setup_reset"
 
 
 class ConsentState(StrEnum):

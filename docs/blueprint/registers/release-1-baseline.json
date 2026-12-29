@@ -53593,11 +53593,11 @@
     "#226",
     "#267"
    ],
-   "delivery": "PARTIALLY IMPLEMENTED - COMPLETION REQUIRED",
+   "delivery": "IMPLEMENTED - RETAIN (RE-VERIFY)",
    "cross_cutting": false,
    "blocking": [],
-   "existing_tests": "NONE",
-   "implementation": "PARTIAL",
+   "existing_tests": "REQUIREMENT-LEVEL",
+   "implementation": "AUTOMATED VERIFIED",
    "verification": [
     "WP-20"
    ],

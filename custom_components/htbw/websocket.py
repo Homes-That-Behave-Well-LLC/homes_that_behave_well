@@ -80,6 +80,7 @@ from .person_lifecycle import (
     async_set_caretaker_operations,
     async_update_setup,
 )
+from .person_reset import async_reset_setup
 from .person_setup import CARETAKER_SCOPES, PersonSetupError
 from .posture_control import (
     PostureControlError,
@@ -117,6 +118,7 @@ COMMAND_VOICE_CONSENT = "htbw/people/voice_identity/consent"
 COMMAND_VOICE_REMOVE = "htbw/people/voice_identity/remove_voiceprint"
 COMMAND_VOICE_RETRY = "htbw/people/voice_identity/retry_deletion"
 COMMAND_SETUP_UPDATE = "htbw/people/setup/update"
+COMMAND_SETUP_RESET = "htbw/people/setup/reset"
 COMMAND_CARETAKER_ASSIGN = "htbw/people/caretakers/assign"
 COMMAND_CARETAKER_REVOKE = "htbw/people/caretakers/revoke"
 COMMAND_CARETAKER_PERMISSIONS = "htbw/people/caretakers/permissions"
@@ -173,6 +175,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_voiceprint_removal,
         ws_voice_retry,
         ws_setup_update,
+        ws_setup_reset,
         ws_caretaker_assign,
         ws_caretaker_revoke,
         ws_caretaker_permissions,
@@ -393,6 +396,24 @@ async def ws_setup_update(
         connection,
         msg,
         lambda entry: async_update_setup(hass, entry, connection.user, msg["person_id"], changes),
+    )
+
+
+@websocket_api.websocket_command(
+    {probatio.Required("type"): COMMAND_SETUP_RESET, probatio.Required("person_id"): str}
+)
+@websocket_api.ws_require_user(allow_system_user=False)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_setup_reset(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Remove BehavesWell Setup for the caller's own Person (DL-228)."""
+    await _async_person_change(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_reset_setup(hass, entry, connection.user, msg["person_id"]),
     )
 
 

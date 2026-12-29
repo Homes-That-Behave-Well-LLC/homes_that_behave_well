@@ -1070,3 +1070,88 @@ test("BW-REQ-2342: with no permission nothing is offered, and a Minor is told wh
   const minor = await withConnections("/people/alex/setup", { view: { caretaker_managed: true } });
   assert.match(minor.html(), /data-connections-managed>A caretaker manages consent for you/);
 });
+
+// --- Remove BehavesWell Setup (DL-228, BW-REQ-2296, BW-REQ-2297) --------------------------------
+async function withReset({ offered = true, fail = null, deletion = null, answer = true } = {}) {
+  const opened = await openAt("/people/alex/setup", { isAdmin: true });
+  const { ha, panel } = opened;
+  const original = ha.hass.callWS;
+  let done = false;
+  opened.asked = [];
+  panel._confirm = { ask: async (content) => (opened.asked.push(content), answer) };
+  ha.hass.callWS = async (msg) => {
+    if (msg.type === "htbw/people/setup/reset") {
+      ha.calls.push(msg);
+      if (fail) {
+        throw { code: fail };
+      }
+      done = true;
+      return {};
+    }
+    const result = await original(msg);
+    if (msg.type !== "htbw/people/get") {
+      return result;
+    }
+    const person = { ...result, reset_offered: offered && !done };
+    if (done && deletion) {
+      person.voice_identity = { ...person.voice_identity, consent: { state: "withdrawn", actions: [], deletion: { status: deletion } } };
+    }
+    return person;
+  };
+  await panel._loadData();
+  await settle();
+  opened.press = async () => {
+    click(panel, { tag: "button", "data-action": "reset-setup", "data-person-id": "alex" });
+    await settle();
+    await settle();
+  };
+  opened.resets = () => ha.calls.filter((c) => c.type === "htbw/people/setup/reset");
+  return opened;
+}
+
+test("BW-REQ-2297: the reset action is shown only when the backend offers it", async () => {
+  assert.match((await withReset()).html(), /data-action="reset-setup"[^>]*>Remove BehavesWell Setup</);
+  assert.ok(!(await withReset({ offered: false })).html().includes("reset-setup"));
+});
+
+test("BW-REQ-2296: the approved confirmation is asked, and Keep Setup changes nothing", async () => {
+  const kept = await withReset({ answer: false });
+  await kept.press();
+  const [asked] = kept.asked;
+  assert.match(asked.title, /^Reset BehavesWell Setup for .+\?$/);
+  assert.equal(
+    asked.message,
+    "This returns the Person's BehavesWell configuration to its initial, unconfigured state, including preferences, permissions, Voice Identity settings and connected services. Their Home Assistant Person, User account, picture and device trackers will remain unchanged. Associated evidence and external information will be handled according to the applicable removal and retention rules. This action cannot be undone.",
+  );
+  assert.deepEqual([asked.cancel, asked.confirm], ["Keep Setup", "Reset Setup"]);
+  assert.equal(kept.resets().length, 0);
+});
+
+test("DL-228 clause 7: a reset says it is done only when no voice deletion is outstanding", async () => {
+  const done = await withReset();
+  await done.press();
+  assert.deepEqual(done.resets(), [{ type: "htbw/people/setup/reset", person_id: "alex" }]);
+  assert.match(done.html(), /data-reset-done>BehavesWell Setup was reset\.</);
+  assert.ok(!done.html().includes('data-action="reset-setup"'));
+  const waiting = await withReset({ deletion: "failed" });
+  await waiting.press();
+  assert.match(waiting.html(), /data-reset-done>BehavesWell Setup was reset, except that deleting the voice data/);
+});
+
+test("a reset that fails says so and stays available", async () => {
+  const failed = await withReset({ fail: "not_saved" });
+  await failed.press();
+  assert.match(failed.html(), /data-reset-error>The reset didn&#39;t finish\./);
+  assert.match(failed.html(), /data-action="reset-setup"/);
+});
+
+test("BW-REQ-2296: unsaved edits are asked about before the reset", async () => {
+  const opened = await withReset();
+  opened.panel._careSource.isDirty = () => true;
+  let left = 0;
+  opened.panel._guard._dialog = { ask: async () => ((left += 1), "keep"), close() {}, saving() {} };
+  await opened.press();
+  assert.equal(left, 1);
+  assert.equal(opened.asked.length, 0);
+  assert.equal(opened.resets().length, 0);
+});
