@@ -267,6 +267,8 @@ async def test_a_place_takes_part_only_when_setup_says_so_and_nothing_else_chang
         "sources": ["htbw"],
         "room_vocabulary": False,
         "behaveswell": True,
+        "derived": False,
+        "scope": "place",
         "view": [],
         "control": [],
     }

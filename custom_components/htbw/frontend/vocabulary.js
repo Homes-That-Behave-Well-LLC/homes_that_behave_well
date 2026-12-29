@@ -268,17 +268,27 @@ function labelMatch(option, labels) {
 // below default to this Place and keep their own Show all.
 export function capabilityChoices(place, group) {
   const ids = place.capability_ids ?? Object.keys(place.capabilities ?? {});
-  return ids
+  const own = group?.capability && !ids.includes(group.capability) ? [group.capability] : [];
+  return [...ids, ...own]
     .filter((id) => {
       const options = place.capabilities?.[id] ?? [];
       return id === group?.capability || options.some((option) => option.available !== false);
     })
-    .sort((a, b) => CAPABILITY_ORDER.compare(capabilityLabel(a), capabilityLabel(b)));
+    .sort((a, b) => CAPABILITY_ORDER.compare(capabilityLabel(a, place), capabilityLabel(b, place)));
 }
 
-// The household-facing name a capability is listed under; its identifier is unchanged.
-export function capabilityLabel(id) {
-  return STRINGS.capabilities[id] ?? id;
+// The household-facing name a capability is listed under; its identifier is unchanged. A
+// capability derived from Home Assistant's own classification (DL-242) has Home Assistant's
+// name for it, sent with the Place.
+export function capabilityLabel(id, place = null) {
+  return STRINGS.capabilities[id] ?? place?.capability_names?.[id] ?? id;
+}
+
+// True for a saved group whose capability is no longer a Room capability, such as one that
+// now follows the Person (DL-242): it is kept, inactive, until the household removes it.
+export function capabilityRetired(place, group) {
+  const ids = place.capability_ids;
+  return Boolean(ids && group?.capability && !ids.includes(group.capability));
 }
 
 // Alphabetical by the shown name (Owner direction, #226): locale-aware, case- and
@@ -410,10 +420,11 @@ function capabilityField(place, group, index, disabled) {
   const choices = capabilityChoices(place, group);
   const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${STRINGS.places.chooseCapability}</option>${choices.map(
     (capability) =>
-      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${capabilityLabel(capability)}</option>`,
+      html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${capabilityLabel(capability, place)}</option>`,
   )}</select>`;
   const empty = choices.length ? "" : html`<p class="subject-meta">${STRINGS.places.noCapabilities}</p>`;
-  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label>${select}${empty}</div>`;
+  const retired = capabilityRetired(place, group) ? html`<p class="subject-meta" data-capability-retired>${STRINGS.places.capabilityNotRoom}</p>` : "";
+  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label>${select}${empty}${retired}</div>`;
 }
 
 // Optional discovery filter (Owner decision, #226): any chosen Label matches (OR). It is
@@ -537,7 +548,7 @@ export function renderVocabularyView(place, isAdmin) {
   }
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title">${header}<dl class="functions">${place.vocabulary.map(
     (group) =>
-      html`<div><dt>${group.name} <span class="subject-meta">${STRINGS.capabilities[group.capability] ?? group.capability}</span></dt><dd><ul class="references">${group.targets.map(
+      html`<div><dt>${group.name} <span class="subject-meta">${capabilityLabel(group.capability, place)}</span></dt><dd><ul class="references">${group.targets.map(
         (target) => html`<li>${targetText(target)}</li>`,
       )}</ul></dd></div>`,
   )}</dl></section>`;

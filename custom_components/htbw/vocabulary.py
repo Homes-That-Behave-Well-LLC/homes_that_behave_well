@@ -51,8 +51,21 @@ Permissions uses the same identifiers for every capability that can be viewed or
 support come from Home Assistant's own entity domains and features, never from an
 entity's existence alone: a capability whose operation depends on an entity feature (a
 calendar that can create events) supports operation only where an available entity
-reports that feature. General Reasoning stays outside the catalog (DL-93): its
-authorization is its own (CAP-042).
+reports that feature.
+
+**The catalog is what Home Assistant has** (DL-242). ``CATALOG`` names and describes the
+capabilities BehavesWell knows well; it is not a list of what the household may use. Every
+other primary entity an installed integration provides is a **derived** capability, named by
+Home Assistant's own classification: its entity domain, and for a sensor or binary sensor its
+device class (``sensor.wind_speed``), or the domain alone when it has none. Only Home
+Assistant's own machinery is left out (``NOT_HOUSEHOLD``, ``EXCLUDED_PLATFORMS``). A button,
+number, select or text entity on a device that already offers a capability is part of that
+device's capability, never a capability of its own. Each capability has a **scope**: a
+Person capability (mail, calendars, lists, information sources, AI, phone notifications)
+follows the Person and is set up in Person Setup; a Place capability lives in a Room and is
+offered by Room Vocabulary. A derived capability is a Person capability when every entity
+providing it belongs to a service (a device Home Assistant marks as a service, such as a
+weather or news feed), and a Place capability otherwise.
 """
 
 from __future__ import annotations
@@ -70,6 +83,18 @@ from homeassistant.helpers import entity_registry as er
 from .const import CONF_FUNCTION_NAMES, CONF_VOCABULARY, InteractionFunction
 
 NAME_MAX_LENGTH = 100
+
+SCOPE_PLACE = "place"
+SCOPE_PERSON = "person"
+
+# Home Assistant machinery rather than a household capability (DL-242): never in the catalog.
+NOT_HOUSEHOLD = frozenset({"automation", "script", "person", "zone", "update", "device_tracker"})
+# Integrations whose entities describe Home Assistant itself, and BehavesWell's own entities.
+EXCLUDED_PLATFORMS = frozenset({"backup", "hassio", "htbw"})
+# Entities that adjust a device rather than being a capability of their own (DL-242).
+AUXILIARY_DOMAINS = frozenset({"button", "number", "select", "text"})
+# Domains a derived capability splits by device class.
+_CLASSED_DOMAINS = frozenset({"sensor", "binary_sensor"})
 
 # Native entity feature bits an operation needs (DL-237). Home Assistant's own values,
 # named here so the catalog loads without importing those integrations; a test checks each
@@ -138,6 +163,10 @@ class Capability:
     # A BehavesWell capability with no native rule: its own contract says when it is
     # available (Room Posture, DL-236).
     behaveswell: bool = False
+    # Where it belongs (DL-242): a Place (Room Vocabulary) or a Person (Person Setup).
+    scope: str = SCOPE_PLACE
+    # Derived from Home Assistant's classification, not described in ``CATALOG``.
+    derived: bool = False
 
     @property
     def is_device_family(self) -> bool:
@@ -159,6 +188,8 @@ def _sensor(*device_classes: str) -> tuple[CapabilityRule, ...]:
 # (DL-170 G): Asset records stay Asset Intelligence's, and nothing is migrated or copied.
 _ENV = "environment"
 _INFO = "information"
+_PERSON: dict[str, Any] = {"scope": SCOPE_PERSON, "room_vocabulary": False}
+_PERSON_INFO: dict[str, Any] = {"category": _INFO, **_PERSON}
 
 
 def _operated(domain: str) -> Capability:
@@ -226,22 +257,44 @@ CATALOG: dict[str, Capability] = {
     "airq_mold_index": Capability(
         (CapabilityRule("sensor", platform="airq", translation_key="mold"),), category=_ENV
     ),
-    "weather": Capability((CapabilityRule("weather"),), category=_INFO),
-    "news": Capability((CapabilityRule("event", platform="feedreader"),), category=_INFO),
-    # Person-private calendars and lists stay governed by their own associations: a
-    # function permission never reaches another Person's private information (DL-237).
+    # Person capabilities (DL-242): they follow the Person, not a Room, and are set up in
+    # Person Setup. Person-private calendars, lists and mailboxes stay governed by their own
+    # associations: a permission never reaches another Person's private information (DL-237).
+    "weather": Capability((CapabilityRule("weather"),), **_PERSON_INFO),
+    "news": Capability((CapabilityRule("event", platform="feedreader"),), **_PERSON_INFO),
     "calendar": Capability(
         (CapabilityRule("calendar"),),
-        category=_INFO,
         control=True,
         control_feature=FEATURE_CALENDAR_CREATE_EVENT,
+        **_PERSON_INFO,
     ),
     "todo": Capability(
         (CapabilityRule("todo"),),
-        category=_INFO,
         control=True,
         control_feature=FEATURE_TODO_CREATE_ITEM,
+        **_PERSON_INFO,
     ),
+    # Mail has no native mail domain: the mail integrations' own sensors (unread counts and
+    # similar), identified by their providing integration. Reading only; nothing is sent.
+    "mail": Capability(
+        (
+            CapabilityRule("sensor", platform="ms365_mail"),
+            CapabilityRule("sensor", platform="imap"),
+        ),
+        **_PERSON_INFO,
+    ),
+    # AI, whichever provider Home Assistant has (no vendor identity, DL-240 clause 1).
+    "ai_conversation": Capability(
+        (CapabilityRule("conversation"),), control=True, category="ai", **_PERSON
+    ),
+    "ai_tasks": Capability((CapabilityRule("ai_task"),), control=True, category="ai", **_PERSON),
+    "notifications": Capability(
+        (CapabilityRule("notify"),), control=True, category="interaction", **_PERSON
+    ),
+    # Place capabilities Home Assistant provides as services or scenes.
+    "speech_to_text": Capability((CapabilityRule("stt"),), category="interaction"),
+    "text_to_speech": Capability((CapabilityRule("tts"),), category="interaction", control=True),
+    "scenes": Capability((CapabilityRule("scene"),), control=True),
     "assets": Capability(
         (CapabilityRule("sensor", platform="asset_intelligence", requires_device=True),),
         category=_INFO,
@@ -428,12 +481,101 @@ def entity_capable(hass: HomeAssistant, entity_id: str, capability: str) -> bool
     save validation all call it, so the panel never offers what a save would refuse,
     and a save never accepts what the panel would not offer.
     """
-    definition = CATALOG.get(capability)
-    if definition is None or not entity_exists(hass, entity_id):
+    if capability not in CATALOG:
+        if not is_derived_id(capability):
+            return False
+        entry = er.async_get(hass).async_get(entity_id)
+        return entry is not None and derived_capability(hass, entry) == capability
+    definition = CATALOG[capability]
+    if not entity_exists(hass, entity_id):
         return False
     if not entity_primary(hass, entity_id):
         return False
     return any(_rule_matches(hass, entity_id, rule) for rule in definition.rules)
+
+
+def is_derived_id(capability: str) -> bool:
+    """True for the shape of a derived capability identifier (DL-242).
+
+    A Home Assistant entity domain, or ``sensor.<device class>`` / ``binary_sensor.<device
+    class>``; never one ``CATALOG`` describes.
+    """
+    if capability in CATALOG:
+        return False
+    domain, _, device_class = capability.partition(".")
+    if not _is_slug(domain) or domain in NOT_HOUSEHOLD:
+        return False
+    if device_class:
+        return domain in _CLASSED_DOMAINS and _is_slug(device_class)
+    return True
+
+
+def _is_slug(value: str) -> bool:
+    return bool(value) and all(c.islower() or c.isdigit() or c == "_" for c in value)
+
+
+def capability_definition(capability: str) -> Capability | None:
+    """The definition of any capability identifier: described in ``CATALOG``, or derived."""
+    if capability in CATALOG:
+        return CATALOG[capability]
+    if not is_derived_id(capability):
+        return None
+    domain, _, device_class = capability.partition(".")
+    return Capability(
+        (CapabilityRule(domain, device_class or None),), room_vocabulary=False, derived=True
+    )
+
+
+def _curated(hass: HomeAssistant, entity_id: str) -> bool:
+    """True when a capability ``CATALOG`` describes claims the entity."""
+    return any(
+        _rule_matches(hass, entity_id, rule)
+        for definition in CATALOG.values()
+        for rule in definition.rules
+    )
+
+
+def _householdly(entry: er.RegistryEntry) -> bool:
+    """An enabled, visible, primary entity that is not Home Assistant's own machinery."""
+    return (
+        entry.disabled_by is None
+        and entry.hidden_by is None
+        and entry.entity_category is None
+        and entry.domain not in NOT_HOUSEHOLD
+        and entry.platform not in EXCLUDED_PLATFORMS
+    )
+
+
+def derived_capability(hass: HomeAssistant, entry: er.RegistryEntry) -> str | None:
+    """The derived capability an entity provides, or None (DL-242).
+
+    None when the entity is not a household resource, when a capability ``CATALOG``
+    describes claims it, or when it is a button, number, select or text entity on a device
+    that already provides a capability.
+    """
+    if not _householdly(entry) or _curated(hass, entry.entity_id):
+        return None
+    if entry.domain in AUXILIARY_DOMAINS and entry.device_id is not None:
+        for sibling in er.async_entries_for_device(er.async_get(hass), entry.device_id):
+            if (
+                sibling.entity_id != entry.entity_id
+                and sibling.domain not in AUXILIARY_DOMAINS
+                and _householdly(sibling)
+            ):
+                return None
+    if entry.domain in _CLASSED_DOMAINS:
+        device_class = entity_device_class(hass, entry.entity_id)
+        if device_class:
+            return f"{entry.domain}.{device_class}"
+    return entry.domain
+
+
+def service_device(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
+    """True when the entity belongs to a device Home Assistant marks as a service."""
+    if entry.device_id is None:
+        return False
+    device = dr.async_get(hass).async_get(entry.device_id)
+    return getattr(device, "entry_type", None) is dr.DeviceEntryType.SERVICE
 
 
 def device_exists(hass: HomeAssistant, device_id: str) -> bool:
@@ -506,7 +648,10 @@ def _id_list(raw: Any) -> list[str]:
 
 
 def validate_groups(
-    hass: HomeAssistant, raw_groups: Any, previous: Iterable[VocabularyGroup]
+    hass: HomeAssistant,
+    raw_groups: Any,
+    previous: Iterable[VocabularyGroup],
+    place_capabilities: Iterable[str] = (),
 ) -> list[VocabularyGroup]:
     """Validate a complete submitted group list; raises ``VocabularyError``.
 
@@ -515,9 +660,17 @@ def validate_groups(
     never the other kind. A newly added member must have the capability now. A
     member the group already held with the same capability is kept even when it is
     missing or unavailable, so a saved assignment is never silently removed.
+
+    ``place_capabilities`` are the derived Place capabilities Home Assistant has now
+    (DL-242). A group the Place already held keeps its capability even when that is no
+    longer a Room capability (a Person capability, DL-242): it is kept, inactive, never
+    removed by a save.
     """
     if not isinstance(raw_groups, list):
         raise VocabularyError("invalid")
+    previous = list(previous)
+    place_capabilities = set(place_capabilities)
+    previous_capabilities = {group.capability for group in previous}
     kept: set[tuple[str, str]] = {
         (group.capability, target) for group in previous for target in group.targets
     }
@@ -532,13 +685,18 @@ def validate_groups(
             raise VocabularyError("empty_name")
         if len(name) > NAME_MAX_LENGTH:
             raise VocabularyError("name_too_long", name[:20])
-        if not isinstance(capability, str) or capability not in CAPABILITIES:
+        if not isinstance(capability, str) or not (
+            capability in CAPABILITIES
+            or (capability in place_capabilities and is_derived_id(capability))
+            or capability in previous_capabilities
+        ):
             raise VocabularyError("unknown_capability", str(capability))
         if "entity_ids" not in raw and "device_ids" not in raw:
             raise VocabularyError("invalid")
         entity_ids = _id_list(raw.get("entity_ids"))
         device_ids = _id_list(raw.get("device_ids"))
-        device_family = CAPABILITIES[capability].is_device_family
+        definition = capability_definition(capability)
+        device_family = definition is not None and definition.is_device_family
         if entity_ids if device_family else device_ids:
             raise VocabularyError("ineligible", capability)
         members = device_ids if device_family else entity_ids

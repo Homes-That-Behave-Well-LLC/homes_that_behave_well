@@ -77,26 +77,39 @@ test("roles: the household's own, with stable ids, where each is used, and which
   assert.match(view, /data-action="settings-retire" data-card="roles" data-item-id="role~a1" aria-label="Remove the Nanny role">Remove<\/button>/);
   // Each card has its own Save, inactive while nothing has changed.
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="roles" aria-label="Save roles" disabled>Save/);
-  assert.match(view, /class="button outlined" data-action="settings-save" data-card="permissions" aria-label="Save function permissions" disabled>Save/);
+  assert.match(view, /class="button outlined" data-action="settings-save" data-card="permissions" aria-label="Save capability permissions" disabled>Save/);
   assert.match(view, /class="button outlined" data-action="settings-save" data-card="postures" aria-label="Save Room Postures" disabled>Save/);
   // ...and its own Cancel, inactive too.
   assert.match(view, /data-action="settings-cancel" data-card="roles" aria-label="Discard unsaved changes to Roles" disabled>Cancel/);
-  assert.match(view, /data-action="settings-cancel" data-card="permissions" aria-label="Discard unsaved changes to Function permissions" disabled>Cancel/);
+  assert.match(view, /data-action="settings-cancel" data-card="permissions" aria-label="Discard unsaved changes to Capability permissions" disabled>Cancel/);
   assert.match(view, /data-action="settings-cancel" data-card="postures" aria-label="Discard unsaved changes to Room Postures" disabled>Cancel/);
 });
 
-test("function first: a Can view card and a Can control card, each listing every function", () => {
+test("BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically", () => {
   const view = render(VIEW());
-  assert.match(view, /id="settings-functions-title"[^>]*>Function permissions/);
+  assert.match(view, /id="settings-functions-title"[^>]*>Capability permissions/);
   // One outer card holds the two inner cards, side by side where there is room.
   assert.match(view, /<div class="settings-permission-grid"><section class="settings-operation-card" data-operation-card="view" aria-labelledby="settings-view-title"><h3 id="settings-view-title" class="care-heading">Can view<\/h3>/);
   assert.match(view, /<section class="settings-operation-card" data-operation-card="control" aria-labelledby="settings-control-title"><h3 id="settings-control-title" class="care-heading">Can control<\/h3>/);
-  // Both cards list the same functions in the same order, grouped by category, by the
-  // catalog's names (the ones Room Vocabulary uses).
+  // Both cards list the same capabilities in one alphabetical list by the shown name (DL-242),
+  // the catalog's names (the ones Room Vocabulary uses), with no category headings.
   const order = (op) => [...view.matchAll(new RegExp(`data-function="([^"]+)" data-operation="${op}"`, "g"))].map((m) => m[1]);
-  assert.deepEqual(order("view"), ["lighting", "camera", "lock", "temperature"]);
+  assert.deepEqual(order("view"), ["camera", "lighting", "lock", "temperature"]);
   assert.deepEqual(order("control"), order("view"));
-  assert.match(view, /data-operation-card="view".*<h4 class="care-heading settings-category">Devices<\/h4>.*<legend>Lighting<\/legend>.*<h4 class="care-heading settings-category">Environment<\/h4>.*<legend>Temperature<\/legend>/s);
+  assert.ok(!view.includes("settings-category"));
+  // A capability derived from Home Assistant (DL-242) is listed by Home Assistant's name,
+  // sorted with the rest.
+  const derived = render(VIEW({ functions: [
+    ...VIEW().functions,
+    { function: "sensor.wind_speed", name: "Wind speed", derived: true, scope: "person", applies: { view: true, control: false }, available: true, view: [], control: [] },
+    { function: "button", name: "Button", derived: true, scope: "place", applies: { view: true, control: true }, available: true, view: [], control: [] },
+  ] }));
+  assert.deepEqual(
+    [...derived.matchAll(/data-function="([^"]+)" data-operation="view"/g)].map((m) => m[1]),
+    ["button", "camera", "lighting", "lock", "temperature", "sensor.wind_speed"],
+  );
+  assert.match(derived, /data-function="sensor\.wind_speed" data-operation="view"[^]*?<legend>Wind speed<\/legend>/);
+  assert.match(derived, /data-function-help="sensor\.wind_speed">[^]*?It follows each Person rather than a Room/);
   // Several roles may use one function; every checkbox names the function, role and operation.
   assert.match(view, /data-settings-permission="lighting" data-operation="view" data-role-id="household" aria-label="Can view: Lighting, Household" checked> Household/);
   assert.match(view, /data-settings-permission="lighting" data-operation="view" data-role-id="role~a1" aria-label="Can view: Lighting, Nanny" checked> Nanny/);
@@ -113,9 +126,9 @@ test("function first: a Can view card and a Can control card, each listing every
   assert.equal((view.match(/data-action="settings-save" data-card="permissions"/g) ?? []).length, 1);
   assert.ok(!/data-operation-card="(view|control)"[^]*?data-action="settings-save"[^]*?<\/section><section class="settings-operation-card"/.test(view));
   const none = render(VIEW({ functions: [] }));
-  assert.match(none, /data-no-functions>No functions are recorded yet\. Choose Refresh Capabilities to find them\./);
+  assert.match(none, /data-no-functions>No capabilities are recorded yet\. Choose Refresh Capabilities to find them\./);
   const unreadable = render(VIEW({ permissions_available: false }));
-  assert.match(unreadable, /data-permissions-unavailable>Function permissions can&#39;t be read right now, so none are in effect\./);
+  assert.match(unreadable, /data-permissions-unavailable>Capability permissions can&#39;t be read right now, so none are in effect\./);
   assert.ok(!unreadable.includes("data-settings-permission"));
 });
 
@@ -212,7 +225,7 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   assert.match(render(VIEW({ posture_places: [] })), /data-posture-places>No Place uses Room Postures yet\./);
   // Room Posture is a function like any other, offered when a Place uses it.
   const fn = render(VIEW({ functions: [{ function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, view: [], control: [] }] }));
-  assert.match(fn, /<h4 class="care-heading settings-category">BehavesWell<\/h4><ul class="care-list settings-functions"><li class="settings-function" data-function="room_posture" data-operation="control" data-available="true"><fieldset class="care-choices settings-operation"><legend>Room Posture<\/legend>/);
+  assert.match(fn, /<ul class="care-list settings-functions"><li class="settings-function" data-function="room_posture" data-operation="control" data-available="true"><fieldset class="care-choices settings-operation"><legend>Room Posture<\/legend>/);
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
 });
 

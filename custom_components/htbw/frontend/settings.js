@@ -48,9 +48,17 @@ export function postureName(posture) {
   return (posture && trimmed(posture.name)) || S.postureNames[posture.posture_id] || trimmed(posture.default_name) || S.unnamedPosture;
 }
 
-// A function's name: the catalog capability's name, the same one Room Vocabulary uses.
+// A capability's name: the catalog's own name, the same one Room Vocabulary uses, else Home
+// Assistant's name for a derived capability (DL-242), sent with the function.
 export function functionName(fn) {
-  return STRINGS.capabilities[fn] ?? fn;
+  const id = typeof fn === "string" ? fn : fn.function;
+  return STRINGS.capabilities[id] ?? (typeof fn === "string" ? null : fn.name) ?? id;
+}
+
+// Alphabetical by the shown name (Owner direction, DL-242): locale-aware and case-insensitive.
+const NAME_ORDER = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+export function sortedFunctions(functions) {
+  return [...functions].sort((a, b) => NAME_ORDER.compare(functionName(a), functionName(b)));
 }
 
 function sameSet(a, b) {
@@ -256,7 +264,7 @@ function applies(fn, op) {
 // control, so it can't reveal or change anything.
 function functionHelp(fn, view) {
   const H = S.help;
-  const name = functionName(fn.function);
+  const name = functionName(fn);
   const own = Boolean(fn.behaveswell);
   const op = (key) => (applies(fn, key) ? (key === "view" ? H.viewPermits : H.controlPermits) : H.notApplicable);
   const sources = (fn.sources ?? []).filter((s) => !own);
@@ -265,7 +273,8 @@ function functionHelp(fn, view) {
     fn.available ? H.availableNow : H.unavailableNow,
     own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
   ].filter(Boolean).join(" ");
-  const where = [H.whereRoles, own ? H.wherePosture : fn.room_vocabulary ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
+  const placed = fn.room_vocabulary || (fn.derived && fn.scope !== "person");
+  const where = [H.whereRoles, own ? H.wherePosture : fn.scope === "person" ? H.wherePerson : placed ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
     .filter(Boolean)
     .map((w) => html`<li>${w}</li>`);
   const rows = [
@@ -283,7 +292,7 @@ function functionHelp(fn, view) {
 // applicable when the capability cannot do it. Every checkbox names the function, the role
 // and the operation for assistive technology.
 function functionEntry(fn, op, view, draft, roles, busy, editable) {
-  const name = functionName(fn.function);
+  const name = functionName(fn);
   const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
   if (!applies(fn, op)) {
     return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p>${functionHelp(fn, view)}</li>`;
@@ -297,20 +306,11 @@ function functionEntry(fn, op, view, draft, roles, busy, editable) {
   return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${functionHelp(fn, view)}${boxes}</fieldset>${unavailable}</li>`;
 }
 
-// One operation's inner card: every function, grouped by category, in the catalog's order,
-// so both cards list the same functions in the same order.
+// One operation's inner card: every capability in one alphabetical list (Owner direction,
+// DL-242), so both cards list the same capabilities in the same order.
 function operationCard(op, functions, view, draft, roles, busy, editable) {
-  const groups = [];
-  for (const fn of functions) {
-    const category = fn.category ?? "devices";
-    let group = groups.find((g) => g.category === category);
-    if (!group) {
-      group = { category, items: [] };
-      groups.push(group);
-    }
-    group.items.push(functionEntry(fn, op, view, draft, roles, busy, editable));
-  }
-  const body = groups.map((g) => html`<h4 class="care-heading settings-category">${S.categories[g.category] ?? g.category}</h4><ul class="care-list settings-functions">${g.items}</ul>`);
+  const items = sortedFunctions(functions).map((fn) => functionEntry(fn, op, view, draft, roles, busy, editable));
+  const body = html`<ul class="care-list settings-functions">${items}</ul>`;
   return html`<section class="settings-operation-card" data-operation-card="${op}" aria-labelledby="settings-${op}-title"><h3 id="settings-${op}-title" class="care-heading">${S[op]}</h3>${body}</section>`;
 }
 
@@ -321,11 +321,12 @@ function refreshBlock(view, settings, busy) {
   const when = catalog.refreshed_at ? S.refreshedAt(new Date(catalog.refreshed_at).toLocaleString()) : S.neverRefreshed;
   const suggested = catalog.refresh_suggested ? html`<p class="notice" data-refresh-suggested>${S.refreshSuggested}</p>` : "";
   const refreshing = settings && settings.pending === "refresh" ? html`<p role="status" class="subject-meta">${S.refreshing}</p>` : "";
-  const result = settings && settings.refreshed ? refreshResult(settings.refreshed) : "";
+  const result = settings && settings.refreshed ? refreshResult(settings.refreshed, view) : "";
   return html`<div class="settings-refresh" data-settings-refresh><p class="subject-meta">${when} ${S.refreshNoGrant}</p>${suggested}${refreshing}${result}<p><button type="button" class="button outlined" data-action="settings-refresh" data-card="permissions" aria-label="${S.refreshLabel}"${busy ? html` disabled` : ""}>${S.refresh}</button></p></div>`;
 }
 
-function refreshResult(r) {
+function refreshResult(r, view) {
+  const named = (id) => functionName((view.functions ?? []).find((f) => f.function === id) ?? id);
   const lists = [
     [S.refreshNew, r.new],
     [S.refreshReturned, r.returned],
@@ -333,7 +334,7 @@ function refreshResult(r) {
     [S.refreshChanged, r.changed],
   ]
     .filter(([, names]) => names.length)
-    .map(([label, names]) => html`<li>${S.refreshResultNames(label, names.map(functionName))}</li>`);
+    .map(([label, names]) => html`<li>${S.refreshResultNames(label, names.map(named))}</li>`);
   return html`<div role="status" data-refresh-result><p class="success">${S.refreshResult(r)}</p>${lists.length ? html`<ul class="care-list">${lists}</ul>` : ""}</div>`;
 }
 

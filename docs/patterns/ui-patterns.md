@@ -340,13 +340,13 @@ not saved yet" notice remains only as a fallback.
 
 **Several surfaces on one page (DL-236).** Each independently editable card has its own Save, unsaved
 state, error and discard, and registers its own source with the guard; saving one card never commits
-or discards another. Core Settings' Roles, Function permissions and Room Postures cards follow this.
+or discards another. Core Settings' Roles, Capability permissions (named Function permissions before DL-242) and Room Postures cards follow this.
 *Save and leave* runs each unsaved card's own save, with that card's own confirmation (for example a
 role, Posture or caretaker removal), and moves only after all succeed.
 
-**One card, two operations (DL-237).** Core Settings' Function permissions card holds two inner cards,
+**One card, two operations (DL-237).** Core Settings' Capability permissions card holds two inner cards,
 **Can view** and **Can control**, side by side where the width allows and stacked when narrow, listing the
-same capabilities in the same order, grouped by category. Where an operation does not apply the inner card
+same capabilities in the same order, alphabetically by name with no category groups (DL-242). Where an operation does not apply the inner card
 says *Not applicable* instead of a checkbox. Every checkbox's accessible name gives the capability, the role
 and the operation. The outer card owns the one Save and Cancel for both; the inner cards have none.
 *Refresh Capabilities*, for administrators only, sits on the same card and reports what it found; it never

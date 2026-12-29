@@ -542,7 +542,7 @@ async def test_vocabulary_persists_and_survives_reconfigure_and_reload(
     # Capability eligibility comes from the domain and device class, never the name.
     assert {o["id"] for o in place["capabilities"]["temperature"]} == {KITCHEN_TEMP}
     assert {o["id"] for o in place["capabilities"]["humidity"]} == {KITCHEN_HUMIDITY}
-    assert {o["id"]: o["in_area"] for o in place["capabilities"]["weather"]} == {WEATHER: False}
+    assert "weather" not in place["capabilities"]  # a Person capability (DL-242)
     assert place["capability_ids"][:2] == ["lighting", "covers"]
     saved = await _call(
         client,

@@ -18,12 +18,15 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.htbw.capability_catalog import (
     PERMISSION_CAPABILITIES,
     CatalogEntry,
     apply_refresh,
+    async_capability_names,
     build_live,
     differences,
     effective_operations,
@@ -234,7 +237,9 @@ def test_the_record_is_read_whole_or_not_at_all() -> None:
         {"capability_catalog": {"refreshed": None, "capabilities": {}}},
     ]
     toaster = copy.deepcopy(good)
-    toaster["capability_catalog"]["capabilities"]["toaster"] = toaster["capability_catalog"][
+    # Not a capability identifier: neither described in the catalog nor shaped like a
+    # derived one (DL-242), which is a Home Assistant domain or domain.device_class.
+    toaster["capability_catalog"]["capabilities"]["Toaster Oven"] = toaster["capability_catalog"][
         "capabilities"
     ]["lighting"]
     broken.append(toaster)
@@ -295,3 +300,103 @@ async def test_the_live_view_comes_from_home_assistants_registry(hass: HomeAssis
         supported_features=FEATURE_CALENDAR_CREATE_EVENT,
     )
     assert build_live(hass)["calendar"].control is True
+
+
+# --- DL-242: the catalog is what Home Assistant has --------------------------------------
+
+
+async def test_every_household_capability_home_assistant_has_is_in_the_catalog(
+    hass: HomeAssistant,
+) -> None:
+    """BW-REQ-2380, BW-REQ-2381, BW-REQ-2382, BW-REQ-2383: described capabilities first,
+    then every other primary entity's capability, derived from Home Assistant's own
+    classification; only Home Assistant's own machinery is left out, and a device's
+    adjustments are part of its device."""
+    devices = dr.async_get(hass)
+    entry = MockConfigEntry(domain="synthetic")
+    entry.add_to_hass(hass)
+    feed = devices.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("synthetic", "forecast")},
+        entry_type=dr.DeviceEntryType.SERVICE,
+    )
+    speaker = devices.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("synthetic", "speaker")}
+    )
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "sensor", "synthetic", "wind", original_device_class="wind_speed", device_id=feed.id
+    )
+    registry.async_get_or_create(
+        "sensor", "synthetic", "gust", original_device_class="wind_speed", device_id=feed.id
+    )
+    registry.async_get_or_create("media_player", "synthetic", "speaker", device_id=speaker.id)
+    registry.async_get_or_create("number", "synthetic", "bass", device_id=speaker.id)
+    registry.async_get_or_create("button", "synthetic", "doorbell_chime")
+    registry.async_get_or_create("conversation", "synthetic", "assistant")
+    registry.async_get_or_create("automation", "synthetic", "morning")
+    registry.async_get_or_create(
+        "sensor", "backup", "last_backup", original_device_class="timestamp"
+    )
+    registry.async_get_or_create("sensor", "ms365_mail", "inbox_unread")
+    hass.services.async_register("button", "press", lambda call: None)
+    live = build_live(hass)
+    assert set(live) == {
+        "media",
+        "ai_conversation",
+        "mail",
+        "sensor.wind_speed",
+        "button",
+    }, "machinery, Home Assistant's own integrations and a speaker's bass are not capabilities"
+    # A derived capability: one entry for both wind sensors, a Person capability because
+    # every entity providing it belongs to a service; viewed, and not operated, since the
+    # sensor domain offers no action.
+    assert live["sensor.wind_speed"] == CatalogEntry(True, False, ("synthetic",), "person")
+    # A standalone button is a Place capability, operated through its domain's action.
+    assert live["button"] == CatalogEntry(True, True, ("synthetic",), "place")
+    # Described Person capabilities keep their catalog scope.
+    assert live["mail"].scope == "person" and live["ai_conversation"].scope == "person"
+    assert live["media"].scope == "place"
+
+
+async def test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any_other(
+    hass: HomeAssistant,
+) -> None:
+    """BW-REQ-2380, BW-REQ-2383: a Refresh records a derived capability with its scope, it
+    permits no role until one is chosen, and the evaluator decides it like any described one."""
+    registry = er.async_get(hass)
+    registry.async_get_or_create("button", "synthetic", "garage_chime")
+    hass.services.async_register("button", "press", lambda call: None)
+    live = build_live(hass)
+    content: dict[str, Any] = {}
+    result = apply_refresh(content, live=live, actor=ACTOR, at=AT)
+    assert result.new == ("button",)
+    assert content["capability_catalog"]["capabilities"]["button"]["scope"] == "place"
+    _refreshed, stored = stored_catalog(content)
+    effective = effective_operations(stored, live)
+    assert effective["button"] == BOTH
+    household: dict[str, Any] = {}
+    trust: dict[str, Any] = {}
+    nobody = evaluate_function(
+        household, trust, effective, resolved_person_id=None, function="button", operation="control"
+    )
+    assert nobody.outcome is FunctionOutcome.NOT_PERMITTED
+    apply_function_permissions(
+        trust, changes={"button": {"control": ["guest"]}}, roles={"guest"}, actor=ACTOR, at=AT
+    )
+    permitted = evaluate_function(
+        household, trust, effective, resolved_person_id=None, function="button", operation="control"
+    )
+    assert permitted.outcome is FunctionOutcome.ROLE_PERMITS
+    # A record written before DL-242, without a scope, is still read (as a Place capability).
+    old: dict[str, Any] = copy.deepcopy(content)
+    del old["capability_catalog"]["capabilities"]["button"]["scope"]
+    assert stored_catalog(old)[1]["button"].entry.scope == "place"
+
+
+async def test_derived_capabilities_have_home_assistants_own_names(hass: HomeAssistant) -> None:
+    """BW-REQ-2380: a derived capability is named by Home Assistant, never invented."""
+    names = await async_capability_names(hass, ["sensor.wind_speed", "button", "lighting"])
+    assert "lighting" not in names, "a described capability keeps the panel's own name"
+    assert names.get("sensor.wind_speed") in (None, "Wind speed")
+    assert names.get("button") in (None, "Button")

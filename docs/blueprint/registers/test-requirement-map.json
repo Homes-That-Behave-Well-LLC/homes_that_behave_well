@@ -1393,7 +1393,7 @@
    "basis": "Test name and assertions checked against the requirement statement (2026-12-27)"
   },
   {
-   "test": "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function",
+   "test": "tests/frontend/settings.test.mjs::BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically",
    "requirements": [
     "BW-REQ-2320",
     "BW-REQ-2331",

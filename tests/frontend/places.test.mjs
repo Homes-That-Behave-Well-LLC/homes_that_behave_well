@@ -50,6 +50,8 @@ import {
   targetOptions,
   vocabularyWith,
   capabilityChoices,
+  capabilityLabel,
+  capabilityRetired,
   groupOptions,
   groupProblem,
   labelChoices,
@@ -1371,6 +1373,28 @@ test("capability choices are global: every available resource anywhere, never Ar
   assert.deepEqual(capabilityChoices(dark, blank), []);
   // ...but a group's own capability always is.
   assert.deepEqual(capabilityChoices(dark, { ...blank, capability: "lighting" }), ["lighting"]);
+});
+
+test("BW-REQ-2380, BW-REQ-2384: derived capabilities carry Home Assistant's names; a saved group of a capability no longer a Room's is kept, inactive", () => {
+  const place = {
+    capability_ids: ["lighting", "sensor.wind_speed", "button"],
+    capability_names: { "sensor.wind_speed": "Wind speed", button: "Button" },
+    capabilities: {
+      lighting: [{ id: "light.a", in_scope: true, available: true }],
+      "sensor.wind_speed": [{ id: "sensor.wind", in_scope: false, available: true }],
+      button: [{ id: "button.chime", in_scope: true, available: true }],
+    },
+  };
+  const blank = { name: "", capability: "", targets: [], labels: [] };
+  assert.deepEqual(capabilityChoices(place, blank), ["button", "lighting", "sensor.wind_speed"]);
+  assert.equal(capabilityLabel("sensor.wind_speed", place), "Wind speed");
+  assert.equal(capabilityLabel("lighting", place), "Lighting");
+  // Weather follows the Person now (DL-242): a Room's saved Weather group is kept and still
+  // shows its capability, marked as no longer used by the Room.
+  const weather = { ...blank, name: "Forecast", capability: "weather" };
+  assert.equal(capabilityRetired(place, weather), true);
+  assert.equal(capabilityRetired(place, { ...blank, capability: "lighting" }), false);
+  assert.ok(capabilityChoices(place, weather).includes("weather"));
 });
 
 test("the Capability list is alphabetical by shown name; Choose... first; selection and identifiers kept", () => {

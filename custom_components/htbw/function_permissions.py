@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from .capability_catalog import PERMISSION_CAPABILITIES
+from .capability_catalog import PERMISSION_CAPABILITIES, is_capability
 from .household_roles import GUEST_ROLE, role_registry
 
 SECTION_FUNCTION_PERMISSIONS = "function_permissions"
@@ -64,8 +64,8 @@ OPERATION_VIEW = "view"
 OPERATION_CONTROL = "control"
 OPERATIONS = (OPERATION_VIEW, OPERATION_CONTROL)
 
-# Every function a permission may name: the catalog's capabilities that can be viewed or
-# operated (DL-237).
+# The functions ``CATALOG`` describes that can be viewed or operated (DL-237). A permission
+# may also name a derived capability (DL-242): ``capability_catalog.is_capability``.
 FUNCTIONS: tuple[str, ...] = PERMISSION_CAPABILITIES
 # Home Assistant domain names permissions were saved under before DL-237, and the catalog
 # identifier each is read as. A domain the catalog names alike (climate, lock, ...) needs none.
@@ -124,7 +124,7 @@ def function_permissions(content: Mapping[str, Any]) -> dict[str, FunctionPermis
     result: dict[str, FunctionPermission] = {}
     for key, raw in stored.items():
         function = LEGACY_FUNCTIONS.get(key, key)
-        if function not in FUNCTIONS or function in result:
+        if not isinstance(function, str) or not is_capability(function) or function in result:
             raise ValueError("Unknown or repeated function")
         if not isinstance(raw, dict) or set(raw) != _FIELDS or not _evidence(raw["changed"]):
             raise ValueError("Malformed function permission")
@@ -158,7 +158,7 @@ def apply_function_permissions(
     allowed = set(roles)
     current = function_permissions(content)
     for function, operations in changes.items():
-        if function not in FUNCTIONS or not set(operations) <= set(OPERATIONS):
+        if not is_capability(function) or not set(operations) <= set(OPERATIONS):
             raise FunctionPermissionError(ERR_INVALID)
         for chosen in operations.values():
             if not set(chosen) <= allowed:
@@ -245,7 +245,7 @@ def evaluate_function(
     saved has the Guest role and is still that Person. Raises ``ValueError`` for an unknown
     function or operation.
     """
-    if function not in FUNCTIONS or operation not in OPERATIONS:
+    if not is_capability(function) or operation not in OPERATIONS:
         raise ValueError("Unknown function or operation")
     profile = PROFILE_GUEST if resolved_person_id is None else PROFILE_PERSON
 

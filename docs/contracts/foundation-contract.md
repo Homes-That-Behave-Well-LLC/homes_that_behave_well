@@ -5,6 +5,8 @@
 > [../models/room.md](../models/room.md), [../models/asset.md](../models/asset.md),
 > [../models/person-and-identity.md](../models/person-and-identity.md),
 > [../models/pet.md](../models/pet.md) (consolidated Pet model, Issue #144).
+> Revised 2026-12-28 (DL-242): adds *Capability catalog from Home Assistant* and *Home and Person
+> resources*.
 > Revised 2026-12-19 (DL-191 to DL-196, Issue #226): adds *Foundation platform contracts*,
 > incorporating the Owner-approved DEC-03, DEC-04, DEC-08, DEC-09, DEC-10 and DEC-12.
 > Revised 2026-12-20 (DL-195, Issue #226): *IF-11 base contract* adds the base IF-11 clauses DEC-10
@@ -332,6 +334,52 @@ Reasoning Person-scoped; see the Concierge contract, *Knowledge Concierge (DL-24
 - A saved Role or Function Permissions change applies to every authorization evaluated after it is
   saved; there is no separate emergency revocation, and no session or cached authorization outlives a
   saved change. Identity continuity is separate and follows the Identity expiration contract.
+
+### Capability catalog from Home Assistant (DL-242)
+
+Owner-approved 2026-12-28 (DL-242). It narrows DL-237 clause 1 (the catalog was a fixed list) and keeps
+every other DL-237 and DL-240 rule: Refresh never grants, a new capability permits no role, an
+unavailable one is kept but ineffective, and Operational Trust evaluates every request.
+
+- The capability catalog lists every household capability the installed Home Assistant integrations
+  provide, with no category limit. The capabilities BehavesWell describes (lighting, temperature, mail,
+  AI Conversation and others) keep their names and rules; every other enabled, visible, primary entity
+  is a derived capability named by Home Assistant's own classification: its entity domain, and for a
+  sensor or binary sensor its device class, or the domain alone when it has none. A derived capability
+  is shown under Home Assistant's own name for it.
+- Only Home Assistant's own machinery is left out: automations, scripts, People, zones, updates, device
+  trackers, and the entities of the Backup and Supervisor integrations and of BehavesWell itself. A
+  button, number, select or text entity on a device that already provides a capability is part of that
+  device's capability, not a capability of its own.
+- Whether a capability can be viewed and operated comes from Home Assistant: a derived capability can
+  be viewed, and operated only where its domain offers an action that is not only a query. No vendor
+  names a capability: AI Conversation, AI Tasks, Speech-to-text and Text-to-speech are the same whatever
+  provider Home Assistant has, and a second AI Task entity (such as an evaluation task) is part of AI
+  Tasks.
+- Each capability has a scope. A Person capability follows the Person and is set up for a Person: mail,
+  calendars, to-do lists, news, weather, AI Conversation, AI Tasks and phone notifications. A Place
+  capability lives in a Room and is offered by Room Vocabulary: devices, sensors, scenes, speech and
+  Asset readings. A derived capability is a Person capability when every entity providing it belongs to
+  a device Home Assistant marks as a service, and a Place capability otherwise.
+- A Room's saved vocabulary group whose capability is no longer a Room capability is kept, shown as no
+  longer used by the Room, and removed only by the household.
+- Core Settings presents these as *Capability permissions*, one alphabetical list by shown name in both
+  the Can view and the Can control card.
+
+### Home and Person resources (DL-242)
+
+Owner-approved 2026-12-28 (DL-242), building on DL-84, DL-85 and DL-115. No Store is added: Home
+bindings are household configuration in `htbw.household`, a Person's in that Person's partition.
+
+- Core Settings defines the Home's own mailbox and calendar, independent of any Room and of any Person.
+  The Guest profile is not their owner and no Guest Person is created (DL-228).
+- Who may view or act on the Home's mailbox and calendar is decided by Capability permissions for Mail
+  and Calendar, role by role; nothing is granted by defining them.
+- A Person's own mailbox and calendar are connected in that Person's Setup, offered only where the
+  Person's role may use the capability, and stay private to that Person unless shared through a
+  delegated grant.
+- A binding names Home Assistant's own entity by its stable identifier; when the entity is missing it is
+  kept and shown unavailable, never replaced by another (DL-240 clause 2).
 
 ### Framework-aligned object presentation (DL-239, DL-241)
 

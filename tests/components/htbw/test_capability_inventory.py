@@ -213,13 +213,14 @@ async def test_discovery_reflects_what_home_assistant_actually_has(
 ) -> None:
     client = await hass_ws_client(hass)
     place = await _place(client, home["den"].id)
-    # Nothing configured provides covers, climate, media or calendars: no candidates,
-    # so the panel offers no such capability.
-    for capability in ("covers", "climate", "media", "calendar"):
+    # Nothing configured provides covers, climate or media: no candidates, so the panel
+    # offers no such capability.
+    for capability in ("covers", "climate", "media"):
         assert place["capabilities"][capability] == []
-    # General Reasoning is never offered (DL-93).
+    # Person capabilities follow the Person, never a Room (DL-242): not offered here.
+    person = {"calendar", "todo", "news", "weather", "mail", "ai_conversation", "ai_tasks"}
+    assert not person & set(place["capability_ids"])
     assert "reasoning" not in place["capability_ids"]
-    assert "news" in place["capability_ids"]
 
 
 async def test_entity_first_classification_of_multifunction_devices(
@@ -300,14 +301,11 @@ async def test_information_without_an_area_is_offered_under_show_all(
 ) -> None:
     client = await hass_ws_client(hass)
     place = await _place(client, home["kitchen"].id)
-    # Uniform filtering (DL-170 F): weather with no Area is offered under Show all, like
-    # every other resource with no Area; no capability has a geographic exception.
-    assert _ids(place, "weather") == {WEATHER}
-    assert _option(place, "weather", WEATHER)["in_scope"] is False
-    # A feed in the Data Closet is News, offered under Show all; a doorbell event is
-    # not News: the providing integration decides, never the name.
-    assert _ids(place, "news") == {NEWS}
-    assert _option(place, "news", NEWS)["in_scope"] is False
+    # Weather and News are Person capabilities (DL-242): information follows the Person,
+    # so neither is offered to a Room, and neither resource appears under another one.
+    assert "weather" not in place["capabilities"] and "news" not in place["capabilities"]
+    offered = {o["id"] for options in place["capabilities"].values() for o in options}
+    assert WEATHER not in offered and NEWS not in offered
     # An ordinary light with no Area is not household-wide: Show all only.
     assert _option(place, "lighting", UNASSIGNED_LIGHT)["in_scope"] is False
 

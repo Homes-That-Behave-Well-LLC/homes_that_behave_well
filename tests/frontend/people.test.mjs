@@ -101,7 +101,7 @@ test("BW-REQ-2289, BW-REQ-2290: Guest's pages use the approved wording and show 
   assert.ok(!/will never be attributed|visitor|non-household|not a member of the household/i.test(overview));
   // DL-235: Guest uses the household's Guest role; what it may use is chosen in Settings.
   assert.match(overview, /data-guest-role>Uses the Guest role<\/span>/);
-  assert.match(overview, /A function nobody chose for it can&#39;t be used, and identity checks and confirmations still apply\./);
+  assert.match(overview, /A capability nobody chose for it can&#39;t be used, and identity checks and confirmations still apply\./);
   assert.ok(!overview.includes("data-guest-settings"), "no Settings link for a viewer who can't change it");
   assert.match(renderGuestOverview({ isAdmin: true }).value, /<a href="\/htbw\/settings" data-nav data-guest-settings>Open Settings<\/a>/);
   assert.match(overview, /<aside class="overview-side"[\s\S]*No activity to show for guests yet\./);

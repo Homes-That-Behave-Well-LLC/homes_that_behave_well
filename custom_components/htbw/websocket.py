@@ -28,6 +28,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.loader import async_get_integration
 
 from .authorization import linked_person_id
+from .capability_catalog import async_capability_names
 from .commissioning import (
     CommissioningError,
     Holder,
@@ -54,7 +55,6 @@ from .const import DOMAIN, MERGED_ID_PREFIX, RECORD_PLACE, InteractionFunction
 from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
-from .function_permissions import FUNCTIONS
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
@@ -82,11 +82,11 @@ from .role_settings import (
     async_refresh_capabilities,
     async_save_postures,
     async_save_settings,
-    settings_view,
+    async_settings_view,
 )
 from .room_config import unsupported_assignments, validate_selections
 from .storage import PlaceRecord, new_place_id, put
-from .subjects import get_place, household_entry, list_places
+from .subjects import get_place, household_entry, list_places, room_derived_capabilities
 from .subjects import reference_label as unmerge_label
 from .vocabulary import VocabularyError, VocabularyGroup, validate_function_names, validate_groups
 
@@ -212,8 +212,8 @@ def ws_places_list(
     {probatio.Required("type"): COMMAND_PLACES_GET, probatio.Required("area_id"): str}
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@callback
-def ws_places_get(
+@websocket_api.async_response
+async def ws_places_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """One Place; administrators also receive its references and edit candidates."""
@@ -226,6 +226,9 @@ def ws_places_get(
         return
     # Room Posture (DL-236): participation, and the current posture for whoever may see it.
     place["posture"] = posture_view(hass, entry, msg["area_id"], connection.user)
+    if "capability_ids" in place:
+        # Home Assistant's own names for the derived capabilities (DL-242).
+        place["capability_names"] = await async_capability_names(hass, place["capability_ids"])
     connection.send_result(msg["id"], place)
 
 
@@ -477,7 +480,10 @@ def _vocabulary_input(
     try:
         groups = (
             validate_groups(
-                hass, msg["vocabulary"], [g for holder in holders for g in holder.groups]
+                hass,
+                msg["vocabulary"],
+                [g for holder in holders for g in holder.groups],
+                room_derived_capabilities(hass),
             )
             if "vocabulary" in msg
             else union_groups(holders)
@@ -907,7 +913,7 @@ async def ws_settings_roles_get(
     if (entry := household_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
-    connection.send_result(msg["id"], settings_view(hass, entry))
+    connection.send_result(msg["id"], await async_settings_view(hass, entry))
 
 
 @websocket_api.websocket_command(
@@ -917,7 +923,8 @@ async def ws_settings_roles_get(
         probatio.Optional("renames", default=dict): {str: str},
         probatio.Optional("retires", default=list): [str],
         probatio.Optional("permissions", default=dict): {
-            probatio.In(FUNCTIONS): {probatio.In(FUNCTION_OPERATIONS): [str]}
+            # Any catalog identifier, described or derived (DL-242); the save checks it.
+            str: {probatio.In(FUNCTION_OPERATIONS): [str]}
         },
         # Caretaker eligibility by role identifier or new-role key (DL-237).
         probatio.Optional("eligibility", default=dict): {str: bool},
@@ -950,7 +957,7 @@ async def ws_settings_roles_save(
     except SettingsError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], settings_view(hass, entry))
+    connection.send_result(msg["id"], await async_settings_view(hass, entry))
 
 
 @websocket_api.websocket_command(
@@ -986,7 +993,7 @@ async def ws_settings_postures_save(
     except SettingsError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], settings_view(hass, entry))
+    connection.send_result(msg["id"], await async_settings_view(hass, entry))
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})
@@ -1008,7 +1015,9 @@ async def ws_settings_capabilities_refresh(
     except SettingsError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], {"refresh": result, **settings_view(hass, entry)})
+    connection.send_result(
+        msg["id"], {"refresh": result, **(await async_settings_view(hass, entry))}
+    )
 
 
 @websocket_api.websocket_command(

@@ -1625,10 +1625,10 @@
    "readiness": {
     "defined": "yes",
     "owner_approved": "yes",
-    "implemented": "no",
-    "automated_verified": "no",
-    "ha_dev_runtime_verified": "no",
-    "owner_accepted": "no",
+    "implemented": "partial",
+    "automated_verified": "partial",
+    "ha_dev_runtime_verified": "partial",
+    "owner_accepted": "partial",
     "release_ready": "no"
    },
    "issues": [],

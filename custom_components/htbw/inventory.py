@@ -4,20 +4,21 @@ Home Assistant knows what exists; this module reports it. For every configured
 integration entry it lists the resources the entry exposes through Home Assistant's own
 registries, its registered actions, and each resource's state:
 
-- ``commissionable``: classified to one or more Devices & Capabilities capabilities by the
-  same rule discovery and saving use (``vocabulary.target_capable``);
-- ``requires_governance``: a resource kind with an architectural owner, such as a
-  conversation agent (General Reasoning, DL-93, OD-100) or a speech provider, which is
-  discovered but never commissioned here;
-- ``not_household``: Home Assistant machinery, such as an automation or an update;
+- ``commissionable``: classified to one or more catalog capabilities, described or derived
+  from Home Assistant's own classification (DL-242), by the same rule discovery and saving
+  use (``vocabulary.entity_capable``);
+- ``not_household``: Home Assistant machinery, such as an automation or an update, or an
+  integration describing Home Assistant itself (``vocabulary.EXCLUDED_PLATFORMS``);
 - ``excluded_category``: a configuration or diagnostic entity (DL-165);
-- ``unclassified``: exposed, but no governed capability matches (reported, not hidden);
+- ``unclassified``: exposed, but no capability matches, such as a device's button that is
+  part of the device's own capability (reported, not hidden);
 - ``disabled`` or ``hidden``: turned off or hidden in Home Assistant.
 
 ``available`` is separate: a resource may be commissionable and currently unavailable.
 Nothing is inferred from an integration's presence or a friendly name, no integration's
 internal storage is read, and nothing is written. This is a read model over the one
-capability registry (``vocabulary.CAPABILITIES``), never a second one.
+capability catalog (``vocabulary.CATALOG`` and its derived capabilities), never a second
+one.
 """
 
 from __future__ import annotations
@@ -30,26 +31,15 @@ from homeassistant.helpers import entity_registry as er
 
 from .vocabulary import (
     CAPABILITIES,
+    CATALOG,
+    EXCLUDED_PLATFORMS,
+    NOT_HOUSEHOLD,
+    derived_capability,
     device_capable,
     entity_available,
     entity_capable,
     entity_device_class,
 )
-
-# Entity domains with an architectural owner elsewhere: discovered, never commissioned
-# here until that owner governs it.
-REQUIRES_GOVERNANCE: dict[str, str] = {
-    "conversation": "general_reasoning",
-    "ai_task": "general_reasoning",
-    "stt": "speech_provider",
-    "tts": "speech_provider",
-    "wake_word": "speech_provider",
-    "notify": "announcement",
-    "scene": "scene",
-}
-
-# Home Assistant machinery rather than a household capability.
-NOT_HOUSEHOLD = frozenset({"automation", "script", "person", "zone", "update", "device_tracker"})
 
 
 def entity_status(
@@ -63,13 +53,13 @@ def entity_status(
         return "hidden", [], None
     if entry.entity_category is not None:
         return "excluded_category", [], entry.entity_category.value
-    capabilities = [c for c in CAPABILITIES if entity_capable(hass, entry.entity_id, c)]
+    if domain in NOT_HOUSEHOLD or entry.platform in EXCLUDED_PLATFORMS:
+        return "not_household", [], None
+    capabilities = [c for c in CATALOG if entity_capable(hass, entry.entity_id, c)]
+    if not capabilities and (derived := derived_capability(hass, entry)) is not None:
+        capabilities = [derived]
     if capabilities:
         return "commissionable", capabilities, None
-    if domain in REQUIRES_GOVERNANCE:
-        return "requires_governance", [], REQUIRES_GOVERNANCE[domain]
-    if domain in NOT_HOUSEHOLD:
-        return "not_household", [], None
     return "unclassified", [], None
 
 

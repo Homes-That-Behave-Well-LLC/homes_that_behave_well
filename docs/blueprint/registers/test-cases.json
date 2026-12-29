@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1031,
+  "cases": 1035,
   "cited": 72,
-  "file_level_only": 959
+  "file_level_only": 963
  },
  "entries": [
   {
@@ -196,6 +196,73 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2331"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_every_household_capability_home_assistant_has_is_in_the_catalog",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2380, BW-REQ-2381, BW-REQ-2382, BW-REQ-2383: described capabilities first,",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2380",
+    "BW-REQ-2381",
+    "BW-REQ-2382",
+    "BW-REQ-2383"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any_other",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2380, BW-REQ-2383: a Refresh records a derived capability with its scope, it permits no",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2380",
+    "BW-REQ-2383"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_capability_catalog.py::test_derived_capabilities_have_home_assistants_own_names",
+   "file": "tests/components/htbw/test_capability_catalog.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2380: a derived capability is named by Home Assistant, never invented.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2380"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -21286,6 +21353,30 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/places.test.mjs::BW-REQ-2380, BW-REQ-2384: derived capabilities carry Home Assistant's names; a saved group of a capability no longer a Room's is kept, inactive",
+   "file": "tests/frontend/places.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2380, BW-REQ-2384: derived capabilities carry Home Assistant's names; a saved group of a capability no longer a Room's is kept, inactive",
+   "cites": [],
+   "components": [
+    "CMP-APP"
+   ],
+   "capabilities": [
+    "CAP-001",
+    "CAP-003"
+   ],
+   "mapping_level": "file",
+   "requirement_link": "FEATURE-LEVEL ONLY (requirement mapping pending, WP-03)",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/places.test.mjs::the Capability list is alphabetical by shown name; Choose... first; selection and identifiers kept",
    "file": "tests/frontend/places.test.mjs",
    "runner": "node:test",
@@ -23020,10 +23111,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::function first: a Can view card and a Can control card, each listing every function",
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "function first: a Can view card and a Can control card, each listing every function",
+   "behaviour": "BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -23997,8 +24088,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 300,
-  "FEATURE-LEVEL ONLY": 630,
+  "REQUIREMENT": 303,
+  "FEATURE-LEVEL ONLY": 631,
   "UNRESOLVED": 101
  }
 }

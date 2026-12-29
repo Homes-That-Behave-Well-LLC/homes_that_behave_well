@@ -44,6 +44,7 @@ AI_TASK = "ai_task.openai_ai_task"
 STT = "stt.openai_stt"
 TTS = "tts.openai_tts"
 SHOPPING = "todo.shopping_list"
+SCENE = "scene.movie_night"
 PIANO = "sensor.grand_piano"
 LOANED = "sensor.loaned_painting"
 AI_DIAGNOSTIC = "sensor.asset_intelligence_count"
@@ -163,6 +164,9 @@ async def home(hass: HomeAssistant) -> dict[str, Any]:
     shopping = h.integration("shopping_list", "Shopping list")
     h.entity(shopping, SHOPPING, state="2")
 
+    scenes = h.integration("scene_provider", "Scenes")
+    h.entity(scenes, SCENE, state="unknown")
+
     assets = h.integration("asset_intelligence", "Asset Intelligence")
     h.entity(assets, PIANO, device_id=h.device(assets, "Grand Piano", den.id), state="ok")
     h.entity(assets, LOANED, device_id=h.device(assets, "Loaned Painting", None), state="ok")
@@ -213,7 +217,9 @@ async def test_inventory_covers_every_configured_integration(
     assert state(AIRQ_HCHO) == ("commissionable", ["formaldehyde"], None)
     assert state(AIRQ_NOISE) == ("commissionable", ["noise"], None)
     assert state(AIRQ_MOLD) == ("commissionable", ["airq_mold_index"], None)
-    assert state(AIRQ_HEALTH)[0] == "unclassified"  # reported, not forced into a capability
+    # A reading Home Assistant gives no device class is the derived Sensor capability (DL-242).
+    assert state(AIRQ_HEALTH) == ("commissionable", ["sensor"], None)
+    # A device's own adjustment is part of its device, not a capability of its own (DL-242).
     assert state(AIRQ_LED)[0] == "unclassified"
     assert state(DISABLED)[0] == "disabled"
     assert len({found[e]["device_id"] for e in (AIRQ_T, AIRQ_DEW, AIRQ_CO2, AIRQ_NOISE)}) == 1
@@ -223,12 +229,14 @@ async def test_inventory_covers_every_configured_integration(
     assert state(VOICE_SPEAKER) == ("commissionable", ["media"], None)
     assert state(VOICE_SWITCH) == ("excluded_category", [], "config")
     assert state(SONOS_LOUDNESS) == ("excluded_category", [], "config")
-    assert state(VOICE_BUTTON)[0] == "unclassified"  # a button event is not a remote
-    # OpenAI: discovered, never commissionable; General Reasoning stays governed (DL-93).
-    assert state(CONVERSATION) == ("requires_governance", [], "general_reasoning")
-    assert state(AI_TASK) == ("requires_governance", [], "general_reasoning")
-    assert state(STT) == ("requires_governance", [], "speech_provider")
-    assert state(TTS) == ("requires_governance", [], "speech_provider")
+    # A button event is not a remote: it is the derived Event capability (DL-242).
+    assert state(VOICE_BUTTON) == ("commissionable", ["event"], None)
+    # OpenAI: every capability it provides is in the catalog, by provider-independent names
+    # (DL-240 clause 1, DL-242).
+    assert state(CONVERSATION) == ("commissionable", ["ai_conversation"], None)
+    assert state(AI_TASK) == ("commissionable", ["ai_tasks"], None)
+    assert state(STT) == ("commissionable", ["speech_to_text"], None)
+    assert state(TTS) == ("commissionable", ["text_to_speech"], None)
     # Shopping List and Asset Intelligence.
     assert state(SHOPPING) == ("commissionable", ["todo"], None)
     assert state(PIANO) == ("commissionable", ["assets"], None)
@@ -267,10 +275,14 @@ async def test_capabilities_are_global_and_resources_place_first(
     assert scope("carbon_dioxide") == {KITCHEN_CO2: True, AIRQ_CO2: False}
     assert scope("formaldehyde") == {AIRQ_HCHO: False}
     assert scope("assets") == {PIANO: False, LOANED: False}
-    assert scope("todo") == {SHOPPING: False}  # no Area: Show all, like everything else
-    # Never offered, anywhere: General Reasoning, speech providers, settings, diagnostics.
+    assert scope("scenes") == {SCENE: False}  # no Area: Show all, like everything else
+    # Speech is a Place capability (DL-242), offered from the Data Closet under Show all.
+    assert scope("speech_to_text") == {STT: False}
+    assert scope("text_to_speech") == {TTS: False}
+    # Never offered to a Room: Person capabilities (AI, lists), settings, diagnostics.
     every = {o["id"] for options in caps.values() for o in options}
-    assert not every & {CONVERSATION, AI_TASK, STT, TTS, VOICE_SWITCH, AI_DIAGNOSTIC}
+    assert not every & {CONVERSATION, AI_TASK, SHOPPING, VOICE_SWITCH, AI_DIAGNOSTIC}
+    assert "todo" not in caps and "ai_conversation" not in caps
     den = (await _call(client, {"type": "htbw/places/get", "area_id": home["den"].id}))["result"]
     assert {o["id"]: o["in_scope"] for o in den["capabilities"]["assets"]} == {
         PIANO: True,
@@ -295,8 +307,8 @@ async def test_resources_carry_device_and_area_names_for_display_only(
     assert (co2[AIRQ_CO2]["device_name"], co2[AIRQ_CO2]["area_name"]) == ("airQ-Den", "Den")
     assert co2[AIRQ_CO2]["in_scope"] is False
     # No device and no Area: both absent, never invented.
-    todo = {o["id"]: o for o in kitchen["capabilities"]["todo"]}
-    assert (todo[SHOPPING]["device_name"], todo[SHOPPING]["area_name"]) == (None, None)
+    scenes = {o["id"]: o for o in kitchen["capabilities"]["scenes"]}
+    assert (scenes[SCENE]["device_name"], scenes[SCENE]["area_name"]) == (None, None)
     # Saved vocabulary members carry the same context.
     assert (await _save(client, home["den"].id, [SPEAKERS]))["success"]
     den = await _get(client, home["den"].id)

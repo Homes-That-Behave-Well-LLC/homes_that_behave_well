@@ -191,7 +191,7 @@ def test_each_function_names_many_roles_and_operations_are_never_collapsed() -> 
     ]
     # An unknown function, operation or role is refused.
     for changes in (
-        {"toaster": {"view": ["household"]}},
+        {"Toaster Oven": {"view": ["household"]}},  # not a capability identifier (DL-242)
         {"lighting": {"delete": ["household"]}},
         {"lighting": {"view": ["role~unknown"]}},
     ):
@@ -352,6 +352,8 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "sources": ["synthetic"],
             "room_vocabulary": True,
             "behaveswell": False,
+            "derived": False,
+            "scope": "place",
             "view": [],
             "control": [],
         }

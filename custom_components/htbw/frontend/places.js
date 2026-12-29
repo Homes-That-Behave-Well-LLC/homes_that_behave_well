@@ -17,6 +17,7 @@ import { buildPath } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { SAVE_STATE, saveActionClass, saveState } from "./unsaved-changes.js";
 import {
+  capabilityLabel,
   groupDirty,
   renderVocabularyEditor,
   renderVocabularyView,
@@ -1208,7 +1209,7 @@ function vocabularyOverview(place, isAdmin, setupPath, canChange) {
   } else {
     body = html`<dl class="setup-rows vocabulary-terms">${place.vocabulary.map(
       (group) =>
-        html`<div class="setup-row"><dt><span>${group.name}</span></dt><dd><span class="status">${STRINGS.capabilities[group.capability] ?? group.capability}</span><ul class="references">${group.targets.map(
+        html`<div class="setup-row"><dt><span>${group.name}</span></dt><dd><span class="status">${capabilityLabel(group.capability, place)}</span><ul class="references">${group.targets.map(
           (target) => html`<li>${targetText(target)}</li>`,
         )}</ul></dd></div>`,
     )}</dl>`;

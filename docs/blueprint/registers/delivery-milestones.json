@@ -225,6 +225,7 @@
    "name": "People, Identity and Trust",
    "experience": "An administrator adds household People through native Persons, records each Person's consent, enrolls voices through the Voice Evidence App, and grants delegated access; BehavesWell asserts identity with stated confidence and applies policy and disclosure to every Person-scoped result.",
    "capabilities": [
+    "CAP-012",
     "CAP-020",
     "CAP-021",
     "CAP-022",
@@ -242,6 +243,7 @@
    ],
    "enabling_packages": [],
    "remaining": [
+    "DL-242 Person Setup complete boundary: the capability catalog from Home Assistant with Person and Place capabilities and Capability permissions (WP-24, built in Core 0.20.0); the Home's mailbox and calendar in Core Settings (WP-26, moved from MS-4); each Person's connections (WP-25); the Person's Concierge settings, Persona, provider, preferred voice and Minor instructions (the WP-83 Person Setup part, DL-240 clauses 9 and 10, moved from MS-4)",
     "WP-20 Person discovery and Add Person; WP-21 Person Setup and DL-56 consent records; WP-25 external-resource associations",
     "WP-22 voice enrollment; WP-91 runtime voice matching and speaker plurality; WP-76 Specialized App Standard conformance (shared with MS-5)",
     "WP-23 Identity Assertion and fusion; WP-24 policy, disclosure, autonomy and Delegated Access Grants"
@@ -392,7 +394,8 @@
    ],
    "remaining": [
     "WP-40 Truth Facts (needs WP-31); WP-41 automation interfaces; WP-42 assessment artifacts",
-    "WP-50 Asset absorption; WP-53 stewardship; WP-51 adoption (DEC-17); WP-52 Person Environmental Requirements (DEC-20)"
+    "WP-50 Asset absorption; WP-53 stewardship; WP-51 adoption (DEC-17); WP-52 Person Environmental Requirements (DEC-20)",
+    "GAP-56 solar Stewardship, per-shade solar-exposure configuration (DL-240 clause 13), with WP-53 (allocated by the Owner, DL-242 clause 6)"
    ],
    "deferred": [],
    "acceptance": {
@@ -431,7 +434,6 @@
    "name": "Voice, Concierge, Communication and Continuity",
    "experience": "A household member asks by voice in a Place; Concierge resolves the request against the Room Capability Model and the Person's authority, delivers messages across surfaces, restores experiences and follows the Person, and routes general questions through governed reasoning.",
    "capabilities": [
-    "CAP-012",
     "CAP-023",
     "CAP-042",
     "CAP-070",
@@ -450,9 +452,8 @@
     "WP-31"
    ],
    "remaining": [
-    "WP-26 Home identity and Home-owned resource associations (Home mailbox and calendar, used by delivery): its 12 requirements are LOW-confidence ledger sentences (DL-84, DL-85, DL-107, DL-115) with no contract text, so it needs contract text before it is buildable",
     "WP-60 command resolution and Room Capability Model; WP-61 delivery across surfaces; WP-62 preferences, restoration and Follow-Me",
-    "WP-83 General Reasoning authorization (unresolved); WP-80 IF-11 boundary (Release 2.0 dependency built in 1.0), which also triggers the native reconfigure flow (DL-216, NF-5)",
+    "WP-83 Knowledge Concierge runtime (its Person Setup part moved to MS-2 by DL-242); WP-80 IF-11 boundary (Release 2.0 dependency built in 1.0), which also triggers the native reconfigure flow (DL-216, NF-5)",
     "Concierge behaviours from the Production inventory (Room Posture, learned brightness, speaker profiles, music continuity, TTS and duck volume, alarm state, shade solar exposure) are reconciled against CAP-023, CAP-070 and CAP-080 as each package is specified; Music Assistant or native replacement of a helper is a bounded verification item, never assumed"
    ],
    "deferred": [

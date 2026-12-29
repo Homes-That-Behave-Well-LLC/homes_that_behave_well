@@ -222,6 +222,9 @@ export const STRINGS = Object.freeze({
     chooseCapability: "Choose…",
     whatCalledThis: "What do you call this?",
     noCapabilities: "No configured Home Assistant integration offers a capability yet.",
+    capabilityNotRoom:
+      "This capability now follows each Person rather than a Room, so this Place doesn't use " +
+      "it. It's kept until you remove it.",
     labelFilter: "Filter by Labels",
     labelFilterHint:
       "Optional. Shows devices and entities with any chosen Label. It only narrows the list " +
@@ -305,7 +308,7 @@ export const STRINGS = Object.freeze({
     postureMembersDiffer: "The Areas of this Merged Place hold different postures. Choose one for all of them.",
     postureUnavailable: "The current posture can't be read right now. Check Repairs in Home Assistant.",
     postureHidden: "Your role isn't permitted to see this Place's Room Posture.",
-    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Function permissions.",
+    postureHiddenAdmin: "Choose the roles that may see and change it in Settings, under Capability permissions.",
     // GAP-54 (DL-240): seen, but no choice offered, and why.
     postureControlBlocked: Object.freeze({
       not_permitted: "Your role can see this posture but isn't permitted to change it.",
@@ -315,7 +318,7 @@ export const STRINGS = Object.freeze({
     }),
     postureControlAdmin:
       "To let a role change it, tick that role for Room Posture under Can control in " +
-      "Settings, Function permissions.",
+      "Settings, Capability permissions.",
     postureChange: "Change Room Posture",
     postureChanging: "Changing…",
     postureChanged: (name) => `Room Posture is now ${name}.`,
@@ -368,6 +371,15 @@ export const STRINGS = Object.freeze({
     airq_mold_index: "air-Q Mold-Free Index",
     todo: "To-do lists",
     assets: "Assets (Asset Intelligence)",
+    // Named in the catalog by DL-242; every other capability Home Assistant has is listed by
+    // Home Assistant's own name.
+    mail: "Mail",
+    ai_conversation: "AI Conversation",
+    ai_tasks: "AI Tasks",
+    notifications: "Phone notifications",
+    speech_to_text: "Speech-to-text",
+    text_to_speech: "Text-to-speech",
+    scenes: "Scenes",
     // Home Assistant domains Function Permissions presents (DL-237), by Home Assistant's
     // own names, and BehavesWell's own capabilities (DL-236).
     alarm_control_panel: "Alarm control panel",
@@ -529,14 +541,14 @@ export const STRINGS = Object.freeze({
     discardNewLabel: (name) => `Discard the new role ${name}`,
     addRole: "Add role",
     unnamed: "New role",
-    functionsTitle: "Function permissions",
+    functionsTitle: "Capability permissions",
     functionsIntro:
-      "For each function this home has, choose the roles that may view it and the roles " +
-      "that may control it. A function no role is chosen for can't be used. These choices " +
-      "never skip the identity checks and confirmations a function needs, and never reach " +
+      "For each capability this home's Home Assistant has, choose the roles that may view it " +
+      "and the roles that may control it. A capability no role is chosen for can't be used. " +
+      "These choices never skip the identity checks and confirmations a capability needs, and never reach " +
       "another Person's private calendar, lists or messages.",
-    noFunctions: "No functions are recorded yet. Choose Refresh Capabilities to find them.",
-    permissionsUnavailable: "Function permissions can't be read right now, so none are in effect.",
+    noFunctions: "No capabilities are recorded yet. Choose Refresh Capabilities to find them.",
+    permissionsUnavailable: "Capability permissions can't be read right now, so none are in effect.",
     unavailableFunction: "Not available now: kept, but not in effect",
     // Information popover for each function (DL-240): what it is, when it is available, what
     // each operation permits and doesn't, what provides it now and where it is set up.
@@ -551,60 +563,103 @@ export const STRINGS = Object.freeze({
       now: "Right now",
       where: "Where to change it",
       descriptions: Object.freeze({
-        lighting: "Turns lights on and off and sets their brightness and colour.",
-        covers: "Opens, closes and positions shades, blinds, curtains and other covers.",
-        climate: "Shows and sets heating and cooling: thermostats and HVAC modes.",
-        media: "Shows what is playing and controls media players.",
-        voice_assistant: "Voice satellites people speak to; controlling one includes making announcements through it.",
-        remote: "Sends commands through remotes, such as an infrared or TV remote.",
-        interface: "Screens and apps used to interact with a Place. Commissioned for Room Interaction only.",
-        temperature: "Temperature readings.",
-        humidity: "Relative humidity readings.",
-        dew_point: "Dew point readings.",
-        illuminance: "Light level readings.",
-        carbon_dioxide: "Carbon dioxide (CO₂) readings.",
-        carbon_monoxide: "Carbon monoxide (CO) readings.",
-        voc: "Volatile organic compound (VOC) readings.",
-        formaldehyde: "Formaldehyde readings.",
-        ozone: "Ozone readings.",
-        nitrogen_dioxide: "Nitrogen dioxide readings.",
-        pm1: "PM1 particulate readings.",
-        pm25: "PM2.5 particulate readings.",
-        pm10: "PM10 particulate readings.",
-        noise: "Sound level readings.",
-        pressure: "Air pressure readings.",
-        leak: "Water leak sensors.",
-        vibration: "Vibration sensors.",
-        occupancy: "Occupancy and presence sensors.",
-        airq_mold_index: "The air-Q mold-free index.",
-        weather: "Weather conditions and forecasts.",
-        news: "News feeds.",
-        calendar: "The household's calendars and their events.",
-        todo: "To-do and shopping lists.",
-        assets: "The household's assets, as Asset Intelligence records them.",
-        alarm_control_panel: "Shows and changes the state of alarm control panels.",
-        camera: "Shows cameras and, where supported, turns them on and off.",
-        fan: "Shows and controls fans.",
-        humidifier: "Shows and controls humidifiers and dehumidifiers.",
-        lawn_mower: "Shows and controls lawn mowers.",
-        lock: "Shows and operates locks.",
-        siren: "Shows and operates sirens.",
-        switch: "Shows and operates switches.",
-        vacuum: "Shows and controls robot vacuums.",
-        valve: "Shows and operates valves.",
-        water_heater: "Shows and sets water heaters.",
-        room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
+        lighting: "Turns lights on and off and sets their brightness and colour.",
+
+        covers: "Opens, closes and positions shades, blinds, curtains and other covers.",
+
+        climate: "Shows and sets heating and cooling: thermostats and HVAC modes.",
+
+        media: "Shows what is playing and controls media players.",
+
+        voice_assistant: "Voice satellites people speak to; controlling one includes making announcements through it.",
+
+        remote: "Sends commands through remotes, such as an infrared or TV remote.",
+
+        interface: "Screens and apps used to interact with a Place. Commissioned for Room Interaction only.",
+
+        temperature: "Temperature readings.",
+
+        humidity: "Relative humidity readings.",
+
+        dew_point: "Dew point readings.",
+
+        illuminance: "Light level readings.",
+
+        carbon_dioxide: "Carbon dioxide (CO₂) readings.",
+
+        carbon_monoxide: "Carbon monoxide (CO) readings.",
+
+        voc: "Volatile organic compound (VOC) readings.",
+
+        formaldehyde: "Formaldehyde readings.",
+
+        ozone: "Ozone readings.",
+
+        nitrogen_dioxide: "Nitrogen dioxide readings.",
+
+        pm1: "PM1 particulate readings.",
+
+        pm25: "PM2.5 particulate readings.",
+
+        pm10: "PM10 particulate readings.",
+
+        noise: "Sound level readings.",
+
+        pressure: "Air pressure readings.",
+
+        leak: "Water leak sensors.",
+
+        vibration: "Vibration sensors.",
+
+        occupancy: "Occupancy and presence sensors.",
+
+        airq_mold_index: "The air-Q mold-free index.",
+
+        weather: "Weather conditions and forecasts.",
+
+        news: "News feeds.",
+
+        calendar: "The household's calendars and their events.",
+
+        todo: "To-do and shopping lists.",
+
+        assets: "The household's assets, as Asset Intelligence records them.",
+
+        alarm_control_panel: "Shows and changes the state of alarm control panels.",
+
+        camera: "Shows cameras and, where supported, turns them on and off.",
+
+        fan: "Shows and controls fans.",
+
+        humidifier: "Shows and controls humidifiers and dehumidifiers.",
+
+        lawn_mower: "Shows and controls lawn mowers.",
+
+        lock: "Shows and operates locks.",
+
+        siren: "Shows and operates sirens.",
+
+        switch: "Shows and operates switches.",
+
+        vacuum: "Shows and controls robot vacuums.",
+
+        valve: "Shows and operates valves.",
+
+        water_heater: "Shows and sets water heaters.",
+
+        room_posture: "A Place's current Room Posture, such as Night, which later household behaviour follows.",
+
       }),
       whenHomeAssistant:
         "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
-        "it. A function that becomes available is permitted to no role until you choose one.",
+        "it. A capability that becomes available is permitted to no role until you choose one.",
       whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
       viewPermits: "Seeing its state and readings in BehavesWell Core.",
       controlPermits: "Operating it through BehavesWell Core. Operational Trust checks every request.",
-      notApplicable: "Not applicable: it can't be done with this function.",
+      notApplicable: "Not applicable: it can't be done with this capability.",
       notAuthorizedText:
         "No access to another Person's private information, and no change to Home Assistant's " +
-        "own permissions. It doesn't put the function in any Place: Place Setup does that. " +
+        "own permissions. It doesn't put the capability in any Place or Person: their Setup does that. " +
         "Operational Trust checks every request, and identity checks and confirmations still apply.",
       availableNow: "Available now.",
       unavailableNow:
@@ -615,6 +670,7 @@ export const STRINGS = Object.freeze({
       usedByNone: "No Place uses it yet.",
       whereRoles: "The roles that may use it: here, under Can view and Can control.",
       whereVocabulary: "The Places it serves: each Place's Place Setup, under Devices & Capabilities.",
+      wherePerson: "It follows each Person rather than a Room: it's set up for a Person, not a Place.",
       wherePosture:
         "Which Places use it: each Place's Place Setup. The postures to choose from: the " +
         "Room Postures card below.",
@@ -655,9 +711,9 @@ export const STRINGS = Object.freeze({
     refreshUnavailable: "No longer available: kept, not in effect",
     refreshChanged: "Changed",
     save: "Save",
-    saveLabel: "Save roles and function permissions",
+    saveLabel: "Save roles and capability permissions",
     saveRolesLabel: "Save roles",
-    savePermissionsLabel: "Save function permissions",
+    savePermissionsLabel: "Save capability permissions",
     savePosturesLabel: "Save Room Postures",
     working: "Saving…",
     saved: "Saved.",
@@ -695,7 +751,7 @@ export const STRINGS = Object.freeze({
         title: names.length === 1 ? `Remove the ${names[0]} role?` : `Remove ${names.length} roles?`,
         message:
           `${names.join(", ")} will no longer be offered in Person Setup or listed under any ` +
-          "function. The record of each role is kept.",
+          "capability. The record of each role is kept.",
         cancel: names.length === 1 ? "Keep role" : "Keep roles",
         confirm: names.length === 1 ? "Remove role" : "Remove roles",
       }),
@@ -709,10 +765,10 @@ export const STRINGS = Object.freeze({
       invalid_settings: "Every role needs a name of up to 64 characters.",
       invalid_format: "Every role needs a name of up to 64 characters.",
       settings_unavailable: "These settings can't be read right now. Nothing changed.",
-      permissions_not_saved: "The function permissions couldn't be saved. Nothing changed.",
+      permissions_not_saved: "The capability permissions couldn't be saved. Nothing changed.",
       catalog_not_saved: "The capabilities couldn't be refreshed. Nothing changed.",
       roles_not_saved:
-        "The function permissions were saved, but the role changes weren't. A new role has " +
+        "The capability permissions were saved, but the role changes weren't. A new role has " +
         "no permissions in effect until it's saved. Save again to finish.",
       posture_name_taken: "Two postures can't have the same name.",
       posture_in_use:
@@ -928,7 +984,7 @@ export const STRINGS = Object.freeze({
       treatment: "Guest treatment",
       treatmentValue: "Uses the Guest role",
       treatmentNote:
-        "What the Guest role may use is chosen in Settings, function by function. A function " +
+        "What the Guest role may use is chosen in Settings, capability by capability. A capability " +
         "nobody chose for it can't be used, and identity checks and confirmations still apply.",
       openSettings: "Open Settings",
       experience: "Guest experience",

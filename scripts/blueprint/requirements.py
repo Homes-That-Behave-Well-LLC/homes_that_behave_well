@@ -53,6 +53,10 @@ CONTRACTS: dict[str, tuple[str, list[tuple[str, str]]]] = {
             ("Capability availability, integration recovery and household guidance", "CAP-041"),
             # DL-239 and DL-241: the Framework-aligned object presentation is built and accepted
             # with the packages that own the pages: Places with WP-24 (CAP-041), People with WP-21.
+            # DL-242: the catalog from Home Assistant is the same policy capability (WP-24); the
+            # Home's and each Person's resource bindings are WP-26 (CAP-012) and WP-25 (CAP-022).
+            ("Capability catalog from Home Assistant", "CAP-041"),
+            ("Home and Person resources", "CAP-012"),
             ("Framework-aligned object presentation", "CAP-041"),
             ("Framework-aligned People presentation", "CAP-021"),
             ("Recovery adaptation", "CAP-009"),

@@ -796,8 +796,8 @@
     "CMP-STW",
     "CMP-FND"
    ],
-   "release_consequence": "Unassigned: the Owner assigns a release before it enters the development plan (AGENTS.md DL-180 clause 4); nothing is moved into Release 1.0 by this record.",
-   "resolution": "Architecture recorded (DL-240 clause 13). Still open: no capability, work package or release assignment carries it, so nothing is allocated; the Owner assigns them before it enters the development plan.",
+   "release_consequence": "Release 1.0, Home Awareness milestone (MS-3): the Owner allocated it there in the stewardship-transfer directive of 2026-12-28, recorded in DL-242 clause 6.",
+   "resolution": "Architecture recorded (DL-240 clause 13); delivery allocated by the Owner to the Home Awareness milestone (MS-3), carried by its Stewardship package WP-53 (DL-242 clause 6). Not built.",
    "decision": null
   }
  ]

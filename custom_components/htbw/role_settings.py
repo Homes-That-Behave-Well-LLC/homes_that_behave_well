@@ -42,13 +42,16 @@ from homeassistant.core import HomeAssistant
 
 from .capability_catalog import (
     apply_refresh,
+    async_capability_names,
     build_live,
+    capability_scope,
     differences,
+    is_behaveswell,
+    is_capability,
     stored_catalog,
 )
 from .const import STORE_TRUST
 from .function_permissions import (
-    FUNCTIONS,
     OPERATIONS,
     FunctionPermission,
     FunctionPermissionError,
@@ -81,7 +84,7 @@ from .room_postures import (
     apply_posture_changes,
     new_posture_id,
 )
-from .vocabulary import CATALOG
+from .vocabulary import CATALOG, capability_definition
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_settings"
@@ -115,6 +118,17 @@ def _trust(entry: HTBWConfigEntry) -> Mapping[str, Any] | None:
     return trust_content(stores) if stores is not None else None
 
 
+async def async_settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
+    """``settings_view`` with Home Assistant's own name for each derived capability (DL-242)."""
+    view = settings_view(hass, entry)
+    functions = view.get("functions", [])
+    names = await async_capability_names(hass, [f["function"] for f in functions])
+    for function in functions:
+        if function["function"] in names:
+            function["name"] = names[function["function"]]
+    return view
+
+
 def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]:
     """Roles, where each is assigned, every function with its permitted roles, and postures.
 
@@ -143,26 +157,52 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
     catalog = household_catalog(entry)
     shown = (
         set(recorded)
-        | {c for c in live if CATALOG[c].behaveswell}
+        | {c for c in live if is_behaveswell(c)}
         | {f for f, p in stored.items() if p.view or p.control}
     )
-    functions = [c for c in CATALOG if c in shown]
+    # Described capabilities in the catalog's order, then derived ones (DL-242); the panel
+    # lists them by name.
+    functions = [
+        *(c for c in CATALOG if c in shown),
+        *sorted(c for c in shown if c not in CATALOG),
+    ]
     in_use = postures_in_use(entry)
     active = {r.role_id for r in roles}
     pending = differences(
-        {c: s for c, s in recorded.items() if not CATALOG[c].behaveswell},
-        {c: e for c, e in live.items() if not CATALOG[c].behaveswell},
+        {c: s for c, s in recorded.items() if not is_behaveswell(c)},
+        {c: e for c, e in live.items() if not is_behaveswell(c)},
     )
 
     def _applies(function: str) -> dict[str, bool]:
         # What the capability supports: as Home Assistant reported it at the last Refresh
         # (or now, for a BehavesWell capability), else the catalog's own definition.
-        held = live[function] if CATALOG[function].behaveswell and function in live else None
+        held = live[function] if is_behaveswell(function) and function in live else None
         if held is None and function in recorded:
             held = recorded[function].entry
         if held is not None:
             return {"view": held.view, "control": held.control}
-        return {"view": CATALOG[function].view, "control": CATALOG[function].control}
+        definition = capability_definition(function)
+        if definition is None:
+            return {"view": False, "control": False}
+        return {"view": definition.view, "control": definition.control}
+
+    def _scope(function: str) -> str:
+        # Person or Place (DL-242): as described, else as Home Assistant reports it now,
+        # else as the last Refresh recorded it.
+        if function in CATALOG or function in live:
+            return capability_scope(function, live)
+        if function in recorded:
+            return recorded[function].entry.scope
+        return capability_scope(function)
+
+    def _meta(function: str) -> dict[str, Any]:
+        definition = capability_definition(function)
+        return {
+            "category": definition.category if definition else "devices",
+            "room_vocabulary": bool(definition and definition.room_vocabulary),
+            "behaveswell": bool(definition and definition.behaveswell),
+            "derived": function not in CATALOG,
+        }
 
     def _sources(function: str) -> list[str]:
         # The integrations providing it: live now, else as the last Refresh recorded them.
@@ -206,14 +246,13 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         "functions": [
             {
                 "function": function,
-                "category": CATALOG[function].category,
+                **_meta(function),
+                "scope": _scope(function),
                 "applies": _applies(function),
                 "available": function in catalog,
                 # For its information popover (DL-240): what provides it now, and where the
                 # household sets it up. Read from what Home Assistant reported, never assumed.
                 "sources": _sources(function),
-                "room_vocabulary": CATALOG[function].room_vocabulary,
-                "behaveswell": CATALOG[function].behaveswell,
                 **{
                     op: [
                         r
@@ -259,8 +298,8 @@ async def async_save_settings(
     """
     _require_admin(user)
     eligibility = dict(eligibility or {})
-    if not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds) or not set(permissions) <= set(
-        FUNCTIONS
+    if not all(key.startswith(NEW_ROLE_KEY_PREFIX) for key in adds) or not all(
+        is_capability(function) for function in permissions
     ):
         raise SettingsError(ERR_INVALID)
     stores = entry.runtime_data.stores
@@ -419,7 +458,7 @@ async def async_refresh_capabilities(
     if entry.runtime_data.stores is None or household is None:
         raise SettingsError(ERR_UNAVAILABLE)
     entry.runtime_data.capabilities = build_live(hass)
-    live = {c: e for c, e in live_capabilities(entry).items() if not CATALOG[c].behaveswell}
+    live = {c: e for c, e in live_capabilities(entry).items() if not is_behaveswell(c)}
     at = datetime.now(UTC).isoformat()
     try:
         apply_refresh(_copy(household), live=live, actor=user.id, at=at)

@@ -29,6 +29,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
+from .capability_catalog import build_live
 from .commissioning import (
     Holder,
     MergedPlace,
@@ -62,7 +63,11 @@ from .room_config import FIELD_REFERENCES
 from .storage import PlaceRecord
 from .vocabulary import (
     CAPABILITIES,
+    CATALOG,
+    SCOPE_PLACE,
     VocabularyGroup,
+    capability_definition,
+    derived_capability,
     device_capable,
     device_exists,
     entity_available,
@@ -358,8 +363,23 @@ def _capability_candidates(
     """
     entities, _ = _registry_pools(hass, area_ids)
     result: dict[str, list[dict[str, Any]]] = {}
-    for capability, definition in CAPABILITIES.items():
-        if definition.is_device_family:
+    # Derived Place capabilities (DL-242), each entity classified once.
+    registry = er.async_get(hass)
+    derived = room_derived_capabilities(hass)
+    derived_of: dict[str, str | None] = {}
+    if derived:
+        for entity_id in entities:
+            entry = registry.async_get(entity_id)
+            derived_of[entity_id] = derived_capability(hass, entry) if entry else None
+
+    def _capable(entity_id: str, capability: str) -> bool:
+        if capability in derived:
+            return derived_of.get(entity_id) == capability
+        return entity_capable(hass, entity_id, capability)
+
+    for capability in (*CAPABILITIES, *derived):
+        definition = capability_definition(capability)
+        if definition is not None and definition.is_device_family:
             result[capability] = _device_candidates(hass, capability, area_ids)
             continue
         options = [
@@ -379,11 +399,22 @@ def _capability_candidates(
                 **_entity_context(hass, entity_id),
             }
             for entity_id, area_id in entities.items()
-            if entity_capable(hass, entity_id, capability)
+            if _capable(entity_id, capability)
         ]
         options.sort(key=lambda o: (not o["in_scope"], str(o["label"]).casefold()))
         result[capability] = options
     return result
+
+
+def room_derived_capabilities(hass: HomeAssistant) -> tuple[str, ...]:
+    """The derived capabilities Room Vocabulary offers: those whose scope is Place (DL-242)."""
+    return tuple(
+        sorted(
+            capability
+            for capability, entry in build_live(hass).items()
+            if capability not in CATALOG and entry.scope == SCOPE_PLACE
+        )
+    )
 
 
 def _device_labels(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:
@@ -547,10 +578,12 @@ def _configuration(
             function_names=union_function_names(holders),
             vocabulary=_vocabulary_detail(hass, union_groups(holders)),
             capabilities=capabilities,
-            capability_ids=list(CAPABILITIES),
+            capability_ids=list(capabilities),
             capability_kinds={
-                capability: "device" if definition.is_device_family else "entity"
-                for capability, definition in CAPABILITIES.items()
+                capability: "device"
+                if capability in CAPABILITIES and CAPABILITIES[capability].is_device_family
+                else "entity"
+                for capability in capabilities
             },
             labels=_labels(hass, capabilities),
         )
