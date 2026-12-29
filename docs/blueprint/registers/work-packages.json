@@ -2358,7 +2358,7 @@
      ],
      "from": "DL-247 clause 3",
      "decision": "DL-247",
-     "status": "NOT BUILT: the fixed kinds of DL-243 are",
+     "status": "BUILT, not Owner accepted: the fixed kinds of DL-243 are replaced by the Room vocabulary editor in Core Settings; each resource is held by Home Assistant's stable identifier",
      "tracked_in": "#242"
     },
     {
@@ -2368,7 +2368,7 @@
      ],
      "from": "DL-248 clause 1",
      "decision": "DL-248",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; no other Framework section uses it yet",
      "tracked_in": "#242"
     }
    ]

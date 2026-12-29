@@ -428,7 +428,8 @@ bindings are household configuration in `htbw.household`.
   category, what the household calls it, then the entities that belong, with Labels as a filter; the AI
   source stays a single choice of provider (DL-247).
 - Only what Home Assistant has is offered. An outdoor sensor on a physical device is not offered as a
-  Home resource: it stays a device of its Place.
+  Home resource: it stays a device of its Place, unless it is in no Area and Home Assistant's category for
+  it belongs to the Home (DL-246), or the household gave its capability to the Home (DL-247).
 - A calendar, list or mailbox belongs to the Home or to one Person, never to both, so a private one is
   never opened to a role by being named twice.
 - Choosing a Home resource grants nothing: Capability permissions decide, role by role and the Guest

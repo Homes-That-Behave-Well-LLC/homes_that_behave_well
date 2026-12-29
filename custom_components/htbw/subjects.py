@@ -18,7 +18,7 @@ historical configuration; they never add a candidate.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence, Set
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -30,7 +30,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 
-from .capability_catalog import build_live
+from .capability_catalog import build_live, capability_scopes
 from .commissioning import (
     Holder,
     MergedPlace,
@@ -58,6 +58,7 @@ from .const import (
 )
 from .environment import area_environment, merged_environment
 from .foundation import reference_exists
+from .home_resources import HomeVocabulary, home_offers
 from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .person_setup import household_content
@@ -67,6 +68,7 @@ from .storage import PlaceRecord
 from .vocabulary import (
     CAPABILITIES,
     CATALOG,
+    SCOPE_HOME,
     SCOPE_PLACE,
     VocabularyGroup,
     capability_definition,
@@ -456,6 +458,87 @@ def room_capabilities(
         and (capability in placed or (capability not in CATALOG and SCOPE_PLACE in entry.scopes))
     )
     return tuple(added), elsewhere
+
+
+def home_setup(
+    hass: HomeAssistant,
+    vocabulary: Sequence[HomeVocabulary],
+    placed: Mapping[str, str],
+    private: Set[str] | None,
+) -> dict[str, Any]:
+    """The Home's vocabulary for Core Settings, in the shape a Place's is given (DL-247).
+
+    Each resource is named by Home Assistant's stable identifier. Everything offered belongs
+    to the Home, so there is no other scope to show. ``private`` is what People connected as
+    their own: it is left out, and nothing says so. None when that can't be read: nothing is
+    offered then, because it might be a Person's own.
+    """
+    registry = er.async_get(hass)
+    members = _label_members(hass)
+
+    def _resource(identifier: str, capability: str) -> dict[str, Any]:
+        entry = registry.entities.get_entry(identifier)
+        if entry is None:
+            if device_exists(hass, identifier):
+                return _device_target(hass, identifier, capability)
+            return {"id": identifier, "label": None, "exists": False, "available": False}
+        entity_id = entry.entity_id
+        return {
+            "id": identifier,
+            "entity_id": entity_id,
+            "kind": "entity",
+            "domain": entry.domain,
+            "label": _entity_label(hass, entity_id),
+            "exists": True,
+            "available": entity_available(hass, entity_id),
+            "operations": entity_operations(hass, entity_id, capability),
+            "eligible": entity_capable(hass, entity_id, capability),
+            **_entity_context(hass, entity_id),
+        }
+
+    capabilities: dict[str, list[dict[str, Any]]] = {}
+    offers = home_offers(hass, placed) if private is not None else {}
+    for capability, identifiers in offers.items():
+        definition = capability_definition(capability)
+        if definition is not None and definition.is_device_family:
+            options = _device_candidates(hass, capability, set())
+        else:
+            options = [_resource(identifier, capability) for identifier in identifiers]
+            for option in options:
+                option["labels"] = sorted(
+                    label for label, held in members.items() if option["entity_id"] in held
+                )
+        options = [{**o, "in_scope": True} for o in options if o["id"] not in (private or ())]
+        if options:
+            capabilities[capability] = sorted(options, key=lambda o: str(o["label"]).casefold())
+
+    def _still_homes(group: HomeVocabulary) -> bool:
+        # Kept as a Home capability while Home Assistant has none of it to offer: the
+        # household's choice, else its own scope, else what it named is only missing.
+        if group.capability in placed:
+            return placed[group.capability] == SCOPE_HOME
+        if SCOPE_HOME in capability_scopes(group.capability):
+            return True
+        return not any(
+            registry.entities.get_entry(r) is not None or device_exists(hass, r)
+            for r in group.resources
+        )
+
+    held = {group.capability for group in vocabulary if _still_homes(group)}
+    shown = sorted({*capabilities, *held})
+    return {
+        "vocabulary": [
+            {
+                "name": group.name,
+                "capability": group.capability,
+                "targets": [_resource(r, group.capability) for r in group.resources],
+            }
+            for group in vocabulary
+        ],
+        "capabilities": capabilities,
+        "capability_ids": shown,
+        "labels": _labels(hass, capabilities),
+    }
 
 
 def _device_labels(hass: HomeAssistant, device: dr.DeviceEntry) -> list[str]:

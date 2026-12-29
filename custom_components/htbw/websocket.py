@@ -58,7 +58,6 @@ from .delegated_access import GRANTABLE_OPERATIONS
 from .environment import NATIVE_PURPOSES, choice_eligible, recordable_purposes
 from .foundation import reference_exists
 from .function_permissions import OPERATIONS as FUNCTION_OPERATIONS
-from .home_resources import KINDS as HOME_RESOURCE_KINDS
 from .home_resources import HomeResourceError, async_save_home_resources
 from .household import async_commit
 from .interaction import DefaultChoice, InteractionError, validate_interaction
@@ -1071,7 +1070,16 @@ async def ws_settings_postures_save(
 @websocket_api.websocket_command(
     {
         probatio.Required("type"): COMMAND_SETTINGS_HOME_SAVE,
-        probatio.Required("changes"): {probatio.In(HOME_RESOURCE_KINDS): [str]},
+        probatio.Required("changes"): {
+            probatio.Optional("ai_source"): [str],
+            probatio.Optional("vocabulary"): [
+                {
+                    probatio.Required("name"): str,
+                    probatio.Required("capability"): str,
+                    probatio.Required("resources"): [str],
+                }
+            ],
+        },
         probatio.Optional("move_agents", default=False): bool,
     }
 )

@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1127,
-  "cited": 99,
-  "file_level_only": 1028
+  "cases": 1131,
+  "cited": 100,
+  "file_level_only": 1031
  },
  "entries": [
   {
@@ -4688,10 +4688,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_home_resources.py::test_one_change_replaces_only_its_kind_and_records_who_made_it",
+   "id": "tests/components/htbw/test_home_resources.py::test_the_vocabulary_and_the_ai_source_are_saved_apart_with_who_changed_them",
    "file": "tests/components/htbw/test_home_resources.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2390: each kind is held once for the Home, with who changed it and when.",
+   "behaviour": "BW-REQ-2390: held once for the Home; saving one leaves the other as it was.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -4712,7 +4712,7 @@
    "id": "tests/components/htbw/test_home_resources.py::test_a_change_that_is_not_valid_is_refused_whole",
    "file": "tests/components/htbw/test_home_resources.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2391: only what Home Assistant offers, and one where the Home has one.",
+   "behaviour": "BW-REQ-2391: only what Home Assistant offers for that capability, under one name each.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -4749,10 +4749,10 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
-   "id": "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_home_assistant_has",
+   "id": "tests/components/htbw/test_home_resources.py::test_what_is_offered_is_what_belongs_to_the_home",
    "file": "tests/components/htbw/test_home_resources.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2391: services and the Sun are outdoor conditions; a patio sensor is a device.",
+   "behaviour": "BW-REQ-2391, BW-REQ-2418: a service's reading is the Home's; a patio sensor is a device.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -4762,7 +4762,29 @@
    "ha_dev_runtime": "not recorded",
    "owner_acceptance": "not recorded",
    "requirements": [
-    "BW-REQ-2391"
+    "BW-REQ-2391",
+    "BW-REQ-2418"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_home_resources.py::test_labels_narrow_what_is_offered",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2418: Home Assistant's own Labels are there to filter with, as for a Room.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2418"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -4793,10 +4815,33 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_home_resources.py::test_the_households_choice_of_home_moves_a_capability_here_and_back",
+   "file": "tests/components/htbw/test_home_resources.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2418 with DL-247 clause 1: Belongs to decides, devices in an Area included.",
+   "cites": [
+    "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2418"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_home_resources.py::test_a_missing_resource_is_kept_unavailable_and_never_replaced",
    "file": "tests/components/htbw/test_home_resources.py",
    "runner": "pytest",
-   "behaviour": "BW-REQ-2395: kept and shown unavailable, through another save, until it is unchosen.",
+   "behaviour": "BW-REQ-2395: kept and shown missing, through another save, until it is let go.",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -19739,10 +19784,29 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2418, BW-REQ-2393: Settings: each Home entry saves the Home's vocabulary on its own",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt",
+   "behaviour": "BW-REQ-2418, BW-REQ-2393: Settings: each Home entry saves the Home's vocabulary on its own",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/people-panel.test.mjs::Settings: a refused Home entry keeps its input and says why",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "Settings: a refused Home entry keeps its input and says why",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -25082,10 +25146,29 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing",
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor, keeps what is missing and says it grants nothing",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing",
+   "behaviour": "BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor, keeps what is missing and says it grants nothing",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2395: the AI source is one choice with its own Save, and one that is unavailable says so",
+   "file": "tests/frontend/settings.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2395: the AI source is one choice with its own Save, and one that is unavailable says so",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -25990,8 +26073,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 344,
+  "REQUIREMENT": 346,
   "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 151
+  "UNRESOLVED": 153
  }
 }

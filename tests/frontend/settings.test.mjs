@@ -14,6 +14,8 @@ import {
   cardDirty,
   cardPayload,
   emptySettingsDraft,
+  homePlace,
+  homeVocabularyPayload,
   removingNames,
   renderSettings,
   settingsDirty,
@@ -45,16 +47,26 @@ const VIEW = (extra = {}) => ({
     { posture_id: "posture~n1", name: "Nap", default_name: null, seeded: false, current_in: [] },
   ],
   posture_places: ["Den", "Study"],
-  home: [
-    { kind: "weather", multiple: false, chosen: ["w1"], choices: [{ id: "w1", name: "Forecast", source: "met", available: true }, { id: "w2", name: "Backup <b>", source: "nws", available: true }] },
-    { kind: "calendars", multiple: true, chosen: ["c1", "gone"], choices: [{ id: "gone", name: null, source: null, available: false }, { id: "c1", name: "Family", source: "local_calendar", available: true }, { id: "c2", name: "Trash", source: "local_calendar", available: true }] },
-    { kind: "ai_source", multiple: false, chosen: [], choices: [] },
-  ],
+  home: {
+    vocabulary: [{ name: "Family <b>", capability: "calendar", targets: [{ id: "gone", label: null, exists: false, available: false }, { id: "c1", entity_id: "calendar.family", kind: "entity", domain: "calendar", label: "Family", exists: true, available: true, eligible: true }] }],
+    capabilities: {
+      calendar: [
+        { id: "c1", entity_id: "calendar.family", kind: "entity", domain: "calendar", label: "Family", in_scope: true, exists: true, available: true, labels: [] },
+        { id: "c2", entity_id: "calendar.trash", kind: "entity", domain: "calendar", label: "Trash", in_scope: true, exists: true, available: true, labels: ["shared"] },
+      ],
+      "sensor.aqi": [{ id: "a1", entity_id: "sensor.aqi", kind: "entity", domain: "sensor", label: "Outdoor", in_scope: true, exists: true, available: true, labels: [] }],
+    },
+    capability_ids: ["calendar", "sensor.aqi"],
+    capability_names: { "sensor.aqi": "Air quality index" },
+    labels: [{ label_id: "shared", name: "Shared" }],
+  },
+  ai_source: { chosen: ["p1"], choices: [{ id: "p1", name: "Synthetic AI", source: "x", available: true }, { id: "p2", name: "Backup <b>", source: "y", available: false }] },
   ...extra,
 });
 const ROLES = (extra = {}) => ({ adds: [], renames: {}, retires: {}, next: 1, ...extra });
 const DRAFT = (cards = {}) => ({ ...emptySettingsDraft(), ...cards });
-const render = (view, settings = {}) => renderSettings(READY(view), { isAdmin: true, settings }).value;
+const FORM = (extra = {}) => ({ groups: null, showAll: {}, pending: null, error: null, saved: null, ...extra });
+const render = (view, settings = {}, form = FORM()) => renderSettings(READY(view), { isAdmin: true, settings, form }).value;
 
 test("only an administrator sees the settings; anyone else is told so and offered nothing", () => {
   const view = renderSettings(READY(VIEW()), { isAdmin: false, settings: {} }).value;
@@ -234,29 +246,39 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
 });
 
-test("BW-REQ-2390, BW-REQ-2391, BW-REQ-2395: the Home card offers what Home Assistant has, keeps what is missing and says it grants nothing", () => {
+test("BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor, keeps what is missing and says it grants nothing", () => {
   const view = render(VIEW());
   assert.ok(view.indexOf('id="settings-home-title"') < view.indexOf('id="settings-roles-title"'), "first on the page");
   assert.match(view, /Choosing something here gives nobody access/);
-  // One weather service: a labelled native select. Names are escaped.
-  assert.match(view, /<label class="care-heading" for="settings-home-weather">Weather<\/label>/);
-  assert.match(view, /<select id="settings-home-weather"[^>]*data-settings-home="weather" aria-describedby="settings-home-weather-help"><option value="">Not chosen<\/option><option value="w1" selected>Forecast<\/option><option value="w2">Backup &lt;b&gt;<\/option>/);
-  // Several calendars: a group of checkboxes; a missing one stays chosen and says so.
-  assert.match(view, /<legend>Household calendars<\/legend>/);
-  assert.match(view, /data-settings-home="calendars" value="c1" checked> Family/);
-  assert.match(view, /data-settings-home="calendars" value="c2"> Trash/);
-  assert.match(view, /data-settings-home="calendars" value="gone" checked> No longer in Home Assistant \(unavailable\)/);
-  // Nothing to choose says so rather than showing an empty control.
-  assert.match(view, /data-home-none>Home Assistant has no AI service that supports conversation agents yet\./);
-  assert.ok(!view.includes('id="settings-home-ai_source"'));
-  assert.match(view, /data-action="settings-save" data-card="home" aria-label="Save Home" disabled>Save/);
-  // Only a real change is sent, whatever order it was ticked in; the other cards are untouched.
-  assert.deepEqual(cardPayload(VIEW(), DRAFT({ home: { calendars: ["gone", "c1"] } }), "home"), { changes: {} });
-  assert.equal(cardDirty(VIEW(), DRAFT({ home: { calendars: ["gone", "c1"] } }), "home"), false);
-  const changed = DRAFT({ home: { weather: [], calendars: ["c1", "gone"] } });
-  assert.deepEqual(cardPayload(VIEW(), changed, "home"), { changes: { weather: [] } });
-  assert.equal(cardDirty(VIEW(), changed, "home"), true);
-  assert.equal(cardDirty(VIEW(), changed, "roles"), false);
+  // Category, what it is called, then what belongs; names are escaped.
+  assert.match(view, /<select id="group-capability-0"[^>]*><option value="">Choose…<\/option><option value="sensor\.aqi" >Air quality index<\/option><option value="calendar" selected>/);
+  assert.match(view, /What do you call this\?<\/label><input id="group-name-0"[^>]*value="Family &lt;b&gt;"/);
+  assert.match(view, /Filter by Labels/);
+  assert.match(view, /value="No longer in Home Assistant"/, "a missing one is kept and says so");
+  assert.match(view, /<span class="combo-label">Trash<\/span><span class="combo-secondary">calendar\.trash<\/span>/, "its entity ID, never the stored identifier");
+  assert.ok(!view.includes("data-show-all"), "everything offered is the Home's: there is no Show all");
+  assert.match(view, /data-save-group="0" disabled/);
+  // A capability that moved away is kept and explained.
+  const moved = VIEW();
+  moved.home.capability_ids = ["sensor.aqi"];
+  assert.match(render(moved), /data-capability-retired>This capability no longer belongs to the Home/);
+  // What is sent names each resource by its stable identifier.
+  const home = homePlace(VIEW());
+  assert.deepEqual(homeVocabularyPayload([{ name: " Family ", capability: "calendar", targets: ["c1"], labels: ["shared"] }]), [{ name: "Family", capability: "calendar", resources: ["c1"] }]);
+  assert.equal(home.vocabulary[0].targets[0].label, "No longer in Home Assistant");
+  assert.equal(homePlace({ available: false }), null);
+});
+
+test("BW-REQ-2395: the AI source is one choice with its own Save, and one that is unavailable says so", () => {
+  const view = render(VIEW());
+  assert.match(view, /<label for="settings-ai-source">AI service<\/label><select id="settings-ai-source"[^>]*><option value="">Not chosen<\/option><option value="p1" selected>Synthetic AI<\/option><option value="p2">Backup &lt;b&gt; \(unavailable\)<\/option>/);
+  assert.match(view, /data-action="settings-save" data-card="ai_source" aria-label="Save AI source" disabled>Save/);
+  assert.match(render(VIEW({ ai_source: { chosen: [], choices: [] } })), /data-ai-none>Home Assistant has no AI service that supports conversation agents yet\./);
+  assert.deepEqual(cardPayload(VIEW(), DRAFT({ ai_source: { source: "p1" } }), "ai_source"), { changes: {} });
+  const none = DRAFT({ ai_source: { source: "" } });
+  assert.deepEqual(cardPayload(VIEW(), none, "ai_source"), { changes: { ai_source: [] } });
+  assert.equal(cardDirty(VIEW(), none, "ai_source"), true);
+  assert.equal(cardDirty(VIEW(), none, "roles"), false);
 });
 
 test("a refused save shows on its own card, and controls wait while any card saves", () => {

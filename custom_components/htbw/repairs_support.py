@@ -41,7 +41,7 @@ from .const import (
     VoiceEvidenceOutcome,
 )
 from .foundation import reference_exists
-from .home_resources import KIND_AI_SOURCE, home_resources
+from .home_resources import home_resources
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 
 _LOGGER = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ def async_project_ai_source_issue(
     Home Assistant is still starting it, a standing report stays and none is raised.
     """
     try:
-        chosen = home_resources(content)[KIND_AI_SOURCE] if content is not None else ()
+        chosen = home_resources(content).ai_source if content is not None else ()
     except ValueError:
         return  # Unreadable configuration has its own report.
     provider_id = next(iter(chosen), None)

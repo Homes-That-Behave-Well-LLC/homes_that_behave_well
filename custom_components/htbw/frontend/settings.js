@@ -16,24 +16,25 @@
 import { html } from "./html.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
+import { renderVocabularyEditor, startGroups } from "./vocabulary.js";
 
 const S = STRINGS.settings;
 const OPERATIONS = Object.freeze(["view", "control"]);
 const NEW_KEY = "new:";
 // Material Design Icons "information-outline": an i in a circle.
 const INFO_PATH = "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";
-export const SETTINGS_CARDS = Object.freeze(["home", "roles", "permissions", "postures"]);
+export const SETTINGS_CARDS = Object.freeze(["ai_source", "roles", "permissions", "postures"]);
 
 function emptyVocabularyDraft() {
   return { adds: [], renames: {}, retires: {}, eligibility: {}, next: 1 };
 }
 
 export function emptyCardDraft(card) {
-  return card === "permissions" || card === "home" ? {} : emptyVocabularyDraft();
+  return card === "permissions" || card === "ai_source" ? {} : emptyVocabularyDraft();
 }
 
 export function emptySettingsDraft() {
-  return { home: emptyCardDraft("home"), roles: emptyCardDraft("roles"), permissions: emptyCardDraft("permissions"), postures: emptyCardDraft("postures") };
+  return { ai_source: emptyCardDraft("ai_source"), roles: emptyCardDraft("roles"), permissions: emptyCardDraft("permissions"), postures: emptyCardDraft("postures") };
 }
 
 function trimmed(value) {
@@ -174,37 +175,53 @@ export function permissionsPayload(view, draft) {
   return payload;
 }
 
-// --- The Home's resources (DL-243) -----------------------------------------------------------
+// --- What belongs to the Home (DL-243, DL-247) ----------------------------------------------
 
-// The identifiers shown as chosen for one kind: the unsaved choice, else what is saved.
-export function shownHome(view, draft, kind) {
-  const chosen = draft ? draft[kind] : undefined;
-  return chosen ?? ((view.home ?? []).find((k) => k.kind === kind) ?? { chosen: [] }).chosen;
+// The Home in the shape the vocabulary editor gives a Place, so both use one editor and one
+// save path. ``area_id`` can never be a Home Assistant Area's: those have no colon.
+export const HOME_AREA_ID = "settings:home";
+export function homePlace(view) {
+  if (!view || !view.available || !view.home) {
+    return null;
+  }
+  const named = (target) => (target.exists === false && !target.label ? { ...target, label: S.home.missing } : target);
+  return {
+    ...view.home,
+    kind: "home",
+    whole_home: true,
+    area_id: HOME_AREA_ID,
+    vocabulary: (view.home.vocabulary ?? []).map((group) => ({ ...group, targets: group.targets.map(named) })),
+  };
 }
 
-export function homePayload(view, draft) {
-  const payload = { changes: {} };
-  for (const { kind, chosen } of (view && view.home) || []) {
-    if (draft && draft[kind] && !sameSet(draft[kind], chosen)) {
-      payload.changes[kind] = draft[kind];
-    }
-  }
-  return payload;
+// What saving sends: the whole vocabulary, each resource by its stable identifier.
+export function homeVocabularyPayload(groups) {
+  return groups.map((group) => ({ name: group.name.trim(), capability: group.capability, resources: [...group.targets] }));
+}
+
+// The provider shown as chosen: the unsaved choice, else what is saved; "" for none.
+export function shownSource(view, draft) {
+  return draft && draft.source !== undefined ? draft.source : (view.ai_source?.chosen ?? [])[0] ?? "";
+}
+
+function sourcePayload(view, draft) {
+  const source = view && view.ai_source ? shownSource(view, draft) : "";
+  return { changes: view && view.ai_source && source !== shownSource(view, null) ? { ai_source: source ? [source] : [] } : {} };
 }
 
 // --- One card's state -----------------------------------------------------------------------
 
 export function cardPayload(view, drafts, card) {
   const draft = drafts ? drafts[card] : undefined;
-  if (card === "home") {
-    return homePayload(view, draft);
+  if (card === "ai_source") {
+    return sourcePayload(view, draft);
   }
   return card === "permissions" ? permissionsPayload(view, draft) : vocabularyPayload(view, draft, card);
 }
 
 export function cardDirty(view, drafts, card) {
   const p = cardPayload(view, drafts, card);
-  if (card === "home") {
+  if (card === "ai_source") {
     return Object.keys(p.changes).length > 0;
   }
   if (card === "permissions") {
@@ -222,7 +239,7 @@ export function settingsDirty(view, drafts) {
   return SETTINGS_CARDS.some((card) => cardDirty(view, drafts, card));
 }
 
-const CARD_TITLES = Object.freeze({ home: S.home.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
+const CARD_TITLES = Object.freeze({ ai_source: S.aiSource.title, roles: S.rolesTitle, permissions: S.functionsTitle, postures: S.posturesTitle });
 
 // The card's own Save and Cancel, its error and its saved confirmation.
 function cardFooter(view, drafts, card, settings, label) {
@@ -239,40 +256,52 @@ function cardFooter(view, drafts, card, settings, label) {
 
 // --- Home -----------------------------------------------------------------------------------
 
-function homeChoiceName(choice) {
-  const name = choice.name || S.home.missing;
-  return choice.available ? name : S.home.unavailable(name);
-}
-
-// One kind: a native select where the Home has one, checkboxes where it may have several.
-// Nothing to choose says so, and names what would make it available.
-function homeKind(entry, draft, view, busy) {
-  const { kind, choices, multiple } = entry;
-  const H = S.home;
-  const id = `settings-home-${kind}`;
-  const chosen = shownHome(view, draft, kind);
-  const help = html`<p class="subject-meta" id="${id}-help">${H.help[kind]}</p>`;
-  if (!choices.length) {
-    return html`<div class="settings-home-kind" data-home-kind="${kind}"><h3 class="care-heading">${H.kinds[kind]}</h3>${help}<p class="subject-meta" data-home-none>${H.none[kind]}</p></div>`;
-  }
-  if (multiple) {
-    const boxes = choices.map(
-      (c) =>
-        html`<label class="care-permission" for="${id}-${c.id}"><input type="checkbox" id="${id}-${c.id}" data-settings-home="${kind}" value="${c.id}"${chosen.includes(c.id) ? html` checked` : ""}${busy ? html` disabled` : ""}> ${homeChoiceName(c)}</label>`,
-    );
-    return html`<fieldset class="care-choices settings-home-kind" data-home-kind="${kind}" aria-describedby="${id}-help"><legend>${H.kinds[kind]}</legend>${help}${boxes}</fieldset>`;
-  }
-  const options = choices.map((c) => html`<option value="${c.id}"${chosen.includes(c.id) ? html` selected` : ""}>${homeChoiceName(c)}</option>`);
-  return html`<div class="settings-home-kind" data-home-kind="${kind}"><label class="care-heading" for="${id}">${H.kinds[kind]}</label>${help}<select id="${id}" class="care-select" data-settings-home="${kind}" aria-describedby="${id}-help"${busy ? html` disabled` : ""}><option value=""${chosen.length ? "" : html` selected`}>${H.notChosen}</option>${options}</select></div>`;
-}
-
-function homeCard(view, drafts, settings) {
-  if (!view.home) {
+// What belongs to the whole Home, in the editor Rooms use: each entry has its own Save.
+function homeCard(view, form) {
+  const home = homePlace(view);
+  if (!home || !form) {
     return "";
   }
+  const disabled = form.pending ? html`disabled` : "";
+  const removed =
+    form.saved === "vocabulary" && form.removed
+      ? html`<p class="success" role="status" id="vocabulary-feedback" tabindex="-1">${STRINGS.places.vocabularyRemoved(form.removed)}</p>`
+      : "";
+  const failed =
+    form.error && form.error.card === "vocabulary"
+      ? html`<p role="alert" class="form-error" id="vocabulary-feedback" tabindex="-1">${STRINGS.writeErrors[form.error.code] ?? STRINGS.writeErrors.unknown}</p>`
+      : "";
+  return overviewCard(
+    "settings-home-title",
+    S.home.title,
+    S.home.intro,
+    html`<div class="room-form">${renderVocabularyEditor(home, form, form.groups ?? startGroups(home), disabled)}${removed}${failed}</div>`,
+  );
+}
+
+// The Home's one AI provider (DL-243). Nothing to choose says so.
+function sourceCard(view, drafts, settings) {
+  const source = view.ai_source;
+  if (!source) {
+    return "";
+  }
+  const A = S.aiSource;
+  if (!source.choices.length) {
+    return overviewCard("settings-ai-title", A.title, A.intro, html`<p class="subject-meta" data-ai-none>${A.none}</p>`);
+  }
   const busy = Boolean(settings && settings.pending);
-  const kinds = view.home.map((entry) => homeKind(entry, drafts.home, view, busy));
-  return overviewCard("settings-home-title", S.home.title, S.home.intro, html`${kinds}${cardFooter(view, drafts, "home", settings, S.home.save)}`);
+  const chosen = shownSource(view, drafts.ai_source);
+  const label = (choice) => {
+    const name = choice.name || S.home.missing;
+    return choice.available ? name : A.unavailable(name);
+  };
+  const options = source.choices.map((choice) => html`<option value="${choice.id}"${choice.id === chosen ? html` selected` : ""}>${label(choice)}</option>`);
+  return overviewCard(
+    "settings-ai-title",
+    A.title,
+    A.intro,
+    html`<div class="field-row"><label for="settings-ai-source">${A.label}</label><select id="settings-ai-source" class="care-select" data-settings-ai-source${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${A.notChosen}</option>${options}</select></div>${cardFooter(view, drafts, "ai_source", settings, A.save)}`,
+  );
 }
 
 // --- Roles ----------------------------------------------------------------------------------
@@ -494,9 +523,9 @@ function posturesCard(view, drafts, settings) {
 }
 
 // The Settings page. `state` is the page's data state; `settings` the drafts and save state:
-// { draft: { home, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
-//   saved: card | null }.
-export function renderSettings(state, { isAdmin, settings }) {
+// { draft: { ai_source, roles, permissions, postures }, pending: card | null, error: { card, code } | null,
+//   saved: card | null }; `form` the Home vocabulary's workspace, as a Place's Setup has.
+export function renderSettings(state, { isAdmin, settings, form = null }) {
   if (!isAdmin) {
     return html`<p class="notice" data-settings-admin-only>${S.adminOnly}</p>`;
   }
@@ -511,5 +540,5 @@ export function renderSettings(state, { isAdmin, settings }) {
     return html`<p class="notice" data-settings-unavailable>${S.unavailable}</p>`;
   }
   const drafts = settings && settings.draft ? settings.draft : emptySettingsDraft();
-  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
+  return html`<section class="room setup settings" aria-label="${S.title}"><p class="subject-meta">${S.intro}</p>${homeCard(view, form)}${sourceCard(view, drafts, settings)}${rolesCard(view, drafts, settings)}${functionsCard(view, drafts, settings)}${posturesCard(view, drafts, settings)}</section>`;
 }

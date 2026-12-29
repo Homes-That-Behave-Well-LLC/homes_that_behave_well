@@ -122,6 +122,13 @@ const WRITE_ERRORS = Object.freeze({
   vocabulary_duplicate_name: "vocabulary_duplicate",
   vocabulary_ineligible: "vocabulary_ineligible",
   vocabulary_invalid: "invalid",
+  // The Home's own vocabulary (DL-247).
+  vocabulary_name: "vocabulary_name",
+  vocabulary_duplicate: "vocabulary_duplicate",
+  home_resource_not_offered: "home_not_offered",
+  invalid_settings: "invalid",
+  not_authorized: "unauthorized",
+  home_not_saved: "not_saved",
   interaction_not_commissioned: "interaction_not_commissioned",
   // WP-13: the save to the household configuration could not be confirmed, or another
   // change saved first; nothing was changed in either case.

@@ -84,7 +84,7 @@ import {
 import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownHome, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, homePlace, homeVocabularyPayload, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -277,9 +277,6 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .settings-category { margin: 12px 0 4px; color: var(--secondary-text-color); }
 .settings-eligible { display: inline-flex; margin-left: 8px; }
 .settings-refresh { margin: 0 0 16px; }
-.settings-home-kind { margin: 0 0 20px; min-width: 0; }
-.settings-home-kind legend { font-weight: 500; padding: 0; }
-.settings-home-kind select { max-width: 100%; }
 section.floor h2 { margin-top: 16px; }
 .place-grid {
   list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px;
@@ -653,7 +650,7 @@ class HtbwPanel extends HTMLElement {
     });
     this._failureFocus = null;
     this._setupSource = {
-      isDirty: () => workspaceDirty(this._data.state.data, this._form),
+      isDirty: () => workspaceDirty(this._formPlace(), this._form),
       save: () => this._saveWorkspace(),
       discard: () => this._discardWorkspace(),
       afterFailure: () => this._focusFailure(),
@@ -917,8 +914,22 @@ class HtbwPanel extends HTMLElement {
     return Boolean(this._state.data && this._state.data.is_admin);
   }
 
+  // What the vocabulary editor on this page edits: the Place, or on Settings the Home, whose
+  // vocabulary uses the same editor and saves the same way (DL-247).
+  _formPlace() {
+    const data = this._data.state.data;
+    return this._data.key === "settings" ? homePlace(data) : data;
+  }
+
   _ensureWorkspace() {
     const state = this._data.state;
+    if (this._data.key === "settings") {
+      const home = state.status === "ready" && this._isAdmin() ? homePlace(state.data) : null;
+      if (home && !this._form) {
+        this._form = newWorkspace(home);
+      }
+      return;
+    }
     const place = state.data;
     if (this._form || !place || state.status !== "ready" || this._data.key !== `place:${place.area_id}`) {
       return;
@@ -937,7 +948,7 @@ class HtbwPanel extends HTMLElement {
     let groups = this._form.groups;
     const groupInputs = form.querySelectorAll("input[data-group-name]");
     if (groupInputs.length) {
-      groups = groups ?? startGroups(this._data.state.data);
+      groups = groups ?? startGroups(this._formPlace());
       for (const input of groupInputs) {
         groups = setGroupName(groups, input.dataset.groupName, input.value);
       }
@@ -958,7 +969,7 @@ class HtbwPanel extends HTMLElement {
     this._form = { ...this._form, pending: card, error: null, saved: null };
     this._render();
     try {
-      await write(this._data.state.data);
+      await write(this._formPlace());
     } catch (error) {
       if (this._data.key === key && this._form) {
         this._form = { ...this._form, pending: null, error: { card, code: describe(error) } };
@@ -990,8 +1001,8 @@ class HtbwPanel extends HTMLElement {
     const steps = [
       () => (Object.keys(this._form?.defaults ?? {}).length ? this._saveInteraction() : true),
       () => (Object.keys(this._form?.environment ?? {}).length ? this._saveEnvironment() : true),
-      () => (postureChanged(this._data.state.data, this._form) ? this._savePostures() : true),
-      () => (mergedNameDirty(this._data.state.data, this._form) ? this._submitMergedName(null) : true),
+      () => (postureChanged(this._formPlace(), this._form) ? this._savePostures() : true),
+      () => (mergedNameDirty(this._formPlace(), this._form) ? this._submitMergedName(null) : true),
     ];
     for (const step of steps) {
       if (!this._form || !(await step())) {
@@ -999,7 +1010,7 @@ class HtbwPanel extends HTMLElement {
       }
     }
     for (let round = 0; round < 64 && this._form; round += 1) {
-      const place = this._data.state.data;
+      const place = this._formPlace();
       const groups = this._form.groups ?? [];
       const index = groups.findIndex((group) => groupDirty(place, group));
       if (index < 0) {
@@ -1013,7 +1024,7 @@ class HtbwPanel extends HTMLElement {
         return false;
       }
     }
-    return !workspaceDirty(this._data.state.data, this._form);
+    return !workspaceDirty(this._formPlace(), this._form);
   }
 
   // Discard changes: drop the uncommitted Room Setup input; the next view starts again
@@ -1124,7 +1135,7 @@ class HtbwPanel extends HTMLElement {
   // only for a valid unsaved change; it is checked again here. Success comes only after
   // Home Assistant has stored it; a failure keeps the card's edits and says why.
   _saveGroup(index, form) {
-    const place = this._data.state.data;
+    const place = this._formPlace();
     if (!this._form || !place || this._form.pending) {
       return Promise.resolve(false);
     }
@@ -1137,17 +1148,25 @@ class HtbwPanel extends HTMLElement {
       return Promise.resolve(false);
     }
     const card = `group-${Number(index)}`;
-    const vocabulary = vocabularyPayload(vocabularyWith(place, group), place.capability_kinds ?? {});
-    const selections = storedSelections(place);
+    const vocabulary = vocabularyWith(place, group);
     this._form = { ...this._form, groups };
     return this._saveCard(
       card,
-      (p) =>
-        p.kind === "merged"
-          ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
-          : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
-      { onSaved: (current) => ({ groups: afterGroupSaved(this._data.state.data, current.groups ?? groups, index), removed: null }) },
+      (p) => this._writeVocabulary(p, vocabulary),
+      { onSaved: (current) => ({ groups: afterGroupSaved(this._formPlace(), current.groups ?? groups, index), removed: null }) },
     );
+  }
+
+  // The whole vocabulary of a Room, a Merged Place or the Home, through its own command.
+  _writeVocabulary(place, groups) {
+    if (place.whole_home) {
+      return saveHomeResources(this._hass, { changes: { vocabulary: homeVocabularyPayload(groups) } });
+    }
+    const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
+    const selections = storedSelections(place);
+    return place.kind === "merged"
+      ? saveMergedPlace(this._hass, { mergedId: place.area_id, selections, vocabulary })
+      : saveRoom(this._hass, { exists: Boolean(place.room), areaId: place.area_id, selections, vocabulary });
   }
 
   // While typing the Merged Place name, Rename follows it (DL-223 clause 7): blue while
@@ -1168,7 +1187,7 @@ class HtbwPanel extends HTMLElement {
   // While typing a name, only this card's Save button follows it; the page is not
   // redrawn, so focus and the caret stay where they are.
   _syncGroupSave(input) {
-    const place = this._data.state.data;
+    const place = this._formPlace();
     if (!this._form || !place) {
       return;
     }
@@ -1188,7 +1207,7 @@ class HtbwPanel extends HTMLElement {
   // and the derived summaries follow. Only a confirmed write removes it from the card; a
   // refusal leaves it in place with the reason. A draft group never saved is just dropped.
   _removeGroup(index) {
-    const place = this._data.state.data;
+    const place = this._formPlace();
     if (!this._form || !place || this._form.pending) {
       return;
     }
@@ -1206,15 +1225,11 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     const name = (place.vocabulary ?? []).find((g) => savedKey(g) === group.saved)?.name ?? group.name;
-    const vocabulary = vocabularyPayload(vocabularyWithout(place, group.saved), place.capability_kinds ?? {});
-    const selections = storedSelections(place);
+    const vocabulary = vocabularyWithout(place, group.saved);
     this._form = { ...this._form, groups: draft };
     this._saveCard(
       "vocabulary",
-      (p) =>
-        p.kind === "merged"
-          ? saveMergedPlace(this._hass, { mergedId: p.area_id, selections, vocabulary })
-          : saveRoom(this._hass, { exists: Boolean(p.room), areaId: p.area_id, selections, vocabulary }),
+      (p) => this._writeVocabulary(p, vocabulary),
       { onSaved: (form) => ({ groups: without(form.groups ?? draft), showAll, removed: name }) },
     );
   }
@@ -1351,7 +1366,7 @@ class HtbwPanel extends HTMLElement {
       collapsed: this._collapsed,
       postureChange: this._postureChange && this._postureChange.key === this._data.key ? this._postureChange : null,
       // Setup input kept while the Overview tab is shown (WP-19): the Overview says so.
-      dirty: workspaceDirty(this._data.state.data, this._form),
+      dirty: workspaceDirty(this._formPlace(), this._form),
     };
     const markup = renderShell(route, this._state, { narrow: this._narrow, context }).value;
     this._mount();
@@ -2047,7 +2062,7 @@ class HtbwPanel extends HTMLElement {
       );
       return;
     }
-    if (kind === "settings-add" && card !== "permissions" && card !== "home") {
+    if (kind === "settings-add" && card !== "permissions" && card !== "ai_source") {
       const added = addItem(draft);
       this._setSettingsDraft(card, added.draft);
       this._render();
@@ -2075,22 +2090,11 @@ class HtbwPanel extends HTMLElement {
 
   // A permission ticked or unticked, or a name changed (on change): unsaved input.
   _onSettingsChange(target) {
-    if (target.matches("[data-settings-home]")) {
-      const view = this._settingsView();
-      if (!view || (this._settings && this._settings.pending)) {
-        return true;
+    if (target.matches("select[data-settings-ai-source]")) {
+      if (this._settingsView() && !(this._settings && this._settings.pending)) {
+        this._setSettingsDraft("ai_source", { source: target.value });
+        this._renderKeepingFocus();
       }
-      const draft = this._settingsDrafts().home;
-      const kind = target.dataset.settingsHome;
-      const { multiple } = view.home.find((k) => k.kind === kind);
-      let chosen = target.value ? [target.value] : [];
-      if (multiple) {
-        const held = new Set(shownHome(view, draft, kind));
-        target.checked ? held.add(target.value) : held.delete(target.value);
-        chosen = [...held];
-      }
-      this._setSettingsDraft("home", { ...draft, [kind]: chosen });
-      this._renderKeepingFocus();
       return true;
     }
     if (target.matches("input[data-settings-eligible]")) {
@@ -2143,7 +2147,7 @@ class HtbwPanel extends HTMLElement {
   // not interrupted; that card's Save follows at once.
   _settingsName(target) {
     const card = target.dataset.card;
-    if (!SETTINGS_CARDS.includes(card) || card === "permissions" || card === "home") {
+    if (!SETTINGS_CARDS.includes(card) || card === "permissions" || card === "ai_source") {
       return;
     }
     const draft = this._settingsDrafts()[card];
@@ -2189,7 +2193,7 @@ class HtbwPanel extends HTMLElement {
     if (!view || !cardDirty(view, drafts, card)) {
       return true;
     }
-    if (card !== "permissions" && card !== "home") {
+    if (card !== "permissions" && card !== "ai_source") {
       const removing = removingNames(view, drafts[card], card);
       const ask = card === "roles" ? STRINGS.settings.confirmRemove : STRINGS.settings.confirmRemovePosture;
       if (removing.length && !(await this._confirm.ask(ask(removing)))) {
@@ -2201,8 +2205,8 @@ class HtbwPanel extends HTMLElement {
     const payload = cardPayload(view, drafts, card);
     try {
       const saved =
-        card === "home"
-          ? await this._saveHome(payload)
+        card === "ai_source"
+          ? await this._saveSource(payload)
           : card === "postures"
           ? await savePostureSettings(this._hass, payload)
           : await this._reviewed((confirmed) =>
@@ -2237,7 +2241,7 @@ class HtbwPanel extends HTMLElement {
 
   // A new AI source moves BehavesWell's conversation agents: the backend says so, and the
   // household confirms before the same change is sent again (DL-243 clause 7).
-  async _saveHome(payload) {
+  async _saveSource(payload) {
     try {
       return await saveHomeResources(this._hass, payload);
     } catch (err) {
@@ -2461,7 +2465,8 @@ class HtbwPanel extends HTMLElement {
     const sources = [];
     const staysInSetup =
       places && this._form && target.subjectId === this._form.areaId && currentPerspective(target)?.key === "setup";
-    if (!staysInSetup) {
+    const staysInSettings = Boolean(target?.valid) && target.destination === "settings" && this._data.key === "settings";
+    if (!staysInSetup && !staysInSettings) {
       sources.push(this._setupSource);
     }
     if (!(places && target.subjectId === null)) {
@@ -2843,7 +2848,7 @@ class HtbwPanel extends HTMLElement {
   }
 
   _editForm(change) {
-    const place = this._data.state.data;
+    const place = this._formPlace();
     if (!this._form || !place) {
       return;
     }

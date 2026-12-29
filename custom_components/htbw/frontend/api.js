@@ -74,7 +74,8 @@ export function refreshCapabilities(hass) {
   return hass.callWS({ type: "htbw/settings/capabilities/refresh" });
 }
 
-// The Home card's own save (DL-243): each changed kind's whole list; resolves with the settings.
+// What belongs to the Home (DL-243, DL-247): its whole vocabulary, or its AI source; resolves
+// with the settings.
 // ``moveAgents`` is the household's confirmation that a new AI source moves the agents.
 export function saveHomeResources(hass, { changes }, { moveAgents = false } = {}) {
   const message = { type: "htbw/settings/home/save", changes };

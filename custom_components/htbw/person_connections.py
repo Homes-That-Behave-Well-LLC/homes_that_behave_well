@@ -48,9 +48,10 @@ from homeassistant.util import dt as dt_util
 from .authorization import SubjectRelationship, is_household_user, subject_relationship
 from .const import STORE_TRUST
 from .function_permissions import OPERATIONS, FunctionOutcome, evaluate_function
-from .home_resources import home_resources, offered
+from .home_resources import home_resources
 from .models import HTBWConfigEntry
 from .person_setup import household_content
+from .vocabulary import EXCLUDED_PLATFORMS, entity_capable
 
 SECTION_CONNECTIONS = "connections"
 CONNECTION_ID_PREFIX = "connection~"
@@ -277,17 +278,27 @@ def _permitted(
 
 def _readable(hass: HomeAssistant, user: User) -> dict[str, dict[str, dict[str, Any]]]:
     """What Home Assistant offers by kind, limited to what this account may already read."""
-    entities = er.async_get(hass).entities
-    everything = offered(hass)
-    return {
-        kind: {
-            identifier: choice
-            for identifier, choice in everything[kind].items()
-            if (entry := entities.get_entry(identifier)) is not None
-            and user.permissions.check_entity(entry.entity_id, POLICY_READ)
-        }
-        for kind in CONNECTION_KINDS
-    }
+    result: dict[str, dict[str, dict[str, Any]]] = {kind: {} for kind in CONNECTION_KINDS}
+    for entry in er.async_get(hass).entities.values():
+        if (
+            entry.disabled_by is not None
+            or entry.hidden_by is not None
+            or entry.platform in EXCLUDED_PLATFORMS
+            or not user.permissions.check_entity(entry.entity_id, POLICY_READ)
+        ):
+            continue
+        state = hass.states.get(entry.entity_id)
+        for kind, capability in CONNECTION_KINDS.items():
+            if entity_capable(hass, entry.entity_id, capability):
+                result[kind][entry.id] = {
+                    "name": (state.name if state else None)
+                    or entry.name
+                    or entry.original_name
+                    or entry.entity_id,
+                    "source": entry.platform,
+                    "available": True,
+                }
+    return result
 
 
 def connections_view(
@@ -310,7 +321,7 @@ def connections_view(
     try:
         held = _held(trust, person_id)
         taken = connected_resources(trust)
-        homes = home_resources(household)
+        homes = home_resources(household).resources
         permitted = {
             kind: _permitted(household, trust, person_id, capability)
             for kind, capability in CONNECTION_KINDS.items()
@@ -329,7 +340,7 @@ def connections_view(
             choices = {
                 identifier: choice
                 for identifier, choice in readable[kind].items()
-                if identifier not in taken and identifier not in homes[kind]
+                if identifier not in taken and identifier not in homes
             }
         for identifier in held[kind]:
             known = registry.get_entry(identifier)
@@ -382,7 +393,7 @@ async def async_save_connections(
         household = household_content(entry)
         if household is None:
             raise ConnectionsError(ERR_UNAVAILABLE)
-        homes = home_resources(household)
+        homes = home_resources(household).resources
         held = _held(content, person_id)
         readable = _readable(hass, user)
         allowed: dict[str, set[str]] = {}
@@ -395,7 +406,7 @@ async def async_save_connections(
                 raise ConnectionsError(ERR_CARETAKER)
             if not _permitted(household, content, person_id, CONNECTION_KINDS[kind]):
                 raise ConnectionsError(ERR_NOT_PERMITTED)
-            allowed[kind] = set(readable[kind]) - set(homes[kind])
+            allowed[kind] = set(readable[kind]) - homes
         apply_connections(
             content, person_id=person_id, changes=changes, allowed=allowed, actor=user.id, at=at
         )

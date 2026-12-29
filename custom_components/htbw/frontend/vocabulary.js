@@ -389,7 +389,7 @@ export function targetOptions(place, groups, index, showAll) {
 // A selector option: Home Assistant's name, with its Device and Area (else the entity ID)
 // as the secondary line. The entity ID stays searchable either way.
 function pickerOption(option) {
-  return { ...option, secondary: resourceContext(option) || (option.kind === "device" ? "" : option.id) };
+  return { ...option, secondary: resourceContext(option) || (option.kind === "device" ? "" : option.entity_id ?? option.id) };
 }
 
 // One assigned resource, as Home Assistant's own pickers show it: icon, name, its Device
@@ -416,15 +416,20 @@ function assignedRow(place, groups, index, row, showAll, disabled) {
   })}</li>`;
 }
 
+// The editor's words: a Place's, or the Home's own where they differ (DL-247).
+function words(place) {
+  return place.whole_home ? { ...STRINGS.places, ...STRINGS.settings.home.words } : STRINGS.places;
+}
+
 function capabilityField(place, group, index, disabled) {
   const choices = capabilityChoices(place, group);
-  const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${STRINGS.places.chooseCapability}</option>${choices.map(
+  const select = html`<select id="group-capability-${index}" data-group-capability="${index}" ${disabled}><option value="">${words(place).chooseCapability}</option>${choices.map(
     (capability) =>
       html`<option value="${capability}" ${capability === group.capability ? html`selected` : ""}>${capabilityLabel(capability, place)}</option>`,
   )}</select>`;
-  const empty = choices.length ? "" : html`<p class="subject-meta">${STRINGS.places.noCapabilities}</p>`;
-  const retired = capabilityRetired(place, group) ? html`<p class="subject-meta" data-capability-retired>${STRINGS.places.capabilityNotRoom}</p>` : "";
-  return html`<div class="field-row"><label for="group-capability-${index}">${STRINGS.places.capability}</label>${select}${empty}${retired}</div>`;
+  const empty = choices.length ? "" : html`<p class="subject-meta">${words(place).noCapabilities}</p>`;
+  const retired = capabilityRetired(place, group) ? html`<p class="subject-meta" data-capability-retired>${words(place).capabilityNotRoom}</p>` : "";
+  return html`<div class="field-row"><label for="group-capability-${index}">${words(place).capability}</label>${select}${empty}${retired}</div>`;
 }
 
 // Optional discovery filter (Owner decision, #226): any chosen Label matches (OR). It is
@@ -438,26 +443,26 @@ function labelFilter(place, group, index, disabled) {
   const chips = chosen.length
     ? html`<ul class="label-chips">${chosen.map(
         (label) =>
-          html`<li class="label-chip">${mdiIcon("label-outline", 18)}<span>${label.name}</span><button type="button" class="chip-remove" data-action="remove-group-label" data-group="${index}" data-label="${label.label_id}" aria-label="${STRINGS.places.removeLabelFilter(label.name)}" ${disabled}>×</button></li>`,
+          html`<li class="label-chip">${mdiIcon("label-outline", 18)}<span>${label.name}</span><button type="button" class="chip-remove" data-action="remove-group-label" data-group="${index}" data-label="${label.label_id}" aria-label="${words(place).removeLabelFilter(label.name)}" ${disabled}>×</button></li>`,
       )}</ul>`
     : "";
   const options = labelOptions(place, group);
   const picker = options.length
     ? combobox({
         key: `gl:${index}`,
-        label: STRINGS.places.labelFilter,
-        placeholder: STRINGS.places.searchLabels,
+        label: words(place).labelFilter,
+        placeholder: words(place).searchLabels,
         options,
-        empty: STRINGS.places.noMatches,
+        empty: words(place).noMatches,
         disabled,
       })
     : "";
-  return html`<div class="label-filter"><p class="field-kind">${STRINGS.places.labelFilter}</p>${chips}${picker}<p class="subject-meta">${STRINGS.places.labelFilterHint}</p></div>`;
+  return html`<div class="label-filter"><p class="field-kind">${words(place).labelFilter}</p>${chips}${picker}<p class="subject-meta">${words(place).labelFilterHint}</p></div>`;
 }
 
 function groupEditor(place, groups, index, form, disabled) {
   const group = groups[index];
-  const title = group.name.trim() || STRINGS.places.newGroup;
+  const title = group.name.trim() || words(place).newGroup;
   const key = `group:${index}`;
   const showAll = Boolean(form.showAll?.[key]);
   const rows = group.targets.length
@@ -465,41 +470,41 @@ function groupEditor(place, groups, index, form, disabled) {
     : "";
   let adder;
   if (!group.capability) {
-    adder = html`<p class="subject-meta">${STRINGS.places.chooseCapabilityFirst}</p>`;
+    adder = html`<p class="subject-meta">${words(place).chooseCapabilityFirst}</p>`;
   } else if (!(place.capabilities?.[group.capability] ?? []).length) {
-    adder = html`<p class="subject-meta">${STRINGS.places.noSource}</p>`;
+    adder = html`<p class="subject-meta">${words(place).noSource}</p>`;
   } else if (groupOptions(place, groups, index, "new", showAll).length) {
     const picker = combobox({
       key: `gt:${index}`,
-      label: STRINGS.places.addTargetLabel(title),
-      placeholder: STRINGS.places.searchTargets,
+      label: words(place).addTargetLabel(title),
+      placeholder: words(place).searchTargets,
       options: targetOptions(place, groups, index, showAll),
       capability: group.capability,
-      empty: STRINGS.places.noMatches,
+      empty: words(place).noMatches,
       disabled,
       resourceIcons: true,
     });
-    adder = html`<div class="pick-row">${picker}${showAllBox(key, showAll, disabled)}</div>`;
+    adder = html`<div class="pick-row">${picker}${place.whole_home ? "" : showAllBox(key, showAll, disabled)}</div>`;
   } else {
     const filtered = (group.labels ?? []).length > 0;
     const message = filtered
-      ? STRINGS.places.noneWithLabels
+      ? words(place).noneWithLabels
       : showAll
-        ? STRINGS.places.noMoreSources
+        ? words(place).noMoreSources
         : group.targets.length
-          ? STRINGS.places.noMoreHere
-          : STRINGS.places.noneHere;
-    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${showAll ? "" : showAllBox(key, showAll, disabled)}</div>`;
+          ? words(place).noMoreHere
+          : words(place).noneHere;
+    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${showAll || place.whole_home ? "" : showAllBox(key, showAll, disabled)}</div>`;
   }
   const mixed =
     group.capability === "lighting" && group.targets.some((id) => onOffOnly(targetInfo(place, id)))
-      ? html`<p class="notice">${STRINGS.places.onOffDisclosure}</p>`
+      ? html`<p class="notice">${words(place).onOffDisclosure}</p>`
       : "";
   return html`<form class="group" data-form="group" data-group="${index}" novalidate aria-labelledby="group-title-${index}"><h4 class="group-title" id="group-title-${index}">${title}</h4>
 ${capabilityField(place, group, index, disabled)}
-<div class="field-row"><label for="group-name-${index}">${STRINGS.places.whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
+<div class="field-row"><label for="group-name-${index}">${words(place).whatCalledThis}</label><input id="group-name-${index}" type="text" autocomplete="off" data-group-name="${index}" value="${group.name}" ${disabled}></div>
 ${labelFilter(place, group, index, disabled)}
-<p class="field-kind">${STRINGS.places.assigned}</p>
+<p class="field-kind">${words(place).assigned}</p>
 ${rows}${adder}${mixed}
 ${groupFooter(place, groups, index, form, title, disabled)}
 </form>`;
@@ -515,7 +520,7 @@ function groupFooter(place, groups, index, form, title, disabled) {
   const ready = dirty && problem === null && !form.pending;
   const saving = form.pending === `group-${index}`;
   const hint = problem ? html`<p class="subject-meta card-hint" id="group-hint-${index}">${STRINGS.places.groupProblem[problem](index + 1)}</p>` : "";
-  return html`${hint}${cardFeedbackFor(form, `group-${index}`)}<div class="card-footer"><button type="button" class="button plain danger" data-action="remove-group" data-group="${index}" aria-label="${STRINGS.places.deleteGroupLabel(title)}" ${disabled}>${STRINGS.places.delete}</button><button type="submit" class="button accent" data-save-group="${index}" ${ready ? "" : html`disabled`}${saving ? html` aria-busy="true"` : ""}${problem ? html` aria-describedby="group-hint-${index}"` : ""}>${saving ? STRINGS.places.saving : STRINGS.places.save}</button></div>`;
+  return html`${hint}${cardFeedbackFor(form, `group-${index}`)}<div class="card-footer"><button type="button" class="button plain danger" data-action="remove-group" data-group="${index}" aria-label="${words(place).deleteGroupLabel(title)}" ${disabled}>${words(place).delete}</button><button type="submit" class="button accent" data-save-group="${index}" ${ready ? "" : html`disabled`}${saving ? html` aria-busy="true"` : ""}${problem ? html` aria-describedby="group-hint-${index}"` : ""}>${saving ? words(place).saving : words(place).save}</button></div>`;
 }
 
 function cardFeedbackFor(form, card) {
@@ -529,11 +534,11 @@ function cardFeedbackFor(form, card) {
 }
 
 export function renderVocabularyEditor(place, form, groups, disabled) {
-  return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${STRINGS.places.vocabularyTitle}</h3>
-<p class="notice">${STRINGS.places.vocabularyIntro}</p>
+  return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>
+<p class="notice">${words(place).vocabularyIntro}</p>
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
-<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${STRINGS.places.addGroup}</span></button></p>
-<p class="subject-meta">${STRINGS.places.notChoosable}</p></section>`;
+<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>
+<p class="subject-meta">${words(place).notChoosable}</p></section>`;
 }
 
 // Read-only: administrators see each name, capability and its devices; everyone else

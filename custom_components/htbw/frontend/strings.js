@@ -558,35 +558,28 @@ export const STRINGS = Object.freeze({
     unnamed: "New role",
     home: Object.freeze({
       title: "Home",
-      intro: "What belongs to the whole household rather than to one Person or Place. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
-      save: "Save Home",
-      notChosen: "Not chosen",
+      intro: "What belongs to the whole household rather than to one Person or Place, such as the weather, shared calendars and lists, and the household mailbox. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
       missing: "No longer in Home Assistant",
+      // The vocabulary editor's words where the Home's differ from a Place's.
+      words: Object.freeze({
+        vocabularyTitle: "Home vocabulary",
+        vocabularyIntro: "Choose a capability, say what your household calls it, then choose the devices or services that answer to that name.",
+        capabilityNotRoom: "This capability no longer belongs to the Home, so the Home doesn't use it. It's kept until you remove it.",
+        noCapabilities: "Home Assistant has nothing that belongs to the whole Home yet.",
+        noneHere: "Nothing with this capability can be chosen for the Home.",
+        noMoreHere: "Nothing else with this capability can be chosen for the Home.",
+        noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
+        notChoosable: "A device in an Area is set up in its Room, and what a Person connected as their own isn't listed. To move a capability here, choose Home under Belongs to in Capability settings and permissions.",
+      }),
+    }),
+    aiSource: Object.freeze({
+      title: "AI source",
+      intro: "The AI service that answers general questions for everyone in the Home.",
+      label: "AI service",
+      save: "Save AI source",
+      notChosen: "Not chosen",
       unavailable: (name) => `${name} (unavailable)`,
-      kinds: Object.freeze({
-        weather: "Weather",
-        outdoor: "Outdoor conditions",
-        calendars: "Household calendars",
-        lists: "Shared lists",
-        mailbox: "Household mailbox",
-        ai_source: "AI source",
-      }),
-      help: Object.freeze({
-        weather: "The forecast for where the Home is.",
-        outdoor: "Air quality, pollen and daylight from internet services. A sensor mounted outside belongs to its Place instead.",
-        calendars: "Calendars everyone shares, such as family, school or trash collection.",
-        lists: "Shopping and to-do lists everyone shares.",
-        mailbox: "The mailbox for services, invoices and utilities.",
-        ai_source: "The AI service that answers general questions for everyone in the Home.",
-      }),
-      none: Object.freeze({
-        weather: "Home Assistant has no weather service yet.",
-        outdoor: "Home Assistant has no outdoor readings from an internet service yet.",
-        calendars: "Home Assistant has no calendars yet.",
-        lists: "Home Assistant has no lists yet.",
-        mailbox: "Home Assistant has no mailbox yet.",
-        ai_source: "Home Assistant has no AI service that supports conversation agents yet.",
-      }),
+      none: "Home Assistant has no AI service that supports conversation agents yet.",
     }),
     functionsTitle: "Capability settings and permissions",
     functionsIntro:
@@ -1528,6 +1521,9 @@ export const STRINGS = Object.freeze({
     vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
     vocabulary_ineligible:
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
+    home_not_offered:
+      "Something chosen can't be used for the Home. It may have been removed, moved to a Room, or " +
+      "connected by a Person. Nothing was changed.",
     interaction_not_commissioned:
       "A Room Interaction choice isn't commissioned under Devices & Capabilities. Nothing was " +
       "changed.",

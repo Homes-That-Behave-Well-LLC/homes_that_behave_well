@@ -1,30 +1,33 @@
-"""The Home's own resources, chosen in Core Settings (WP-26, CAP-012; DL-242, DL-243).
+"""What belongs to the whole Home, set up in Core Settings (WP-26, CAP-012; DL-243, DL-247).
 
-The Home's weather, outdoor conditions, calendars, lists, mailbox and AI source belong to
-the household as a whole: to no Room and to no Person. They are household configuration in
-``htbw.household``:
+The Home's vocabulary is set up as a Room's is: the category, what the household calls it,
+then the devices or services that belong. Beside it is the Home's AI source, one provider.
+Both are household configuration in ``htbw.household``:
 
 .. code-block:: text
 
-    {"home_resources": {"weather": ["<registry id>"], "outdoor": [...], "calendars": [...],
-     "lists": [...], "mailbox": [...], "ai_source": ["<config entry id>"],
-     "changed": {"at", "actor"}}}
+    {"home_resources": {
+        "vocabulary": [{"name": "...", "capability": "<capability id>",
+                        "resources": ["<registry id>"]}],
+        "ai_source": ["<config entry id>"],
+        "changed": {"at", "actor"}}}
 
-- Each binding is Home Assistant's own stable identifier: an entity's registry id, which a
-  rename never changes, or a provider's config entry id. Names are always read live.
-- Only what Home Assistant has is offered. An outdoor condition is a reading from an internet
-  service (a device Home Assistant marks as a service) or from the Sun integration; a sensor
-  on a physical device stays a device of its Place.
+- Each resource is Home Assistant's own stable identifier: an entity's registry id, which a
+  rename never changes, a device id, or a provider's config entry id. What other Framework
+  sections say about a resource refers to that identifier (DL-248). Names are read live.
+- Only what belongs to the Home is offered (``home_offers``): a capability the household gave
+  to the Home; weather, calendars, lists and mail; and what is in no Area and is either
+  suggested for the Home by Home Assistant's category or a reading from an internet service.
 - A resource that is missing is kept and shown unavailable, never replaced (DL-240).
-- A Person's own calendar, list or mailbox is never offered here (BW-REQ-2392), and nothing
-  says whose it is.
+- A Person's own resource is never offered here (BW-REQ-2392), and nothing says whose it is.
 - Choosing one grants nothing. Capability permissions decide who may view or act on it.
+- AI is not vocabulary: it answers through the AI source (DL-247 clause 4 (c)).
 - The home's location, time zone, units and presence stay Home Assistant's own.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Set
+from collections.abc import Mapping, Set
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -32,41 +35,43 @@ from typing import Any
 from homeassistant.auth.models import User
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .models import HTBWConfigEntry
 from .person_setup import PersonSetupError, household_content
-from .vocabulary import EXCLUDED_PLATFORMS, entity_capable, service_device
+from .placement import entity_place, in_area, placements
+from .vocabulary import (
+    CATALOG,
+    EXCLUDED_PLATFORMS,
+    NAME_MAX_LENGTH,
+    SCOPE_HOME,
+    SCOPE_PLACE,
+    derived_capability,
+    device_capable,
+    entity_capable,
+    normalize_name,
+    service_device,
+)
 
 SECTION_HOME_RESOURCES = "home_resources"
+KEY_VOCABULARY = "vocabulary"
 KIND_AI_SOURCE = "ai_source"
 SUBENTRY_CONVERSATION = "conversation"
+_CATEGORY_AI = "ai"
 
 ERR_NOT_ADMIN = "not_authorized"
 ERR_INVALID = "invalid_settings"
 ERR_UNAVAILABLE = "settings_unavailable"
 ERR_NOT_OFFERED = "home_resource_not_offered"
 ERR_NOT_SAVED = "home_not_saved"
+# The same codes a Room's vocabulary reports.
+ERR_NAME = "vocabulary_name"
+ERR_NAME_LONG = "name_too_long"
+ERR_DUPLICATE = "vocabulary_duplicate"
+ERR_EMPTY = "vocabulary_empty_group"
 # The Home's AI source changes while agents exist on it: the household confirms the move first.
 ERR_AGENTS_MOVE = "agents_move_unconfirmed"
-
-# Outdoor readings Home Assistant classifies. Pollen has no device class, so a measurement
-# from a service with no device class is offered too, and the household chooses.
-_OUTDOOR_CLASSES = frozenset(
-    {
-        "aqi",
-        "carbon_monoxide",
-        "nitrogen_dioxide",
-        "nitrogen_monoxide",
-        "ozone",
-        "pm1",
-        "pm10",
-        "pm25",
-        "sulphur_dioxide",
-        "irradiance",
-    }
-)
-_PLATFORM_SUN = "sun"
 
 
 class HomeResourceError(Exception):
@@ -78,47 +83,42 @@ class HomeResourceError(Exception):
         self.code = code
 
 
-def _outdoor(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
-    if entry.domain != "sensor":
-        return False
-    if entry.platform == _PLATFORM_SUN:
-        return True
-    if not service_device(hass, entry) or entity_capable(hass, entry.entity_id, "mail"):
-        return False
-    device_class = entry.device_class or entry.original_device_class
-    if device_class is None:
-        return bool((entry.capabilities or {}).get("state_class"))
-    return device_class in _OUTDOOR_CLASSES
+@dataclass(frozen=True, slots=True)
+class HomeVocabulary:
+    """What the household calls something of the Home, and the resources that answer to it."""
+
+    name: str
+    capability: str
+    resources: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
-class ResourceKind:
-    """One kind of Home resource: what may be chosen, and whether more than one may be."""
+class HomeResources:
+    """What is stored for the Home."""
 
-    offers: Callable[[HomeAssistant, er.RegistryEntry], bool] | None
-    multiple: bool = False
+    vocabulary: tuple[HomeVocabulary, ...] = ()
+    ai_source: tuple[str, ...] = ()
 
-
-# In the order Core Settings shows them.
-KINDS: dict[str, ResourceKind] = {
-    "weather": ResourceKind(lambda hass, e: entity_capable(hass, e.entity_id, "weather")),
-    "outdoor": ResourceKind(_outdoor, multiple=True),
-    "calendars": ResourceKind(
-        lambda hass, e: entity_capable(hass, e.entity_id, "calendar"), multiple=True
-    ),
-    "lists": ResourceKind(lambda hass, e: entity_capable(hass, e.entity_id, "todo"), multiple=True),
-    "mailbox": ResourceKind(lambda hass, e: entity_capable(hass, e.entity_id, "mail")),
-    # A provider's config entry, not an entity.
-    KIND_AI_SOURCE: ResourceKind(None),
-}
+    @property
+    def resources(self) -> frozenset[str]:
+        """Every device or service that is the Home's."""
+        return frozenset(r for group in self.vocabulary for r in group.resources)
 
 
-def home_resources(content: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
-    """The Home's bindings by kind; raises ``ValueError`` if malformed (fail closed)."""
+def _identifiers(raw: Any) -> bool:
+    return (
+        isinstance(raw, list)
+        and all(isinstance(i, str) and i for i in raw)
+        and len(set(raw)) == len(raw)
+    )
+
+
+def home_resources(content: Mapping[str, Any]) -> HomeResources:
+    """The Home's vocabulary and AI source; ``ValueError`` if malformed (fail closed)."""
     raw = content.get(SECTION_HOME_RESOURCES)
     if raw is None:
-        return {kind: () for kind in KINDS}
-    if not isinstance(raw, dict) or not set(raw) <= {*KINDS, "changed"}:
+        return HomeResources()
+    if not isinstance(raw, dict) or not set(raw) <= {KEY_VOCABULARY, KIND_AI_SOURCE, "changed"}:
         raise ValueError("Malformed Home resources")
     changed = raw.get("changed")
     if (
@@ -127,18 +127,25 @@ def home_resources(content: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
         or not all(isinstance(v, str) and v for v in changed.values())
     ):
         raise ValueError("Malformed Home resources evidence")
-    result: dict[str, tuple[str, ...]] = {}
-    for kind, definition in KINDS.items():
-        held = raw.get(kind, [])
+    source = raw.get(KIND_AI_SOURCE, [])
+    groups = raw.get(KEY_VOCABULARY, [])
+    if not _identifiers(source) or len(source) > 1 or not isinstance(groups, list):
+        raise ValueError("Malformed Home resource")
+    held: list[HomeVocabulary] = []
+    names: set[str] = set()
+    for group in groups:
         if (
-            not isinstance(held, list)
-            or not all(isinstance(i, str) and i for i in held)
-            or len(set(held)) != len(held)
-            or (len(held) > 1 and not definition.multiple)
+            not isinstance(group, dict)
+            or set(group) != {"name", "capability", "resources"}
+            or not all(isinstance(group[k], str) and group[k] for k in ("name", "capability"))
+            or not _identifiers(group["resources"])
+            or not group["resources"]
+            or group["name"].casefold() in names
         ):
-            raise ValueError("Malformed Home resource")
-        result[kind] = tuple(held)
-    return result
+            raise ValueError("Malformed Home vocabulary")
+        names.add(group["name"].casefold())
+        held.append(HomeVocabulary(group["name"], group["capability"], tuple(group["resources"])))
+    return HomeResources(tuple(held), tuple(source))
 
 
 def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
@@ -150,14 +157,26 @@ def ai_providers(hass: HomeAssistant) -> list[ConfigEntry[Any]]:
     ]
 
 
-def _entity_name(hass: HomeAssistant, entry: er.RegistryEntry) -> str:
-    state = hass.states.get(entry.entity_id)
-    return (state.name if state else None) or entry.name or entry.original_name or entry.entity_id
+def _homes(
+    hass: HomeAssistant, entry: er.RegistryEntry, capability: str, placed: Mapping[str, str]
+) -> bool:
+    """Whether the entity, for this capability, belongs to the Home (DL-246, DL-247)."""
+    if capability in placed:
+        return placed[capability] == SCOPE_HOME
+    if capability not in CATALOG:
+        return entity_place(hass, entry) == SCOPE_HOME
+    definition = CATALOG[capability]
+    if definition.scope == SCOPE_HOME or definition.home_too:
+        return True
+    # A reading from an internet service, such as outdoor air quality, is in no Room.
+    return (
+        definition.scope == SCOPE_PLACE and not in_area(hass, entry) and service_device(hass, entry)
+    )
 
 
-def offered(hass: HomeAssistant) -> dict[str, dict[str, dict[str, Any]]]:
-    """What Home Assistant has now, by kind and identifier: name, source and availability."""
-    result: dict[str, dict[str, dict[str, Any]]] = {kind: {} for kind in KINDS}
+def home_offers(hass: HomeAssistant, placed: Mapping[str, str]) -> dict[str, set[str]]:
+    """What Home Assistant has that belongs to the Home, by capability."""
+    result: dict[str, set[str]] = {}
     for entry in er.async_get(hass).entities.values():
         if (
             entry.disabled_by is not None
@@ -165,89 +184,128 @@ def offered(hass: HomeAssistant) -> dict[str, dict[str, dict[str, Any]]]:
             or entry.platform in EXCLUDED_PLATFORMS
         ):
             continue
-        for kind, definition in KINDS.items():
-            if definition.offers is not None and definition.offers(hass, entry):
-                result[kind][entry.id] = {
-                    "name": _entity_name(hass, entry),
-                    "source": entry.platform,
-                    "available": True,
-                }
-    for provider in ai_providers(hass):
-        result[KIND_AI_SOURCE][provider.entry_id] = {
+        capabilities = [
+            capability
+            for capability, definition in CATALOG.items()
+            if definition.category != _CATEGORY_AI
+            and any(rule.domain == entry.domain for rule in definition.rules)
+            and entity_capable(hass, entry.entity_id, capability)
+        ]
+        if (derived := derived_capability(hass, entry)) is not None:
+            capabilities.append(derived)
+        for capability in capabilities:
+            if _homes(hass, entry, capability, placed):
+                result.setdefault(capability, set()).add(entry.id)
+    # A family of devices has no suggestion of its own: only the household's choice.
+    for capability, definition in CATALOG.items():
+        if definition.is_device_family and placed.get(capability) == SCOPE_HOME:
+            result[capability] = {
+                device.id
+                for device in dr.async_get(hass).devices
+                if device_capable(hass, device.id, capability)
+            }
+    return result
+
+
+def ai_source_view(hass: HomeAssistant, content: Mapping[str, Any]) -> dict[str, Any]:
+    """The Home's AI source for Core Settings: the providers and the one chosen.
+
+    A chosen provider Home Assistant no longer has stays listed, unavailable.
+    """
+    held = home_resources(content).ai_source
+    choices: dict[str, dict[str, Any]] = {
+        provider.entry_id: {
             "name": provider.title,
             "source": provider.domain,
             "available": provider.state is ConfigEntryState.LOADED,
         }
-    return result
+        for provider in ai_providers(hass)
+    }
+    for identifier in held:
+        choices.setdefault(identifier, {"name": None, "source": None, "available": False})
+    return {
+        "chosen": list(held),
+        "choices": sorted(
+            ({"id": identifier, **choice} for identifier, choice in choices.items()),
+            key=lambda c: (str(c["name"] or "").casefold(), str(c["id"])),
+        ),
+    }
 
 
-def home_view(
-    hass: HomeAssistant, content: Mapping[str, Any], private: Set[str] = frozenset()
+def _changed_vocabulary(
+    raw: Any, held: HomeResources, allowed: Mapping[str, Set[str]]
 ) -> list[dict[str, Any]]:
-    """Each kind for Core Settings: what is offered and what is chosen, names read live.
+    """The whole submitted vocabulary, checked.
 
-    A chosen resource Home Assistant no longer offers stays listed, unavailable. ``private``
-    is what People connected as their own: it is left out.
+    A resource is one offered now for its capability, or one already held for it (kept while
+    it is unavailable, or while the capability belongs elsewhere).
     """
-    held = home_resources(content)
-    available = offered(hass)
-    registry = er.async_get(hass).entities
-    view = []
-    for kind, definition in KINDS.items():
-        choices = {i: c for i, c in available[kind].items() if i not in private}
-        for identifier in held[kind]:
-            if identifier not in choices:
-                entry = registry.get_entry(identifier)
-                choices[identifier] = {
-                    "name": _entity_name(hass, entry) if entry else None,
-                    "source": entry.platform if entry else None,
-                    "available": False,
-                }
-        view.append(
-            {
-                "kind": kind,
-                "multiple": definition.multiple,
-                "chosen": list(held[kind]),
-                "choices": sorted(
-                    ({"id": identifier, **choice} for identifier, choice in choices.items()),
-                    key=lambda c: (str(c["name"] or "").casefold(), str(c["id"])),
-                ),
-            }
-        )
-    return view
+    if not isinstance(raw, list):
+        raise HomeResourceError(ERR_INVALID)
+    kept = {(group.capability, r) for group in held.vocabulary for r in group.resources}
+    names: set[str] = set()
+    result: list[dict[str, Any]] = []
+    for group in raw:
+        if not isinstance(group, dict) or not isinstance(group.get("capability"), str):
+            raise HomeResourceError(ERR_INVALID)
+        name = normalize_name(group.get("name"))
+        if not name:
+            raise HomeResourceError(ERR_NAME)
+        if len(name) > NAME_MAX_LENGTH:
+            raise HomeResourceError(ERR_NAME_LONG)
+        if name.casefold() in names:
+            raise HomeResourceError(ERR_DUPLICATE)
+        names.add(name.casefold())
+        resources = group.get("resources")
+        if not _identifiers(resources):
+            raise HomeResourceError(ERR_INVALID)
+        if not resources:
+            raise HomeResourceError(ERR_EMPTY)
+        capability = group["capability"]
+        if any(
+            (capability, r) not in kept and r not in allowed.get(capability, set())
+            for r in resources
+        ):
+            raise HomeResourceError(ERR_NOT_OFFERED)
+        result.append({"name": name, "capability": capability, "resources": list(resources)})
+    return result
 
 
 def apply_home_resources(
     content: dict[str, Any],
     *,
-    changes: Mapping[str, list[str]],
-    allowed: Mapping[str, set[str]],
+    changes: Mapping[str, Any],
+    allowed: Mapping[str, Set[str]],
+    providers: Set[str],
     actor: str,
     at: str,
 ) -> None:
-    """Replace the named kinds' bindings; the others are left exactly as they were.
+    """Replace the vocabulary, the AI source, or both; what is not named is left as it was.
 
-    A binding is one Home Assistant offers now, or one already held (kept while it is
-    unavailable). Raises ``HomeResourceError``; ``ValueError`` if what is stored is malformed.
+    Raises ``HomeResourceError``, having changed nothing; ``ValueError`` if what is stored is
+    malformed.
     """
     held = home_resources(content)
-    if not changes or not set(changes) <= set(KINDS):
+    if not changes or not set(changes) <= {KEY_VOCABULARY, KIND_AI_SOURCE}:
         raise HomeResourceError(ERR_INVALID)
-    updated = {kind: list(ids) for kind, ids in held.items()}
-    for kind, chosen in changes.items():
-        if len(set(chosen)) != len(chosen) or (len(chosen) > 1 and not KINDS[kind].multiple):
+    section = dict(content.get(SECTION_HOME_RESOURCES) or {})
+    if KEY_VOCABULARY in changes:
+        section[KEY_VOCABULARY] = _changed_vocabulary(changes[KEY_VOCABULARY], held, allowed)
+    if KIND_AI_SOURCE in changes:
+        source = changes[KIND_AI_SOURCE]
+        if not _identifiers(source) or len(source) > 1:
             raise HomeResourceError(ERR_INVALID)
-        if not set(chosen) <= allowed[kind] | set(held[kind]):
+        if not set(source) <= providers | set(held.ai_source):
             raise HomeResourceError(ERR_NOT_OFFERED)
-        updated[kind] = list(chosen)
-    content[SECTION_HOME_RESOURCES] = {**updated, "changed": {"at": at, "actor": actor}}
+        section[KIND_AI_SOURCE] = list(source)
+    content[SECTION_HOME_RESOURCES] = {**section, "changed": {"at": at, "actor": actor}}
 
 
 async def async_save_home_resources(
     hass: HomeAssistant,
     entry: HTBWConfigEntry,
     user: User,
-    changes: Mapping[str, list[str]],
+    changes: Mapping[str, Any],
     *,
     move_agents: bool = False,
 ) -> None:
@@ -259,7 +317,7 @@ async def async_save_home_resources(
     # Imported here: storage validates this module's section, and the commit path loads it.
     from .concierge_profiles import agents  # noqa: PLC0415
     from .conversation_agents import async_sync_agents  # noqa: PLC0415
-    from .person_connections import CONNECTION_KINDS, connected_resources  # noqa: PLC0415
+    from .person_connections import connected_resources  # noqa: PLC0415
     from .person_lifecycle import async_commit_household, trust_content  # noqa: PLC0415
     from .repairs_support import async_project_ai_source_issue  # noqa: PLC0415
 
@@ -275,22 +333,23 @@ async def async_save_home_resources(
             raise HomeResourceError(ERR_UNAVAILABLE) from err
         if moves:
             raise HomeResourceError(ERR_AGENTS_MOVE)
-    allowed = {kind: set(choices) for kind, choices in offered(hass).items()}
+    providers = {provider.entry_id for provider in ai_providers(hass)}
     at = datetime.now(UTC).isoformat()
 
     def _change(content: dict[str, Any]) -> None:
-        # Read inside the write: connections are saved under the same lock, so a resource
-        # never becomes the Home's and a Person's at once (BW-REQ-2392). While the trust
-        # Store can't be read, nothing that might be a Person's own is added.
-        trust = trust_content(entry.runtime_data.stores)
-        private = connected_resources(trust) if trust is not None else None
-        current = {
-            kind: choices
-            if kind not in CONNECTION_KINDS
-            else (choices - private if private is not None else set())
-            for kind, choices in allowed.items()
-        }
-        apply_home_resources(content, changes=changes, allowed=current, actor=user.id, at=at)
+        allowed: dict[str, set[str]] = {}
+        if KEY_VOCABULARY in changes:
+            # Read inside the write: connections are saved under the same lock, so a resource
+            # never becomes the Home's and a Person's at once (BW-REQ-2392). While the trust
+            # Store can't be read, nothing is added: it might be a Person's own.
+            trust = trust_content(entry.runtime_data.stores)
+            if trust is not None:
+                private = connected_resources(trust)
+                offers = home_offers(hass, placements(content))
+                allowed = {capability: ids - private for capability, ids in offers.items()}
+        apply_home_resources(
+            content, changes=changes, allowed=allowed, providers=providers, actor=user.id, at=at
+        )
 
     try:
         await async_commit_household(hass, entry, _change)

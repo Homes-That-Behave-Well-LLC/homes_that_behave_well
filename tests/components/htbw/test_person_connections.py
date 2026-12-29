@@ -270,16 +270,17 @@ async def test_one_resource_is_the_homes_or_one_persons(home: Home) -> None:
     assert refused["error"]["code"] == "connection_not_offered"
     # Nor is the Home.
     settings = await _ok(home.admin, {"type": COMMAND_SETTINGS_ROLES_GET})
-    calendars = next(k for k in settings["home"] if k["kind"] == "calendars")
-    assert _ids(calendars) == {home.ids["sam"]}
-    taking = {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"calendars": [home.ids["alex"]]}}
+    assert {o["id"] for o in settings["home"]["capabilities"]["calendar"]} == {home.ids["sam"]}
+
+    def _homes(resource: str) -> dict[str, Any]:
+        group = {"name": "Family", "capability": "calendar", "resources": [resource]}
+        return {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"vocabulary": [group]}}
+
+    taking = _homes(home.ids["alex"])
     refused = await _call(home.admin, taking)
     assert refused["error"]["code"] == "home_resource_not_offered"
     # What is the Home's is not offered to a Person.
-    await _ok(
-        home.admin,
-        {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"calendars": [home.ids["sam"]]}},
-    )
+    await _ok(home.admin, _homes(home.ids["sam"]))
     assert _ids(_kinds(await _get(home.alex))["calendars"]) == {home.ids["alex"]}
     refused = await _save(home.alex, calendars=[home.ids["alex"], home.ids["sam"]])
     assert refused["error"]["code"] == "connection_not_offered"
@@ -369,8 +370,10 @@ async def test_an_unreadable_trust_store_connects_and_shares_nothing(
     assert await _get(home.alex) == {"available": False, "access": "self"}
     refused = await _save(home.alex, calendars=[home.ids["alex"]])
     assert refused["error"]["code"] == "connections_unavailable"
+    settings = await _ok(home.admin, {"type": COMMAND_SETTINGS_ROLES_GET})
+    assert settings["home"]["capabilities"] == {}
+    group = {"name": "Family", "capability": "calendar", "resources": [home.ids["alex"]]}
     refused = await _call(
-        home.admin,
-        {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"calendars": [home.ids["alex"]]}},
+        home.admin, {"type": COMMAND_SETTINGS_HOME_SAVE, "changes": {"vocabulary": [group]}}
     )
     assert refused["error"]["code"] == "home_resource_not_offered"

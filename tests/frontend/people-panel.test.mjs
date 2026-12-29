@@ -561,10 +561,14 @@ async function withSettings({ fail = null, answer = true } = {}) {
       { posture_id: "disrupted", name: null, default_name: "Disrupted", seeded: true, current_in: [] },
     ],
     posture_places: ["Den"],
-    home: [
-      { kind: "weather", multiple: false, chosen: [], choices: [{ id: "w1", name: "Forecast", source: "met", available: true }] },
-      { kind: "calendars", multiple: true, chosen: ["c1"], choices: [{ id: "c1", name: "Family", source: "x", available: true }, { id: "c2", name: "Trash", source: "x", available: true }] },
-    ],
+    home: {
+      vocabulary: [{ name: "Family", capability: "calendar", targets: [{ id: "c1", label: "Family", exists: true, available: true }] }],
+      capabilities: { calendar: ["c1", "c2"].map((id) => ({ id, entity_id: `calendar.${id}`, kind: "entity", domain: "calendar", label: id, in_scope: true, exists: true, available: true, labels: [] })) },
+      capability_ids: ["calendar"],
+      capability_names: {},
+      labels: [],
+    },
+    ai_source: { chosen: [], choices: [{ id: "p1", name: "Synthetic AI", source: "x", available: true }] },
   };
   ha.hass.callWS = async (msg) => {
     if (msg.type === "htbw/settings/roles/get") {
@@ -579,7 +583,12 @@ async function withSettings({ fail = null, answer = true } = {}) {
       if (fail) {
         throw { code: fail };
       }
-      ha.settings.home = ha.settings.home.map((k) => (k.kind in msg.changes ? { ...k, chosen: msg.changes[k.kind] } : k));
+      if (msg.changes.ai_source) {
+        ha.settings.ai_source.chosen = msg.changes.ai_source;
+      }
+      if (msg.changes.vocabulary) {
+        ha.settings.home.vocabulary = msg.changes.vocabulary.map(({ name, capability, resources }) => ({ name, capability, targets: resources.map((id) => ({ id, label: id, exists: true, available: true })) }));
+      }
       return structuredClone(ha.settings);
     }
     if (msg.type === "htbw/settings/capabilities/refresh") {
@@ -671,27 +680,40 @@ test("Settings: each card saves on its own and clears only its own changes", asy
   assert.equal(settingsSaves(ha).length, 2);
 });
 
-test("BW-REQ-2390, BW-REQ-2393: Settings: the Home card saves only the Home's choices, without a prompt", async () => {
+test("BW-REQ-2418, BW-REQ-2393: Settings: each Home entry saves the Home's vocabulary on its own", async () => {
   const { ha, panel, html, asked } = await withSettings();
   rename(panel, "roles", "guest", "Visitor");
-  change(panel, { tag: "select", "data-settings-home": "weather", value: "w1" });
-  change(panel, { tag: "input", type: "checkbox", "data-settings-home": "calendars", value: "c2", checked: true });
-  change(panel, { tag: "input", type: "checkbox", "data-settings-home": "calendars", value: "c1", checked: false });
+  panel._chooseOption("gt:0", "c2");
   assert.equal(settingsSaves(ha).length, 0, "choosing sends nothing");
-  assert.equal(panel._settingsSources.home.isDirty(), true);
-  click(panel, CARD_SAVE("home"));
+  assert.equal(panel._setupSource.isDirty(), true);
+  assert.ok(panel._departing("/people").includes(panel._setupSource), "leaving Settings asks about it");
+  await panel._saveGroup(0);
   await settle();
-  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/home/save", changes: { weather: ["w1"], calendars: ["c2"] } }]);
+  const family = { name: "Family", capability: "calendar", resources: ["c1", "c2"] };
+  assert.deepEqual(settingsSaves(ha), [{ type: "htbw/settings/home/save", changes: { vocabulary: [family] } }]);
   assert.deepEqual(asked, []);
-  assert.match(html(), /data-settings-saved="home"/);
-  assert.equal(panel._settingsSources.home.isDirty(), false);
+  assert.equal(panel._setupSource.isDirty(), false);
   assert.equal(panel._settingsSources.roles.isDirty(), true, "Roles keeps its input");
-  // Not chosen again is a change; Cancel drops it.
-  change(panel, { tag: "select", "data-settings-home": "weather", value: "" });
-  assert.equal(panel._settingsSources.home.isDirty(), true);
-  click(panel, { tag: "button", "data-action": "settings-cancel", "data-card": "home" });
-  assert.equal(panel._settingsSources.home.isDirty(), false);
-  assert.equal(settingsSaves(ha).length, 1);
+  // A new entry, then Save when leaving.
+  click(panel, { tag: "button", "data-action": "add-group" });
+  change(panel, { tag: "select", "data-group-capability": "1", value: "calendar" });
+  panel._editForm((form) => ({ groups: form.groups.map((g, n) => (n === 1 ? { ...g, name: "Trash day" } : g)) }));
+  panel._chooseOption("gt:1", "c2");
+  assert.equal(await panel._setupSource.save(), true);
+  assert.deepEqual(settingsSaves(ha)[1].changes.vocabulary, [family, { name: "Trash day", capability: "calendar", resources: ["c2"] }]);
+  // Delete removes the saved entry at once.
+  click(panel, { tag: "button", "data-action": "remove-group", "data-group": "0" });
+  await settle();
+  assert.deepEqual(settingsSaves(ha)[2].changes.vocabulary.map((g) => g.name), ["Trash day"]);
+  assert.match(html(), /id="vocabulary-feedback"[^>]*>Family was removed\./);
+});
+
+test("Settings: a refused Home entry keeps its input and says why", async () => {
+  const { panel, html } = await withSettings({ fail: "home_resource_not_offered" });
+  panel._chooseOption("gt:0", "c2");
+  assert.equal(await panel._saveGroup(0), false);
+  assert.match(html(), /id="group-0-feedback"[^>]*>Something chosen can&#39;t be used for the Home\./);
+  assert.equal(panel._setupSource.isDirty(), true);
 });
 
 test("Settings: Cancel discards only its own card; eligibility and both permission lists save with their card", async () => {
@@ -957,23 +979,23 @@ test("the Persona is read and offered to administrators only", async () => {
 });
 
 test("BW-REQ-2403: a new AI source moves the agents only after the household confirms", async () => {
-  const pick = (panel) => change(panel, { tag: "select", "data-settings-home": "weather", value: "w1" });
+  const pick = (panel) => change(panel, { tag: "select", "data-settings-ai-source": "", value: "p1" });
   const kept = await withSettings({ answer: false });
   kept.ha.agentsExist = true;
   pick(kept.panel);
-  click(kept.panel, CARD_SAVE("home"));
+  click(kept.panel, CARD_SAVE("ai_source"));
   await settle();
   assert.deepEqual(kept.asked, ["Change the Home's AI source?"]);
   assert.equal(settingsSaves(kept.ha).length, 1, "not sent again");
   assert.match(kept.html(), /The AI source wasn&#39;t changed\./);
-  assert.equal(kept.panel._settingsSources.home.isDirty(), true);
+  assert.equal(kept.panel._settingsSources.ai_source.isDirty(), true);
   const moved = await withSettings();
   moved.ha.agentsExist = true;
   pick(moved.panel);
-  click(moved.panel, CARD_SAVE("home"));
+  click(moved.panel, CARD_SAVE("ai_source"));
   await settle();
   assert.deepEqual(settingsSaves(moved.ha).map((c) => c.move_agents), [undefined, true]);
-  assert.equal(moved.panel._settingsSources.home.isDirty(), false);
+  assert.equal(moved.panel._settingsSources.ai_source.isDirty(), false);
 });
 
 // --- A Person's own connections (WP-25, DL-139, DL-242) ----------------------------------------

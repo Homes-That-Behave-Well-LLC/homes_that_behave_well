@@ -65,7 +65,7 @@ from .function_permissions import (
     FunctionOutcome,
     evaluate_function,
 )
-from .home_resources import KIND_AI_SOURCE, SUBENTRY_CONVERSATION, home_resources
+from .home_resources import SUBENTRY_CONVERSATION, home_resources
 from .models import HTBWConfigEntry
 from .people import person_names
 from .person_lifecycle import async_commit_household, person_exists, trust_content
@@ -132,7 +132,7 @@ def permitted(entry: HTBWConfigEntry, person_id: str | None) -> bool | None:
 
 
 def _source(content: Mapping[str, Any]) -> str | None:
-    return next(iter(home_resources(content)[KIND_AI_SOURCE]), None)
+    return next(iter(home_resources(content).ai_source), None)
 
 
 def _instructions(content: Mapping[str, Any], key: str) -> str:

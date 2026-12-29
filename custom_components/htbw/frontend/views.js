@@ -210,7 +210,7 @@ export function renderMain(route, appState, context = {}) {
   }
   if (route.destination === "settings") {
     const isAdmin = Boolean(appState.data && appState.data.is_admin);
-    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null })}`;
+    return html`<div class="title-row">${heading(STRINGS.destinations.settings)}</div>${renderSettings(context.data ?? INITIAL, { isAdmin, settings: context.settings ?? null, form: context.form ?? null })}`;
   }
   if (route.subjectId !== null) {
     return renderSubject(route);

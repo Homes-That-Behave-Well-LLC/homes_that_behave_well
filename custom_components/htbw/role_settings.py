@@ -63,7 +63,7 @@ from .function_permissions import (
     function_permissions,
     starting_permissions,
 )
-from .home_resources import home_view
+from .home_resources import ai_source_view, home_resources
 from .household_roles import (
     GUEST_ROLE,
     RoleError,
@@ -93,6 +93,7 @@ from .room_postures import (
     apply_posture_changes,
     new_posture_id,
 )
+from .subjects import home_setup
 from .vocabulary import CATALOG, capability_definition
 
 ERR_NOT_ADMIN = "not_authorized"
@@ -134,7 +135,13 @@ async def async_settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> di
     """``settings_view`` with Home Assistant's own name for each derived capability (DL-242)."""
     view = settings_view(hass, entry)
     functions = view.get("functions", [])
-    names = await async_capability_names(hass, [f["function"] for f in functions])
+    home = view.get("home", {})
+    held = [group["capability"] for group in home.get("vocabulary", [])]
+    names = await async_capability_names(
+        hass, [*(f["function"] for f in functions), *home.get("capability_ids", []), *held]
+    )
+    if home:
+        home["capability_names"] = names
     for function in functions:
         if function["function"] in names:
             function["name"] = names[function["function"]]
@@ -158,7 +165,9 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         refreshed, recorded = stored_catalog(household)
         placed = placements(household)
         trust = _trust(entry)
-        home = home_view(hass, household, connected_resources(trust) if trust else frozenset())
+        private = connected_resources(trust) if trust is not None else None
+        home = home_setup(hass, home_resources(household).vocabulary, placed, private)
+        ai_source = ai_source_view(hass, household)
     except ValueError:
         return {"available": False}
     live = live_capabilities(entry)
@@ -294,8 +303,9 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             for posture in postures
         ],
         "posture_places": place_names(hass, list(participating_places(entry))),
-        # The Home's own resources (DL-243): what is offered and what is chosen.
+        # What belongs to the Home (DL-247), and its AI source (DL-243).
         "home": home,
+        "ai_source": ai_source,
     }
 
 
