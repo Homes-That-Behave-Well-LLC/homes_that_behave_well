@@ -9,8 +9,8 @@
 // its own card. Under the Core-wide Unsaved Changes Protection (DL-223) each card is its own
 // source, so leaving with several cards changed saves (or discards) each of them. Removing a
 // role or a posture asks first, whether Save is pressed on the card or chosen when leaving.
-// Each card's Cancel discards only that card's input. Function permissions is one card: its
-// Can view and Can control lists save and cancel together (DL-237). Refresh Capabilities is
+// Each card's Cancel discards only that card's input. Capability permissions is one
+// card holding a card for each capability, saved and cancelled together (DL-237, DL-249). Refresh Capabilities is
 // an administrator's intentional reconciliation with Home Assistant, and grants nothing.
 
 import { html } from "./html.js";
@@ -360,51 +360,49 @@ function functionHelp(fn, view) {
   return html`<details class="function-help" data-function-help="${fn.function}"><summary aria-label="${H.summaryFor(name)}">${H.summary}</summary><dl class="function-help-list">${rows}<dt>${H.where}</dt><dd><ul>${where}</ul></dd></dl></details>`;
 }
 
-// Where the capability belongs, beside its name (DL-247). Every capability is in both lists, so
-// the first holds the one control and the second only says what is chosen.
-function placeField(fn, op, view, draft, busy, editable) {
+// Where the capability belongs (DL-247). Room Posture has none: Place Setup decides which Places
+// use it.
+function placeField(fn, draft, busy, editable) {
   const P = S.place;
   if (fn.behaveswell) {
     return "";
   }
-  const suggested = P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]));
   const chosen = shownPlace(fn, draft);
-  if (op !== "view") {
-    return html`<p class="subject-meta" data-place-shown="${fn.function}">${P.shown(chosen ? P.names[chosen] : suggested)}</p>`;
-  }
-  const id = `settings-place-${fn.function.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+  const id = `settings-place-${domId(fn.function)}`;
   const options = ["home", "person", "place", "ignore"].map((p) => html`<option value="${p}"${p === chosen ? html` selected` : ""}>${P.names[p]}</option>`);
-  return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${suggested}</option>${options}</select></p>`;
+  return html`<p class="settings-place"><label for="${id}">${P.label}</label> <select id="${id}" class="care-select" data-settings-place="${fn.function}" aria-label="${P.labelFor(functionName(fn))}"${busy || !editable ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${P.suggested((fn.scopes ?? []).map((scope) => P.names[scope]))}</option>${options}</select></p>`;
 }
 
-// One function in one operation's list: its name, then the roles that may use it, or Not
-// applicable when the capability cannot do it. Every checkbox names the function, the role
-// and the operation for assistive technology.
-function functionEntry(fn, op, view, draft, roles, busy, editable) {
+function domId(value) {
+  return value.replace(/[^A-Za-z0-9_-]/g, "_");
+}
+
+// The roles one operation of a capability is allowed to, or Not applicable when the capability
+// cannot do it. Every checkbox names the capability, the role and the operation for assistive
+// technology.
+function operationField(fn, op, view, draft, roles, busy, editable) {
   const name = functionName(fn);
-  const unavailable = fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`;
-  const place = placeField(fn, op, view, draft, busy, editable);
-  if (shownPlace(fn, draft) === "ignore") {
-    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-ignored><h5 class="care-heading">${name}</h5>${place}<p class="subject-meta">${S.place.ignored}</p></li>`;
-  }
   if (!applies(fn, op)) {
-    return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><h5 class="care-heading">${name}</h5>${place}<p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p>${functionHelp(fn, view)}</li>`;
+    return html`<div class="settings-operation" data-operation="${op}"><p class="settings-operation-name">${S[op]}</p><p class="subject-meta" data-not-applicable aria-label="${S.notApplicableFor(S[op], name)}">${S.notApplicable}</p></div>`;
   }
   const chosen = shownPermission(view, draft, fn.function, op);
   const boxes = roles.map((role) => {
-    const id = `settings-${fn.function}-${op}-${role.role_id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
+    const id = `settings-${domId(fn.function)}-${op}-${domId(role.role_id)}`;
     const roleShown = settingsRoleName(role);
     return html`<label class="care-permission" for="${id}"><input type="checkbox" id="${id}" data-settings-permission="${fn.function}" data-operation="${op}" data-role-id="${role.role_id}" aria-label="${S.permissionFor(S[op], name, roleShown)}"${chosen.includes(role.role_id) ? html` checked` : ""}${busy || !editable ? html` disabled` : ""}> ${roleShown}</label>`;
   });
-  return html`<li class="settings-function" data-function="${fn.function}" data-operation="${op}" data-available="${String(Boolean(fn.available))}"><fieldset class="care-choices settings-operation"><legend>${name}</legend>${place}${functionHelp(fn, view)}${boxes}</fieldset>${unavailable}</li>`;
+  return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}</fieldset>`;
 }
 
-// One operation's inner card: every capability in one alphabetical list (Owner direction,
-// DL-242), so both cards list the same capabilities in the same order.
-function operationCard(op, functions, view, draft, roles, busy, editable) {
-  const items = sortedFunctions(functions).map((fn) => functionEntry(fn, op, view, draft, roles, busy, editable));
-  const body = html`<ul class="care-list settings-functions">${items}</ul>`;
-  return html`<section class="settings-operation-card" data-operation-card="${op}" aria-labelledby="settings-${op}-title"><h3 id="settings-${op}-title" class="care-heading">${S[op]}</h3>${body}</section>`;
+// One capability's own card (DL-249): its name, where it belongs, then who may view and who may
+// control it. An ignored capability keeps its permissions but has nothing to set.
+function capabilityCard(fn, view, draft, roles, busy, editable) {
+  const id = `settings-capability-${domId(fn.function)}`;
+  const ignored = shownPlace(fn, draft) === "ignore";
+  const body = ignored
+    ? html`<p class="subject-meta">${S.place.ignored}</p>`
+    : html`${fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
+  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}"><h4 id="${id}" class="care-heading">${functionName(fn)}</h4>${placeField(fn, draft, busy, editable)}${body}${ignored ? "" : functionHelp(fn, view)}</section></li>`;
 }
 
 // Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what
@@ -431,8 +429,8 @@ function refreshResult(r, view) {
   return html`<div role="status" data-refresh-result><p class="success">${S.refreshResult(r)}</p>${lists.length ? html`<ul class="care-list">${lists}</ul>` : ""}</div>`;
 }
 
-// Function permissions: one card holding the Can view and Can control cards side by side
-// (stacked when narrow), with one Save and one Cancel for both (DL-237).
+// Capability permissions: one card holding one card for each capability, alphabetically by the
+// shown name, with one Save and one Cancel for all of them (DL-237, DL-249).
 function functionsCard(view, drafts, settings) {
   const functions = view.functions ?? [];
   const editable = view.permissions_available !== false;
@@ -444,8 +442,8 @@ function functionsCard(view, drafts, settings) {
   } else if (!functions.length) {
     body = html`<p class="subject-meta" data-no-functions>${S.noFunctions}</p>`;
   } else {
-    const cards = ["view", "control"].map((op) => operationCard(op, functions, view, drafts.permissions, roles, busy, editable));
-    body = html`<div class="settings-permission-grid">${cards}</div><p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
+    const cards = sortedFunctions(functions).map((fn) => capabilityCard(fn, view, drafts.permissions, roles, busy, editable));
+    body = html`<ul class="settings-capabilities">${cards}</ul><p class="subject-meta">${S.permissionsRolesNote}</p>${cardFooter(view, drafts, "permissions", settings, S.savePermissionsLabel)}`;
   }
   return overviewCard("settings-functions-title", S.functionsTitle, S.functionsIntro, html`${refreshBlock(view, settings, busy)}${body}`);
 }

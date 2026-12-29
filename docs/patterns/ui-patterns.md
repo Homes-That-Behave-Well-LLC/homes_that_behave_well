@@ -344,11 +344,13 @@ or discards another. Core Settings' Roles, Capability permissions (named Functio
 *Save and leave* runs each unsaved card's own save, with that card's own confirmation (for example a
 role, Posture or caretaker removal), and moves only after all succeed.
 
-**One card, two operations (DL-237).** Core Settings' Capability permissions card holds two inner cards,
-**Can view** and **Can control**, side by side where the width allows and stacked when narrow, listing the
-same capabilities in the same order, alphabetically by name with no category groups (DL-242). Where an operation does not apply the inner card
-says *Not applicable* instead of a checkbox. Every checkbox's accessible name gives the capability, the role
-and the operation. The outer card owns the one Save and Cancel for both; the inner cards have none.
+**One card for each capability (DL-249).** Core Settings' Capability permissions card holds one card for each
+capability, in one alphabetical list by name with no category groups (DL-242), as many across as fit. Each
+card gives the capability's name, where it belongs (DL-247), then **Can view** beside **Can control** with the
+roles for each; when learned behavior is built, its checkbox and learning time go here too (DL-248). Where an
+operation does not apply the card says *Not applicable* instead of a checkbox. Every checkbox's accessible
+name gives the capability, the role and the operation. The outer card owns the one Save and Cancel; the
+capability cards have none.
 *Refresh Capabilities*, for administrators only, sits on the same card and reports what it found; it never
 ticks a role.
 

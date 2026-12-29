@@ -598,7 +598,6 @@ export const STRINGS = Object.freeze({
     place: Object.freeze({
       label: "Belongs to",
       labelFor: (fn) => `Where ${fn} belongs`,
-      shown: (place) => `Belongs to: ${place}`,
       names: Object.freeze({ home: "Home", person: "Person", place: "Room", ignore: "Ignore" }),
       suggested: (places) => (places.length ? `Suggested (${places.join(", ")})` : "Suggested"),
       ignored: "Ignored: BehavesWell doesn't offer or use it. Its permissions are kept and count again if you choose another place.",

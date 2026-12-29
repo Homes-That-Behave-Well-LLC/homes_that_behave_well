@@ -252,12 +252,17 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .care-radios, .care-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
 .care-choices { display: block; }
 .care-select { min-height: 36px; font: inherit; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; padding: 0 8px; }
-.settings-role, .settings-function { margin: 0 0 16px; }
-.settings-operation { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0 0 8px; }
-.settings-operation legend { font-weight: 500; padding: 0; }
-/* Function permissions (DL-237): Can view and Can control side by side in one card, stacked
-   when the panel is narrow; never wider than the page. */
-.settings-permission-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.settings-role { margin: 0 0 16px; }
+/* Capability permissions (DL-249): a card for each capability, as many across as fit, with Can
+   view beside Can control; never wider than the page. */
+.settings-capabilities { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.settings-capability { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; overflow-wrap: anywhere; }
+.settings-capability h4 { margin: 0 0 8px; }
+.settings-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; }
+.settings-place select { max-width: 100%; }
+.settings-operations { display: grid; gap: 8px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings-operation { min-width: 0; }
+.settings-operation-name { margin: 0; padding: 0; font-weight: 500; }
 .function-help { margin: 4px 0 8px; }
 .function-help > summary { cursor: pointer; color: var(--primary-color); font-size: 0.875rem; width: fit-content; }
 .function-help > summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
@@ -265,8 +270,6 @@ dl.functions dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .function-help-list dt { font-weight: 500; margin-top: 6px; }
 .function-help-list dd { margin: 2px 0 0; color: var(--secondary-text-color); }
 .function-help-list ul { margin: 0; padding-left: 18px; }
-.settings-operation-card { min-width: 0; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); padding: 12px 16px; }
-.settings-operation-card h3 { margin: 0 0 8px; }
 .settings-category { margin: 12px 0 4px; color: var(--secondary-text-color); }
 .settings-eligible { display: inline-flex; margin-left: 8px; }
 .settings-refresh { margin: 0 0 16px; }

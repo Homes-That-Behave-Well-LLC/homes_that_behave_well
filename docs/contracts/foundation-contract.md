@@ -364,8 +364,8 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   than one of these, by the placement rules below (DL-246).
 - A Room's saved vocabulary group whose capability is no longer a Room capability is kept, shown as no
   longer used by the Room, and removed only by the household.
-- Core Settings presents these as *Capability permissions*, one alphabetical list by shown name in both
-  the Can view and the Can control card.
+- Core Settings presents these as *Capability permissions*, one alphabetical list by shown name,
+  a card for each capability with its Can view and Can control roles.
 - A device the household has put in a Home Assistant Area belongs to that Room, whatever its category: a
   printer in an Office or a rack in a Data Closet stays there.
 - For anything not in an Area, BehavesWell suggests a Room, a Person or the Home from the category Home

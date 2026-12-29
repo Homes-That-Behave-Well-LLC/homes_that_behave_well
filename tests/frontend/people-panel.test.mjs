@@ -733,7 +733,7 @@ test("Settings: Refresh Capabilities shows what it found, grants nothing and kee
   assert.deepEqual(settingsCalls(ha).map((c) => c.type).filter((t) => t.endsWith("/refresh")), ["htbw/settings/capabilities/refresh"]);
   assert.equal(settingsSaves(ha).length, 0, "a refresh saves no card");
   assert.match(html(), /data-refresh-result><p class="success">Refreshed: 1 new\.<\/p><ul class="care-list"><li>New, with no roles yet: Lock<\/li>/);
-  assert.match(html(), /data-function="lock" data-operation="view"/);
+  assert.match(html(), /<li class="settings-capability" data-function="lock"/);
   assert.ok(!/data-settings-permission="lock"[^>]*checked/.test(html()), "a new function permits no role");
   assert.equal(panel._settingsSources.roles.isDirty(), true, "the Roles card keeps its input");
   const refused = await withSettings({ fail: "not_authorized" });

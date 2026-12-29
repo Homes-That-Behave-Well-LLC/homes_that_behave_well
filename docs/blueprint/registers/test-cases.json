@@ -24895,10 +24895,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/settings.test.mjs::BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically",
+   "id": "tests/frontend/settings.test.mjs::BW-REQ-2385: Capability permissions: one card for each capability, alphabetically, with its Can view and Can control roles",
    "file": "tests/frontend/settings.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2385: Capability permissions: a Can view card and a Can control card, each listing every capability alphabetically",
+   "behaviour": "BW-REQ-2385: Capability permissions: one card for each capability, alphabetically, with its Can view and Can control roles",
    "cites": [],
    "components": [],
    "capabilities": [],
