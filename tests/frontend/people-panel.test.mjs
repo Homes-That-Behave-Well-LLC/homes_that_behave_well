@@ -998,27 +998,22 @@ test("BW-REQ-2403: a new AI source moves the agents only after the household con
   assert.equal(moved.panel._settingsSources.ai_source.isDirty(), false);
 });
 
-// --- A Person's own connections (WP-25, DL-139, DL-242) ----------------------------------------
+// --- What is a Person's own (WP-25, DL-139, DL-247) ---------------------------------------------
+const OWN = (id, label, domain = "calendar") => ({ id, entity_id: `${domain}.${id}`, kind: "entity", domain, label, in_scope: true, exists: true, available: true, eligible: true, labels: [] });
 async function withConnections(path, { fail = null, isAdmin = false, view = {} } = {}) {
   const opened = await openAt(path, { isAdmin });
   const { ha, panel } = opened;
   const original = ha.hass.callWS;
+  const missing = { id: "gone", label: null, exists: false, available: false };
   ha.connections = {
     available: true,
     access: "self",
     caretaker_managed: false,
-    kinds: [
-      {
-        kind: "calendars",
-        permitted: true,
-        chosen: ["gone"],
-        choices: [
-          { id: "gone", name: null, source: null, available: false },
-          { id: "c1", name: "<b>Work</b>", source: "synthetic", available: true },
-        ],
-      },
-      { kind: "mailbox", permitted: true, chosen: [], choices: [] },
-    ],
+    vocabulary: [{ name: "Work", capability: "calendar", targets: [missing] }],
+    capabilities: { calendar: [OWN("c1", "<b>Office</b>"), OWN("c2", "Trips")], mail: [OWN("m1", "Inbox", "sensor")] },
+    capability_ids: ["calendar", "mail"],
+    capability_names: {},
+    labels: [],
     ...view,
   };
   ha.hass.callWS = async (msg) => {
@@ -1031,9 +1026,8 @@ async function withConnections(path, { fail = null, isAdmin = false, view = {} }
       if (fail) {
         throw { code: fail };
       }
-      for (const entry of ha.connections.kinds) {
-        entry.chosen = msg.changes[entry.kind] ?? entry.chosen;
-      }
+      const known = [missing, ...Object.values(ha.connections.capabilities).flat()];
+      ha.connections.vocabulary = msg.vocabulary.map(({ name, capability, resources }) => ({ name, capability, targets: resources.map((id) => known.find((o) => o.id === id)) }));
       return structuredClone(ha.connections);
     }
     return original(msg);
@@ -1043,66 +1037,77 @@ async function withConnections(path, { fail = null, isAdmin = false, view = {} }
   return opened;
 }
 const connectionSaves = (ha) => ha.calls.filter((c) => c.type === "htbw/people/connections/save");
-const tick = (panel, value, checked) =>
-  panel._onChange({ target: Object.assign(new Element({ tag: "input", "data-connection": "calendars" }), { value, checked }) });
 
-test("BW-REQ-2388, BW-REQ-2389: a Person connects their own; a missing one stays connected and is said to be gone", async () => {
+test("BW-REQ-2417, BW-REQ-2389: a Person sets up their own in the Room pattern; a missing one stays and is said to be gone", async () => {
   const { ha, panel, html } = await withConnections("/people/alex/setup");
-  assert.match(html(), /value="gone" checked> No longer in Home Assistant \(unavailable\)<\/label>/);
-  assert.match(html(), /&lt;b&gt;Work&lt;\/b&gt;/);
-  assert.match(html(), /data-connections-none>There is no mailbox you can connect\./);
-  assert.equal(panel._connectionsSource.isDirty(), false);
-  tick(panel, "c1", true);
+  assert.match(html(), /Personal vocabulary/);
+  assert.match(html(), /What do you call this\?/);
+  assert.match(html(), /No longer in Home Assistant/);
+  assert.match(html(), /&lt;b&gt;Office&lt;\/b&gt;/);
+  assert.ok(!html().includes("data-show-all"), "everything offered is theirs to choose");
+  assert.equal(panel._setupSource.isDirty(), false);
+  panel._chooseOption("gt:0", "c1");
   assert.equal(connectionSaves(ha).length, 0, "a choice is unsaved until Save");
-  assert.equal(panel._connectionsSource.isDirty(), true);
-  tick(panel, "c1", false);
-  assert.equal(panel._connectionsSource.isDirty(), false, "put back is no change");
-  tick(panel, "c1", true);
-  click(panel, { tag: "button", "data-action": "connections-save" });
+  assert.equal(panel._setupSource.isDirty(), true);
+  assert.equal(await panel._saveGroup(0), true);
+  const work = { name: "Work", capability: "calendar", resources: ["gone", "c1"] };
+  assert.deepEqual(connectionSaves(ha), [{ type: "htbw/people/connections/save", person_id: "alex", vocabulary: [work] }]);
+  assert.match(html(), /class="success"[^>]*id="group-0-feedback"/);
+  assert.equal(panel._setupSource.isDirty(), false);
+  // Another entry, for another capability, then the first removed.
+  click(panel, { tag: "button", "data-action": "add-group" });
+  change(panel, { tag: "select", "data-group-capability": "1", value: "mail" });
+  panel._editForm((form) => ({ groups: form.groups.map((g, n) => (n === 1 ? { ...g, name: "My email" } : g)) }));
+  panel._chooseOption("gt:1", "m1");
+  assert.equal(await panel._setupSource.save(), true);
+  const email = { name: "My email", capability: "mail", resources: ["m1"] };
+  assert.deepEqual(connectionSaves(ha)[1].vocabulary, [work, email]);
+  click(panel, { tag: "button", "data-action": "remove-group", "data-group": "0" });
   await settle();
-  assert.deepEqual(connectionSaves(ha), [
-    { type: "htbw/people/connections/save", person_id: "alex", changes: { calendars: ["gone", "c1"] } },
-  ]);
-  assert.match(html(), /data-connections-saved/);
+  assert.deepEqual(connectionSaves(ha)[2].vocabulary, [email]);
+  assert.match(html(), /id="vocabulary-feedback"[^>]*>Work was removed\./);
 });
 
-test("BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person", async () => {
+test("BW-REQ-2406: an administrator sets up another Person's own, worded about that Person", async () => {
   const { ha, panel, html } = await withConnections("/people/alex/setup", { isAdmin: true, view: { access: "administrator" } });
-  assert.match(html(), /that are Alex(&#39;|')s own\. Only Alex and an administrator can see or change/);
-  assert.match(html(), /<legend>Calendars<\/legend>/);
-  assert.ok(!html().includes("Your calendars"));
-  tick(panel, "c1", true);
-  click(panel, { tag: "button", "data-action": "connections-save" });
-  await settle();
-  assert.equal(connectionSaves(ha).length, 1);
+  assert.match(html(), /What is Alex(&#39;|')s own rather than the Home/);
+  assert.match(html(), /say what Alex calls it/);
+  panel._chooseOption("gt:0", "c1");
+  assert.equal(await panel._saveGroup(0), true);
+  assert.equal(connectionSaves(ha)[0].person_id, "alex");
 });
 
 test("BW-REQ-2406: anybody else is told only who can see these", async () => {
-  const { html } = await withConnections("/people/sam/setup");
-  assert.match(html(), /data-connections-private>Calendars, lists and mailboxes are private\. Only Sam and an administrator can see/);
-  assert.ok(!html().includes("data-connection="));
-  assert.ok(!html().includes('data-action="connections-save"'));
+  const { panel, html } = await withConnections("/people/sam/setup");
+  assert.match(html(), /data-connections-private>Sam&#39;s own devices and services are private\. Only Sam and an administrator can see/);
+  assert.ok(!html().includes("Personal vocabulary") && !html().includes('data-action="add-group"'));
+  assert.equal(panel._form, null, "there is nothing to edit");
 });
 
-test("leaving with an unsaved connection asks first, and a refused save keeps the choice", async () => {
+test("leaving with an unsaved personal entry asks first, and a refused save keeps the choice", async () => {
   const { panel, html } = await withConnections("/people/alex/setup", { fail: "connection_not_offered" });
-  tick(panel, "c1", true);
+  panel._chooseOption("gt:0", "c1");
   const asked = answering(panel, LEAVE.SAVE);
   click(panel, { tag: "a", href: "/htbw/people", "data-nav": "" });
   await settle();
   assert.equal(asked[0], "ask");
   assert.notEqual(lastPath, "/htbw/people");
-  assert.match(html(), /data-connections-error>One of these can&#39;t be connected any more\. Nothing changed\./);
-  assert.equal(panel._connectionsSource.isDirty(), true);
-  click(panel, { tag: "button", "data-action": "connections-cancel" });
-  assert.equal(panel._connectionsSource.isDirty(), false);
+  assert.match(html(), /id="group-0-feedback"[^>]*>Something chosen can&#39;t be used for this Person any more\./);
+  assert.equal(panel._setupSource.isDirty(), true);
+  panel._setupSource.discard();
+  assert.equal(panel._setupSource.isDirty(), false);
 });
 
-test("BW-REQ-2342: with no permission nothing is offered, and a Minor is told why", async () => {
-  const none = await withConnections("/people/alex/setup", { view: { kinds: [] } });
-  assert.match(none.html(), /data-connections-not-permitted>Nothing can be connected yet/);
-  const minor = await withConnections("/people/alex/setup", { view: { caretaker_managed: true } });
+test("BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why", async () => {
+  const nothing = { capabilities: {}, capability_ids: [] };
+  const none = await withConnections("/people/alex/setup", { view: { ...nothing, vocabulary: [] } });
+  assert.match(none.html(), /data-connections-not-permitted>There is nothing you can set up yet/);
+  const lost = await withConnections("/people/alex/setup", { view: nothing });
+  assert.match(lost.html(), /data-capability-retired>Your role no longer allows this capability/);
+  const minor = await withConnections("/people/alex/setup", { view: { capabilities: {}, capability_ids: ["calendar"], caretaker_managed: true } });
   assert.match(minor.html(), /data-connections-managed>A caretaker manages consent for you/);
+  assert.ok(!minor.html().includes('data-action="add-group"'), "adding is not offered");
+  assert.match(minor.html(), /data-action="remove-group"/);
 });
 
 // --- Remove BehavesWell Setup (DL-228, BW-REQ-2296, BW-REQ-2297) --------------------------------
@@ -1195,7 +1200,7 @@ const REVIEW = {
       person_id: "alex",
       name: "Alex",
       capabilities: [{ function: "ai_conversation", lost: ["view", "control"] }, { function: "vendor_thing", name: "Vendor thing", lost: ["control"] }],
-      connections: ["calendars"],
+      connections: ["ai_conversation"],
       agent: true,
       caretaker_for: ["Robin"],
     },
@@ -1226,7 +1231,7 @@ test("BW-REQ-2343: a change that removes access names who loses what, then saves
   const [guest, alex] = reviewed[0].details;
   assert.match(guest, /^Anyone not identified \(Guest\): No longer able to view Calendar/);
   assert.match(alex, /^Alex: .*view or control .*\. No longer able to control Vendor thing\./);
-  assert.match(alex, /connected calendars stay connected but aren't used\. Their conversation agent is removed; the Persona is kept\./);
+  assert.match(alex, /of their own for .* is kept but isn't used\. Their conversation agent is removed; the Persona is kept\./);
   assert.match(alex, /caretaker for Robin\.$/);
   const saves = settingsSaves(ha);
   assert.equal(saves.length, 2);

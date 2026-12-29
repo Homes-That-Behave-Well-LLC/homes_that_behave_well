@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1131,
-  "cited": 100,
-  "file_level_only": 1031
+  "cases": 1134,
+  "cited": 101,
+  "file_level_only": 1033
  },
  "entries": [
   {
@@ -8220,6 +8220,28 @@
    "test_level": "integration (Home Assistant pytest harness)"
   },
   {
+   "id": "tests/components/htbw/test_person_connections.py::test_a_name_is_the_persons_to_change_and_starts_or_ends_nothing",
+   "file": "tests/components/htbw/test_person_connections.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2417, BW-REQ-1706: renamed in place, and two names may share a resource.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-1706",
+    "BW-REQ-2417"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
    "id": "tests/components/htbw/test_person_connections.py::test_a_refused_change_changes_nothing",
    "file": "tests/components/htbw/test_person_connections.py",
    "runner": "pytest",
@@ -8275,6 +8297,50 @@
    "requirements": [
     "BW-REQ-1703",
     "BW-REQ-2388"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_connections.py::test_a_persons_own_use_the_room_pattern",
+   "file": "tests/components/htbw/test_person_connections.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2417: category, what it is called, then what belongs, with Labels to filter.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2417"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_person_connections.py::test_belongs_to_decides_what_people_are_offered",
+   "file": "tests/components/htbw/test_person_connections.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2417, DL-247: any capability given to People; one given elsewhere is kept, unused.",
+   "cites": [
+    "DL-247"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2417"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -20081,10 +20147,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2388, BW-REQ-2389: a Person connects their own; a missing one stays connected and is said to be gone",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2417, BW-REQ-2389: a Person sets up their own in the Room pattern; a missing one stays and is said to be gone",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2388, BW-REQ-2389: a Person connects their own; a missing one stays connected and is said to be gone",
+   "behaviour": "BW-REQ-2417, BW-REQ-2389: a Person sets up their own in the Room pattern; a missing one stays and is said to be gone",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -20100,10 +20166,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2406: an administrator sets up another Person's own, worded about that Person",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2406: an administrator sets up another Person's connections, worded about that Person",
+   "behaviour": "BW-REQ-2406: an administrator sets up another Person's own, worded about that Person",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -20138,10 +20204,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::leaving with an unsaved connection asks first, and a refused save keeps the choice",
+   "id": "tests/frontend/people-panel.test.mjs::leaving with an unsaved personal entry asks first, and a refused save keeps the choice",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "leaving with an unsaved connection asks first, and a refused save keeps the choice",
+   "behaviour": "leaving with an unsaved personal entry asks first, and a refused save keeps the choice",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -20157,10 +20223,10 @@
    "test_level": "frontend unit (Node)"
   },
   {
-   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered, and a Minor is told why",
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
-   "behaviour": "BW-REQ-2342: with no permission nothing is offered, and a Minor is told why",
+   "behaviour": "BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why",
    "cites": [],
    "components": [],
    "capabilities": [],
@@ -26073,7 +26139,7 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 346,
+  "REQUIREMENT": 349,
   "FEATURE-LEVEL ONLY": 632,
   "UNRESOLVED": 153
  }

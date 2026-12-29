@@ -2274,7 +2274,7 @@
      ],
      "from": "DL-247 clause 2",
      "decision": "DL-247",
-     "status": "NOT BUILT: calendars, lists and mailboxes are connected with fixed kinds",
+     "status": "BUILT, not Owner accepted: one named group for each category, held in htbw.trust by stable identifier",
      "tracked_in": "#248"
     },
     {
@@ -2285,7 +2285,7 @@
      ],
      "from": "DL-248 clauses 1 and 7",
      "decision": "DL-248",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: each is held by Home Assistant's stable identifier, so a rename loses nothing; the identity level and the other Framework sections are not built",
      "tracked_in": "#248"
     }
    ]

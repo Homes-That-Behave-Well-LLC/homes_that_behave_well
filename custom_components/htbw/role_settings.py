@@ -93,7 +93,7 @@ from .room_postures import (
     apply_posture_changes,
     new_posture_id,
 )
-from .subjects import home_setup
+from .subjects import owner_setup
 from .vocabulary import CATALOG, capability_definition
 
 ERR_NOT_ADMIN = "not_authorized"
@@ -166,7 +166,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
         placed = placements(household)
         trust = _trust(entry)
         private = connected_resources(trust) if trust is not None else None
-        home = home_setup(hass, home_resources(household).vocabulary, placed, private)
+        home = owner_setup(hass, home_resources(household).vocabulary, placed, private)
         ai_source = ai_source_view(hass, household)
     except ValueError:
         return {"available": False}

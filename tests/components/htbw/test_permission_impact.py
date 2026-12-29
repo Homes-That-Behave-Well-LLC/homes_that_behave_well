@@ -73,7 +73,7 @@ async def test_a_role_change_says_what_is_lost_and_waits_for_confirmation(
         {
             "type": COMMAND_CONNECTIONS_SAVE,
             "person_id": ALEX,
-            "changes": {"calendars": [calendar]},
+            "vocabulary": [{"name": "Work", "capability": "calendar", "resources": [calendar]}],
         },
     )
     await _ok(
@@ -88,7 +88,7 @@ async def test_a_role_change_says_what_is_lost_and_waits_for_confirmation(
     assert set(people) == {ALEX}
     lost = {c["function"]: c["lost"] for c in people[ALEX]["capabilities"]}
     assert lost["calendar"] == ["view"] and "control" in lost["ai_conversation"]
-    assert people[ALEX]["connections"] == ["calendars"] and people[ALEX]["agent"] is True
+    assert people[ALEX]["connections"] == ["calendar"] and people[ALEX]["agent"] is True
     assert _stored(setup_integration) == before and set(_agents(ai)) == {ALEX, SAM}
 
     # Confirming anything but this review asks again and still changes nothing.

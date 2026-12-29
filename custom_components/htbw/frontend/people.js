@@ -609,9 +609,9 @@ function signInText(account) {
 // A Person's Setup tab, in Framework sections (DL-239, standard section 14.5): Care and
 // responsibility (Role, Minor and Caretaker, one form with one protected Save) under
 // Stewardship, the Persona and its conversation agent (administrators) under Concierge, Voice Identity and its consent under Identity, and Home Assistant's own
-// Person (edited in the Person dialog) and the Person's connections (DL-139, DL-244) under Foundation. A responsibility with nothing
+// Person (edited in the Person dialog) and the Person's own devices and services (DL-139, DL-244, DL-247) under Foundation. A responsibility with nothing
 // built has no section. Sign-in details are shown to administrators only.
-export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, reset = null, collapsed = new Set() }) {
+export function renderPersonSetup(state, { isAdmin, notice = null, voice = null, care = null, concierge = null, connections = null, form = null, reset = null, collapsed = new Set() }) {
   const waiting = notReady(state);
   if (waiting) {
     return waiting;
@@ -642,7 +642,7 @@ export function renderPersonSetup(state, { isAdmin, notice = null, voice = null,
       concierge: isAdmin ? conciergeCard(concierge) : "",
       stewardship: careCard(person, isAdmin, care && care.personId === person.person_id ? care : null),
       identity: voiceIdentityCard(person, "person-voice-title", voice && voice.personId === person.person_id ? voice : null),
-      foundation: html`${native}${connectionsCard(connections, person.name)}`,
+      foundation: html`${native}${connectionsCard(connections, form, person)}`,
     },
     collapsed,
   );

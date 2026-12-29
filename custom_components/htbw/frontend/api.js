@@ -106,9 +106,9 @@ export function getConnections(hass, personId) {
   return hass.callWS({ type: "htbw/people/connections/get", person_id: personId });
 }
 
-// Save each changed kind's whole list; resolves with the connections again.
-export function saveConnections(hass, personId, changes) {
-  return hass.callWS({ type: "htbw/people/connections/save", person_id: personId, changes });
+// Save the Person's own vocabulary whole; resolves with it again.
+export function saveConnections(hass, personId, vocabulary) {
+  return hass.callWS({ type: "htbw/people/connections/save", person_id: personId, vocabulary });
 }
 
 // The Room Postures card's own save (DL-236); resolves with the settings again.

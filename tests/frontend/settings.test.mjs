@@ -15,11 +15,11 @@ import {
   cardPayload,
   emptySettingsDraft,
   homePlace,
-  homeVocabularyPayload,
   removingNames,
   renderSettings,
   settingsDirty,
 } from "../../custom_components/htbw/frontend/settings.js";
+import { resourcesPayload } from "../../custom_components/htbw/frontend/vocabulary.js";
 
 const READY = (data) => ({ status: "ready", data, error: null });
 const VIEW = (extra = {}) => ({
@@ -264,7 +264,7 @@ test("BW-REQ-2418, BW-REQ-2395: the Home is set up in the Room vocabulary editor
   assert.match(render(moved), /data-capability-retired>This capability no longer belongs to the Home/);
   // What is sent names each resource by its stable identifier.
   const home = homePlace(VIEW());
-  assert.deepEqual(homeVocabularyPayload([{ name: " Family ", capability: "calendar", targets: ["c1"], labels: ["shared"] }]), [{ name: "Family", capability: "calendar", resources: ["c1"] }]);
+  assert.deepEqual(resourcesPayload([{ name: " Family ", capability: "calendar", targets: ["c1"], labels: ["shared"] }]), [{ name: "Family", capability: "calendar", resources: ["c1"] }]);
   assert.equal(home.vocabulary[0].targets[0].label, "No longer in Home Assistant");
   assert.equal(homePlace({ available: false }), null);
 });

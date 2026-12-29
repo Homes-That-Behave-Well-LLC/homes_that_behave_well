@@ -508,6 +508,8 @@ no roadmap is recorded as accepted.
 **Revised 2026-12-29 (the settings a capability starts with, DL-251; Owner messages of 2026-12-29; Issues #251 and #257).** No new Markdown file. `decision-ledger.md` adds DL-251 and one Part 3 row. `../contracts/foundation-contract.md` adds two bullets to *Capability catalog from Home Assistant* and amends the *Function permissions* and *Capability catalog* rows; `../contracts/continuity-contract.md` adds one bullet. `../blueprint/release-1-implementation-baseline.md` is 0.49.0.
 
 **Revised 2026-12-29 (the Home's vocabulary, DL-247 clause 3; Issue #242).** No new Markdown file and no new decision. `../contracts/foundation-contract.md` extends the outdoor sensor bullet of *Capability catalog from Home Assistant*; `../patterns/ui-patterns.md` adds *One vocabulary editor*.
+
+**Revised 2026-12-29 (a Person's own vocabulary, DL-247 clause 2; Issue #248).** No new Markdown file and no new decision. `../patterns/ui-patterns.md` extends *One vocabulary editor* to Person Setup.
 Later the same day the contract was brought in line with the built Area and category placement rules (WP-24).
 **Revised 2026-12-28 (voice consent and capture for the Person or their caretaker, and no right, no option, DL-245; the Permission Change Impact Review; Owner messages of 2026-12-28; Issues #225 and #267).** No new Markdown file. `decision-ledger.md` adds DL-245. `../contracts/identity-contract.md` adds one bullet to the consent disclosure section. `../patterns/ui-patterns.md` section 35 records the Permission Change Impact Review as built, not Owner accepted, and adds the DL-245 rule. `../blueprint/release-1-implementation-baseline.md` is 0.43.0.
 

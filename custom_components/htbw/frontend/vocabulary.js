@@ -416,9 +416,30 @@ function assignedRow(place, groups, index, row, showAll, disabled) {
   })}</li>`;
 }
 
-// The editor's words: a Place's, or the Home's own where they differ (DL-247).
+// The editor's words: a Place's, or the Home's or a Person's own where they differ (DL-247).
 function words(place) {
-  return place.whole_home ? { ...STRINGS.places, ...STRINGS.settings.home.words } : STRINGS.places;
+  return place.words ? { ...STRINGS.places, ...place.words } : STRINGS.places;
+}
+
+// What belongs to the Home or to one Person, in the shape this editor gives a Place, so all of
+// them use one editor and one save path. ``id`` can never be a Home Assistant Area's: those have
+// no colon. Everything offered belongs to the owner, so there is no Show all.
+export function ownerPlace(setup, { kind, id, words: own, addable = true }) {
+  const named = (target) => (target.exists === false && !target.label ? { ...target, label: STRINGS.places.goneFromHomeAssistant } : target);
+  return {
+    ...setup,
+    kind,
+    owner: true,
+    addable,
+    words: own,
+    area_id: id,
+    vocabulary: (setup.vocabulary ?? []).map((group) => ({ ...group, targets: group.targets.map(named) })),
+  };
+}
+
+// What saving an owner's vocabulary sends: all of it, each resource by its stable identifier.
+export function resourcesPayload(groups) {
+  return groups.map((group) => ({ name: group.name.trim(), capability: group.capability, resources: [...group.targets] }));
 }
 
 function capabilityField(place, group, index, disabled) {
@@ -484,7 +505,7 @@ function groupEditor(place, groups, index, form, disabled) {
       disabled,
       resourceIcons: true,
     });
-    adder = html`<div class="pick-row">${picker}${place.whole_home ? "" : showAllBox(key, showAll, disabled)}</div>`;
+    adder = html`<div class="pick-row">${picker}${place.owner ? "" : showAllBox(key, showAll, disabled)}</div>`;
   } else {
     const filtered = (group.labels ?? []).length > 0;
     const message = filtered
@@ -494,7 +515,7 @@ function groupEditor(place, groups, index, form, disabled) {
         : group.targets.length
           ? words(place).noMoreHere
           : words(place).noneHere;
-    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${showAll || place.whole_home ? "" : showAllBox(key, showAll, disabled)}</div>`;
+    adder = html`<div class="pick-row"><p class="subject-meta">${message}</p>${showAll || place.owner ? "" : showAllBox(key, showAll, disabled)}</div>`;
   }
   const mixed =
     group.capability === "lighting" && group.targets.some((id) => onOffOnly(targetInfo(place, id)))
@@ -537,8 +558,17 @@ export function renderVocabularyEditor(place, form, groups, disabled) {
   return html`<section class="vocabulary" aria-labelledby="vocabulary-title"><h3 id="vocabulary-title">${words(place).vocabularyTitle}</h3>
 <p class="notice">${words(place).vocabularyIntro}</p>
 ${groups.map((_, index) => groupEditor(place, groups, index, form, disabled))}
-<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>
+${place.addable === false ? "" : html`<p><button type="button" class="button filled pill-add" data-action="add-group" ${disabled}>${mdiIcon("plus", 18)}<span>${words(place).addGroup}</span></button></p>`}
 <p class="subject-meta">${words(place).notChoosable}</p></section>`;
+}
+
+// The Home's or a Person's vocabulary in its card, with the outcome of removing an entry.
+export function ownerVocabulary(place, form) {
+  const feedback =
+    form.saved === "vocabulary" && form.removed
+      ? html`<p class="success" role="status" id="vocabulary-feedback" tabindex="-1">${STRINGS.places.vocabularyRemoved(form.removed)}</p>`
+      : cardFeedbackFor({ ...form, saved: null }, "vocabulary");
+  return html`<div class="room-form">${renderVocabularyEditor(place, form, form.groups ?? startGroups(place), form.pending ? html`disabled` : "")}${feedback}</div>`;
 }
 
 // Read-only: administrators see each name, capability and its devices; everyone else

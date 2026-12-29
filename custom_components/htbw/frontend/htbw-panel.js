@@ -48,7 +48,7 @@ import { mergeDirty, mergeEligible, mergeProblem, toggleSelection, unmergeReady 
 import { nextActive, normalize } from "./combobox.js";
 import { conciergeDirty, conciergePayload, conciergeText } from "./concierge.js";
 import { REVIEW_DECLINED, withAccessReview } from "./access-review.js";
-import { connectionsDirty, connectionsPayload, toggleConnection } from "./connections.js";
+import { personPlace } from "./connections.js";
 import {
   describeWriteError,
   authorityChanges,
@@ -80,11 +80,12 @@ import {
   vocabularyPayload,
   vocabularyWith,
   vocabularyWithout,
+  resourcesPayload,
 } from "./vocabulary.js";
 import { applySectionState } from "./framework-section.js";
 import { currentPerspective } from "./navigation.js";
 import { GUEST_ID, careDirty, draftOperations, emptyCareDraft, personPath, setupChanges } from "./people.js";
-import { SETTINGS_CARDS, addItem, homePlace, homeVocabularyPayload, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
+import { SETTINGS_CARDS, addItem, homePlace, cardDirty, cardPayload, emptyCardDraft, emptySettingsDraft, removingNames, shownEligible, shownPermission } from "./settings.js";
 import { parseRoute } from "./routes.js";
 import { STRINGS } from "./strings.js";
 import { UnsavedChangesGuard, domDialog, saveActionClass } from "./unsaved-changes.js";
@@ -680,15 +681,7 @@ class HtbwPanel extends HTMLElement {
       discard: () => this._discardConcierge(),
       afterFailure: () => this._focus("[data-concierge-error]") ?? this._focus("#concierge-title"),
     };
-    // The viewer's own calendars, lists and mailboxes, on their own Setup page (WP-25).
-    this._connectionsSource = {
-      isDirty: () => this._connectionsDirty(),
-      save: () => this._saveConnections(),
-      discard: () => this._discardConnections(),
-      afterFailure: () => this._focus("[data-connections-error]") ?? this._focus("#connections-title"),
-    };
     this._guard.register(this._conciergeSource);
-    this._guard.register(this._connectionsSource);
     this._guard.register(this._setupSource);
     this._guard.register(this._mergeSource);
     this._guard.register(this._careSource);
@@ -892,14 +885,16 @@ class HtbwPanel extends HTMLElement {
             ? () => getPerson(this._hass, key.slice("person:".length))
             : () => getPlace(this._hass, key.slice("place:".length));
     this._loadConcierge();
-    this._loadConnections();
-    return loadWith(request, (event) => {
+    const connections = this._loadConnections();
+    const loaded = loadWith(request, (event) => {
       if (this._data.key !== key) {
         return; // The user has moved on; this result belongs to another view.
       }
       this._data = { key, state: transition(this._data.state, event) };
       this._render();
     });
+    // A Person's own vocabulary is on the page too: a save waits until both are read again.
+    return Promise.all([loaded, connections]);
   }
 
   // --- Room Setup (#226) ------------------------------------------------------------------
@@ -914,15 +909,27 @@ class HtbwPanel extends HTMLElement {
     return Boolean(this._state.data && this._state.data.is_admin);
   }
 
-  // What the vocabulary editor on this page edits: the Place, or on Settings the Home, whose
-  // vocabulary uses the same editor and saves the same way (DL-247).
+  // What the vocabulary editor on this page edits: the Place, or on Settings the Home, or on a
+  // Person's page what is theirs. All use the same editor and save the same way (DL-247).
   _formPlace() {
     const data = this._data.state.data;
+    const key = this._data.key;
+    if (key && key.startsWith("person:")) {
+      const own = this._connections && this._connections.key === key ? this._connections.view : null;
+      return data ? personPlace(own, data.person_id, data.name) : null;
+    }
     return this._data.key === "settings" ? homePlace(data) : data;
   }
 
   _ensureWorkspace() {
     const state = this._data.state;
+    if (this._data.key && this._data.key.startsWith("person:")) {
+      const own = this._form ? null : this._formPlace();
+      if (own) {
+        this._form = newWorkspace(own);
+      }
+      return;
+    }
     if (this._data.key === "settings") {
       const home = state.status === "ready" && this._isAdmin() ? homePlace(state.data) : null;
       if (home && !this._form) {
@@ -1157,10 +1164,13 @@ class HtbwPanel extends HTMLElement {
     );
   }
 
-  // The whole vocabulary of a Room, a Merged Place or the Home, through its own command.
+  // The whole vocabulary of a Room, a Merged Place, the Home or a Person, through its own command.
   _writeVocabulary(place, groups) {
-    if (place.whole_home) {
-      return saveHomeResources(this._hass, { changes: { vocabulary: homeVocabularyPayload(groups) } });
+    if (place.kind === "home") {
+      return saveHomeResources(this._hass, { changes: { vocabulary: resourcesPayload(groups) } });
+    }
+    if (place.kind === "person") {
+      return saveConnections(this._hass, place.person_id, resourcesPayload(groups));
     }
     const vocabulary = vocabularyPayload(groups, place.capability_kinds ?? {});
     const selections = storedSelections(place);
@@ -1881,10 +1891,11 @@ class HtbwPanel extends HTMLElement {
     }
   }
 
-  // --- A Person's own connections (WP-25, DL-139) -------------------------------------------
+  // --- What is a Person's own (WP-25, DL-139, DL-247) ---------------------------------------
   //
   // Read for every viewer: the backend answers anybody but the Person or an administrator with
-  // nothing but that they have no access (DL-244). Choices are unsaved input until Save.
+  // nothing but that they have no access (DL-244). It is edited in the vocabulary editor, whose
+  // unsaved input is the page's workspace.
   async _loadConnections() {
     const key = this._data.key;
     if (!key || !key.startsWith("person:")) {
@@ -1896,62 +1907,11 @@ class HtbwPanel extends HTMLElement {
     } catch (_err) {
       result = { failed: true };
     }
-    if (this._data.key !== key || (this._connections && this._connections.pending)) {
+    if (this._data.key !== key) {
       return;
     }
-    this._connections = { view: null, draft: {}, pending: false, error: null, saved: false, ...(this._connections ?? {}), key, ...result };
+    this._connections = { view: null, ...(this._connections ?? {}), key, ...result };
     this._renderKeepingFocus();
-  }
-
-  _connectionsDirty() {
-    const c = this._connections;
-    return Boolean(c && c.view && c.key === this._data.key) && connectionsDirty(c.view, c.draft);
-  }
-
-  _onConnectionChange(target) {
-    if (!target.matches("input[data-connection]")) {
-      return false;
-    }
-    const c = this._connections;
-    if (c && c.view && !c.pending) {
-      const draft = toggleConnection(c.view, c.draft, target.dataset.connection, target.value, target.checked);
-      this._connections = { ...c, draft, saved: false };
-      this._renderKeepingFocus();
-    }
-    return true;
-  }
-
-  _discardConnections() {
-    if (this._connections) {
-      this._connections = { ...this._connections, draft: {}, error: null, saved: false };
-    }
-    this._render();
-  }
-
-  // Resolves true once the backend has confirmed the save.
-  async _saveConnections() {
-    const c = this._connections;
-    if (!c || !c.view || c.pending || c.key !== this._data.key) {
-      return false;
-    }
-    const changes = connectionsPayload(c.view, c.draft);
-    if (Object.keys(changes).length === 0) {
-      return true;
-    }
-    this._connections = { ...c, pending: true, error: null, saved: false };
-    this._render();
-    let result;
-    try {
-      const view = await saveConnections(this._hass, c.key.slice("person:".length), changes);
-      result = { view, draft: {}, error: null, saved: true };
-    } catch (err) {
-      result = { error: (err && err.code) || "unknown" };
-    }
-    if (this._connections && this._connections.key === c.key) {
-      this._connections = { ...this._connections, pending: false, ...result };
-      this._render();
-    }
-    return !result.error;
   }
 
   // Remove BehavesWell Setup (DL-228). Unsaved edits on the page are asked about first, then
@@ -1962,7 +1922,7 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     await this._guard.leave(() => this._confirmReset(person), {
-      sources: [this._careSource, this._connectionsSource, this._conciergeSource],
+      sources: [this._careSource, this._setupSource, this._conciergeSource],
     });
   }
 
@@ -1985,19 +1945,9 @@ class HtbwPanel extends HTMLElement {
     this._voice = null;
     this._concierge = null;
     this._connections = null;
+    this._form = null;
     await this._loadData();
     this._focusQuietly("[data-reset-error]", "[data-reset-done]");
-  }
-
-  _connectionsAction(kind) {
-    if (kind === "connections-cancel") {
-      this._discardConnections();
-      this._focus("#connections-title");
-    } else if (kind === "connections-save") {
-      this._saveConnections().then((saved) =>
-        this._focusQuietly(saved ? "[data-connections-saved]" : "[data-connections-error]", "#connections-title"),
-      );
-    }
   }
 
   // --- Core Settings (DL-235, DL-236) -------------------------------------------------------
@@ -2381,8 +2331,6 @@ class HtbwPanel extends HTMLElement {
         this._conciergeAction(action);
       } else if (action.dataset.action === "reset-setup") {
         this._resetSetup(action.dataset.personId);
-      } else if (action.dataset.action.startsWith("connections-")) {
-        this._connectionsAction(action.dataset.action);
       } else if (action.dataset.action.startsWith("settings-")) {
         this._settingsAction(action);
       } else if (action.dataset.action === "add-person") {
@@ -2466,17 +2414,18 @@ class HtbwPanel extends HTMLElement {
     const staysInSetup =
       places && this._form && target.subjectId === this._form.areaId && currentPerspective(target)?.key === "setup";
     const staysInSettings = Boolean(target?.valid) && target.destination === "settings" && this._data.key === "settings";
-    if (!staysInSetup && !staysInSettings) {
+    // What is a Person's own stays with the other input on their page.
+    const person = this._currentPerson();
+    const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
+    if (!staysInSetup && !staysInSettings && !samePerson) {
       sources.push(this._setupSource);
     }
     if (!(places && target.subjectId === null)) {
       sources.push(this._mergeSource);
     }
     // Caretaker permissions being chosen (DL-233) stay while the same Person is shown.
-    const person = this._currentPerson();
-    const samePerson = Boolean(target?.valid) && target.destination === "people" && person && target.subjectId === person.person_id;
     if (!samePerson) {
-      sources.push(this._careSource, this._connectionsSource);
+      sources.push(this._careSource);
     }
     const concierge = this._conciergeSubject();
     if (!(Boolean(target?.valid) && target.destination === "people" && concierge && dataKeyFor(target) === concierge.key)) {
@@ -2535,7 +2484,7 @@ class HtbwPanel extends HTMLElement {
       }
       return;
     }
-    if (this._onConnectionChange(target) || this._onSettingsChange(target)) {
+    if (this._onSettingsChange(target)) {
       return;
     }
     if (target.matches("select[data-posture-select]")) {

@@ -115,18 +115,18 @@ Implementation status comes from the feature's readiness unless a requirement ha
 
 | Release 1.0 status | Requirements |
 |---|---|
-| AUTOMATED VERIFIED | 111 |
+| AUTOMATED VERIFIED | 112 |
 | IMPLEMENTED | 477 |
 | NOT STARTED | 1202 |
 | OWNER ACCEPTED | 113 |
 | OWNER RUNTIME VERIFIED | 30 |
-| PARTIAL | 460 |
+| PARTIAL | 459 |
 
 | Release 1.0 test coverage | Requirements |
 |---|---|
 | FEATURE-LEVEL ONLY | 611 |
-| NONE | 1575 |
-| REQUIREMENT-LEVEL | 207 |
+| NONE | 1574 |
+| REQUIREMENT-LEVEL | 208 |
 
 | Runtime verification (all releases) | Requirements |
 |---|---|
@@ -243,10 +243,10 @@ Extended Intelligence's own design lives in the separate `home_steward` reposito
 
 | Test cases | Count |
 |---|---|
-| REQUIREMENT | 346 |
+| REQUIREMENT | 349 |
 | FEATURE-LEVEL ONLY | 632 |
 | UNRESOLVED | 153 |
-| Total | 1131 |
+| Total | 1134 |
 | Unclear purpose (name does not state the behaviour) | 1 |
 
 No test cites a requirement yet. Requirement-level links come only from explicit evidence: tests named in the Quality Scale assessment, and the curated map [registers/test-requirement-map.json](registers/test-requirement-map.json) (Merged Place recovery and diagnostics). Every other test is linked to its feature only. Annotating tests with `BW-REQ` references is work package WP-03; the builder picks them up automatically. Test files were not modified.

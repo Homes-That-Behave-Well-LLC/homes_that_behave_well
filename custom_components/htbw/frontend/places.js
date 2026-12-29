@@ -129,6 +129,14 @@ const WRITE_ERRORS = Object.freeze({
   invalid_settings: "invalid",
   not_authorized: "unauthorized",
   home_not_saved: "not_saved",
+  // A Person's own vocabulary (DL-244, DL-247).
+  connection_not_authorized: "connection_not_authorized",
+  connection_caretaker_required: "connection_caretaker_required",
+  connection_not_permitted: "connection_not_permitted",
+  connection_not_offered: "connection_not_offered",
+  invalid_connections: "invalid",
+  connections_unavailable: "connections_unavailable",
+  connections_not_saved: "not_saved",
   interaction_not_commissioned: "interaction_not_commissioned",
   // WP-13: the save to the household configuration could not be confirmed, or another
   // change saved first; nothing was changed in either case.

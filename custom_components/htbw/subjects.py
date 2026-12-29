@@ -18,7 +18,7 @@ historical configuration; they never add a candidate.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence, Set
+from collections.abc import Callable, Mapping, Sequence, Set
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -58,7 +58,7 @@ from .const import (
 )
 from .environment import area_environment, merged_environment
 from .foundation import reference_exists
-from .home_resources import HomeVocabulary, home_offers
+from .home_resources import NamedResources, owner_offers
 from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
 from .person_setup import household_content
@@ -460,18 +460,24 @@ def room_capabilities(
     return tuple(added), elsewhere
 
 
-def home_setup(
+def owner_setup(
     hass: HomeAssistant,
-    vocabulary: Sequence[HomeVocabulary],
+    vocabulary: Sequence[NamedResources],
     placed: Mapping[str, str],
-    private: Set[str] | None,
+    taken: Set[str] | None,
+    *,
+    scope: str = SCOPE_HOME,
+    permitted: Callable[[str], bool] = lambda capability: True,
+    readable: Callable[[str], bool] = lambda identifier: True,
 ) -> dict[str, Any]:
-    """The Home's vocabulary for Core Settings, in the shape a Place's is given (DL-247).
+    """The Home's or one Person's vocabulary, in the shape a Place's is given (DL-247).
 
     Each resource is named by Home Assistant's stable identifier. Everything offered belongs
-    to the Home, so there is no other scope to show. ``private`` is what People connected as
-    their own: it is left out, and nothing says so. None when that can't be read: nothing is
-    offered then, because it might be a Person's own.
+    to this owner, so there is no other scope to show. ``taken`` is what belongs to somebody
+    else: it is left out, and nothing says so. None offers nothing new: what is taken can't be
+    read, or this account may not add. A capability that isn't ``permitted`` is not offered and
+    what is held of it counts as unused; what isn't ``readable`` is not offered and is
+    unavailable.
     """
     registry = er.async_get(hass)
     members = _label_members(hass)
@@ -497,8 +503,8 @@ def home_setup(
         }
 
     capabilities: dict[str, list[dict[str, Any]]] = {}
-    offers = home_offers(hass, placed) if private is not None else {}
-    for capability, identifiers in offers.items():
+    offers = {c: ids for c, ids in owner_offers(hass, placed, scope).items() if permitted(c)}
+    for capability, identifiers in offers.items() if taken is not None else ():
         definition = capability_definition(capability)
         if definition is not None and definition.is_device_family:
             options = _device_candidates(hass, capability, set())
@@ -508,30 +514,40 @@ def home_setup(
                 option["labels"] = sorted(
                     label for label, held in members.items() if option["entity_id"] in held
                 )
-        options = [{**o, "in_scope": True} for o in options if o["id"] not in (private or ())]
+        options = [
+            {**o, "in_scope": True}
+            for o in options
+            if o["id"] not in (taken or ()) and readable(o["id"])
+        ]
         if options:
             capabilities[capability] = sorted(options, key=lambda o: str(o["label"]).casefold())
 
-    def _still_homes(group: HomeVocabulary) -> bool:
-        # Kept as a Home capability while Home Assistant has none of it to offer: the
+    def _still_owned(group: NamedResources) -> bool:
+        # Kept as this owner's capability while Home Assistant has none of it to offer: the
         # household's choice, else its own scope, else what it named is only missing.
+        if not permitted(group.capability):
+            return False
         if group.capability in placed:
-            return placed[group.capability] == SCOPE_HOME
-        if SCOPE_HOME in capability_scopes(group.capability):
+            return placed[group.capability] == scope
+        if group.capability in offers or scope in capability_scopes(group.capability):
             return True
         return not any(
             registry.entities.get_entry(r) is not None or device_exists(hass, r)
             for r in group.resources
         )
 
-    held = {group.capability for group in vocabulary if _still_homes(group)}
+    held = {group.capability for group in vocabulary if _still_owned(group)}
     shown = sorted({*capabilities, *held})
     return {
         "vocabulary": [
             {
                 "name": group.name,
                 "capability": group.capability,
-                "targets": [_resource(r, group.capability) for r in group.resources],
+                "targets": [
+                    target if readable(r) else {**target, "available": False}
+                    for r in group.resources
+                    for target in (_resource(r, group.capability),)
+                ],
             }
             for group in vocabulary
         ],

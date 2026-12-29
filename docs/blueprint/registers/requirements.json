@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 207,
+  "with_requirement_level_tests": 208,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1612,
-   "REQUIREMENT-LEVEL": 207
+   "NONE": 1611,
+   "REQUIREMENT-LEVEL": 208
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 1048,
@@ -80,25 +80,25 @@
    "OWNER RUNTIME VERIFIED (through BW-REQ-2078, DL-207; IC-2 (HA-DEV, Owner runtime validation))": 1
   },
   "release_1_by_implementation": {
-   "AUTOMATED VERIFIED": 111,
+   "AUTOMATED VERIFIED": 112,
    "IMPLEMENTED": 477,
    "NOT STARTED": 1202,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 460
+   "PARTIAL": 459
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1575,
-   "REQUIREMENT-LEVEL": 207
+   "NONE": 1574,
+   "REQUIREMENT-LEVEL": 208
   },
   "by_implementation": {
-   "AUTOMATED VERIFIED": 111,
+   "AUTOMATED VERIFIED": 112,
    "IMPLEMENTED": 477,
    "NOT STARTED": 1239,
    "OWNER ACCEPTED": 113,
    "OWNER RUNTIME VERIFIED": 30,
-   "PARTIAL": 460
+   "PARTIAL": 459
   },
   "architecture": {
    "by_requirement_class": {
@@ -119291,7 +119291,8 @@
    "native_ha": "Native integrations; Core association (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
     "tests/components/htbw/test_person_connections.py::test_a_connection_is_ended_never_erased_and_reconnecting_is_a_new_record",
-    "tests/components/htbw/test_person_connections.py::test_a_deleted_persons_connections_end"
+    "tests/components/htbw/test_person_connections.py::test_a_deleted_persons_connections_end",
+    "tests/components/htbw/test_person_connections.py::test_a_name_is_the_persons_to_change_and_starts_or_ends_nothing"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -162665,7 +162666,7 @@
    ],
    "native_ha": "Native person registry and person/create (DL-149) (feature level; requirement-level assessment at implementation, DL-175)",
    "tests": [
-    "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered, and a Minor is told why"
+    "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
@@ -162739,7 +162740,7 @@
    "tests": [
     "tests/components/htbw/test_person_reset.py::test_a_person_who_is_not_an_administrator_is_refused",
     "tests/components/htbw/test_person_reset.py::test_nothing_configured_offers_nothing",
-    "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered, and a Minor is told why",
+    "tests/frontend/people-panel.test.mjs::BW-REQ-2342: with no permission nothing is offered; what is kept is said to be unused; a Minor is told why",
     "tests/frontend/people.test.mjs::BW-REQ-2297: no Remove BehavesWell Setup action before the governed reset exists"
    ],
    "test_coverage": "REQUIREMENT-LEVEL",
@@ -172628,12 +172629,16 @@
     "WP-26"
    ],
    "native_ha": "Native integrations for mailbox and calendar; Core association (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_person_connections.py::test_a_name_is_the_persons_to_change_and_starts_or_ends_nothing",
+    "tests/components/htbw/test_person_connections.py::test_a_persons_own_use_the_room_pattern",
+    "tests/components/htbw/test_person_connections.py::test_belongs_to_decides_what_people_are_offered"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "AWAITING HA-DEV RUNTIME VERIFICATION",
    "implementation": {
-    "status": "PARTIAL",
-    "basis": "feature partially implemented; not verified per requirement",
+    "status": "AUTOMATED VERIFIED",
+    "basis": "requirement-level test link",
     "modules": []
    },
    "owner_runtime_evidence": null,

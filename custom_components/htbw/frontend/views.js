@@ -283,7 +283,7 @@ function renderPeople(route, appState, context) {
     action: personEditAction(data, isAdmin),
     subjectIcon: personHeaderIcon(data),
     content: setup
-      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, reset, collapsed })
+      ? renderPersonSetup(data, { isAdmin, notice, voice, care, concierge, connections, form: context.form ?? null, reset, collapsed })
       : renderPersonOverview(data, { notice, collapsed }),
   });
 }

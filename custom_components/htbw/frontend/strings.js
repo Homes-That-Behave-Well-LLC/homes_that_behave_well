@@ -1,6 +1,18 @@
 // English strings for the BehavesWell Core panel, kept in one module so the panel can
 // be localized later (Issue #226). Product name per DL-153: BehavesWell Core.
 
+// The vocabulary editor's words where a Person's differ from a Place's (DL-247).
+const PERSONAL_WORDS = Object.freeze({
+  vocabularyTitle: "Personal vocabulary",
+  noCapabilities: "Nothing can be chosen yet.",
+  noSource: "Nothing else with this capability can be chosen.",
+  noneHere: "Nothing with this capability can be chosen.",
+  noMoreHere: "Nothing else with this capability can be chosen.",
+  noneWithLabels: "Nothing else has a chosen Label. Clear a Label to see more.",
+  notChoosable:
+    "Something that already belongs to the Home or to another Person isn't listed. What everyone shares belongs to the Home, in Settings.",
+});
+
 export const STRINGS = Object.freeze({
   // Before a change removes access somebody has now (DL-239 clause 8).
   accessReview: Object.freeze({
@@ -10,8 +22,7 @@ export const STRINGS = Object.freeze({
     noAccess: (names) => `No longer able to view or control ${names.join(", ")}.`,
     noView: (names) => `No longer able to view ${names.join(", ")}.`,
     noControl: (names) => `No longer able to control ${names.join(", ")}.`,
-    kinds: Object.freeze({ calendars: "calendars", lists: "lists", mailbox: "mailboxes" }),
-    connections: (kinds) => `Their connected ${kinds.join(", ")} stay connected but aren't used.`,
+    connections: (names) => `What they set up of their own for ${names.join(", ")} is kept but isn't used.`,
     agent: "Their conversation agent is removed; the Persona is kept.",
     caretaker: (names) => `No longer able to act as caretaker for ${names.join(", ")}.`,
     cancel: "Keep access",
@@ -257,6 +268,7 @@ export const STRINGS = Object.freeze({
     clearTarget: (name) => `Clear ${name}`,
     replaceTarget: (name) => `Replace ${name}`,
     newGroup: "New vocabulary",
+    goneFromHomeAssistant: "No longer in Home Assistant",
     noSource: "No compatible source is configured in Home Assistant.",
     noneHere: "Nothing with this capability here. Turn on Show all to list others.",
     noMoreHere: "Nothing else with this capability here. Turn on Show all to list others.",
@@ -559,7 +571,6 @@ export const STRINGS = Object.freeze({
     home: Object.freeze({
       title: "Home",
       intro: "What belongs to the whole household rather than to one Person or Place, such as the weather, shared calendars and lists, and the household mailbox. Choosing something here gives nobody access: the roles chosen under Capability settings and permissions decide who may view or use it.",
-      missing: "No longer in Home Assistant",
       // The vocabulary editor's words where the Home's differ from a Place's.
       words: Object.freeze({
         vocabularyTitle: "Home vocabulary",
@@ -1149,65 +1160,45 @@ export const STRINGS = Object.freeze({
       }),
     }),
     connections: Object.freeze({
-      title: "Connections",
+      title: "Personal devices and services",
       // Worded for the Person themselves, or for an administrator setting them up (DL-244).
       self: Object.freeze({
         intro:
-          "The calendars, lists and mailboxes that are yours. Only you and an administrator can " +
-          "see or change what's connected.",
-        kinds: Object.freeze({ calendars: "Your calendars", lists: "Your lists", mailbox: "Your mailboxes" }),
+          "What is yours rather than the Home's, such as your calendars, lists and mailboxes. Only " +
+          "you and an administrator can see or change it.",
         noneOffered:
-          "Nothing can be connected yet: your role isn't allowed to use calendars, lists or mail. " +
-          "An administrator chooses that under Capability settings and permissions in Settings.",
-        notPermitted: "Your role no longer allows this, so it isn't used. It stays connected until it's cleared.",
+          "There is nothing you can set up yet. Your role has to be allowed to use a capability that " +
+          "belongs to a Person: an administrator chooses that under Capability settings and permissions in Settings.",
+        words: Object.freeze({
+          ...PERSONAL_WORDS,
+          vocabularyIntro: "Choose a capability, say what you call it, then choose the devices or services that answer to that name.",
+          capabilityNotRoom:
+            "Your role no longer allows this capability, or it no longer belongs to People, so it isn't used. It's kept until you remove it.",
+        }),
       }),
       administrator: (name) =>
         Object.freeze({
           intro:
-            `The calendars, lists and mailboxes that are ${name}'s own. Only ${name} and an ` +
-            "administrator can see or change what's connected.",
-          kinds: Object.freeze({ calendars: "Calendars", lists: "Lists", mailbox: "Mailboxes" }),
+            `What is ${name}'s own rather than the Home's, such as calendars, lists and mailboxes. Only ` +
+            `${name} and an administrator can see or change it.`,
           noneOffered:
-            `Nothing can be connected yet: ${name}'s role isn't allowed to use calendars, lists or ` +
-            "mail. Choose that under Capability settings and permissions in Settings.",
-          notPermitted: `${name}'s role no longer allows this, so it isn't used. It stays connected until it's cleared.`,
+            `There is nothing to set up yet. ${name}'s role has to be allowed to use a capability that belongs to ` +
+            "a Person: choose that under Capability settings and permissions in Settings.",
+          words: Object.freeze({
+            ...PERSONAL_WORDS,
+            vocabularyIntro: `Choose a capability, say what ${name} calls it, then choose the devices or services that answer to that name.`,
+            capabilityNotRoom: `${name}'s role no longer allows this capability, or it no longer belongs to People, so it isn't used. It's kept until it's removed.`,
+          }),
         }),
       loading: "Loading…",
       cannotRead: "These settings can't be read right now.",
-      noAccess: (name) =>
-        `Calendars, lists and mailboxes are private. Only ${name} and an administrator can see or change them.`,
+      noAccess: (name) => `${name}'s own devices and services are private. Only ${name} and an administrator can see or change them.`,
       managed:
-        "A caretaker manages consent for you, so you can't connect something new yourself. An " +
-        "administrator can do it for you, and you can still disconnect something.",
-      help: Object.freeze({
-        calendars: "A calendar everyone shares belongs to the Home instead, in Settings.",
-        lists: "A list everyone shares belongs to the Home instead, in Settings.",
-        mailbox: "The household's shared mailbox belongs to the Home instead, in Settings.",
-      }),
-      none: Object.freeze({
-        calendars: "There is no calendar you can connect.",
-        lists: "There is no list you can connect.",
-        mailbox: "There is no mailbox you can connect.",
-      }),
-      missing: "No longer in Home Assistant",
-      unavailable: (name) => `${name} (unavailable)`,
+        "A caretaker manages consent for you, so you can't add something new yourself. An " +
+        "administrator can do it for you, and you can still rename or remove something.",
       disclosure:
-        "Something already used by the Home or by another Person isn't listed. Disconnecting " +
-        "here deletes nothing from the account with the provider. The home doesn't read these " +
-        "yet: that arrives in a later update.",
-      save: "Save connections",
-      cancel: "Cancel",
-      saved: "Saved.",
-      working: "Saving…",
-      errors: Object.freeze({
-        connection_not_authorized: "Only the Person or an administrator can change these. Nothing changed.",
-        connection_caretaker_required: "A caretaker manages consent for you, so an administrator has to connect something new. Nothing changed.",
-        connection_not_permitted: "This Person's role isn't allowed to use this. Nothing changed.",
-        connection_not_offered: "One of these can't be connected any more. Nothing changed. Open this page again to see what can.",
-        connections_unavailable: "These settings can't be read right now. Nothing changed.",
-        connections_not_saved: "The change couldn't be saved. Nothing changed.",
-        unknown: "The change couldn't be saved. Try again.",
-      }),
+        "Removing something here deletes nothing from the device or from the account with the provider. " +
+        "The home doesn't use these yet: that arrives in a later update.",
     }),
     // Guest (DL-33, DL-227): a household setting, never a Person, a user or an identity.
     guest: Object.freeze({
@@ -1521,6 +1512,13 @@ export const STRINGS = Object.freeze({
     vocabulary_duplicate: "Two vocabulary entries have the same name. Nothing was changed.",
     vocabulary_ineligible:
       "A chosen device or entity doesn't have that capability. Nothing was changed.",
+    connection_not_authorized: "Only the Person or an administrator can change these. Nothing was changed.",
+    connection_caretaker_required:
+      "A caretaker manages consent for you, so an administrator has to add something new. Nothing was changed.",
+    connection_not_permitted: "This Person's role isn't allowed to use this capability. Nothing was changed.",
+    connection_not_offered:
+      "Something chosen can't be used for this Person any more. Open this page again to see what can. Nothing was changed.",
+    connections_unavailable: "These settings can't be read right now. Nothing was changed.",
     home_not_offered:
       "Something chosen can't be used for the Home. It may have been removed, moved to a Room, or " +
       "connected by a Person. Nothing was changed.",

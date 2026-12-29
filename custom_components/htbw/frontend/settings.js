@@ -16,7 +16,7 @@
 import { html } from "./html.js";
 import { loading, overviewCard, retryBlock } from "./places.js";
 import { STRINGS } from "./strings.js";
-import { renderVocabularyEditor, startGroups } from "./vocabulary.js";
+import { ownerPlace, ownerVocabulary } from "./vocabulary.js";
 
 const S = STRINGS.settings;
 const OPERATIONS = Object.freeze(["view", "control"]);
@@ -177,26 +177,10 @@ export function permissionsPayload(view, draft) {
 
 // --- What belongs to the Home (DL-243, DL-247) ----------------------------------------------
 
-// The Home in the shape the vocabulary editor gives a Place, so both use one editor and one
-// save path. ``area_id`` can never be a Home Assistant Area's: those have no colon.
+// The Home as the vocabulary editor's owner.
 export const HOME_AREA_ID = "settings:home";
 export function homePlace(view) {
-  if (!view || !view.available || !view.home) {
-    return null;
-  }
-  const named = (target) => (target.exists === false && !target.label ? { ...target, label: S.home.missing } : target);
-  return {
-    ...view.home,
-    kind: "home",
-    whole_home: true,
-    area_id: HOME_AREA_ID,
-    vocabulary: (view.home.vocabulary ?? []).map((group) => ({ ...group, targets: group.targets.map(named) })),
-  };
-}
-
-// What saving sends: the whole vocabulary, each resource by its stable identifier.
-export function homeVocabularyPayload(groups) {
-  return groups.map((group) => ({ name: group.name.trim(), capability: group.capability, resources: [...group.targets] }));
+  return view && view.available && view.home ? ownerPlace(view.home, { kind: "home", id: HOME_AREA_ID, words: S.home.words }) : null;
 }
 
 // The provider shown as chosen: the unsaved choice, else what is saved; "" for none.
@@ -262,21 +246,7 @@ function homeCard(view, form) {
   if (!home || !form) {
     return "";
   }
-  const disabled = form.pending ? html`disabled` : "";
-  const removed =
-    form.saved === "vocabulary" && form.removed
-      ? html`<p class="success" role="status" id="vocabulary-feedback" tabindex="-1">${STRINGS.places.vocabularyRemoved(form.removed)}</p>`
-      : "";
-  const failed =
-    form.error && form.error.card === "vocabulary"
-      ? html`<p role="alert" class="form-error" id="vocabulary-feedback" tabindex="-1">${STRINGS.writeErrors[form.error.code] ?? STRINGS.writeErrors.unknown}</p>`
-      : "";
-  return overviewCard(
-    "settings-home-title",
-    S.home.title,
-    S.home.intro,
-    html`<div class="room-form">${renderVocabularyEditor(home, form, form.groups ?? startGroups(home), disabled)}${removed}${failed}</div>`,
-  );
+  return overviewCard("settings-home-title", S.home.title, S.home.intro, ownerVocabulary(home, form));
 }
 
 // The Home's one AI provider (DL-243). Nothing to choose says so.
@@ -292,7 +262,7 @@ function sourceCard(view, drafts, settings) {
   const busy = Boolean(settings && settings.pending);
   const chosen = shownSource(view, drafts.ai_source);
   const label = (choice) => {
-    const name = choice.name || S.home.missing;
+    const name = choice.name || STRINGS.places.goneFromHomeAssistant;
     return choice.available ? name : A.unavailable(name);
   };
   const options = source.choices.map((choice) => html`<option value="${choice.id}"${choice.id === chosen ? html` selected` : ""}>${label(choice)}</option>`);

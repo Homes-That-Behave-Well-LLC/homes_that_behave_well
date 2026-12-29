@@ -32,7 +32,7 @@ from .concierge_profiles import KEY_GUEST, agents, person_key
 from .function_permissions import OPERATION_CONTROL, OPERATIONS, function_permissions
 from .household_roles import GUEST_ROLE, caretaker_eligible_roles, role_registry
 from .models import HTBWConfigEntry
-from .person_connections import CONNECTION_KINDS, connections
+from .person_connections import connections
 from .person_setup import NO_SETUP, inactive_reason, people_setup, relationships
 from .placement import PLACE_IGNORE, placements
 
@@ -98,19 +98,19 @@ def affected(
     held: dict[str, set[str]] = {}
     for connection in connections(before[1]):
         if connection.active:
-            held.setdefault(connection.person_id, set()).add(connection.kind)
+            held.setdefault(connection.person_id, set()).add(connection.capability)
     result = []
     for person_id in [None, *sorted(names)]:
         if person_id is None:
             role_before = role_after = GUEST_ROLE
-            key, kinds, dropped = KEY_GUEST, set[str](), set[str]()
+            key, own, dropped = KEY_GUEST, set[str](), set[str]()
         else:
             role_before = setups_before.get(person_id, NO_SETUP).effective_role
             role_after = setups_after.get(person_id, NO_SETUP).effective_role
-            key, kinds = person_key(person_id), held.get(person_id, set())
+            key, own = person_key(person_id), set(held.get(person_id, ()))
             dropped = cared_before.get(person_id, set()) - cared_after.get(person_id, set())
         could, can = access_before.get(role_before, {}), access_after.get(role_after, {})
-        own = {CONNECTION_KINDS[kind] for kind in kinds}
+        connected = sorted(own)
         if key in with_agent:
             own.add(FUNCTION_AI_CONVERSATION)
         lost = {}
@@ -125,9 +125,7 @@ def affected(
                 "person_id": person_id,
                 "capabilities": [{"function": f, "lost": lost[f]} for f in sorted(lost)],
                 "connections": [
-                    kind
-                    for kind, function in CONNECTION_KINDS.items()
-                    if kind in kinds and function in lost and not can.get(function)
+                    function for function in connected if function in lost and not can.get(function)
                 ],
                 "agent": key in with_agent
                 and OPERATION_CONTROL in lost.get(FUNCTION_AI_CONVERSATION, []),

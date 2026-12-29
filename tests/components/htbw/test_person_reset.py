@@ -87,7 +87,7 @@ async def _configure_sam(hass: HomeAssistant, client: Any) -> str:
         {
             "type": COMMAND_CONNECTIONS_SAVE,
             "person_id": SAM,
-            "changes": {"calendars": [calendar]},
+            "vocabulary": [{"name": "Work", "capability": "calendar", "resources": [calendar]}],
         },
     )
     await _ok(

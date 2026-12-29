@@ -66,10 +66,9 @@ from .models import HTBWConfigEntry
 from .people import get_person, list_people
 from .permission_impact import AccessReviewRequired
 from .person_connections import (
-    CONNECTION_KINDS,
     ConnectionsError,
+    async_connections_view,
     async_save_connections,
-    connections_view,
 )
 from .person_lifecycle import (
     async_assign_caretaker,
@@ -1167,11 +1166,11 @@ async def ws_concierge_save(
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
-@callback
-def ws_connections_get(
+@websocket_api.async_response
+async def ws_connections_get(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """A Person's calendars, lists and mailboxes (WP-25, DL-139, DL-244).
+    """A Person's own devices and services (WP-25, DL-139, DL-244, DL-247).
 
     For the Person and administrators; anybody else is told only that they have no access.
     """
@@ -1179,7 +1178,7 @@ def ws_connections_get(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "BehavesWell Core is not loaded")
         return
     connection.send_result(
-        msg["id"], connections_view(hass, entry, connection.user, msg["person_id"])
+        msg["id"], await async_connections_view(hass, entry, connection.user, msg["person_id"])
     )
 
 
@@ -1187,7 +1186,13 @@ def ws_connections_get(
     {
         probatio.Required("type"): COMMAND_CONNECTIONS_SAVE,
         probatio.Required("person_id"): str,
-        probatio.Required("changes"): {probatio.In(tuple(CONNECTION_KINDS)): [str]},
+        probatio.Required("vocabulary"): [
+            {
+                probatio.Required("name"): str,
+                probatio.Required("capability"): str,
+                probatio.Required("resources"): [str],
+            }
+        ],
     }
 )
 @websocket_api.ws_require_user(allow_system_user=False)
@@ -1201,11 +1206,13 @@ async def ws_connections_save(
         return
     person_id = msg["person_id"]
     try:
-        await async_save_connections(hass, entry, connection.user, person_id, msg["changes"])
+        await async_save_connections(hass, entry, connection.user, person_id, msg["vocabulary"])
     except ConnectionsError as err:
         connection.send_error(msg["id"], err.code, "This change is not available")
         return
-    connection.send_result(msg["id"], connections_view(hass, entry, connection.user, person_id))
+    connection.send_result(
+        msg["id"], await async_connections_view(hass, entry, connection.user, person_id)
+    )
 
 
 @websocket_api.websocket_command({probatio.Required("type"): COMMAND_SETTINGS_CAPABILITIES_REFRESH})

@@ -21,7 +21,7 @@ function line(person) {
     both.length ? R.noAccess(both) : "",
     viewed.length ? R.noView(viewed) : "",
     controlled.length ? R.noControl(controlled) : "",
-    person.connections.length ? R.connections(person.connections.map((kind) => R.kinds[kind])) : "",
+    person.connections.length ? R.connections(person.connections.map((id) => functionName(person.capabilities.find((c) => c.function === id) ?? { function: id }))) : "",
     person.agent ? R.agent : "",
     person.caretaker_for.length ? R.caretaker(person.caretaker_for) : "",
   ]

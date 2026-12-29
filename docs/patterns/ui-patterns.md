@@ -355,11 +355,13 @@ capability cards have none.
 *Refresh Capabilities*, for administrators only, sits on the same card and reports what it found, naming
 each capability it started with the Household role (DL-251); it never changes a saved choice.
 
-**One vocabulary editor (DL-247).** What belongs to a Room and what belongs to the Home are set up with the
+**One vocabulary editor (DL-247).** What belongs to a Room, to the Home and to a Person are set up with the
 same editor (`vocabulary.js`): one card for each entry with its capability, *What do you call this?*, the
 optional Label filter and the devices or services, each entry with its own Save and Delete. The Home's is
 the first card of Core Settings. It has no *Show all*, because everything it offers belongs to the Home. The
-Home's AI source is a separate card with one choice.
+Home's AI source is a separate card with one choice. A Person's is under Foundation in Person Setup, for that
+Person and administrators only; it has no *Show all* either, and no *Add vocabulary* while a caretaker manages
+that Person's consent and they are the one signed in.
 
 **Operational state is not configuration (DL-236).** A control that changes current operational
 state, such as a Place's current Room Posture in its Overview, applies the change at once, like a Home
