@@ -2027,6 +2027,8 @@ bringing the total to 186: `../models/communication.md` and
 
 **Revised 2026-12-29 (access and disclosure evaluation, DL-34, DL-72 and DL-126; a restored identity level is told, DL-254; WP-24; Issue #251).** No new Markdown file and no new decision. `../blueprint/release-1-implementation-baseline.md` is version 0.56.0.
 
+**Revised 2026-12-29 (thermostats and shades are comfort, door access is strict, DL-256; WP-24; Issue #251).** No new Markdown file. `decision-ledger.md` records DL-256 and what it supersedes. `../contracts/foundation-contract.md` adds door access to what starts with view only; `../contracts/operational-trust-contract.md` and `../models/operational-trust.md` no longer give a heat source as a safety example. `../blueprint/release-1-implementation-baseline.md` is version 0.57.0.
+
 ---
 
 ## Related documents

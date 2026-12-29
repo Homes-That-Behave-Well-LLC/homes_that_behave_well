@@ -103,7 +103,7 @@ Action-risk class.
 | Benign | A lamp in an occupied room | May proceed with unknown identity, per policy |
 | Personal | "Play my playlist" | Requires a resolved identity |
 | Sensitive | Read a calendar or message | Requires a resolved identity above threshold |
-| Safety-critical | Unlock a door, open a garage, control a heat source | Requires high confidence and may require confirmation regardless |
+| Safety-critical | Unlock a door, open a garage | Requires high confidence and may require confirmation regardless |
 
 Per-class defaults are configuration, resolved as **DL-76** — see **Action-Risk Classes**, below.
 

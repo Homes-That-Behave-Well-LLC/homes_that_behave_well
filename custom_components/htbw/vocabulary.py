@@ -121,6 +121,7 @@ class CapabilityRule:
 
     An entity matches when it has the rule's domain and, where set:
     - ``device_class``: its effective device class;
+    - ``exclude_device_classes``: none of these device classes;
     - ``platform``: its providing integration (registry ``platform``);
     - ``translation_key``: its integration's translation key, the registry's stable,
       language-independent name for what the entity measures;
@@ -137,6 +138,7 @@ class CapabilityRule:
     platform: str | None = None
     translation_key: str | None = None
     exclude_translation_keys: tuple[str, ...] = ()
+    exclude_device_classes: tuple[str, ...] = ()
     requires_device: bool = False
 
 
@@ -216,10 +218,20 @@ def _operated(domain: str, risk: str) -> Capability:
     return Capability((CapabilityRule(domain),), control=True, risk=risk)
 
 
+# The covers that let somebody in, as Home Assistant's own Google Assistant integration
+# protects them (``OpenCloseTrait.COVER_2FA``). Every other cover, one without a device class
+# included, is a shade or like one.
+DOOR_ACCESS_CLASSES = ("door", "garage", "gate")
+
 CATALOG: dict[str, Capability] = {
     "lighting": Capability((CapabilityRule("light"),), control=True, risk=RISK_CONVENIENCE),
-    "covers": Capability((CapabilityRule("cover"),), control=True, risk=RISK_SAFETY),
-    "climate": Capability((CapabilityRule("climate"),), control=True, risk=RISK_SAFETY),
+    # Shades and thermostats are comfort, never safety (Owner, DL-256): Convenience.
+    "covers": Capability(
+        (CapabilityRule("cover", exclude_device_classes=DOOR_ACCESS_CLASSES),),
+        control=True,
+        risk=RISK_CONVENIENCE,
+    ),
+    "climate": Capability((CapabilityRule("climate"),), control=True, risk=RISK_CONVENIENCE),
     "media": Capability((CapabilityRule("media_player"),), control=True, risk=RISK_CONVENIENCE),
     "voice_assistant": Capability(
         (CapabilityRule("assist_satellite"),),
@@ -334,6 +346,11 @@ CATALOG: dict[str, Capability] = {
     # a lock and every other consequential action keep their identity and confirmation
     # requirements (DL-76).
     "alarm_control_panel": _operated("alarm_control_panel", RISK_SECURITY),
+    "door_access": Capability(
+        tuple(CapabilityRule("cover", device_class) for device_class in DOOR_ACCESS_CLASSES),
+        control=True,
+        risk=RISK_SECURITY,
+    ),
     "camera": Capability(
         (CapabilityRule("camera"),),
         control=True,
@@ -480,6 +497,11 @@ def _rule_matches(hass: HomeAssistant, entity_id: str, rule: CapabilityRule) -> 
     if entity_id.split(".", 1)[0] != rule.domain:
         return False
     if rule.device_class is not None and entity_device_class(hass, entity_id) != rule.device_class:
+        return False
+    if (
+        rule.exclude_device_classes
+        and entity_device_class(hass, entity_id) in rule.exclude_device_classes
+    ):
         return False
     needs_entry = (
         rule.platform is not None

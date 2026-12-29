@@ -35,11 +35,12 @@ from custom_components.htbw.policy_evaluation import (
 
 AT = "2026-01-01T00:00:00+00:00"
 ALEX, SAM, GUEST = "alex", "sam", "visitor"
-HOME_CAPABILITIES = {"weather": "w1", "calendar": "c1", "climate": "t1"}
+HOME_CAPABILITIES = {"weather": "w1", "calendar": "c1", "lock": "l1", "climate": "t1"}
 CATALOG = {
     "weather": {"view"},
     "calendar": {"view", "control"},
     "climate": {"view", "control"},
+    "lock": {"view", "control"},
 }
 
 
@@ -75,6 +76,7 @@ def trust(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
             "weather": {"view": ["household", "guest"]},
             "calendar": {"view": ["household"], "control": ["household"]},
             "climate": {"view": ["household"], "control": ["household"]},
+            "lock": {"view": ["household"], "control": ["household"]},
         },
         roles=["household", "guest"],
         actor="synthetic",
@@ -163,6 +165,14 @@ def test_something_convenient_needs_no_identity(household: Any, trust: Any) -> N
         assert _access(household, trust, who, "weather").outcome is Outcome.PERMITTED
 
 
+def test_comfort_needs_the_permission_and_nothing_more(household: Any, trust: Any) -> None:
+    """DL-256: a thermostat is comfort, so only the role decides."""
+    low = _access(household, trust, _known(band="low"), "climate", operation="control")
+    assert low.outcome is Outcome.PERMITTED
+    guest = _access(household, trust, UNKNOWN, "climate", operation="control")
+    assert guest.outcome is Outcome.PROHIBITED and _reasons(guest) == {Reason.NOT_PERMITTED}
+
+
 def test_private_information_needs_the_level_and_a_spoken_confirmation(
     household: Any, trust: Any
 ) -> None:
@@ -189,7 +199,7 @@ def test_a_household_level_replaces_the_starting_one(household: Any, trust: Any)
 
 
 def test_a_required_strength_is_never_lowered(household: Any, trust: Any) -> None:
-    decision = _access(household, trust, _known(band="very_high"), "climate", operation="control")
+    decision = _access(household, trust, _known(band="very_high"), "lock", operation="control")
     assert decision.outcome is Outcome.WITH_CONFIRMATION
     assert decision.confirmations == ("authenticated",) and not decision.confirmable
 
@@ -321,8 +331,8 @@ def test_without_access_no_surface_helps() -> None:
 
 
 def test_an_unmarked_item_is_not_public_and_a_marked_one_is_private() -> None:
-    assert is_private("calendar") and is_private("climate")
-    assert not is_private("weather")
+    assert is_private("calendar") and is_private("lock")
+    assert not is_private("weather") and not is_private("climate")
     assert is_private("weather", marked_private=True)
 
 

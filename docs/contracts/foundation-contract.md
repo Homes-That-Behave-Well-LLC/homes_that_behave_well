@@ -376,7 +376,7 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   Ignore, starting from the place BehavesWell suggests, which can be chosen again. It applies to the
   capability as a whole, devices in an Area included (DL-247).
 - A capability with no saved permission starts, when an administrator refreshes, with the Household role
-  permitted to view and control it, except that locks and alarm control panels start with view only. No
+  permitted to view and control it, except that locks, alarm control panels and door access start with view only. No
   other role, Guest included, starts with anything (DL-251).
 - A starting permission is saved with its evidence, is shown to the administrator who refreshed, and is
   changed like any other. A saved permission, one with no role included, is never replaced by a start

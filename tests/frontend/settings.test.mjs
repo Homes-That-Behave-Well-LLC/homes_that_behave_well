@@ -179,7 +179,7 @@ test("BW-REQ-2385: Capability permissions: one card for each capability, alphabe
 
 test("Refresh Capabilities: when it last ran, whether to run it, and what it found; it says where a capability starts (DL-251)", () => {
   const never = render(VIEW());
-  assert.match(never, /data-settings-refresh><p class="subject-meta">Capabilities haven&#39;t been refreshed yet\. When you refresh, the Household role can view and control anything that has no permissions yet, except that locks and alarm panels start with view only\. Other roles start with nothing, and what you&#39;ve saved never changes\.<\/p><p class="notice" data-refresh-suggested>/);
+  assert.match(never, /data-settings-refresh><p class="subject-meta">Capabilities haven&#39;t been refreshed yet\. When you refresh, the Household role can view and control anything that has no permissions yet, except that locks, alarm panels, doors and gates start with view only\. Other roles start with nothing, and what you&#39;ve saved never changes\.<\/p><p class="notice" data-refresh-suggested>/);
   assert.match(never, /data-action="settings-refresh" data-card="permissions" aria-label="Refresh Capabilities from Home Assistant">Refresh Capabilities/);
   const current = render(VIEW({ catalog: { refreshed_at: "2026-12-28T10:00:00+00:00", refresh_suggested: false } }));
   assert.match(current, /Capabilities last refreshed /);
@@ -191,7 +191,7 @@ test("Refresh Capabilities: when it last ran, whether to run it, and what it fou
   assert.match(found, /role="status" data-refresh-result><p class="success">Refreshed: 1 new, 1 available again, 1 no longer available\.<\/p>/);
   assert.match(found, /<li>New: Lock<\/li><li>Available again, with the roles it had: Camera<\/li><li>No longer available: kept, not in effect: Fan<\/li>/);
   const family = VIEW({ roles: [{ role_id: "household", name: "Family", seeded: true, people: [] }] });
-  assert.match(render(family, { refreshed: { new: [], returned: [], unavailable: [], changed: [], started: ["lighting"] } }), /<li>Now permitted for Family \(locks and alarm panels: view only\): Lighting<\/li>/);
+  assert.match(render(family, { refreshed: { new: [], returned: [], unavailable: [], changed: [], started: ["lighting"] } }), /<li>Now permitted for Family \(locks, alarm panels, doors and gates: view only\): Lighting<\/li>/);
   assert.match(render(VIEW(), { refreshed: { new: [], returned: [], unavailable: [], changed: [] } }), /Refreshed: nothing changed\./);
 });
 

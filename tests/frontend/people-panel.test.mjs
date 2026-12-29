@@ -754,7 +754,7 @@ test("Settings: Refresh Capabilities shows what it found and what it started, an
   await settle();
   assert.deepEqual(settingsCalls(ha).map((c) => c.type).filter((t) => t.endsWith("/refresh")), ["htbw/settings/capabilities/refresh"]);
   assert.equal(settingsSaves(ha).length, 0, "a refresh saves no card");
-  assert.match(html(), /data-refresh-result><p class="success">Refreshed: 1 new\.<\/p><ul class="care-list"><li>New: Lock<\/li><li>Now permitted for Household \(locks and alarm panels: view only\): Lock<\/li>/);
+  assert.match(html(), /data-refresh-result><p class="success">Refreshed: 1 new\.<\/p><ul class="care-list"><li>New: Lock<\/li><li>Now permitted for Household \(locks, alarm panels, doors and gates: view only\): Lock<\/li>/);
   assert.match(html(), /<li class="settings-capability" data-function="lock"/);
   const ticked = [...html().matchAll(/data-settings-permission="lock" data-operation="(\w+)" data-role-id="([^"]+)"[^>]*checked/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(ticked, [["view", "household"]], "DL-251: only Household, and a lock with view only");

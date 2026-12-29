@@ -118,6 +118,7 @@
       "options": {
         "lighting": "Lighting",
         "covers": "Shades and covers",
+        "door_access": "Doors, garage doors and gates",
         "climate": "Climate (HVAC)",
         "media": "Media",
         "temperature": "Temperature",

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from homeassistant.components.cover import CoverDeviceClass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -45,11 +46,13 @@ from custom_components.htbw.storage import records_from_content
 from custom_components.htbw.vocabulary import (
     CAPABILITIES,
     CATALOG,
+    DOOR_ACCESS_CLASSES,
     FEATURE_CALENDAR_CREATE_EVENT,
     FEATURE_CAMERA_ON_OFF,
     FEATURE_SATELLITE_ANNOUNCE,
     FEATURE_TODO_CREATE_ITEM,
     SCOPE_PLACE,
+    entity_capable,
 )
 
 AT = "2026-01-01T00:00:00+00:00"
@@ -414,3 +417,22 @@ async def test_derived_capabilities_have_home_assistants_own_names(hass: HomeAss
     assert "lighting" not in names, "a described capability keeps the panel's own name"
     assert names.get("sensor.wind_speed") in (None, "Wind speed")
     assert names.get("button") in (None, "Button")
+
+
+@pytest.mark.parametrize(
+    ("device_class", "capability"),
+    [
+        *((c, "door_access") for c in ("door", "garage", "gate")),
+        *((c.value, "covers") for c in CoverDeviceClass if c not in DOOR_ACCESS_CLASSES),
+        (None, "covers"),
+    ],
+)
+async def test_a_cover_is_a_shade_or_a_way_in_and_never_both(
+    hass: HomeAssistant, device_class: str | None, capability: str
+) -> None:
+    """DL-256: the doors Home Assistant itself protects are apart from comfort."""
+    entity = er.async_get(hass).async_get_or_create(
+        "cover", "synthetic", "one", original_device_class=device_class
+    )
+    held = [c for c in ("covers", "door_access") if entity_capable(hass, entity.entity_id, c)]
+    assert held == [capability]

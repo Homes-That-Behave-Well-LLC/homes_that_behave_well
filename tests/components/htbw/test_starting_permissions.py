@@ -1,9 +1,9 @@
 """Where a capability's permissions start (DL-251).
 
 An administrator's Refresh gives each capability with no saved permission its start: the
-Household role may view and control it, except that locks and alarm control panels start
-with view only. No other role gains anything, and a saved choice is never replaced.
-Synthetic data only.
+Household role may view and control it, except that locks, alarm control panels and door
+access start with view only (DL-256). No other role gains anything, and a saved choice
+is never replaced. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -54,10 +54,14 @@ def test_household_starts_with_everything_but_control_of_locks_and_alarms() -> N
         "temperature": ("view",),
         "lock": BOTH,
         "alarm_control_panel": BOTH,
+        "door_access": BOTH,
+        "covers": BOTH,
         "nothing": (),
     }
     assert starting_permissions({}, available) == {
         "alarm_control_panel": {"view": ["household"], "control": []},
+        "covers": {"view": ["household"], "control": ["household"]},
+        "door_access": {"view": ["household"], "control": []},
         "lighting": {"view": ["household"], "control": ["household"]},
         "lock": {"view": ["household"], "control": []},
         "temperature": {"view": ["household"], "control": []},

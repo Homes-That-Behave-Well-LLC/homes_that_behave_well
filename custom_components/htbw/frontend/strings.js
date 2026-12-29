@@ -369,6 +369,7 @@ export const STRINGS = Object.freeze({
   capabilities: Object.freeze({
     lighting: "Lighting",
     covers: "Shades and covers",
+    door_access: "Doors, garage doors and gates",
     climate: "Climate (HVAC)",
     media: "Media",
     temperature: "Temperature",
@@ -681,6 +682,8 @@ export const STRINGS = Object.freeze({
 
         covers: "Opens, closes and positions shades, blinds, curtains and other covers.",
 
+        door_access: "Shows whether motorized doors, garage doors and gates are open, and opens and closes them.",
+
         climate: "Shows and sets heating and cooling: thermostats and HVAC modes.",
 
         media: "Shows what is playing and controls media players.",
@@ -768,8 +771,8 @@ export const STRINGS = Object.freeze({
       }),
       whenHomeAssistant:
         "When a Home Assistant integration provides it and Refresh Capabilities has recorded " +
-        "it. It starts with the household's own role able to view and control it (locks and alarm " +
-        "panels: view only), and no other role until you choose one.",
+        "it. It starts with the household's own role able to view and control it (locks, alarm " +
+        "panels, doors and gates: view only), and no other role until you choose one.",
       whenEnergy: "While Home Assistant's Energy dashboard has at least one meter.",
       whereEnergy: "The meters: Home Assistant's Energy dashboard settings. BehavesWell never changes them.",
       whenBehavesWell: "While at least one Place uses Room Postures (Place Setup).",
@@ -824,7 +827,7 @@ export const STRINGS = Object.freeze({
     // Where a capability starts (DL-251); the role is named as the household named it.
     refreshStart: (role) =>
       `When you refresh, the ${role} role can view and control anything that has no permissions yet, ` +
-      "except that locks and alarm panels start with view only. Other roles start with nothing, and " +
+      "except that locks, alarm panels, doors and gates start with view only. Other roles start with nothing, and " +
       "what you've saved never changes.",
     refreshResult: (r) => {
       const parts = [];
@@ -836,7 +839,7 @@ export const STRINGS = Object.freeze({
     },
     refreshResultNames: (label, names) => `${label}: ${names.join(", ")}`,
     refreshNew: "New",
-    refreshStarted: (role) => `Now permitted for ${role} (locks and alarm panels: view only)`,
+    refreshStarted: (role) => `Now permitted for ${role} (locks, alarm panels, doors and gates: view only)`,
     refreshReturned: "Available again, with the roles it had",
     refreshUnavailable: "No longer available: kept, not in effect",
     refreshChanged: "Changed",

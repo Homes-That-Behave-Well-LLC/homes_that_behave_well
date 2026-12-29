@@ -33,9 +33,10 @@ Rules this module enforces:
 - **Default deny.** A function with no saved permission permits no role.
 - **Where a function starts** (DL-251). An administrator's Refresh saves a permission for
   each function that has none yet: the Household role may view and control it, except that
-  locks and alarm control panels start with view only. It is an ordinary saved choice, with
-  its evidence, that the household changes like any other. No other role, Guest included,
-  gains a function by itself, and a saved choice, an empty one too, is never replaced.
+  locks, alarm control panels and door access start with view only. It is an ordinary
+  saved choice, with its evidence, that the household changes like any other. No other
+  role, Guest included, gains a function by itself, and a saved choice, an empty
+  one too, is never replaced.
 - **Unavailable keeps its configuration.** A function that is no longer available keeps
   its stored roles, is shown as unavailable and permits nothing until a Refresh finds it
   again.
@@ -78,8 +79,8 @@ FUNCTIONS: tuple[str, ...] = PERMISSION_CAPABILITIES
 # identifier each is read as. A domain the catalog names alike (climate, lock, ...) needs none.
 LEGACY_FUNCTIONS: dict[str, str] = {"light": "lighting", "cover": "covers", "media_player": "media"}
 
-# Control of these is the household's deliberate choice: they start with view only (DL-251).
-CONTROL_STARTS_OFF = frozenset({"alarm_control_panel", "lock"})
+# Control of these is the household's deliberate choice: they start with view only (DL-251, DL-256).
+CONTROL_STARTS_OFF = frozenset({"alarm_control_panel", "door_access", "lock"})
 
 _FIELDS = {OPERATION_VIEW, OPERATION_CONTROL, "changed", "history"}
 _HISTORY_FIELDS = {"at", "actor", OPERATION_VIEW, OPERATION_CONTROL}

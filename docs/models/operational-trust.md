@@ -304,7 +304,7 @@ Experience class, and Action-risk class.
 | Asset | Safety-critical devices, irreplaceable assets |
 | Relationship | Caretaker-of, owner-of elevation |
 | Experience class | Media may be suppressed while care escalations are not |
-| Action-risk class | Locks, garage doors, and heat sources require higher confidence |
+| Action-risk class | Locks and garage doors require higher confidence |
 | External Decision Authority (delegation, **DL-118**) | A declared external policy engine; Type-2 (unmediated) action is capped at Convenience/Disclosure regardless of any other scope's permission |
 
 **Floor adds no scope here (resolved — DL-125).** A native Home Assistant Floor is referenced for
@@ -354,7 +354,7 @@ Authority requirements scale with consequence.
 | Benign | Turn on a lamp in an occupied room | May proceed with unknown identity, per policy |
 | Personal | Play *my* playlist | Requires a resolved identity |
 | Sensitive | Read a calendar or message | Requires a resolved identity above threshold |
-| Safety-critical | Unlock a door, open a garage, control a heat source | Requires a high-confidence identity and may require confirmation regardless |
+| Safety-critical | Unlock a door, open a garage | Requires a high-confidence identity and may require confirmation regardless |
 
 **This table is illustrative only.** The canonical, constitutional enumeration is **Action-Risk Class
 (DL-76)**, below.
