@@ -12,7 +12,7 @@ when an administrator chooses **Refresh Capabilities**.
         "refreshed": {"at", "actor"},
         "capabilities": {"<capability id>": {
             "available": bool, "view": bool, "control": bool, "sources": ["<integration>", ...],
-            "scope": "place" | "person",            # written since DL-242; optional
+            "scopes": ["place" | "person" | "home", ...],  # since DL-246; before it, "scope"
             "changed": {"at", "actor"}}}}}
 
 The record is household configuration in ``htbw.household`` (no new Store). It grants
@@ -40,8 +40,8 @@ Rules:
 - **Everything Home Assistant has** (DL-242). Besides the capabilities ``CATALOG``
   describes, every derived capability (``vocabulary.derived_capability``) is in the live
   view. A derived capability can be viewed, and operated where its domain offers an
-  action that is not only a query (``hass.services``); its scope is Person when every
-  providing entity belongs to a service device, and Place otherwise.
+  action that is not only a query (``hass.services``); it belongs wherever its entities
+  do, which may be more than one of a Room, a Person and the Home (``placement``, DL-246).
 """
 
 from __future__ import annotations
@@ -52,9 +52,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, SupportsResponse, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
 
+from .placement import async_load_categories, entity_place
 from .vocabulary import (
     CATALOG,
     SCOPE_HOME,
@@ -64,7 +66,6 @@ from .vocabulary import (
     derived_capability,
     entity_capable,
     is_derived_id,
-    service_device,
 )
 
 SECTION_CATALOG = "capability_catalog"
@@ -90,7 +91,7 @@ class CatalogEntry:
     view: bool
     control: bool
     sources: tuple[str, ...]
-    scope: str = SCOPE_PLACE
+    scopes: tuple[str, ...] = (SCOPE_PLACE,)
 
     def operations(self) -> frozenset[str]:
         """The operations it supports."""
@@ -124,13 +125,15 @@ def is_capability(capability: str) -> bool:
     return capability in PERMISSION_CAPABILITIES or is_derived_id(capability)
 
 
-def capability_scope(capability: str, live: Mapping[str, CatalogEntry] | None = None) -> str:
-    """Place, Person or Home: as ``CATALOG`` says, else as Home Assistant reports it now."""
+def capability_scopes(
+    capability: str, live: Mapping[str, CatalogEntry] | None = None
+) -> tuple[str, ...]:
+    """Place, Person or Home: as ``CATALOG`` says, else wherever its entities belong now."""
     if capability in CATALOG:
-        return CATALOG[capability].scope
+        return (CATALOG[capability].scope,)
     if live is not None and capability in live:
-        return live[capability].scope
-    return SCOPE_PLACE
+        return live[capability].scopes
+    return (SCOPE_PLACE,)
 
 
 def domain_operable(hass: HomeAssistant, domain: str) -> bool:
@@ -173,7 +176,7 @@ def build_live(hass: HomeAssistant) -> dict[str, CatalogEntry]:
             view=CATALOG[capability].view,
             control=bool(held["control"]),
             sources=tuple(sorted(held["sources"])),
-            scope=CATALOG[capability].scope,
+            scopes=(CATALOG[capability].scope,),
         )
         for capability, held in found.items()
     }
@@ -182,16 +185,16 @@ def build_live(hass: HomeAssistant) -> dict[str, CatalogEntry]:
         derived_id = derived_capability(hass, entry)
         if derived_id is None:
             continue
-        held = derived.setdefault(derived_id, {"sources": set(), "person": True})
+        held = derived.setdefault(derived_id, {"sources": set(), "scopes": set()})
         held["sources"].add(entry.platform)
-        held["person"] = held["person"] and service_device(hass, entry)
+        held["scopes"].add(entity_place(hass, entry))
     for capability, held in derived.items():
         domain = capability.partition(".")[0]
         live[capability] = CatalogEntry(
             view=True,
             control=domain_operable(hass, domain),
             sources=tuple(sorted(held["sources"])),
-            scope=SCOPE_PERSON if held["person"] else SCOPE_PLACE,
+            scopes=tuple(s for s in _SCOPES if s in held["scopes"]),
         )
     return live
 
@@ -235,17 +238,21 @@ def live_catalog(
     return live
 
 
-@callback
-def async_track_capabilities(hass: HomeAssistant, entry: Any) -> None:
-    """Keep the entry's live capability view current with the entity registry (lifecycle)."""
+async def async_track_capabilities(hass: HomeAssistant, entry: Any) -> None:
+    """Keep the entry's live capability view current with Home Assistant (lifecycle).
+
+    The entity registry says what there is; the device registry, which Area a device is in.
+    """
     runtime = entry.runtime_data
+    await async_load_categories(hass)
     runtime.capabilities = build_live(hass)
 
     @callback
-    def _changed(_event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+    def _changed(_event: Event[Any]) -> None:
         runtime.capabilities = build_live(hass)
 
     entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _changed))
+    entry.async_on_unload(hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, _changed))
 
 
 def _evidence(raw: Any) -> bool:
@@ -254,6 +261,19 @@ def _evidence(raw: Any) -> bool:
         and set(raw) == {"at", "actor"}
         and all(isinstance(raw[f], str) and raw[f] for f in ("at", "actor"))
     )
+
+
+def _stored_scopes(held: Mapping[str, Any]) -> tuple[str, ...]:
+    """A record's scopes; one written before DL-246 has a single ``scope``, or none."""
+    raw = held.get("scopes", [held.get("scope", SCOPE_PLACE)])
+    if (
+        not isinstance(raw, list)
+        or not raw
+        or not all(isinstance(s, str) and s in _SCOPES for s in raw)
+        or len(set(raw)) != len(raw)
+    ):
+        raise ValueError("Malformed capability scopes")
+    return tuple(s for s in _SCOPES if s in raw)
 
 
 def stored_catalog(
@@ -279,8 +299,7 @@ def stored_catalog(
             raise ValueError("Unknown capability")
         if (
             not isinstance(held, dict)
-            or set(held) - {"scope"} != _ENTRY_FIELDS
-            or held.get("scope", SCOPE_PLACE) not in _SCOPES
+            or set(held) - {"scope", "scopes"} != _ENTRY_FIELDS
             or not all(isinstance(held[f], bool) for f in ("available", "view", "control"))
             or not isinstance(held["sources"], list)
             or not all(isinstance(s, str) and s for s in held["sources"])
@@ -293,9 +312,7 @@ def stored_catalog(
                 held["view"],
                 held["control"],
                 tuple(held["sources"]),
-                capability_scope(capability)
-                if capability in CATALOG
-                else held.get("scope", SCOPE_PLACE),
+                capability_scopes(capability) if capability in CATALOG else _stored_scopes(held),
             ),
         )
     return dict(raw["refreshed"]), result
@@ -341,7 +358,7 @@ def apply_refresh(
                 "view": held.entry.view,
                 "control": held.entry.control,
                 "sources": list(held.entry.sources),
-                "scope": held.entry.scope,
+                "scopes": list(held.entry.scopes),
                 "changed": dict(evidence),
             }
         else:
@@ -350,7 +367,7 @@ def apply_refresh(
                 "view": entry.view,
                 "control": entry.control,
                 "sources": list(entry.sources),
-                "scope": entry.scope,
+                "scopes": list(entry.scopes),
                 "changed": dict(evidence),
             }
     section["refreshed"] = dict(evidence)

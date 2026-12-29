@@ -45,7 +45,7 @@ from .capability_catalog import (
     apply_refresh,
     async_capability_names,
     build_live,
-    capability_scope,
+    capability_scopes,
     differences,
     is_behaveswell,
     is_capability,
@@ -192,14 +192,14 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             return {"view": False, "control": False}
         return {"view": definition.view, "control": definition.control}
 
-    def _scope(function: str) -> str:
-        # Person or Place (DL-242): as described, else as Home Assistant reports it now,
+    def _scopes(function: str) -> tuple[str, ...]:
+        # Room, Person or Home (DL-242, DL-246): as described, else as Home Assistant has it now,
         # else as the last Refresh recorded it.
         if function in CATALOG or function in live:
-            return capability_scope(function, live)
+            return capability_scopes(function, live)
         if function in recorded:
-            return recorded[function].entry.scope
-        return capability_scope(function)
+            return recorded[function].entry.scopes
+        return capability_scopes(function)
 
     def _meta(function: str) -> dict[str, Any]:
         definition = capability_definition(function)
@@ -253,7 +253,7 @@ def settings_view(hass: HomeAssistant, entry: HTBWConfigEntry) -> dict[str, Any]
             {
                 "function": function,
                 **_meta(function),
-                "scope": _scope(function),
+                "scopes": list(_scopes(function)),
                 "applies": _applies(function),
                 "available": function in catalog,
                 # For its information popover (DL-240): what provides it now, and where the

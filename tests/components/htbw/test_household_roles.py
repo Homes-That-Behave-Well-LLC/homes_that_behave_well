@@ -353,7 +353,7 @@ async def test_core_settings_manages_roles_and_function_permissions(
             "room_vocabulary": True,
             "behaveswell": False,
             "derived": False,
-            "scope": "place",
+            "scopes": ["place"],
             "view": [],
             "control": [],
         }

@@ -335,8 +335,8 @@ function functionHelp(fn, view) {
     fn.available ? H.availableNow : H.unavailableNow,
     own ? (places.length ? H.usedBy(places) : H.usedByNone) : sources.length ? H.providedBy(sources) : "",
   ].filter(Boolean).join(" ");
-  const placed = fn.room_vocabulary || (fn.derived && fn.scope !== "person");
-  const where = [H.whereRoles, own ? H.wherePosture : fn.scope === "home" ? H.whereHome : fn.scope === "person" ? H.wherePerson : placed ? H.whereVocabulary : "", own ? "" : H.whereIntegration]
+  const placed = fn.room_vocabulary || (fn.derived && fn.scopes?.includes("place"));
+  const where = [H.whereRoles, own ? H.wherePosture : placed ? H.whereVocabulary : "", !fn.derived && fn.scopes?.includes("home") ? H.whereHome : "", fn.scopes?.includes("person") ? H.wherePerson : "", own ? "" : H.whereIntegration]
     .filter(Boolean)
     .map((w) => html`<li>${w}</li>`);
   const rows = [

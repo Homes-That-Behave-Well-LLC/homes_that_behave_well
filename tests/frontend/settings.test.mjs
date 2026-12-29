@@ -106,8 +106,8 @@ test("BW-REQ-2385: Capability permissions: a Can view card and a Can control car
   // sorted with the rest.
   const derived = render(VIEW({ functions: [
     ...VIEW().functions,
-    { function: "sensor.wind_speed", name: "Wind speed", derived: true, scope: "person", applies: { view: true, control: false }, available: true, view: [], control: [] },
-    { function: "button", name: "Button", derived: true, scope: "place", applies: { view: true, control: true }, available: true, view: [], control: [] },
+    { function: "sensor.wind_speed", name: "Wind speed", derived: true, scopes: ["person"], applies: { view: true, control: false }, available: true, view: [], control: [] },
+    { function: "button", name: "Button", derived: true, scopes: ["place"], applies: { view: true, control: true }, available: true, view: [], control: [] },
   ] }));
   assert.deepEqual(
     [...derived.matchAll(/data-function="([^"]+)" data-operation="view"/g)].map((m) => m[1]),

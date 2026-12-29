@@ -360,8 +360,8 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
   calendars, to-do lists, news, AI Conversation, AI Tasks and phone notifications. A Home capability
   (weather, DL-243) serves the whole household and is set up in Core Settings. A Place
   capability lives in a Room and is offered by Room Vocabulary: devices, sensors, scenes, speech and
-  Asset readings. A derived capability is a Person capability when every entity providing it belongs to
-  a device Home Assistant marks as a service, and a Place capability otherwise.
+  Asset readings. A derived capability belongs wherever the entities providing it do, which may be more
+  than one of these, by the placement rules below (DL-246).
 - A Room's saved vocabulary group whose capability is no longer a Room capability is kept, shown as no
   longer used by the Room, and removed only by the household.
 - Core Settings presents these as *Capability permissions*, one alphabetical list by shown name in both
@@ -369,8 +369,7 @@ unavailable one is kept but ineffective, and Operational Trust evaluates every r
 - A device the household has put in a Home Assistant Area belongs to that Room, whatever its category: a
   printer in an Office or a rack in a Data Closet stays there.
 - For anything not in an Area, BehavesWell suggests a Room, a Person or the Home from the category Home
-  Assistant gives the integration, as DL-246 maps them. Until this is built, the derived rule above
-  applies.
+  Assistant gives the integration, as DL-246 maps them.
 - An administrator can change where an integration's capabilities belong. Changing it grants nothing and
   removes no permission.
 - An integration with no Home Assistant category is placed by the type of device or service it provides,

@@ -353,15 +353,15 @@ async def test_every_household_capability_home_assistant_has_is_in_the_catalog(
         "sensor.wind_speed",
         "button",
     }, "machinery, Home Assistant's own integrations and a speaker's bass are not capabilities"
-    # A derived capability: one entry for both wind sensors, a Person capability because
-    # every entity providing it belongs to a service; viewed, and not operated, since the
+    # A derived capability: one entry for both wind sensors, the Home's because an
+    # unrecognized service in no Area starts there (DL-246); viewed, and not operated, since the
     # sensor domain offers no action.
-    assert live["sensor.wind_speed"] == CatalogEntry(True, False, ("synthetic",), "person")
+    assert live["sensor.wind_speed"] == CatalogEntry(True, False, ("synthetic",), ("home",))
     # A standalone button is a Place capability, operated through its domain's action.
-    assert live["button"] == CatalogEntry(True, True, ("synthetic",), "place")
+    assert live["button"] == CatalogEntry(True, True, ("synthetic",), ("place",))
     # Described Person capabilities keep their catalog scope.
-    assert live["mail"].scope == "person" and live["ai_conversation"].scope == "person"
-    assert live["media"].scope == "place"
+    assert live["mail"].scopes == ("person",) and live["ai_conversation"].scopes == ("person",)
+    assert live["media"].scopes == ("place",)
 
 
 async def test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any_other(
@@ -376,7 +376,7 @@ async def test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any
     content: dict[str, Any] = {}
     result = apply_refresh(content, live=live, actor=ACTOR, at=AT)
     assert result.new == ("button",)
-    assert content["capability_catalog"]["capabilities"]["button"]["scope"] == "place"
+    assert content["capability_catalog"]["capabilities"]["button"]["scopes"] == ["place"]
     _refreshed, stored = stored_catalog(content)
     effective = effective_operations(stored, live)
     assert effective["button"] == BOTH
@@ -395,8 +395,15 @@ async def test_a_derived_capability_is_recorded_permitted_and_evaluated_like_any
     assert permitted.outcome is FunctionOutcome.ROLE_PERMITS
     # A record written before DL-242, without a scope, is still read (as a Place capability).
     old: dict[str, Any] = copy.deepcopy(content)
-    del old["capability_catalog"]["capabilities"]["button"]["scope"]
-    assert stored_catalog(old)[1]["button"].entry.scope == "place"
+    record = old["capability_catalog"]["capabilities"]["button"]
+    del record["scopes"]
+    assert stored_catalog(old)[1]["button"].entry.scopes == ("place",)
+    # And one written before DL-246, with a single scope.
+    record["scope"] = "person"
+    assert stored_catalog(old)[1]["button"].entry.scopes == ("person",)
+    record["scopes"] = []
+    with pytest.raises(ValueError, match="scopes"):
+        stored_catalog(old)
 
 
 async def test_derived_capabilities_have_home_assistants_own_names(hass: HomeAssistant) -> None:

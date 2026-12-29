@@ -153,8 +153,8 @@ column below shows how (planning correction recorded in DL-199):
 | Delivery status | Requirements | Of which already implemented (metric 3) |
 |---|---|---|
 | IMPLEMENTED - REFACTOR REQUIRED | 269 | 269 |
-| IMPLEMENTED - RETAIN (RE-VERIFY) | 361 | 361 |
-| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 388 | 388 |
+| IMPLEMENTED - RETAIN (RE-VERIFY) | 362 | 362 |
+| PARTIALLY IMPLEMENTED - COMPLETION REQUIRED | 387 | 387 |
 | NOT YET IMPLEMENTED | 1033 | 0 |
 | BLOCKED BY DECISION OR DEFINITION | 121 | 5 |
 | VERIFICATION ONLY | 63 | 61 |

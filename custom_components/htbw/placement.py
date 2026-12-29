@@ -1,0 +1,123 @@
+"""Where a derived capability belongs: a Room, a Person or the Home (DL-246).
+
+Decided for each entity, in this order:
+
+1. **Its Area.** An entity the household put in a Home Assistant Area, itself or through its
+   device, belongs to that Room, whatever its integration's category.
+2. **Home Assistant's integration category**, the primary one (``CATEGORY_PLACES``). A
+   service with no location in a category that suggests a Room starts under the Home.
+3. **No category, or one that says nothing about a place** (hubs, DIY, helpers): a device
+   belongs to a Room and a service to the Home. The device decides here, not the
+   integration: Home Assistant calls MQTT itself a service, and its devices are not.
+
+A capability belongs wherever at least one of its entities does, so one capability can be
+both a Room's and the Home's. Capabilities ``vocabulary.CATALOG`` describes keep the scope
+their own decisions gave them. Placement grants nothing: Capability permissions decide who
+may view or control. No integration is named here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import (
+    Integration,
+    IntegrationNotLoaded,
+    async_get_integrations,
+    async_get_loaded_integration,
+)
+
+from .vocabulary import SCOPE_HOME, SCOPE_PERSON, SCOPE_PLACE, service_device
+
+_TYPE_SERVICE = "service"
+
+# Home Assistant's top-level integration categories (DL-246 clause 1). ``None``: what the
+# integration provides decides. A subcategory is listed only where it differs from its parent.
+CATEGORY_PLACES: dict[str, str | None] = {
+    "appliances_cleaning": SCOPE_PLACE,
+    "blinds_curtains": SCOPE_PLACE,
+    "buttons_remotes": SCOPE_PLACE,
+    "climate": SCOPE_PLACE,
+    "computers_network": SCOPE_PLACE,
+    "garden_plants": SCOPE_PLACE,
+    "lighting": SCOPE_PLACE,
+    "media_entertainment": SCOPE_PLACE,
+    "plugs_switches": SCOPE_PLACE,
+    "security_safety": SCOPE_PLACE,
+    "sensors": SCOPE_PLACE,
+    "water.pools_spas": SCOPE_PLACE,
+    "energy": SCOPE_HOME,
+    "finance": SCOPE_HOME,
+    "local_services": SCOPE_HOME,
+    "pets": SCOPE_HOME,
+    "vehicles_transport": SCOPE_HOME,
+    "water": SCOPE_HOME,
+    "weather_alerts": SCOPE_HOME,
+    "ai_voice": SCOPE_PERSON,
+    "health_wellbeing": SCOPE_PERSON,
+    "messaging_notifications": SCOPE_PERSON,
+    "news_social_media": SCOPE_PERSON,
+    "productivity_information": SCOPE_PERSON,
+    "diy_makers": None,
+    "helpers": None,
+    "hubs_protocols": None,
+    "other_ecosystems": None,
+    # Home Assistant's own; its trackers are never capabilities (``vocabulary.NOT_HOUSEHOLD``).
+    "presence_location": None,
+}
+
+
+def suggested_place(
+    categories: Sequence[str], integration_type: str | None, *, device: bool, marked: bool
+) -> str:
+    """The place Home Assistant's classification suggests for something in no Area.
+
+    ``device``: it belongs to a native device; ``marked``: one Home Assistant marks as a
+    service.
+    """
+    primary = categories[0] if categories else ""
+    parent = primary.partition(".")[0]
+    place = CATEGORY_PLACES.get(primary, CATEGORY_PLACES.get(parent))
+    service = marked or (integration_type == _TYPE_SERVICE and (place is not None or not device))
+    if place is None or (place == SCOPE_PLACE and service):
+        return SCOPE_HOME if service else SCOPE_PLACE
+    return place
+
+
+def _integration(hass: HomeAssistant, domain: str) -> Integration | None:
+    try:
+        return async_get_loaded_integration(hass, domain)
+    except IntegrationNotLoaded:
+        return None
+
+
+def in_area(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
+    """True when the entity, or its device, is in an Area (Home Assistant's own rule)."""
+    if entry.area_id is not None:
+        return True
+    device = dr.async_get(hass).async_get(entry.device_id) if entry.device_id else None
+    return device is not None and device.area_id is not None
+
+
+def entity_place(hass: HomeAssistant, entry: er.RegistryEntry) -> str:
+    """Where an entity belongs: its Area's Room, else what its integration suggests."""
+    if in_area(hass, entry):
+        return SCOPE_PLACE
+    integration = _integration(hass, entry.platform)
+    return suggested_place(
+        integration.categories if integration else (),
+        integration.integration_type if integration else None,
+        device=entry.device_id is not None,
+        marked=service_device(hass, entry),
+    )
+
+
+async def async_load_categories(hass: HomeAssistant) -> None:
+    """Have Home Assistant read the manifest of every integration that provides an entity.
+
+    An integration set up after this is read by Home Assistant itself.
+    """
+    await async_get_integrations(hass, {e.platform for e in er.async_get(hass).entities.values()})

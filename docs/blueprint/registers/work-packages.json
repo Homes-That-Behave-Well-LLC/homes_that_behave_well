@@ -2062,7 +2062,7 @@
      ],
      "from": "DL-246 clauses 1 to 5",
      "decision": "DL-246",
-     "status": "NOT BUILT",
+     "status": "PARTIAL: built (placement.py): the Area rule, the category suggestions and the placement test of the 200 most-used integrations; not built: an administrator's change of placement (BW-REQ-2412), and setting up Home and Person items placed by it",
      "tracked_in": "#251"
     }
    ],

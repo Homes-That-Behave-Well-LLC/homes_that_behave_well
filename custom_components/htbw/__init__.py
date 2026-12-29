@@ -191,9 +191,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HTBWConfigEntry) -> bool
     # started; later deletions are followed from the entity registry.
     await async_reconcile_removed_people(hass, entry)
     async_track_removed_people(hass, entry)
-    # The live capability view (DL-237), kept current by the entity registry; only an
+    # The live capability view (DL-237), kept current by Home Assistant's registries; only an
     # administrator's Refresh Capabilities records what the household has.
-    async_track_capabilities(hass, entry)
+    await async_track_capabilities(hass, entry)
 
     async def _async_handle_entity_registry_event(
         event: Event[er.EventEntityRegistryUpdatedData],

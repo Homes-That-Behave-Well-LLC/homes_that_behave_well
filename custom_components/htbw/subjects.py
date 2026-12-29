@@ -59,6 +59,7 @@ from .environment import area_environment, merged_environment
 from .foundation import reference_exists
 from .interaction import ROLE_SOURCES, project_role
 from .models import HTBWConfigEntry, RoomInteractionFunctionAssignment
+from .placement import entity_place
 from .room_config import FIELD_REFERENCES
 from .storage import PlaceRecord
 from .vocabulary import (
@@ -370,7 +371,9 @@ def _capability_candidates(
     if derived:
         for entity_id in entities:
             entry = registry.async_get(entity_id)
-            derived_of[entity_id] = derived_capability(hass, entry) if entry else None
+            # Only what belongs to a Room: the Home's and a Person's are set up elsewhere.
+            if entry is not None and entity_place(hass, entry) == SCOPE_PLACE:
+                derived_of[entity_id] = derived_capability(hass, entry)
 
     def _capable(entity_id: str, capability: str) -> bool:
         if capability in derived:
@@ -407,12 +410,12 @@ def _capability_candidates(
 
 
 def room_derived_capabilities(hass: HomeAssistant) -> tuple[str, ...]:
-    """The derived capabilities Room Vocabulary offers: those whose scope is Place (DL-242)."""
+    """The derived capabilities Room Vocabulary offers: those with something in a Room (DL-246)."""
     return tuple(
         sorted(
             capability
             for capability, entry in build_live(hass).items()
-            if capability not in CATALOG and entry.scope == SCOPE_PLACE
+            if capability not in CATALOG and SCOPE_PLACE in entry.scopes
         )
     )
 

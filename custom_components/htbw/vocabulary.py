@@ -63,9 +63,9 @@ number, select or text entity on a device that already offers a capability is pa
 device's capability, never a capability of its own. Each capability has a **scope**: a
 Person capability (mail, calendars, lists, information sources, AI, phone notifications)
 follows the Person and is set up in Person Setup; a Place capability lives in a Room and is
-offered by Room Vocabulary. A derived capability is a Person capability when every entity
-providing it belongs to a service (a device Home Assistant marks as a service, such as a
-weather or news feed), and a Place capability otherwise. Weather is the **Home's** (DL-243):
+offered by Room Vocabulary. A derived capability belongs wherever its entities do: the Room
+whose Area holds them, else what Home Assistant's integration category suggests
+(``placement.py``, DL-246). Weather is the **Home's** (DL-243):
 it is set up in Core Settings (``home_resources.py``), as the Home's calendars, lists and
 mailbox are beside a Person's own.
 """

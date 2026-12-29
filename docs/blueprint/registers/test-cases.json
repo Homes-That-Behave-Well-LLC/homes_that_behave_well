@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1111,
-  "cited": 90,
-  "file_level_only": 1021
+  "cases": 1117,
+  "cited": 95,
+  "file_level_only": 1022
  },
  "entries": [
   {
@@ -8975,6 +8975,132 @@
    "runner": "pytest",
    "behaviour": "test_diagnostics_hold_no_consent_content",
    "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_a_device_in_an_area_belongs_to_that_room_whatever_its_category",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2410: a rack in a Data Closet, a meter there, and an entity's own Area.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2410"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_one_capability_can_belong_to_a_room_and_to_the_home",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "DL-246 clause 1: each entity is placed by itself, and a Room is offered only its own.",
+   "cites": [
+    "DL-246"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_an_integration_home_assistant_has_not_read_is_placed_by_its_device",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "DL-246 clause 3: with nothing known, a device is a Room's and a service the Home's.",
+   "cites": [
+    "DL-246"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_the_category_suggests_a_place",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "DL-246 clauses 1 to 3: something in no Area.",
+   "cites": [
+    "DL-246"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_the_200_most_used_integrations_have_their_reviewed_place",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "DL-246 clause 5: a change in Home Assistant's categories shows up here.",
+   "cites": [
+    "DL-246"
+   ],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_placement.py::test_every_home_assistant_category_is_mapped",
+   "file": "tests/components/htbw/test_placement.py",
+   "runner": "pytest",
+   "behaviour": "DL-246 clause 1: no shipped integration has a category this rule has not considered.",
+   "cites": [
+    "DL-246"
+   ],
    "components": [],
    "capabilities": [],
    "mapping_level": "file",
@@ -25659,8 +25785,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 340,
+  "REQUIREMENT": 341,
   "FEATURE-LEVEL ONLY": 632,
-  "UNRESOLVED": 139
+  "UNRESOLVED": 144
  }
 }
