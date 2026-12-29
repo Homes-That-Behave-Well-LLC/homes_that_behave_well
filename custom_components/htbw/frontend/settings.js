@@ -394,15 +394,16 @@ function operationField(fn, op, view, draft, roles, busy, editable) {
   return html`<fieldset class="care-choices settings-operation" data-operation="${op}"><legend class="settings-operation-name">${S[op]}</legend>${boxes}</fieldset>`;
 }
 
-// One capability's own card (DL-249): its name, where it belongs, then who may view and who may
-// control it. An ignored capability keeps its permissions but has nothing to set.
+// One capability's own card (DL-249): its name, where it belongs and what it is, then, always
+// last, who may view and who may control it. Learned behavior goes above the permissions when it
+// is built (DL-248). An ignored capability keeps its permissions but has nothing to set.
 function capabilityCard(fn, view, draft, roles, busy, editable) {
   const id = `settings-capability-${domId(fn.function)}`;
   const ignored = shownPlace(fn, draft) === "ignore";
   const body = ignored
     ? html`<p class="subject-meta">${S.place.ignored}</p>`
     : html`${fn.available ? "" : html`<p class="subject-meta" data-function-unavailable>${S.unavailableFunction}</p>`}<div class="settings-operations">${OPERATIONS.map((op) => operationField(fn, op, view, draft, roles, busy, editable))}</div>`;
-  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}"><h4 id="${id}" class="care-heading">${functionName(fn)}</h4>${placeField(fn, draft, busy, editable)}${body}${ignored ? "" : functionHelp(fn, view)}</section></li>`;
+  return html`<li class="settings-capability" data-function="${fn.function}" data-available="${String(Boolean(fn.available))}"${ignored ? html` data-ignored` : ""}><section aria-labelledby="${id}"><h4 id="${id}" class="care-heading">${functionName(fn)}</h4>${placeField(fn, draft, busy, editable)}${ignored ? "" : functionHelp(fn, view)}${body}</section></li>`;
 }
 
 // Refresh Capabilities: when it last ran, whether Home Assistant has changed since, and what

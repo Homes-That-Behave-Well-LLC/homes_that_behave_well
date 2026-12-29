@@ -97,9 +97,9 @@ test("BW-REQ-2385: Capability permissions: one card for each capability, alphabe
   // shown name (DL-242): the catalog's names, with no category headings.
   const order = (markup) => [...markup.matchAll(/<li class="settings-capability" data-function="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(order(view), ["camera", "lighting", "lock", "temperature"]);
-  // A capability's card: its name, where it belongs, then Can view and Can control.
+  // A capability's card: its name, where it belongs, then Can view and Can control last.
   const card = (id) => view.slice(view.indexOf(`<li class="settings-capability" data-function="${id}"`)).split("</section></li>")[0];
-  assert.match(card("lighting"), /<section aria-labelledby="settings-capability-lighting"><h4 id="settings-capability-lighting" class="care-heading">Lighting<\/h4><p class="settings-place">.*?data-settings-place="lighting".*?<legend class="settings-operation-name">Can view<\/legend>.*?<legend class="settings-operation-name">Can control<\/legend>.*?data-function-help="lighting"/s);
+  assert.match(card("lighting"), /<section aria-labelledby="settings-capability-lighting"><h4 id="settings-capability-lighting" class="care-heading">Lighting<\/h4><p class="settings-place">.*?data-settings-place="lighting".*?data-function-help="lighting".*?<legend class="settings-operation-name">Can view<\/legend>.*?<legend class="settings-operation-name">Can control<\/legend>(?:(?!<details|<select).)*$/s);
   assert.ok(!view.includes("settings-category"));
   // A capability derived from Home Assistant (DL-242) is listed by Home Assistant's name,
   // sorted with the rest.
@@ -228,7 +228,7 @@ test("Room Postures: the household's vocabulary, where it is current, and what c
   assert.match(render(VIEW({ posture_places: [] })), /data-posture-places>No Place uses Room Postures yet\./);
   // Room Posture is a function like any other, offered when a Place uses it.
   const fn = render(VIEW({ functions: [{ function: "room_posture", category: "behaveswell", applies: { view: true, control: true }, available: true, view: [], control: [] }] }));
-  assert.match(fn, /<ul class="settings-capabilities"><li class="settings-capability" data-function="room_posture" data-available="true"><section[^>]*><h4[^>]*>Room Posture<\/h4>.*?<div class="settings-operations"><fieldset/);
+  assert.match(fn, /<ul class="settings-capabilities"><li class="settings-capability" data-function="room_posture" data-available="true"><section[^>]*><h4[^>]*>Room Posture<\/h4>.*?<div class="settings-operations"><fieldset/s);
   assert.ok(!/data-settings-permission="room_posture"[^>]*checked/.test(fn), "nobody is permitted until chosen");
 });
 
