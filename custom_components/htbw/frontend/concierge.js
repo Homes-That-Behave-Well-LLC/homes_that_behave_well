@@ -33,7 +33,32 @@ export function conciergePayload(view, draft) {
       changes[field] = text === view[`default_${field}`] ? null : text;
     }
   }
+  if (view && view.available && view.voice && voiceChosen(view, draft) !== (view.voice.chosen ?? "")) {
+    changes.voice = voiceChosen(view, draft) || null;
+  }
   return changes;
+}
+
+function voiceChosen(view, draft) {
+  return (draft && draft.voice) ?? view.voice.chosen ?? "";
+}
+
+// The voices Home Assistant offers in the Home's language, grouped by what speaks them.
+function voiceField(view, draft, busy) {
+  if (!view.voice) {
+    return "";
+  }
+  const V = C.voice;
+  const { choices } = view.voice;
+  const chosen = voiceChosen(view, draft);
+  const option = (c) => html`<option value="${c.id}"${c.id === chosen ? html` selected` : ""}>${c.available ? (c.name ?? V.only) : V.missing(c.name)}</option>`;
+  const engines = [...new Set(choices.filter((c) => c.available).map((c) => c.engine))];
+  const groups = engines.map((engine) => html`<optgroup label="${engine}">${choices.filter((c) => c.available && c.engine === engine).map(option)}</optgroup>`);
+  const missing = choices.filter((c) => !c.available).map(option);
+  const control = choices.length
+    ? html`<select id="concierge-voice" class="care-select concierge-voice" data-concierge-voice aria-describedby="concierge-voice-help"${busy ? html` disabled` : ""}><option value=""${chosen ? "" : html` selected`}>${V.none}</option>${missing}${groups}</select>`
+    : html`<p class="subject-meta" data-concierge-no-voices>${V.empty}</p>`;
+  return html`<div class="concierge-field">${choices.length ? html`<label class="care-heading" for="concierge-voice">${V.label}</label>` : html`<h3 class="care-heading">${V.label}</h3>`}<p class="subject-meta" id="concierge-voice-help">${V.help}</p>${control}</div>`;
 }
 
 export function conciergeDirty(view, draft) {
@@ -79,6 +104,6 @@ export function conciergeCard(state, { guest = false } = {}) {
     title,
     C.title,
     intro,
-    html`${fields}<p class="notice" id="concierge-disclosure">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="concierge-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="concierge-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>${agentStatus(view, busy)}`,
+    html`${fields}${voiceField(view, draft, busy)}<p class="notice" id="concierge-disclosure">${C.disclosure}</p>${error}${saved}${busy ? html`<p role="status" class="subject-meta">${C.working}</p>` : ""}<p class="care-actions"><button type="button" class="button accent" data-action="concierge-save"${idle ? html` disabled` : ""}>${C.save}</button> <button type="button" class="button plain" data-action="concierge-cancel"${idle ? html` disabled` : ""}>${C.cancel}</button></p>${agentStatus(view, busy)}`,
   );
 }

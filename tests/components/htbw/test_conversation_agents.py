@@ -8,7 +8,9 @@ data only; no provider is contacted.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import probatio
@@ -22,6 +24,7 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.setup import async_setup_component
@@ -251,6 +254,7 @@ def test_text_that_is_not_only_words_is_refused(
             "guest": {
                 "persona": "{{ x }}",
                 "minor_instructions": None,
+                "voice": None,
                 "changed": {"at": AT, "actor": "a"},
             }
         },
@@ -462,6 +466,74 @@ async def test_a_missing_ai_source_is_explained_in_repairs_until_it_works_again(
     assert (await _source(client, other, move_agents=True))["success"]
     assert reported() is None
     assert set(_agents(other)) == {"Alex", "Guest"}
+
+
+class _Speech:
+    """What BehavesWell reads from a text-to-speech engine: its languages and voices."""
+
+    def __init__(self, languages: list[str], *voices: tuple[str, str]) -> None:
+        self.supported_languages = languages
+        self.voices = [SimpleNamespace(voice_id=v, name=n) for v, n in voices]
+
+    def async_get_supported_voices(self, language: str) -> list[Any] | None:
+        assert language in self.supported_languages
+        return self.voices or None
+
+
+async def test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_replaced(
+    hass: HomeAssistant, client: Any, ai: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BW-REQ-2365: live voices in the Home's language; a missing one is kept, not substituted.
+
+    Home Assistant's text-to-speech package is not installed in the test environment, so its
+    engine lookup is stood in for here; the entities and registry are Home Assistant's own.
+    """
+    assert (await _get(client, ALEX))["voice"] == {"chosen": None, "choices": []}
+    engines = {
+        "Local": _Speech(["en-US", "de"], ("amy", "Amy"), ("joe", "Joe")),
+        "Simple": _Speech(["en"]),
+        "German": _Speech(["de"], ("uwe", "Uwe")),
+    }
+    by_entity = {}
+    for name, engine in engines.items():
+        entity = er.async_get(hass).async_get_or_create("tts", "synthetic", name)
+        hass.states.async_set(entity.entity_id, "unknown", {"friendly_name": name})
+        by_entity[entity.entity_id] = engine
+    module = ModuleType("homeassistant.components.tts")
+    module.get_engine_instance = lambda _hass, engine: by_entity.get(engine)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "homeassistant.components.tts", module)
+    hass.config.components.add("tts")
+
+    choices = (await _get(client, ALEX))["voice"]["choices"]
+    assert [(c["engine"], c["name"]) for c in choices] == [
+        ("Local", "Amy"),
+        ("Local", "Joe"),
+        ("Simple", None),
+    ]
+    before = _agents(ai)
+    amy = choices[0]["id"]
+    assert "tts." not in amy, "stored by the engine's stable identifier"
+    view = await _save(client, ALEX, changes={"voice": amy})
+    assert view["voice"]["chosen"] == amy
+    assert view["persona"] == DEFAULT_PERSONA
+    assert (await _get(client, None))["voice"]["chosen"] is None, "Alex's own"
+    assert _agents(ai) == before, "a voice is not part of what the agent is told"
+
+    engines["Local"].voices.pop(0)
+    voice = (await _get(client, ALEX))["voice"]
+    assert voice["chosen"] == amy
+    assert voice["choices"][-1] == {
+        "id": amy,
+        "engine": None,
+        "name": "amy",
+        "available": False,
+    }
+    refused = await _call(
+        client,
+        {"type": COMMAND_CONCIERGE_SAVE, "person_id": None, "changes": {"voice": amy}},
+    )
+    assert refused["error"]["code"] == "voice_not_offered"
+    assert (await _save(client, ALEX, changes={"voice": None}))["voice"]["chosen"] is None
 
 
 async def test_only_an_administrator_reads_or_saves_a_persona(

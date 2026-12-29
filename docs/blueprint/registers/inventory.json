@@ -50,7 +50,7 @@
   "source": {
    "MAPPED": 65,
    "CONFLICTING": 0,
-   "ORPHANED": 23,
+   "ORPHANED": 24,
    "SUPERSEDED": 0,
    "PROPOSED": 0,
    "UNVERIFIED": 0
@@ -5087,6 +5087,12 @@
   {
    "type": "source",
    "id": "custom_components/htbw/posture_control.py",
+   "status": "present",
+   "classification": "ORPHANED"
+  },
+  {
+   "type": "source",
+   "id": "custom_components/htbw/preferred_voice.py",
    "status": "present",
    "classification": "ORPHANED"
   },

@@ -357,6 +357,7 @@ section.vocabulary { max-width: 720px; }
 .room-form fieldset.group > legend { font-size: 16px; padding: 0 6px; }
 .role-status { margin: 4px 0 0; font-size: 14px; }
 .concierge-field { margin: 0 0 16px; }
+.concierge-voice { max-width: 100%; }
 .concierge-text { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 8px 12px; font: inherit; line-height: 1.5; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 4px; }
 .concierge-text:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
 /* Room Setup (#226): the page heading, then one card per part, each with its own heading,
@@ -2346,6 +2347,14 @@ class HtbwPanel extends HTMLElement {
       return;
     }
     if (this._onCareChange(target)) {
+      return;
+    }
+    if (target.matches("select[data-concierge-voice]")) {
+      if (this._concierge && !this._concierge.pending) {
+        this._concierge = { ...this._concierge, draft: { ...this._concierge.draft, voice: target.value }, saved: false };
+        this._render();
+        this._focus("[data-concierge-voice]");
+      }
       return;
     }
     if (this._onSettingsChange(target)) {

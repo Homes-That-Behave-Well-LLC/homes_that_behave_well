@@ -4,9 +4,9 @@
  "generated_by": "scripts/blueprint/blueprint.py inventory",
  "note": "One entry per test function or node:test case (parametrized pytest cases count once). Components and capabilities are inherited from the file (mapping_level 'file'); requirement_link is CITED only where the test's own docstring or name cites a ledger entry, issue or checkpoint. Automated verification is not HA-DEV runtime verification and not Owner acceptance.",
  "counts": {
-  "cases": 1065,
+  "cases": 1067,
   "cited": 72,
-  "file_level_only": 993
+  "file_level_only": 995
  },
  "entries": [
   {
@@ -3030,6 +3030,27 @@
    "owner_acceptance": "not recorded",
    "requirements": [
     "BW-REQ-2391"
+   ],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "integration (Home Assistant pytest harness)"
+  },
+  {
+   "id": "tests/components/htbw/test_conversation_agents.py::test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_replaced",
+   "file": "tests/components/htbw/test_conversation_agents.py",
+   "runner": "pytest",
+   "behaviour": "BW-REQ-2365: live voices in the Home's language; a missing one is kept, not substituted.",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "REQUIREMENT",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [
+    "BW-REQ-2365"
    ],
    "purpose_flag": null,
    "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
@@ -18968,6 +18989,25 @@
    "test_level": "frontend unit (Node)"
   },
   {
+   "id": "tests/frontend/people-panel.test.mjs::BW-REQ-2365: a preferred voice is chosen from Home Assistant's own; a missing one is kept and said to be gone",
+   "file": "tests/frontend/people-panel.test.mjs",
+   "runner": "node:test",
+   "behaviour": "BW-REQ-2365: a preferred voice is chosen from Home Assistant's own; a missing one is kept and said to be gone",
+   "cites": [],
+   "components": [],
+   "capabilities": [],
+   "mapping_level": "file",
+   "requirement_link": "UNRESOLVED",
+   "verification": "automated",
+   "ha_dev_runtime": "not recorded",
+   "owner_acceptance": "not recorded",
+   "requirements": [],
+   "purpose_flag": null,
+   "latest_result": "PASS (CI, commit 7c43fd3; all collected tests passed)",
+   "evidence_source": "GitHub Actions CI and App workflows",
+   "test_level": "frontend unit (Node)"
+  },
+  {
    "id": "tests/frontend/people-panel.test.mjs::the Persona is read and offered to administrators only",
    "file": "tests/frontend/people-panel.test.mjs",
    "runner": "node:test",
@@ -24704,8 +24744,8 @@
   }
  ],
  "requirement_counts": {
-  "REQUIREMENT": 323,
+  "REQUIREMENT": 324,
   "FEATURE-LEVEL ONLY": 631,
-  "UNRESOLVED": 111
+  "UNRESOLVED": 112
  }
 }

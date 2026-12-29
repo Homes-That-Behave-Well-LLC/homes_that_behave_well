@@ -44,6 +44,7 @@ from homeassistant.util import dt as dt_util
 
 from .concierge_profiles import (
     DEFAULT_MINOR_INSTRUCTIONS,
+    ERR_VOICE,
     KEY_GUEST,
     NO_PROFILE,
     AgentRecord,
@@ -69,6 +70,7 @@ from .models import HTBWConfigEntry
 from .people import person_names
 from .person_lifecycle import async_commit_household, person_exists, trust_content
 from .person_setup import NO_SETUP, PersonSetupError, household_content, people_setup
+from .preferred_voice import offered_voices, voice_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -421,6 +423,21 @@ def _status(hass: HomeAssistant, entry: HTBWConfigEntry, key: str) -> str:
     return STATUS_READY
 
 
+def _voice_view(hass: HomeAssistant, held: Mapping[str, str] | None) -> dict[str, Any]:
+    """The preferred voice and what Home Assistant offers; a missing one stays, unavailable."""
+    offered = offered_voices(hass)
+    choices = [
+        {"id": key, "engine": v["engine"], "name": v["name"], "available": True}
+        for key, v in offered.items()
+    ]
+    chosen = voice_id(held) if held else None
+    if held and chosen not in offered:
+        choices.append(
+            {"id": chosen, "engine": None, "name": held["voice"] or None, "available": False}
+        )
+    return {"chosen": chosen, "choices": choices}
+
+
 def concierge_view(
     hass: HomeAssistant, entry: HTBWConfigEntry, person_id: str | None
 ) -> dict[str, Any]:
@@ -444,6 +461,7 @@ def concierge_view(
         "minor": minor,
         "minor_instructions": profile.minor_instructions or DEFAULT_MINOR_INSTRUCTIONS,
         "default_minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
+        "voice": _voice_view(hass, profile.voice),
         "agent": {
             "status": status,
             "source": provider.title if provider else None,
@@ -472,13 +490,18 @@ async def async_save_concierge(
         raise ConciergeError(ERR_NO_PERSON)
     key = KEY_GUEST if person_id is None else person_key(person_id)
     if changes or not apply:
+        stored: dict[str, Any] = dict(changes)
+        if (chosen := changes.get("voice")) is not None:
+            if (offer := offered_voices(hass).get(chosen)) is None:
+                raise ConciergeError(ERR_VOICE)
+            stored["voice"] = offer["stored"]
         at = dt_util.utcnow().isoformat()
         try:
             await async_commit_household(
                 hass,
                 entry,
                 lambda content: apply_profile(
-                    content, key=key, changes=changes, actor=user.id, at=at
+                    content, key=key, changes=stored, actor=user.id, at=at
                 ),
             )
         except (PersonSetupError, ValueError) as err:

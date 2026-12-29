@@ -1031,10 +1031,18 @@ export const STRINGS = Object.freeze({
           tip: "Added after the Persona because this Person is marked as a Minor.",
         }),
       }),
+      voice: Object.freeze({
+        label: "Preferred voice",
+        help: "The voice the home answers in. It isn't used yet: that arrives with voice in a later update.",
+        none: "No preference",
+        only: "Its only voice",
+        missing: (name) => (name ? `${name} (no longer available)` : "The chosen voice is no longer available"),
+        empty: "Home Assistant has no text-to-speech voices in the Home's language.",
+      }),
       restore: "Restore Suggested Default",
       restoreLabel: (field) => `Restore Suggested Default: ${field}`,
       disclosure:
-        "This text is sent to your AI provider with each question, and Home Assistant " +
+        "The text above is sent to your AI provider with each question, and Home Assistant " +
         "administrators can read it. It guides how the AI talks; it doesn't give anyone access " +
         "to anything.",
       save: "Save Concierge",
@@ -1076,6 +1084,7 @@ export const STRINGS = Object.freeze({
         no_such_person: "This Person is no longer in Home Assistant.",
         invalid_concierge: "The text can't be empty or longer than 4,000 characters. Nothing changed.",
         persona_template: "The text can't contain {{, {% or {#. Nothing changed.",
+        voice_not_offered: "That voice is no longer available in Home Assistant. Choose another. Nothing changed.",
         concierge_not_saved: "The change couldn't be saved. Nothing changed.",
         unknown: "The change couldn't be saved. Try again.",
       }),

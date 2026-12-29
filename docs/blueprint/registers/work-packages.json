@@ -3388,7 +3388,7 @@
      "from": "DL-239 (governance reconciliation, 2026-12-28)"
     },
     {
-     "obligation": "Person-scoped Knowledge Concierge (DL-240 clauses 10 to 12): the Room General Reasoning flag, provider and vocabulary entry and the Person Allow General Questions flag are not built; Person Setup Concierge holds the preferred voice (not built), Persona (seeded, Restore Suggested Default) and Minor instructions; the Guest profile is the fallback",
+     "obligation": "Person-scoped Knowledge Concierge (DL-240 clauses 10 to 12): the Room General Reasoning flag, provider and vocabulary entry and the Person Allow General Questions flag are not built; Person Setup Concierge holds the preferred voice, Persona (seeded, Restore Suggested Default) and Minor instructions; the Guest profile is the fallback",
      "requirements": [
       "BW-REQ-2364",
       "BW-REQ-2365",

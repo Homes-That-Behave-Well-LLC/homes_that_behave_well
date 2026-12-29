@@ -7,8 +7,9 @@ Each Person's Concierge configuration and the Guest profile's are household conf
 
     {"concierge": {
         "people": {"<person_id>": {"persona": str | null, "minor_instructions": str | null,
+                   "voice": {"engine", "language", "voice"} | null,
                    "changed": {"at", "actor"}}},
-        "guest": {"persona": str | null, "minor_instructions": null, "changed": {...}} | absent,
+        "guest": {the same; "minor_instructions" is always null} | absent,
         "agents": {"person:<person_id>" | "guest": {
             "provider": "<config entry id>", "agent": "<subentry id>",
             "digest": "<what BehavesWell last wrote there>",
@@ -30,6 +31,8 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
+
+from .preferred_voice import well_formed
 
 SECTION_CONCIERGE = "concierge"
 KEY_GUEST = "guest"
@@ -60,6 +63,7 @@ _TEXT_FIELDS = ("persona", "minor_instructions")
 
 ERR_INVALID = "invalid_concierge"
 ERR_TEMPLATE = "persona_template"
+ERR_VOICE = "voice_not_offered"
 
 
 class ConciergeError(Exception):
@@ -77,6 +81,7 @@ class ConciergeProfile:
 
     persona: str | None = None
     minor_instructions: str | None = None
+    voice: Mapping[str, str] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,7 +128,7 @@ def _text_problem(text: str) -> str | None:
 
 
 def _profile(raw: Any) -> ConciergeProfile:
-    if not isinstance(raw, dict) or set(raw) != {*_TEXT_FIELDS, "changed"}:
+    if not isinstance(raw, dict) or set(raw) != {*_TEXT_FIELDS, "voice", "changed"}:
         raise ValueError("Malformed Concierge profile")
     if not _strings(raw["changed"], {"at", "actor"}):
         raise ValueError("Malformed Concierge evidence")
@@ -131,7 +136,9 @@ def _profile(raw: Any) -> ConciergeProfile:
         text = raw[field]
         if text is not None and (not isinstance(text, str) or _text_problem(text)):
             raise ValueError("Malformed Concierge text")
-    return ConciergeProfile(raw["persona"], raw["minor_instructions"])
+    if raw["voice"] is not None and not well_formed(raw["voice"]):
+        raise ValueError("Malformed Concierge voice")
+    return ConciergeProfile(raw["persona"], raw["minor_instructions"], raw["voice"])
 
 
 def _section(content: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -196,13 +203,13 @@ def instructions(key: str, profile: ConciergeProfile, *, minor: bool) -> str:
 
 
 def apply_profile(
-    content: dict[str, Any], *, key: str, changes: Mapping[str, str | None], actor: str, at: str
+    content: dict[str, Any], *, key: str, changes: Mapping[str, Any], actor: str, at: str
 ) -> None:
-    """Set or restore the named texts; the suggestion's own words are stored as null.
+    """Set or restore the named texts and voice; the suggestion's own words are stored as null.
 
     Raises ``ConciergeError``; ``ValueError`` if what is stored is malformed.
     """
-    if not changes or not set(changes) <= set(_TEXT_FIELDS):
+    if not changes or not set(changes) <= {*_TEXT_FIELDS, "voice"}:
         raise ConciergeError(ERR_INVALID)
     if key == KEY_GUEST and "minor_instructions" in changes:
         raise ConciergeError(ERR_INVALID)
@@ -210,12 +217,18 @@ def apply_profile(
     updated: dict[str, Any] = {
         "persona": held.persona,
         "minor_instructions": held.minor_instructions,
+        "voice": held.voice,
     }
     suggested = {
         "persona": default_persona(key),
         "minor_instructions": DEFAULT_MINOR_INSTRUCTIONS,
     }
     for field, value in changes.items():
+        if field == "voice":
+            if value is not None and not well_formed(value):
+                raise ConciergeError(ERR_INVALID)
+            updated[field] = value
+            continue
         text = value.strip() if value is not None else None
         if text is not None and (problem := _text_problem(text)) is not None:
             raise ConciergeError(problem)

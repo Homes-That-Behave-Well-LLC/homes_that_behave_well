@@ -53,11 +53,11 @@
    "NOT APPLICABLE": 7
   },
   "decision_units_carried_by_contracts": 79,
-  "with_requirement_level_tests": 192,
+  "with_requirement_level_tests": 193,
   "by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1602,
-   "REQUIREMENT-LEVEL": 192
+   "NONE": 1601,
+   "REQUIREMENT-LEVEL": 193
   },
   "by_runtime_verification": {
    "AWAITING HA-DEV RUNTIME VERIFICATION": 976,
@@ -89,8 +89,8 @@
   },
   "release_1_by_test_coverage": {
    "FEATURE-LEVEL ONLY": 611,
-   "NONE": 1565,
-   "REQUIREMENT-LEVEL": 192
+   "NONE": 1564,
+   "REQUIREMENT-LEVEL": 193
   },
   "by_implementation": {
    "AUTOMATED VERIFIED": 84,
@@ -165685,8 +165685,10 @@
     "WP-83"
    ],
    "native_ha": "Native conversation agents and LLM APIs (feature level; requirement-level assessment at implementation, DL-175)",
-   "tests": [],
-   "test_coverage": "NONE",
+   "tests": [
+    "tests/components/htbw/test_conversation_agents.py::test_a_preferred_voice_is_one_home_assistant_offers_and_is_never_replaced"
+   ],
+   "test_coverage": "REQUIREMENT-LEVEL",
    "runtime_verification": "NOT APPLICABLE (not implemented)",
    "implementation": {
     "status": "NOT STARTED",

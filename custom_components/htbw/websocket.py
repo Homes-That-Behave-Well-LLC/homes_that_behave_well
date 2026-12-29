@@ -1060,7 +1060,7 @@ def ws_concierge_get(
         probatio.Required("type"): COMMAND_CONCIERGE_SAVE,
         probatio.Required("person_id"): probatio.Any(str, None),
         probatio.Optional("changes", default=dict): {
-            probatio.In(("persona", "minor_instructions")): probatio.Any(str, None)
+            probatio.In(("persona", "minor_instructions", "voice")): probatio.Any(str, None)
         },
         probatio.Optional("apply", default=False): bool,
     }

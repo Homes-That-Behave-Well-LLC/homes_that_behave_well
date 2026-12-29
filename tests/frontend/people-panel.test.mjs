@@ -827,6 +827,14 @@ async function withConcierge(path, { fail = null, isAdmin = true, view = {} } = 
     minor: true,
     minor_instructions: "Be patient.",
     default_minor_instructions: "Be patient.",
+    voice: {
+      chosen: "e1|en|gone",
+      choices: [
+        { id: "e1|en|amy", engine: "Local voices", name: "Amy", available: true },
+        { id: "e2|en|", engine: "Simple", name: null, available: true },
+        { id: "e1|en|gone", engine: null, name: "gone", available: false },
+      ],
+    },
     agent: { status: "ready", source: "OpenAI", problem: null },
     ...view,
   };
@@ -841,6 +849,10 @@ async function withConcierge(path, { fail = null, isAdmin = true, view = {} } = 
         throw { code: fail };
       }
       for (const [field, text] of Object.entries(msg.changes)) {
+        if (field === "voice") {
+          ha.concierge.voice = { ...ha.concierge.voice, chosen: text };
+          continue;
+        }
         ha.concierge[field] = text ?? ha.concierge[`default_${field}`];
       }
       if (msg.apply) {
@@ -862,7 +874,7 @@ const press = (panel, action, extra = {}) => click(panel, { tag: "button", "data
 test("BW-REQ-2398, BW-REQ-2405: a Persona is unsaved until Save, says where it goes, and is saved once", async () => {
   const { ha, panel, html } = await withConcierge("/people/alex/setup");
   assert.match(html(), /<label class="care-heading" for="concierge-persona" title="Think of this as your personal Concierge&#39;s job description\.">Persona<\/label>/);
-  assert.match(html(), /id="concierge-disclosure">This text is sent to your AI provider with each question, and Home Assistant administrators can read it\./);
+  assert.match(html(), /id="concierge-disclosure">The text above is sent to your AI provider with each question, and Home Assistant administrators can read it\./);
   assert.match(html(), /data-concierge-text="minor_instructions"/);
   assert.match(html(), /data-concierge-status="ready">Ready in OpenAI/);
   type(panel, "persona", "Be formal.");
@@ -920,6 +932,21 @@ test("BW-REQ-2402: an agent changed in Home Assistant is shown, and only Apply a
   assert.match(html(), /data-concierge-status="ready"/);
   assert.ok(!html().includes('data-action="concierge-apply"'));
   assert.equal(panel._conciergeSource.isDirty(), true, "words still being typed are kept");
+});
+
+test("BW-REQ-2365: a preferred voice is chosen from Home Assistant's own; a missing one is kept and said to be gone", async () => {
+  const { ha, panel, html } = await withConcierge("/people/alex/setup");
+  assert.match(html(), /<option value="e1\|en\|gone" selected>gone \(no longer available\)<\/option>/);
+  assert.match(html(), /<optgroup label="Local voices"><option value="e1\|en\|amy">Amy<\/option><\/optgroup>/);
+  assert.equal(panel._conciergeSource.isDirty(), false, "a missing voice is not a change");
+  change(panel, { tag: "select", "data-concierge-voice": "", value: "e1|en|amy" });
+  assert.equal(conciergeSaves(ha).length, 0);
+  press(panel, "save");
+  await settle();
+  change(panel, { tag: "select", "data-concierge-voice": "", value: "" });
+  press(panel, "save");
+  await settle();
+  assert.deepEqual(conciergeSaves(ha).map((c) => c.changes), [{ voice: "e1|en|amy" }, { voice: null }]);
 });
 
 test("the Persona is read and offered to administrators only", async () => {
